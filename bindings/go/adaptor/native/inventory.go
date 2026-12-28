@@ -230,3 +230,138 @@ func (snapshot *InventorySnapshot) Link(source Key, field string) (*Observation,
 		return nil, NotLoaded, nil
 	}
 }
+
+// InventoryQuery selects one catalogue kind in an existing snapshot.
+type InventoryQuery struct {
+	Kind      string
+	Partition string   // Empty includes all observed partitions.
+	Fields    []string // Nil keeps all observed fields. An empty slice keeps identity and provenance.
+}
+
+// InventoryScan holds an indexed query over a pinned view. Close it when
+// finished. It can outlive the snapshot that created it.
+type InventoryScan struct {
+	h *handle
+}
+
+// InventoryCursor resumes one exact scan. Close it when finished.
+type InventoryCursor struct {
+	h *handle
+}
+
+// InventoryPage owns its observations. A nil Next means the scan is
+// exhausted. Use InventoryScan.HasCoverage to check source completeness.
+type InventoryPage struct {
+	Rows []*Observation
+	Next *InventoryCursor
+}
+
+// Scan indexes a local query without contacting the device.
+func (snapshot *InventorySnapshot) Scan(ctx context.Context, query InventoryQuery) (*InventoryScan, error) {
+	ptr, ok := snapshot.h.use()
+	if !ok {
+		return nil, closedError("inventory snapshot")
+	}
+	defer snapshot.h.done()
+	args := &memory{}
+	input := (*C.bigip_inventory_query)(args.alloc(C.sizeof_bigip_inventory_query))
+	*input = C.bigip_inventory_query{
+		kind:           args.text(query.Kind, "inventory kind"),
+		partition:      args.optional(query.Partition, "inventory partition"),
+		fields:         args.texts(query.Fields, "inventory field"),
+		field_count:    C.size_t(len(query.Fields)),
+		project_fields: C.bool(query.Fields != nil),
+	}
+	raw, err := wait(ctx, nil, args, func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+		return C.bigip_inventory_snapshot_scan((*C.bigip_inventory_snapshot)(ptr), input, call,
+			(**C.bigip_inventory_scan)(unsafe.Pointer(out)), problem)
+	})
+	if err != nil {
+		return nil, err
+	}
+	scan := &InventoryScan{h: newHandle(raw, func(ptr unsafe.Pointer) {
+		C.bigip_inventory_scan_free((*C.bigip_inventory_scan)(ptr))
+	})}
+	runtime.SetFinalizer(scan, (*InventoryScan).Close)
+	return scan, nil
+}
+
+// Close releases this scan. Already returned observations remain readable.
+func (scan *InventoryScan) Close() error {
+	scan.h.close()
+	return nil
+}
+
+// Close releases this continuation.
+func (cursor *InventoryCursor) Close() error {
+	cursor.h.close()
+	return nil
+}
+
+// HasCoverage reports whether the source proved coverage for the query.
+func (scan *InventoryScan) HasCoverage() (bool, error) {
+	ptr, ok := scan.h.use()
+	if !ok {
+		return false, closedError("inventory scan")
+	}
+	defer scan.h.done()
+	return bool(C.bigip_inventory_scan_has_coverage((*C.bigip_inventory_scan)(ptr))), nil
+}
+
+// SharesRevision reports whether both scans use the same pinned revision.
+// A continuation still belongs only to the scan that produced it.
+func (scan *InventoryScan) SharesRevision(other *InventoryScan) (bool, error) {
+	first, ok := scan.h.use()
+	if !ok {
+		return false, closedError("inventory scan")
+	}
+	defer scan.h.done()
+	second, ok := other.h.use()
+	if !ok {
+		return false, closedError("inventory scan")
+	}
+	defer other.h.done()
+	return bool(C.bigip_inventory_scans_share_revision((*C.bigip_inventory_scan)(first),
+		(*C.bigip_inventory_scan)(second))), nil
+}
+
+// Page reads up to limit observations. Pass nil to start at the beginning.
+// A failed or cancelled page leaves after available for retry.
+func (scan *InventoryScan) Page(ctx context.Context, limit uint, after *InventoryCursor) (InventoryPage, error) {
+	ptr, ok := scan.h.use()
+	if !ok {
+		return InventoryPage{}, closedError("inventory scan")
+	}
+	defer scan.h.done()
+	var cursor *C.bigip_inventory_cursor
+	if after != nil {
+		raw, ok := after.h.use()
+		if !ok {
+			return InventoryPage{}, closedError("inventory cursor")
+		}
+		defer after.h.done()
+		cursor = (*C.bigip_inventory_cursor)(raw)
+	}
+	raw, err := wait(ctx, nil, &memory{}, func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+		return C.bigip_inventory_scan_page((*C.bigip_inventory_scan)(ptr), C.size_t(limit), cursor, call,
+			(**C.bigip_inventory_page)(unsafe.Pointer(out)), problem)
+	})
+	if err != nil {
+		return InventoryPage{}, err
+	}
+	page := (*C.bigip_inventory_page)(raw)
+	defer C.bigip_inventory_page_free(page)
+	count := C.bigip_inventory_page_count(page)
+	result := InventoryPage{Rows: make([]*Observation, 0, count)}
+	for index := range count {
+		result.Rows = append(result.Rows, observation(C.bigip_inventory_page_at(page, index), false))
+	}
+	if next := C.bigip_inventory_page_next(page); next != nil {
+		copy := C.bigip_inventory_cursor_copy(next)
+		result.Next = &InventoryCursor{h: newHandle(unsafe.Pointer(copy), func(ptr unsafe.Pointer) {
+			C.bigip_inventory_cursor_free((*C.bigip_inventory_cursor)(ptr))
+		})}
+		runtime.SetFinalizer(result.Next, (*InventoryCursor).Close)
+	}
+	return result, nil
+}
