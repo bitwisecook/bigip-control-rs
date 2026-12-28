@@ -93,3 +93,25 @@ reason is `not-loaded`. The view and link lookups send no requests. Use
 `member`, `version`, `build`, and `read_at` to identify the source and oldest
 capture time. Duplicate keys, conflicting authorities, and changed member or
 build cause assembly to fail.
+
+
+## Page a captured inventory
+
+Index a local query on the snapshot. Omitting `fields` preserves all observed
+fields. An empty sequence keeps identity and provenance.
+
+```python
+scan = snapshot.scan("ltm/virtual", partition="Common", fields=("default-pool",))
+page = scan.page(100)
+for row in page.rows:
+    print(row.key.name, row.field("default-pool").value)
+
+if page.next is not None:
+    following = scan.page(100, after=page.next)
+```
+
+A scan can outlive the snapshot. Pages contain owned observations. A cursor can
+resume only its original scan, even when two scans share a revision. A `None`
+continuation marks exhaustion of the local scan.
+Check `scan.has_coverage` separately to see whether the source proved coverage.
+A timed-out page leaves its input cursor usable for retry.

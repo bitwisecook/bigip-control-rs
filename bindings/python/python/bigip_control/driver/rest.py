@@ -13,6 +13,11 @@ from bigip_control._native import (
     Key, Observation, Providers, RestDriver, View, _ProjectedSnapshot, inventory_rest,
     inventory_snapshot_rest,
 )
+from bigip_control._native import (
+    InventoryCursor as InventoryCursor,
+    InventoryPage as InventoryPage,
+    InventoryScan as InventoryScan,
+)
 from bigip_control.model._kinds import Object
 
 QueryValue = str | int | bool
@@ -137,6 +142,23 @@ class InventorySnapshot:
         """Follow one direct catalogue field in the same captured view."""
         target, reason = self._native.link(source, field)
         return InventoryLink(target, reason)
+
+    def scan(
+        self,
+        kind: str,
+        *,
+        partition: str | None = None,
+        fields: Sequence[str] | None = None,
+        timeout: float | None = None,
+    ) -> InventoryScan:
+        """Index a local query.
+
+        None keeps all observed fields. An empty sequence keeps identity and
+        provenance. The scan outlives the snapshot and sends no device requests.
+        """
+        if isinstance(fields, str):
+            raise TypeError("fields must be a sequence of catalogue field names")
+        return self._native.scan(kind, partition, None if fields is None else list(fields), timeout)
 
 
 def inventory_snapshot(
