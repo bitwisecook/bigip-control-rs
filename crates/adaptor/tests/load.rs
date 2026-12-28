@@ -4,12 +4,14 @@
 //! A load of whole kinds through the codecs, with the links that it follows.
 
 use std::collections::BTreeMap;
+use std::num::NonZeroUsize;
 use std::sync::{Arc, Mutex};
 
 use bigip_adaptor::appliance::preview;
 use bigip_adaptor::codec::archive::ArchiveCodec;
 use bigip_adaptor::codec::rest::RestCodec;
 use bigip_adaptor::codec::tmsh::TmshCodec;
+use bigip_adaptor::inventory::{Inventory, Query};
 use bigip_adaptor::{Bound, Read, ReadPlan, Source, View, kinds};
 use bigip_call::{Call, Class, Problem};
 use bigip_object::{Endpoint, Kind, Object, ObjectRef, Reason, Value, Via, name};
@@ -246,6 +248,32 @@ fn an_archive_and_rest_give_the_same_objects_and_links() {
         (observed(&text), observed(&rest)),
         ("archive".into(), "rest".into())
     );
+
+    let call = Call::new();
+    for (view, source) in [(&text, "archive"), (&rest, "rest"), (&tmsh, "tmsh")] {
+        let scan = Inventory::new(
+            &call,
+            view,
+            Query {
+                kind: Kind::new(POOL),
+                partition: Some("Shop".into()),
+                fields: Some(["monitor".into()].into()),
+            },
+        )
+        .unwrap();
+        let page = scan.page(&call, NonZeroUsize::MIN, None).unwrap();
+        let [first] = page.rows.as_slice() else {
+            panic!("expected one pool")
+        };
+        assert_eq!(first.key(), &ObjectRef::new(POOL, "/Shop/blue"));
+        let mut fields = first.fields();
+        let (field, state, provenance) = fields.next().unwrap();
+        assert!(fields.next().is_none());
+        assert_eq!(field, "monitor");
+        assert_eq!(state, &view.observation(first.key()).unwrap().field(field));
+        assert_eq!(&*provenance.source, source);
+        assert!(page.next.is_some());
+    }
 }
 
 #[test]
