@@ -1,0 +1,139 @@
+# External workload backends
+
+An application can use endpoints from an external system as BIG-IP pool
+members. The application selects the service and port. The estate defines
+where the service runs, which provider can reach it and which BIG-IP devices
+can send traffic to it.
+
+This page describes the proposed contract. The
+[application schema](application-schema.md), [estate definition](estate-definition.md)
+and [execution contracts](execution-contracts.md) define the boundaries it uses.
+
+## Ownership
+
+| Part | Responsibility |
+| --- | --- |
+| Application | Selects one or more endpoint sources for a pool. Sets readiness, minimum capacity, drain and retirement policies. |
+| Estate | Defines provider instances, authority scopes, network reachability, address spaces and references to credentials. |
+| Provider | Reads the source and reports endpoint identity, address, port and readiness. It can execute separately authorised actions on resources in its authority. |
+| Planner and orchestrator | Use a fixed source snapshot for each plan. Order provider operations and BIG-IP changes, with readback and recovery at each boundary. |
+| BIG-IP adaptor | Reads and changes the BIG-IP objects that belong to the workload. It reports BIG-IP monitor state and traffic observations separately from provider readiness. |
+| Host | Owns provider clients, watches, polling, rate limits and secrets. It supplies snapshots and dispatches approved work. |
+
+### Lifecycle modes
+
+- **Discover.** The external system owns the backends. The workload discovers
+  them and reconciles the BIG-IP pool. A change to the pool grants no permission
+  to change the external system.
+- **Manage.** The workload can also request named provider actions, such as a
+  rollout, a capacity change, registration or maintenance. Each action needs
+  its own capability, authority and ownership check. An external operator
+  can still own the deployment. In that case the workload uses the operator's
+  published interface and scope.
+
+A provider can support discovery without supporting management. Two
+deployments can use the same service as input. For each external resource or
+managed field, define which deployment can change it. Delete a resource only
+when the deployment proves ownership and the retirement policy permits it.
+
+## Endpoint sources
+
+| Source | First discovery input | Example action with separate authority |
+| --- | --- | --- |
+| AWS | A named Cloud Map service, scoped to an account, region and namespace. A bounded or health-filtered result cannot prove complete membership. | Register an owned instance or change capacity through a separate AWS controller. |
+| Kubernetes | All EndpointSlices for a named Service and port in one cluster. Evaluate ready, serving and terminating as separate conditions. | Request a change through a scoped rollout controller. |
+| Docker | Labelled containers on an approved engine and network. Select an explicitly published host port or a container address reachable from the serving BIG-IP. | Start or retire a container owned by the deployment through the host integration. |
+| Consul | Service instances and health results in one datacentre and namespace. A result filtered by access policy cannot prove absence. | Change maintenance state for an owned registration. |
+| Custom | A versioned provider that emits the same observation contract. | A declared action with a scoped target and a defined readback. |
+
+See [AWS Cloud Map discovery](https://docs.aws.amazon.com/cloud-map/latest/api/API_DiscoverInstances.html),
+[Kubernetes EndpointSlices](https://kubernetes.io/docs/concepts/services-networking/endpoint-slices/),
+[Docker port publishing](https://docs.docker.com/engine/network/port-publishing/)
+and the [Consul Health API](https://developer.hashicorp.com/consul/api-docs/health).
+
+Use the same application reference and provider contract for each SDK
+language. Native, AS3, iApp, iApp LX and declared workloads use the appropriate
+owner for the pool. For example, an AS3-owned pool changes through the
+declaration. If the owner cannot express a required member change or drain,
+report the missing capability before apply.
+
+## Snapshot and plan
+
+The provider snapshot contains its authority, selector, source revision,
+observation time, freshness limit and completeness. Each endpoint has a
+stable identity, a traffic address space, an address, a port, a protocol,
+readiness and location. Use provider identity to tell a replacement apart
+from the old endpoint, even if it reuses the same address.
+
+Validate reachability from the serving BIG-IP traffic network. The
+management network can reach a provider even when the BIG-IP data plane
+cannot reach its endpoints. Keep provider readiness, BIG-IP monitor state and
+traffic observations as separate facts. The rollout policy decides which
+checks must pass before a member can receive traffic.
+
+Include the material source revision and selection in the plan digest. Treat
+a changed input that affects the plan as a reason to qualify it again.
+On a stale, incomplete or unavailable snapshot, hold membership changes and
+report the reason. Keep the last verified membership and let configured
+BIG-IP monitors continue their normal work. An empty set can cause retirement
+only if the provider proves scope completeness and the policy permits it.
+Reject ambiguous physical member mappings, including conflicting uses of the
+same address, port and route domain.
+
+## Replace a backend
+
+This sequence starts with a workload that has authority to request external
+changes. In discover mode the provider publishes observations and the
+orchestrator starts from the new endpoint.
+
+```mermaid
+sequenceDiagram
+    participant H as Workload host
+    participant P as External provider
+    participant O as Orchestrator
+    participant B as BIG-IP adaptor
+    H->>O: Submit approved replacement plan
+    O->>P: Request the scoped backend change
+    P-->>O: Return operation ID and readiness evidence
+    O->>B: Add and verify the new pool member
+    B-->>O: Report monitor state and capacity
+    O->>B: Drain the old member using the workload policy
+    B-->>O: Report drain evidence
+    O->>B: Remove and verify the old pool member
+    O->>P: Retire the old backend if authorised
+    P-->>O: Report the verified final state
+```
+
+Record intent before each dispatch. Store provider operation IDs and BIG-IP
+receipts separately. A lost reply requires reconciliation against the
+provider or device before another write. The replacement and retirement steps
+are separate, so a failed capacity or readiness check does not remove a working
+backend. Use the qualified drain operation. If active traffic, persistence or
+the drain state is unknown, apply the configured hold policy.
+
+Define recovery for each provider action. When an old instance is gone,
+rollback can require a replacement instance and new health evidence.
+Restoring the previous pool configuration does not establish that the old
+endpoint is available.
+
+## First implementation
+
+1. Add an estate provider reference and an application pool source. Resolve a
+   fixture snapshot through the existing planner and preview one native LTM
+   pool. Test stable identity, topology, readiness, stale and incomplete
+   snapshots, identity replacement and ownership conflict.
+2. Run the checked pool update and drain in the fixture. Add a Kubernetes
+   EndpointSlice reader outside the core and prove membership and monitor
+   state on an isolated estate. Include source unavailability and a rollout
+   that would reduce capacity below the configured limit.
+3. Add AWS, Docker and Consul readers against the same snapshot contract.
+   Qualify at least one complete snapshot, one known empty snapshot and one
+   partial or denied result for each source.
+4. Add one managed Kubernetes rollout with durable provider and BIG-IP
+   evidence. Test missed replies, recovery after restart and a failed drain.
+   Qualify additional provider actions and workload writers separately.
+5. Expose the common types in the native bindings. Give support tools a path
+   from application and pool member to source endpoint, separate provider
+   and BIG-IP health, and the run that changed membership.
+
+See also [host reconciliation](reconciliation.md#external-controller-integration).

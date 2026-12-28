@@ -65,6 +65,10 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 
 ### Workload management
 
+- [ ] **External pool members and lifecycle**. Add the common provider snapshot
+  and pool source, then qualify discovery and scoped lifecycle actions using the
+  [external backend design](design/external-backends.md).
+
 - [ ] **Native documents**
   - [x] Compile YAML/JSON, literal dimensions, placement and ownership into checked units. Verify borrowed dependencies, create claims, inverse, convergence and journal recovery.
   - [x] Stage native workloads across authorities through the estate, Ansible and Terraform. Verify a dropped switch reply and manual sync in the lab.
