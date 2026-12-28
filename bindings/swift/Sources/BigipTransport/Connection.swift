@@ -78,6 +78,13 @@ public final class Connection: Sendable {
         Connection(try make { bigip_connection_ssh(authority, account, knownHosts, $0, $1) })
     }
 
+    /// Selects tmsh over an authenticated Bash login on a native SSH connection.
+    /// Give the result to a tmsh driver. This call does no I/O. The first request
+    /// verifies the Bash login and refuses a tmsh-only account.
+    public static func tmshOverBash(_ ssh: Connection) throws(BigipError) -> Connection {
+        Connection(try make { bigip_connection_tmsh_over_bash(ssh.handle.pointer, $0, $1) })
+    }
+
     /// The device shell and tmsh through the iControl REST driver of an HTTPS connection.
     public static func shellOverRest(_ https: Connection) throws(BigipError) -> Connection {
         Connection(try make { bigip_connection_shell_over_rest(https.handle.pointer, $0, $1) })
