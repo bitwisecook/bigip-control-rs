@@ -110,6 +110,79 @@ private:
     explicit RestInventory(decltype(inventory_) inventory) : inventory_(std::move(inventory)) {}
 };
 
+/** A local query over a pinned inventory snapshot. */
+struct InventoryQuery {
+    std::string_view kind;
+    std::optional<std::string_view> partition = std::nullopt;
+    /** No selection keeps observed fields. An empty selection keeps identity and provenance. */
+    std::optional<std::vector<std::string_view>> fields = std::nullopt;
+};
+
+/** A reusable position in one inventory scan. */
+class InventoryCursor {
+private:
+    friend class InventoryPage;
+    friend class InventoryScan;
+    std::unique_ptr<const bigip_inventory_cursor, decltype(&bigip_inventory_cursor_free)> cursor_;
+
+    explicit InventoryCursor(const bigip_inventory_cursor *cursor)
+        : cursor_(cursor, bigip_inventory_cursor_free) {}
+};
+
+/** A bounded batch of observations, independent of the original scan. */
+class InventoryPage {
+public:
+    std::size_t size() const { return bigip_inventory_page_count(page_.get()); }
+
+    /** Lends one observation. @throws std::out_of_range If the index is outside the page. */
+    Observation at(std::size_t index) const {
+        const auto *row = bigip_inventory_page_at(page_.get(), index);
+        if (!row) throw std::out_of_range("Inventory page index out of range");
+        return Observation(row, nullptr);
+    }
+
+    /** An owning cursor, or no cursor when the scan has no further rows. */
+    std::optional<InventoryCursor> next() const {
+        const auto *cursor = bigip_inventory_page_next(page_.get());
+        if (!cursor) return std::nullopt;
+        return InventoryCursor(bigip_inventory_cursor_copy(cursor));
+    }
+
+private:
+    friend class InventoryScan;
+    std::unique_ptr<const bigip_inventory_page, decltype(&bigip_inventory_page_free)> page_;
+
+    explicit InventoryPage(decltype(page_) page) : page_(std::move(page)) {}
+};
+
+/** An indexed query that shares the snapshot's evidence. */
+class InventoryScan {
+public:
+    /** True when the source proved coverage of this query's collection. */
+    bool has_coverage() const { return bigip_inventory_scan_has_coverage(scan_.get()); }
+
+    /** The two scans use the same pinned revision. Cursors stay bound to one scan. */
+    bool shares_revision(const InventoryScan &other) const {
+        return bigip_inventory_scans_share_revision(scan_.get(), other.scan_.get());
+    }
+
+    /** Read a page, starting at the beginning when after is null. No I/O. */
+    InventoryPage page(std::size_t limit, const InventoryCursor *after = nullptr,
+                       const Call *call = nullptr) const {
+        return InventoryPage(detail::Raw::get<bigip_inventory_page, bigip_inventory_page_free>(
+            {nullptr, call}, [&](auto *, auto *budget, auto **result, auto **error) {
+                return bigip_inventory_scan_page(scan_.get(), limit, after ? after->cursor_.get() : nullptr,
+                                                 budget, result, error);
+            }));
+    }
+
+private:
+    friend class InventorySnapshot;
+    std::unique_ptr<const bigip_inventory_scan, decltype(&bigip_inventory_scan_free)> scan_;
+
+    explicit InventoryScan(decltype(scan_) scan) : scan_(std::move(scan)) {}
+};
+
 /** An immutable discovery view across projected REST captures. */
 class InventorySnapshot {
 public:
@@ -141,6 +214,19 @@ public:
     View view() const {
         return detail::Handles::view(
             std::shared_ptr<const bigip_view>(snapshot_, bigip_inventory_snapshot_view(snapshot_.get())));
+    }
+
+    /** Index the query locally. The returned scan can outlive the snapshot. */
+    InventoryScan scan(const InventoryQuery &query, const Call *call = nullptr) const {
+        detail::NativeValues values;
+        const bigip_inventory_query input{
+            values.text(query.kind), query.partition ? values.text(*query.partition) : nullptr,
+            query.fields ? values.texts(*query.fields) : nullptr,
+            query.fields ? query.fields->size() : 0, query.fields.has_value()};
+        return InventoryScan(detail::Raw::get<bigip_inventory_scan, bigip_inventory_scan_free>(
+            {nullptr, call}, [&](auto *, auto *budget, auto **result, auto **error) {
+                return bigip_inventory_snapshot_scan(snapshot_.get(), &input, budget, result, error);
+            }));
     }
 
     /** Follow a direct catalogue field in the same snapshot. No I/O. */

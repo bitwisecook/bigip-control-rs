@@ -9,7 +9,7 @@ use std::time::SystemTime;
 
 use bigip_control::{
     Kind,
-    inventory::{LinkReason, ProjectedSnapshot},
+    inventory::{Continuation, Inventory, LinkReason, ProjectedSnapshot, Query},
     managed::{InventoryRequest, ProjectedInventory},
 };
 use bigip_control_protocol::adaptor::session::Session;
@@ -20,7 +20,7 @@ use super::call::with_call_budget;
 use super::error::{borrowed, done, invalid, status, text};
 use super::key::KeyHandle;
 use super::raw::On;
-use super::value::{text_in, texts_in};
+use super::value::{optional, text_in, texts_in};
 use super::view::{ObservationHandle, ViewHandle, bigip_view_get};
 use super::{CallHandle, DriverHandle, ErrorOut, ProvidersHandle};
 
@@ -263,3 +263,146 @@ pub unsafe extern "C" fn bigip_inventory_snapshot_link<'a>(
     }
     result
 }
+
+#[repr(C)]
+pub struct CInventoryQuery {
+    kind: *const c_char,
+    partition: *const c_char,
+    fields: *const *const c_char,
+    field_count: usize,
+    project_fields: bool,
+}
+
+pub struct InventoryScanHandle(Inventory<'static>);
+
+pub struct InventoryPageHandle {
+    observations: Vec<ObservationHandle>,
+    next: Option<Continuation>,
+}
+
+/// Indexes one query over the snapshot without making device requests.
+///
+/// # Safety
+/// Query strings and its counted field array must be readable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_inventory_snapshot_scan(
+    snapshot: Option<&InventorySnapshotHandle>,
+    request: Option<&CInventoryQuery>,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<InventoryScanHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        with_call_budget(call, "inventory scan", |call| {
+            let snapshot = snapshot.ok_or_else(|| invalid("missing inventory snapshot"))?;
+            let request = request.ok_or_else(|| invalid("missing inventory query"))?;
+            if !request.project_fields && request.field_count != 0 {
+                return Err(invalid("inventory fields require project_fields"));
+            }
+            // SAFETY: the C caller supplies the query strings and field array.
+            let (kind, partition, fields) = unsafe {
+                (
+                    text_in(request.kind, "inventory kind")?,
+                    optional(request.partition, "inventory partition")?,
+                    request
+                        .project_fields
+                        .then(|| texts_in(request.fields, request.field_count))
+                        .transpose()?,
+                )
+            };
+            let query = Query {
+                kind: Kind::new(kind),
+                partition: partition.map(str::to_owned),
+                fields: fields.map(|fields| fields.into_iter().collect()),
+            };
+            Ok(InventoryScanHandle(
+                snapshot
+                    .projected
+                    .snapshot()
+                    .scan(call, query)?
+                    .into_owned(),
+            ))
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_inventory_scan_free(_: Option<Box<InventoryScanHandle>>) {}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_inventory_scan_has_coverage(scan: Option<&InventoryScanHandle>) -> bool {
+    scan.is_some_and(|scan| scan.0.is_complete())
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_inventory_scans_share_revision(
+    first: Option<&InventoryScanHandle>,
+    second: Option<&InventoryScanHandle>,
+) -> bool {
+    first
+        .zip(second)
+        .is_some_and(|(first, second)| first.0.revision() == second.0.revision())
+}
+
+/// Reads a page of the local scan. A cursor can only resume its original scan.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_inventory_scan_page(
+    scan: Option<&InventoryScanHandle>,
+    limit: usize,
+    after: Option<&Continuation>,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<InventoryPageHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        with_call_budget(call, "inventory page", |call| {
+            let scan = scan.ok_or_else(|| invalid("missing inventory scan"))?;
+            let limit = NonZeroUsize::new(limit)
+                .ok_or_else(|| invalid("inventory page size must be positive"))?;
+            let page = scan.0.page(call, limit, after)?;
+            let mut observations = Vec::with_capacity(page.rows.len());
+            for row in page.rows {
+                call.check()?;
+                observations.push(ObservationHandle::new(&row.to_observation()));
+            }
+            call.check()?;
+            Ok(InventoryPageHandle {
+                observations,
+                next: page.next,
+            })
+        })
+    })
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_inventory_page_free(_: Option<Box<InventoryPageHandle>>) {}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_inventory_page_count(page: Option<&InventoryPageHandle>) -> usize {
+    page.map_or(0, |page| page.observations.len())
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_inventory_page_at(
+    page: Option<&InventoryPageHandle>,
+    index: usize,
+) -> Option<&ObservationHandle> {
+    page.and_then(|page| page.observations.get(index))
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_inventory_page_next(
+    page: Option<&InventoryPageHandle>,
+) -> Option<&Continuation> {
+    page.and_then(|page| page.next.as_ref())
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_inventory_cursor_copy(
+    cursor: Option<&Continuation>,
+) -> Option<Box<Continuation>> {
+    cursor.cloned().map(Box::new)
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_inventory_cursor_free(_: Option<Box<Continuation>>) {}

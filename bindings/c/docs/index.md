@@ -571,6 +571,23 @@ The snapshot owns its evidence and can outlive the input captures. The view and
 observations borrow the snapshot. Release them by freeing the snapshot. The
 captures may have completed at different times.
 
+### Page through a snapshot
+
+Use `bigip_inventory_snapshot_scan` with a concrete kind, optional partition,
+and optional field projection. Each scan keeps the snapshot alive and can be
+used after freeing the snapshot handle. Call `bigip_inventory_scan_page`
+with a positive row limit and a null cursor for the first page.
+
+Use `bigip_inventory_page_next` to borrow the continuation. Copy it with
+`bigip_inventory_cursor_copy` before freeing the page if you need to keep
+it, and release the copy with `bigip_inventory_cursor_free`. A continuation
+belongs to one scan, even when two scans share a revision. A cancelled call
+leaves the continuation usable. Each page owns its projected observations.
+
+Page exhaustion and collection coverage are separate. Check
+`bigip_inventory_scan_has_coverage` before interpreting a missing row as
+absence. Projected REST snapshots give no such coverage.
+
 ## Sample a connection table
 
 A REST driver reads the connections to a listener port. The sample contains the

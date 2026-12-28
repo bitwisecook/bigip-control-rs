@@ -102,6 +102,59 @@ static bigip_driver *rest_driver(const bigip_exchange *exchange) {
     return driver;
 }
 
+static void check_snapshot_paging(bigip_inventory_snapshot *snapshot) {
+    bigip_error *error = NULL;
+    bigip_inventory_scan *scan = NULL;
+    bigip_inventory_scan *other = NULL;
+    const char *fields[] = {"default-pool"};
+    const bigip_inventory_query selected = {"ltm/virtual", "Common", fields, 1, true};
+    const bigip_inventory_query identities = {"ltm/virtual", "Common", NULL, 0, true};
+    assert(bigip_inventory_snapshot_scan(snapshot, &selected, NULL, &scan, &error) == BIGIP_SUCCEEDED);
+    assert(bigip_inventory_snapshot_scan(snapshot, &identities, NULL, &other, &error) == BIGIP_SUCCEEDED);
+    assert(scan && other && !error && !bigip_inventory_scan_has_coverage(scan));
+    assert(bigip_inventory_scans_share_revision(scan, other));
+    bigip_inventory_snapshot_free(snapshot);
+
+    bigip_inventory_page *page = NULL;
+    assert(bigip_inventory_scan_page(scan, 1, NULL, NULL, &page, &error) == BIGIP_SUCCEEDED);
+    assert(page && !error && bigip_inventory_page_count(page) == 1);
+    const bigip_observation *row = bigip_inventory_page_at(page, 0);
+    assert(row && bigip_inventory_page_at(page, 1) == NULL);
+    assert(strcmp(bigip_key_name(bigip_observation_key(row)), "/Common/front") == 0);
+    assert(bigip_observation_field_count(row) == 1 && bigip_observation_field(row, "default-pool"));
+    bigip_inventory_cursor *cursor = bigip_inventory_cursor_copy(bigip_inventory_page_next(page));
+    assert(cursor);
+    bigip_inventory_page_free(page);
+
+    assert(bigip_inventory_scan_page(other, 1, cursor, NULL, &page, &error) == BIGIP_FAILED);
+    assert(!page && error && strcmp(bigip_error_code(error), "bigip.inventory.continuation") == 0);
+    bigip_error_free(error);
+    error = NULL;
+
+    bigip_call *call = bigip_call_new(0);
+    bigip_call_cancel(call);
+    assert(bigip_inventory_scan_page(scan, 1, cursor, call, &page, &error) == BIGIP_FAILED);
+    assert(!page && error && strcmp(bigip_error_code(error), "bigip.wait.cancelled") == 0);
+    bigip_error_free(error);
+    error = NULL;
+    bigip_call_free(call);
+
+    assert(bigip_inventory_scan_page(scan, 1, cursor, NULL, &page, &error) == BIGIP_SUCCEEDED);
+    assert(page && !error && bigip_inventory_page_count(page) == 1 && !bigip_inventory_page_next(page));
+    bigip_inventory_cursor_free(cursor);
+    bigip_inventory_scan_free(scan);
+    row = bigip_inventory_page_at(page, 0);
+    assert(row && strcmp(bigip_key_name(bigip_observation_key(row)), "/Common/pending") == 0);
+    bigip_inventory_page_free(page);
+
+    assert(bigip_inventory_scan_page(other, 2, NULL, NULL, &page, &error) == BIGIP_SUCCEEDED);
+    assert(bigip_inventory_page_count(page) == 2 && !bigip_inventory_page_next(page));
+    row = bigip_inventory_page_at(page, 0);
+    assert(row && bigip_observation_field_count(row) == 0);
+    bigip_inventory_page_free(page);
+    bigip_inventory_scan_free(other);
+}
+
 static void check_snapshot(const bigip_driver *driver, device *lab) {
     const char *description[] = {"description"};
     const char *default_pool[] = {"default-pool"};
@@ -155,7 +208,7 @@ static void check_snapshot(const bigip_driver *driver, device *lab) {
     bigip_key_free(front);
     bigip_key_free(pending);
     bigip_key_free(back);
-    bigip_inventory_snapshot_free(snapshot);
+    check_snapshot_paging(snapshot);
     assert(lab->calls == calls);
 }
 

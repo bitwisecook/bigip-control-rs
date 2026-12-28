@@ -471,6 +471,46 @@ bigip_result bigip_inventory_snapshot_link(const bigip_inventory_snapshot *snaps
                                             const bigip_key *source, const char *field,
                                             const bigip_observation **observation, bigip_inventory_link *reason,
                                             bigip_error **error);
+/** One indexed query over a pinned inventory snapshot. */
+typedef struct bigip_inventory_scan bigip_inventory_scan;
+/** A batch of projected observations. */
+typedef struct bigip_inventory_page bigip_inventory_page;
+/** A continuation tied to exactly one scan. */
+typedef struct bigip_inventory_cursor bigip_inventory_cursor;
+
+typedef struct {
+    const char *kind; /**< A concrete catalogue kind. */
+    const char *partition; /**< NULL includes every observed partition. */
+    const char *const *fields; /**< NULL is legal for zero fields. */
+    size_t field_count;
+    bool project_fields; /**< False keeps all fields. True with zero fields keeps identity and provenance. */
+} bigip_inventory_query;
+
+/** Index a local query. The resulting scan can outlive the snapshot. */
+bigip_result bigip_inventory_snapshot_scan(const bigip_inventory_snapshot *snapshot,
+                                            const bigip_inventory_query *request, const bigip_call *call,
+                                            bigip_inventory_scan **scan, bigip_error **error);
+void bigip_inventory_scan_free(const bigip_inventory_scan *scan);
+/** True when the source proved coverage of this query's collection. */
+bool bigip_inventory_scan_has_coverage(const bigip_inventory_scan *scan);
+/** The two scans share exactly the same pinned revision. */
+bool bigip_inventory_scans_share_revision(const bigip_inventory_scan *first, const bigip_inventory_scan *second);
+
+/** Read at most limit observations. NULL starts at the beginning.
+ * A failed or cancelled page leaves the prior cursor usable.
+ */
+bigip_result bigip_inventory_scan_page(const bigip_inventory_scan *scan, size_t limit,
+                                      const bigip_inventory_cursor *after, const bigip_call *call,
+                                      bigip_inventory_page **page, bigip_error **error);
+void bigip_inventory_page_free(const bigip_inventory_page *page);
+size_t bigip_inventory_page_count(const bigip_inventory_page *page);
+/** A borrowed observation valid while the page is alive. Query named parts separately. */
+const bigip_observation *bigip_inventory_page_at(const bigip_inventory_page *page, size_t index);
+/** A borrowed cursor valid while the page is alive, or NULL on exhaustion. */
+const bigip_inventory_cursor *bigip_inventory_page_next(const bigip_inventory_page *page);
+/** Copy a cursor to keep it after freeing its page. */
+bigip_inventory_cursor *bigip_inventory_cursor_copy(const bigip_inventory_cursor *cursor);
+void bigip_inventory_cursor_free(const bigip_inventory_cursor *cursor);
 /** A transaction: a draft bound to a device and its journal. */
 typedef struct bigip_transaction bigip_transaction;
 /** A preview: the changes, the units and the blockers. */

@@ -113,3 +113,24 @@ if (link.state == bigip::InventorySnapshot::LinkState::resolved) {
 The view shares ownership of the snapshot. Keep the snapshot alive while
 using a borrowed link target. A pool outside the captured scope remains
 `not_loaded`. These lookups send no device requests. Capture times may differ.
+
+### Page through a snapshot
+
+Start a scan with `InventorySnapshot::scan` and query it with a positive page
+size. A scan retains its view and can outlive the snapshot. Omitting the
+field list keeps every observed field. Supplying an empty field list keeps
+identity and provenance.
+
+```cpp
+auto scan = snapshot.scan({"ltm/pool", "Common"});
+auto first = scan.page(100);
+if (auto cursor = first.next()) {
+    auto second = scan.page(100, &*cursor);
+}
+```
+
+`InventoryPage::next` gives an owning continuation usable after the page is
+released. Use it with its original scan. The page owns its observations.
+`InventoryScan::has_coverage` reports source coverage separately from page
+exhaustion. A projected REST snapshot can exhaust its pages with unknown
+collection coverage.

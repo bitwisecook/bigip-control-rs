@@ -6,6 +6,7 @@
 //! Pin a loaded Adaptor view or assemble bounded REST projections. A new
 //! capture starts a new revision. Paging and link lookups make no device requests.
 
+use std::borrow::Cow;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::num::NonZeroUsize;
@@ -241,6 +242,26 @@ impl<'a> Row<'a> {
         &self.observation.provenance
     }
 
+    /// Copies the selected fields, presence and provenance for an owning consumer.
+    /// Child observations and blocks are available through separate queries.
+    #[must_use]
+    pub fn to_observation(self) -> Observation {
+        let record = self.observation;
+        let mut result = Observation::present(
+            &record.authority,
+            record.key.clone(),
+            record.provenance.clone(),
+        );
+        result.presence.clone_from(&record.presence);
+        for (name, state, _) in self.fields() {
+            result.fields.insert(name.into(), state.clone());
+            if let Some(source) = record.sources.get(name) {
+                result.sources.insert(name.into(), source.clone());
+            }
+        }
+        result
+    }
+
     /// Each selected and observed field with its actual source. A field without
     /// an observed state is omitted, so it cannot be confused with an unset field.
     pub fn fields(self) -> impl Iterator<Item = (&'a str, &'a FieldState, &'a Provenance)> {
@@ -280,11 +301,12 @@ pub struct Page<'a> {
 /// and keeps their original field values, names and provenance.
 #[derive(Clone)]
 pub struct Inventory<'a> {
-    snapshot: Snapshot<'a>,
+    view: Cow<'a, View>,
+    revision: Revision,
     query: Query,
     scan: Arc<()>,
     complete: bool,
-    rows: Arc<[&'a Observation]>,
+    rows: Arc<[ObservationPath]>,
 }
 
 impl fmt::Debug for Inventory<'_> {
@@ -322,34 +344,64 @@ impl<'a> Inventory<'a> {
         }
         call.check()?;
         let view = snapshot.view();
-        let mut rows = BTreeMap::new();
+        let mut builder = IndexBuilder {
+            call,
+            authority: view.authority(),
+            query: &query,
+            rows: BTreeMap::new(),
+        };
         for observation in view.observations().values() {
-            index(call, view.authority(), &query, observation, &mut rows)?;
+            builder.visit(&observation.key, observation, &mut Vec::new())?;
         }
         let complete = view.is_complete(&query.kind)
             && view.refusal(&query.kind).is_none()
-            && !rows
+            && !builder
+                .rows
                 .values()
-                .any(|row| matches!(row.presence, Presence::Unknown(_)));
+                .any(|(row, _)| matches!(row.presence, Presence::Unknown(_)));
+        let rows = builder.rows.into_values().map(|(_, path)| path).collect();
+        call.check()?;
         Ok(Self {
-            snapshot,
+            view: Cow::Borrowed(view),
+            revision: snapshot.revision,
             query,
             scan: Arc::new(()),
             complete,
-            rows: rows.into_values().collect(),
+            rows,
         })
+    }
+
+    /// Keeps the immutable view alive independently of the snapshot handle.
+    /// This keeps the original revision, scan and continuations. Observations
+    /// are shared with the view rather than cloned.
+    #[must_use]
+    pub fn into_owned(self) -> Inventory<'static> {
+        Inventory {
+            view: Cow::Owned(self.view.into_owned()),
+            revision: self.revision,
+            query: self.query,
+            scan: self.scan,
+            complete: self.complete,
+            rows: self.rows,
+        }
+    }
+
+    /// The revision shared by scans from the same pinned snapshot.
+    #[must_use]
+    pub fn revision(&self) -> &Revision {
+        &self.revision
     }
 
     /// The configuration authority used to load this observation.
     #[must_use]
     pub fn authority(&self) -> &str {
-        self.snapshot.view().authority()
+        self.view.authority()
     }
 
     /// When the oldest answer in the view was read, if the source recorded it.
     #[must_use]
     pub fn read_at(&self) -> Option<SystemTime> {
-        self.snapshot.view().read_at()
+        self.view.read_at()
     }
 
     /// Whether the original load proved coverage of this collection. A named
@@ -362,7 +414,7 @@ impl<'a> Inventory<'a> {
     /// The source refusal for the queried kind, if the original load carried it.
     #[must_use]
     pub fn refusal(&self) -> Option<&ReadRefusal> {
-        self.snapshot.view().refusal(&self.query.kind)
+        self.view.refusal(&self.query.kind)
     }
 
     /// Reads up to `limit` rows. Pass no continuation for the first page.
@@ -390,15 +442,22 @@ impl<'a> Inventory<'a> {
         };
         let end = start.saturating_add(limit.get()).min(self.rows.len());
         let mut rows = Vec::with_capacity(end - start);
-        for observation in &self.rows[start..end] {
+        for path in &self.rows[start..end] {
             call.check()?;
+            let observation = path.lookup(&self.view).ok_or_else(|| {
+                Problem::new(
+                    Class::Internal,
+                    "bigip.interface.conflict",
+                    "a row is missing from its pinned view",
+                )
+            })?;
             rows.push(Row {
                 observation,
                 fields: self.query.fields.as_ref(),
             });
         }
         Ok(Page {
-            revision: self.snapshot.revision().clone(),
+            revision: self.revision.clone(),
             rows,
             next: (end < self.rows.len()).then(|| Continuation {
                 scan: Arc::clone(&self.scan),
@@ -408,43 +467,73 @@ impl<'a> Inventory<'a> {
     }
 }
 
-fn index<'a>(
-    call: &Call,
-    authority: &str,
-    query: &Query,
-    observation: &'a Observation,
-    rows: &mut BTreeMap<&'a ObjectRef, &'a Observation>,
-) -> Result<(), Problem> {
-    call.check()?;
-    if observation.key.kind == query.kind
-        && query
-            .partition
-            .as_ref()
-            .is_none_or(|part| in_partition(&observation.key, part))
-    {
-        if &*observation.authority != authority {
-            return Err(Problem::new(
-                Class::Integrity,
-                "bigip.inventory.authority",
-                "an inventory record belongs to a different configuration authority",
-            )
-            .target(observation.key.to_string()));
-        }
-        if let Some(previous) = rows.insert(&observation.key, observation)
-            && previous != observation
+struct ObservationPath {
+    root: ObjectRef,
+    parts: Vec<Box<str>>,
+}
+
+impl ObservationPath {
+    fn lookup<'a>(&self, view: &'a View) -> Option<&'a Observation> {
+        self.parts
+            .iter()
+            .try_fold(view.observation(&self.root)?, |row, part| {
+                row.parts.get(part)
+            })
+    }
+}
+
+struct IndexBuilder<'a, 'q> {
+    call: &'q Call,
+    authority: &'a str,
+    query: &'q Query,
+    rows: BTreeMap<&'a ObjectRef, (&'a Observation, ObservationPath)>,
+}
+
+impl<'a> IndexBuilder<'a, '_> {
+    fn visit(
+        &mut self,
+        root: &ObjectRef,
+        observation: &'a Observation,
+        parts: &mut Vec<&'a str>,
+    ) -> Result<(), Problem> {
+        self.call.check()?;
+        if observation.key.kind == self.query.kind
+            && self
+                .query
+                .partition
+                .as_ref()
+                .is_none_or(|part| in_partition(&observation.key, part))
         {
-            return Err(Problem::new(
-                Class::Integrity,
-                "bigip.inventory.duplicate",
-                "the observation contains conflicting records for one inventory key",
-            )
-            .target(observation.key.to_string()));
+            if observation.authority.as_ref() != self.authority {
+                return Err(Problem::new(
+                    Class::Integrity,
+                    "bigip.inventory.authority",
+                    "an inventory record belongs to a different configuration authority",
+                )
+                .target(observation.key.to_string()));
+            }
+            let path = ObservationPath {
+                root: root.clone(),
+                parts: parts.iter().map(|part| (*part).into()).collect(),
+            };
+            if let Some((previous, _)) = self.rows.insert(&observation.key, (observation, path))
+                && previous != observation
+            {
+                return Err(Problem::new(
+                    Class::Integrity,
+                    "bigip.inventory.duplicate",
+                    "the observation contains conflicting records for one inventory key",
+                )
+                .target(observation.key.to_string()));
+            }
         }
+        for (name, part) in &observation.parts {
+            parts.push(name);
+            self.visit(root, part, parts)?;
+            parts.pop();
+        }
+        Ok(())
     }
-    for part in observation.parts.values() {
-        index(call, authority, query, part, rows)?;
-    }
-    Ok(())
 }
 
 fn in_partition(key: &ObjectRef, expected: &str) -> bool {
@@ -560,6 +649,52 @@ mod tests {
             (mismatch.class, mismatch.code.as_str()),
             (Class::Stale, "bigip.inventory.continuation")
         );
+    }
+
+    #[test]
+    fn owned_scan_retains_the_view_and_continuation_after_the_original_scope() {
+        let call = Call::new();
+        let kind = Kind::new("ltm/pool");
+        let parent = ObjectRef::new(kind, "/Shop/owner");
+        let part_kind = Kind::new("ltm/pool/members");
+        let scan;
+        let continuation;
+        let revision;
+        {
+            let mut owner = observation("edge", parent.clone());
+            for name in ["/Shop/a:80", "/Shop/b:80"] {
+                let key = ObjectRef::part(parent.clone(), part_kind.clone(), name);
+                let mut part = observation("edge", key);
+                part.fields
+                    .insert("ratio".into(), FieldState::explicit(Value::from(2)));
+                owner.parts.insert(format!("member {name}").into(), part);
+            }
+            let view = view("edge", Coverage::Kinds(BTreeSet::new()), vec![owner]);
+            let snapshot = Snapshot::new(&view);
+            let indexed = snapshot
+                .scan(
+                    &call,
+                    Query {
+                        kind: part_kind,
+                        partition: Some("Shop".into()),
+                        fields: Some(BTreeSet::new()),
+                    },
+                )
+                .unwrap();
+            let page = indexed.page(&call, NonZeroUsize::MIN, None).unwrap();
+            assert_eq!(page.rows[0].key().name.as_deref(), Some("/Shop/a:80"));
+            assert!(page.rows[0].to_observation().fields.is_empty());
+            continuation = page.next.unwrap();
+            revision = page.revision;
+            scan = indexed.into_owned();
+        }
+        let page = scan
+            .page(&call, NonZeroUsize::MIN, Some(&continuation))
+            .unwrap();
+        assert_eq!(page.revision, revision);
+        assert_eq!(page.rows[0].key().name.as_deref(), Some("/Shop/b:80"));
+        assert!(page.next.is_none());
+        assert!(!scan.is_complete());
     }
 
     #[test]
