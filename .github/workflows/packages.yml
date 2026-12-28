@@ -330,6 +330,8 @@ jobs:
           revision=$(git rev-parse HEAD)
           printf '%s\n' "$revision" > dist/pages/source-revision.txt
           make docs-native SOURCE_REF="$revision"
+          version=$(python3 tools/package-bindings.py --version)
+          printf 'v%s-%s+g%s\n' "$version" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)" > dist/pages/version.txt
           printf '%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > dist/pages/rendered-at.txt
       - name: Verify the rendered manuals
         run: |
