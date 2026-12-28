@@ -22,10 +22,11 @@ use bigip_control::driver::{
 use bigip_control::stats::{Facet, Reading, SourceId};
 use bigip_control::transport::{Connection, file::Bytes};
 use bigip_control::{
-    Call, Class, Desired, Error, FieldState, Kind, ObjectRef, Observation, Presence, Problem, Read,
+    Call, Class, Desired, Error, Kind, ObjectRef, Problem, Read,
     Value, View,
 };
-use serde_json::{Map, Value as Json, json};
+use bigip_control_protocol::observation::{observation_out, value_out};
+use serde_json::{Value as Json, json};
 use wasm_bindgen::prelude::*;
 
 type Outcome<T> = Result<T, Error>;
@@ -95,60 +96,6 @@ fn value_in(value: &Json) -> Outcome<Option<Value>> {
             _ => return Err(invalid("a value is a flag, a number, a text or a list")),
         },
     }))
-}
-
-/// A value out: the type and the value. An integer is text, so that a value
-/// past 2^53 stays exact.
-fn value_out(value: &Value) -> Json {
-    match value {
-        Value::Text(text) => json!({"type": "text", "value": text.as_ref()}),
-        Value::Integer(n) => json!({"type": "integer", "value": n.to_string()}),
-        Value::Flag(flag) => json!({"type": "flag", "value": flag}),
-        Value::Address(address) => json!({"type": "address", "value": address.to_string()}),
-        Value::Endpoint(endpoint) => json!({"type": "endpoint", "value": endpoint.to_string()}),
-        Value::List(items) => {
-            json!({"type": "list", "value": items.iter().map(value_out).collect::<Vec<_>>()})
-        }
-    }
-}
-
-fn key_out(key: &ObjectRef) -> Json {
-    json!({"kind": key.kind.path(), "name": key.name.as_deref()})
-}
-
-fn observation_out(observation: &Observation) -> Json {
-    let fields: Map<String, Json> = observation
-        .fields
-        .iter()
-        .map(|(name, state)| {
-            let field = match state {
-                FieldState::Known { value, .. } => {
-                    json!({"state": "known", "value": value_out(value)})
-                }
-                FieldState::ExplicitNull => json!({"state": "null"}),
-                FieldState::Unset => json!({"state": "unset"}),
-                FieldState::Unread(_) => json!({"state": "unread"}),
-                FieldState::Opaque(raw) => json!({"state": "opaque", "raw": raw}),
-            };
-            (name.to_string(), field)
-        })
-        .collect();
-    json!({
-        "key": key_out(&observation.key),
-        "source": observation.provenance.source,
-        "presence": match observation.presence {
-            Presence::Present => "present",
-            Presence::Absent => "absent",
-            Presence::Unknown(_) => "unknown",
-        },
-        "revision": observation.provenance.revision.map(|r| r.to_string()),
-        "fields": fields,
-        "parts": observation
-            .parts
-            .iter()
-            .map(|(name, part)| json!([name, observation_out(part)]))
-            .collect::<Vec<_>>(),
-    })
 }
 
 fn texts(value: &Json, what: &str) -> Outcome<Vec<String>> {

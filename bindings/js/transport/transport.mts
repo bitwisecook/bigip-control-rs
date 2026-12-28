@@ -7,6 +7,8 @@ import { waitDriver } from "../adaptor/drivers.mjs";
 import type { DriverSettings } from "../adaptor/drivers.mjs";
 import { rangeError } from "../adaptor/errors.mjs";
 import type { DriverOptions } from "../adaptor/run.mjs";
+import { inventoryOf, inventorySelection } from "../driver/inventory.mjs";
+import type { InventoryRequest, RestInventory } from "../driver/inventory.mjs";
 import { applicationsOf, checkOf, declaredPath, readOf } from "../driver/declared.mjs";
 import type {
   DeclaredApplicationRead, DeclaredApplications, DeclaredCheck, DeclaredPlan,
@@ -93,6 +95,11 @@ export class RestDriver extends ConnectedDriver {
   /** Read the two legs of each connection to a listener port, from 0 to 65535. */
   async sampleConnections(listenerPort: number, options?: DriverOptions): Promise<ConnectionSample> {
     return waitDriver(this, "connection_sample", { listener_port: portOf(listenerPort) }, options, connectionSampleOf);
+  }
+
+  /** Read selected configuration fields and generations for discovery. */
+  async inventory(request: InventoryRequest, options?: DriverOptions): Promise<RestInventory> {
+    return waitDriver(this, "rest_inventory", inventorySelection(request), options, inventoryOf);
   }
 
   /** Read the path of each application of the Declarative API. */
