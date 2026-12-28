@@ -5769,6 +5769,18 @@ rust_feature = "document-types"
 scope = "Compile a named AS3 tenant into a checked workload transaction."
 owner = "SDK engine integration"
 
-[parity_contract.open]
-swift = "Expose preparation of an AS3 tenant workload transaction."
-kotlin = "Expose preparation of an AS3 tenant workload transaction."
+[parity_contract.bindings.c]
+symbol = "bigip_device_as3_workload"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/adaptor/adaptor_test.c"
+
+[parity_contract.bindings.swift]
+symbol = "Device.as3Workload"
+source = "bindings/swift/Sources/BigipAdaptor/DeviceWorkloads.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/AdaptorTests.swift"
+
+[parity_contract.bindings.kotlin]
+symbol = "Device.as3Workload"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+manual = "bindings/kotlin/docs/application-and-estate.html#review-an-as3-tenant"

@@ -312,6 +312,28 @@ JNIEXPORT jlong NATIVE(deviceDeclaredWorkload)(JNIEnv *env, jclass type, jlong d
     return HANDLE(tx);
 }
 
+JNIEXPORT jlong NATIVE(deviceAs3Workload)(JNIEnv *env, jclass type, jlong device,
+    jbyteArray document, jbyteArray tenant, jbyteArray owner, jbyteArray request_id
+) {
+    (void)type;
+    char *text = jni_copy_text(env, document);
+    char *partition = text == NULL ? NULL : jni_copy_text(env, tenant);
+    char *name = partition == NULL ? NULL : jni_copy_text(env, owner);
+    char *id = name == NULL || request_id == NULL ? NULL : jni_copy_text(env, request_id);
+    bigip_transaction *tx = NULL;
+    bigip_error *error = NULL;
+    if (name != NULL && (request_id == NULL || id != NULL) &&
+        bigip_device_as3_workload(POINTER(bigip_device, device), text, partition, name, id,
+                                  &tx, &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+    }
+    free(id);
+    free(name);
+    free(partition);
+    free(text);
+    return HANDLE(tx);
+}
+
 JNIEXPORT jlong NATIVE(deviceOnboarding)(JNIEnv *env, jclass type, jlong device, jbyteArray reviewed,
                                            jbyteArray secret, jbyteArray source, jbyteArray version,
                                            jbyteArray request_id) {

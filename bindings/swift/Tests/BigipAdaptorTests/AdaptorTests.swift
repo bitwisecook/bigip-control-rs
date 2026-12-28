@@ -246,6 +246,29 @@ final class Counter: Sendable {
         #expect(lab.ratio(pool: pool, member: web1) == 2)
     }
 
+    @Test func anAS3DraftIsLocalAndComparisonNeedsAnAS3Route() async throws {
+        let driver = ForwardingExchange(device: try fixture(), verifiesTLS: true)
+        let adaptor = try await Adaptor.open(["east-a": try RestDriver(.exchange(driver))])
+        let device = try adaptor.device("east-a")
+        let declaration = """
+            {"class":"ADC","schemaVersion":"3.50.0","Shop":{"class":"Tenant",
+             "Web":{"class":"Application","template":"generic"}}}
+            """
+        let before = driver.calls.value.load(ordering: .relaxed)
+        let draft = try device.as3Workload(declaration, tenant: "Shop", owner: "payments", requestID: "shop-as3")
+        #expect(draft.requestID == "shop-as3")
+        #expect(draft.run == nil)
+        #expect(!(try draft.preview()).isReady)
+        #expect(await code {
+            _ = try device.as3Workload(declaration, tenant: "Other", owner: "payments")
+        } == "bigip.preview.path")
+        #expect(driver.calls.value.load(ordering: .relaxed) == before)
+
+        await #expect(throws: BigipError.self) { try await draft.compare() }
+        #expect(draft.run == nil)
+        #expect(driver.writes.value.load(ordering: .relaxed) == 0)
+    }
+
     @Test func aTransactionCommitsAndReverts() async throws {
         let lab = try fixture()
         let adaptor = try await openFixture(lab)
