@@ -557,7 +557,11 @@ def swift_package(package, scratch, env):
     run("swift", "test", cwd=root / "swift", env=swift_env)
     consumer = root / "swift/Examples/Consumer"
     output = run("swift", "run", "-q", "Consumer", cwd=consumer, env=swift_env, capture=True)
-    assert "committed: true" in output and "reverted: true" in output, output
+    assert {
+        "preview: ratio 2 -> 5",
+        "commit: ratio 5, run committed",
+        "revert: ratio 2, neighbour ratio 1",
+    }.issubset(output.splitlines()), output
     fixtures = ROOT / "fixtures/estate"
     estate = run("swift", "run", "-q", "EstatePlanning",
                  fixtures / "checkout-two-site-release.json",
