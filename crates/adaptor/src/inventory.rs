@@ -171,7 +171,7 @@ impl ProjectedSnapshot {
             read_at = read_at.min(capture.read_at);
             for row in capture.observations {
                 call.check()?;
-                if &*row.authority != authority {
+                if *row.authority != authority {
                     return Err(Problem::new(
                         Class::Integrity,
                         "bigip.inventory.authority",
