@@ -260,7 +260,7 @@ pub use bigip_adaptor::projection;
 /// ```
 pub mod managed {
     pub use bigip_adaptor::codec::archive::{ArchiveCodec, ManagedArchive};
-    pub use bigip_adaptor::codec::rest::ManagedReads;
+    pub use bigip_adaptor::codec::rest::{InventoryRequest, ManagedReads, ProjectedInventory};
     pub use bigip_adaptor::codec::tmsh::managed_read;
 }
 /// Statistics facets, typed samples and catalogue identities.
