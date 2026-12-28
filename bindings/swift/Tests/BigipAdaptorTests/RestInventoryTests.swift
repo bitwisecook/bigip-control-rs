@@ -3,6 +3,7 @@
 
 import BigipAdaptor
 import BigipDriver
+import BigipErrors
 import BigipTransport
 import Testing
 
@@ -40,4 +41,82 @@ import Testing
     let row = try #require(inventory.observations.first)
     #expect(row.key.name == "/Common/probe" && row.revision == 12)
     #expect(row.fields.count == 1 && row.field("interval")?.state == .known(.integer(5)))
+}
+
+@Test func aRestDriverAssemblesOneInventorySnapshot() async throws {
+    let partition = "&%24filter=partition%20eq%20Common"
+    let pools = "/mgmt/tm/ltm/pool?%24select=description%2CfullPath%2Cgeneration%2Cname%2Cpartition"
+        + partition + "&%24top=2&%24skip=0"
+    let listeners = "/mgmt/tm/ltm/virtual?%24select=fullPath%2Cgeneration%2Cname%2Cpartition%2Cpool"
+        + partition + "&%24top=3&%24skip=0"
+    let connection = try Connection.exchange { request in
+        #expect(request.method == "GET")
+        let body: String
+        switch request.target {
+        case "/mgmt/tm/sys/version":
+            body = """
+                {"entries":{"version":{"nestedStats":{"entries":{
+                    "Version":{"description":"21.1.0.1"},"Build":{"description":"0.0.26"}}}}}}
+                """
+        case "/mgmt/tm/cm/device":
+            body = #"{"items":[{"selfDevice":true,"machineId":"lab"}]}"#
+        case pools:
+            body = """
+                {"kind":"tm:ltm:pool:poolcollectionstate","totalItems":1,"items":[
+                    {"name":"back","partition":"Common","fullPath":"/Common/back",
+                     "generation":42,"description":"backend"}]}
+                """
+        case listeners:
+            body = """
+                {"kind":"tm:ltm:virtual:virtualcollectionstate","totalItems":2,"items":[
+                    {"name":"front","partition":"Common","fullPath":"/Common/front",
+                     "generation":7,"pool":"/Common/back"},
+                    {"name":"pending","partition":"Common","fullPath":"/Common/pending",
+                     "generation":9,"pool":"/Common/missing"}]}
+                """
+        default:
+            Issue.record("Unexpected route: \(request.target)")
+            return Response(status: 404, headers: [], body: [])
+        }
+        return Response(status: 200, headers: [Header("Content-Type", "application/json")], body: Array(body.utf8))
+    }
+    let driver = try RestDriver(connection)
+    let pool = InventoryRequest(
+        authority: "site", kind: "ltm/pool", partition: "Common",
+        fields: ["description"], pageSize: 2, maxRows: 2)
+    let virtual = InventoryRequest(
+        authority: "site", kind: "ltm/virtual", partition: "Common",
+        fields: ["default-pool"], pageSize: 3, maxRows: 3)
+    let front = Key(kind: "ltm/virtual", name: "/Common/front")
+    let pending = Key(kind: "ltm/virtual", name: "/Common/pending")
+    let backend = Key(kind: "ltm/pool", name: "/Common/back")
+    let retained: View
+    do {
+        let captured = try await driver.inventorySnapshot([pool, virtual])
+        #expect(captured.member == "machineId:lab" && captured.version == "21.1.0.1")
+        #expect(captured.build == "0.0.26" && captured.readAt.timeIntervalSince1970 > 0)
+        #expect(captured.view.count == 3 && captured.view.authority == "site")
+        switch try captured.link(from: front, field: "default-pool") {
+        case .resolved(let observation):
+            #expect(observation.key == backend && observation == captured.view[backend])
+            #expect(observation.revision == 42)
+        default:
+            Issue.record("The observed pool did not resolve")
+        }
+        guard case .notLoaded = try captured.link(from: pending, field: "default-pool"),
+              case .notLoaded = try captured.link(from: front, field: "rules")
+        else {
+            Issue.record("An unread link was treated as known")
+            return
+        }
+        retained = captured.view
+    }
+    #expect(retained[backend]?.revision == 42)
+    #expect(retained.refused.isEmpty)
+    do {
+        _ = try await driver.inventorySnapshot([pool, pool])
+        Issue.record("Duplicate pool observations were accepted")
+    } catch let error as BigipError {
+        #expect(error.code == "bigip.inventory.duplicate")
+    }
 }

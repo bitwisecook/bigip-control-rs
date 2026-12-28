@@ -5878,3 +5878,8 @@ fixture = "bindings/cpp/tests/transport/driver_test.cpp"
 symbol = "RestDriver.InventorySnapshot"
 source = "bindings/go/adaptor/native/inventory.go"
 fixture = "bindings/go/adaptor/native/raw_test.go"
+
+[parity_contract.bindings.swift]
+symbol = "RestDriver.inventorySnapshot(_:providers:)"
+source = "bindings/swift/Sources/BigipAdaptor/RestInventory.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/RestInventoryTests.swift"
