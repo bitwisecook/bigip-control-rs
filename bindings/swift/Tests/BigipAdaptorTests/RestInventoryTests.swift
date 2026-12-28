@@ -5,6 +5,7 @@ import BigipAdaptor
 import BigipDriver
 import BigipErrors
 import BigipTransport
+import Synchronization
 import Testing
 
 @Test func aRestDriverProjectsRunningInventory() async throws {
@@ -49,7 +50,9 @@ import Testing
         + partition + "&%24top=2&%24skip=0"
     let listeners = "/mgmt/tm/ltm/virtual?%24select=fullPath%2Cgeneration%2Cname%2Cpartition%2Cpool"
         + partition + "&%24top=3&%24skip=0"
+    let requests = Mutex(0)
     let connection = try Connection.exchange { request in
+        requests.withLock { $0 += 1 }
         #expect(request.method == "GET")
         let body: String
         switch request.target {
@@ -90,29 +93,66 @@ import Testing
     let front = Key(kind: "ltm/virtual", name: "/Common/front")
     let pending = Key(kind: "ltm/virtual", name: "/Common/pending")
     let backend = Key(kind: "ltm/pool", name: "/Common/back")
-    let retained: View
+    let scan: InventoryScan
+    let allFields: InventoryScan
     do {
-        let captured = try await driver.inventorySnapshot([pool, virtual])
-        #expect(captured.member == "machineId:lab" && captured.version == "21.1.0.1")
-        #expect(captured.build == "0.0.26" && captured.readAt.timeIntervalSince1970 > 0)
-        #expect(captured.view.count == 3 && captured.view.authority == "site")
-        switch try captured.link(from: front, field: "default-pool") {
-        case .resolved(let observation):
-            #expect(observation.key == backend && observation == captured.view[backend])
-            #expect(observation.revision == 42)
-        default:
-            Issue.record("The observed pool did not resolve")
+        let retained: View
+        do {
+            let captured = try await driver.inventorySnapshot([pool, virtual])
+            #expect(captured.member == "machineId:lab" && captured.version == "21.1.0.1")
+            #expect(captured.build == "0.0.26" && captured.readAt.timeIntervalSince1970 > 0)
+            #expect(captured.view.count == 3 && captured.view.authority == "site")
+            switch try captured.link(from: front, field: "default-pool") {
+            case .resolved(let observation):
+                #expect(observation.key == backend && observation == captured.view[backend])
+                #expect(observation.revision == 42)
+            default:
+                Issue.record("The observed pool did not resolve")
+            }
+            guard case .notLoaded = try captured.link(from: pending, field: "default-pool"),
+                  case .notLoaded = try captured.link(from: front, field: "rules")
+            else {
+                Issue.record("An unread link was treated as known")
+                return
+            }
+            scan = try await captured.scan(InventoryQuery(kind: "ltm/virtual", partition: "Common", fields: []))
+            allFields = try await captured.scan(InventoryQuery(kind: "ltm/virtual"))
+            retained = captured.view
         }
-        guard case .notLoaded = try captured.link(from: pending, field: "default-pool"),
-              case .notLoaded = try captured.link(from: front, field: "rules")
-        else {
-            Issue.record("An unread link was treated as known")
-            return
-        }
-        retained = captured.view
+        #expect(retained[backend]?.revision == 42)
+        #expect(retained.refused.isEmpty)
     }
-    #expect(retained[backend]?.revision == 42)
-    #expect(retained.refused.isEmpty)
+    let before = requests.withLock { $0 }
+    #expect(scan.sharesRevision(with: allFields))
+    #expect(!scan.hasCoverage)
+
+    let cursor: InventoryCursor
+    do {
+        let first = try await scan.page(limit: 1)
+        let listener = try #require(first.rows.first)
+        #expect(first.rows.count == 1 && listener.key == front)
+        #expect(listener.field("default-pool") == nil)
+        cursor = try #require(first.next)
+    }
+    do {
+        _ = try await allFields.page(limit: 1, after: cursor)
+        Issue.record("A different scan accepted the cursor")
+    } catch let error as BigipError {
+        #expect(error.code == "bigip.inventory.continuation")
+    }
+    let cancelled = Task {
+        withUnsafeCurrentTask { $0?.cancel() }
+        return try await scan.page(limit: 1, after: cursor)
+    }
+    let ended = await cancelled.result
+    #expect(throws: CancellationError.self) { try ended.get() }
+    let second = try await scan.page(limit: 1, after: cursor)
+    #expect(second.rows.map(\.key) == [pending] && second.next == nil)
+    let full = try await allFields.page(limit: 2)
+    #expect(full.rows.map(\.key) == [front, pending] && full.next == nil)
+    #expect(full.rows.first?.field("default-pool")?.state == .known(.text("/Common/back")))
+    #expect(requests.withLock { $0 } == before)
+
     do {
         _ = try await driver.inventorySnapshot([pool, pool])
         Issue.record("Duplicate pool observations were accepted")
