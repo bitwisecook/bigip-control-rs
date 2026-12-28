@@ -170,7 +170,7 @@ jobs:
         id: swift-restored
         if: steps.swift-cache.outputs.cache-hit == 'true'
         run: |
-          if python3 tools/build-swift-reference.py --check-archive "$RUNNER_TEMP/swift-api.tar.gz"; then
+          if python3 tools/build-swift-reference.py --check-archive "$RUNNER_TEMP/swift-api.tar.gz" --hosting-base-path "${BIGIP_DOCS_SITE#https://bitwisecook.github.io/}swift-api"; then
             echo 'usable=true' >> "$GITHUB_OUTPUT"
           else
             echo '::warning::Swift reference cache archive is incomplete. Rendering it again.'
@@ -184,7 +184,7 @@ jobs:
         if: steps.swift-restored.outputs.usable != 'true'
         run: |
           COPYFILE_DISABLE=1 tar -czf "$RUNNER_TEMP/swift-api.tar.gz" -C "$RUNNER_TEMP/swift-api" .
-          python3 tools/build-swift-reference.py --check-archive "$RUNNER_TEMP/swift-api.tar.gz"
+          python3 tools/build-swift-reference.py --check-archive "$RUNNER_TEMP/swift-api.tar.gz" --hosting-base-path "${BIGIP_DOCS_SITE#https://bitwisecook.github.io/}swift-api"
       - name: Cache the verified Swift native archive
         if: github.ref == 'refs/heads/main' && steps.swift-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
