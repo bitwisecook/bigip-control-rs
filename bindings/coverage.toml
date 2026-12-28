@@ -5545,9 +5545,17 @@ rust_feature = "ssh"
 scope = "Select the explicit authenticated Bash route for native tmsh."
 owner = "SDK transport integration"
 
-[parity_contract.open]
-swift = "Add a native constructor for the authenticated Bash route."
-kotlin = "Add a native constructor for the authenticated Bash route."
+[parity_contract.bindings.swift]
+symbol = "Connection.tmshOverBash"
+source = "bindings/swift/Sources/BigipTransport/Connection.swift"
+
+[parity_contract.bindings.java]
+symbol = "Connection.tmshOverBash"
+source = "bindings/java/src/io/github/bitwisecook/bigip/transport/Connection.java"
+
+[parity_contract.bindings.kotlin]
+symbol = "Connection.tmshOverBash"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/transport/Connection.kt"
 
 [[parity_contract]]
 id = "driver.ordered"

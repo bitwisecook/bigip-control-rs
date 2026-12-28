@@ -580,8 +580,16 @@ suspend fun aRestDriverProjectsRunningInventory() {
         row.value("interval").orElseThrow() == Value.Number(5))
 }
 
+private fun tmshOverBashRequiresNativeSsh() {
+    val ssh = Connection.ssh("bigip.invalid", "admin", Path.of("known_hosts"))
+    TmshDriver(Connection.tmshOverBash(ssh))
+    val refused = expect<BigipException> { Connection.tmshOverBash(Connection.https("bigip.invalid", "admin")) }
+    check(refused.code() == "bigip.connection.carrier") { refused.code() }
+}
+
 fun main() = runBlocking {
     aRestDriverProjectsRunningInventory()
+    tmshOverBashRequiresNativeSsh()
     aLoadAndATransactionBlock()
     aNamedEntryIsAddedOrDeleted()
     anAdoptionClaimsAndBlocksAnotherOwner()
