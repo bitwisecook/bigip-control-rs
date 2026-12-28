@@ -44,6 +44,7 @@ when the deployment proves ownership and the retirement policy permits it.
 | Kubernetes | All EndpointSlices for a named Service and port in one cluster. Evaluate ready, serving and terminating as separate conditions. | Request a change through a scoped rollout controller. |
 | Docker | Labelled containers on an approved engine and network. Select an explicitly published host port or a container address reachable from the serving BIG-IP. | Start or retire a container owned by the deployment through the host integration. |
 | Consul | Service instances and health results in one datacentre and namespace. A result filtered by access policy cannot prove absence. | Change maintenance state for an owned registration. |
+| DNS | A name and resolver view for A or AAAA records, or an SRV service name. Use the configured service port for address records and the record port for SRV. | Publish or retire an exact owned record set through the zone provider. |
 | Custom | A versioned provider that emits the same observation contract. | A declared action with a scoped target and a defined readback. |
 
 See [AWS Cloud Map discovery](https://docs.aws.amazon.com/cloud-map/latest/api/API_DiscoverInstances.html),
@@ -56,6 +57,55 @@ language. Native, AS3, iApp, iApp LX and declared workloads use the appropriate
 owner for the pool. For example, an AS3-owned pool changes through the
 declaration. If the owner cannot express a required member change or drain,
 report the missing capability before apply.
+
+## Resolve members with DNS
+
+The application specifies a DNS name and record types. The estate selects
+the resolver view and traffic address space. Use the same view that
+represents the BIG-IP serving network. A public answer and an internal
+answer for the same name can represent different backends.
+
+For A and AAAA, use the configured service port. For SRV, resolve each
+target to eligible addresses and keep its port, priority and weight as
+separate fields. A policy can translate SRV priority and weight to the
+BIG-IP writer's capabilities. Without a qualified mapping, report the gap
+before apply. A target of `.` marks the service as unavailable. DNS
+observations alone do not prove instance identity or health. Where address
+reuse matters, require identity from a separate source.
+
+Keep the observed record sets, lookup time and remaining TTL. For an alias
+chain or SRV target, expire the derived endpoint at the earliest expiry of
+its dependencies. Refresh before expiry where possible. If a target lookup
+fails or a resolver gives a partial or stale answer, hold membership changes.
+Treat a negative answer for one type separately from a missing name. Accept
+an empty set for retirement only when the configured DNS view can establish
+absence for the entire query scope and the workload permits it. A timeout,
+server failure or refused query cannot supply that evidence.
+
+A DNS-backed pool has one membership owner. Use either the SDK reconciler or
+a qualified native BIG-IP dynamic member mechanism. Keep discovered endpoint
+names independent of the public record the same workload controls. Validate
+dependencies so publishing the service cannot feed its own pool.
+
+See [SRV records](https://www.rfc-editor.org/rfc/rfc2782) and
+[negative DNS caching](https://www.rfc-editor.org/rfc/rfc2308).
+
+## Publish managed DNS records
+
+Treat DNS publication as a separate provider action. The estate identifies
+the zone, the view and the scoped writer. The workload specifies the owner
+name, record type, desired values, TTL and any routing policy. The owner
+claim and expected prior record set apply only to that scope. A provider can
+use a zone service such as Route 53. BIG-IP DNS (GTM) uses its existing
+separate DNS authority and execution path.
+
+Verify the target and required BIG-IP health before publishing. Retain the
+provider change ID, verify the expected record set at the authority and
+observe the client-facing resolver view when the release requires it.
+Authoritative confirmation and recursive cache visibility are separate
+observations. Allow time for clients that still cache the old record before
+retiring its backend. Use the same checked publication and verification
+path for rollback. See [Route 53 change status](https://docs.aws.amazon.com/Route53/latest/APIReference/API_GetChange.html).
 
 ## Snapshot and plan
 
@@ -126,9 +176,11 @@ endpoint is available.
    EndpointSlice reader outside the core and prove membership and monitor
    state on an isolated estate. Include source unavailability and a rollout
    that would reduce capacity below the configured limit.
-3. Add AWS, Docker and Consul readers against the same snapshot contract.
-   Qualify at least one complete snapshot, one known empty snapshot and one
-   partial or denied result for each source.
+3. Add DNS, AWS, Docker and Consul readers against the same snapshot
+   contract. Qualify complete, known empty and partial or denied results.
+   For DNS, also test split views, SRV dependencies, TTL expiry and failed
+   lookups. Test record publication separately with provider and client
+   view verification.
 4. Add one managed Kubernetes rollout with durable provider and BIG-IP
    evidence. Test missed replies, recovery after restart and a failed drain.
    Qualify additional provider actions and workload writers separately.
