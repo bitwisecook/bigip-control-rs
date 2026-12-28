@@ -8,6 +8,12 @@ on:
   pull_request:
     paths-ignore: ['docs/**', '**/*.md']
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      source_revision:
+        description: Exact SDK commit to render for the shared site
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -16,9 +22,13 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  SHARED_PAGES: ${{ inputs.source_revision != '' }}
+  BIGIP_DOCS_SITE: ${{ inputs.source_revision != '' && 'https://bitwisecook.github.io/bigip/sdk/' || 'https://bitwisecook.github.io/bigip-control-rs/' }}
+
 jobs:
   packages:
-    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
+    if: inputs.source_revision == '' && (github.ref_type == 'tag' || github.event_name == 'workflow_dispatch')
     strategy:
       fail-fast: false
       matrix:
@@ -120,10 +130,18 @@ jobs:
     runs-on: macos-26-intel
     steps:
       - name: Check out the SHA-256 repository
+        env:
+          SOURCE_REVISION: ${{ inputs.source_revision }}
         run: |
-          git clone --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
-          git fetch --no-tags origin "$GITHUB_REF"
-          git checkout --detach "$GITHUB_SHA"
+          if [[ -n "$SOURCE_REVISION" ]]; then
+            [[ "$SOURCE_REVISION" =~ ^[0-9a-f]{64}$ ]]
+            git clone --no-checkout https://github.com/bitwisecook/bigip-control-rs.git .
+            git checkout --detach "$SOURCE_REVISION"
+          else
+            git clone --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
+            git fetch --no-tags origin "$GITHUB_REF"
+            git checkout --detach "$GITHUB_SHA"
+          fi
       - name: Identify the Swift reference inputs
         id: swift-inputs
         run: |
@@ -141,7 +159,7 @@ jobs:
               swift --version 2>&1
             } | shasum -a 256
           )
-          printf 'key=swift-native-docc-v1-%s\n' "${fingerprint%% *}" >> "$GITHUB_OUTPUT"
+          printf 'key=swift-native-docc-v2-%s-%s\n' "$SHARED_PAGES" "${fingerprint%% *}" >> "$GITHUB_OUTPUT"
       - name: Restore the Swift native archive
         id: swift-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -159,7 +177,7 @@ jobs:
           fi
       - name: Render the Swift native reference
         if: steps.swift-restored.outputs.usable != 'true'
-        run: python3 tools/build-swift-reference.py "$RUNNER_TEMP/swift-api"
+        run: python3 tools/build-swift-reference.py "$RUNNER_TEMP/swift-api" --hosting-base-path "${BIGIP_DOCS_SITE#https://bitwisecook.github.io/}swift-api"
       # DocC symbol paths contain colons. Transfer the tree as one archive to
       # retain the native routes without passing them through artifact names.
       - name: Archive the Swift native reference
@@ -184,10 +202,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out the SHA-256 repository
+        env:
+          SOURCE_REVISION: ${{ inputs.source_revision }}
         run: |
-          git clone --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
-          git fetch --no-tags origin "$GITHUB_REF"
-          git checkout --detach "$GITHUB_SHA"
+          if [[ -n "$SOURCE_REVISION" ]]; then
+            [[ "$SOURCE_REVISION" =~ ^[0-9a-f]{64}$ ]]
+            git clone --no-checkout https://github.com/bitwisecook/bigip-control-rs.git .
+            git checkout --detach "$SOURCE_REVISION"
+          else
+            git clone --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
+            git fetch --no-tags origin "$GITHUB_REF"
+            git checkout --detach "$GITHUB_SHA"
+          fi
       - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
           distribution: zulu
@@ -214,10 +240,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out the SHA-256 repository
+        env:
+          SOURCE_REVISION: ${{ inputs.source_revision }}
         run: |
-          git clone --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
-          git fetch --no-tags origin "$GITHUB_REF"
-          git checkout --detach "$GITHUB_SHA"
+          if [[ -n "$SOURCE_REVISION" ]]; then
+            [[ "$SOURCE_REVISION" =~ ^[0-9a-f]{64}$ ]]
+            git clone --no-checkout https://github.com/bitwisecook/bigip-control-rs.git .
+            git checkout --detach "$SOURCE_REVISION"
+          else
+            git clone --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
+            git fetch --no-tags origin "$GITHUB_REF"
+            git checkout --detach "$GITHUB_SHA"
+          fi
       - uses: actions-rust-lang/setup-rust-toolchain@a188e68d0fd2bd36ad51dccb2b07ba6e75105f30 # v2.0.1
         with:
           toolchain: stable
@@ -293,8 +327,10 @@ jobs:
         run: |
           source "$RUNNER_TEMP/manuals-venv/bin/activate"
           mkdir -p dist/pages
-          printf '%s\n' "$GITHUB_SHA" > dist/pages/source-revision.txt
-          make docs-native SOURCE_REF="$GITHUB_SHA"
+          revision=$(git rev-parse HEAD)
+          printf '%s\n' "$revision" > dist/pages/source-revision.txt
+          make docs-native SOURCE_REF="$revision"
+          printf '%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > dist/pages/rendered-at.txt
       - name: Verify the rendered manuals
         run: |
           source "$RUNNER_TEMP/manuals-venv/bin/activate"
@@ -330,20 +366,28 @@ jobs:
           source "$RUNNER_TEMP/manuals-venv/bin/activate"
           tar -czf "dist/bigip-control-manuals-$(python3 tools/package-bindings.py --version).tar.gz" -C dist/pages .
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: inputs.source_revision == ''
         with:
           name: bigip-control-manuals
           path: |
             dist/bigip-control-manuals-*.tar.gz
             dist/bigip-control-manuals-*.zip
           if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: inputs.source_revision != ''
+        with:
+          name: bigip-sdk-site
+          path: dist/bigip-control-manuals-*.tar.gz
+          if-no-files-found: error
+          compression-level: 0
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v4
-        if: github.ref == 'refs/heads/main'
+        if: inputs.source_revision == '' && github.ref == 'refs/heads/main'
         with:
           path: dist/pages
 
   pages:
     needs: manuals
-    if: ${{ !cancelled() && needs.manuals.result == 'success' && github.ref == 'refs/heads/main' }}
+    if: ${{ !cancelled() && needs.manuals.result == 'success' && inputs.source_revision == '' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       pages: write
@@ -386,7 +430,7 @@ jobs:
 
   release:
     needs: [packages, manuals]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: inputs.source_revision == '' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: write

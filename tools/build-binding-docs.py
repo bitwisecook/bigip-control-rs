@@ -34,7 +34,7 @@ import render_tcl_reference
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = tomllib.loads((ROOT / "Cargo.toml").read_text())["workspace"]["package"]["version"]
-SITE = "https://bitwisecook.github.io/bigip-control-rs/"
+SITE = os.environ.get("BIGIP_DOCS_SITE", "https://bitwisecook.github.io/bigip-control-rs/")
 PYTHON_SOURCE = ROOT / "bindings/python/docs/api"
 PYTHON_MANUAL = "python-api"
 TCL_SOURCE = ROOT / "bindings/tcl/bigip.man"
