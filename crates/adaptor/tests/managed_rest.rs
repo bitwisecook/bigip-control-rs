@@ -211,7 +211,9 @@ fn inventory() -> InventoryRequest {
 }
 
 fn collection(items: Value, total: usize) -> Value {
-    json!({"kind": "tm:ltm:pool:poolcollectionstate", "items": items, "totalItems": total})
+    let mut reply = json!({"kind": "tm:ltm:pool:poolcollectionstate", "totalItems": total});
+    reply["items"] = items;
+    reply
 }
 
 #[test]
@@ -360,14 +362,13 @@ fn identity_only_inventory_checks_exact_bound_without_inventing_coverage() {
         let call = Call::new();
         let reader = ManagedReads::connect(&call, &fixture).unwrap();
         let result = reader.inventory(&call, &request);
-        match expected {
-            Some(code) => assert_eq!(result.unwrap_err().code, code),
-            None => {
-                let result = result.unwrap();
-                assert_eq!(result.observations.len(), 1);
-                assert!(result.observations[0].fields.is_empty());
-                assert!(!result.observations[0].provenance.complete);
-            }
+        if let Some(code) = expected {
+            assert_eq!(result.unwrap_err().code, code);
+        } else {
+            let result = result.unwrap();
+            assert_eq!(result.observations.len(), 1);
+            assert!(result.observations[0].fields.is_empty());
+            assert!(!result.observations[0].provenance.complete);
         }
         let paths = fixture.inventory_requests.lock().unwrap();
         assert_eq!(paths.len(), 2);
