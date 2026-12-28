@@ -988,6 +988,7 @@ impl<E: HttpExchange> RestCodec<E> {
 
     fn pages(&self, call: &Call, kind: &Kind, option: &str) -> Result<Contents, Problem> {
         let mut items: Vec<Json> = vec![];
+        let mut progress = bigip_driver_rest::CollectionProgress::default();
         loop {
             let path = format!(
                 "/mgmt/tm/{}?{option}&%24top={PAGE}&%24skip={}",
@@ -1008,17 +1009,14 @@ impl<E: HttpExchange> RestCodec<E> {
             if page.first().is_some_and(|first| items.contains(first)) {
                 return Err(unreadable(format!("{kind}: the same page came again")));
             }
-            let count = page.len();
+            let more = progress
+                .advance(&reply, page.len(), PAGE, &kind.to_string())
+                .map_err(|problem| problem.operation("adaptor.load"))?;
             items.extend(page);
-            match reply["totalItems"].as_u64() {
-                Some(total) if items.len() as u64 == total => break,
-                Some(total) if count > 0 && (items.len() as u64) < total => {}
-                None if count < PAGE => break,
-                None => {}
-                _ => return Err(unreadable(format!("{kind}: the pages do not add up"))),
+            if !more {
+                return Ok(Contents::Items(items));
             }
         }
-        Ok(Contents::Items(items))
     }
 }
 

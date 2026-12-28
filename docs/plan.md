@@ -160,6 +160,16 @@ Use this checklist for status. A checked item has repeatable evidence for the sc
 
 The [binding parity plan](design/binding-parity.md) defines the Rust public API contract, work sequence and release evidence for each language.
 
+#### Control Offsite SDK adoption
+
+The [revised engineering handoff](https://github.com/bitwisecook/bigip-estate-reference/blob/e29a92ac198d2892c4cdcbf7cba9f1f4eac1f195/docs/engineering-handoff.md) pairs each workflow with its last proved result and remaining evidence. Close SDK gaps against pinned consumer releases, keeping fixture, installed binding and live appliance evidence distinct.
+
+- [ ] **Inventory and search.** Prove partition, kind and field projections with source-scoped pagination, explicit coverage, named rereads and a pinned revision. Exercise F5Q on that same revision with overlapping names, route domains, unowned resources and incomplete data. Include interrupted scans and continuation refusal after authority or revision changes.
+- [ ] **Support and telemetry.** Qualify translated flows, persistence, priority groups, multi-tier health and RRD watches. Exercise log rotation, gap reporting, cancellation and scoped rereads across carriers. Keep structured audit evidence usable with the OpenTelemetry collector down, then verify correlated per-hop latency when export resumes.
+- [ ] **Checked changes and recovery.** Run native and engine-specific acceptance independently. Verify stale readiness, scoped recovery and maintenance across HA, TLS serving paths and encrypted UCS recovery. The handoff records an AS3 3.56.0 update and cleanup refusal as a prerequisite for that live slice.
+- [ ] **Cross-stack failure drills.** With the responsible service owners, test mismatched queue and ledger restore, busy-device reassignment and poison offers, revocation during open watches, trust rollover, clock skew and prior-generation evidence, version skew, and contention between bulk reads and urgent changes. Record SDK behavior and the responsible service's evidence for each boundary.
+- [ ] **Release.** Publish a compatibility matrix tied to build, topology, carrier and SDK release. Qualify browser portability and installed native packages independently, then exercise pinned consumers in the reference deployment.
+
 - [x] **9. Bindings**
   - [x] Use the layered connection, driver, view, transaction and secret-provider APIs across native SDKs. Generate models and host schemas from the catalogue.
   - [x] Retire the legacy Rust device/model facades, public direct secret writers, and Python `transport.SCF` and `transport.QKView`. Use the canonical HTTP exchange, raw tmsh driver and archive reader.
