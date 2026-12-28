@@ -3,14 +3,14 @@
 
 // The connection and the drivers of the sync entry. Their raw operations wait, and take only sync functions.
 
-import { blockSteps } from "../adaptor/call.mjs";
-import { blockDriver } from "../adaptor/drivers.mjs";
+import { block, blockSteps } from "../adaptor/call.mjs";
+import { blockDriver, overInventory, SETTINGS } from "../adaptor/drivers.mjs";
 import type { Credential, DriverSettings } from "../adaptor/drivers.mjs";
 import type { DriverTree } from "../driver/composition.mjs";
 import type { FixtureAnswer } from "../adaptor/fixture.mjs";
 import type { SyncOptions } from "../adaptor/run.mjs";
-import { inventoryOf, inventorySelection } from "../driver/inventory.mjs";
-import type { InventoryRequest, RestInventory } from "../driver/inventory.mjs";
+import { inventoryCaptures, inventoryOf, inventorySelection, inventorySnapshotOf } from "../driver/inventory.mjs";
+import type { InventoryRequest, InventorySnapshot, RestInventory } from "../driver/inventory.mjs";
 import { applicationsOf, checkOf, declaredPath, readOf } from "../driver/declared.mjs";
 import type {
   DeclaredApplicationRead, DeclaredApplications, DeclaredCheck, DeclaredPlan,
@@ -119,6 +119,11 @@ export class RestDriver extends ConnectedDriver {
   /** Read the two legs of each connection to a listener port, from 0 to 65535. */
   sampleConnections(listenerPort: number, options?: SyncDriverOptions): ConnectionSample {
     return raw(this, "connection_sample", { listener_port: portOf(listenerPort) }, options, connectionSampleOf);
+  }
+
+  /** Capture related collections in one native wait. */
+  inventorySnapshot(requests: readonly InventoryRequest[], options?: SyncDriverOptions): InventorySnapshot {
+    return block(options, overInventory(this, inventoryCaptures(requests), options), inventorySnapshotOf, SETTINGS);
   }
 
   /** Read selected configuration fields and generations for discovery. */

@@ -5864,8 +5864,6 @@ tcl = "Expose a snapshot handle and direct links through the native Tcl package.
 ruby = "Expose the owned snapshot and direct links through the native extension."
 java = "Expose the owned snapshot and direct links through JNI."
 kotlin = "Wrap the JNI snapshot and direct links in Kotlin."
-javascript = "Expose the owned snapshot and direct links in the Node native binding."
-typescript = "Declare and test the snapshot and link result types for Node."
 wasm = "Exercise offline snapshot assembly and links in WASM. A native host remains required for live REST acquisition."
 
 [parity_contract.bindings.rust]
@@ -5898,6 +5896,16 @@ symbol = "rest.inventory_snapshot"
 source = "bindings/python/python/bigip_control/driver/rest.py"
 fixture = "bindings/python/tests/driver/test_rest.py"
 
+[parity_contract.bindings.javascript]
+symbol = "InventorySnapshot"
+source = "bindings/js/native/inventory.c"
+fixture = "bindings/js/test/transport/driver.test.mjs"
+
+[parity_contract.bindings.typescript]
+symbol = "InventorySnapshot"
+source = "bindings/js/driver/inventory.mts"
+fixture = "bindings/js/test/transport/inventory.types.mts"
+
 [[parity_contract]]
 id = "adaptor.inventory-paging"
 layer = "Adaptor"
@@ -5911,8 +5919,6 @@ swift = "Expose native scan ownership, coverage and continuations."
 python = "Expose native scan ownership, coverage and continuations."
 java = "Expose scan and continuation handles through JNI."
 kotlin = "Wrap the JNI scan and continuation handles in Kotlin."
-javascript = "Expose scans and continuations through the Node native binding."
-typescript = "Declare and test scan, page and continuation types for Node."
 wasm = "Exercise offline paging and cursor validation on WASM. Live REST acquisition depends on a native host."
 
 [parity_contract.bindings.rust]
@@ -5939,3 +5945,13 @@ fixture = "bindings/ruby/test/transport/driver_test.rb"
 symbol = "::bigip::InventoryScan"
 source = "bindings/tcl/driver/rest.tcl"
 fixture = "bindings/tcl/tests/driver/test-raw.tcl"
+
+[parity_contract.bindings.javascript]
+symbol = "InventoryScan.page"
+source = "bindings/js/native/inventory.c"
+fixture = "bindings/js/test/transport/driver.test.mjs"
+
+[parity_contract.bindings.typescript]
+symbol = "InventoryScan.page"
+source = "bindings/js/driver/inventory.mts"
+fixture = "bindings/js/test/transport/inventory.types.mts"

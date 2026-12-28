@@ -186,3 +186,85 @@ test("native REST inventories keep field state and exact generations in both ent
     assert.deepEqual(row.field("interval"), { name: "interval", state: "known", value: { type: "integer", value: 5n } });
   }
 });
+
+test("native snapshot scans page through pinned observations without another exchange", async () => {
+  const request = (kind, fields) => ({ authority: "site", kind, partition: "Common", fields, pageSize: 10 });
+  const requests = [request("ltm/pool", ["description"]), request("ltm/virtual", ["default-pool"])];
+  const calls = [];
+  const send = request => {
+    calls.push(request.target);
+    assert.equal(request.method, "GET");
+    assert.equal(request.body, null);
+    const target = new URL(request.target, "https://sdk.invalid");
+    const ok = body => ({ status: 200, body });
+    switch (target.pathname) {
+      case "/mgmt/tm/cm/device": return ok(machine);
+      case "/mgmt/tm/sys/version": return ok(version);
+      case "/mgmt/tm/ltm/pool":
+        assert.equal(target.searchParams.get("$filter"), "partition eq Common");
+        return ok(`{"kind":"tm:ltm:pool:poolcollectionstate","totalItems":2,"items":[
+          {"name":"later","partition":"Common","fullPath":"/Common/later","generation":1,"description":"other"},
+          {"name":"back","partition":"Common","fullPath":"/Common/back","generation":9007199254740993,"description":"backend"}]}`);
+      case "/mgmt/tm/ltm/virtual":
+        return ok(`{"kind":"tm:ltm:virtual:virtualcollectionstate","totalItems":2,"items":[
+          {"name":"front","partition":"Common","fullPath":"/Common/front","generation":7,"pool":"/Common/back"},
+          {"name":"pending","partition":"Common","fullPath":"/Common/pending","generation":9,"pool":"/Common/missing"}]}`);
+      default: assert.fail(`unexpected request ${request.target}`);
+    }
+  };
+  const asynchronous = new RestDriver(Connection.exchange(async request => send(request)));
+  const synchronous = new SyncRestDriver(SyncConnection.exchange(send));
+  for (const capture of [() => asynchronous.inventorySnapshot(requests), () => synchronous.inventorySnapshot(requests)]) {
+    const snapshot = await capture();
+    assert.equal(snapshot.authority, "site");
+    assert.equal(snapshot.member, "machineId:lab");
+    assert.equal(snapshot.version, "21.1.0.1");
+    assert.equal(snapshot.build, "0.0.26");
+    assert.ok(snapshot.readAtMilliseconds > 0);
+    const before = calls.length;
+    const view = snapshot.view();
+    assert.equal(view.size, 4);
+    const key = name => view.keys().find(key => key.name === "/Common/" + name);
+    const linked = snapshot.link(key("front"), "default-pool");
+    assert.equal(linked.reason, "resolved");
+    assert.equal(linked.observation.key.name, "/Common/back");
+    assert.deepEqual(snapshot.link(key("pending"), "default-pool"), { reason: "not-loaded", observation: null });
+
+    const scan = snapshot.scan({ kind: "ltm/pool", partition: "Common" });
+    const identity = snapshot.scan({ kind: "ltm/pool", fields: [] });
+    assert.ok(scan.sharesRevision(identity));
+    assert.equal(scan.hasCoverage, false);
+    snapshot.close();
+    assert.throws(() => snapshot.view(), { code: "ERR_BIGIP_CLOSED" });
+    const first = scan.page(1);
+    assert.equal(first.rows[0].key.name, "/Common/back");
+    assert.equal(first.rows[0].revision, 9007199254740993n);
+    assert.equal(first.rows[0].field("description").state, "known");
+    assert.ok(first.next);
+    assert.throws(() => identity.page(1, first.next), BigipError);
+    assert.throws(() => scan.page(0, first.next), RangeError);
+    assert.equal(identity.page(1).rows[0].field("description").state, "unread");
+    const last = scan.page(1, first.next);
+    assert.equal(last.rows[0].key.name, "/Common/later");
+    assert.equal(last.next, null);
+    assert.equal(scan.page(1, first.next).rows[0].key.name, "/Common/later");
+    scan.close();
+    identity[Symbol.dispose]();
+    assert.throws(() => scan.page(1), { code: "ERR_BIGIP_CLOSED" });
+    assert.equal(view.size, 4);
+    assert.equal(calls.length, before);
+  }
+  assert.equal(calls.filter(target => target.includes("/mgmt/tm/ltm/")).length, 4);
+
+  const before = calls.length;
+  const aborted = AbortSignal.abort(new Error("stop capture"));
+  await assert.rejects(asynchronous.inventorySnapshot(requests, { signal: aborted }), error => error === aborted.reason);
+  assert.equal(calls.length, before);
+  const controller = new AbortController();
+  const during = new RestDriver(Connection.exchange(() => {
+    controller.abort(aborted.reason);
+    return new Promise(() => {});
+  }));
+  await assert.rejects(during.inventorySnapshot(requests, { signal: controller.signal }), error => error === aborted.reason);
+  await assert.rejects(asynchronous.inventorySnapshot([requests[0], requests[0]]), { code: "bigip.inventory.duplicate" });
+});

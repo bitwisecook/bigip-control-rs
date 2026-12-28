@@ -116,6 +116,8 @@ static napi_value adaptor_device(napi_env env, napi_callback_info info) {
  * driverInvoke(sync, call, driver, resolver, credentials, request) and driversInvoke(sync, call, drivers, ...) run one
  * request of the binding protocol, and give its reply. The request can have the value of a secret.
  */
+static bool inventory_requests(napi_env env, napi_value input, job *self);
+
 static napi_value invoke_over(napi_env env, napi_callback_info info, int op) {
     size_t count = 6;
     napi_value args[6];
@@ -129,11 +131,16 @@ static napi_value invoke_over(napi_env env, napi_callback_info info, int op) {
     if (self == NULL) return NULL;
     self->call = wait_call_retain(call);
     bigip_error *error = NULL;
-    const bool driven = op == OP_INVOKE ? driver_arg(env, args[2], sync, false, &self->texts, &self->driver, &error)
-                                        : driver_args(env, self, args[2], sync, &error);
+    const bool driven = op == OP_INVOKE_DRIVERS ? driver_args(env, self, args[2], sync, &error)
+        : driver_arg(env, args[2], sync, false, &self->texts, &self->driver, &error);
     if (!driven || !provider_args(env, self, args[3], args[4], sync)) {
         job_free(env, self);
         return error != NULL ? failed(env, error) : NULL;
+    }
+    if (op == OP_INVENTORY_SNAPSHOT) {
+        if (inventory_requests(env, args[5], self)) return run_job(env, self, sync);
+        job_free(env, self);
+        return NULL;
     }
     if ((self->request = utf8(env, args[5])) == NULL) {
         job_free(env, self);

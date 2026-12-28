@@ -24,6 +24,22 @@ export type PreparedHandle = Handle<"prepared">;
 export type RunHandle = Handle<"run">;
 export type SlotHandle = Handle<"slot">;
 export type ViewHandle = Handle<"view">;
+export type InventorySnapshotHandle = Handle<"inventory-snapshot">;
+export type InventoryScanHandle = Handle<"inventory-scan">;
+export type InventoryCursorHandle = Handle<"inventory-cursor">;
+
+export type InventoryCapture = readonly [authority: string, kind: string, partition: string,
+  fields: readonly string[], pageSize: number, maxRows: number];
+export interface InventoryInfo {
+  readonly authority: string;
+  readonly member: string;
+  readonly version: string;
+  readonly build: string;
+  readonly readAtMilliseconds: number;
+}
+export type InventoryLinkReason = "not-configured" | "not-found" | "not-loaded";
+export type RawInventoryLink = readonly ["resolved", RawObject] | readonly [InventoryLinkReason, null];
+
 
 /** The answer of the native module: an error, or a value. */
 export type Result<T> = readonly [error: NativeError, value: null] | readonly [error: null, value: T];
@@ -165,6 +181,17 @@ export interface Native {
   adaptorRecover: Io<[AdaptorHandle], readonly RawStatus[]>;
   invoke(request: string): Result<string>;
   driverInvoke: Io<[driver: RawLeafDriver, ...DriverSettingsRaw], string>;
+  inventorySnapshot: Io<[driver: RawLeafDriver, resolver: HostFunction | null, credentials: HostFunction | null,
+    requests: readonly InventoryCapture[]], InventorySnapshotHandle>;
+  inventoryInfo(handle: InventorySnapshotHandle): InventoryInfo;
+  inventoryView(handle: InventorySnapshotHandle): RawView;
+  inventoryLink(handle: InventorySnapshotHandle, key: KeyTexts, field: string): Result<RawInventoryLink>;
+  inventoryScan(handle: InventorySnapshotHandle, kind: string, partition: string | null,
+    fields: readonly string[] | null): Result<InventoryScanHandle>;
+  inventoryCoverage(handle: InventoryScanHandle): boolean;
+  inventorySharesRevision(first: InventoryScanHandle, second: InventoryScanHandle): boolean;
+  inventoryPage(handle: InventoryScanHandle, limit: number, after: InventoryCursorHandle | null):
+    Result<readonly [readonly RawObject[], InventoryCursorHandle | null]>;
   driversInvoke: Io<[drivers: readonly (readonly [string, RawLeafDriver])[], ...DriverSettingsRaw], string>;
   deviceKey(device: DeviceHandle, key: readonly [kind: string, path: string]): Result<RawKey>;
   deviceLoad: Io<[DeviceHandle, kind: string | null, keys: readonly KeyTexts[], follow: readonly string[],
@@ -219,7 +246,7 @@ export interface Native {
   outcomeAcceptIrreversible(outcome: OutcomeHandle): void;
   outcomeForbidIrreversible(outcome: OutcomeHandle): void;
   outcomeAcceptOrdered(outcome: OutcomeHandle): void;
-  close(handle: AdaptorHandle | DraftHandle | PreparedHandle): void;
+  close(handle: AdaptorHandle | DraftHandle | PreparedHandle | InventorySnapshotHandle | InventoryScanHandle | InventoryCursorHandle): void;
   slotAnswer(slot: SlotHandle, status?: number, headers?: readonly string[], body?: Uint8Array): boolean;
   slotSecret(slot: SlotHandle, secret: Uint8Array | null): void;
   /** Fails the slot, and gives the number of the call that it serves. */
