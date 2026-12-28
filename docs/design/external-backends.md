@@ -60,6 +60,12 @@ report the missing capability before apply.
 
 ## Resolve members with DNS
 
+Resolve DNS in the host or provider and use explicit IP address and port
+members on BIG-IP. This is the default for DNS-backed pools. The controller
+owns discovery and membership reconciliation. The device continues to run
+its configured pool monitors and serve traffic from the last verified
+membership if the controller or resolver is unavailable.
+
 The application specifies a DNS name and record types. The estate selects
 the resolver view and traffic address space. Use the same view that
 represents the BIG-IP serving network. A public answer and an internal
@@ -82,10 +88,21 @@ an empty set for retirement only when the configured DNS view can establish
 absence for the entire query scope and the workload permits it. A timeout,
 server failure or refused query cannot supply that evidence.
 
-A DNS-backed pool has one membership owner. Use either the SDK reconciler or
-a qualified native BIG-IP dynamic member mechanism. Keep discovered endpoint
-names independent of the public record the same workload controls. Validate
-dependencies so publishing the service cannot feed its own pool.
+Share DNS lookups across pools with the same resolver view, address space
+and query. Keep caches separate between tenants and resolver views. Limit
+queries in flight, spread refreshes over time within the TTL, and merge
+compatible changes into bounded checked transactions. Compare the effective
+pool membership with the last verified state. A TTL refresh or DNS answer
+reordering alone produces no device write. Keep unchanged member identities
+stable, and apply the configured drain and rate limits when membership
+changes.
+
+Each pool has one membership owner. Use native BIG-IP FQDN members only
+when the workload explicitly chooses that mode and the writer supports it.
+The SDK does not reconcile the generated members of a native FQDN pool.
+Keep discovered endpoint names independent of the public record the same
+workload controls. Validate dependencies so publishing the service cannot
+feed its own pool.
 
 See [SRV records](https://www.rfc-editor.org/rfc/rfc2782) and
 [negative DNS caching](https://www.rfc-editor.org/rfc/rfc2308).
@@ -178,9 +195,12 @@ endpoint is available.
    that would reduce capacity below the configured limit.
 3. Add DNS, AWS, Docker and Consul readers against the same snapshot
    contract. Qualify complete, known empty and partial or denied results.
-   For DNS, also test split views, SRV dependencies, TTL expiry and failed
-   lookups. Test record publication separately with provider and client
-   view verification.
+   For DNS, test split views, SRV dependencies, TTL expiry and failed
+   lookups. Use a fixture with many pools sharing a name, unchanged and
+   reordered answers, and a burst of member changes. Record query and
+   device write counts, maximum concurrent work and time to converge.
+   Test record publication separately with provider and client view
+   verification.
 4. Add one managed Kubernetes rollout with durable provider and BIG-IP
    evidence. Test missed replies, recovery after restart and a failed drain.
    Qualify additional provider actions and workload writers separately.
