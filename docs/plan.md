@@ -6,6 +6,9 @@ State on 2026-12-21. The [design](design/layers.md) is the specification, and [t
 
 ## Rearchitecture checklist
 
+The [agent SDK acceptance checklist](design/agent-sdk-acceptance.md) tracks
+which Control Offsite cases must pass through the published SDK and installed bindings.
+
 Use this checklist for status. A checked item has repeatable evidence for the scope named on that line. A parent stays open while a child is open. Update the checkbox and its evidence in the same change. The [design steps](design/layers.md#the-steps) and [milestones](design/layers.md#milestones) define acceptance. The [implementation notes](#relayering) below retain the details and lab evidence.
 
 ### Foundations and the shared model
