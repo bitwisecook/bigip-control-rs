@@ -5909,8 +5909,6 @@ owner = "SDK observation integration"
 go = "Expose native scan ownership, coverage and continuations."
 swift = "Expose native scan ownership, coverage and continuations."
 python = "Expose native scan ownership, coverage and continuations."
-java = "Expose scan and continuation handles through JNI."
-kotlin = "Wrap the JNI scan and continuation handles in Kotlin."
 ruby = "Expose scans and continuations through the native extension."
 tcl = "Expose scans and continuations through the native Tcl package."
 javascript = "Expose scans and continuations through the Node native binding."
@@ -5931,3 +5929,13 @@ fixture = "bindings/c/tests/transport/driver_test.c"
 symbol = "InventoryScan::page"
 source = "bindings/cpp/bigip/driver.hpp"
 fixture = "bindings/cpp/tests/transport/driver_test.cpp"
+
+[parity_contract.bindings.java]
+symbol = "InventoryScan"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/InventoryScan.java"
+fixture = "bindings/java/test/transport/DriverTest.java"
+
+[parity_contract.bindings.kotlin]
+symbol = "InventoryScan"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Inventory.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
