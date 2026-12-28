@@ -79,7 +79,9 @@ const thrown = work => {
 
 {
   const fixture = NativeFixture.withPool(POOL, JSON.stringify([[MEMBER, 2]]));
-  const ordered = NativeDriver.ordered([NativeDriver.fixture(fixture), NativeDriver.fixture(fixture)]);
+  const leaf = NativeDriver.fixture(fixture);
+  const ordered = NativeDriver.ordered([leaf.named("primary"), leaf.named("secondary")]);
+  leaf.free();
   const cached = ordered.cached(1000, 1048576);
   const drivers = new NativeDrivers();
   drivers.addDriver("site", cached);

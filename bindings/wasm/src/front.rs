@@ -284,6 +284,13 @@ impl NativeDriver {
         Self(RestDriver::new(Connection::fixture(fixture.0.clone())).into())
     }
 
+    /// Copies a leaf driver with a distinct name for observations and recovery.
+    /// Use stable, unique names when composing drivers of the same kind.
+    #[must_use]
+    pub fn named(&self, name: &str) -> NativeDriver {
+        Self(self.0.clone().named(name))
+    }
+
     /// Combines drivers for one authority using the ordered selection rule.
     /// This call consumes the child handles.
     ///

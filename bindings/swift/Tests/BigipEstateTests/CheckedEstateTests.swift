@@ -136,7 +136,8 @@ private struct Rehearsal {
             _ = try await prepared.commit()
             Issue.record("The lost switch reply did not interrupt commit")
         } catch let error as BigipError {
-            #expect(error.detail.errorClass == "in-doubt")
+            #expect(error.detail.kind == "in-doubt")
+            #expect(error.detail.inDoubt)
         }
         return draft.id
     }
