@@ -5790,8 +5790,6 @@ scope = "Read one partition and kind from a pinned native REST source, with sele
 owner = "SDK observation integration"
 
 [parity_contract.open]
-ruby = "Expose the native projected inventory on the Ruby REST driver."
-tcl = "Expose the native projected inventory on the Tcl REST driver."
 wasm = "Native host required for the live REST carrier. Browser archive observation is covered separately."
 
 [parity_contract.bindings.rust]
@@ -5843,3 +5841,13 @@ fixture = "bindings/js/test/transport/driver.test.mjs"
 symbol = "RestDriver.inventory"
 source = "bindings/js/transport/transport.mts"
 fixture = "bindings/js/test/transport/driver.test.mjs"
+
+[parity_contract.bindings.ruby]
+symbol = "RestDriver#inventory"
+source = "bindings/ruby/lib/bigip/driver/drivers.rb"
+fixture = "bindings/ruby/test/transport/driver_test.rb"
+
+[parity_contract.bindings.tcl]
+symbol = "RestDriver inventory"
+source = "bindings/tcl/driver/rest.tcl"
+fixture = "bindings/tcl/tests/driver/test-raw.tcl"
