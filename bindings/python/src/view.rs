@@ -24,7 +24,8 @@ impl PyView {
         self.0.authority().into()
     }
 
-    fn _certificate_expiry(&self) -> crate::tls::Inventory {
+    #[pyo3(name = "_certificate_expiry")]
+    fn certificate_expiry(&self) -> crate::tls::Inventory {
         crate::tls::certificate_expiry_inventory(&self.0)
     }
 
