@@ -19,6 +19,7 @@
 //! the same samples.
 
 pub mod rest;
+pub mod rrd;
 
 use std::collections::BTreeMap;
 use std::fmt;
