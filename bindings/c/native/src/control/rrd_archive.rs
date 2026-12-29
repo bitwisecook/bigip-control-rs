@@ -233,11 +233,12 @@ pub unsafe extern "C" fn bigip_rrd_origin_set(
     output: Option<&mut OriginAnswer<'_>>,
     origin: Option<&OriginView>,
 ) -> bool {
-    // SAFETY: the caller promises readable spans.
     output.is_some_and(|output| {
-        output
-            .answer
-            .give(origin.and_then(|origin| unsafe { origin.owned().ok() }))
+        let value = origin.and_then(|origin| {
+            // SAFETY: the caller promises readable spans throughout this callback setter.
+            unsafe { origin.owned().ok() }
+        });
+        output.answer.give(value)
     })
 }
 
@@ -279,11 +280,12 @@ pub unsafe extern "C" fn bigip_rrd_transfer_finish(
     output: Option<&mut Transfer<'_>>,
     receipt: Option<&ReceiptView>,
 ) -> bool {
-    // SAFETY: the caller promises readable spans.
     output.is_some_and(|output| {
-        output
-            .answer
-            .give(receipt.and_then(|receipt| unsafe { receipt.owned().ok() }))
+        let value = receipt.and_then(|receipt| {
+            // SAFETY: the caller promises readable spans throughout this callback setter.
+            unsafe { receipt.owned().ok() }
+        });
+        output.answer.give(value)
     })
 }
 
