@@ -5602,7 +5602,7 @@ manual = "bindings/ruby/docs/adaptor.html#probe-a-serving-tls-listener"
 symbol = "TLSHandshake.probe"
 source = "bindings/swift/Sources/BigipTransport/TLSHandshake.swift"
 fixture = "bindings/swift/Examples/Consumer/Sources/TLSProbe/main.swift"
-manual = "bindings/swift/docs/getting-started.md#probe-a-serving-tls-listener"
+manual = "bindings/swift/docs/getting-started.html#probe-a-serving-tls-listener"
 
 [[parity_contract]]
 id = "transport.tmsh-over-bash"
