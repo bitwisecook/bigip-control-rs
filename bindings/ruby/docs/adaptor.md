@@ -387,3 +387,25 @@ listener serves a fallback. Check `report.complete?` before completing the
 rollout. `scope_holds` contains fleet-wide reasons to hold and `selections`
 reports each path in request order. Verification uses the supplied evidence
 in the native SDK and makes no device requests.
+
+## Probe a serving TLS listener
+
+```ruby
+require "bigip"
+
+evidence = BigIP::TLS.probe_handshake(
+  endpoint, verification_name: "checkout.example", sni: :omit, ca_pem: ca_pem, timeout: 3
+)
+```
+
+Pass a literal socket address with port and a positive timeout in seconds.
+Use `:send` for named SNI and `:omit` for the default-profile path. Both verify
+the DNS name against the explicit PEM trust roots.
+
+The frozen observation owns the leaf DER, trust-root-set fingerprint and exact
+UTC `Time`. The native call releases Ruby’s VM lock while it waits and sends no
+application data. Certificate refusal raises `BigIP::IntegrityError` and an
+exhausted deadline raises `BigIP::DeadlineError`. Independently attribute the
+physical serving member when the socket address is shared.
+
+[Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)

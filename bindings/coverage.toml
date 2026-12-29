@@ -5551,7 +5551,6 @@ fixture = "crates/transports/https/tests/private_ca.rs"
 manual = "docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence"
 
 [parity_contract.open]
-ruby = "Expose the native TLS handshake probe."
 swift = "Expose the native TLS handshake probe."
 java = "Expose the native TLS handshake probe."
 kotlin = "Expose the native TLS handshake probe."
@@ -5593,6 +5592,12 @@ symbol = "probeTLSHandshake"
 source = "bindings/js/transport/tls-handshake.mts"
 fixture = "bindings/js/test/installed/tls-handshake.mjs"
 manual = "bindings/js/typescript.md#probe-a-serving-tls-listener"
+
+[parity_contract.bindings.ruby]
+symbol = "BigIP::TLS.probe_handshake"
+source = "bindings/ruby/lib/bigip/transport/tls.rb"
+fixture = "bindings/ruby/test/transport/tls_handshake_test.rb"
+manual = "bindings/ruby/docs/adaptor.md#probe-a-serving-tls-listener"
 
 [[parity_contract]]
 id = "transport.tmsh-over-bash"

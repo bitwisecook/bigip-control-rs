@@ -97,6 +97,20 @@ A rollout can be held when a selector serves a fallback despite correct
 configuration. Check +report.complete?+ and inspect fleet-wide +scope_holds+
 and each path's +status+. The verifier makes no device requests.
 
+== Probe a serving TLS listener
+
+Call {BigIP::TLS.probe_handshake}[rdoc-ref:BigIP::TLS.probe_handshake] with a
+literal socket address, a DNS verification name, explicit PEM trust roots and a
+positive timeout in seconds.
+
+  evidence = BigIP::TLS.probe_handshake(endpoint, verification_name: "checkout.example",
+                                        sni: :omit, ca_pem: ca_pem, timeout: 3)
+
+Use +:send+ to exercise named SNI or +:omit+ to exercise the default profile.
+Both modes verify the DNS name. The returned observation owns the leaf DER,
+trust-root-set fingerprint and connection start time. Attribute the physical
+serving member independently when several appliances share the address.
+
 == Parse BIG-IP endpoints
 
 This example parses endpoint strings from a configuration. An IP address is an

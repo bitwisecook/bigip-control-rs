@@ -24,7 +24,7 @@ class ProbeRecorder(Recorder):
             pass
 
 
-def check(command):
+def check(command, *, keep_path=False):
     requests, names = [], []
     with TemporaryDirectory() as work:
         folder = Path(work)
@@ -33,7 +33,8 @@ def check(command):
                    sni_callback=lambda _socket, name, _context: names.append(name)) as port:
             run = subprocess.run(
                 [*command, f"127.0.0.1:{port}", ours[0].read_text(), other[0].read_text()],
-                env=dict(os.environ, PATH=""), capture_output=True, timeout=30, check=False,
+                env=os.environ.copy() if keep_path else dict(os.environ, PATH=""),
+                capture_output=True, timeout=30, check=False,
             )
             if run.returncode:
                 raise RuntimeError(f"Native TLS probe test exited {run.returncode}: {run.stderr!r}")
@@ -49,6 +50,10 @@ def check(command):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        raise SystemExit("Supply the compiled test executable")
-    check(sys.argv[1:])
+    command = sys.argv[1:]
+    keep_path = command[:1] == ["--keep-path"]
+    if keep_path:
+        command = command[1:]
+    if not command:
+        raise SystemExit("Supply the test executable")
+    check(command, keep_path=keep_path)

@@ -826,6 +826,8 @@ def ruby_package(package, scratch, env):
     run(sys.executable, ROOT / "bindings/tests/test_private_ca.py", "--", "ruby",
         source / "examples/driver/inspect_rest.rb", env=installed)
     for ruby in ruby_binding.rubies():
+        run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py", "--keep-path", ruby, "-w",
+            BINDING / "ruby/test/transport/tls_handshake_test.rb", env=installed)
         run(ruby, "-w", BINDING / "ruby/test/transport/driver_test.rb", env=installed)
         run(sys.executable, ROOT / "bindings/tests/test_tmsh_change.py", "--", ruby, "-w",
             BINDING / "ruby/test/driver/tmsh_change_test.rb", env=installed)

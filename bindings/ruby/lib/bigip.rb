@@ -4,6 +4,7 @@
 require_relative "bigip/error"
 require_relative "bigip/envelope"
 require_relative "bigip/transport/exchange"
+require_relative "bigip/transport/tls"
 require_relative "bigip/driver/rest"
 require_relative "bigip/driver/declared"
 require_relative "bigip/driver/tmsh"
