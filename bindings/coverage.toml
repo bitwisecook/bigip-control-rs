@@ -5670,13 +5670,13 @@ manual = "bindings/go/docs/reference/adaptor/index.html#read-configured-certific
 symbol = "certificateExpiryInventory"
 source = "bindings/js/adaptor/certificate-expiry.mts"
 fixture = "bindings/js/test/adaptor/certificate-expiry.test.mjs"
-manual = "bindings/js/typescript.md#read-configured-certificate-expiry"
+manual = "bindings/js/typescript.html#read-configured-certificate-expiry"
 
 [parity_contract.bindings.javascript]
 symbol = "certificateExpiryInventory"
 source = "bindings/js/adaptor/certificate-expiry.mts"
 fixture = "bindings/js/test/adaptor/certificate-expiry.test.mjs"
-manual = "bindings/js/README.md#read-configured-certificate-expiry"
+manual = "bindings/js/README.html#read-configured-certificate-expiry"
 
 [[parity_contract]]
 id = "execution.preview"
