@@ -203,6 +203,76 @@ fn an_idle_listener_has_no_connections_and_a_broken_reply_is_an_error() {
 }
 
 #[test]
+fn connections_reject_other_origins_filters_and_incomplete_tables() {
+    let body = evidence(CONNECTION_STATS_KIND, 0);
+    let link = body["selfLink"].as_str().unwrap();
+    let cases = [
+        (
+            "foreign origin",
+            200,
+            json!(link.replace("https://localhost", "https://other.invalid")),
+        ),
+        ("wrong port", 200, json!(link.replace("19960", "19961"))),
+        (
+            "foreign path",
+            200,
+            json!(link.replace("/sys/connection?", "/sys/connection/stats?")),
+        ),
+        ("no query", 200, json!("/mgmt/tm/sys/connection")),
+        (
+            "duplicate options",
+            200,
+            json!(format!(
+                "{link}&options=cs-server-port,19960,all-properties"
+            )),
+        ),
+        (
+            "extra options",
+            200,
+            json!(format!("{link}&partition=Other")),
+        ),
+        (
+            "duplicate version",
+            200,
+            json!(format!("{link}&ver=21.1.0.1")),
+        ),
+        ("partial HTTP content", 206, json!(link)),
+    ];
+    let call = Call::new();
+    let query = ConnectionQuery {
+        listener_port: 19_960,
+    };
+    let read = |status, body| {
+        let fixture = Fixture::new([(CONNECTIONS, status, body)]);
+        let sampler = RestSamples::connect(&call, &fixture).unwrap();
+        sampler.connections(&call, query)
+    };
+    for (label, status, link) in cases {
+        for has_rows in [true, false] {
+            let mut response = body.clone();
+            response["selfLink"] = link.clone();
+            if !has_rows {
+                response.as_object_mut().unwrap().remove("entries");
+            }
+            assert_eq!(
+                read(status, response).unwrap_err().code,
+                "bigip.rest.reply",
+                "{label}"
+            );
+        }
+    }
+
+    let mut response = body.clone();
+    response["nextLink"] = json!(format!("{link}&page=2"));
+    assert_eq!(read(200, response).unwrap_err().code, "bigip.rest.reply");
+    let mut response = body;
+    response["selfLink"] = json!(
+        "/mgmt/tm/sys/connection?ver=21.1.0.1&options=cs-server-port%2c19960%2call-properties"
+    );
+    assert_eq!(read(200, response).unwrap().table.connections.len(), 1);
+}
+
+#[test]
 fn timing_rejects_foreign_links_reports_role_denial_and_checks_the_peer() {
     let call = Call::new();
     let rule = RULE.parse().unwrap();
