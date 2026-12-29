@@ -20,6 +20,7 @@
 
 pub mod persistence;
 pub mod rest;
+pub mod rrd;
 
 use std::collections::BTreeMap;
 use std::fmt;

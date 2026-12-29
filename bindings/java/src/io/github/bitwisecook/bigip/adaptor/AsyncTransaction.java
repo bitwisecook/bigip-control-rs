@@ -48,6 +48,9 @@ public final class AsyncTransaction extends Draft {
     /** {@return a future that completes when the baseline of each object that the edits name is read} */
     public BigipFuture<Void> load() { return loadOn(device.executor); }
 
+    /** Runs AS3 comparison, then loads the baseline. AS3 can record state and requires write permission. */
+    public BigipFuture<Void> compare() { return compareOn(device.executor); }
+
     /** {@return the preview after a new read of the footprint and a check. No effect} */
     public BigipFuture<Preview> qualify() { return qualifyOn(device.executor); }
 

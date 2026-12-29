@@ -294,6 +294,14 @@ public final class AsyncDevice {
     }
 
     /**
+     * Drafts deployment for one AS3 tenant from JSON. AS3 owns that tenant's entire partition.
+     * Drafting makes no device request. Use {@link AsyncTransaction#compare()} before preview.
+     */
+    public AsyncTransaction as3Workload(String document, String tenant, String owner, String requestId) {
+        return new AsyncTransaction(this, as3Native(document, tenant, owner, requestId));
+    }
+
+    /**
      * Drafts a DO deployment. No I/O. Review the scope with {@link #onboardingPreview} first.
      * DO can remove or restore settings that the declaration omits. A submit uses the checked
      * transaction and journal. If the wait stops after admission, continue the same run.
@@ -391,6 +399,14 @@ public final class AsyncDevice {
         var name = NativeText.encode(owner, "owner");
         var id = requestId == null ? null : NativeText.encode(requestId, "request ID");
         return handle.use(pointer -> Native.deviceDeclaredWorkload(pointer, text, name, id));
+    }
+
+    long as3Native(String document, String tenant, String owner, String requestId) {
+        var text = NativeText.encode(document, "AS3 declaration");
+        var tenantText = NativeText.encode(tenant, "AS3 tenant");
+        var name = NativeText.encode(owner, "owner");
+        var id = requestId == null ? null : NativeText.encode(requestId, "request ID");
+        return handle.use(pointer -> Native.deviceAs3Workload(pointer, text, tenantText, name, id));
     }
 
     long onboardingNative(String reviewed, SecretToken document, String requestId) {

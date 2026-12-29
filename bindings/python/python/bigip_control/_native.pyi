@@ -11,6 +11,11 @@ from bigip_control.errors import BigipError
 
 def __getattr__(name: str) -> Any: ...
 
+def inventory_rest(
+    driver: Any, authority: str, kind: str, partition: str, fields: list[str], page_size: int,
+    max_rows: int, providers: Any = None, timeout: float | None = None,
+) -> tuple[str, str, str, str, int, list[Observation]]: ...
+
 class Followed:
     @property
     def name(self) -> str | None: ...

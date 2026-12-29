@@ -78,3 +78,19 @@ These run in the process of your program, and open no connection.
 | `BigIP::EstateFixture.new(path, reject_publication: false, agents: nil)` | An `EstateFixture` |
 | `BigIP::EstateFixture.secrets(manifest)` | The tokens that the agent of each authority must supply |
 | `BigIP::SecretMap.parse(source)` | A `SecretMap`, from TOML text or a `Hash` |
+
+
+## Project a running REST collection
+
+Read selected catalogue fields in one partition using the native REST driver.
+
+```ruby
+inventory = driver.inventory(authority: "site", kind: "ltm/monitor/http", partition: "Common",
+                             fields: ["interval"], page_size: 100, max_rows: 1000)
+inventory.observations.each { |row| puts [row.key.name, row.revision, row.field("interval")&.value].inspect }
+```
+
+The result holds immutable observations and a UTC capture time, physical
+member, version and build. An over-budget collection raises an SDK error.
+Use the rows for discovery and load fresh adaptor evidence for checked
+changes.

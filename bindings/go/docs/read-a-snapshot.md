@@ -71,3 +71,25 @@ Look for the default pool `/Tenant/App/backend` and the member address
 <!-- example: source bindings/go/examples/adaptor/archive/main.go -->
 
 </details>
+
+## Project a running REST collection
+
+Call `Inventory` on a native REST driver to select catalogue fields from
+one partition.
+
+```go
+inventory, err := driver.Inventory(ctx, native.Providers{}, native.InventoryRequest{
+    Authority: "site",
+    Kind: "ltm/monitor/http",
+    Partition: "Common",
+    Fields: []string{"interval"},
+    PageSize: 100,
+    MaxRows: 1000,
+})
+```
+
+After checking `err`, use the member, software version, build and capture
+time to identify the source. Go owns the observations, so they remain
+readable after the connection closes. Use the rows for discovery. A checked
+change needs fresh evidence from the adaptor, and a missing row does not
+establish absence.
