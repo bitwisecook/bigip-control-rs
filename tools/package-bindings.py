@@ -278,6 +278,11 @@ def c_package(package, scratch, env):
         for test in ("adaptor/adaptor_test", "model/kinds_test", "secret/secrets_test", "transport/driver_test"):
             build(f"tests/{test}.{extension}")
             run(binary, env=env)
+        run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
+            "-Wall", "-Wextra", "-Werror", "-I", native / "include",
+            BINDING / folder / f"tests/adaptor/workload_association_test.{extension}",
+            library, *native_links, "-o", binary)
+        run(binary, env=offline_env)
         build(f"tests/errors/errors_test.{extension}")
         check_error_table(folder, binary, env=env)
         build(f"tests/driver/error_matrix.{extension}")

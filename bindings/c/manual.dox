@@ -36,6 +36,14 @@
  * application.h and estate.h. call.h has the types that all the layers use. The examples
  * are in folders with the same names as the layers.
  *
+ * @section c_workload_associations Find workload associations
+ *
+ * @ref bigip_estate_workload_associations looks up a provider-qualified workload or an
+ * authority-qualified object. The caller's resolver adds one observation per source.
+ * Use @ref bigip_association_answer_active to check its deadline and cancellation.
+ * The report lends source revisions, partial coverage and reasons for ambiguous matches.
+ * Free it with @ref bigip_association_report_free. The lookup grants no write authority.
+ *
  * @section c_compose_drivers Compose drivers for one authority
  *
  * Give the adaptor one driver for each authority. The ordered driver selects the route.

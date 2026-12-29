@@ -565,6 +565,29 @@ server leg. A route domain or port that the device did not report has a flag.
 
 [C sampling reference](../../../c-family-api/c_sample_connections_example.html)
 
+## Find workload associations
+
+Use `bigip_estate_workload_associations` when you have a workload identity
+or an estate object and want to discover the related objects or workloads.
+Select `BIGIP_ASSOCIATION_BY_WORKLOAD` with the provider and workload name, or
+`BIGIP_ASSOCIATION_BY_OBJECT` with the authority and a `bigip_key`. Use a
+child key when the relationship is with a pool member or other part.
+
+Supply a `bigip_association_resolver` from your inventory, names or registry.
+It runs on the calling thread. Add one observation per source with
+`bigip_association_answer_add`. The library copies the text and keys before the
+callback returns. Use `bigip_association_answer_active` to check the call
+budget and bound work inside the resolver. A failed callback returns a typed
+`bigip_error` and gives no report.
+
+Read the original selector with `bigip_association_report_lookup`. Iterate
+sources with `bigip_association_report_source_at` and read each source's
+rows with `bigip_association_report_association_at`. Each source has its own
+revision and coverage. A partial source with no rows can have an unknown
+revision. Each row has an optional ambiguity reason. The report owns the
+borrowed strings and keys until `bigip_association_report_free`. These reads
+give evidence for navigation and never grant write authority.
+
 ## Read RRD history
 
 Use a connected REST driver with access to the device utility. The request names

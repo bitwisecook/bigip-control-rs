@@ -824,6 +824,7 @@ public:
 private:
     friend class KeyView;
     friend class Device;
+    friend struct detail::Handles;
     explicit Key(bigip_key *key) : key_(key, bigip_key_free) {}
     std::shared_ptr<const bigip_key> key_;
 };
@@ -1106,6 +1107,7 @@ struct Handles {
     static const bigip_view *of(const View &view) noexcept { return view.view_.get(); }
     static const bigip_key *of(KeyView key) noexcept { return key.key_; }
     static KeyView key(const bigip_key *key) noexcept { return KeyView(key); }
+    static Key copy_key(const bigip_key *key) { return Key(bigip_key_copy(key)); }
     /** A view that something else owns. */
     static View view(std::shared_ptr<const bigip_view> view) { return View(std::move(view)); }
     /** The observation of an object or a part. */
