@@ -398,6 +398,19 @@ workflow state. The [binding coverage manifest](../../bindings/coverage.toml)
 tracks the `tls.verify-rollout` contract. Checked consumer adoption remains
 open. The evaluator is portable because it works on supplied evidence.
 
+### Collect native serving evidence
+
+Native Rust collectors can call `bigip_control::transport::https::handshake::verify`
+with a literal socket address, a DNS verification name, explicit CA roots and a
+deadline. Use `Sni::Send` for a named path and `Sni::Omit` for a default path.
+Both modes verify the name and chain and return the served leaf DER, the
+fingerprint of the CA root set and the observation start time. The caller still
+supplies independent member attribution, selector readback and the reviewed
+trust-policy revision. In the browser, pass evidence collected at an approved
+vantage to the portable evaluator.
+
+### Read configured expiry
+
 Use `bigip_control::tls::certificate_expiry_inventory` on each member's
 certificate-file view. The Rust projection preserves the view authority, the
 certificate inventory's coverage, and a typed expiry result per file. A known

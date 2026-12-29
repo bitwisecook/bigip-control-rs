@@ -26,6 +26,8 @@ use ureq::tls::{Certificate, PemItem, RootCerts};
 use ureq::unversioned::resolver::{DefaultResolver, ResolvedSocketAddrs, Resolver};
 use ureq::unversioned::transport::{ConnectionDetails, Connector, DefaultConnector, NextTimeout};
 
+pub mod handshake;
+
 pub use ureq::http;
 
 /// The variable that a test sets to use a fixture on this host without a

@@ -613,6 +613,7 @@ dependencies = [
  "bigip-transport",
  "rcgen",
  "rustls",
+ "sha2",
  "thiserror",
  "ureq",
 ]

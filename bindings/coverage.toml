@@ -5538,6 +5538,33 @@ symbol = "Connection.https"
 source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/transport/Connection.kt"
 
 [[parity_contract]]
+id = "transport.tls-handshake"
+layer = "Transport"
+rust = "rust:transport::https::handshake::verify"
+scope = "Collect a fresh, chain- and name-verified serving leaf from a literal endpoint, with named SNI or no SNI."
+owner = "SDK transport integration"
+
+[parity_contract.bindings.rust]
+symbol = "transport::https::handshake::verify"
+source = "crates/transports/https/src/handshake.rs"
+fixture = "crates/transports/https/tests/private_ca.rs"
+manual = "docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence"
+
+[parity_contract.open]
+c = "Expose the native TLS handshake probe."
+cpp = "Expose the native TLS handshake probe."
+go = "Expose the native TLS handshake probe."
+python = "Expose the native TLS handshake probe."
+typescript = "Expose the native TLS handshake probe in Node."
+javascript = "Expose the native TLS handshake probe in Node."
+ruby = "Expose the native TLS handshake probe."
+swift = "Expose the native TLS handshake probe."
+java = "Expose the native TLS handshake probe."
+kotlin = "Expose the native TLS handshake probe."
+tcl = "Expose the native TLS handshake probe."
+wasm = "Native socket access required for handshake collection. The browser can verify supplied evidence using tls.verify-rollout."
+
+[[parity_contract]]
 id = "transport.tmsh-over-bash"
 layer = "Transport"
 rust = "rust:transport::Connection::tmsh_over_bash"
