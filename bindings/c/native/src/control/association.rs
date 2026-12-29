@@ -139,7 +139,7 @@ impl ObjectKey {
     fn view(&self) -> ObjectView {
         ObjectView {
             authority: self.authority.as_ptr(),
-            key: &self.key,
+            key: &raw const self.key,
         }
     }
 }
