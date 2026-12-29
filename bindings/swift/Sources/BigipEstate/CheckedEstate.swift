@@ -34,6 +34,40 @@ public final class CheckedEstate: Sendable {
         handle = Handle(estate, free: bigip_estate_free)
     }
 
+    /// Reads the same objects from every device, by authority. Each device answers, and one that fails hides
+    /// no other. The parameters are those of `Device.load`.
+    public func load(
+        kinds: [String] = [], keys: [Key] = [], follow: [String] = [], whole: Bool = false, partial: Bool = false
+    ) async throws -> [String: Result<View, BigipError>] {
+        try await loadKept(
+            kinds: kinds, keys: keys, follow: follow, whole: whole, partial: partial, maxAgeMilliseconds: 0)
+    }
+
+    /// As ``load(kinds:keys:follow:whole:partial:)``, and permits kept answers by the rule of `Device.loadKept`.
+    public func loadKept(
+        kinds: [String] = [], keys: [Key] = [], follow: [String] = [], whole: Bool = false,
+        partial: Bool = false, maxAgeMilliseconds: UInt64
+    ) async throws -> [String: Result<View, BigipError>] {
+        let estate = handle
+        return try await offThePool { call in
+            let load = try NativeLoad(kinds: kinds, keys: keys, follow: follow, whole: whole, partial: partial)
+            let views = try load.make(call: call) {
+                bigip_estate_load_kept(estate.pointer, $0, maxAgeMilliseconds, $1, $2)
+            }
+            defer { bigip_estate_views_free(views) }
+            var results: [String: Result<View, BigipError>] = [:]
+            for index in 0..<bigip_estate_views_count(views) {
+                guard let authority = text(bigip_estate_views_authority_at(views, index)) else { continue }
+                if let view = bigip_estate_views_take(views, index) {
+                    results[authority] = .success(View(taking: view))
+                } else if let error = bigip_estate_views_error_at(views, index) {
+                    results[authority] = .failure(BigipError(ErrorDetail(borrowing: error)))
+                }
+            }
+            return results
+        }
+    }
+
     /// Defines what the coordinator does if a later participant fails.
     public enum FailurePolicy: String, Sendable {
         /// Attempt to reverse earlier changes under the normal revert guards.
@@ -55,7 +89,8 @@ public final class CheckedEstate: Sendable {
         let names = arena.strings(authorities)
         defer { withExtendedLifetime(arena) {} }
         let stage = try make {
-            bigip_estate_transaction(handle.pointer, release, name, names, authorities.count, onFailure.rawValue, $0, $1)
+            bigip_estate_transaction(
+                handle.pointer, release, name, names, authorities.count, onFailure.rawValue, $0, $1)
         }
         return EstateStage(handle: Handle(stage, free: bigip_estate_transaction_free))
     }
@@ -220,8 +255,9 @@ private func stageText(
     var result: UnsafeMutablePointer<CChar>?
     try attempt { body(&result, $0) }
     guard let result else {
-        throw BigipError.internal(ErrorDetail(
-            code: "bigip.swift.no-stage-result", errorClass: "internal", message: "the estate call gave no result"))
+        throw BigipError.internal(
+            ErrorDetail(
+                code: "bigip.swift.no-stage-result", errorClass: "internal", message: "the estate call gave no result"))
     }
     defer { bigip_text_free(result) }
     return String(cString: result)

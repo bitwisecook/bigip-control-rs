@@ -157,6 +157,19 @@ extension BigipAdaptor.Device {
     ) async throws -> BigipAdaptor.View {
         try await load(keys: ([target] + more).map(\.ref), follow: follow, whole: whole)
     }
+
+    /// Reads the name of each object of a kind, such as `names(Ltm.Pool.self)`, without its settings. The
+    /// device answers.
+    public func names<Object: TypedObject>(_ type: Object.Type) async throws -> [Ref<Object>] {
+        try await names(kind: type.kind).map { Ref($0.name) }
+    }
+
+    /// As ``names(_:)``, and permits a kept answer by the rule of `loadKept`.
+    public func namesKept<Object: TypedObject>(_ type: Object.Type, maxAgeMilliseconds: UInt64) async throws
+        -> [Ref<Object>]
+    {
+        try await namesKept(kind: type.kind, maxAgeMilliseconds: maxAgeMilliseconds).map { Ref($0.name) }
+    }
 }
 
 extension BigipAdaptor.View {
@@ -265,7 +278,9 @@ extension TypedObject {
         return .word(word)
     }
 
-    func _links<T: Sendable>(_ field: String, through: String? = nil, kind: String? = nil) throws(BigipError) -> Links<T> {
+    func _links<T: Sendable>(_ field: String, through: String? = nil, kind: String? = nil) throws(BigipError) -> Links<
+        T
+    > {
         try Links(view: view, from: ref, field: field, through: through, kind: kind)
     }
 
@@ -312,7 +327,8 @@ extension BigipAdaptor.Value {
 
 extension BigipError {
     static func notFound(_ key: BigipAdaptor.Key, on device: String) -> BigipError {
-        .notFound(ErrorDetail(code: "bigip.view.not-found", errorClass: "not-found", message: "\(device) has no \(key)"))
+        .notFound(
+            ErrorDetail(code: "bigip.view.not-found", errorClass: "not-found", message: "\(device) has no \(key)"))
     }
 
     static func notRecognised(_ message: String) -> BigipError {
