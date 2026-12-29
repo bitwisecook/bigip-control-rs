@@ -76,4 +76,4 @@ export type {
 
 export type { InventorySearchCriterion, InventorySearchQuery, InventorySearchValue } from "../driver/inventory-search.mjs";
 export { InventoryCursor, InventoryScan, InventorySnapshot } from "../driver/inventory.mjs";
-export type { InventoryLink, InventoryPage, InventoryQuery, InventoryRequest, RestInventory } from "../driver/inventory.mjs";
+export type { InventoryLink, InventoryLinkReason, InventoryPage, InventoryQuery, InventoryRequest, RestInventory } from "../driver/inventory.mjs";
