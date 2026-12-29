@@ -122,6 +122,16 @@ Returns a dictionary with [const authority], [const read_at], [const complete],
 [const state]. A readable expiry has [const expires]. Unread entries may have
 [const unread_reason] and [const detail]. The values remain usable after the
 view is destroyed.
+[call [cmd ::bigip::Adaptor] [method verify_tls_rollout] [arg request] [arg inventory] [arg handshakes] [arg now]]
+Reconcile configuration and independent serving evidence without device requests.
+The request supplies the approved generation, scope revision, leaf, evidence window
+and required paths. Inventory has its scope revision, completeness and configured
+selections. Each handshake records the physical member, observed selector, served
+leaf and trust evidence. Record time as whole unsigned Unix seconds.
+Omit [const server_name] for a [const default-profile] path and still supply its
+reviewed [const verification_name]. A report gives [const complete], [const scope_holds]
+and [const selections] in approved path order, with a path and status in each selection.
+[uri ../bindings/tcl/docs/reference/adaptor/adaptor.html#verify-a-fleet-tls-rollout {Fleet TLS verification dictionaries}].
 [call [arg view] [method to_dict]]
 [call [arg view] [method differences]]
 Return the view as a dictionary with [const authority], [const objects] and [const differences].

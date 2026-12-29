@@ -306,6 +306,7 @@ static const Entry ENTRIES[] = {
     {"view_authority", cmd_view_authority, 1, "view"},
     {"view_refused", cmd_view_refused, 1, "view"},
     {"view_certificate_expiry", cmd_view_certificate_expiry, 1, "view"},
+    {"verify_tls_rollout", cmd_verify_tls_rollout, 4, "request inventory handshakes now"},
     {"view_dict", cmd_view_dict, 1, "view"},
     {"view_find", cmd_view_find, 3, "view kind name"},
     {"view_all", cmd_view_all, 2, "view kind"},

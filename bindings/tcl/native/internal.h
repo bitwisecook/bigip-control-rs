@@ -23,6 +23,7 @@
 
 #include "../../c/bigip/control.h"
 #include "../../c/bigip/model.h"
+#include "../../c/bigip/tls_rollout.h"
 
 #if TCL_MAJOR_VERSION < 9
 typedef int Tcl_Size;
@@ -152,6 +153,7 @@ void *arena_alloc(Arena *arena, size_t size);
 void arena_free(Arena *arena);
 Tcl_Obj *new_revision(uint64_t revision);
 const char *arena_text(Arena *arena, State *state, Tcl_Obj *value);
+const char *arena_text_count(Arena *arena, State *state, Tcl_Obj *value, size_t *count);
 Tcl_Obj *new_text(State *state, const char *text);
 Tcl_Obj *new_bytes(bigip_bytes bytes);
 void put(Tcl_Obj *dict, const char *key, Tcl_Obj *value);
@@ -187,6 +189,9 @@ int cmd_view_dict(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_view_authority(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_view_refused(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_view_certificate_expiry(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+
+/* TLS rollout verification, in tls-rollout.c. */
+int cmd_verify_tls_rollout(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_view_find(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_view_all(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_object_dict(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);

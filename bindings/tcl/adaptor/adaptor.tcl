@@ -52,6 +52,16 @@ oo::class create ::bigip::adaptor::Adaptor {
 
 # The front door: `::bigip::Adaptor open drivers ?-providers dict?`.
 # Give one driver or composition for each authority. Existing driver lists remain valid.
+# ::bigip::Adaptor verify_tls_rollout request inventory handshakes now
+# Reconcile approved paths with configuration and independent handshakes without I/O.
+proc ::bigip::adaptor::verify_tls_rollout {request inventory handshakes now} {
+    package require bigip::native 1.0
+    return [::bigip::_adaptor verify_tls_rollout $request $inventory $handshakes $now]
+}
+
 namespace eval ::bigip::Adaptor {
-    namespace ensemble create -map {open {::bigip::adaptor::Adaptor open}}
+    namespace ensemble create -map {
+        open {::bigip::adaptor::Adaptor open}
+        verify_tls_rollout ::bigip::adaptor::verify_tls_rollout
+    }
 }

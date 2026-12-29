@@ -265,6 +265,12 @@ limit_in(Tcl_Interp *interp, Tcl_Obj *value, uint32_t *limit)
 int
 unsigned_in(Tcl_Interp *interp, Tcl_Obj *value, uint64_t *number, const char *message)
 {
+#if TCL_MAJOR_VERSION >= 9
+    Tcl_WideUInt parsed;
+    if (Tcl_GetWideUIntFromObj(NULL, value, &parsed) != TCL_OK) {
+        return invalid(interp, message);
+    }
+#else
     double sign;
     Tcl_WideInt parsed;
     /* Tcl can represent a wide unsigned integer in the bits of a signed
@@ -273,6 +279,7 @@ unsigned_in(Tcl_Interp *interp, Tcl_Obj *value, uint64_t *number, const char *me
         Tcl_GetWideIntFromObj(NULL, value, &parsed) != TCL_OK) {
         return invalid(interp, message);
     }
+#endif
     *number = (uint64_t) parsed;
     return TCL_OK;
 }
