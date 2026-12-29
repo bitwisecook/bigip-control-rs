@@ -15,6 +15,10 @@ oo::class create ::bigip::adaptor::View {
 
     method authority {} {return [my Native view_authority]}
 
+    # The time of the oldest answer in the view, in milliseconds since 1970, or an empty string for an
+    # archive. Without a kept answer, it is the time of the load.
+    method read_at {} {return [my Native view_read_at]}
+
     # The object of a class and a full path. Leave out the name for the only object of its class. It is
     # an error if the device does not have the object.
     method get {class {name {}}} {

@@ -94,13 +94,18 @@ typedef enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_PREPARE, OP_COMMIT, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_STOP, OP_RUN_OUTCOME, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
     OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS,
-    OP_FAST_RENDER, OP_COMPARE, OP_TEMPORARY_FILES, OP_BASH_CAPABILITIES
+    OP_FAST_RENDER, OP_COMPARE, OP_TEMPORARY_FILES, OP_BASH_CAPABILITIES, OP_NAMES
 } Operation;
 
 typedef struct {
     bigip_load_options options;
     uint64_t max_age_ms;
 } Load;
+
+typedef struct {
+    const char *kind;
+    uint64_t max_age_ms;
+} Names;
 
 typedef struct {
     const bigip_view *view;
@@ -227,6 +232,14 @@ int cmd_authority(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_key(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_load(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_load_kept(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+
+/* cache.c */
+int cmd_driver_name(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_names(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_caches(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_clear_caches(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_view_read_at(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+
 int cmd_statistics(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_transaction(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_declared_workload(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);

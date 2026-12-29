@@ -43,6 +43,32 @@ oo::class create ::bigip::adaptor::Device {
             [dict get $options -whole] [dict get $options -partial] [dict get $options -timeout] {*}$extra]]
     }
 
+    # The refs of every object of a class or a kind, without their settings. The device answers.
+    # -timeout is the limit of the wait in milliseconds.
+    method names {class args} {
+        my Names $class 0 $args
+    }
+
+    # As names, and permits a cache answer by the rule of load_kept.
+    method names_kept {class max_age_ms args} {
+        my Names $class $max_age_ms $args
+    }
+
+    method Names {class max_age_ms args_list} {
+        set options [::bigip::_options $args_list {-timeout 0}]
+        return [my Native names [::bigip::model::kind $class] [dict get $options -timeout] $max_age_ms]
+    }
+
+    # The status of each cache in the driver, an inner cache before the outer one: a list of
+    # dictionaries with entries, bytes, hits, misses and writes, the writes that run or are in doubt.
+    method caches {} {return [my Native caches]}
+
+    # Empties each cache of the device, for example after a change in the Configuration utility.
+    method clear_caches {} {
+        my Native clear_caches
+        return
+    }
+
     method Refs {objects} {
         return [lmap object $objects {::bigip::model::_ref $object}]
     }
