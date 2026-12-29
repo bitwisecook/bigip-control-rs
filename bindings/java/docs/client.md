@@ -42,3 +42,19 @@ with the JNI library on `java.library.path`.
 - An interrupt before dispatch or when the native call returns throws
   `InterruptedException`. An interrupt during a native call lets that call
   complete.
+
+## Project a running REST collection
+
+With a native REST driver, select the catalogue fields and set the limits
+before starting the read.
+
+```java
+var selection = new InventoryRequest(
+    "site", "ltm/monitor/http", "Common", List.of("interval"), 100, 1000);
+var inventory = driver.inventory(selection, providers).join();
+```
+
+Java copies the observations out of the native result. The inventory includes
+the physical member, software version, build and capture time. The future
+can be cancelled while the operation is waiting. Use the rows for discovery
+and obtain fresh adaptor evidence for checked changes.

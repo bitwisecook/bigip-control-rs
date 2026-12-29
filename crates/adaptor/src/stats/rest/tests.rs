@@ -494,3 +494,84 @@ fn a_lookup_checks_its_budget_and_selectors_before_reading() {
         assert_eq!(problem.delivery, Delivery::NotSent);
     }
 }
+
+#[test]
+fn rrd_history_uses_one_read_only_utility_on_the_pinned_rest_member() {
+    struct Utility {
+        requests: Mutex<Vec<String>>,
+        changed: bool,
+    }
+
+    impl HttpExchange for Utility {
+        fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+            let mut requests = self.requests.lock().unwrap();
+            requests.push(request.path.clone());
+            let body = match request.path.as_str() {
+                "/mgmt/tm/sys/version" => {
+                    json!({"entries": {"version": {"nestedStats": {"entries": {
+                        "Version": {"description": "21.1.0.4"}, "Build": {"description": "0.0.5"}
+                    }}}}})
+                }
+                "/mgmt/tm/cm/device" => json!({"items": [{"selfDevice": true, "machineId":
+                    if self.changed && requests.len() == 5 { "other" } else { "lab" }}]}),
+                "/mgmt/tm/util/bash" => {
+                    assert_eq!(request.method, "POST");
+                    let request: Value = serde_json::from_slice(&request.body).unwrap();
+                    assert_eq!(request["command"], "run");
+                    let args = request["utilCmdArgs"].as_str().unwrap();
+                    assert!(args.contains("rrdtool fetch /var/rrd/connections AVERAGE --resolution 60 --start 1700000000 --end 1700000120"));
+                    assert!(args.contains("unset RRDCACHED_ADDRESS"));
+                    json!({"kind": "tm:util:bash:runstate", "commandResult": concat!(
+                        "curserverconns curclientconns\n1700000040: 6 12\n1700000100: NaN 14\n",
+                        "\n__bigip_shell_status=0\n"
+                    )})
+                }
+                path => panic!("unexpected route {path}"),
+            };
+            Ok(HttpReply {
+                status: 200,
+                headers: vec![],
+                body: body.to_string().into_bytes(),
+            })
+        }
+    }
+
+    let query = crate::stats::rrd::Query::new(
+        crate::stats::rrd::Dataset::Connections,
+        1_700_000_000,
+        1_700_000_120,
+        60,
+    )
+    .unwrap();
+    let expected = DeviceIdentity {
+        member: "machineId:lab".into(),
+        version: "21.1.0.4".into(),
+        build: "0.0.5".into(),
+    };
+    let call = Call::new();
+    for changed in [false, true] {
+        let fixture = Utility {
+            requests: Mutex::new(Vec::new()),
+            changed,
+        };
+        let result = RestSamples::pinned(&fixture, expected.clone()).rrd_history(&call, query);
+        if changed {
+            assert_eq!(result.unwrap_err().code, "bigip.device.identity-changed");
+        } else {
+            let sample = result.unwrap();
+            assert_eq!(sample.device, expected);
+            assert_eq!(sample.history.rows[0].values, [Some(12.), Some(6.)]);
+            assert_eq!(sample.history.rows[1].values, [Some(14.), None]);
+        }
+        assert_eq!(
+            *fixture.requests.lock().unwrap(),
+            [
+                "/mgmt/tm/sys/version",
+                "/mgmt/tm/cm/device",
+                "/mgmt/tm/util/bash",
+                "/mgmt/tm/sys/version",
+                "/mgmt/tm/cm/device",
+            ]
+        );
+    }
+}

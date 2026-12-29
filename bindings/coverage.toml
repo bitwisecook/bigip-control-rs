@@ -5476,6 +5476,14 @@ test = "bindings/cpp/tests/driver/tmsh_test.cpp"
 [[unavailable]]
 language = "wasm"
 family = "Binding protocol"
+items = ["operation:rest_inventory"]
+reason = "Live projected inventory needs a native REST carrier. Browser archive loads remain available."
+manual = "wasm-api/index.html#driver-availability"
+test = "bindings/js/test/browser.test.mjs"
+
+[[unavailable]]
+language = "wasm"
+family = "Binding protocol"
 items = ["operation:tmsh_read", "operation:tmsh_change"]
 reason = "The browser package has no connection to a device."
 manual = "wasm-api/index.html#driver-availability"
@@ -5620,6 +5628,19 @@ symbol = "FileSslCert.matches (Java model used by Kotlin)"
 source = "bindings/java/src/io/github/bitwisecook/bigip/model/sys/FileSslCert.java"
 fixture = "bindings/kotlin/examples/adaptor/BigipCertificatePath.kt"
 manual = "bindings/kotlin/docs/getting-started.html#follow-the-listeners-tls-configuration"
+
+[[parity_contract]]
+id = "adaptor.certificate-expiry-inventory"
+layer = "Adaptor"
+rust = "rust:tls::certificate_expiry_inventory"
+scope = "Project configured certificate file expiry from one view with authority, observation time, inventory coverage and typed per-file evidence."
+owner = "SDK observation integration"
+
+[parity_contract.bindings.rust]
+symbol = "tls::certificate_expiry_inventory"
+source = "crates/adaptor/src/tls.rs"
+fixture = "crates/adaptor/tests/tls.rs"
+manual = "docs/design/agent-sdk-acceptance.html"
 
 [[parity_contract]]
 id = "execution.preview"
@@ -5777,9 +5798,91 @@ rust_feature = "document-types"
 scope = "Compile a named AS3 tenant into a checked workload transaction."
 owner = "SDK engine integration"
 
+[parity_contract.bindings.c]
+symbol = "bigip_device_as3_workload"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/adaptor/adaptor_test.c"
+
+[parity_contract.bindings.swift]
+symbol = "Device.as3Workload"
+source = "bindings/swift/Sources/BigipAdaptor/DeviceWorkloads.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/AdaptorTests.swift"
+
+[parity_contract.bindings.kotlin]
+symbol = "Device.as3Workload"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+manual = "bindings/kotlin/docs/application-and-estate.html#review-an-as3-tenant"
+
+[[parity_contract]]
+id = "adaptor.projected-inventory"
+layer = "Adaptor"
+rust = "rust:managed::ManagedReads::inventory"
+scope = "Read one partition and kind from a pinned native REST source, with selected fields, bounded pagination and per-object generation."
+owner = "SDK observation integration"
+
 [parity_contract.open]
-swift = "Expose preparation of an AS3 tenant workload transaction."
-kotlin = "Expose preparation of an AS3 tenant workload transaction."
+wasm = "Native host required for the live REST carrier. Browser archive observation is covered separately."
+
+[parity_contract.bindings.rust]
+symbol = "ManagedReads::inventory"
+source = "crates/adaptor/src/codec/rest/managed_inventory.rs"
+fixture = "bindings/protocol/src/adaptor/operations.rs"
+
+[parity_contract.bindings.c]
+symbol = "bigip_driver_inventory_rest"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/transport/driver_test.c"
+
+[parity_contract.bindings.cpp]
+symbol = "Driver::inventory"
+source = "bindings/cpp/bigip/driver.hpp"
+fixture = "bindings/cpp/tests/transport/driver_test.cpp"
+
+[parity_contract.bindings.go]
+symbol = "RestDriver.Inventory"
+source = "bindings/go/adaptor/native/inventory.go"
+fixture = "bindings/go/adaptor/native/raw_test.go"
+
+[parity_contract.bindings.swift]
+symbol = "RestDriver.inventory(_:providers:)"
+source = "bindings/swift/Sources/BigipAdaptor/RestInventory.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/RestInventoryTests.swift"
+
+[parity_contract.bindings.java]
+symbol = "RestDriver.inventory"
+source = "bindings/java/src/io/github/bitwisecook/bigip/driver/RestDriver.java"
+fixture = "bindings/java/test/transport/DriverTest.java"
+
+[parity_contract.bindings.kotlin]
+symbol = "RestDriver.inventory"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/driver/Drivers.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+
+[parity_contract.bindings.python]
+symbol = "rest.inventory"
+source = "bindings/python/python/bigip_control/driver/rest.py"
+fixture = "bindings/python/tests/driver/test_rest.py"
+
+[parity_contract.bindings.javascript]
+symbol = "RestDriver.inventory"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/transport/driver.test.mjs"
+
+[parity_contract.bindings.typescript]
+symbol = "RestDriver.inventory"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/transport/driver.test.mjs"
+
+[parity_contract.bindings.ruby]
+symbol = "RestDriver#inventory"
+source = "bindings/ruby/lib/bigip/driver/drivers.rb"
+fixture = "bindings/ruby/test/transport/driver_test.rb"
+
+[parity_contract.bindings.tcl]
+symbol = "RestDriver inventory"
+source = "bindings/tcl/driver/rest.tcl"
+fixture = "bindings/tcl/tests/driver/test-raw.tcl"
 
 [[parity_contract]]
 id = "adaptor.filtered-connections"
@@ -5841,3 +5944,30 @@ symbol = "RestDriver.lookupConnections"
 source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/driver/Drivers.kt"
 fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
 manual = "bindings/kotlin/docs/core-workflow.html#look-up-connections-across-both-legs"
+
+[[parity_contract]]
+id = "adaptor.rrd-history"
+layer = "Adaptor"
+rust = "rust:stats::rest::RestSamples::rrd_history"
+scope = "Read a bounded window from a fixed RRD dataset, verify the physical member and build, and preserve the observed cadence and unknown values."
+owner = "SDK observation integration"
+
+[parity_contract.open]
+c = "Expose the dataset, window, member and owned history rows through the C ABI."
+cpp = "Wrap the native history sample and row ownership."
+go = "Expose history with a context-aware wait and typed timestamped rows."
+java = "Expose typed history and cancellation through JNI."
+kotlin = "Expose typed history through the native JNI binding."
+swift = "Expose native history and a cancellable read."
+python = "Expose native history with typed rows and a UTC read time."
+javascript = "Expose native history through Node-API."
+typescript = "Declare and test native history, observed cadence and unknown values."
+ruby = "Expose typed native history and its member attribution."
+tcl = "Expose bounded device history through the native Tcl package."
+wasm = "Qualify history through an explicit trusted carrier and keep browser portability separate from the appliance shell."
+
+[parity_contract.bindings.rust]
+symbol = "RestSamples::rrd_history"
+source = "crates/adaptor/src/stats/rest.rs"
+fixture = "crates/adaptor/src/stats/rest/tests.rs"
+manual = "docs/design/api/adaptor.html#read-rrd-history"

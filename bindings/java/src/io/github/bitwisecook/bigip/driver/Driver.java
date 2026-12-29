@@ -7,6 +7,7 @@ import java.time.Duration;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
 import java.util.function.LongUnaryOperator;
 import io.github.bitwisecook.bigip.NativeLibrary;
 import io.github.bitwisecook.bigip.adaptor.Providers;
@@ -148,14 +149,23 @@ public abstract sealed class Driver implements Iterable<Driver> permits RestDriv
 
     /** Runs one raw request, and waits for it. */
     final <T> T request(Providers providers, Request<T> work) {
-        return RawRequest.run(Objects.requireNonNull(providers, "providers"), (provided, call) -> {
+        return RawRequest.run(Objects.requireNonNull(providers, "providers"), usingDriver(work));
+    }
+
+    /** Starts a read with cancellation through the native call. */
+    final <T> CompletableFuture<T> requestAsync(Providers providers, Request<T> work) {
+        return RawRequest.start(Objects.requireNonNull(providers, "providers"), usingDriver(work));
+    }
+
+    private <T> RawRequest.Work<T> usingDriver(Request<T> work) {
+        return (provided, call) -> {
             long driver = borrow();
             try {
                 return work.run(driver, provided, call);
             } finally {
                 giveBack();
             }
-        });
+        };
     }
 
     /** Frees the native driver when nothing uses the owner. */
@@ -227,6 +237,10 @@ public abstract sealed class Driver implements Iterable<Driver> permits RestDriv
         /** Returns the status as a Long, the body, and then the name and the value of each header. */
         static native Object[] inspect(long driver, long providers, int method, byte[] route, byte[][] parameters,
                                        byte[][] query, long call);
+        static native io.github.bitwisecook.bigip.adaptor.RestInventory inventory(
+            long driver, long providers, byte[] authority, byte[] kind, byte[] partition,
+            byte[][] fields, int pageSize, int maxRows, long call);
+
         static native byte[] requestTarget(byte[] route, byte[][] parameters, byte[][] query);
     }
 }
