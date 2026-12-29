@@ -5797,7 +5797,7 @@ manual = "bindings/tcl/docs/reference/adaptor/adaptor.html#verify-a-fleet-tls-ro
 symbol = "verifyTLSRollout"
 source = "bindings/js/browser-tls-rollout.mts"
 fixture = "bindings/wasm/test/adaptor/tls-rollout.mjs"
-manual = "bindings/wasm/README.md#verify-a-fleet-tls-rollout"
+manual = "bindings/wasm/README.html#verify-a-fleet-tls-rollout"
 
 [[parity_contract]]
 id = "execution.preview"
