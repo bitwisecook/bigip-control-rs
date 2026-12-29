@@ -45,7 +45,7 @@ val View.certificateExpiry: CertificateExpiryInventory
         return CertificateExpiryInventory(
             report.authority(), report.readAt().orElse(null), report.complete(), report.refusal().orElse(null),
             report.files().map { file ->
-                val expiry = when (val value = file.expiry()) {
+                val expiry = when (val value = checkNotNull(file.expiry())) {
                     is JavaInventory.Expires -> CertificateExpiry.Expires(value.at())
                     is JavaInventory.Unavailable -> CertificateExpiry.Unavailable(
                         value.state(), value.unreadReason().orElse(null), value.detail().orElse(null),
