@@ -146,6 +146,7 @@ The browser binding exposes the offline RRD decoder through `decodeRrdHistory`.
 | `rrd_history_decode` | — | — | — |
 | `rrd_history` | `RestDriver rrd_history` | `native.RestDriver.RRDHistory` through the C ABI | `rest.rrd_history` through PyO3 |
 | `connection_sample` | `RestDriver sample_connections` | `native.RestDriver.SampleConnections` | `profile.connections.sample_connections` |
+| `connection_lookup` | No typed entry point yet | No typed entry point yet | `profile.connections.lookup_connections` |
 | `declared_plan` | `Application plan_declared` | `declared.PlanDeclared` | `declared.plan` |
 | `declared_applications` | `RestDriver declared_applications` | `native.RestDriver.DeclaredApplications` | `declared.applications` |
 | `declared_application` | `RestDriver declared_application` | `native.RestDriver.DeclaredApplication` | `declared.application` |
