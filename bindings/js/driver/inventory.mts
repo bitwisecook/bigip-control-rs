@@ -81,6 +81,8 @@ export interface InventoryQuery {
   readonly fields?: readonly string[];
 }
 
+export type { InventoryLinkReason } from "../adaptor/host.mjs";
+
 export type InventoryLink =
   | { readonly reason: "resolved"; readonly observation: ObservedObject }
   | { readonly reason: InventoryLinkReason; readonly observation: null };

@@ -75,4 +75,4 @@ export type {
 } from "../workload/index.mjs";
 
 export { InventoryCursor, InventoryScan, InventorySnapshot } from "../driver/inventory.mjs";
-export type { InventoryLink, InventoryPage, InventoryQuery, InventoryRequest, RestInventory } from "../driver/inventory.mjs";
+export type { InventoryLink, InventoryLinkReason, InventoryPage, InventoryQuery, InventoryRequest, RestInventory } from "../driver/inventory.mjs";
