@@ -243,14 +243,14 @@ fn row_endpoint(text: &str) -> Option<Endpoint> {
     text.parse().ok()
 }
 
-fn server_endpoint(text: &str) -> Option<Option<Endpoint>> {
-    let endpoint = row_endpoint(text)?;
+fn server_endpoint(text: &str) -> Result<Option<Endpoint>, ()> {
+    let endpoint = row_endpoint(text).ok_or(())?;
     if concrete(endpoint) {
-        Some(Some(endpoint))
+        Ok(Some(endpoint))
     } else if endpoint.port == 0 && endpoint.address.ip.is_unspecified() {
-        Some(None)
+        Ok(None)
     } else {
-        None
+        Err(())
     }
 }
 
@@ -261,8 +261,8 @@ fn parse_row(line: &str, query: TcpTuple) -> Option<TcpConnection> {
     if !same_endpoint(client, query.client) || !same_endpoint(listener, query.listener) {
         return None;
     }
-    let translated_source = server_endpoint(columns.next()?)?;
-    let origin = server_endpoint(columns.next()?)?;
+    let translated_source = server_endpoint(columns.next()?).ok()?;
+    let origin = server_endpoint(columns.next()?).ok()?;
     if columns.next()? != "tcp" {
         return None;
     }
