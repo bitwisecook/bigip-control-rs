@@ -26,17 +26,30 @@ pub struct RrdQuery {
     resolution: u32,
 }
 
+pub(crate) const fn dataset_of(value: u32) -> Option<Dataset> {
+    match value {
+        0 => Some(Dataset::Cpu),
+        1 => Some(Dataset::Memory),
+        2 => Some(Dataset::Throughput),
+        3 => Some(Dataset::Connections),
+        _ => None,
+    }
+}
+
+pub(crate) const fn dataset_id(dataset: Dataset) -> u32 {
+    match dataset {
+        Dataset::Cpu => 0,
+        Dataset::Memory => 1,
+        Dataset::Throughput => 2,
+        Dataset::Connections => 3,
+    }
+}
+
 impl TryFrom<&RrdQuery> for Query {
     type Error = RawError;
 
     fn try_from(raw: &RrdQuery) -> Result<Self, Self::Error> {
-        let dataset = match raw.dataset {
-            0 => Dataset::Cpu,
-            1 => Dataset::Memory,
-            2 => Dataset::Throughput,
-            3 => Dataset::Connections,
-            _ => return Err(argument("unknown RRD dataset")),
-        };
+        let dataset = dataset_of(raw.dataset).ok_or_else(|| argument("unknown RRD dataset"))?;
         Query::new(dataset, raw.start, raw.end, raw.resolution)
             .map_err(|problem| RawError::Core(problem.into()))
     }
@@ -45,12 +58,7 @@ impl TryFrom<&RrdQuery> for Query {
 impl From<Query> for RrdQuery {
     fn from(query: Query) -> Self {
         Self {
-            dataset: match query.dataset() {
-                Dataset::Cpu => 0,
-                Dataset::Memory => 1,
-                Dataset::Throughput => 2,
-                Dataset::Connections => 3,
-            },
+            dataset: dataset_id(query.dataset()),
             start: query.start(),
             end: query.end(),
             resolution: query.resolution(),

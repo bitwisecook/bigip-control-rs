@@ -810,3 +810,21 @@ Put query parameters after `--`, as `NAME=VALUE` pairs. The program prints the
 HTTP status, all the headers and the original bytes of the body.
 
 <!-- example: source bindings/c/examples/driver/inspect_rest.c -->
+
+## Export original RRD files
+
+Use `bigip_device_rrd_archive` with a `bigip_rrd_provider` and the expected
+authority, appliance identity and boot. The origin callback supplies one
+observation with `bigip_rrd_origin_set`. The copy callback appends chunks
+with `bigip_rrd_transfer_write` and supplies one final receipt with
+`bigip_rrd_transfer_finish`. The callbacks run on the calling thread.
+The SDK copies strings and chunks within each callback.
+
+For long copies, stop when the call is no longer active or when the writer
+refuses a chunk. After success, `bigip_rrd_archive_bytes` and
+`bigip_rrd_archive_receipt` lend views until `bigip_rrd_archive_free`.
+
+A qualified provider must resolve the fixed dataset on the verified build,
+open the canonical regular file without following a symlink, bound the read
+and prove a consistent snapshot. The SDK checks identity, boot, byte count,
+digest and header before exposing the image.

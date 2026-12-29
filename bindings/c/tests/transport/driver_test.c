@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 
-#include "../../bigip.h"
+#include "c/bigip.h"
 
 #undef NDEBUG
 #include <assert.h>
@@ -248,10 +248,131 @@ static void check_rrd_history(void) {
     assert(row.unix_seconds == 1700000100 && row.values[0].value == 90 && row.values[1].value == 25.25);
 }
 
+static const char NATIVE_RRD[] = "RRD\0" "0003\0snapshot";
+static const char NATIVE_RRD_DIGEST[] =
+    "bdded778bbdfb47a8e0576ce23a7f72a84694d1b01f50071820b93d3594a7426";
+
+static bigip_bytes rrd_bytes(const char *text, size_t length) {
+    return (bigip_bytes){(const uint8_t *)text, length};
+}
+
+static bigip_rrd_origin archive_origin(const char *boot) {
+    return (bigip_rrd_origin){
+        rrd_bytes("east", 4), {rrd_bytes("machineId:lab", 13), rrd_bytes("21.1.0.4", 8), rrd_bytes("0.0.3", 5)},
+        rrd_bytes(boot, strlen(boot))
+    };
+}
+
+typedef struct {
+    unsigned reads;
+    unsigned copies;
+    bool reboot;
+    bool repeat;
+    bool wrong_digest;
+} archive_fixture;
+
+static bool archive_observe(void *context, bigip_rrd_origin_answer *answer) {
+    archive_fixture *fixture = context;
+    char boot[] = "boot-1";
+    if (++fixture->reads == 2 && fixture->reboot) boot[5] = '2';
+    const bigip_rrd_origin found = archive_origin(boot);
+    assert(bigip_rrd_origin_active(answer));
+    assert(bigip_rrd_origin_set(answer, &found));
+    boot[0] = 'x'; // The callback output must own a copy of the receipt text.
+    return true;
+}
+
+static bool archive_copy(void *context, const bigip_rrd_origin *expected,
+                        bigip_rrd_dataset dataset, size_t limit, bigip_rrd_transfer *transfer) {
+    archive_fixture *fixture = context;
+    ++fixture->copies;
+    assert(dataset == BIGIP_RRD_CONNECTIONS && expected->boot_id.length == 6);
+    assert(!memcmp(expected->boot_id.data, "boot-1", 6));
+    assert(bigip_rrd_transfer_active(transfer));
+    assert(bigip_rrd_transfer_write(transfer, rrd_bytes(NATIVE_RRD, 9)));
+    const size_t length = sizeof(NATIVE_RRD) - 1;
+    assert(bigip_rrd_transfer_write(transfer, rrd_bytes(NATIVE_RRD + 9, length - 9)) == (limit == length));
+    char digest[] = "bdded778bbdfb47a8e0576ce23a7f72a84694d1b01f50071820b93d3594a7426";
+    if (fixture->wrong_digest) digest[0] = 'a';
+    const bigip_rrd_receipt receipt = {
+        *expected, dataset, BIGIP_RRD_IMMUTABLE_SNAPSHOT, length, rrd_bytes(digest, 64)
+    };
+    assert(bigip_rrd_transfer_finish(transfer, &receipt) == (limit == length));
+    assert(!bigip_rrd_transfer_active(transfer));
+    if (fixture->repeat) assert(!bigip_rrd_transfer_finish(transfer, &receipt));
+    digest[0] = 'x';
+    return true;
+}
+
+static void check_raw_rrd_archive(void) {
+    device lab = {0};
+    const bigip_exchange *exchange = bigip_exchange_new(send_request, &lab, release_device, NULL);
+    assert(exchange);
+    bigip_driver *driver = rest_driver(exchange);
+    bigip_exchange_free(exchange);
+    bigip_drivers *drivers = bigip_drivers_new();
+    assert(bigip_drivers_add(drivers, "east", driver, NULL) == BIGIP_SUCCEEDED);
+    bigip_adaptor *adaptor = NULL;
+    assert(bigip_adaptor_open(drivers, NULL, NULL, &adaptor, NULL) == BIGIP_SUCCEEDED);
+    bigip_device *target = NULL;
+    assert(bigip_adaptor_device(adaptor, "east", &target, NULL) == BIGIP_SUCCEEDED);
+    bigip_drivers_free(drivers);
+    bigip_driver_free(driver);
+    bigip_adaptor_free(adaptor);
+
+    archive_fixture fixture = {0};
+    const bigip_rrd_provider provider = {&fixture, archive_observe, archive_copy};
+    const bigip_rrd_origin expected = archive_origin("boot-1");
+    const size_t length = sizeof(NATIVE_RRD) - 1;
+    bigip_rrd_archive *archive = NULL;
+    bigip_error *error = NULL;
+    bigip_call *call = bigip_call_new(0);
+    bigip_call_cancel(call);
+    assert(bigip_device_rrd_archive(target, &expected, BIGIP_RRD_CONNECTIONS, length,
+                                    &provider, call, &archive, &error) == BIGIP_FAILED);
+    check_message(&error, "bigip.wait.cancelled");
+    assert(!archive && fixture.reads == 0 && fixture.copies == 0);
+    bigip_call_free(call);
+
+    const bigip_rrd_origin wrong = archive_origin("wrong-boot");
+    assert(bigip_device_rrd_archive(target, &wrong, BIGIP_RRD_CONNECTIONS, length,
+                                    &provider, NULL, &archive, &error) == BIGIP_FAILED);
+    check_message(&error, "bigip.device.identity-changed");
+    assert(!archive && fixture.reads == 1 && fixture.copies == 0);
+
+    const char *reasons[] = {
+        "bigip.rrd.archive-size", "bigip.device.identity-changed",
+        "bigip.rrd.archive-provider", "bigip.rrd.archive-receipt"
+    };
+    for (size_t i = 0; i < sizeof(reasons) / sizeof(*reasons); ++i) {
+        fixture = (archive_fixture){.reboot = i == 1, .repeat = i == 2, .wrong_digest = i == 3};
+        assert(bigip_device_rrd_archive(target, &expected, BIGIP_RRD_CONNECTIONS, length - (i == 0),
+                                        &provider, NULL, &archive, &error) == BIGIP_FAILED);
+        check_message(&error, reasons[i]);
+        assert(!archive && fixture.copies == 1);
+    }
+
+    fixture = (archive_fixture){0};
+    call = bigip_call_new(0);
+    assert(bigip_device_rrd_archive(target, &expected, BIGIP_RRD_CONNECTIONS, length,
+                                    &provider, call, &archive, &error) == BIGIP_SUCCEEDED);
+    assert(archive && !error && fixture.reads == 2 && fixture.copies == 1 && lab.calls == 0);
+    bigip_call_free(call);
+    bigip_device_free(target);
+    assert(lab.releases == 1);
+    bigip_rrd_receipt receipt;
+    assert(bigip_rrd_archive_receipt(archive, &receipt) && receipt.length == length);
+    assert(receipt.sha256.length == 64 && !memcmp(receipt.sha256.data, NATIVE_RRD_DIGEST, 64));
+    const bigip_bytes bytes = bigip_rrd_archive_bytes(archive);
+    assert(bytes.length == length && !memcmp(bytes.data, NATIVE_RRD, length));
+    bigip_rrd_archive_free(archive);
+}
+
 int main(void) {
     check_driver();
     check_requests();
     check_rrd_history();
+    check_raw_rrd_archive();
 
     device lab = {.behaviour = IS_OFFLINE};
     char *problem = NULL;

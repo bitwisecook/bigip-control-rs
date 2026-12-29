@@ -266,5 +266,134 @@ inline RrdSample Driver::rrd_history(const RrdQuery &query, const RequestOptions
     return result;
 }
 
+/** The pinned physical source of an original database file. */
+struct RrdArchiveOrigin {
+    std::string authority;
+    DeviceIdentity device;
+    std::string boot_id;
+};
+
+/** One source and bounded copy. */
+struct RrdArchiveRequest {
+    RrdDataset dataset;
+    std::size_t max_bytes;
+};
+
+enum class RrdConsistency : std::uint32_t {
+    unverified = BIGIP_RRD_UNVERIFIED,
+    immutable_snapshot = BIGIP_RRD_IMMUTABLE_SNAPSHOT,
+    coordinated_read = BIGIP_RRD_COORDINATED_READ,
+};
+
+/** The copy's observed source, consistency evidence and digest. */
+struct RrdReceipt {
+    RrdArchiveOrigin origin;
+    RrdDataset dataset;
+    RrdConsistency consistency;
+    std::size_t length;
+    std::string sha256;
+};
+
+/** Owns the receipt and every byte of the verified original file. */
+struct RrdArchive {
+    RrdReceipt receipt;
+    std::vector<std::uint8_t> bytes;
+};
+
+/** Bounded output available only during the provider's copy callback. */
+class RrdArchiveWriter {
+public:
+    RrdArchiveWriter(const RrdArchiveWriter &) = delete;
+    RrdArchiveWriter &operator=(const RrdArchiveWriter &) = delete;
+
+    bool active() const noexcept { return bigip_rrd_transfer_active(writer_); }
+    bool append(const std::uint8_t *data, std::size_t count) noexcept {
+        return bigip_rrd_transfer_write(writer_, {data, count});
+    }
+
+private:
+    explicit RrdArchiveWriter(bigip_rrd_transfer *writer) noexcept : writer_(writer) {}
+    bigip_rrd_transfer *writer_;
+    friend class Device;
+};
+
+/**
+ * Use the same authenticated appliance session for both methods. Check
+ * cancellation during a copy and return the actual receipt from a provider
+ * qualified for consistent, no-follow snapshots of the named dataset.
+ */
+class RrdArchiveProvider {
+public:
+    virtual ~RrdArchiveProvider() = default;
+    virtual RrdArchiveOrigin origin() = 0;
+    virtual RrdReceipt copy(const RrdArchiveOrigin &expected, const RrdArchiveRequest &request,
+                            RrdArchiveWriter &writer) = 0;
+};
+
+namespace detail {
+inline bigip_bytes rrd_text(std::string_view text) noexcept {
+    return {reinterpret_cast<const std::uint8_t *>(text.data()), text.size()};
+}
+
+inline bigip_rrd_origin rrd_origin(const RrdArchiveOrigin &origin) noexcept {
+    return {rrd_text(origin.authority),
+            {rrd_text(origin.device.member), rrd_text(origin.device.version), rrd_text(origin.device.build)},
+            rrd_text(origin.boot_id)};
+}
+
+inline RrdArchiveOrigin rrd_origin(const bigip_rrd_origin &origin) {
+    return {read_text(origin.authority),
+            {read_text(origin.device.member), read_text(origin.device.version), read_text(origin.device.build)},
+            read_text(origin.boot_id)};
+}
+}
+
+inline RrdArchive Device::rrd_archive(const RrdArchiveOrigin &expected, const RrdArchiveRequest &request,
+                                     RrdArchiveProvider &provider, const Call &call) const {
+    const auto origin = detail::rrd_origin(expected);
+    const bigip_rrd_provider callbacks{
+        &provider,
+        [](void *context, bigip_rrd_origin_answer *answer) noexcept {
+            try {
+                const auto found = static_cast<RrdArchiveProvider *>(context)->origin();
+                const auto observed = detail::rrd_origin(found);
+                return bigip_rrd_origin_set(answer, &observed);
+            } catch (...) {
+                detail::callback_exception() = std::current_exception();
+                return false;
+            }
+        },
+        [](void *context, const bigip_rrd_origin *source, bigip_rrd_dataset dataset, std::size_t limit,
+           bigip_rrd_transfer *transfer) noexcept {
+            try {
+                RrdArchiveWriter writer(transfer);
+                const auto found = static_cast<RrdArchiveProvider *>(context)->copy(
+                    detail::rrd_origin(*source), {static_cast<RrdDataset>(dataset), limit}, writer);
+                const bigip_rrd_receipt receipt{
+                    detail::rrd_origin(found.origin), static_cast<bigip_rrd_dataset>(found.dataset),
+                    static_cast<bigip_rrd_consistency>(found.consistency), found.length, detail::rrd_text(found.sha256)
+                };
+                return bigip_rrd_transfer_finish(transfer, &receipt);
+            } catch (...) {
+                detail::callback_exception() = std::current_exception();
+                return false;
+            }
+        }
+    };
+    bigip_rrd_archive *archive = nullptr;
+    detail::control_call([&](bigip_error **error) {
+        return bigip_device_rrd_archive(device_.get(), &origin, static_cast<bigip_rrd_dataset>(request.dataset),
+                                        request.max_bytes, &callbacks, call.native(), &archive, error);
+    });
+    const auto owned = std::unique_ptr<bigip_rrd_archive, decltype(&bigip_rrd_archive_free)>(
+        archive, bigip_rrd_archive_free);
+    bigip_rrd_receipt receipt{};
+    if (!bigip_rrd_archive_receipt(owned.get(), &receipt)) throw std::logic_error("Missing BIG-IP RRD receipt");
+    const auto bytes = bigip_rrd_archive_bytes(owned.get());
+    return {{detail::rrd_origin(receipt.origin), static_cast<RrdDataset>(receipt.dataset),
+             static_cast<RrdConsistency>(receipt.consistency), receipt.length, detail::read_text(receipt.sha256)},
+            std::vector<std::uint8_t>(bytes.data, bytes.data + bytes.length)};
+}
+
 }
 #endif

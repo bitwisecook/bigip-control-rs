@@ -5950,8 +5950,6 @@ scope = "Read original bounded RRD bytes through a qualified host provider, matc
 owner = "SDK observation integration"
 
 [parity_contract.open]
-c = "Expose the qualified provider callback and an owned archive result."
-cpp = "Expose provider and archive ownership through the C ABI."
 go = "Support a scoped provider and a cancellable archive read."
 swift = "Bind qualified provider admission and owned archive bytes."
 java = "Expose the provider contract and owned archive through JNI."
@@ -5968,3 +5966,15 @@ symbol = "rrd_archive_with"
 source = "crates/control/src/blocking.rs"
 fixture = "crates/control/tests/device_statistics.rs"
 manual = "docs/design/api/adaptor.html#export-original-rrd-files"
+
+[parity_contract.bindings.c]
+symbol = "bigip_device_rrd_archive"
+source = "bindings/c/bigip/profile.h"
+fixture = "bindings/c/tests/transport/driver_test.c"
+manual = "bindings/c/docs/index.md#export-original-rrd-files"
+
+[parity_contract.bindings.cpp]
+symbol = "Device::rrd_archive"
+source = "bindings/cpp/bigip/profile.hpp"
+fixture = "bindings/cpp/tests/transport/driver_test.cpp"
+manual = "bindings/cpp/docs/index.md#export-original-rrd-files"

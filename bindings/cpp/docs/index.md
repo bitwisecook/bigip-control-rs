@@ -630,3 +630,20 @@ Put query parameters after `--`, as `NAME=VALUE` pairs. The program prints the
 HTTP status, all the headers and the original bytes of the body.
 
 <!-- example: source bindings/cpp/examples/driver/inspect_rest.cpp -->
+
+## Export original RRD files
+
+Implement `bigip::RrdArchiveProvider` and pass it to `Device::rrd_archive`
+with the expected authority, appliance and boot and a byte ceiling.
+`RrdArchiveWriter` accepts raw chunks during the copy callback. Check
+`active()` during a long copy and stop when `append()` refuses a chunk.
+The provider runs on the calling thread. Provider exceptions become nested
+causes of typed SDK errors.
+
+The returned `RrdArchive` owns its original file bytes and receipt. It can
+outlive the device, provider and call.
+
+A qualified provider must resolve the fixed dataset on the verified build,
+open the canonical regular file without following a symlink, bound the read
+and prove a consistent snapshot. The SDK checks identity, boot, byte count,
+digest and header before exposing the image.

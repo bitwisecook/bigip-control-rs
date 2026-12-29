@@ -1683,6 +1683,12 @@ facts = { class = "invalid", advice = "never", template = "raw RRD requires the 
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.rrd.archive-provider"
+facts = { class = "unavailable", advice = "never", template = "the RRD snapshot provider did not return complete evidence" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.rrd.archive-receipt"
 facts = { class = "integrity", advice = "operator-action", template = "" }
 

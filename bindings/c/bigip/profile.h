@@ -4,7 +4,7 @@
 #ifndef TCL_LSP_BIGIP_BINDING_PROFILE_H
 #define TCL_LSP_BIGIP_BINDING_PROFILE_H
 
-#include "call.h"
+#include "control.h"
 #include "transport.h"
 
 #include <stdbool.h>
@@ -204,6 +204,71 @@ void bigip_rrd_sample_free(const bigip_rrd_sample *sample);
 bool bigip_rrd_sample_info(const bigip_rrd_sample *sample, bigip_rrd_info *output);
 /** Copies an indexed row. Returns false if the sample or row is missing. */
 bool bigip_rrd_sample_row(const bigip_rrd_sample *sample, size_t index, bigip_rrd_row *output);
+
+/** Physical identity of a raw RRD source, including its boot. */
+typedef struct {
+    bigip_bytes authority;
+    bigip_read_device device;
+    bigip_bytes boot_id;
+} bigip_rrd_origin;
+
+/** How the host obtained a consistent image of this RRD file. */
+typedef uint32_t bigip_rrd_consistency;
+enum {
+    BIGIP_RRD_UNVERIFIED = 0,
+    BIGIP_RRD_IMMUTABLE_SNAPSHOT = 1,
+    BIGIP_RRD_COORDINATED_READ = 2,
+};
+
+/** Evidence for the original database image. sha256 is 64 hexadecimal digits. */
+typedef struct {
+    bigip_rrd_origin origin;
+    bigip_rrd_dataset dataset;
+    bigip_rrd_consistency consistency;
+    size_t length;
+    bigip_bytes sha256;
+} bigip_rrd_receipt;
+
+typedef struct bigip_rrd_origin_answer bigip_rrd_origin_answer;
+typedef struct bigip_rrd_transfer bigip_rrd_transfer;
+typedef struct bigip_rrd_archive bigip_rrd_archive;
+
+/** Transient callbacks borrowed by one synchronous archive read on the calling thread. */
+typedef struct {
+    void *context; /**< Remains valid until bigip_device_rrd_archive() returns. */
+    bool (*origin)(void *context, bigip_rrd_origin_answer *answer);
+    bool (*copy)(void *context, const bigip_rrd_origin *expected, bigip_rrd_dataset dataset,
+                 size_t max_bytes, bigip_rrd_transfer *transfer);
+} bigip_rrd_provider;
+
+/** True while the callback's call can admit origin checks. */
+bool bigip_rrd_origin_active(const bigip_rrd_origin_answer *answer);
+/** Copies origin once while the origin callback is running. */
+bool bigip_rrd_origin_set(bigip_rrd_origin_answer *answer, const bigip_rrd_origin *origin);
+/** True while the copy callback is allowed to write. */
+bool bigip_rrd_transfer_active(const bigip_rrd_transfer *transfer);
+/** Copies a bounded chunk while the copy callback is running. Return false on refusal. */
+bool bigip_rrd_transfer_write(bigip_rrd_transfer *transfer, bigip_bytes bytes);
+/** Copies the receipt once, after the last chunk and while the copy callback is running. */
+bool bigip_rrd_transfer_finish(bigip_rrd_transfer *transfer, const bigip_rrd_receipt *receipt);
+
+/**
+ * Reads one original RRD image through a qualified provider. Callbacks run
+ * synchronously on the calling thread. They must use the same authenticated
+ * appliance connection, enforce the source and byte limit, and use a
+ * verified stable snapshot. Use the activity checks during a long callback.
+ * Do not retain any callback arguments. Free the result with
+ * bigip_rrd_archive_free().
+ */
+bigip_result bigip_device_rrd_archive(const bigip_device *device, const bigip_rrd_origin *expected,
+    bigip_rrd_dataset dataset, size_t max_bytes, const bigip_rrd_provider *provider,
+    const bigip_call *call, bigip_rrd_archive **archive, bigip_error **error);
+/** Copies the receipt view. Its text borrows the archive. */
+bool bigip_rrd_archive_receipt(const bigip_rrd_archive *archive, bigip_rrd_receipt *receipt);
+/** Borrows the raw file bytes. They remain valid until the archive is freed. */
+bigip_bytes bigip_rrd_archive_bytes(const bigip_rrd_archive *archive);
+/** Frees the archive and all views into it. NULL is safe. */
+void bigip_rrd_archive_free(const bigip_rrd_archive *archive);
 
 #ifdef __cplusplus
 }

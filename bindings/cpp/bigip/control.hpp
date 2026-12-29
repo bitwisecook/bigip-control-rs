@@ -56,6 +56,11 @@
 
 namespace bigip {
 
+struct RrdArchiveOrigin;
+struct RrdArchiveRequest;
+struct RrdArchive;
+class RrdArchiveProvider;
+
 // ---------------------------------------------------------------------------------------------
 // Errors
 
@@ -1852,6 +1857,10 @@ struct Adoption {
  */
 class Device {
 public:
+    /** Reads one original, verified RRD image through a qualified synchronous provider. */
+    RrdArchive rrd_archive(const RrdArchiveOrigin &expected, const RrdArchiveRequest &request,
+                           RrdArchiveProvider &provider, const Call &call = Call::none()) const;
+
     std::string_view authority() const noexcept { return bigip_device_authority(device_.get()); }
     /** The key of an object of a catalogue kind, such as `ltm/pool`. No I/O. */
     Key key(std::string_view kind, std::string_view path) const {
