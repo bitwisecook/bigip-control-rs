@@ -588,6 +588,33 @@ The driver owns the returned [cmd ::bigip::RestInventory]. Use
 [method observations] for the rows, [method revision] for each object's exact
 generation and [method fields] for the fields and their states. Use this
 evidence for discovery and load fresh adaptor evidence for checked changes.
+[section {Page a captured inventory}]
+Build bounded request lists with [cmd ::bigip::inventory_request] and pass them
+to [method inventory_snapshot] on the REST driver. Each capture must agree on
+authority, physical member, software version and build. A duplicate object key
+raises an error.
+[example {
+set request [::bigip::inventory_request site ltm/virtual Common -fields {default-pool}]
+set snapshot [$driver inventory_snapshot [list $request]]
+set scan [$snapshot scan ltm/virtual -fields {default-pool}]
+$snapshot destroy
+set first [$scan page 100]
+set cursor [dict get $first next]
+if {$cursor ne {}} {
+    set next [$scan page 100 -after $cursor]
+    $cursor destroy
+    set cursor [dict get $next next]
+}
+if {$cursor ne {}} {$cursor destroy}
+$scan destroy
+}]
+[para]
+A scan can outlive its snapshot. An omitted [option -fields] keeps all observed
+fields, and an empty list keeps identity and provenance. Pages return a dictionary
+with [const rows] and [const next]. An empty next cursor marks exhaustion.
+Check [method coverage] on the scan separately. A continuation command resumes
+only its original scan. Paging sends no device requests. Destroy each cursor
+command after use.
 [section {Sample a connection table}]
 Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. Then pass the listener
 port to the script. [method sample_connections] on a [uri RestDriver.html RestDriver]

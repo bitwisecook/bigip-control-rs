@@ -18,14 +18,17 @@ use bigip_control::{
     managed::{InventoryRequest, ManagedReads, ProjectedInventory},
     transport::Connection,
 };
-use bigip_control_protocol::{ConnectedDriver, adaptor::session::Session};
+use bigip_control_protocol::{
+    ConnectedDriver,
+    adaptor::{raw, session::Session},
+};
 
 use crate::ffi::{Out, array};
 
 use super::call::{wait_for_request, with_call_budget};
 use super::error::{Outcome, borrowed, done, invalid, status, text};
 use super::key::KeyHandle;
-use super::raw::{On, connected};
+use super::raw::{On, RawResult, connected};
 use super::value::{optional, text_in, texts_in};
 use super::view::{ObservationHandle, ViewHandle, bigip_view_get};
 use super::{CallHandle, DriverHandle, ErrorOut, ProvidersHandle};
@@ -367,6 +370,61 @@ pub unsafe extern "C" fn bigip_inventory_set_projection(
         })?;
         Ok(InventoryHandle::from(projection.clone()))
     })
+}
+
+/// Captures related REST collections on one cancellable native wait.
+/// # Safety
+/// The requests array and every counted string in it must be readable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_driver_inventory_snapshot_rest(
+    driver: Option<&DriverHandle>,
+    providers: Option<&ProvidersHandle>,
+    requests: *const CInventoryRequest,
+    count: usize,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<InventorySnapshotHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    On {
+        driver,
+        providers,
+        call,
+    }
+    .run(
+        out,
+        error,
+        || {
+            // SAFETY: the caller supplies the counted array and live strings.
+            let requests = unsafe { array(requests, count, "invalid inventory projection list") }
+                .map_err(|error| invalid(error.to_string()))?;
+            if requests.is_empty() {
+                return Err(invalid("an inventory snapshot needs a capture").into());
+            }
+            requests
+                .iter()
+                .map(|request| {
+                    // SAFETY: each request borrows the caller's readable strings and counted fields.
+                    unsafe { inventory_request(request) }.map_err(Into::into)
+                })
+                .collect::<RawResult<Vec<_>>>()
+        },
+        |driver, providers, gate, requests| {
+            let session = raw::session(driver, providers, gate)?;
+            let captures = requests
+                .iter()
+                .map(|request| session.rest_inventory(request))
+                .collect::<Result<Vec<_>, _>>()?;
+            Ok(
+                ProjectedSnapshot::new(gate.call(), captures)
+                    .map_err(bigip_control::Error::from)?,
+            )
+        },
+        |projected| {
+            let snapshot = InventorySnapshotHandle::new(Arc::new(projected));
+            snapshot.view();
+            snapshot
+        },
+    )
 }
 
 /// Assembles projected captures without making device requests.

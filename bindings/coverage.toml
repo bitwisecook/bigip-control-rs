@@ -5914,8 +5914,6 @@ scope = "Page through a local pinned snapshot. Continue the exact scan, preserve
 owner = "SDK observation integration"
 
 [parity_contract.open]
-ruby = "Expose scans and continuations through the native extension."
-tcl = "Expose scans and continuations through the native Tcl package."
 javascript = "Expose scans and continuations through the Node native binding."
 typescript = "Declare and test scan, page and continuation types for Node."
 wasm = "Exercise offline paging and cursor validation on WASM. Live REST acquisition depends on a native host."
@@ -5959,6 +5957,16 @@ fixture = "bindings/java/test/transport/DriverTest.java"
 symbol = "InventoryScan"
 source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Inventory.kt"
 fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+
+[parity_contract.bindings.ruby]
+symbol = "InventoryScan"
+source = "bindings/ruby/lib/bigip/adaptor/inventory.rb"
+fixture = "bindings/ruby/test/transport/driver_test.rb"
+
+[parity_contract.bindings.tcl]
+symbol = "::bigip::InventoryScan"
+source = "bindings/tcl/driver/rest.tcl"
+fixture = "bindings/tcl/tests/driver/test-raw.tcl"
 
 [[parity_contract]]
 id = "adaptor.scoped-inventory-refresh"

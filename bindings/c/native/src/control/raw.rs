@@ -167,7 +167,7 @@ impl On<'_> {
         )
     }
 
-    fn run<T, R, U>(
+    pub(super) fn run<T, R, U>(
         self,
         out: Out<'_, Option<Box<U>>>,
         error: ErrorOut<'_>,

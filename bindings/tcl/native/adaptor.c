@@ -24,7 +24,7 @@
 
 /* The providers of a dictionary with the optional keys journal, secrets and credentials. The caller
  * frees them, also after an error. */
-static int
+int
 providers_in(Tcl_Interp *interp, State *state, Tcl_Obj *value, bigip_providers **out)
 {
     Tcl_Obj *journal = NULL, *secrets = NULL, *credentials = NULL;
@@ -275,6 +275,14 @@ typedef struct {
 static const Entry ENTRIES[] = {
     {"open", cmd_open, 2, "drivers providers"},
     {"invoke", cmd_invoke, 4, "driver providers request timeout"},
+    {"inventory_snapshot", cmd_inventory_snapshot, 4, "driver providers projections timeout"},
+    {"inventory_identity", cmd_inventory_identity, 1, "snapshot"},
+    {"inventory_observation", cmd_inventory_observation, 2, "snapshot key"},
+    {"inventory_link", cmd_inventory_link, 3, "snapshot key field"},
+    {"inventory_scan", cmd_inventory_scan, 6, "snapshot kind partition projected fields timeout"},
+    {"inventory_coverage", cmd_inventory_coverage, 1, "scan"},
+    {"inventory_revision", cmd_inventory_revision, 2, "scan other"},
+    {"inventory_page", cmd_inventory_page, 4, "scan pageLimit after timeout"},
     {"invoke_drivers", cmd_invoke_drivers, 4, "drivers providers request timeout"},
     {"member_endpoint", cmd_member_endpoint, 2, "name address"},
     {"free", cmd_free, 1, "handle"},

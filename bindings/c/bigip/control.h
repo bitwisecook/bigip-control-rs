@@ -484,7 +484,17 @@ bigip_result bigip_inventory_set_projection(const bigip_inventory_set *set, cons
 bigip_result bigip_inventory_snapshot_new(const bigip_rest_inventory *const *captures, size_t count,
                                            const bigip_call *call, bigip_inventory_snapshot **snapshot,
                                            bigip_error **error);
+/** Capture related projections in one cancellable wait. */
+bigip_result bigip_driver_inventory_snapshot_rest(const bigip_driver *driver, const bigip_providers *providers,
+                                                   const bigip_rest_inventory_request *requests, size_t count,
+                                                   const bigip_call *call, bigip_inventory_snapshot **snapshot,
+                                                   bigip_error **error);
 void bigip_inventory_snapshot_free(const bigip_inventory_snapshot *snapshot);
+const char *bigip_inventory_snapshot_member(const bigip_inventory_snapshot *snapshot);
+const char *bigip_inventory_snapshot_version(const bigip_inventory_snapshot *snapshot);
+const char *bigip_inventory_snapshot_build(const bigip_inventory_snapshot *snapshot);
+/** Start of the oldest capture in Unix milliseconds. Zero for NULL. */
+uint64_t bigip_inventory_snapshot_read_at_ms(const bigip_inventory_snapshot *snapshot);
 /** A borrowed immutable view. Do not free it separately. The snapshot gives no coverage. */
 const bigip_view *bigip_inventory_snapshot_view(const bigip_inventory_snapshot *snapshot);
 /** The verified member, version and build. Strings are borrowed from the snapshot. */
