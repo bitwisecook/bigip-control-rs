@@ -5731,13 +5731,13 @@ manual = "docs/design/agent-sdk-acceptance.html#reconcile-the-fleet-tls-rollout"
 symbol = "bigip_tls_verify_rollout"
 source = "bindings/c/bigip/tls_rollout.h"
 fixture = "bindings/c/tests/adaptor/tls_rollout_test.c"
-manual = "bindings/c/docs/index.md#verify-a-fleet-tls-rollout"
+manual = "bindings/c/docs/index.html#verify-a-fleet-tls-rollout"
 
 [parity_contract.bindings.cpp]
 symbol = "bigip::tls::rollout::verify_rollout"
 source = "bindings/cpp/bigip/tls_rollout.hpp"
 fixture = "bindings/cpp/tests/adaptor/tls_rollout_test.cpp"
-manual = "bindings/cpp/docs/index.md#verify-a-fleet-tls-rollout"
+manual = "bindings/cpp/docs/index.html#verify-a-fleet-tls-rollout"
 
 [[parity_contract]]
 id = "execution.preview"
