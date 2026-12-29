@@ -16,10 +16,10 @@ use bigip_adaptor::{
     codec::rest::RestCodec,
     codec::tmsh::TmshCodec,
     load, tls,
-    tls::{Certificate, Certificates, Side, SslProfile},
+    tls::{Certificate, Certificates, ExpiryUnavailable, Side, SslProfile},
 };
 use bigip_call::{Call, Problem};
-use bigip_object::{Kind, ObjectRef, Value};
+use bigip_object::{Kind, ObjectRef, Presence, ReadRefusal, UnreadReason, Value};
 use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use bigip_transport::{TmshCarrier, TmshReply, TmshRequest};
 use bigip_transport_file::Bytes;
@@ -234,6 +234,105 @@ fn every_source_describes_the_same_certificates() {
     assert!(
         matches!(bundle, bigip_object::FieldState::Unread(_)),
         "{bundle:?}"
+    );
+}
+
+#[test]
+fn file_expiry_inventory_is_independent_of_key_and_bundle_details() {
+    let read = Read::kind("sys/file/ssl-cert").whole();
+    let source = rest(|replies| {
+        let files = replies["/mgmt/tm/sys/file/ssl-cert"]["items"]
+            .as_array_mut()
+            .unwrap();
+        let bundle = &mut files[0];
+        bundle.as_object_mut().unwrap().remove("certificateKeySize");
+        bundle["bundleCertificatesReference"]["items"][0]["certificateKeySize"] = Json::Null;
+        files[1]["expirationDate"] = json!("soon");
+    });
+    let snapshot = view(source, &read);
+    let report = tls::certificate_expiry_inventory(&snapshot);
+    assert_eq!(report.authority, "east");
+    assert!(report.complete);
+    assert_eq!(report.refusal, None);
+    assert_eq!(report.files.len(), 3);
+
+    let by_name: BTreeMap<_, _> = report
+        .files
+        .iter()
+        .map(|file| (file.key.name.as_deref().unwrap(), &file.expires))
+        .collect();
+    assert_eq!(
+        by_name["/Common/legacy.crt"],
+        &Err(ExpiryUnavailable::Invalid)
+    );
+    assert_eq!(
+        by_name["/Common/www.crt"]
+            .as_ref()
+            .unwrap()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_secs(),
+        1_804_895_999
+    );
+    assert!(by_name["/Shop/api.crt"].is_ok());
+    assert!(
+        tls::certificates(&snapshot)
+            .unread
+            .iter()
+            .any(|file| file.path == "/Common/www.crt")
+    );
+}
+
+#[test]
+fn file_expiry_distinguishes_unread_metadata_from_unscoped_inventory() {
+    let read = Read::kind("sys/file/ssl-cert");
+    let unscoped = view(rest(|_| ()), &read);
+    let report = tls::certificate_expiry_inventory(&unscoped);
+    assert!(!report.complete);
+    assert_eq!(report.files.len(), 3);
+    assert!(report.files.iter().all(|file| file.expires.is_ok()));
+
+    let archive_view = view(saved(SAVED), &read);
+    let report = tls::certificate_expiry_inventory(&archive_view);
+    assert_eq!(report.files.len(), 3);
+    assert!(
+        report
+            .files
+            .iter()
+            .all(|file| matches!(file.expires, Err(ExpiryUnavailable::Unread(_))))
+    );
+}
+
+#[test]
+fn file_expiry_retains_refused_coverage_and_unproved_presence() {
+    let snapshot = view(rest(|_| ()), &Read::kind("sys/file/ssl-cert").whole());
+    let mut files: Vec<_> = snapshot.observations().values().cloned().collect();
+    files[0].presence = Presence::Unknown(UnreadReason::NotVisible);
+    files[1].presence = Presence::Absent;
+    let unknown = files[0].key.clone();
+    let absent = files[1].key.clone();
+    let refusal = ReadRefusal {
+        class: "denied".into(),
+        code: "fixture.denied".into(),
+        message: "no access to this kind".into(),
+    };
+    let coverage = snapshot.coverage().clone();
+    let snapshot = snapshot
+        .observed(files)
+        .with_read(
+            coverage,
+            BTreeMap::from([(Kind::new("sys/file/ssl-cert"), refusal.clone())]),
+        )
+        .with_read_at(UNIX_EPOCH);
+    let report = tls::certificate_expiry_inventory(&snapshot);
+    assert_eq!(report.read_at, Some(UNIX_EPOCH));
+    assert!(!report.complete);
+    assert_eq!(report.refusal, Some(refusal));
+    assert!(report.files.iter().all(|row| row.key != absent));
+    let row = report.files.iter().find(|row| row.key == unknown).unwrap();
+    assert_eq!(
+        row.expires,
+        Err(ExpiryUnavailable::PresenceUnknown(UnreadReason::NotVisible))
     );
 }
 
