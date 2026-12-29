@@ -7,6 +7,7 @@ import asyncio
 import os
 import threading
 import unittest
+from contextlib import AsyncExitStack
 from unittest.mock import patch
 
 from bigip_control import Adaptor, AsyncAdaptor, AsyncEstate, Connection, Estate, InvalidError, UnsupportedError, pool
@@ -132,7 +133,9 @@ class AsyncAssociationTest(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.enterContext(patch.dict(os.environ, {"PATH": ""}))
         self.exchange = Unused()
-        self.adaptor = await self.enterAsyncContext(AsyncAdaptor.open({
+        stack = AsyncExitStack()
+        self.addAsyncCleanup(stack.aclose)
+        self.adaptor = await stack.enter_async_context(AsyncAdaptor.open({
             name: Connection.exchange(self.exchange) for name in ("east", "west")
         }))
         self.estate = AsyncEstate(self.adaptor)
