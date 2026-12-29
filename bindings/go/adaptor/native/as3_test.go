@@ -6,8 +6,10 @@
 package native_test
 
 import (
+	"cmp"
 	"context"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
@@ -18,7 +20,8 @@ import (
 
 func as3Fixture(t *testing.T, name string) []byte {
 	t.Helper()
-	text, err := os.ReadFile("../../../../fixtures/as3-deployment/" + name)
+	fixtures := cmp.Or(os.Getenv("BIGIP_FIXTURES"), "../../../../fixtures")
+	text, err := os.ReadFile(filepath.Join(fixtures, "as3-deployment", name))
 	if err != nil {
 		t.Fatal(err)
 	}
