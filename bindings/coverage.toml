@@ -5715,6 +5715,19 @@ fixture = "bindings/wasm/test/adaptor/certificate-expiry.mjs"
 manual = "bindings/wasm/README.md#read-configured-certificate-expiry"
 
 [[parity_contract]]
+id = "tls.verify-rollout"
+layer = "Adaptor"
+rust = "rust:tls::rollout::verify_rollout"
+scope = "Verify configured leaf and independent fresh handshake coverage of the approved physical fleet and selector scope."
+owner = "SDK observation integration"
+
+[parity_contract.bindings.rust]
+symbol = "tls::rollout::verify_rollout"
+source = "crates/adaptor/src/tls/rollout.rs"
+fixture = "crates/control/tests/tls_rollout.rs"
+manual = "docs/design/agent-sdk-acceptance.md#reconcile-the-fleet-tls-rollout"
+
+[[parity_contract]]
 id = "execution.preview"
 layer = "Execution"
 rust = "rust:blocking::Transaction::preview"

@@ -19,6 +19,7 @@
 //! ```
 
 mod profiles;
+pub mod rollout;
 
 use std::{
     fmt,

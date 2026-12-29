@@ -363,6 +363,38 @@ configured expiry on all three devices and did not perform handshakes.
 [Renewal and wrong-leaf hold evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/f2bad985985006f4276c95e129e649d274f69ae3/docs/fleet-renewal-evidence.json)
 · [Configured expiry evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/f2bad985985006f4276c95e129e649d274f69ae3/docs/lab123-expiry-evidence.json)
 
+### Reconcile the fleet TLS rollout
+
+The later two-device rollout included a default-profile connection with no
+SNI on each appliance. It held on the same kind of iRule wrong-leaf result
+before all six paths produced matching evidence.
+[Default-profile rollout evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/b8dc6f3e7b704ba7111146fbec9428f62894c577/docs/fleet-default-sni-evidence.json)
+
+Use `bigip_control::tls::rollout::verify_rollout` with the reviewed generation,
+leaf identity and selector scope. Supply a fresh scoped configuration inventory
+and independent handshake receipts. The receipt must identify the physical
+member, carry the exercised selector revision, verify the expected name and chain
+under the reviewed trust policy, and carry the served leaf. Configure
+the no-SNI path with an absent server name and an explicit verification name.
+The verifier reports source gaps, stale or duplicate receipts, selector drift
+and wrong-leaf evidence for each path.
+
+```rust,ignore
+use bigip_control::tls::rollout::verify_rollout;
+
+let verification = verify_rollout(&rollout, &inventory, &handshakes, now_unix_seconds);
+if verification.complete() {
+    // All approved paths have matching configuration and handshake evidence.
+}
+```
+
+The public Rust replay uses the serial, selector, observation time and scope
+revision from the four- and six-path lab records. Test inputs supply digest
+and trust metadata omitted by those records. Live callers supply the
+independently observed values and retain the original order in their own
+workflow state. Checked consumer adoption and native bindings remain open for
+this verifier. The evaluator is portable because it works on supplied evidence.
+
 Use `bigip_control::tls::certificate_expiry_inventory` on each member's
 certificate-file view. The Rust projection preserves the view authority, the
 certificate inventory's coverage, and a typed expiry result per file. A known
