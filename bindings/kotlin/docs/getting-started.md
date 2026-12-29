@@ -99,3 +99,23 @@ for (file in inventory.files) {
 The report keeps coverage and any source refusal separate from per-file expiry.
 A complete empty inventory means the source found no certificate files in scope.
 The result can outlive the adaptor.
+
+## Verify a fleet TLS rollout
+
+Use `TlsRollout.verify` with the approved request, observed configuration
+inventory and independent handshakes. Each path names a physical member,
+qualified listener and selection route. For a test without SNI, use
+`TlsRollout.Selector.DefaultProfile` and omit `serverName`. Supply the reviewed
+verification name for that path. Timestamps are whole Unix seconds as `ULong`.
+
+```kotlin
+import io.github.bitwisecook.bigip.kotlin.adaptor.TlsRollout
+
+val report = TlsRollout.verify(request, inventory, proofs, nowUnixSeconds)
+val heldPaths = report.selections.filter { it.status != TlsRollout.Status.VERIFIED }
+```
+
+Check `report.complete` before completing the rollout. A matching configured
+leaf can still produce `WRONG_SERVED_LEAF` when the listener serves a fallback.
+Inspect `scopeHolds` for fleet-wide reasons and `selections` for evidence status
+in approved path order. Verification is synchronous and makes no device requests.

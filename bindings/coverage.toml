@@ -5781,6 +5781,12 @@ source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/TlsRollout.java"
 fixture = "bindings/java/test/adaptor/TlsRolloutTest.java"
 manual = "bindings/java/docs/getting-started.md#verify-a-fleet-tls-rollout"
 
+[parity_contract.bindings.kotlin]
+symbol = "TlsRollout.verify"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/TlsRollout.kt"
+fixture = "bindings/kotlin/test/adaptor/TlsRolloutTest.kt"
+manual = "bindings/kotlin/docs/getting-started.md#verify-a-fleet-tls-rollout"
+
 [[parity_contract]]
 id = "execution.preview"
 layer = "Execution"

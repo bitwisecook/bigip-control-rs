@@ -518,6 +518,7 @@ def kotlin_package(package, scratch, env):
                       loader, runtime, *options, "KindsTestKt", env=env)
     run(*java, "AdaptorTestKt", env=env)
     run(str(Path(shutil.which("java")).resolve()), *java[1:], "CertificateExpiryTestKt", env=dict(env, PATH=""))
+    run(str(Path(shutil.which("java")).resolve()), *java[1:], "TlsRolloutTestKt", ROOT / "fixtures", env=dict(env, PATH=""))
     run(*java, "OnboardingTestKt", env=env)
     run(*java, "EstateStageTestKt", env=env)
     run(*java, "KindsTestKt", env=env)
