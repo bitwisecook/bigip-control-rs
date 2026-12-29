@@ -25,7 +25,7 @@ import { Virtual } from "bigip-control/model/ltm";
 async function rulesState(device: Device) {
   const key = Virtual.keyOf(device, "/Tenant/App/without-rules");
   const view = await device.load({ keys: [key] });
-  const listener = Virtual.find(view, key);
+  const listener = view.get(Virtual, key);
   return listener?.fieldState("rules").state;
 }
 ```
