@@ -115,7 +115,7 @@ namespace eval rrd_fixture {
             }
             set slow [Provider new slow]
             try {
-                if {![catch {copy $slow -timeout 20}]} {error "returned after timeout"}
+                refused bigip.wait.timeout {copy $slow -timeout 20}
                 check {[lindex [$slow counts] 2] == 1}
             } finally {$slow destroy}
             set destroyer [Provider new destroy]
