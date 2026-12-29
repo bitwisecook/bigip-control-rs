@@ -241,13 +241,13 @@ facts = { closed = true, keywords = ["disabled", "enabled"] }
 part = "model"
 record = "field"
 id = "net/bwc/policy#ip-tos"
-facts = { keywords = ["pass-through"], form = "integer" }
+facts = { keywords = ["pass-through"], form = "integer", default = "pass-through" }
 
 [[record]]
 part = "model"
 record = "field"
 id = "net/bwc/policy#link-qos"
-facts = { keywords = ["pass-through"], form = "integer" }
+facts = { keywords = ["pass-through"], form = "integer", default = "pass-through" }
 
 [[record]]
 part = "model"
@@ -1074,6 +1074,12 @@ facts = { keywords = ["enabled", "disabled", "not-supported"] }
 [[record]]
 part = "model"
 record = "field"
+id = "net/interface#if-index"
+facts = { device = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "net/interface#lacp-port-priority"
 facts = { form = "integer", default = "32786" }
 
@@ -1116,14 +1122,32 @@ facts = { keywords = ["auto", "no-phy"] }
 [[record]]
 part = "model"
 record = "field"
+id = "net/interface#media-active"
+facts = { device = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "net/interface#media-fixed"
 facts = { keywords = ["auto", "no-phy"] }
 
 [[record]]
 part = "model"
 record = "field"
+id = "net/interface#media-max"
+facts = { device = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "net/interface#media-sfp"
 facts = { keywords = ["auto", "none", "no-phy"] }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/interface#mtu"
+facts = { device = "true", unstated = "unread" }
 
 [[record]]
 part = "model"
@@ -4183,7 +4207,7 @@ facts = { to = ["net/router-advertisement/prefixes"], form = "parts" }
 part = "model"
 record = "field"
 id = "net/router-advertisement#router-lifetime"
-facts = { keywords = ["default"], form = "integer" }
+facts = { keywords = ["default"], form = "integer", default = "default" }
 
 [[record]]
 part = "model"
@@ -4255,7 +4279,7 @@ facts = { name = "routeDomain" }
 part = "model"
 record = "field"
 id = "net/routing/access-list/entries#action"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["deny", "permit"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -4279,7 +4303,7 @@ facts = { name = "destination" }
 part = "model"
 record = "field"
 id = "net/routing/access-list/entries#exact-match"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "rest"
@@ -4351,7 +4375,7 @@ facts = { name = "routeDomain" }
 part = "model"
 record = "field"
 id = "net/routing/as-path/entries#action"
-facts = { form = "text", keywords = ["permit"], unstated = "unread" }
+facts = { form = "text", keywords = ["deny", "permit"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -4471,7 +4495,7 @@ facts = { name = "vlan" }
 part = "model"
 record = "field"
 id = "net/routing/bfd/multihop-peer#interval"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", default = "50" }
 
 [[record]]
 part = "rest"
@@ -4483,7 +4507,7 @@ facts = { name = "interval" }
 part = "model"
 record = "field"
 id = "net/routing/bfd/multihop-peer#minrx"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", default = "50" }
 
 [[record]]
 part = "rest"
@@ -4495,7 +4519,7 @@ facts = { name = "minrx" }
 part = "model"
 record = "field"
 id = "net/routing/bfd/multihop-peer#multiplier"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", default = "10" }
 
 [[record]]
 part = "rest"
@@ -4507,7 +4531,7 @@ facts = { name = "multiplier" }
 part = "model"
 record = "field"
 id = "net/routing/bfd/vlan#enabled"
-facts = { form = "text", keywords = ["true", "false"], closed = true, unstated = "unread" }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "true" }
 
 [[record]]
 part = "rest"
@@ -4519,7 +4543,7 @@ facts = { name = "enabled" }
 part = "model"
 record = "field"
 id = "net/routing/bfd/vlan#interval"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", default = "50" }
 
 [[record]]
 part = "rest"
@@ -4531,7 +4555,7 @@ facts = { name = "interval" }
 part = "model"
 record = "field"
 id = "net/routing/bfd/vlan#minrx"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", default = "50" }
 
 [[record]]
 part = "rest"
@@ -4543,7 +4567,7 @@ facts = { name = "minrx" }
 part = "model"
 record = "field"
 id = "net/routing/bfd/vlan#multiplier"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", default = "10" }
 
 [[record]]
 part = "rest"
@@ -4615,7 +4639,7 @@ facts = { name = "summaryOnly" }
 part = "model"
 record = "member"
 id = "net/routing/bgp#address-family/auto-summary"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "rest"
@@ -4639,7 +4663,7 @@ facts = { name = "distance" }
 part = "model"
 record = "member"
 id = "net/routing/bgp#address-family/distance/external"
-facts = { form = "integer" }
+facts = { form = "integer", default = "20" }
 
 [[record]]
 part = "rest"
@@ -4651,7 +4675,7 @@ facts = { name = "external" }
 part = "model"
 record = "member"
 id = "net/routing/bgp#address-family/distance/internal"
-facts = { form = "integer" }
+facts = { form = "integer", default = "200" }
 
 [[record]]
 part = "rest"
@@ -4663,7 +4687,7 @@ facts = { name = "internal" }
 part = "model"
 record = "member"
 id = "net/routing/bgp#address-family/distance/local"
-facts = { form = "integer" }
+facts = { form = "integer", default = "200" }
 
 [[record]]
 part = "rest"
@@ -5419,7 +5443,7 @@ facts = { name = "accessList" }
 part = "model"
 record = "field"
 id = "net/routing/bgp/distance#distance"
-facts = { form = "integer", unstated = "unread" }
+facts = { form = "integer", default = "1" }
 
 [[record]]
 part = "rest"
@@ -5443,7 +5467,7 @@ facts = { name = "addressFamily" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/neighbor#address-family/activate"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "enabled" }
 
 [[record]]
 part = "rest"
@@ -5455,7 +5479,7 @@ facts = { name = "activate" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/neighbor#address-family/allow-as-in"
-facts = { form = "text" }
+facts = { form = "integer" }
 
 [[record]]
 part = "rest"
@@ -5539,7 +5563,7 @@ facts = { name = "capability" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/neighbor#address-family/capability/graceful-restart"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "enabled" }
 
 [[record]]
 part = "rest"
@@ -5563,7 +5587,7 @@ facts = { name = "orf" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/neighbor#address-family/capability/orf/prefix-list"
-facts = { form = "text" }
+facts = { form = "text", default = "disabled", keywords = ["both", "disabled", "receive", "send"] }
 
 [[record]]
 part = "rest"
@@ -5599,7 +5623,7 @@ facts = { name = "routeMap" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/neighbor#address-family/default-originate/state"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "rest"
@@ -5659,7 +5683,7 @@ facts = { name = "filterList" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/neighbor#address-family/filter-list/in"
-facts = { form = "text" }
+facts = { form = "link", to = ["net/routing/access-list"] }
 
 [[record]]
 part = "rest"
@@ -5671,7 +5695,7 @@ facts = { name = "in" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/neighbor#address-family/filter-list/out"
-facts = { form = "text" }
+facts = { form = "link", to = ["net/routing/access-list"] }
 
 [[record]]
 part = "rest"
@@ -5695,7 +5719,7 @@ facts = { name = "maximumPrefix" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/neighbor#address-family/maximum-prefix/threshold"
-facts = { form = "text" }
+facts = { form = "integer", default = "1" }
 
 [[record]]
 part = "rest"
@@ -5707,7 +5731,7 @@ facts = { name = "threshold" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/neighbor#address-family/maximum-prefix/value"
-facts = { form = "integer" }
+facts = { form = "integer", default = "0" }
 
 [[record]]
 part = "rest"
@@ -5719,7 +5743,7 @@ facts = { name = "value" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/neighbor#address-family/maximum-prefix/warning-only"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "enabled" }
 
 [[record]]
 part = "rest"
@@ -5743,7 +5767,7 @@ facts = { name = "name" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/neighbor#address-family/next-hop-self"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "rest"
@@ -5839,7 +5863,7 @@ facts = { name = "out" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/neighbor#address-family/route-reflector-client"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "rest"
@@ -5851,7 +5875,7 @@ facts = { name = "routeReflectorClient" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/neighbor#address-family/route-server-client"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "rest"
@@ -5862,8 +5886,20 @@ facts = { name = "routeServerClient" }
 [[record]]
 part = "model"
 record = "member"
+id = "net/routing/bgp/neighbor#address-family/send-community"
+facts = { form = "text", keywords = ["both", "extended", "none", "standard"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/bgp/neighbor#address-family/send-community"
+facts = { name = "sendCommunity" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "net/routing/bgp/neighbor#address-family/soft-reconfiguration-inbound"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "rest"
@@ -5887,7 +5923,7 @@ facts = { name = "unsuppressMap" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/neighbor#address-family/weight"
-facts = { form = "text" }
+facts = { form = "integer" }
 
 [[record]]
 part = "rest"
@@ -5911,7 +5947,7 @@ facts = { name = "advertisementInterval" }
 part = "model"
 record = "field"
 id = "net/routing/bgp/neighbor#allow-infinite-hold-time"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "enabled" }
 
 [[record]]
 part = "rest"
@@ -6031,7 +6067,7 @@ facts = { name = "collideEstablished" }
 part = "model"
 record = "field"
 id = "net/routing/bgp/neighbor#connect-timer"
-facts = { form = "integer", unstated = "unread" }
+facts = { form = "integer", default = "0" }
 
 [[record]]
 part = "rest"
@@ -6055,7 +6091,7 @@ facts = { name = "description" }
 part = "model"
 record = "field"
 id = "net/routing/bgp/neighbor#ebgp-multihop"
-facts = { form = "integer", unstated = "unread" }
+facts = { form = "integer", default = "1" }
 
 [[record]]
 part = "rest"
@@ -6067,7 +6103,7 @@ facts = { name = "ebgpMultihop" }
 part = "model"
 record = "field"
 id = "net/routing/bgp/neighbor#enabled"
-facts = { form = "text", keywords = ["true", "false"], closed = true, unstated = "unread" }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "true" }
 
 [[record]]
 part = "rest"
@@ -6079,7 +6115,7 @@ facts = { name = "enabled" }
 part = "model"
 record = "field"
 id = "net/routing/bgp/neighbor#enforce-multihop"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "rest"
@@ -6091,7 +6127,7 @@ facts = { name = "enforceMultihop" }
 part = "model"
 record = "field"
 id = "net/routing/bgp/neighbor#fall-over"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["bfd", "bfd-multihop", "none"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -6139,7 +6175,7 @@ facts = { name = "timer" }
 part = "model"
 record = "field"
 id = "net/routing/bgp/neighbor#hold-time"
-facts = { form = "integer", unstated = "unread" }
+facts = { form = "integer", default = "90" }
 
 [[record]]
 part = "rest"
@@ -6151,7 +6187,7 @@ facts = { name = "holdTime" }
 part = "model"
 record = "field"
 id = "net/routing/bgp/neighbor#keep-alive"
-facts = { form = "integer", unstated = "unread" }
+facts = { form = "integer", default = "30" }
 
 [[record]]
 part = "rest"
@@ -6175,7 +6211,7 @@ facts = { name = "localAs" }
 part = "model"
 record = "field"
 id = "net/routing/bgp/neighbor#passive"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "rest"
@@ -6199,7 +6235,7 @@ facts = { name = "peerGroup" }
 part = "model"
 record = "field"
 id = "net/routing/bgp/neighbor#port"
-facts = { form = "integer", unstated = "unread" }
+facts = { form = "integer", default = "179" }
 
 [[record]]
 part = "rest"
@@ -6223,7 +6259,7 @@ facts = { name = "remoteAs" }
 part = "model"
 record = "field"
 id = "net/routing/bgp/neighbor#restart-time"
-facts = { form = "integer", unstated = "unread" }
+facts = { form = "integer", default = "1" }
 
 [[record]]
 part = "rest"
@@ -6247,7 +6283,7 @@ facts = { name = "updateSource" }
 part = "model"
 record = "field"
 id = "net/routing/bgp/neighbor#version"
-facts = { form = "integer", unstated = "unread" }
+facts = { form = "integer", default = "4" }
 
 [[record]]
 part = "rest"
@@ -6307,7 +6343,7 @@ facts = { name = "addressFamily" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/peer-group#address-family/activate"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "enabled" }
 
 [[record]]
 part = "rest"
@@ -6319,7 +6355,7 @@ facts = { name = "activate" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/peer-group#address-family/allow-as-in"
-facts = { form = "text" }
+facts = { form = "integer" }
 
 [[record]]
 part = "rest"
@@ -6403,7 +6439,7 @@ facts = { name = "capability" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/peer-group#address-family/capability/graceful-restart"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "enabled" }
 
 [[record]]
 part = "rest"
@@ -6427,7 +6463,7 @@ facts = { name = "orf" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/peer-group#address-family/capability/orf/prefix-list"
-facts = { form = "text" }
+facts = { form = "text", default = "disabled", keywords = ["both", "disabled", "receive", "send"] }
 
 [[record]]
 part = "rest"
@@ -6463,7 +6499,7 @@ facts = { name = "routeMap" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/peer-group#address-family/default-originate/state"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "rest"
@@ -6523,7 +6559,7 @@ facts = { name = "filterList" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/peer-group#address-family/filter-list/in"
-facts = { form = "text" }
+facts = { form = "link", to = ["net/routing/access-list"] }
 
 [[record]]
 part = "rest"
@@ -6535,7 +6571,7 @@ facts = { name = "in" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/peer-group#address-family/filter-list/out"
-facts = { form = "text" }
+facts = { form = "link", to = ["net/routing/access-list"] }
 
 [[record]]
 part = "rest"
@@ -6559,7 +6595,7 @@ facts = { name = "maximumPrefix" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/peer-group#address-family/maximum-prefix/threshold"
-facts = { form = "text" }
+facts = { form = "integer", default = "1" }
 
 [[record]]
 part = "rest"
@@ -6571,7 +6607,7 @@ facts = { name = "threshold" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/peer-group#address-family/maximum-prefix/value"
-facts = { form = "integer" }
+facts = { form = "integer", default = "0" }
 
 [[record]]
 part = "rest"
@@ -6583,7 +6619,7 @@ facts = { name = "value" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/peer-group#address-family/maximum-prefix/warning-only"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "enabled" }
 
 [[record]]
 part = "rest"
@@ -6607,7 +6643,7 @@ facts = { name = "name" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/peer-group#address-family/next-hop-self"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "rest"
@@ -6703,7 +6739,7 @@ facts = { name = "out" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/peer-group#address-family/route-reflector-client"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "rest"
@@ -6715,7 +6751,7 @@ facts = { name = "routeReflectorClient" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/peer-group#address-family/route-server-client"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "rest"
@@ -6726,8 +6762,20 @@ facts = { name = "routeServerClient" }
 [[record]]
 part = "model"
 record = "member"
+id = "net/routing/bgp/peer-group#address-family/send-community"
+facts = { form = "text", keywords = ["both", "extended", "none", "standard"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/bgp/peer-group#address-family/send-community"
+facts = { name = "sendCommunity" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "net/routing/bgp/peer-group#address-family/soft-reconfiguration-inbound"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "rest"
@@ -6751,7 +6799,7 @@ facts = { name = "unsuppressMap" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/peer-group#address-family/weight"
-facts = { form = "text" }
+facts = { form = "integer" }
 
 [[record]]
 part = "rest"
@@ -6775,7 +6823,7 @@ facts = { name = "advertisementInterval" }
 part = "model"
 record = "field"
 id = "net/routing/bgp/peer-group#allow-infinite-hold-time"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "enabled" }
 
 [[record]]
 part = "rest"
@@ -6823,7 +6871,7 @@ facts = { name = "capabilityNegotiate" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/peer-group#capability-negotiate/override"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "rest"
@@ -6835,7 +6883,7 @@ facts = { name = "override" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/peer-group#capability-negotiate/state"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "enabled" }
 
 [[record]]
 part = "rest"
@@ -6847,7 +6895,7 @@ facts = { name = "state" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/peer-group#capability-negotiate/strict-match"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "rest"
@@ -6859,7 +6907,7 @@ facts = { name = "strictMatch" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/peer-group#capability/dynamic"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "rest"
@@ -6871,7 +6919,7 @@ facts = { name = "dynamic" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/peer-group#capability/route-refresh"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "enabled" }
 
 [[record]]
 part = "rest"
@@ -6895,7 +6943,7 @@ facts = { name = "collideEstablished" }
 part = "model"
 record = "field"
 id = "net/routing/bgp/peer-group#connect-timer"
-facts = { form = "integer", unstated = "unread" }
+facts = { form = "integer", default = "0" }
 
 [[record]]
 part = "rest"
@@ -6919,7 +6967,7 @@ facts = { name = "description" }
 part = "model"
 record = "field"
 id = "net/routing/bgp/peer-group#ebgp-multihop"
-facts = { form = "integer", unstated = "unread" }
+facts = { form = "integer", default = "1" }
 
 [[record]]
 part = "rest"
@@ -6931,7 +6979,7 @@ facts = { name = "ebgpMultihop" }
 part = "model"
 record = "field"
 id = "net/routing/bgp/peer-group#enabled"
-facts = { form = "text", keywords = ["true", "false"], closed = true, unstated = "unread" }
+facts = { form = "text", keywords = ["true", "false"], closed = true, default = "true" }
 
 [[record]]
 part = "rest"
@@ -6943,7 +6991,7 @@ facts = { name = "enabled" }
 part = "model"
 record = "field"
 id = "net/routing/bgp/peer-group#enforce-multihop"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "rest"
@@ -6979,7 +7027,7 @@ facts = { name = "gracefulShutdown" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/peer-group#graceful-shutdown/mode"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "rest"
@@ -6991,7 +7039,7 @@ facts = { name = "mode" }
 part = "model"
 record = "member"
 id = "net/routing/bgp/peer-group#graceful-shutdown/timer"
-facts = { form = "integer" }
+facts = { form = "integer", default = "60" }
 
 [[record]]
 part = "rest"
@@ -7003,7 +7051,7 @@ facts = { name = "timer" }
 part = "model"
 record = "field"
 id = "net/routing/bgp/peer-group#hold-time"
-facts = { form = "integer", unstated = "unread" }
+facts = { form = "integer", default = "90" }
 
 [[record]]
 part = "rest"
@@ -7015,7 +7063,7 @@ facts = { name = "holdTime" }
 part = "model"
 record = "field"
 id = "net/routing/bgp/peer-group#keep-alive"
-facts = { form = "integer", unstated = "unread" }
+facts = { form = "integer", default = "30" }
 
 [[record]]
 part = "rest"
@@ -7039,7 +7087,7 @@ facts = { name = "localAs" }
 part = "model"
 record = "field"
 id = "net/routing/bgp/peer-group#passive"
-facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, unstated = "unread" }
+facts = { form = "text", keywords = ["disabled", "enabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "rest"
@@ -7051,7 +7099,7 @@ facts = { name = "passive" }
 part = "model"
 record = "field"
 id = "net/routing/bgp/peer-group#port"
-facts = { form = "integer", unstated = "unread" }
+facts = { form = "integer", default = "179" }
 
 [[record]]
 part = "rest"
@@ -7075,7 +7123,7 @@ facts = { name = "remoteAs" }
 part = "model"
 record = "field"
 id = "net/routing/bgp/peer-group#restart-time"
-facts = { form = "integer", unstated = "unread" }
+facts = { form = "integer", default = "1" }
 
 [[record]]
 part = "rest"
@@ -7099,7 +7147,7 @@ facts = { name = "updateSource" }
 part = "model"
 record = "field"
 id = "net/routing/bgp/peer-group#version"
-facts = { form = "integer", unstated = "unread" }
+facts = { form = "integer", default = "4" }
 
 [[record]]
 part = "rest"
@@ -7171,13 +7219,25 @@ facts = { name = "type" }
 part = "model"
 record = "field"
 id = "net/routing/community-list/entries#action"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["deny", "permit"], unstated = "unread" }
 
 [[record]]
 part = "rest"
 record = "field"
 id = "net/routing/community-list/entries#action"
 facts = { name = "action" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/routing/community-list/entries#community"
+facts = { form = "list", unstated = "unread" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/routing/community-list/entries#community"
+facts = { name = "community" }
 
 [[record]]
 part = "model"
@@ -7315,7 +7375,7 @@ facts = { name = "type" }
 part = "model"
 record = "field"
 id = "net/routing/extcommunity-list/entries#action"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["deny", "permit"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -7411,7 +7471,7 @@ facts = { name = "routeDomain" }
 part = "model"
 record = "field"
 id = "net/routing/prefix-list/entries#action"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["deny", "permit"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -7711,7 +7771,7 @@ facts = { name = "routeDomain" }
 part = "model"
 record = "field"
 id = "net/routing/route-map/entries#action"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "text", keywords = ["deny", "permit"], unstated = "unread" }
 
 [[record]]
 part = "rest"
@@ -7759,7 +7819,7 @@ facts = { name = "community" }
 part = "model"
 record = "member"
 id = "net/routing/route-map/entries#match/community/exact-match"
-facts = { form = "text" }
+facts = { form = "text", keywords = ["false", "true", "unset"] }
 
 [[record]]
 part = "rest"
@@ -7795,7 +7855,7 @@ facts = { name = "extcommunity" }
 part = "model"
 record = "member"
 id = "net/routing/route-map/entries#match/extcommunity/exact-match"
-facts = { form = "text" }
+facts = { form = "text", keywords = ["false", "true", "unset"] }
 
 [[record]]
 part = "rest"
@@ -8035,7 +8095,7 @@ facts = { name = "accessList" }
 part = "model"
 record = "member"
 id = "net/routing/route-map/entries#match/metric"
-facts = { form = "integer" }
+facts = { form = "integer", default = "unset", keywords = ["unset"] }
 
 [[record]]
 part = "rest"
@@ -8071,7 +8131,7 @@ facts = { name = "routeType" }
 part = "model"
 record = "member"
 id = "net/routing/route-map/entries#match/tag"
-facts = { form = "integer" }
+facts = { form = "integer", default = "unset", keywords = ["unset"] }
 
 [[record]]
 part = "rest"
@@ -8131,7 +8191,7 @@ facts = { name = "address" }
 part = "model"
 record = "member"
 id = "net/routing/route-map/entries#set/aggregator/as"
-facts = { form = "integer" }
+facts = { form = "integer", default = "unset", keywords = ["unset"] }
 
 [[record]]
 part = "rest"
@@ -8155,7 +8215,7 @@ facts = { name = "asPathPrepend" }
 part = "model"
 record = "member"
 id = "net/routing/route-map/entries#set/atomic-aggregate"
-facts = { form = "text" }
+facts = { form = "text", default = "unset", keywords = ["false", "true", "unset"] }
 
 [[record]]
 part = "rest"
@@ -8179,7 +8239,7 @@ facts = { name = "community" }
 part = "model"
 record = "member"
 id = "net/routing/route-map/entries#set/community/additive"
-facts = { form = "text" }
+facts = { form = "text", keywords = ["false", "true", "unset"] }
 
 [[record]]
 part = "rest"
@@ -8191,7 +8251,7 @@ facts = { name = "additive" }
 part = "model"
 record = "member"
 id = "net/routing/route-map/entries#set/community/exact-set"
-facts = { form = "text" }
+facts = { form = "text", keywords = ["false", "true", "unset"] }
 
 [[record]]
 part = "rest"
@@ -8202,8 +8262,20 @@ facts = { name = "exactSet" }
 [[record]]
 part = "model"
 record = "member"
+id = "net/routing/route-map/entries#set/community/list"
+facts = { form = "link", to = ["net/routing/community-list"] }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "net/routing/route-map/entries#set/community/list"
+facts = { name = "list" }
+
+[[record]]
+part = "model"
+record = "member"
 id = "net/routing/route-map/entries#set/community/value"
-facts = { form = "text" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
@@ -8227,7 +8299,7 @@ facts = { name = "dampening" }
 part = "model"
 record = "member"
 id = "net/routing/route-map/entries#set/dampening/reachability-half-life"
-facts = { form = "integer" }
+facts = { form = "integer", default = "15" }
 
 [[record]]
 part = "rest"
@@ -8239,7 +8311,7 @@ facts = { name = "reachabilityHalfLife" }
 part = "model"
 record = "member"
 id = "net/routing/route-map/entries#set/dampening/reuse"
-facts = { form = "integer" }
+facts = { form = "integer", default = "750" }
 
 [[record]]
 part = "rest"
@@ -8251,7 +8323,7 @@ facts = { name = "reuse" }
 part = "model"
 record = "member"
 id = "net/routing/route-map/entries#set/dampening/suppress"
-facts = { form = "integer" }
+facts = { form = "integer", default = "2000" }
 
 [[record]]
 part = "rest"
@@ -8263,7 +8335,7 @@ facts = { name = "suppress" }
 part = "model"
 record = "member"
 id = "net/routing/route-map/entries#set/dampening/suppress-max"
-facts = { form = "integer" }
+facts = { form = "integer", default = "60" }
 
 [[record]]
 part = "rest"
@@ -8275,7 +8347,7 @@ facts = { name = "suppressMax" }
 part = "model"
 record = "member"
 id = "net/routing/route-map/entries#set/dampening/unreachability-half-life"
-facts = { form = "integer" }
+facts = { form = "integer", default = "1" }
 
 [[record]]
 part = "rest"
@@ -8299,7 +8371,7 @@ facts = { name = "extcommunity" }
 part = "model"
 record = "member"
 id = "net/routing/route-map/entries#set/extcommunity/rt"
-facts = { form = "text" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
@@ -8311,7 +8383,7 @@ facts = { name = "rt" }
 part = "model"
 record = "member"
 id = "net/routing/route-map/entries#set/extcommunity/soo"
-facts = { form = "text" }
+facts = { form = "list" }
 
 [[record]]
 part = "rest"
@@ -8347,7 +8419,7 @@ facts = { name = "nextHop" }
 part = "model"
 record = "member"
 id = "net/routing/route-map/entries#set/ip/next-hop/address"
-facts = { form = "address" }
+facts = { form = "address", default = "255.255.255.255" }
 
 [[record]]
 part = "rest"
@@ -8383,7 +8455,7 @@ facts = { name = "nextHop" }
 part = "model"
 record = "member"
 id = "net/routing/route-map/entries#set/ipv6/next-hop/address"
-facts = { form = "address" }
+facts = { form = "address", default = "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff" }
 
 [[record]]
 part = "rest"
@@ -8395,7 +8467,7 @@ facts = { name = "address" }
 part = "model"
 record = "member"
 id = "net/routing/route-map/entries#set/ipv6/next-hop/local"
-facts = { form = "address" }
+facts = { form = "address", default = "ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff" }
 
 [[record]]
 part = "rest"
@@ -8419,7 +8491,7 @@ facts = { name = "level" }
 part = "model"
 record = "member"
 id = "net/routing/route-map/entries#set/local-preference"
-facts = { form = "integer" }
+facts = { form = "integer", default = "unset", keywords = ["unset"] }
 
 [[record]]
 part = "rest"
@@ -8491,7 +8563,7 @@ facts = { name = "originatorId" }
 part = "model"
 record = "member"
 id = "net/routing/route-map/entries#set/tag"
-facts = { form = "integer" }
+facts = { form = "integer", default = "unset", keywords = ["unset"] }
 
 [[record]]
 part = "rest"
@@ -8503,7 +8575,7 @@ facts = { name = "tag" }
 part = "model"
 record = "member"
 id = "net/routing/route-map/entries#set/weight"
-facts = { form = "integer" }
+facts = { form = "integer", default = "unset", keywords = ["unset"] }
 
 [[record]]
 part = "rest"
@@ -10794,8 +10866,20 @@ facts = { to = ["sys/application/service"] }
 [[record]]
 part = "model"
 record = "field"
+id = "net/trunk#cfg-mbr-count"
+facts = { device = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "net/trunk#distribution-hash"
 facts = { keywords = ["dst-mac", "src-dst-ipport", "src-dst-mac"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/trunk#id"
+facts = { device = "true", unstated = "unread" }
 
 [[record]]
 part = "model"
@@ -10824,8 +10908,20 @@ facts = { keywords = ["auto", "maximum-bandwidth"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "net/trunk#media"
+facts = { device = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "net/trunk#stp"
 facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/trunk#working-mbr-count"
+facts = { device = "true", unstated = "unread" }
 
 [[record]]
 part = "model"
@@ -11094,6 +11190,12 @@ facts = { keywords = ["default", "enabled", "disabled"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "net/tunnels/tunnel#if-index"
+facts = { device = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "net/tunnels/tunnel#local-address"
 facts = { default = "any6", keywords = ["any6"], form = "address" }
 
@@ -11125,7 +11227,7 @@ facts = { default = "any6", keywords = ["any6"], form = "address" }
 part = "model"
 record = "field"
 id = "net/tunnels/tunnel#tos"
-facts = { keywords = ["preserve"], form = "integer" }
+facts = { keywords = ["preserve"], form = "integer", default = "preserve" }
 
 [[record]]
 part = "model"
@@ -11304,6 +11406,12 @@ facts = { keywords = ["enabled", "disabled"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "net/vlan#if-index"
+facts = { device = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "net/vlan#interfaces"
 facts = { to = ["net/vlan/interfaces"], form = "parts" }
 
@@ -11438,6 +11546,12 @@ part = "model"
 record = "field"
 id = "net/vlan-group#bridge-traffic"
 facts = { keywords = ["disabled", "enabled"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/vlan-group#if-index"
+facts = { device = "true", unstated = "unread" }
 
 [[record]]
 part = "model"

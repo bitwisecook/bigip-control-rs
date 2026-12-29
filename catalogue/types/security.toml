@@ -312,8 +312,20 @@ facts = { name = "collect" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/anti-fraud/engine-update#download-available"
+facts = { device = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/anti-fraud/engine-update#install-datetime"
 facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/anti-fraud/engine-update#progress-status"
+facts = { device = "true", unstated = "unread" }
 
 [[record]]
 part = "model"
@@ -4674,8 +4686,20 @@ facts = { name = "firstLoginTime" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/anti-fraud/signatures-update#download-available"
+facts = { device = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/anti-fraud/signatures-update#install-datetime"
 facts = { form = "time", device = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/anti-fraud/signatures-update#progress-status"
+facts = { device = "true", unstated = "unread" }
 
 [[record]]
 part = "model"
@@ -7056,50 +7080,56 @@ facts = { name = "dailyStartTimeMustBeBefore" }
 [[record]]
 part = "model"
 record = "field"
+id = "security/datasync/device-stats#table"
+facts = { device = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "security/datasync/global-profile#activation-epoch"
-facts = { keywords = ["auto"], form = "integer" }
+facts = { keywords = ["auto"], form = "integer", default = "auto" }
 
 [[record]]
 part = "model"
 record = "field"
 id = "security/datasync/global-profile#deactivation-epoch"
-facts = { keywords = ["deactivated", "always-active"], form = "integer" }
+facts = { keywords = ["deactivated", "always-active"], form = "integer", default = "always-active" }
 
 [[record]]
 part = "model"
 record = "field"
 id = "security/datasync/global-profile#grace-time"
-facts = { keywords = ["default"], form = "integer" }
+facts = { keywords = ["default"], form = "integer", default = "default" }
 
 [[record]]
 part = "model"
 record = "field"
 id = "security/datasync/global-profile#max-rows"
-facts = { keywords = ["default"], form = "integer" }
+facts = { keywords = ["default"], form = "integer", default = "default" }
 
 [[record]]
 part = "model"
 record = "field"
 id = "security/datasync/global-profile#min-rows"
-facts = { keywords = ["default"], form = "integer" }
+facts = { keywords = ["default"], form = "integer", default = "default" }
 
 [[record]]
 part = "model"
 record = "field"
 id = "security/datasync/global-profile#regen-interval"
-facts = { keywords = ["default", "none"], form = "integer" }
+facts = { keywords = ["default", "none"], form = "integer", default = "default" }
 
 [[record]]
 part = "model"
 record = "field"
 id = "security/datasync/global-profile#regen-time-offset"
-facts = { keywords = ["default"], form = "integer" }
+facts = { keywords = ["default"], form = "integer", default = "default" }
 
 [[record]]
 part = "model"
 record = "field"
 id = "security/datasync/global-profile#rsa-bits"
-facts = { keywords = ["default", "none"], form = "integer" }
+facts = { keywords = ["default", "none"], form = "integer", default = "default" }
 
 [[record]]
 part = "model"
@@ -18355,7 +18385,7 @@ facts = { name = "name" }
 part = "model"
 record = "member"
 id = "security/nat/policy/rules#destination/proxy-arp"
-facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "rest"
@@ -18367,7 +18397,7 @@ facts = { name = "proxyArp" }
 part = "model"
 record = "member"
 id = "security/nat/policy/rules#destination/route-advertisement"
-facts = { form = "text", keywords = ["enabled", "disabled"], closed = true }
+facts = { form = "text", keywords = ["enabled", "disabled"], closed = true, default = "disabled" }
 
 [[record]]
 part = "rest"
@@ -18397,7 +18427,7 @@ facts = { name = "nextHop" }
 part = "model"
 record = "member"
 id = "security/nat/policy/rules#next-hop/gw"
-facts = { form = "address" }
+facts = { form = "address", default = "any6" }
 
 [[record]]
 part = "rest"
@@ -18421,7 +18451,7 @@ facts = { name = "pool" }
 part = "model"
 record = "member"
 id = "security/nat/policy/rules#next-hop/type"
-facts = { form = "text", keywords = ["default", "pool", "gateway", "vlan"], closed = true }
+facts = { form = "text", keywords = ["default", "pool", "gateway", "vlan"], closed = true, default = "default" }
 
 [[record]]
 part = "rest"
@@ -18895,7 +18925,7 @@ facts = { name = "clientBlockLimit" }
 part = "model"
 record = "member"
 id = "security/nat/source-translation#port-block-allocation/periodic-refresh-log"
-facts = { form = "integer" }
+facts = { form = "integer", default = "0" }
 
 [[record]]
 part = "rest"

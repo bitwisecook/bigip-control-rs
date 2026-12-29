@@ -844,7 +844,6 @@ reason = "F5's tmsh reference gives any string for the value."
   "login-name",
   "order-info",
 ]
-"sys/crypto/cert-validator/crl" = ["internal-proxy"]
 "sys/crypto/cert-validator/ocsp" = [
   "responder-url",
   "signer-key-passphrase",

@@ -73,7 +73,7 @@ facts = { keywords = ["disabled", "enabled"], closed = true }
 part = "model"
 record = "field"
 id = "cli/global-settings#idle-timeout"
-facts = { keywords = ["disabled"], form = "integer" }
+facts = { keywords = ["disabled"], form = "integer", default = "disabled" }
 
 [[record]]
 part = "model"
