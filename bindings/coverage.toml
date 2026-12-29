@@ -5779,7 +5779,7 @@ manual = "swift-api/documentation/bigipadaptor/tlsrollout/verify(_:inventory:han
 symbol = "TlsRollout.verify"
 source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/TlsRollout.java"
 fixture = "bindings/java/test/adaptor/TlsRolloutTest.java"
-manual = "bindings/java/docs/getting-started.md#verify-a-fleet-tls-rollout"
+manual = "bindings/java/docs/getting-started.html#verify-a-fleet-tls-rollout"
 
 [[parity_contract]]
 id = "execution.preview"
