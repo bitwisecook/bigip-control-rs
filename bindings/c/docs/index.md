@@ -550,6 +550,35 @@ device before and after the counters. If the identity changes, the sample fails.
 See the [C sampling
 reference](../../../c-family-api/c_sample_timing_example.html).
 
+## Read a projected REST inventory
+
+Pass a native REST driver to `bigip_driver_inventory_rest` with a concrete
+catalogue kind, a partition, and a row budget. An empty field array requests
+only identity and generation. For example, request the interval of HTTP
+monitors in `Common`:
+
+```c
+const char *fields[] = {"interval"};
+const bigip_rest_inventory_request request = {
+    .authority = "edge", .kind = "ltm/monitor/http", .partition = "Common",
+    .fields = fields, .field_count = 1, .page_size = 100, .max_rows = 1000,
+};
+bigip_rest_inventory *inventory = NULL;
+if (bigip_driver_inventory_rest(driver, NULL, &request, NULL, &inventory, &error) == BIGIP_SUCCEEDED) {
+    for (size_t i = 0; i < bigip_rest_inventory_count(inventory); ++i) {
+        const bigip_observation *row = bigip_rest_inventory_at(inventory, i);
+        const bigip_field *interval = bigip_observation_field(row, "interval");
+        /* Check interval->state before reading its value. */
+    }
+    bigip_rest_inventory_free(inventory);
+}
+```
+
+The inventory owns the rows it lends. It preserves the member, build and
+per-object generations. Use the result for discovery. A missing selected
+field remains unread, and a complete offset scan cannot prove device-wide
+absence or one device-wide revision.
+
 ## Sample a connection table
 
 A REST driver reads the connections to a listener port. The sample contains the

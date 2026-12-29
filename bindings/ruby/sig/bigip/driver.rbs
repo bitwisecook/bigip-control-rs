@@ -20,6 +20,15 @@ module BigIP
     def header_values: (String name) -> Array[String]
   end
 
+  class RestInventory
+    attr_reader authority: String
+    attr_reader member: String
+    attr_reader version: String
+    attr_reader build: String
+    attr_reader read_at: Time
+    attr_reader observations: Array[Observation]
+  end
+
   class Folder
     attr_reader partition: String
     attr_reader segments: Array[String]
