@@ -10,7 +10,7 @@
 //! |---|---|
 //! | [`order`], [`estate::lifecycle`] | `bigip-planner` |
 //! | [`application::declared`] | `bigip-application` for documents and `bigip-adaptor` for the workload codec |
-//! | [`files`], [`stats`], [`tls`] | `bigip-adaptor` |
+//! | [`files`], [`logs`], [`stats`], [`tls`] | `bigip-adaptor` |
 //! | [`transport`] | `bigip-transport`, implementation packages and the compatibility REST client |
 //! | [`profile`] | `bigip-profiler` |
 //! | [`application`], [`estate`] | `bigip-orchestrator`, which exports `bigip-estate` again |
@@ -47,8 +47,8 @@ pub mod access {
     #[doc(inline)]
     pub use bigip_adaptor::access::{Access, AccountRef, LoginShell, Partition};
 }
-pub use bigip_adaptor::inventory;
 pub use bigip_adaptor::{ObservationSource, Preview, Read, UnitPreview, View};
+pub use bigip_adaptor::{inventory, logs};
 
 /// Device baseline observations and desired provisioning levels.
 pub mod baseline {

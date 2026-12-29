@@ -86,6 +86,7 @@ mod full_names;
 mod hidden;
 pub mod leaf;
 pub mod lock;
+pub mod logs;
 mod new_secrets;
 pub mod ordered;
 pub mod port;

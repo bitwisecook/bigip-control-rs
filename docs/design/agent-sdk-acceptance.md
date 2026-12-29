@@ -389,3 +389,20 @@ Start with bounded read-only inventory and live traffic, where the agent can
 replace its current calls without changing device state. Work on native
 binding parity in parallel when the underlying contract is stable. This
 checklist does not release any lab, protected journal or final-audit gate.
+
+## Provisioned audit and LTM log evidence
+
+The Rust SDK exports [the log evidence reader](api/adaptor.md#read-audit-and-ltm-log-evidence)
+for native newline-framed audit and LTM input. The tests replay the
+[sanitized lab captures](https://github.com/bitwisecook/bigip-estate-reference/tree/b4acb30fd9877b065e311e4623ede6c2de361123/fixtures)
+from BIG-IP 21.1.0.4 build 0.0.3. The reader keeps the identity of the
+provisioned member, discards unneeded audit payloads, and emits explicit gaps
+for interrupted streams and discarded oversized records. A successful audit
+operation may produce both MCP and tmsh hints. Scope a fresh observation using
+the exact pool key when present. A gap requires reconciliation of the affected
+source even if no count of missed events is available.
+
+The installed reference consumer still needs to adopt this API, qualify its
+actual transport and reconnect behaviour, and verify rotation with scoped
+rereads. Native-language projections and browser delivery through a trusted
+host remain open.

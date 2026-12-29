@@ -513,3 +513,22 @@ the row timestamps to assess freshness.
 
 The Rust shell reader also works with a separately authenticated shell
 carrier. Use the REST sampler for the built-in physical identity check.
+
+## Read audit and LTM log evidence
+
+Use the Rust SDK's log reader with a provisioned, separately verified stream
+for each device and log. Construct a LogOrigin from the host's authority,
+physical device and software identity, and either the audit or LTM source.
+Pass incoming newline-framed bytes and the host receipt time to LogReader.
+A line may span input chunks. On disconnect or reported loss, call
+LogReader::interrupted and reconcile the affected source before resuming at a
+fresh line boundary.
+
+The reader recognizes successful audited object creation, modification,
+deletion and rename. It also distinguishes LTM pool-member monitor state
+from session state. It emits a gap when it discards a line over 16 KiB, then
+continues at the next newline. It does not derive device identity or receipt
+time from the payload. Unknown or malformed signals are skipped. Treat
+recognized records as hints for an authoritative read. An audit event with no
+exact pool scope requires a broader reread, and a monitor hint alone does not
+establish pool availability.

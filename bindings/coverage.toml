@@ -5941,3 +5941,30 @@ symbol = "RestSamples::rrd_history"
 source = "crates/adaptor/src/stats/rest.rs"
 fixture = "crates/adaptor/src/stats/rest/tests.rs"
 manual = "docs/design/api/adaptor.html#read-rrd-history"
+
+[[parity_contract]]
+id = "adaptor.log-evidence"
+layer = "Adaptor"
+rust = "rust:logs::LogReader"
+scope = "Decode bounded newline-framed audit and LTM bytes from a provisioned member, produce structured hints and preserve stream gaps for reconciliation."
+owner = "SDK observation integration"
+
+[parity_contract.open]
+c = "Expose scoped incremental ingestion and owned native evidence."
+cpp = "Wrap native ingestion and typed evidence ownership."
+go = "Expose scoped ingestion, verified origin and received time."
+python = "Expose scoped ingestion and typed hints and gaps."
+swift = "Expose incremental ingestion with native evidence types."
+java = "Expose bounded native ingestion and typed evidence through JNI."
+kotlin = "Expose native evidence and stream discontinuities in Kotlin."
+ruby = "Expose typed native hint and gap records."
+tcl = "Expose scoped incremental ingestion through the native package."
+javascript = "Expose hints and gaps through Node-API."
+typescript = "Declare and test typed ingestion, origin and evidence."
+wasm = "Expose portable parsing and gap handling for bytes from an explicitly trusted host."
+
+[parity_contract.bindings.rust]
+symbol = "LogReader"
+source = "crates/adaptor/src/logs.rs"
+fixture = "crates/control/tests/log_evidence.rs"
+manual = "docs/design/api/adaptor.html#read-audit-and-ltm-log-evidence"
