@@ -23,6 +23,7 @@ mod node;
 mod objects;
 mod observation;
 mod preview;
+mod rrd_archive;
 mod run;
 mod secret;
 mod source;

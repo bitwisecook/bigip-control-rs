@@ -466,6 +466,25 @@ and the observed cadence.
    bigip_control.driver.rest.RRDSample
    bigip_control.driver.rest.RRDRow
 
+Original RRD files
+~~~~~~~~~~~~~~~~~~
+
+Use :meth:`bigip_control.Device.rrd_archive` or
+:meth:`bigip_control.AsyncDevice.rrd_archive` with a qualified host provider.
+The result owns the original bytes and the verified snapshot receipt.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.profile.rrd_archive.RRDArchive
+   bigip_control.profile.rrd_archive.RRDArchiveOrigin
+   bigip_control.profile.rrd_archive.RRDArchiveRequest
+   bigip_control.profile.rrd_archive.RRDArchiveReceipt
+   bigip_control.profile.rrd_archive.RRDConsistency
+   bigip_control.profile.rrd_archive.RRDArchiveProvider
+   bigip_control.profile.rrd_archive.RRDArchiveStream
+
 Custom REST transports
 ~~~~~~~~~~~~~~~~~~~~~~
 

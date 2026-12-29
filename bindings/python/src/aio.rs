@@ -26,6 +26,7 @@ use crate::device::{PyClaim, read_of};
 use crate::error::{core, raise};
 use crate::key::{KindName, Kinds, PyKey};
 use crate::preview::PyPreview;
+use crate::rrd_archive;
 use crate::run::PyRunStatus;
 use crate::source::{PyPlace, add_source};
 use crate::statistics::PyStatistics;
@@ -238,6 +239,24 @@ impl AsyncDevice {
             py,
             move |call| device.identity(call),
             |py, identity| object(py, PyDeviceIdentity(identity)),
+        )
+    }
+
+    /// Exports verified original RRD bytes. The provider may use asyncio callbacks.
+    fn rrd_archive<'py>(
+        &self,
+        py: Python<'py>,
+        expected: &Bound<'_, PyAny>,
+        request: &Bound<'_, PyAny>,
+        provider: Py<PyAny>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let (expected, request) = rrd_archive::arguments(expected, request)?;
+        let device = self.0.clone();
+        let provider = rrd_archive::PythonProvider(provider);
+        spawn(
+            py,
+            move |call| device.rrd_archive_with(call, &expected, request, &provider),
+            rrd_archive::result,
         )
     }
 
