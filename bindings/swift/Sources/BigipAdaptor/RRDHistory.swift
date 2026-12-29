@@ -8,10 +8,10 @@ import CBigip
 import Foundation
 
 /// A fixed device-wide round-robin database (RRD).
-public enum RRDDataset: Sendable {
+public enum RRDDataset: Sendable, Hashable {
     case cpu, memory, throughput, connections
 
-    fileprivate var native: bigip_rrd_dataset {
+    var native: bigip_rrd_dataset {
         switch self {
         case .cpu: bigip_rrd_dataset(BIGIP_RRD_CPU)
         case .memory: bigip_rrd_dataset(BIGIP_RRD_MEMORY)

@@ -5953,7 +5953,6 @@ scope = "Read original bounded RRD bytes through a qualified host provider, matc
 owner = "SDK observation integration"
 
 [parity_contract.open]
-swift = "Bind qualified provider admission and owned archive bytes."
 java = "Expose the provider contract and owned archive through JNI."
 kotlin = "Expose an idiomatic qualified provider and archive type."
 javascript = "Expose the native host provider and owned archive bytes."
@@ -5991,3 +5990,9 @@ symbol = "rrd_archive"
 source = "bindings/python/src/device.rs"
 fixture = "bindings/python/tests/adaptor/test_rrd_archive.py"
 manual = "bindings/python/docs/reference/adaptor/rest.md#export-original-rrd-files"
+
+[parity_contract.bindings.swift]
+symbol = "Device.rrdArchive"
+source = "bindings/swift/Sources/BigipAdaptor/RRDArchive.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/RRDArchiveTests.swift"
+manual = "bindings/swift/Sources/BigipAdaptor/BigipAdaptor.docc/RawRRDExport.md"
