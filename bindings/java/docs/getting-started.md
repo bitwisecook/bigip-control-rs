@@ -288,6 +288,31 @@ name, connection start time, serving leaf DER and trust-root-set fingerprint.
 A shared listener address still requires independent physical member
 attribution before you use that observation to verify a fleet rollout.
 
+## Inspect a verified TLS connection
+
+Use `TlsHandshake.inspect` when you need the exact socket tuple or must
+perform a reviewed application check on the verified session.
+
+```java
+var inspected = TlsHandshake.inspect(listener, "shop.example", TlsHandshake.Sni.NAMED,
+    CaCertificates.ofFile(Path.of("site-ca.pem")), Duration.ofSeconds(3), socket -> {
+        var local = socket.local();
+        var peer = socket.peer();
+        // Use socket.remaining() to bound any independent device readback.
+        return java.util.Map.entry(local, peer);
+    });
+var tuple = inspected.value();
+byte[] servingCertificate = inspected.observation().leafDer();
+```
+
+The callback runs on the calling thread after trust verification. It can
+use `read`, `write` and `flush` to exchange reviewed application data,
+handling short writes explicitly. The borrowed connection closes before
+`inspect` returns or propagates a callback exception. Keep the callback
+within the original deadline. A successful result that arrives after the
+deadline is withheld. The verified leaf and socket tuple can be retained
+for comparison with independent, member-checked connection evidence.
+
 ## Verify a fleet TLS rollout
 
 Use `TlsRollout.verify` with the approved request, observed configuration

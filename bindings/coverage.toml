@@ -5680,9 +5680,19 @@ source = "bindings/swift/Sources/BigipTransport/TLSInspection.swift"
 fixture = "bindings/swift/Examples/Consumer/Sources/TLSInspectionProbe/main.swift"
 manual = "swift-api/documentation/bigiptransport/inspecttls/index.html"
 
+[parity_contract.bindings.java]
+symbol = "TlsHandshake.inspect"
+source = "bindings/java/src/io/github/bitwisecook/bigip/transport/TlsHandshake.java"
+fixture = "bindings/java/test/transport/TlsInspectionTest.java"
+manual = "bindings/java/docs/getting-started.html#inspect-a-verified-tls-connection"
+
+[parity_contract.bindings.kotlin]
+symbol = "TlsHandshake.inspect"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/transport/TlsHandshake.kt"
+fixture = "bindings/kotlin/test/transport/TlsInspectionTest.kt"
+manual = "bindings/kotlin/docs/getting-started.html#inspect-a-verified-tls-connection"
+
 [parity_contract.open]
-java = "Expose the scoped verified connection and inspection callback."
-kotlin = "Expose the scoped verified connection and inspection callback."
 tcl = "Expose the scoped verified connection and inspection callback."
 wasm = "Native socket access required. The browser evaluates evidence supplied by an approved vantage."
 

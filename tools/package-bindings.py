@@ -418,7 +418,7 @@ def java_package(package, scratch, env):
     run("javac", "--release", "21", "-encoding", "UTF-8", "-cp", f"{jar}{os.pathsep}{example}", "-d", example,
         BINDING / "java/test/adaptor/AdaptorTest.java", BINDING / "java/test/adaptor/CertificateExpiryTest.java",
         BINDING / "java/test/adaptor/TlsRolloutTest.java",
-        BINDING / "java/test/transport/TlsHandshakeTest.java",
+        BINDING / "java/test/transport/TlsHandshakeTest.java", BINDING / "java/test/transport/TlsInspectionTest.java",
         BINDING / "java/test/driver/TcpEvidenceTest.java",
         BINDING / "java/test/model/KindsTest.java",
         BINDING / "java/test/adaptor/OnboardingTest.java",
@@ -436,6 +436,7 @@ def java_package(package, scratch, env):
     run(str(Path(java_executable).resolve()), *java[1:], "CertificateExpiryTest", env=offline_env)
     run(*client, "TlsRolloutTest", ROOT / "fixtures", env=offline_env)
     run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py", *client, "TlsHandshakeTest", env=env)
+    run(sys.executable, ROOT / "bindings/tests/test_tls_inspection.py", *client, "TlsInspectionTest", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py", *client, "TcpEvidenceTest", env=env)
     run(*java, "OnboardingTest", env=env)
     run(*java, "EstateStageTest", env=env)
@@ -531,6 +532,8 @@ def kotlin_package(package, scratch, env):
     run(str(Path(shutil.which("java")).resolve()), *java[1:], "TlsRolloutTestKt", ROOT / "fixtures", env=dict(env, PATH=""))
     run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py",
         Path(shutil.which("java")).resolve(), *java[1:], "TlsHandshakeTestKt", env=env)
+    run(sys.executable, ROOT / "bindings/tests/test_tls_inspection.py",
+        Path(shutil.which("java")).resolve(), *java[1:], "TlsInspectionTestKt", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py",
         Path(shutil.which("java")).resolve(), *java[1:], "TcpEvidenceTestKt", env=env)
     run(*java, "OnboardingTestKt", env=env)

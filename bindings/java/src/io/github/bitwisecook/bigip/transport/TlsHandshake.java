@@ -8,7 +8,9 @@ import io.github.bitwisecook.bigip.NativeText;
 import io.github.bitwisecook.bigip.errors.BigipException;
 import java.io.IOException;
 import java.net.Inet6Address;
+import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.net.UnknownHostException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
@@ -78,6 +80,92 @@ public final class TlsHandshake {
     }
 
     /**
+     * Inspects an open, verified connection synchronously on the calling thread.
+     * @param <T> the callback result type
+     * @param <E> the callback exception type
+     */
+    @FunctionalInterface
+    public interface Inspector<T, E extends Throwable> {
+        /**
+         * Runs while the verified socket is still open.
+         * @param connection the borrowed connection, valid only during this callback on its thread
+         * @return the application result
+         * @throws E the application failure, propagated after the socket closes
+         */
+        T inspect(Connection connection) throws E;
+    }
+
+    /**
+     * The verified observation and the application's callback result, retained after closure.
+     * @param <T> the callback result type
+     * @param observation verified evidence from the inspected connection
+     * @param value the callback result
+     */
+    public record Inspection<T>(Observation observation, T value) {}
+
+    /** A borrowed verified connection. I/O is confined to its callback and the callback thread. */
+    public static final class Connection {
+        private final long token;
+        private final Observation observation;
+        private final InetSocketAddress local;
+        private final InetSocketAddress peer;
+
+        private Connection(long token, Observation observation, InetSocketAddress local, InetSocketAddress peer) {
+            this.token = token;
+            this.observation = observation;
+            this.local = local;
+            this.peer = peer;
+        }
+
+        /**
+         * Provides the handshake evidence from this connection.
+         * @return independently owned evidence from this connection
+         */
+        public Observation observation() { return observation; }
+
+        /**
+         * Identifies the local end of the socket.
+         * @return the actual local socket address, including any IPv6 scope
+         */
+        public InetSocketAddress local() { return local; }
+
+        /**
+         * Identifies the remote end of the socket.
+         * @return the actual peer socket address, including any IPv6 scope
+         */
+        public InetSocketAddress peer() { return peer; }
+
+        /**
+         * Use this budget to bound any external work performed inside the callback.
+         * @return the positive remaining time, rounded down to whole milliseconds
+         * @throws BigipException if the inspection expired or the connection is inactive
+         */
+        public Duration remaining() { return Duration.ofMillis(Native.remaining(token)); }
+
+        /**
+         * Performs one TLS read using the inspection deadline.
+         * @param capacity the maximum byte count, from 1 through 65536
+         * @return the bytes read, or an empty array at end of stream
+         * @throws BigipException if the read is invalid or fails
+         */
+        public byte[] read(int capacity) { return Native.read(token, capacity); }
+
+        /**
+         * Performs one TLS write using the inspection deadline.
+         * @param bytes 1 through 65536 bytes of reviewed application data
+         * @return the byte count accepted, which may be shorter than the input
+         * @throws BigipException if the write is invalid or fails
+         */
+        public int write(byte[] bytes) { return Native.write(token, Objects.requireNonNull(bytes, "bytes")); }
+
+        /**
+         * Flushes pending TLS output using the inspection deadline.
+         * @throws BigipException if the flush is invalid or fails
+         */
+        public void flush() { Native.flush(token); }
+    }
+
+    /**
      * Opens a fresh TLS connection to a resolved socket address. Verifies the chain and DNS name
      * against the explicit trust roots in either SNI mode. Sends no application data.
      * Physical member attribution for a shared endpoint requires separate evidence.
@@ -94,6 +182,45 @@ public final class TlsHandshake {
      */
     public static Observation probe(InetSocketAddress endpoint, String verificationName, Sni sni,
                                     CaCertificates trustRoots, Duration timeout) throws IOException {
+        var input = inputs(endpoint, verificationName, sni, trustRoots, timeout);
+        var result = Native.probe(input.endpoint, input.name, input.mode, input.roots, input.milliseconds);
+        return new Observation(endpoint, verificationName, sni, result);
+    }
+
+    /**
+     * Verifies a fresh TLS connection, then invokes the inspector once on the current thread.
+     * The socket closes before the method returns or throws. The deadline covers the handshake
+     * and inspection. Bound external work using {@link Connection#remaining()}; the native
+     * deadline cannot interrupt application code or accept a late result. For a shared address,
+     * establish physical member attribution independently.
+     *
+     * @param <T> the callback result type
+     * @param <E> the callback exception type
+     * @param endpoint resolved socket address with a nonzero port
+     * @param verificationName DNS name to verify against the served certificate
+     * @param sni whether to include that name in the SNI extension
+     * @param trustRoots trusted PEM certificates
+     * @param timeout positive handshake and inspection deadline, rounded up to milliseconds
+     * @param inspector callback receiving the borrowed connection after trust verification
+     * @return the verified observation and accepted callback result
+     * @throws IOException if a local trust-root file cannot be read
+     * @throws BigipException if the native handshake or inspection fails
+     * @throws E if the inspector throws
+     */
+    public static <T, E extends Throwable> Inspection<T> inspect(
+            InetSocketAddress endpoint, String verificationName, Sni sni, CaCertificates trustRoots,
+            Duration timeout, Inspector<T, E> inspector) throws IOException, E {
+        Objects.requireNonNull(inspector, "inspector");
+        var input = inputs(endpoint, verificationName, sni, trustRoots, timeout);
+        var invocation = new Invocation<>(endpoint, verificationName, sni, inspector);
+        Native.inspect(input.endpoint, input.name, input.mode, input.roots, input.milliseconds, invocation);
+        return invocation.accepted;
+    }
+
+    private record Inputs(byte[] endpoint, byte[] name, int mode, byte[] roots, long milliseconds) {}
+
+    private static Inputs inputs(InetSocketAddress endpoint, String verificationName, Sni sni,
+                                 CaCertificates trustRoots, Duration timeout) throws IOException {
         var address = Objects.requireNonNull(endpoint, "endpoint").getAddress();
         if (address == null || endpoint.getPort() == 0) {
             throw new IllegalArgumentException("The probe requires a resolved address and nonzero port");
@@ -114,8 +241,52 @@ public final class TlsHandshake {
         long milliseconds = positiveMilliseconds(timeout);
         Objects.requireNonNull(trustRoots, "trustRoots");
         String pem = trustRoots.file == null ? trustRoots.pem : Files.readString(Path.of(trustRoots.file));
-        var result = Native.probe(place, name, mode, NativeText.encode(pem, "trust roots"), milliseconds);
-        return new Observation(endpoint, verificationName, sni, result);
+        return new Inputs(place, name, mode, NativeText.encode(pem, "trust roots"), milliseconds);
+    }
+
+    private static InetSocketAddress socketAddress(String ip, int port, int scope) {
+        try {
+            // Native supplies a numeric literal without a scope suffix.
+            var literal = InetAddress.getByName(ip);
+            if (ip.indexOf(':') >= 0) {
+                byte[] octets = literal.getAddress();
+                if (octets.length == 4) {
+                    // InetAddress parses IPv4-mapped IPv6 literals as IPv4.
+                    var mapped = new byte[16];
+                    mapped[10] = mapped[11] = (byte) 0xff;
+                    System.arraycopy(octets, 0, mapped, 12, 4);
+                    octets = mapped;
+                }
+                literal = Inet6Address.getByAddress(null, octets, scope);
+            }
+            return new InetSocketAddress(literal, port);
+        } catch (UnknownHostException malformed) {
+            throw new IllegalStateException("Invalid native TLS socket address", malformed);
+        }
+    }
+
+    private static final class Invocation<T, E extends Throwable> {
+        private final InetSocketAddress endpoint;
+        private final String verificationName;
+        private final Sni sni;
+        private final Inspector<T, E> inspector;
+        private Inspection<T> accepted;
+
+        Invocation(InetSocketAddress endpoint, String verificationName, Sni sni, Inspector<T, E> inspector) {
+            this.endpoint = endpoint;
+            this.verificationName = verificationName;
+            this.sni = sni;
+            this.inspector = inspector;
+        }
+
+        // Called by JNI while the connection and native summary are borrowed.
+        private void run(long token, Object[] result, String localIp, int localPort, int localScope,
+                         String peerIp, int peerPort, int peerScope) throws E {
+            var observation = new Observation(endpoint, verificationName, sni, result);
+            var connection = new Connection(token, observation, socketAddress(localIp, localPort, localScope),
+                                            socketAddress(peerIp, peerPort, peerScope));
+            accepted = new Inspection<>(observation, inspector.inspect(connection));
+        }
     }
 
     private static long positiveMilliseconds(Duration timeout) {
@@ -135,5 +306,11 @@ public final class TlsHandshake {
 
         private static native Object[] probe(byte[] endpoint, byte[] verificationName, int sni,
                                              byte[] caPem, long timeoutMs);
+        private static native void inspect(byte[] endpoint, byte[] verificationName, int sni,
+                                           byte[] caPem, long timeoutMs, Invocation<?, ?> invocation);
+        private static native long remaining(long token);
+        private static native byte[] read(long token, int capacity);
+        private static native int write(long token, byte[] bytes);
+        private static native void flush(long token);
     }
 }

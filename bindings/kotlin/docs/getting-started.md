@@ -163,6 +163,33 @@ call may continue until its deadline. Record physical member attribution
 separately before submitting evidence from a shared listener to the rollout
 verifier.
 
+## Inspect a verified TLS connection
+
+Call `TlsHandshake.inspect` from a coroutine to obtain the exact socket tuple
+or perform a reviewed application check on the verified session.
+
+```kotlin
+val inspected = TlsHandshake.inspect(
+    listener, "shop.example", TlsHandshake.Sni.NAMED,
+    CaCertificates.ofFile(Path.of("site-ca.pem")), 3.seconds,
+) { socket ->
+    // Use socket.remaining() to bound any independent device readback.
+    socket.local to socket.peer
+}
+val tuple = inspected.value
+val servingCertificate = inspected.observation.leafDer
+```
+
+The synchronous callback runs on one I/O thread after trust verification.
+Use `inspectBlocking` to inspect on the calling thread, including within
+another inspection. For reviewed application data, use `read`, `write`
+and `flush` and handle short writes explicitly. Keep the borrowed
+connection and its I/O on the callback thread. The socket closes on exit,
+and a late callback result is withheld. Cancellation before dispatch skips
+the connection. Once started, synchronous callback code must return before
+closure. Retain the observation and socket tuple for comparison with
+independent, member-checked connection evidence.
+
 ## Verify a fleet TLS rollout
 
 Use `TlsRollout.verify` with the approved request, observed configuration
