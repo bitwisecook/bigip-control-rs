@@ -16,7 +16,6 @@ use pyo3::prelude::*;
 use pyo3::types::{PyList, PyTuple};
 
 use crate::adaptor::value_error;
-use crate::cache::{PyCachedDriver, PyDriverList};
 use crate::call::{call_program, is_async};
 use crate::error::core;
 use crate::estate::extension;
@@ -160,14 +159,7 @@ impl PyConnection {
 
 /// A driver for the adaptor, and whether a function of it is async.
 #[derive(Clone)]
-pub(crate) struct Entry(pub(crate) Driver, pub(crate) bool);
-
-fn named(driver: Driver, name: Option<&str>) -> Driver {
-    match name {
-        Some(name) => driver.named(name),
-        None => driver,
-    }
-}
+pub(crate) struct Entry(Driver, bool);
 
 fn with_tmui(driver: Driver, tmui: Option<PyTmuiDriver>) -> (Driver, bool) {
     match tmui {
@@ -197,10 +189,10 @@ impl PyRestDriver {
     /// Reads and writes through iControl REST. `tmui` writes the items that
     /// only the Configuration utility writes.
     #[new]
-    #[pyo3(signature = (connection, *, tmui = None, name = None))]
-    fn new(connection: PyConnection, tmui: Option<PyTmuiDriver>, name: Option<&str>) -> Self {
+    #[pyo3(signature = (connection, *, tmui = None))]
+    fn new(connection: PyConnection, tmui: Option<PyTmuiDriver>) -> Self {
         let driver = Driver::from(rest::RestDriver::new(connection.0.clone()));
-        let (driver, slow) = with_tmui(named(driver, name), tmui);
+        let (driver, slow) = with_tmui(driver, tmui);
         Self(Entry(driver, connection.1 || slow), connection)
     }
 
@@ -233,16 +225,15 @@ impl PyTmshDriver {
     /// routes, such as `Connection.asm_shell(shell)`. `shell` is a shell of
     /// the same device, for `ZoneRunner`. `tmui` is as for `RestDriver`.
     #[new]
-    #[pyo3(signature = (connection, *, tmui = None, asm = None, shell = None, name = None))]
+    #[pyo3(signature = (connection, *, tmui = None, asm = None, shell = None))]
     fn new(
         connection: PyConnection,
         tmui: Option<PyTmuiDriver>,
         asm: Option<PyConnection>,
         shell: Option<PyConnection>,
-        name: Option<&str>,
     ) -> Self {
         let driver = Driver::from(tmsh::TmshDriver::new(connection.0.clone()));
-        let (mut driver, mut slow) = with_tmui(named(driver, name), tmui);
+        let (mut driver, mut slow) = with_tmui(driver, tmui);
         if let Some(asm) = asm {
             slow |= asm.1;
             driver = driver.with_asm(asm.0);
@@ -274,10 +265,9 @@ pub(crate) struct PyTmctlDriver(Entry, PyConnection);
 #[pymethods]
 impl PyTmctlDriver {
     #[new]
-    #[pyo3(signature = (connection, *, name = None))]
-    fn new(connection: PyConnection, name: Option<&str>) -> Self {
+    fn new(connection: PyConnection) -> Self {
         let driver = Driver::from(tmctl::TmctlDriver::new(connection.0.clone()));
-        Self(Entry(named(driver, name), connection.1), connection)
+        Self(Entry(driver, connection.1), connection)
     }
 
     #[getter]
@@ -311,12 +301,11 @@ impl PyArchiveDriver {
     /// Reads a UCS, SCF or `QKView`. A passphrase token is resolved by the adaptor's
     /// providers only when the archive is encrypted.
     #[new]
-    #[pyo3(signature = (connection, *, format = None, passphrase = None, name = None))]
+    #[pyo3(signature = (connection, *, format = None, passphrase = None))]
     fn new(
         connection: PyConnection,
         format: Option<&str>,
         passphrase: Option<&Bound<'_, PyAny>>,
-        name: Option<&str>,
     ) -> PyResult<Self> {
         let format = format
             .map(archive::parse_format)
@@ -328,7 +317,7 @@ impl PyArchiveDriver {
             format,
             passphrase,
         );
-        Ok(Self(Entry(named(driver, name), connection.1), connection))
+        Ok(Self(Entry(driver, connection.1), connection))
     }
 
     /// The connection of the driver.
@@ -365,7 +354,7 @@ impl PyTmuiDriver {
     }
 }
 
-pub(crate) fn entry(value: &Bound<'_, PyAny>) -> PyResult<Entry> {
+fn entry(value: &Bound<'_, PyAny>) -> PyResult<Entry> {
     if let Ok(d) = value.cast::<PyRestDriver>() {
         return Ok(d.get().0.clone());
     }
@@ -378,12 +367,6 @@ pub(crate) fn entry(value: &Bound<'_, PyAny>) -> PyResult<Entry> {
     if let Ok(d) = value.cast::<PyArchiveDriver>() {
         return Ok(d.get().0.clone());
     }
-    if let Ok(d) = value.cast::<PyCachedDriver>() {
-        return Ok(d.get().0.clone());
-    }
-    if let Ok(d) = value.cast::<PyDriverList>() {
-        return Ok(d.get().0.clone());
-    }
     if let Ok(connection) = value.cast::<PyConnection>() {
         return Ok(Entry(connection.get().0.clone().into(), connection.get().1));
     }
@@ -393,7 +376,7 @@ pub(crate) fn entry(value: &Bound<'_, PyAny>) -> PyResult<Entry> {
         ));
     }
     Err(PyTypeError::new_err(format!(
-        "an authority takes a Connection, a RestDriver, a TmshDriver, a TmctlDriver, an ArchiveDriver, a CachedDriver, a DriverList or a list of them, not {}",
+        "an authority takes a Connection, a RestDriver, a TmshDriver, a TmctlDriver, an ArchiveDriver or a list of them, not {}",
         value.get_type().name()?
     )))
 }
