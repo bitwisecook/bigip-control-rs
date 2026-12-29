@@ -19,10 +19,16 @@ export type {
   CertificateExpiryInventory, CertificateExpiryState, CertificateFileExpiry,
   CertificateInventoryRefusal, CertificateUnreadReason,
 } from "./adaptor/certificate-expiry.mjs";
+export { verifyTLSRollout } from "./browser-tls-rollout.mjs";
+export type {
+  TLSConfiguredInventory, TLSConfiguredSelection, TLSHandshakeProof, TLSLeafIdentity, TLSRequiredSelection,
+  TLSRollout, TLSRolloutVerification, TLSScopeHold, TLSSelectionStatus, TLSSelectionVerification, TLSSelector,
+  TLSServingPath,
+} from "./adaptor/tls-rollout.mjs";
 export { planRelease } from "./application/application.mjs";
 export { Declaration, DeclaredPlan } from "./driver/declared.mjs";
 export { Route } from "./driver/rest.mjs";
-export { BigipError, isBigipError } from "./adaptor/errors.mjs";
+export { BigipError, InvalidError, InvalidRangeError, isBigipError } from "./adaptor/errors.mjs";
 export { EstateFixture, EstateObjectId, estateSecrets } from "./estate/estate.mjs";
 export { Endpoint, Folder, MonitorPolicy, ObjectPath } from "./model/_values.mjs";
 export { DecodedBytecode, RuleTiming, disassemble, replay } from "./profile/profile.mjs";

@@ -287,6 +287,31 @@ east traffic to green. The next stage promotes the two sites.
 
 <!-- example: source bindings/wasm/examples/estate/estate.html -->
 
+## Verify a fleet TLS rollout
+
+After initialising Wasm and calling `useModule`, pass the approved rollout,
+configuration inventory and independent handshake receipts to
+`verifyTLSRollout`. Use a physical member and selection route for each
+listener. For a test without SNI, use `selector: "default-profile"` and omit
+`serverName`, while still supplying the reviewed verification name.
+Use `bigint` for whole Unix seconds and for the maximum evidence age.
+
+```javascript
+import { verifyTLSRollout } from "bigip-control-wasm/browser";
+
+const report = verifyTLSRollout(request, inventory, proofs, nowUnixSeconds);
+const heldPaths = report.selections.filter(row => row.status !== "verified");
+```
+
+Check `report.complete` before completing the rollout. A matching configured
+leaf can still produce `wrong-served-leaf` when a listener serves a fallback.
+Inspect `scopeHolds` for fleet-wide reasons and `selections` for evidence status
+in approved path order. The browser evaluates the supplied receipts without
+network access. Collect current device configuration and independent handshake
+evidence through an appropriate connected host.
+
+[Versioned TLS evidence operation](../protocol/docs/tls-verify-rollout.md).
+
 ## API reference
 
 - [Module initialisation](#big-ip-browser-webassembly)

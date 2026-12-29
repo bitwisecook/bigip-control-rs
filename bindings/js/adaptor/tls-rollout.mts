@@ -131,6 +131,17 @@ function fromNative<T>(values: readonly T[], code: number): T {
   return value;
 }
 
+/** @internal The native and browser decoders supply fresh, owned rows. */
+export function freezeTLSRollout(report: TLSRolloutVerification): TLSRolloutVerification {
+  for (const row of report.selections) {
+    Object.freeze(row.path);
+    Object.freeze(row);
+  }
+  Object.freeze(report.scopeHolds);
+  Object.freeze(report.selections);
+  return Object.freeze(report);
+}
+
 /**
  * Reconcile configured and independently observed served certificate evidence without I/O.
  * Timestamps use whole Unix seconds as `bigint`. All results own their data.
@@ -142,12 +153,12 @@ export function verifyTLSRollout(
   now: bigint,
 ): TLSRolloutVerification {
   const raw = unwrap(native().verifyTLSRollout(rollout, inventory, proofs, now));
-  return Object.freeze({
+  return freezeTLSRollout({
     ...raw,
-    scopeHolds: Object.freeze(raw.scopeHolds.map(code => fromNative(scopeHolds, code))),
-    selections: Object.freeze(raw.selections.map(({ path, status }) => Object.freeze({
-      path: Object.freeze({ ...path, selector: fromNative(selectors, path.selector) }),
+    scopeHolds: raw.scopeHolds.map(code => fromNative(scopeHolds, code)),
+    selections: raw.selections.map(({ path, status }) => ({
+      path: { ...path, selector: fromNative(selectors, path.selector) },
       status: fromNative(selectionStatuses, status),
-    }))),
+    })),
   });
 }

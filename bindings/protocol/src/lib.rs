@@ -44,6 +44,7 @@ pub use read_error::ReadError;
 pub mod run_review;
 pub mod secret;
 pub mod statistics;
+mod tls_rollout;
 pub mod workload_status;
 
 #[cfg(not(target_family = "wasm"))]
@@ -442,6 +443,7 @@ pub fn invoke_value_over(
 pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
     match operation {
         "endpoint_parse" => endpoint_projection(input),
+        "tls_verify_rollout" => tls_rollout::verify(input),
         "document_read" => document::read(input),
         "application_plan" => {
             application_preview(serde_json::from_value(input)?).map_err(refused_input)

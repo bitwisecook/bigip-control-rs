@@ -66,6 +66,7 @@ and the errors of each operation.
 | [monitor_policy](protocol/docs/monitor-policy.md) | Interpret a native monitor expression. |
 | [estate_preview](protocol/docs/estate-preview.md) | Compare an estate manifest with observed configuration. |
 | [application_plan](protocol/docs/application-plan.md) | Plan blue/green or canary stages and the traffic for each stage. |
+| [tls_verify_rollout](protocol/docs/tls-verify-rollout.md) | Verify supplied configuration and independent TLS handshake evidence. |
 | [profile_replay](protocol/docs/profile-replay.md) | Replay recorded profiler data and count the stacks. |
 | [profile_disassemble](protocol/docs/profile-disassemble.md) | Decode instructions, the targets of branches and source ranges. |
 | [profile_timing_decode](protocol/docs/profile-timing.md) | Decode saved counters for event timing. |
