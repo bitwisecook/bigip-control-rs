@@ -73,6 +73,17 @@ complete list. Each file also records whether its expiry was available. The
 projection uses the retained view and does no I/O. Use a fresh TLS connection
 to check the certificate served by each listener.
 
+## Verify a fleet TLS rollout
+
+Use `TLSRollout.verify(_:inventory:handshakes:now:)` from `BigipAdaptor` to
+compare the reviewed rollout with configured certificate inventory and
+independent handshake receipts. Check `report.complete` and inspect
+`scopeHolds` and each selection's status before completing the rollout.
+The [Swift DocC manual](../../../swift-api/documentation/index.html) covers
+the request and evidence types. The [fleet acceptance examples](../../../docs/design/agent-sdk-acceptance.md#reconcile-the-fleet-tls-rollout)
+show why a listener can serve a fallback after the configuration shows the
+replacement.
+
 ## Commit and restore a pool member
 
 <a id="checked-pool-diagram"></a>
