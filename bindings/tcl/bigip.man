@@ -594,6 +594,23 @@ which can be larger than a signed 64-bit integer.
 [para]
 A denied read, an unauthenticated read or a device change causes a BIGIP error.
 [comment {example profile/sample_connections.tcl}]
+[section {Look up connections across both legs}]
+[method lookup_connections] on a [uri RestDriver.html RestDriver] accepts a
+dictionary of endpoint selectors and a positive row budget. Use [const client],
+[const listener], [const translated_source], or [const origin] as the role.
+Give an [const ip] or [const port] for each role. Add [const route_domain] to
+an address when the domain matters.
+[example {
+set query {client {ip 192.0.2.80 route_domain 7} origin {port 8443}}
+set sample [$driver lookup_connections $query 200 -providers $providers]
+foreach row [$sample connections] {
+    puts "[[$row client] ip] -> [[$row origin] ip]"
+}
+}]
+[para]
+The driver owns the [uri ConnectionLookupSample.html ConnectionLookupSample].
+It retains the physical member, exact query and host read time. A row outside
+the queried scope causes a BIGIP INTEGRITY error.
 [section {Plan a declared application}]
 The Declarative API of BIG-IP 21.1 holds all the objects of one application in
 one declaration. Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. Then pass the

@@ -133,6 +133,70 @@ fails(BigIP::WaitTimeoutError) { driver.route("/mgmt/tm/sys/version", timeout: 0
 device.before_answer = nil
 fails(BigIP::BindingError) { BigIP.invoke("no_such_operation", {}) }
 
+class LookupDevice < Device
+  TARGET = "/mgmt/tm/sys/connection?options="            "cs-client-addr,2001:db8::80%257,cs-client-port,4321,ss-server-port,8443,all-properties"
+
+  attr_accessor :origin_port, :before_lookup
+  attr_reader :lookups
+
+  def initialize
+    super
+    @origin_port = 8443
+    @lookups = 0
+  end
+
+  def call(request)
+    return super unless request.target == TARGET
+
+    same([request.method, request.body], ["GET", nil])
+    @lookups += 1
+    before_lookup&.call
+    fields = {
+      csClientAddr: { description: "2001:db8::80%7" }, csClientPort: { value: 4321 },
+      csServerAddr: { description: "192.0.2.9" }, csServerPort: { value: 443 },
+      ssClientAddr: { description: "192.0.2.10" }, ssClientPort: { value: 3210 },
+      ssServerAddr: { description: "198.51.100.10" }, ssServerPort: { value: origin_port },
+      csBytesIn: { value: (1 << 64) - 1 }, protocol: { value: 6 }, slot: { description: "1" }
+    }
+    body = JSON.generate(kind: "tm:sys:connection:connectionstats", selfLink: "https://localhost#{TARGET}&ver=21.1.0.1",
+                         entries: { row: { nestedStats: { entries: fields } } })
+    [200, HEADERS.merge("X-F5-API-Status" => "sampled"), body]
+  end
+end
+
+lookup_device = LookupDevice.new
+lookup_driver = open(lookup_device)
+endpoint = IPAddr.new("2001:db8::80")
+query = { client: BigIP::EndpointMatch.new(ip: endpoint, route_domain: 7, port: 4321),
+          origin: BigIP::EndpointMatch.new(port: 8443) }
+fails(ArgumentError) { lookup_driver.lookup_connections({}, max_rows: 10) }
+fails(ArgumentError) { lookup_driver.lookup_connections(query, max_rows: 0) }
+fails(ArgumentError) { lookup_driver.lookup_connections({ peer: query[:origin] }, max_rows: 10) }
+fails(ArgumentError) { BigIP::EndpointMatch.new(ip: IPAddr.new("2001:db8::80%eth0")) }
+fails(ArgumentError) { BigIP::EndpointMatch.new(ip: IPAddr.new("192.0.2.0/24")) }
+same(BigIP::EndpointMatch.new(ip: IPAddr.new("192.0.2.80")).ip.to_s, "192.0.2.80")
+same([lookup_device.requests, lookup_device.lookups], [[], 0])
+
+started = Time.now
+sample = lookup_driver.lookup_connections(query, max_rows: 10)
+raise "invalid host read time" unless sample.read_started_at.utc? && sample.read_started_at.between?(started, Time.now)
+same([sample.device.member, sample.max_rows, sample.warning], ["machineId:lab", 10, "sampled"])
+client = sample.endpoints.fetch(:client)
+same([client.ip, client.route_domain, client.port], [endpoint, 7, 4321])
+origin = sample.endpoints.fetch(:origin)
+same([origin.ip, origin.route_domain, origin.port], [nil, nil, 8443])
+same([sample.connections.length, lookup_device.lookups], [1, 1])
+row = sample.connections.first
+same([row.client_leg.bytes_received, row.origin_leg.bytes_received, row.origin.port, row.ip_protocol, row.slot],
+     [(1 << 64) - 1, nil, 8443, 6, "1"])
+
+lookup_device.origin_port = 8444
+refusal = fails(BigIP::IntegrityError) { lookup_driver.lookup_connections(query, max_rows: 10) }
+same([refusal.code, refusal.delivery, lookup_device.lookups], ["bigip.rest.reply", "answered", 2])
+lookup_device.before_lookup = -> { sleep }
+fails(BigIP::WaitTimeoutError) { lookup_driver.lookup_connections(query, max_rows: 10, timeout: 0.1) }
+same(lookup_device.lookups, 3)
+
 fails(ArgumentError) { BigIP::Exchange.new }
 fails(ArgumentError) { BigIP::Exchange.new(device) { nil } }
 puts "Ruby calls a driver of the user in this process, and keeps the secret out of text and errors"

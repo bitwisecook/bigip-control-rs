@@ -20,6 +20,7 @@ which take `-providers` and `-timeout ms`:
 
 - `route template` gives a [route of the catalogue](rest-inspect.md).
 - `sample_timing rule` and `sample_connections port` [sample statistics](../profiler.md).
+- `lookup_connections endpoints max_rows` [reads a scoped live connection table](../../index.md#look-up-connections-across-both-legs).
 - `declared_applications`, `declared_application` and `check_declared`
   [read declared applications](../../index.md#plan-a-declared-application).
 

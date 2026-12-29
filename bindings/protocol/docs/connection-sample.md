@@ -82,3 +82,8 @@ guide includes selectors and error handling.
 Java and Kotlin expose the same scoped reader through JNI.
 [Java connection lookups](../../java/docs/index.md#look-up-connections-across-both-legs) ·
 [Kotlin connection lookups](../../kotlin/docs/core-workflow.md#look-up-connections-across-both-legs)
+
+Ruby and Tcl use the same in-process lookup. Ruby returns an owned sample with
+`IPAddr` endpoints. Tcl returns a TclOO sample owned by the driver.
+[Ruby connection lookups](../../ruby/docs/index.md#look-up-connections-across-both-legs) ·
+[Tcl connection lookups](../../tcl/docs/index.md#look-up-connections-across-both-legs)

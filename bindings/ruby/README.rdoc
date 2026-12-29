@@ -230,6 +230,20 @@ if the device changes during the read, the call raises BigIP::BindingError.
 
   :include: profile/sample_connections.rb
 
+== Look up connections across both legs
+
+Pass endpoint roles and BigIP::EndpointMatch values to
+BigIP::RestDriver#lookup_connections. Every returned row must satisfy all the
+selectors. Use a positive row budget.
+
+  sample = driver.lookup_connections({
+    client: BigIP::EndpointMatch.new(ip: IPAddr.new("192.0.2.80"), route_domain: 7),
+    origin: BigIP::EndpointMatch.new(port: 8443)
+  }, max_rows: 200, providers: providers)
+
+The sample retains the physical member, read-start time, selectors and exact
+counters. An out-of-scope reply raises BigIP::IntegrityError.
+
 == Plan a declared application
 
 The Declarative API of BIG-IP 21.1 holds all the objects of one application in one

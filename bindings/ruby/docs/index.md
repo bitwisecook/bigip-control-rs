@@ -230,6 +230,21 @@ the origin leg.
 
 [Ruby API reference](../../../ruby-api/BigIP/RestDriver.html#method-i-sample_connections)
 
+## Look up connections across both legs
+
+Pass a hash of endpoint roles and `BigIP::EndpointMatch` values. Include a
+positive row budget. The driver requires every returned row to match the
+scope and raises `BigIP::IntegrityError` on a mismatched reply.
+
+```ruby
+sample = driver.lookup_connections({
+  client: BigIP::EndpointMatch.new(ip: IPAddr.new("192.0.2.80"), route_domain: 7),
+  origin: BigIP::EndpointMatch.new(port: 8443)
+}, max_rows: 200, providers: providers)
+```
+
+[Native Ruby lookup reference](../../../ruby-api/BigIP/RestDriver.html#method-i-lookup_connections)
+
 ## Plan a declared application
 
 The Declarative API of BIG-IP 21.1 holds all the objects of one application in one
