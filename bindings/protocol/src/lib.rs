@@ -511,6 +511,7 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
         | "rest_inventory"
         | "profile_timing_sample"
         | "connection_sample"
+        | "connection_lookup"
         | "declared_applications"
         | "declared_application"
         | "declared_check"
