@@ -87,6 +87,25 @@ error [const bigip.credentials.failed]. Without the command, a login fails with
 [const bigip.credentials.none].
 [call [arg adaptor] [method device] [arg authority]]
 Returns the device of the authority. No I/O.
+[call [arg adaptor] [method estate]]
+Returns a connected estate scoped to the adaptor's registered authorities. No I/O.
+[call [arg estate] [method workload_associations] [arg lookup] [arg resolver] [opt {-timeout ms}]]
+Looks up read-only associations in either direction. [arg lookup] contains exactly one
+key, [const workload] or [const object]. A workload is a dictionary with [const provider]
+and [const name]. An object has [const authority] and [const key]. A part key includes the
+ref of its parent.
+[para]
+[arg resolver] is a Tcl command prefix. It receives the validated selector as its last
+argument and returns a list of source dictionaries. Each source supplies [const source]
+and [const associations], with optional [const revision] and [const partial_reason].
+Each association supplies [const workload] and [const object], with optional
+[const ambiguity]. An empty list means no source coverage. A partial source with no
+matches may omit its revision.
+[para]
+The result contains the [const lookup] and its [const sources]. The resolver runs in
+the current interpreter, with the same re-entry rule as other adaptor callbacks. Bound
+I/O within the resolver itself. The SDK rejects results after the deadline measured in
+milliseconds. Association evidence grants no write authority.
 [call [arg adaptor] [method run] [arg id]]
 Finds a run by its ID, also a run of another process.
 [call [arg adaptor] [method recover]]

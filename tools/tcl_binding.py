@@ -170,10 +170,11 @@ def test(root, package, env, abi):
             [shell, root / "bindings/tcl/tests/adaptor/test-adaptor.tcl"], cwd=root,
             env=dict(test_env, TCLLIBPATH=library), check=True,
         )
-        subprocess.run(
-            [shell, root / "bindings/tcl/tests/adaptor/test-rrd-archive.tcl"], cwd=root,
-            env=dict(test_env, PATH=""), check=True,
-        )
+        for test in ("test-rrd-archive.tcl", "test-workload-associations.tcl"):
+            subprocess.run(
+                [shell, root / "bindings/tcl/tests/adaptor" / test], cwd=root,
+                env=dict(test_env, PATH=""), check=True,
+            )
         folder = next(package.rglob("pkgIndex.tcl")).parent
         for check in (["test_abi_version.py", folder, "pkgIndex.tcl", "--", shell,
                        root / "bindings/tcl/tests/errors/load.tcl"],

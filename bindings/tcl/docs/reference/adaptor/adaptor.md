@@ -50,6 +50,34 @@ try {
 }
 ```
 
+## Find workload associations
+
+Use the connected estate to query a named workload or an authority-qualified
+device object. The SDK passes the validated selector to your command prefix.
+Keep each source's revision, attribution and coverage in its own dictionary.
+
+```tcl
+proc registry_evidence {source lookup} {
+    # A registry client would query by lookup and report the revision it observed.
+    return [list $source]
+}
+set estate [$adaptor estate]
+set workload [dict create provider registry name checkout]
+set object [dict create authority east-a key [[$adaptor device east-a] ref ltm::Pool /Tenant/checkout]]
+set match [dict create workload $workload object $object]
+set source [dict create source registry revision r7 associations [list $match]]
+set result [$estate workload_associations [dict create workload $workload] \
+    [list registry_evidence $source] -timeout 1000]
+puts [dict get $result sources]
+```
+
+In the reverse direction, pass `[dict create object $object]` and return only
+matches for that object. Part refs include their parent. Add `partial_reason`
+for incomplete coverage and `ambiguity` for a candidate match. Return an empty
+list when no source was observed. The prefix runs on the interpreter thread.
+Bound any I/O in the prefix. The SDK checks the deadline before the callback
+and rejects late results. The returned evidence grants no write authority.
+
 ## Objects and values
 
 | Object | Methods |
@@ -61,7 +89,8 @@ try {
 | `::bigip::TmctlDriver new shell`, `::bigip::ArchiveDriver new connection ?-format f? ?-passphrase token?`, `::bigip::TmuiDriver new connection` | none |
 | `::bigip::RoutedDriver new primary ?-tmui t? ?-asm-shell c? ?-zonerunner-shell c?` | none |
 | `::bigip::ListDriver new drivers ?-rule ordered?`, `::bigip::CachedDriver new driver maxAgeMs ?-max-bytes bytes?` | none |
-| `::bigip::Adaptor open drivers ?-providers p?` | `device authority`, `run id`, `recover` |
+| `::bigip::Adaptor open drivers ?-providers p?` | `device authority`, `estate`, `run id`, `recover` |
+| Connected estate | `workload_associations lookup resolver ?-timeout ms?` |
 | Device | `authority`, `ref class ?name?`, `load`, `load_kept maxAgeMs`, `statistics view class ?-timeout ms?`, `transaction ?-request-id id? ?-owner owner?`, `restore stored`, `adopt keys`, `claims keys`, `relinquish keys` |
 | View | `get class ?name?`, `find class ?name?`, `all class`, `objects`, `object ref`, `refused`, `differences`, `authority`, `to_dict` |
 | Object | a method for each field, `ref`, `kind`, `name`, `parent`, `view`, `names field`, `links field ?class?`, `used_by ?class?`, `field_state field`, `to_dict` |
