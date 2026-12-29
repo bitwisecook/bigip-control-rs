@@ -1893,6 +1893,42 @@ facts = { class = "any", advice = "never", template = "a switch needs a unit" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.tls.probe-clock"
+facts = { class = "internal", advice = "operator-action", template = "TLS observation time is out of range" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tls.probe-handshake"
+facts = { class = "unavailable", advice = "after-delay", template = "the TLS handshake failed" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tls.probe-input"
+facts = { class = "invalid", advice = "never", template = "invalid TLS probe input" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tls.probe-no-fresh-leaf"
+facts = { class = "integrity", advice = "operator-action", template = "missing fresh peer certificate" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tls.probe-setup"
+facts = { class = "internal", advice = "operator-action", template = "the TLS probe could not be configured" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tls.probe-timeout"
+facts = { class = "deadline", advice = "never", template = "the TLS probe timed out" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.transport.bash-login"
 facts = { class = "unsupported", advice = "never", template = "the account did not prove a Bash login; no device command was sent" }
 
