@@ -490,3 +490,25 @@ the row timestamps to assess freshness.
 
 The Rust shell reader also works with a separately authenticated shell
 carrier. Use the REST sampler for the built-in physical identity check.
+
+## Export original RRD files
+
+Use `Device::rrd_archive_with` with an explicit `stats::rrd::archive::Provider`
+qualified for the selected dataset, account and running build. The provider
+must establish a consistent snapshot, for example by holding an open descriptor
+under a lock that the appliance writer also honours. It must open the canonical
+regular file without following a symlink, bound the transfer from that file,
+and report its physical origin and evidence. A plain SFTP download does not
+establish those guarantees.
+
+The request chooses a fixed dataset and byte ceiling. The SDK binds the
+provider to the device authority and verifies the member, running build and
+boot before and after transfer. It checks the provider's receipt, byte count,
+SHA-256 and RRD header before releasing the unchanged bytes. The SDK does not
+decode the native database or write a local file.
+
+Prior TMOS 21.1.0.4 build 0.0.3 inventory observed the canonical connections
+and throughput files and their version 0003 headers. That inventory left
+writer coordination unverified. Stock REST, SSH and SFTP do not currently
+provide a qualified raw snapshot route. Use the bounded history sampler above
+when consolidated values meet the application's needs.

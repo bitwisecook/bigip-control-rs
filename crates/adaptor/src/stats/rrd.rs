@@ -9,6 +9,8 @@ use bigip_call::{Call, Class, Delivery, DeviceIdentity, Problem};
 use bigip_transport::{ShellCarrier, ShellRequest};
 use serde::{Deserialize, Serialize};
 
+pub mod archive;
+
 const MAX_BYTES: usize = 32 * 1024;
 const MAX_ROWS: usize = 512;
 

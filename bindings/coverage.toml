@@ -5941,3 +5941,30 @@ symbol = "Driver::rrd_history"
 source = "bindings/cpp/bigip/profile.hpp"
 fixture = "bindings/cpp/tests/transport/driver_test.cpp"
 manual = "bindings/cpp/docs/index.md#read-rrd-history"
+
+[[parity_contract]]
+id = "adaptor.raw-rrd-archive"
+layer = "Adaptor"
+rust = "rust:stats::rrd::archive::read"
+scope = "Read original bounded RRD bytes through a qualified host provider, matching authority, physical member, build, boot, consistency, header and digest."
+owner = "SDK observation integration"
+
+[parity_contract.open]
+c = "Expose the qualified provider callback and an owned archive result."
+cpp = "Expose provider and archive ownership through the C ABI."
+go = "Support a scoped provider and a cancellable archive read."
+swift = "Bind qualified provider admission and owned archive bytes."
+java = "Expose the provider contract and owned archive through JNI."
+kotlin = "Expose an idiomatic qualified provider and archive type."
+python = "Bind a qualified synchronous and asynchronous archive read."
+javascript = "Expose the native host provider and owned archive bytes."
+typescript = "Model the native host provider, receipt and archive types."
+ruby = "Expose qualified provider admission and owned bytes in the native library."
+tcl = "Expose qualified provider admission and bytearray results in the native package."
+wasm = "Qualify import of an archive and its evidence through an explicit trusted host."
+
+[parity_contract.bindings.rust]
+symbol = "rrd_archive_with"
+source = "crates/control/src/blocking.rs"
+fixture = "crates/control/tests/device_statistics.rs"
+manual = "docs/design/api/adaptor.html#export-original-rrd-files"

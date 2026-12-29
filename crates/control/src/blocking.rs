@@ -719,6 +719,33 @@ impl Device {
             .map_err(|problem| problem.device(&self.authority))?)
     }
 
+    /// Exports original RRD bytes using a qualified snapshot provider for this authority.
+    ///
+    /// # Errors
+    /// The origin belongs to another authority, or the snapshot could not be verified.
+    pub fn rrd_archive_with(
+        &self,
+        call: &Call,
+        expected: &crate::stats::rrd::archive::Origin,
+        request: crate::stats::rrd::archive::Request,
+        provider: &dyn crate::stats::rrd::archive::Provider,
+    ) -> Result<crate::stats::rrd::archive::Archive, Error> {
+        if expected.authority != self.authority() {
+            return Err(Problem::new(
+                Class::Integrity,
+                "bigip.device.identity-changed",
+                "the requested RRD archive belongs to another authority",
+            )
+            .delivered(bigip_call::Delivery::NotSent)
+            .device(self.authority())
+            .into());
+        }
+        Ok(
+            crate::stats::rrd::archive::read(call, expected, request, provider)
+                .map_err(|problem| problem.device(self.authority()))?,
+        )
+    }
+
     /// Finds the catalogue file areas that this connection can read and write.
     ///
     /// # Errors
