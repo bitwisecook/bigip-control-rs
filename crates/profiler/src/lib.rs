@@ -234,31 +234,44 @@ pub fn decode_connections(
     port: u16,
     warning: Option<String>,
 ) -> Option<ConnectionSnapshot> {
-    let mut connections = Vec::new();
-    for row in body.get("entries")?.as_object()?.values() {
-        let fields = row.pointer("/nestedStats/entries")?;
-        fields.as_object()?;
-        let client_side = leg(fields, "cs");
-        if client_side.server_port != Some(port)
-            || client_side.client_address.is_none()
-            || client_side.server_address.is_none()
-        {
-            return None;
-        }
-        connections.push(Connection {
-            client_side,
-            server_side: leg(fields, "ss"),
-            protocol: counter(fields, "protocol"),
-            idle_seconds: counter(fields, "idleTime"),
-            slot: description(fields, "slot").map(str::to_owned),
-            tmm: counter(fields, "tmm"),
-        });
+    let connections = decode_connection_rows(body)?;
+    if connections
+        .iter()
+        .any(|row| row.client_side.server_port != Some(port))
+    {
+        return None;
     }
     Some(ConnectionSnapshot {
         client_server_port: port,
         connections,
         warning,
     })
+}
+
+/// Decodes the connection legs before the caller verifies the query's scope.
+/// Returns `None` if a row has invalid framing or no client or listener address.
+#[must_use]
+pub fn decode_connection_rows(body: &Value) -> Option<Vec<Connection>> {
+    body.get("entries")?
+        .as_object()?
+        .values()
+        .map(|row| {
+            let fields = row.pointer("/nestedStats/entries")?;
+            fields.as_object()?;
+            let client_side = leg(fields, "cs");
+            if client_side.client_address.is_none() || client_side.server_address.is_none() {
+                return None;
+            }
+            Some(Connection {
+                client_side,
+                server_side: leg(fields, "ss"),
+                protocol: counter(fields, "protocol"),
+                idle_seconds: counter(fields, "idleTime"),
+                slot: description(fields, "slot").map(str::to_owned),
+                tmm: counter(fields, "tmm"),
+            })
+        })
+        .collect()
 }
 
 fn leg(fields: &Value, prefix: &str) -> ConnectionLeg {
