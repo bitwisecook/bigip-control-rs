@@ -116,6 +116,31 @@ suspend fun waitForRun(tx: Transaction): Run {
     throw AssertionError("The run was not admitted")
 }
 
+suspend fun anAs3DraftIsLocalAndComparisonNeedsAnAs3Route() {
+    fixture().use { lab ->
+        val exchange = Forward(lab)
+        Adaptor.open(mapOf("east-a" to RestDriver(Connection.exchange(exchange, verifiesTls = true)))).use { adaptor ->
+            val device = adaptor.device("east-a")
+            val declaration = """
+                {"class":"ADC","schemaVersion":"3.50.0","Shop":{"class":"Tenant",
+                 "Web":{"class":"Application","template":"generic"}}}
+                """
+            val before = exchange.calls.get()
+            device.as3Workload(declaration, tenant = "Shop", owner = "payments", requestId = "shop-as3").use { draft ->
+                check(draft.requestId == "shop-as3" && draft.run == null)
+                check(!draft.preview().ready())
+                val wrongTenant = expect<InvalidException> {
+                    device.as3Workload(declaration, tenant = "Other", owner = "payments").close()
+                }
+                check(wrongTenant.code() == "bigip.preview.path")
+                check(exchange.calls.get() == before)
+                expect<BigipException> { draft.compare() }
+                check(draft.run == null && exchange.writes.get() == 0)
+            }
+        }
+    }
+}
+
 suspend fun aLoadAndATransactionBlock() {
     fixture().use { lab ->
         Adaptor.open(mapOf("east-a" to RestDriver(Connection.fixture(lab)))).use { adaptor ->
@@ -580,8 +605,17 @@ suspend fun aRestDriverProjectsRunningInventory() {
         row.value("interval").orElseThrow() == Value.Number(5))
 }
 
+private fun tmshOverBashRequiresNativeSsh() {
+    val ssh = Connection.ssh("bigip.invalid", "admin", Path.of("known_hosts"))
+    TmshDriver(Connection.tmshOverBash(ssh))
+    val refused = expect<BigipException> { Connection.tmshOverBash(Connection.https("bigip.invalid", "admin")) }
+    check(refused.code() == "bigip.connection.carrier") { refused.code() }
+}
+
 fun main() = runBlocking {
+    anAs3DraftIsLocalAndComparisonNeedsAnAs3Route()
     aRestDriverProjectsRunningInventory()
+    tmshOverBashRequiresNativeSsh()
     aLoadAndATransactionBlock()
     aNamedEntryIsAddedOrDeleted()
     anAdoptionClaimsAndBlocksAnotherOwner()
