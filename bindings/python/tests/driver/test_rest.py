@@ -6,8 +6,10 @@ import time
 import unittest
 from datetime import timezone
 
-from bigip_control import Connection, InvalidError, Providers, RestDriver, TmshDriver
-from bigip_control.driver.rest import InventoryRequest, Response, Route, inventory, inventory_snapshot
+from bigip_control import Connection, Endpoint, InvalidError, Providers, RestDriver, TmshDriver
+from bigip_control.driver.rest import (
+    InventoryAddress, InventoryField, InventoryName, InventoryRequest, Response, Route, inventory, inventory_snapshot,
+)
 from bigip_control.errors import BigipError
 from bigip_control.transport import Exchange
 
@@ -104,7 +106,7 @@ class RestTests(unittest.TestCase):
         scope = "&%24filter=partition%20eq%20Common"
         pools = ("/mgmt/tm/ltm/pool?%24select=description%2CfullPath%2Cgeneration%2Cname%2Cpartition"
                  + scope + "&%24top=2&%24skip=0")
-        listeners = ("/mgmt/tm/ltm/virtual?%24select=fullPath%2Cgeneration%2Cname%2Cpartition%2Cpool"
+        listeners = ("/mgmt/tm/ltm/virtual?%24select=destination%2CfullPath%2Cgeneration%2Cname%2Cpartition%2Cpool"
                      + scope + "&%24top=3&%24skip=0")
 
         class SnapshotAppliance(Appliance):
@@ -119,9 +121,9 @@ class RestTests(unittest.TestCase):
                     body = {
                         "kind": "tm:ltm:virtual:virtualcollectionstate", "totalItems": 2,
                         "items": [{"name": "front", "partition": "Common", "fullPath": "/Common/front",
-                                   "generation": 7, "pool": "/Common/back"},
+                                   "generation": 7, "pool": "/Common/back", "destination": "/Common/192.0.2.1%42:443"},
                                   {"name": "pending", "partition": "Common", "fullPath": "/Common/pending",
-                                   "generation": 9, "pool": "/Common/missing"}],
+                                   "generation": 9, "pool": "/Common/missing", "destination": "/Common/192.0.2.1:443"}],
                     }
                 else:
                     return super().send(request)
@@ -131,7 +133,7 @@ class RestTests(unittest.TestCase):
         peer = SnapshotAppliance()
         driver = RestDriver(Connection.exchange(peer))
         pool = InventoryRequest("site", "ltm/pool", "Common", ("description",), 2, 2)
-        virtual = InventoryRequest("site", "ltm/virtual", "Common", ("default-pool",), 3, 3)
+        virtual = InventoryRequest("site", "ltm/virtual", "Common", ("default-pool", "destination"), 3, 3)
         snapshot = inventory_snapshot(driver, [pool, virtual])
         self.assertEqual((snapshot.view.authority, snapshot.member, snapshot.version, snapshot.build),
                          ("site", "machineId:lab", "21.1.0.4", "0.0.3"))
@@ -157,10 +159,32 @@ class RestTests(unittest.TestCase):
         all_fields = snapshot.scan("ltm/virtual")
         self.assertTrue(scan.shares_revision(all_fields))
         self.assertFalse(scan.has_coverage)
+        found = snapshot.search(
+            InventoryName("frnt", max_edits=1),
+            InventoryAddress("192.0.2.1", "destination", route_domain=42),
+            InventoryField("destination", Endpoint.parse("192.0.2.1%42:443")),
+            fields=(), timeout=1,
+        )
+        self.assertTrue(found.shares_revision(scan))
+        self.assertFalse(found.has_coverage)
+        unqualified = snapshot.search(
+            InventoryAddress("192.0.2.1", "destination", route_domain="unqualified"),
+        )
+        with self.assertRaises(BigipError) as malformed:
+            snapshot.search(InventoryAddress("not-an-ip"))
+        self.assertEqual(malformed.exception.code, "bigip.inventory.search")
+        with self.assertRaises(ValueError):
+            snapshot.search(InventoryField("default-pool", "/Common/back"), timeout=-1)
         saved = snapshot.view
         del driver, snapshot
         self.assertEqual(saved.observation(back).field("description").value, "backend")
         del saved
+
+        match = found.page(2)
+        self.assertEqual([row.key for row in match.rows], [front])
+        self.assertEqual(match.rows[0].field("destination").state, "unread")
+        self.assertIsNone(match.next)
+        self.assertEqual([row.key for row in unqualified.page(2).rows], [pending])
 
         first = scan.page(1, timeout=1)
         self.assertIsInstance(first.rows, tuple)

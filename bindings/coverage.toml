@@ -5988,9 +5988,7 @@ scope = "Find names, typed or opaque properties, and route-domain-scoped address
 owner = "SDK observation integration"
 
 [parity_contract.open]
-go = "Expose typed pinned search and reuse native paging."
 swift = "Expose typed pinned search and reuse native paging."
-python = "Expose typed pinned search and reuse native paging."
 java = "Expose typed pinned search through JNI."
 kotlin = "Wrap typed JNI pinned search."
 
@@ -6034,3 +6032,13 @@ fixture = "bindings/ruby/test/transport/driver_test.rb"
 symbol = "InventorySnapshot search"
 source = "bindings/tcl/driver/rest.tcl"
 fixture = "bindings/tcl/tests/driver/test-raw.tcl"
+
+[parity_contract.bindings.go]
+symbol = "InventorySnapshot.Search"
+source = "bindings/go/adaptor/native/inventory_search.go"
+fixture = "bindings/go/adaptor/native/raw_test.go"
+
+[parity_contract.bindings.python]
+symbol = "InventorySnapshot.search"
+source = "bindings/python/python/bigip_control/driver/rest.py"
+fixture = "bindings/python/tests/driver/test_rest.py"

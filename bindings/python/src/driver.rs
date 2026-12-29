@@ -279,6 +279,29 @@ impl PyProjectedSnapshot {
         )
     }
 
+    #[pyo3(signature = (query, timeout=None))]
+    fn search(
+        &self,
+        py: Python<'_>,
+        query: String,
+        timeout: Option<f64>,
+    ) -> PyResult<PyInventoryScan> {
+        let captured = self.0.clone();
+        wait(
+            py,
+            timeout,
+            false,
+            || None,
+            move |call| {
+                call.check()?;
+                let query = bigip_control_protocol::inventory_search::query(&query)?;
+                Ok(PyInventoryScan(Arc::new(
+                    captured.snapshot().search(call, query)?.into_owned(),
+                )))
+            },
+        )
+    }
+
     fn link<'py>(
         &self,
         py: Python<'py>,
