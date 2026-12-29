@@ -2,6 +2,7 @@
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -19,6 +20,7 @@ import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.driver.InventoryRequest;
 import io.github.bitwisecook.bigip.driver.RestDriver;
 import io.github.bitwisecook.bigip.driver.RestMethod;
+import io.github.bitwisecook.bigip.driver.TmshDriver;
 import io.github.bitwisecook.bigip.errors.BigipException;
 import io.github.bitwisecook.bigip.errors.InvalidException;
 import io.github.bitwisecook.bigip.transport.Connection;
@@ -231,7 +233,15 @@ public class DriverTest {
         }
     }
 
+    private static void checkTmshOverBash() {
+        var ssh = Connection.ssh("bigip.invalid", "admin", Path.of("known_hosts"));
+        new TmshDriver(Connection.tmshOverBash(ssh));
+        assert fails(() -> Connection.tmshOverBash(Connection.https("bigip.invalid", "admin")))
+            .code().equals("bigip.connection.carrier");
+    }
+
     public static void main(String[] args) {
+        checkTmshOverBash();
         checkReads();
         checkInventory();
         checkInventorySnapshot();
