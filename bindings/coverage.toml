@@ -5674,6 +5674,33 @@ tcl = "Expose the exact member-pinned connection tuple read."
 wasm = "Native tmsh read requires a trusted host carrier."
 
 [[parity_contract]]
+id = "adaptor.owned-tcp-connection"
+layer = "Adaptor"
+rust = "rust:stats::tmsh::TmshSamples::owned_tcp_connection"
+scope = "Bracket an exact client-side tuple with fresh physical identity and approved floating traffic-group ownership on one protected carrier."
+owner = "SDK transport integration"
+
+[parity_contract.bindings.rust]
+symbol = "stats::tmsh::TmshSamples::owned_tcp_connection"
+source = "crates/adaptor/src/codec/tmsh/connections.rs"
+fixture = "crates/control/tests/exact_connection.rs"
+manual = "docs/design/agent-sdk-acceptance.md#attribute-a-tcp-tuple-to-the-active-traffic-group-member"
+
+[parity_contract.open]
+c = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
+cpp = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
+go = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
+python = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
+javascript = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
+typescript = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
+ruby = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
+swift = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
+java = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
+kotlin = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
+tcl = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
+wasm = "Native tmsh read requires a trusted host carrier."
+
+[[parity_contract]]
 id = "transport.tmsh-over-bash"
 layer = "Transport"
 rust = "rust:transport::Connection::tmsh_over_bash"

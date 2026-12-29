@@ -3,13 +3,14 @@
 
 //! Exact, member-pinned client-side TCP connection observations.
 
-use std::{net::SocketAddr, time::SystemTime};
+use std::{collections::BTreeSet, net::SocketAddr, time::SystemTime};
 
 use bigip_call::{Call, Class, Delivery, DeviceIdentity, Problem, clock};
 use bigip_object::{Address, Endpoint};
 use bigip_transport::TmshCarrier;
 
 use super::TmshCodec;
+use crate::{Source, baseline::ha};
 
 const MAX_REPLY_BYTES: usize = 64 * 1024;
 
@@ -111,6 +112,17 @@ pub struct TcpSample {
     pub result: TcpMatch,
 }
 
+/// Reviewed floating traffic group, local CM device and complete peer set.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct TcpOwnerScope {
+    /// Full path of the group obtained from the reviewed listener binding.
+    pub group: String,
+    /// Full CM device path expected for the pinned physical member.
+    pub local: String,
+    /// Full CM device paths expected in the group's status, including local.
+    pub members: BTreeSet<String>,
+}
+
 /// Exact TCP connection reads over a native tmsh carrier.
 #[derive(Debug)]
 pub struct TmshSamples<C> {
@@ -139,7 +151,89 @@ impl<C: TmshCarrier> TmshSamples<C> {
     /// incomplete or out-of-scope replies. Carrier errors are propagated.
     pub fn exact_tcp_connection(&self, call: &Call, query: TcpTuple) -> Result<TcpSample, Problem> {
         query.validate()?;
-        self.verify_member(call)?;
+        self.verify_member(&self.codec.local_device(call)?)?;
+        let sample = self.read_exact(call, query)?;
+        self.verify_member(&self.codec.local_device(call)?)?;
+        call.check()?;
+        Ok(sample)
+    }
+
+    /// Brackets an exact tuple read with fresh physical identity and group ownership.
+    ///
+    /// The caller supplies the reviewed listener-to-group binding and complete
+    /// peer inventory. This method checks the floating group on the pinned
+    /// member. Local-only listeners require a separate listener binding proof.
+    ///
+    /// # Errors
+    /// Refuses unprotected replies, invalid scope, peer-set changes, uncertain
+    /// ownership, identity changes and incomplete or out-of-scope tuple data.
+    pub fn owned_tcp_connection(
+        &self,
+        call: &Call,
+        query: TcpTuple,
+        scope: &TcpOwnerScope,
+    ) -> Result<TcpSample, Problem> {
+        query.validate()?;
+        if !ha::full_name(&scope.group)
+            || scope.group == ha::LOCAL_ONLY
+            || !scope.members.contains(&scope.local)
+            || !scope.members.iter().all(|name| ha::full_name(name))
+        {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.key.invalid",
+                "expected a floating traffic group and full CM paths for its reviewed members",
+            )
+            .delivered(Delivery::NotSent));
+        }
+        // Check the management carrier before even asking for physical identity.
+        if !self.codec.driver.carrier().protects_replies() {
+            return Err(Problem::new(
+                Class::Integrity,
+                "bigip.connection.carrier",
+                "ownership attribution requires protected device replies",
+            )
+            .delivered(Delivery::NotSent));
+        }
+        self.verify_named_member(call, &scope.local)?;
+        self.verify_owner(call, scope)?;
+        let sample = self.read_exact(call, query)?;
+        self.verify_owner(call, scope)?;
+        self.verify_named_member(call, &scope.local)?;
+        call.check()?;
+        Ok(sample)
+    }
+
+    fn verify_owner(&self, call: &Call, scope: &TcpOwnerScope) -> Result<(), Problem> {
+        let status = self.codec.traffic_group(call, &scope.group)?;
+        if status.is_some_and(|status| {
+            status.members.keys().eq(scope.members.iter())
+                && status.active() == Some(scope.local.as_str())
+        }) {
+            return Ok(());
+        }
+        Err(Problem::new(
+            Class::Stale,
+            "bigip.preview.incomplete-baseline",
+            "the traffic group's reviewed members do not confirm unique local ownership",
+        )
+        .delivered(Delivery::Answered))
+    }
+
+    fn verify_named_member(&self, call: &Call, local: &str) -> Result<(), Problem> {
+        let (name, device) = self.codec.named_local_device(call)?;
+        if name != local {
+            return Err(Problem::new(
+                Class::Integrity,
+                "bigip.device.identity-changed",
+                "the physical self-device record identifies a different CM device path",
+            )
+            .delivered(Delivery::Answered));
+        }
+        self.verify_member(&device)
+    }
+
+    fn read_exact(&self, call: &Call, query: TcpTuple) -> Result<TcpSample, Problem> {
         let observed_at = clock::wall_time();
         let reply = self
             .codec
@@ -152,8 +246,6 @@ impl<C: TmshCarrier> TmshSamples<C> {
             )
             .delivered(Delivery::Answered)
         })?;
-        self.verify_member(call)?;
-        call.check()?;
         Ok(TcpSample {
             device: self.expected.clone(),
             query,
@@ -162,8 +254,8 @@ impl<C: TmshCarrier> TmshSamples<C> {
         })
     }
 
-    fn verify_member(&self, call: &Call) -> Result<(), Problem> {
-        if self.codec.local_device(call)? != self.expected {
+    fn verify_member(&self, actual: &DeviceIdentity) -> Result<(), Problem> {
+        if actual != &self.expected {
             return Err(Problem::new(
                 Class::Integrity,
                 "bigip.device.identity-changed",

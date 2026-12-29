@@ -449,11 +449,32 @@ integrity error. The parser accepts the brief table's client and server
 columns and record count. [F5 tmsh connection reference](https://clouddocs.f5.com/cli/tmsh-reference/v16/modules/sys/sys_connection.html)
 · [F5 brief connection-table example](https://clouddocs.f5.com/ipsec-tsg/main/general_config.html)
 
-Check traffic-group ownership before and after the sample independently.
-Mirrored connections can appear in the table. The user of the sample must
-also account for address translation ahead of BIG-IP when comparing the live
-socket tuple. The SDK loopback fixture exercises the exact native read path
-with a recorded carrier. A repeat on the live BIG-IP carriers remains open.
+### Attribute a TCP tuple to the active traffic-group member
+
+For a floating listener, independently verify its virtual and virtual-address
+binding and pass the associated traffic group, local CM device name and
+complete reviewed peer set in a `TcpOwnerScope`. Use the live socket's
+remaining time for the bounded read.
+
+```rust,ignore
+let sample = sampler.owned_tcp_connection(&Call::within(live.remaining()?), query, &scope)?;
+```
+
+The same protected management carrier brackets the exact tuple read with
+per-group status and physical identity checks. Before and after the read,
+the self-device stanza must bind the expected CM path to the enrolled base
+MAC and running build. The full reported peer set must match the reviewed
+set, with the local member active and all other members standby. Uncertain
+ownership, a peer-set change or a transfer across the read withholds the
+sample. A successful sample still reports whether the tuple was absent,
+unique or ambiguous. Mirrored rows make that distinction important on
+active/active pairs.
+
+The caller verifies the configured listener binding separately, handles
+any address translation before BIG-IP and retains the TLS socket for the
+duration. Local-only listeners require their own listener binding proof.
+The SDK loopback and recorded carrier fixtures check the tuple and
+ownership contracts. Live use in Device Operations remains to be verified.
 
 ### Read configured expiry
 

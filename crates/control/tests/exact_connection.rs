@@ -11,7 +11,7 @@ use std::{
 
 use bigip_control::{
     Call, Class, DeviceIdentity, Problem,
-    stats::tmsh::{TcpMatch, TcpTuple, TmshSamples},
+    stats::tmsh::{TcpMatch, TcpOwnerScope, TcpTuple, TmshSamples},
     transport::{TmshCarrier, TmshReply, TmshRequest},
 };
 
@@ -59,6 +59,10 @@ impl Recorded {
 }
 
 impl TmshCarrier for Recorded {
+    fn protects_replies(&self) -> bool {
+        true
+    }
+
     fn run(&self, _: &Call, _: &TmshRequest) -> Result<TmshReply, Problem> {
         panic!("exact connection evidence must use the read carrier");
     }
@@ -253,7 +257,7 @@ fn changed_identity_and_unscoped_requests_hold_before_a_sample_is_released() {
 }
 
 #[test]
-fn a_live_verified_socket_drives_the_member_pinned_query() {
+fn a_live_verified_socket_drives_the_owner_bracketed_query() {
     use bigip_control::transport::https::{CaCertificates, handshake};
     use rustls::pki_types::PrivateKeyDer;
 
@@ -293,6 +297,7 @@ fn a_live_verified_socket_drives_the_member_pinned_query() {
             let query = TcpTuple::from_sockets(live.local_addr(), live.peer_addr(), 0).unwrap();
             let carrier = Recorded::default();
             carrier.member(MAC, "0.0.3");
+            ownership(&carrier, &[(LOCAL, "active"), (PEER, "standby")]);
             carrier.push(
                 &format!(
                     "show sys connection cs-client-addr {}%0 cs-client-port {} cs-server-addr {}%0 cs-server-port {} protocol tcp",
@@ -300,9 +305,10 @@ fn a_live_verified_socket_drives_the_member_pinned_query() {
                 ),
                 reply(&[&format!("{client} {listener} any6.any any6.any tcp 0 (tmm: 1) none")]),
             );
+            ownership(&carrier, &[(LOCAL, "active"), (PEER, "standby")]);
             carrier.member(MAC, "0.0.3");
             let sample = TmshSamples::pinned(carrier.clone(), expected())
-                .exact_tcp_connection(&Call::within(live.remaining()?), query)
+                .owned_tcp_connection(&Call::within(live.remaining()?), query, &scope())
                 .unwrap();
             assert!(matches!(sample.result, TcpMatch::Unique(_)));
             carrier.done();
@@ -315,4 +321,139 @@ fn a_live_verified_socket_drives_the_member_pinned_query() {
     .unwrap();
     assert_eq!(sample.device, expected());
     server.join().unwrap();
+}
+
+const GROUP: &str = "/Common/test-traffic-group";
+const LOCAL: &str = "/Common/local";
+const PEER: &str = "/Common/peer";
+
+fn scope() -> TcpOwnerScope {
+    TcpOwnerScope {
+        group: GROUP.into(),
+        local: LOCAL.into(),
+        members: [LOCAL.into(), PEER.into()].into(),
+    }
+}
+
+fn ownership(carrier: &Recorded, members: &[(&str, &str)]) {
+    let body: String = members.iter().map(|(name, state)| {
+        format!(
+            "cm traffic-group {GROUP}:{name} {{\n device-name {name}\n failover-state {state}\n traffic-group {GROUP}\n}}\n"
+        )
+    }).collect();
+    carrier.push(
+        &format!(
+            "cd / ; show cm traffic-group {} field-fmt",
+            bigip_conf_tree::objects::quote(GROUP)
+        ),
+        body,
+    );
+}
+
+#[test]
+fn same_physical_owner_brackets_tuple_results() {
+    for rows in [&[][..], &[ROW], &[ROW, ROW]] {
+        let carrier = Recorded::default();
+        carrier.member(MAC, "0.0.3");
+        ownership(&carrier, &[(LOCAL, "active"), (PEER, "standby")]);
+        carrier.push(QUERY, reply(rows));
+        ownership(&carrier, &[(PEER, "standby"), (LOCAL, "active")]);
+        carrier.member(MAC, "0.0.3");
+        let sample = TmshSamples::pinned(carrier.clone(), expected())
+            .owned_tcp_connection(&Call::new(), tuple(), &scope())
+            .unwrap();
+        match rows.len() {
+            0 => assert_eq!(sample.result, TcpMatch::Absent),
+            1 => assert!(matches!(sample.result, TcpMatch::Unique(_))),
+            count => assert_eq!(sample.result, TcpMatch::Ambiguous { count }),
+        }
+        carrier.done();
+    }
+}
+
+#[test]
+fn unproved_owner_or_incomplete_peers_stop_before_tuple_read() {
+    for members in [
+        &[(LOCAL, "standby"), (PEER, "active")][..],
+        &[(LOCAL, "active"), (PEER, "active")],
+        &[(LOCAL, "active"), (PEER, "unknown")],
+        &[(LOCAL, "active")],
+    ] {
+        let carrier = Recorded::default();
+        carrier.member(MAC, "0.0.3");
+        ownership(&carrier, members);
+        let err = TmshSamples::pinned(carrier.clone(), expected())
+            .owned_tcp_connection(&Call::new(), tuple(), &scope())
+            .unwrap_err();
+        assert_eq!(err.class, Class::Stale);
+        carrier.done();
+    }
+}
+
+#[test]
+fn transfer_or_changed_physical_member_invalidates_a_returned_row() {
+    for changed_member in [false, true] {
+        let carrier = Recorded::default();
+        carrier.member(MAC, "0.0.3");
+        ownership(&carrier, &[(LOCAL, "active"), (PEER, "standby")]);
+        carrier.push(QUERY, reply(&[ROW]));
+        let members = if changed_member {
+            [(LOCAL, "active"), (PEER, "standby")]
+        } else {
+            [(LOCAL, "standby"), (PEER, "active")]
+        };
+        ownership(&carrier, &members);
+        if changed_member {
+            carrier.member(PEER_MAC, "0.0.3");
+        }
+        let err = TmshSamples::pinned(carrier.clone(), expected())
+            .owned_tcp_connection(&Call::new(), tuple(), &scope())
+            .unwrap_err();
+        assert_eq!(
+            err.class,
+            if changed_member {
+                Class::Integrity
+            } else {
+                Class::Stale
+            }
+        );
+        carrier.done();
+    }
+}
+
+#[test]
+fn reviewed_cm_name_must_belong_to_the_pinned_physical_member() {
+    let carrier = Recorded::default();
+    carrier.member(MAC, "0.0.3");
+    let err = TmshSamples::pinned(carrier.clone(), expected())
+        .owned_tcp_connection(
+            &Call::new(),
+            tuple(),
+            &TcpOwnerScope {
+                local: PEER.into(),
+                ..scope()
+            },
+        )
+        .unwrap_err();
+    assert_eq!(err.class, Class::Integrity);
+    carrier.done();
+}
+
+#[test]
+fn invalid_and_local_only_groups_refuse_before_native_dispatch() {
+    for group in ["unqualified", "/Common/traffic-group-local-only"] {
+        let carrier = Recorded::default();
+        let err = TmshSamples::pinned(carrier.clone(), expected())
+            .owned_tcp_connection(
+                &Call::new(),
+                tuple(),
+                &TcpOwnerScope {
+                    group: group.into(),
+                    ..scope()
+                },
+            )
+            .unwrap_err();
+        assert_eq!(err.class, Class::Invalid);
+        carrier.done();
+    }
 }

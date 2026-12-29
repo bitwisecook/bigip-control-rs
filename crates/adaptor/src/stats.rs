@@ -23,7 +23,7 @@ pub mod rest;
 /// Scoped connection table reads over native tmsh.
 pub mod tmsh {
     pub use crate::codec::tmsh::connections::{
-        TcpConnection, TcpMatch, TcpSample, TcpTuple, TmshSamples,
+        TcpConnection, TcpMatch, TcpOwnerScope, TcpSample, TcpTuple, TmshSamples,
     };
 }
 
