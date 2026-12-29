@@ -275,6 +275,14 @@ public final class Device {
     }
 
     /**
+     * Drafts deployment for one AS3 tenant from JSON. AS3 owns that tenant's entire partition.
+     * Drafting makes no device request. Use {@link Transaction#compare()} before preview.
+     */
+    public Transaction as3Workload(String document, String tenant, String owner, String requestId) {
+        return new Transaction(device, device.as3Native(document, tenant, owner, requestId));
+    }
+
+    /**
      * Returns a transaction from the stored form of a preview. Qualify reads again.
      *
      * @param stored stored form, from {@link Draft#stored}

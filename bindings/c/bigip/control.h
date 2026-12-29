@@ -411,6 +411,37 @@ typedef struct bigip_key bigip_key;
 typedef struct bigip_view bigip_view;
 /** The facts about one object from one source. A view lends it. */
 typedef struct bigip_observation bigip_observation;
+/** One bounded REST configuration projection. It owns the observations that it lends. */
+typedef struct bigip_rest_inventory bigip_rest_inventory;
+
+/** Project one concrete REST collection in one partition. */
+typedef struct {
+    const char *authority; /**< Caller-selected configuration authority. */
+    const char *kind; /**< Catalogue kind such as `ltm/pool`. */
+    const char *partition; /**< Exact partition name without a slash. */
+    const char *const *fields; /**< Catalogue field names. NULL is legal for zero fields. */
+    size_t field_count; /**< Zero requests identity and generation only. */
+    size_t page_size; /**< Positive row limit per REST exchange, up to 500. */
+    size_t max_rows; /**< Positive total row budget. An over-budget result fails. */
+} bigip_rest_inventory_request;
+
+/** Reads a projected running inventory for discovery through a native REST driver.
+ * The result preserves selected fields and object generations. It does not prove absence.
+ * Providers and call are optional. Free the result with bigip_rest_inventory_free().
+ */
+bigip_result bigip_driver_inventory_rest(const bigip_driver *driver, const bigip_providers *providers,
+                                          const bigip_rest_inventory_request *request, const bigip_call *call,
+                                          bigip_rest_inventory **inventory, bigip_error **error);
+void bigip_rest_inventory_free(const bigip_rest_inventory *inventory);
+const char *bigip_rest_inventory_authority(const bigip_rest_inventory *inventory);
+const char *bigip_rest_inventory_member(const bigip_rest_inventory *inventory);
+const char *bigip_rest_inventory_version(const bigip_rest_inventory *inventory);
+const char *bigip_rest_inventory_build(const bigip_rest_inventory *inventory);
+/** Time at which this read started, in Unix milliseconds. Zero for NULL. */
+uint64_t bigip_rest_inventory_read_at_ms(const bigip_rest_inventory *inventory);
+size_t bigip_rest_inventory_count(const bigip_rest_inventory *inventory);
+/** A borrowed observation, valid while the inventory is alive, or NULL. */
+const bigip_observation *bigip_rest_inventory_at(const bigip_rest_inventory *inventory, size_t index);
 /** A transaction: a draft bound to a device and its journal. */
 typedef struct bigip_transaction bigip_transaction;
 /** A preview: the changes, the units and the blockers. */
@@ -1137,6 +1168,10 @@ bigip_result bigip_device_iapp_retirement(const bigip_device *device, const char
 bigip_result bigip_device_declared_workload(const bigip_device *device, const char *document,
                                             const char *owner, const char *request_id,
                                             bigip_transaction **transaction, bigip_error **error);
+/** Drafts deployment for one AS3 tenant from JSON. The declaration owns the tenant's entire partition. No I/O. */
+bigip_result bigip_device_as3_workload(const bigip_device *device, const char *document, const char *tenant,
+                                       const char *owner, const char *request_id,
+                                       bigip_transaction **transaction, bigip_error **error);
 /** Drafts irreversible retirement of one Declarative API application at /partition/name with an explicit owner. No I/O. */
 bigip_result bigip_device_declared_retirement(const bigip_device *device, const char *path,
                                               const char *owner, const char *request_id,
@@ -1275,6 +1310,9 @@ bigip_result bigip_transaction_stored(const bigip_transaction *transaction, char
 /** Reads the baseline of each object that the edits name. */
 bigip_result bigip_transaction_load(bigip_transaction *transaction, const bigip_call *call,
                                     bigip_error **error);
+/** Runs AS3 comparison and loads the baseline. AS3 can record state on the device. Requires write permission. */
+bigip_result bigip_transaction_compare(bigip_transaction *transaction, const bigip_call *call,
+                                       bigip_error **error);
 /**
  * Previews a transaction against its current baseline without device I/O or run admission.
  *

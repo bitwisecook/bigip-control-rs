@@ -109,6 +109,35 @@ impl<E: HttpExchange> RestSamples<E> {
         }
     }
 
+    /// Reads one bounded RRD history window through the logged-in REST utility.
+    /// The physical member and running build are checked before and after the read.
+    ///
+    /// # Errors
+    /// The utility is unavailable to the login, the response is invalid, or the
+    /// device identity changed.
+    pub fn rrd_history(
+        &self,
+        call: &Call,
+        query: super::rrd::Query,
+    ) -> Result<super::rrd::Sample, Problem> {
+        let call = &call.fresh();
+        let read_started_at = bigip_call::clock::wall_time();
+        let subject = "RRD history";
+        self.driver
+            .verify_appliance(call, &self.identity, subject)?;
+        let shell = bigip_transport_shell_over_rest::ShellOverRest::new(RestDriver::new(
+            self.driver.exchange(),
+        ));
+        let history = super::rrd::fetch(call, &shell, query)?;
+        self.driver
+            .verify_appliance(call, &self.identity, subject)?;
+        Ok(super::rrd::Sample {
+            device: self.identity.clone(),
+            read_started_at,
+            history,
+        })
+    }
+
     /// Reads timing counters for one qualified iRule.
     /// # Errors
     /// A role or transport error, an invalid reply, or a change of identity.

@@ -684,7 +684,7 @@ impl Device {
         )?)
     }
 
-    /// Opens a reader of iRule timing, connections and the LTM log. It uses
+    /// Opens a reader of iRule timing, connections, RRD history and the LTM log. It uses
     /// the first REST driver of this device and its login, and each read
     /// checks that the same member with the same build answers.
     ///
@@ -718,6 +718,21 @@ impl Device {
             .adaptor
             .appliance(&self.authority)?
             .persistence_count(call, query)?)
+    }
+
+    /// Reads one bounded RRD history window using this device's REST login.
+    ///
+    /// # Errors
+    /// The device has no REST driver, the utility read failed, or identity changed.
+    pub fn rrd_history(
+        &self,
+        call: &Call,
+        query: crate::stats::rrd::Query,
+    ) -> Result<crate::stats::rrd::Sample, Error> {
+        let samples = self.samples(call)?;
+        Ok(samples
+            .rrd_history(call, query)
+            .map_err(|problem| problem.device(&self.authority))?)
     }
 
     /// Finds the catalogue file areas that this connection can read and write.

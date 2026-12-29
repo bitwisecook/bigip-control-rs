@@ -10,7 +10,8 @@ import type { ConnectionLookup, ConnectionLookupSample, DeviceIdentity } from ".
 const maxBodyBytes = 2 * 1024 * 1024;
 const maxUtilityBytes = 16 * 1024;
 const utilityPath = "/mgmt/tm/util/bash";
-type Exchange = (path: string, body?: string) => Promise<string>;
+/** Sends one scoped request for the WebAssembly persistence reader. */
+export type BrowserPersistenceExchange = (path: string, body?: string) => Promise<string>;
 
 /** The live lookup export of an initialised `bigip-control-wasm` module. */
 export type BrowserConnectionReader = (
@@ -21,7 +22,7 @@ export type BrowserConnectionReader = (
 ) => Promise<string>;
 
 /** The scoped persistence export of an initialised `bigip-control-wasm` module. */
-export type BrowserPersistenceReader = (device: string, query: string, send: Exchange) => Promise<string>;
+export type BrowserPersistenceReader = (device: string, query: string, send: BrowserPersistenceExchange) => Promise<string>;
 
 /** Credentials and cancellation for a browser read. */
 export interface BrowserLookupOptions {
@@ -89,7 +90,7 @@ export class BrowserRestDriver {
 
   async #exchange(
     options: BrowserLookupOptions, operation: "connections" | "persistence",
-    read: (send: Exchange) => Promise<string>,
+    read: (send: BrowserPersistenceExchange) => Promise<string>,
   ): Promise<string> {
     const { authorization, token, signal } = options;
     if (authorization !== undefined && token !== undefined) throw argumentError("choose one authentication header");
@@ -100,7 +101,7 @@ export class BrowserRestDriver {
 
     let cause: unknown;
     let utilitySent = false;
-    const send: Exchange = async (path, body) => {
+    const send: BrowserPersistenceExchange = async (path, body) => {
       try {
         signal?.throwIfAborted();
         const target = new URL(path, this.#origin);

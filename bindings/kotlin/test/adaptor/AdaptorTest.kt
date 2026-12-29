@@ -24,6 +24,7 @@ import io.github.bitwisecook.bigip.kotlin.adaptor.Run
 import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
 import io.github.bitwisecook.bigip.kotlin.driver.ArchiveDriver
 import io.github.bitwisecook.bigip.kotlin.driver.Driver
+import io.github.bitwisecook.bigip.kotlin.driver.InventoryRequest
 import io.github.bitwisecook.bigip.kotlin.driver.RestDriver
 import io.github.bitwisecook.bigip.kotlin.driver.TmctlDriver
 import io.github.bitwisecook.bigip.kotlin.driver.TmshDriver
@@ -125,6 +126,31 @@ suspend fun waitForRun(tx: Transaction): Run {
         delay(10)
     }
     throw AssertionError("The run was not admitted")
+}
+
+suspend fun anAs3DraftIsLocalAndComparisonNeedsAnAs3Route() {
+    fixture().use { lab ->
+        val exchange = Forward(lab)
+        Adaptor.open(mapOf("east-a" to RestDriver(Connection.exchange(exchange, verifiesTls = true)))).use { adaptor ->
+            val device = adaptor.device("east-a")
+            val declaration = """
+                {"class":"ADC","schemaVersion":"3.50.0","Shop":{"class":"Tenant",
+                 "Web":{"class":"Application","template":"generic"}}}
+                """
+            val before = exchange.calls.get()
+            device.as3Workload(declaration, tenant = "Shop", owner = "payments", requestId = "shop-as3").use { draft ->
+                check(draft.requestId == "shop-as3" && draft.run == null)
+                check(!draft.preview().ready())
+                val wrongTenant = expect<InvalidException> {
+                    device.as3Workload(declaration, tenant = "Other", owner = "payments").close()
+                }
+                check(wrongTenant.code() == "bigip.preview.path")
+                check(exchange.calls.get() == before)
+                expect<BigipException> { draft.compare() }
+                check(draft.run == null && exchange.writes.get() == 0)
+            }
+        }
+    }
 }
 
 suspend fun aLoadAndATransactionBlock() {
@@ -563,6 +589,34 @@ suspend fun aComposedDriverKeepsEarlierReadsOnlyWhenAsked() {
     }
 }
 
+suspend fun aRestDriverProjectsRunningInventory() {
+    val target = "/mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition" +
+        "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0"
+    val driver = RestDriver(Connection.exchange(Exchange { request ->
+        check(request.method() == "GET")
+        val body = when (request.target()) {
+            "/mgmt/tm/sys/version" -> """
+                {"entries":{"version":{"nestedStats":{"entries":{
+                    "Version":{"description":"21.1.0.1"},"Build":{"description":"0.0.26"}}}}}}
+            """.trimIndent()
+            "/mgmt/tm/cm/device" -> """{"items":[{"selfDevice":true,"machineId":"lab"}]}"""
+            target -> """
+                {"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":1,"items":[
+                    {"name":"probe","partition":"Common","fullPath":"/Common/probe","generation":12,"interval":5}]}
+            """.trimIndent()
+            else -> error("Unexpected route ${request.target()}")
+        }
+        RestResponse.of(200, mapOf("Content-Type" to listOf("application/json")), body.toByteArray())
+    }))
+    val inventory = driver.inventory(InventoryRequest("site", "ltm/monitor/http", "Common", listOf("interval"), 2, 2))
+    check(inventory.authority() == "site" && inventory.member() == "machineId:lab")
+    check(inventory.version() == "21.1.0.1" && inventory.build() == "0.0.26" && inventory.readAt().toEpochMilli() > 0)
+    val row = inventory.observations().single()
+    check(row.key().name() == "/Common/probe" && row.revision().orElseThrow() == 12L)
+    check(row.fields().size == 1 &&
+        row.value("interval").orElseThrow() == Value.Number(5))
+}
+
 private fun tmshOverBashRequiresNativeSsh() {
     val ssh = Connection.ssh("bigip.invalid", "admin", Path.of("known_hosts"))
     TmshDriver(Connection.tmshOverBash(ssh))
@@ -682,6 +736,8 @@ private suspend fun scopedPersistenceUsesTheProtectedDriver() = coroutineScope {
 }
 
 fun main() = runBlocking {
+    anAs3DraftIsLocalAndComparisonNeedsAnAs3Route()
+    aRestDriverProjectsRunningInventory()
     tmshOverBashRequiresNativeSsh()
     filteredConnectionsUseNativeRest()
     scopedPersistenceUsesTheProtectedDriver()

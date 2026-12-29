@@ -121,9 +121,28 @@ impl On<'_> {
         T: Send + 'static,
         R: FnOnce(&Session) -> RawResult<T> + Send + 'static,
     {
-        self.run(out, error, prepare, |driver, providers, gate, read| {
-            read(&raw::session(driver, providers, gate)?)
-        })
+        self.read_map(out, error, prepare, std::convert::identity)
+    }
+
+    /// Converts the worker's result to a C handle on the caller's thread.
+    pub(super) fn read_map<T, R, U>(
+        self,
+        out: Out<'_, Option<Box<U>>>,
+        error: ErrorOut<'_>,
+        prepare: impl FnOnce() -> RawResult<R>,
+        finish: impl FnOnce(T) -> U,
+    ) -> u32
+    where
+        T: Send + 'static,
+        R: FnOnce(&Session) -> RawResult<T> + Send + 'static,
+    {
+        self.run(
+            out,
+            error,
+            prepare,
+            |driver, providers, gate, read| read(&raw::session(driver, providers, gate)?),
+            finish,
+        )
     }
 
     /// Runs one tmsh change.
@@ -137,17 +156,24 @@ impl On<'_> {
         T: Send + 'static,
         R: FnOnce(raw::RawChanges) -> RawResult<T> + Send + 'static,
     {
-        self.run(out, error, prepare, |driver, providers, gate, change| {
-            change(raw::RawChanges::open(driver, providers, gate)?)
-        })
+        self.run(
+            out,
+            error,
+            prepare,
+            |driver, providers, gate, change| {
+                change(raw::RawChanges::open(driver, providers, gate)?)
+            },
+            std::convert::identity,
+        )
     }
 
-    fn run<T, R>(
+    fn run<T, R, U>(
         self,
-        out: Out<'_, Option<Box<T>>>,
+        out: Out<'_, Option<Box<U>>>,
         error: ErrorOut<'_>,
         prepare: impl FnOnce() -> RawResult<R>,
         work: impl FnOnce(&ConnectedDriver, &Providers, &raw::Gate, R) -> RawResult<T> + Send + 'static,
+        finish: impl FnOnce(T) -> U,
     ) -> u32
     where
         T: Send + 'static,
@@ -160,6 +186,7 @@ impl On<'_> {
             wait_for_request(self.call, move |gate| {
                 Ok(work(&driver, &providers, gate, prepared))
             })?
+            .map(finish)
         })
     }
 }
