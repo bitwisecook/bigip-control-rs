@@ -103,6 +103,10 @@ wait_body(void *data)
     case OP_INVOKE_DRIVERS:
         self->result = bigip_drivers_invoke(self->a, self->b, self->subject, call, (char **) &self->out, &self->error);
         break;
+    case OP_NAMES:
+        self->result = bigip_device_names_kept(self->a, self->b, self->max_age_ms, call, (bigip_keys **) &self->out,
+                                               &self->error);
+        break;
     default:
         self->result = BIGIP_FAILED;
     }
@@ -130,6 +134,7 @@ free_output(int op, void *out)
     case OP_ADOPT: bigip_claims_free(out); break;
     case OP_FAST_RENDER: bigip_fast_application_free(out); break;
     case OP_TEMPORARY_FILES: bigip_temporary_files_free(out); break;
+    case OP_NAMES: bigip_keys_free(out); break;
     default: break;
     }
 }

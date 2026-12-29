@@ -223,6 +223,13 @@ module BigIP
       @handle or raise ArgumentError, "the view is not from a load"
     end
 
+    # The Time of the oldest answer in the view, or nil for an archive. Without a kept answer, it is the
+    # time of the load.
+    def read_at
+      milliseconds = @handle&.read_at
+      milliseconds && Time.at(milliseconds / 1000, milliseconds % 1000, :millisecond)
+    end
+
     # Each object of a kind, as a frozen Hash from its full name. An empty Hash is a proof that the
     # device has none: a kind that the view does not have in full raises an error.
     #
