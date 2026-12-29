@@ -48,3 +48,28 @@ the snapshot value. Exact lookups and link resolution run locally. Use
 capture time. The captures may finish at different times. Duplicate
 objects, mixed authorities, and changed member identity or build cause
 assembly to fail.
+
+
+## Page a captured inventory
+
+Index a local query with an ``InventoryQuery``. Omit the field selection to
+keep all observed fields or pass an empty array to keep identity and provenance.
+
+```swift
+let scan = try await snapshot.scan(InventoryQuery(
+    kind: "ltm/virtual", partition: "Common", fields: ["default-pool"]))
+let first = try await scan.page(limit: 100)
+for row in first.rows {
+    print(row.key.name)
+}
+if let cursor = first.next {
+    let second = try await scan.page(limit: 100, after: cursor)
+    print(second.rows.count)
+}
+```
+
+An ``InventoryScan`` can outlive its snapshot. Each ``InventoryPage`` owns
+its rows and optional ``InventoryCursor``. A cursor resumes only its original
+scan. Cancellation leaves the cursor usable for retry with a fresh task.
+A nil cursor marks the end of the local scan. Check `scan.hasCoverage`
+separately for source coverage.

@@ -136,6 +136,25 @@ public struct InventorySnapshot: Sendable {
         readAt = Date(timeIntervalSince1970: Double(oldest) / 1_000)
     }
 
+    /// Index a local query without sending device requests.
+    public func scan(_ query: InventoryQuery) async throws -> InventoryScan {
+        let names = [query.kind, query.partition ?? ""] + (query.fields ?? [])
+        guard names.allSatisfy({ !$0.utf8.contains(0) }) else {
+            throw BigipError.argument("an inventory name contains a NUL byte")
+        }
+        let snapshot = native
+        return try await offThePool { call in
+            let arena = Arena()
+            defer { withExtendedLifetime((arena, snapshot)) {} }
+            let fields = query.fields ?? []
+            var input = bigip_inventory_query(
+                kind: arena.cString(query.kind), partition: arena.optionalCString(query.partition),
+                fields: arena.strings(fields), field_count: fields.count, project_fields: query.fields != nil)
+            let pointer = try make { bigip_inventory_snapshot_scan(snapshot.pointer, &input, call, $0, $1) }
+            return InventoryScan(native: Handle(pointer, free: bigip_inventory_scan_free))
+        }
+    }
+
     /// Follows a direct link inside this view without sending a device request.
     public func link(from key: Key, field: String) throws(BigipError) -> Link {
         guard !field.utf8.contains(0) else { throw .argument("an inventory link field contains a NUL byte") }
