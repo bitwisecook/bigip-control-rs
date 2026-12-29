@@ -6,6 +6,7 @@ package io.github.bitwisecook.bigip.kotlin.adaptor
 import io.github.bitwisecook.bigip.adaptor.AccountAccess
 import io.github.bitwisecook.bigip.adaptor.Adoption
 import io.github.bitwisecook.bigip.adaptor.AsyncDevice
+import io.github.bitwisecook.bigip.adaptor.CacheStatus
 import io.github.bitwisecook.bigip.adaptor.Claim
 import io.github.bitwisecook.bigip.adaptor.DeviceIdentity
 import io.github.bitwisecook.bigip.adaptor.FastApplication
@@ -15,6 +16,7 @@ import io.github.bitwisecook.bigip.adaptor.OnboardingExtension
 import io.github.bitwisecook.bigip.adaptor.OnboardingTask
 import io.github.bitwisecook.bigip.adaptor.View
 import io.github.bitwisecook.bigip.model.Kinds
+import io.github.bitwisecook.bigip.model.Ref
 import io.github.bitwisecook.bigip.model.Target
 import io.github.bitwisecook.bigip.model.TypedObject
 import io.github.bitwisecook.bigip.secret.SecretToken
@@ -22,7 +24,9 @@ import kotlinx.coroutines.future.await
 import java.util.Optional
 import kotlin.reflect.KClass
 import kotlin.time.Duration
+import kotlin.time.Instant
 import kotlin.time.toJavaDuration
+import kotlin.time.toKotlinInstant
 
 /**
  * Access to one authority through its configured driver or driver list. More than one coroutine
@@ -82,9 +86,27 @@ class Device internal constructor(private val device: AsyncDevice) {
      * @param maxAge oldest allowed answer, rounded down to milliseconds
      */
     suspend fun loadKept(options: LoadOptions, maxAge: Duration): View {
-        require(maxAge.isFinite() && !maxAge.isNegative()) { "Maximum age must be finite and non-negative" }
-        return device.loadKept(options, maxAge.toJavaDuration()).await()
+        return device.loadKept(options, limit(maxAge)).await()
     }
+
+    /** Reads the name of each object of a class, such as `names(Pool::class)`, without its settings. The device answers. */
+    suspend fun <T : TypedObject> names(type: KClass<T>): List<Ref<T>> = device.names(type.java).await()
+
+    /** Reads the key of each object of a kind, such as `ltm/pool`, without its settings. The device answers. */
+    suspend fun names(kind: String): List<Key> = device.names(kind).await()
+
+    /** As [names], and permits kept answers by the rule of [loadKept]. */
+    suspend fun <T : TypedObject> namesKept(type: KClass<T>, maxAge: Duration): List<Ref<T>> =
+        device.namesKept(type.java, limit(maxAge)).await()
+
+    /** As [names], and permits kept answers by the rule of [loadKept]. */
+    suspend fun namesKept(kind: String, maxAge: Duration): List<Key> = device.namesKept(kind, limit(maxAge)).await()
+
+    /** Returns the status of each cache in the driver, an inner cache before the outer one. No I/O. */
+    fun caches(): List<CacheStatus> = device.caches()
+
+    /** Empties each cache of the device, for example after a change in the Configuration utility. */
+    fun clearCaches() = device.clearCaches()
 
     /**
      * Loads every object of some classes, such as `load(Virtual::class, follow = listOf("pool"))`.
@@ -230,3 +252,14 @@ class Device internal constructor(private val device: AsyncDevice) {
     /** Returns a transaction from the stored form of a preview. Qualify reads again. */
     fun restore(stored: String): Transaction = Transaction(device.restore(stored))
 }
+
+private fun limit(maxAge: Duration): java.time.Duration {
+    require(maxAge.isFinite() && !maxAge.isNegative()) { "Maximum age must be finite and non-negative" }
+    return maxAge.toJavaDuration()
+}
+
+/**
+ * The time of the oldest answer in the view, or null for an archive or a view that the program made.
+ * Without a kept answer, it is the time of the load.
+ */
+val View.readAt: Instant? get() = readAt().map { it.toKotlinInstant() }.orElse(null)
