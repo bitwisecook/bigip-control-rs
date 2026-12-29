@@ -5582,7 +5582,7 @@ manual = "bindings/go/docs/reference/adaptor/index.html#probe-a-serving-tls-list
 symbol = "bigip_control.transport.tls.probe_handshake"
 source = "bindings/python/python/bigip_control/transport/tls.py"
 fixture = "bindings/python/tests/transport/test_tls.py"
-manual = "bindings/python/docs/reference/adaptor/index.md#probe-a-serving-tls-listener"
+manual = "bindings/python/docs/reference/adaptor/index.html#probe-a-serving-tls-listener"
 
 [[parity_contract]]
 id = "transport.tmsh-over-bash"
