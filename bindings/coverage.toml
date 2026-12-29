@@ -5789,8 +5789,6 @@ scope = "Read a bounded two-leg connection table through the native REST driver,
 owner = "SDK observation integration"
 
 [parity_contract.open]
-c = "Expose typed connection filters and retain the scope of each sample."
-cpp = "Wrap the native typed connection lookup."
 go = "Expose typed filters and context-aware waits."
 java = "Expose typed filters through JNI."
 kotlin = "Wrap the typed JNI lookup."
@@ -5810,4 +5808,16 @@ fixture = "crates/adaptor/src/stats/rest/tests.rs"
 symbol = "profile.connections.lookup_connections"
 source = "bindings/python/python/bigip_control/profile/connections.py"
 fixture = "bindings/python/tests/profile/test_connection_lookup.py"
+manual = "bindings/protocol/docs/connection-sample.html#find-a-flow-across-both-legs"
+
+[parity_contract.bindings.c]
+symbol = "bigip_driver_lookup_connections"
+source = "bindings/c/bigip/profile.h"
+fixture = "bindings/c/tests/transport/driver_test.c"
+manual = "bindings/protocol/docs/connection-sample.html#find-a-flow-across-both-legs"
+
+[parity_contract.bindings.cpp]
+symbol = "Driver::lookup_connections"
+source = "bindings/cpp/bigip/profile.hpp"
+fixture = "bindings/cpp/tests/transport/driver_test.cpp"
 manual = "bindings/protocol/docs/connection-sample.html#find-a-flow-across-both-legs"

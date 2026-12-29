@@ -147,6 +147,66 @@ bool bigip_connection_sample_info(const bigip_connection_sample *sample, bigip_c
 bool bigip_connection_sample_row(
     const bigip_connection_sample *sample, size_t index, bigip_connection_row *output);
 
+/** The endpoint of a connection whose address or port is selected. */
+typedef uint32_t bigip_connection_end;
+enum {
+    BIGIP_CONNECTION_CLIENT = 0,
+    BIGIP_CONNECTION_LISTENER = 1,
+    BIGIP_CONNECTION_TRANSLATED_SOURCE = 2,
+    BIGIP_CONNECTION_ORIGIN = 3
+};
+
+/** Match one role. Family 0 selects only a port and cannot carry a route domain. */
+typedef struct {
+    bigip_connection_end end; /**< The role on the client or origin leg. */
+    bigip_connection_endpoint endpoint; /**< Address, positive port, or both. */
+} bigip_connection_filter;
+
+/** A conjunction of one to four filters, with each role selected at most once. */
+typedef struct {
+    const bigip_connection_filter *filters; /**< Readable filters for this call. */
+    size_t filter_count; /**< Number of filters, from 1 through 4. */
+    size_t max_rows; /**< Positive row budget. An over-budget reply returns an error. */
+} bigip_connection_lookup;
+
+/** An owned, scoped observation from one physical appliance. */
+typedef struct bigip_connection_lookup_sample bigip_connection_lookup_sample;
+
+/** The sample's scope, device and host read-start time. Text is borrowed from the sample. */
+typedef struct {
+    bigip_read_device device; /**< Device whose identity was checked around the read. */
+    size_t filter_count; /**< Number of endpoint selectors. */
+    size_t max_rows; /**< Requested row budget. */
+    size_t count; /**< Number of connection rows. */
+    uint64_t read_started_seconds; /**< Whole seconds since the Unix epoch, when present. */
+    uint32_t read_started_nanoseconds; /**< Fractional nanoseconds, when present. */
+    bool has_read_started_at; /**< False if the caller's clock precedes the Unix epoch. */
+    bigip_bytes warning; /**< Borrowed warning text, valid when has_warning is true. */
+    bool has_warning; /**< False when the device did not report a warning. */
+} bigip_connection_lookup_info;
+
+/**
+ * Reads one filtered REST connection table. Every returned row must match each
+ * selector. The request and its filters are borrowed only during this call.
+ * The providers and call can be NULL. Free the result with
+ * bigip_connection_lookup_sample_free().
+ */
+bigip_result bigip_driver_lookup_connections(
+    const bigip_driver *driver, const bigip_providers *providers,
+    const bigip_connection_lookup *request, const bigip_call *call,
+    bigip_connection_lookup_sample **sample, bigip_error **error);
+/** Frees the sample and borrowed text. NULL is safe. */
+void bigip_connection_lookup_sample_free(const bigip_connection_lookup_sample *sample);
+/** Reads metadata. Returns false if the sample or output is NULL. */
+bool bigip_connection_lookup_sample_info(
+    const bigip_connection_lookup_sample *sample, bigip_connection_lookup_info *output);
+/** Copies a selector from the sample. Returns false for an invalid index or output. */
+bool bigip_connection_lookup_sample_filter(
+    const bigip_connection_lookup_sample *sample, size_t index, bigip_connection_filter *output);
+/** Copies one connection. The row's slot text belongs to the sample. */
+bool bigip_connection_lookup_sample_row(
+    const bigip_connection_lookup_sample *sample, size_t index, bigip_connection_row *output);
+
 #ifdef __cplusplus
 }
 #endif

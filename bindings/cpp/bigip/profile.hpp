@@ -8,6 +8,7 @@
 #include "../../c/bigip/profile.h"
 
 #include <algorithm>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <exception>
@@ -153,6 +154,37 @@ struct ConnectionSample {
     ConnectionTable table; /**< Connections to the listener port. */
 };
 
+/** The endpoint role on the client or origin leg. */
+enum class ConnectionEnd : std::uint32_t {
+    client = BIGIP_CONNECTION_CLIENT,
+    listener = BIGIP_CONNECTION_LISTENER,
+    translated_source = BIGIP_CONNECTION_TRANSLATED_SOURCE,
+    origin = BIGIP_CONNECTION_ORIGIN
+};
+
+/** Filter an endpoint by address, port, or both. A route domain requires an IP. */
+struct ConnectionFilter {
+    ConnectionEnd end;
+    std::optional<std::variant<IPv4Address, IPv6Address>> ip;
+    std::optional<std::uint32_t> route_domain;
+    std::optional<std::uint16_t> port;
+};
+
+/** A conjunction of distinct endpoint-role filters and a positive row budget. */
+struct ConnectionLookup {
+    std::vector<ConnectionFilter> filters;
+    std::size_t max_rows;
+};
+
+/** Connections and exact lookup scope from one physical member. */
+struct ConnectionLookupSample {
+    DeviceIdentity device;
+    ConnectionLookup query;
+    std::optional<std::chrono::time_point<std::chrono::system_clock, std::chrono::nanoseconds>> read_started_at;
+    std::vector<Connection> connections;
+    std::optional<std::string> warning;
+};
+
 namespace detail {
 inline ConnectionEndpoint connection_endpoint(const bigip_connection_endpoint &native) {
     ConnectionEndpoint endpoint{
@@ -167,6 +199,44 @@ inline ConnectionEndpoint connection_endpoint(const bigip_connection_endpoint &n
         endpoint.ip = ip;
     }
     return endpoint;
+}
+
+inline bigip_connection_filter connection_filter(const ConnectionFilter &filter) {
+    bigip_connection_filter result{};
+    result.end = static_cast<std::uint32_t>(filter.end);
+    if (filter.ip) {
+        std::visit([&](const auto &ip) {
+            result.endpoint.family = ip.size() == 4 ? 4 : 6;
+            std::copy(ip.begin(), ip.end(), result.endpoint.ip_bytes);
+        }, *filter.ip);
+    }
+    result.endpoint.has_route_domain = filter.route_domain.has_value();
+    result.endpoint.route_domain = filter.route_domain.value_or(0);
+    result.endpoint.has_port = filter.port.has_value();
+    result.endpoint.port = filter.port.value_or(0);
+    return result;
+}
+
+inline ConnectionFilter own_connection_filter(const bigip_connection_filter &filter) {
+    const auto &native = filter.endpoint;
+    ConnectionFilter own{static_cast<ConnectionEnd>(filter.end), std::nullopt,
+        native.has_route_domain ? std::optional{native.route_domain} : std::nullopt,
+        native.has_port ? std::optional{native.port} : std::nullopt};
+    if (native.family != 0) own.ip = connection_endpoint(native).ip;
+    return own;
+}
+
+inline std::optional<std::chrono::time_point<std::chrono::system_clock, std::chrono::nanoseconds>>
+connection_read_time(const bigip_connection_lookup_info &info) {
+    if (!info.has_read_started_at) return std::nullopt;
+    using namespace std::chrono;
+    const auto fraction = nanoseconds{info.read_started_nanoseconds};
+    const auto maximum = duration_cast<seconds>(nanoseconds::max() - fraction).count();
+    if (info.read_started_seconds > static_cast<std::uint64_t>(maximum)) {
+        throw std::overflow_error("The BIG-IP connection read time is not representable");
+    }
+    const auto whole = seconds{static_cast<seconds::rep>(info.read_started_seconds)};
+    return time_point<system_clock, nanoseconds>{whole + fraction};
 }
 
 inline LegCounters leg_counters(const bigip_leg_counters &leg) {
@@ -204,6 +274,45 @@ inline ConnectionSample Driver::sample_connections(std::uint16_t listener_port, 
         bigip_connection_row row{};
         if (!bigip_connection_sample_row(sample.get(), i, &row)) throw std::logic_error("Invalid BIG-IP connection index");
         result.table.connections.push_back(detail::own_connection(row));
+    }
+    return result;
+}
+
+inline ConnectionLookupSample Driver::lookup_connections(const ConnectionLookup &query, const RequestOptions &options) const {
+    std::vector<bigip_connection_filter> filters;
+    filters.reserve(query.filters.size());
+    for (const auto &filter : query.filters) filters.push_back(detail::connection_filter(filter));
+    const bigip_connection_lookup request{filters.data(), filters.size(), query.max_rows};
+    const auto sample = detail::Raw::get<bigip_connection_lookup_sample, bigip_connection_lookup_sample_free>(
+        options, [&](auto *providers, auto *call, auto **result, auto **error) {
+            return bigip_driver_lookup_connections(driver_.get(), providers, &request, call, result, error);
+        });
+    bigip_connection_lookup_info info{};
+    if (!bigip_connection_lookup_sample_info(sample.get(), &info)) {
+        throw std::logic_error("Missing connection lookup sample");
+    }
+    ConnectionLookupSample result{
+        {detail::read_text(info.device.member), detail::read_text(info.device.version), detail::read_text(info.device.build)},
+        {{}, info.max_rows},
+        detail::connection_read_time(info),
+        {},
+        info.has_warning ? std::optional{detail::read_text(info.warning)} : std::nullopt
+    };
+    result.query.filters.reserve(info.filter_count);
+    for (std::size_t i = 0; i < info.filter_count; ++i) {
+        bigip_connection_filter filter{};
+        if (!bigip_connection_lookup_sample_filter(sample.get(), i, &filter)) {
+            throw std::logic_error("Invalid BIG-IP connection filter index");
+        }
+        result.query.filters.push_back(detail::own_connection_filter(filter));
+    }
+    result.connections.reserve(info.count);
+    for (std::size_t i = 0; i < info.count; ++i) {
+        bigip_connection_row row{};
+        if (!bigip_connection_lookup_sample_row(sample.get(), i, &row)) {
+            throw std::logic_error("Invalid BIG-IP connection lookup row index");
+        }
+        result.connections.push_back(detail::own_connection(row));
     }
     return result;
 }

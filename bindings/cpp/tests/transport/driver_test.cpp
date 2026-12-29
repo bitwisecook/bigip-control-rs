@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 #include "cpp/bigip.hpp"
+#include "../../../tests/connection_lookup_fixture.h"
 
 #undef NDEBUG
 #include <cassert>
@@ -14,6 +15,8 @@ class Device : public bigip::Exchange {
 public:
     std::function<void()> before_answer = [] {};
     std::uint16_t status = 200;
+    int lookups = 0;
+    bool wrong_origin = false;
     bool verifies = true; // the device is in this process
 
     bool verifies_tls() const override { return verifies; }
@@ -27,6 +30,10 @@ public:
         }
         if (request.target == "/mgmt/tm/cm/device") {
             return answer(R"({"items":[{"selfDevice":true,"machineId":"lab"}]})");
+        }
+        if (request.target == CONNECTION_LOOKUP_TARGET) {
+            ++lookups;
+            return answer(wrong_origin ? CONNECTION_LOOKUP_REPLY("8444") : CONNECTION_LOOKUP_REPLY("8443"));
         }
         throw std::invalid_argument("Unexpected request");
     }
@@ -61,7 +68,38 @@ static std::string cookies(const bigip::Driver &driver) {
     return text;
 }
 
+static void check_connection_lookup() {
+    const auto device = std::make_shared<Device>();
+    const auto driver = bigip::Driver::rest(bigip::transport::Connection::exchange(device));
+    bigip::IPv6Address ip{0x20, 0x01, 0x0d, 0xb8};
+    ip.back() = 0x80;
+    const bigip::ConnectionLookup query{{{bigip::ConnectionEnd::client, ip, 7, 4321},
+        {bigip::ConnectionEnd::origin, std::nullopt, std::nullopt, 8443}}, 10};
+
+    const auto sample = driver.lookup_connections(query);
+    assert(sample.device.member == "machineId:lab" && sample.read_started_at && device->lookups == 1);
+    assert(sample.query.max_rows == 10 && sample.query.filters.size() == 2 && sample.connections.size() == 1);
+    const auto &client = sample.query.filters.at(0);
+    const auto &origin = sample.query.filters.at(1);
+    assert(client.end == bigip::ConnectionEnd::client && client.ip &&
+           std::get<bigip::IPv6Address>(*client.ip) == ip && client.route_domain == 7 && client.port == 4321);
+    assert(origin.end == bigip::ConnectionEnd::origin && !origin.ip && !origin.route_domain && origin.port == 8443);
+    const auto &row = sample.connections.front();
+    assert(row.client.route_domain == 7 && row.origin && row.origin->port == 8443);
+    assert(row.client_leg.bytes_received == UINT64_C(9007199254740993));
+
+    device->wrong_origin = true;
+    bool refused = false;
+    try {
+        driver.lookup_connections(query);
+    } catch (const bigip::integrity_error &error) {
+        refused = error.code_text() == "bigip.rest.reply";
+    }
+    assert(refused && device->lookups == 2);
+}
+
 int main() {
+    check_connection_lookup();
     using bigip::transport::Connection;
     static_assert(std::is_abstract_v<bigip::Exchange>);
     const auto device = std::make_shared<Device>();

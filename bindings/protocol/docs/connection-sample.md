@@ -30,8 +30,9 @@ in the language packages. A missing counter is not the same as zero.
 
 ## Find a flow across both legs
 
-The native Rust method `RestSamples::lookup_connections` and the Python
-`lookup_connections` helper send one filtered connection-table request.
+The filtered lookup sends one connection-table request. Use
+`RestSamples::lookup_connections` in Rust, `lookup_connections` in Python,
+`bigip_driver_lookup_connections` in C, or `Driver::lookup_connections` in C++.
 Specify address, port, or both for any combination of the client, listener,
 translated source, and origin. Each returned row must satisfy every
 selector. Select a positive row budget. An over-budget reply returns an
@@ -55,3 +56,20 @@ caller's read-start time, and the device warning if present. An omitted
 route-domain selector does not establish that the appliance searched every
 domain. Results are attributed to the requested member and the scope of its
 native query.
+
+In C, pass an array of `bigip_connection_filter` values and a row budget.
+Addresses use network byte order. A port-only filter uses address family 0.
+The sample owns the returned metadata and rows. Release it with
+`bigip_connection_lookup_sample_free`.
+
+In C++, pass a `ConnectionLookup` with typed endpoint roles and optional
+IPv4 or IPv6 addresses. The result owns its filters and rows. Catch
+`bigip::integrity_error` when the response cannot prove the lookup scope.
+
+```cpp
+bigip::ConnectionLookup query{{
+    {bigip::ConnectionEnd::client, bigip::IPv4Address{192, 0, 2, 80}, 7, std::nullopt},
+    {bigip::ConnectionEnd::origin, std::nullopt, std::nullopt, 8443},
+}, 200};
+const auto sample = driver.lookup_connections(query);
+```
