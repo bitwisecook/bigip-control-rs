@@ -42,6 +42,25 @@ protocol, member and peer identity where applicable, certificate verification,
 scope and the bounded failure. [Live VLAN evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/bc19bcf59809291430ec5ac05fffaee87541070e/docs/lab-validation.md#client-and-server-vlan-probes)
 · [Packaged K3s probe evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/bc19bcf59809291430ec5ac05fffaee87541070e/docs/rc4-k3s-quic-evidence.json)
 
+The staged K3s management probes verified the independently observed leaf and
+configured trust anchor for lab1 and lab2. These exact-pin jobs omitted SNI
+and hostname verification. A wrong pin produced `certificate_pin_mismatch`.
+Lab3 still yielded certificate metadata with the chain unverified because its
+issuer was unavailable. The SDK consumer check must expose the requested
+trust policy, the checks performed, and any unverified peer evidence. Exercise
+the wrong-pin and missing-issuer paths through the same published probe API.
+[Management TLS evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/fc7c9913980392b7ce38a7418f5f558d7d558b04/docs/lab-validation.md#management-tls-trust-on-lab13)
+
+On lab3, each backend returned HTTP 200 on direct reads from both VLANs. The
+pool virtual accepted TCP and reset before delivering HTTP headers. Connection
+table evidence identified the translated source and selected backend. Scoped
+header capture on the two guest data taps observed no matching translated leg
+during the forwarded requests. The precise TMM cause remains open. In a
+connected SDK replay, attribute every tuple to its collection source and time,
+retain the requested vantage and capture scope, and represent a backend
+selection independently from observed packet traversal.
+[HTTP reset and translation evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/fc7c9913980392b7ce38a7418f5f558d7d558b04/docs/lab-validation.md#lab3-http-reset-from-both-vlans)
+
 ## Encrypted UCS recovery across worker restarts
 
 Start with a fresh private journal on durable storage. Publish one encrypted
@@ -91,9 +110,14 @@ sources. Repeat the connected query using the published SDK and F5Q packages.
 [Live F5Q evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/390b89b96e7c1b6a1aee60baf11ae25df4ff1c0d/docs/lab-validation.md#live-f5q-on-lab13)
 · [Fan-out evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/390b89b96e7c1b6a1aee60baf11ae25df4ff1c0d/docs/mock-lab.md#estate-search-across-480-agent-origins)
 
-The newer audit, scale and F5Q builds are staged separately from the verified
-RC5 archive. Qualify those changes together in a subsequent immutable release
-before promoting the live deployment.
+The live namespace promoted seven RC5 image bases and retained staged overlays
+for audit, scale and F5Q. A scoped native lab1 deployment created a verified
+pool, and a second run refused an operator-owned pool whose generation stayed
+intact. Both Iggy jobs settled. A later check confirmed scratch cleanup. For
+SDK acceptance, repeat the successful deployment and ownership refusal through
+a published checked SDK consumer and preserve independent readback and queue
+settlement. Qualify a subsequent immutable release with the staged overlays.
+[Live RC5 deployment and refusal evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/fc7c9913980392b7ce38a7418f5f558d7d558b04/docs/lab-validation.md#live-rc5-promotion)
 
 ## Ownership and evidence
 
