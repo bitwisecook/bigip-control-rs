@@ -100,6 +100,40 @@ The report keeps coverage and any source refusal separate from per-file expiry.
 A complete empty inventory means the source found no certificate files in scope.
 The result can outlive the adaptor.
 
+## Probe a serving TLS listener
+
+Call `TlsHandshake.probe` from a coroutine to collect the leaf actually served
+on a fresh connection. Supply a resolved address, the DNS name the certificate
+must cover and your trusted CA roots. Choose `Sni.OMIT` to exercise the default
+profile without sending SNI.
+
+```kotlin
+import io.github.bitwisecook.bigip.kotlin.transport.TlsHandshake
+import io.github.bitwisecook.bigip.transport.CaCertificates
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.nio.file.Path
+import kotlin.time.Duration.Companion.seconds
+
+// Use the resolved address of the listener from your estate inventory.
+val address = InetAddress.getByAddress(byteArrayOf(192.toByte(), 0, 2, 42))
+val listener = InetSocketAddress(address, 443)
+val tls = TlsHandshake.probe(
+    endpoint = listener,
+    verificationName = "shop.example",
+    sni = TlsHandshake.Sni.NAMED,
+    trustRoots = CaCertificates.ofFile(Path.of("site-ca.pem")),
+    timeout = 3.seconds,
+)
+val servingCertificate = tls.leafDer
+```
+
+The check runs in process on the I/O dispatcher and sends no application data.
+Cancelling before dispatch prevents the connection. Once started, the native
+call may continue until its deadline. Record physical member attribution
+separately before submitting evidence from a shared listener to the rollout
+verifier.
+
 ## Verify a fleet TLS rollout
 
 Use `TlsRollout.verify` with the approved request, observed configuration

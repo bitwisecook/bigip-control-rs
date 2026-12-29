@@ -523,6 +523,8 @@ def kotlin_package(package, scratch, env):
     run(*java, "AdaptorTestKt", env=env)
     run(str(Path(shutil.which("java")).resolve()), *java[1:], "CertificateExpiryTestKt", env=dict(env, PATH=""))
     run(str(Path(shutil.which("java")).resolve()), *java[1:], "TlsRolloutTestKt", ROOT / "fixtures", env=dict(env, PATH=""))
+    run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py",
+        Path(shutil.which("java")).resolve(), *java[1:], "TlsHandshakeTestKt", env=env)
     run(*java, "OnboardingTestKt", env=env)
     run(*java, "EstateStageTestKt", env=env)
     run(*java, "KindsTestKt", env=env)
