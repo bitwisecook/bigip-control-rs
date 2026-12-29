@@ -55,15 +55,15 @@ try {
 | Object | Methods |
 |---|---|
 | `::bigip::Connection https\|ssh\|tmsh_over_bash\|shell_over_rest\|asm_shell\|file\|bytes\|fixture\|exchange ...` | `with_account account` |
-| `::bigip::RestDriver new connection ?-tmui t?` | `route`, `sample_timing`, `sample_connections`, `declared_applications`, `declared_application`, `check_declared` |
+| `::bigip::RestDriver new connection ?-tmui t? ?-name n?` | `route`, `sample_timing`, `sample_connections`, `declared_applications`, `declared_application`, `check_declared` |
 | [`::bigip::BashDriver new ssh`](ssh.md#select-tmsh-over-bash) | `capabilities ?-providers p? ?-timeout ms?` |
-| `::bigip::TmshDriver new connection ?-tmui t? ?-asm c? ?-shell c?` | `read`, `writer` |
-| `::bigip::TmctlDriver new shell`, `::bigip::ArchiveDriver new connection ?-format f? ?-passphrase token?`, `::bigip::TmuiDriver new connection` | none |
+| `::bigip::TmshDriver new connection ?-tmui t? ?-asm c? ?-shell c? ?-name n?` | `read`, `writer` |
+| `::bigip::TmctlDriver new shell ?-name n?`, `::bigip::ArchiveDriver new connection ?-format f? ?-passphrase token? ?-name n?`, `::bigip::TmuiDriver new connection` | none |
 | `::bigip::RoutedDriver new primary ?-tmui t? ?-asm-shell c? ?-zonerunner-shell c?` | none |
 | `::bigip::ListDriver new drivers ?-rule ordered?`, `::bigip::CachedDriver new driver maxAgeMs ?-max-bytes bytes?` | none |
 | `::bigip::Adaptor open drivers ?-providers p?` | `device authority`, `run id`, `recover` |
-| Device | `authority`, `ref class ?name?`, `load`, `load_kept maxAgeMs`, `statistics view class ?-timeout ms?`, `transaction ?-request-id id? ?-owner owner?`, `restore stored`, `adopt keys`, `claims keys`, `relinquish keys` |
-| View | `get class ?name?`, `find class ?name?`, `all class`, `objects`, `object ref`, `refused`, `differences`, `authority`, `to_dict` |
+| Device | `authority`, `ref class ?name?`, `load`, `load_kept maxAgeMs`, `names class ?-timeout ms?`, `names_kept class maxAgeMs ?-timeout ms?`, `caches`, `clear_caches`, `statistics view class ?-timeout ms?`, `transaction ?-request-id id? ?-owner owner?`, `restore stored`, `adopt keys`, `claims keys`, `relinquish keys` |
+| View | `get class ?name?`, `find class ?name?`, `all class`, `objects`, `object ref`, `refused`, `differences`, `authority`, `read_at`, `to_dict` |
 | Object | a method for each field, `ref`, `kind`, `name`, `parent`, `view`, `names field`, `links field ?class?`, `used_by ?class?`, `field_state field`, `to_dict` |
 | Edit | `configure -field value ...`, `clear field ...`, `part field name`, `add field name ?-field value ...?`, `remove field name`, `fields`, `ref` |
 | Transaction | `edit object`, `create class name ?-field value ...?`, `set`, `clear`, `pending`, `add`, `delete`, `activation`, `converge`, `secret`, `stored`, `load`, `preview`, `check`, `accept_irreversible`, `forbid_irreversible`, `accept_ordered`, `qualify`, `submit`, `commit`, `prepare`, `set_hold_limit seconds`, `run`, `request_id` |
@@ -207,6 +207,16 @@ driver. Destroy the TclOO objects when their owners have copied the native
 handles. This read permits observations up to 60 seconds old from a cache
 configured for at most 5 minutes. Use `load` when you need fresh evidence.
 Transaction baselines, qualification, readback and recovery all read fresh.
+
+`names` reads the refs of a kind without the settings, and `names_kept` permits
+a cache answer. The `read_at` method of a view gives the time of the oldest
+answer in it, in milliseconds since 1970. `caches` gives a dictionary for each
+cache, with `entries`, `bytes`, `hits`, `misses` and `writes`. Call
+`clear_caches` after a change by another program.
+
+If an authority has two drivers of one type, give one of them another `-name`.
+A view gives the name as the source, and errors and the journal have it.
+A recovery needs the name that the run had.
 
 [Linked driver composition diagram](../../../../../docs/design/api/adaptor.md#driver-composition-diagram) ·
 [Cache rules](../../../../../docs/design/api/adaptor.md#caches).

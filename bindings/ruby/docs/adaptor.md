@@ -106,6 +106,15 @@ uses the shorter of the driver and call age limits, in seconds.
 evidence. The cache can still give an older answer after an outside writer
 changes the device.
 
+`device.names("ltm/pool")` reads the key of each pool without its settings.
+`device.names_kept` also permits a kept answer. `view.read_at` is the time of
+the oldest answer in a view. `device.caches` gives a `BigIP::CacheStatus` for
+each cache. Call `device.clear_caches` after a change by another program.
+
+If an authority has two drivers of one type, give one of them another `name:`.
+A view gives the name as the source, and errors and the journal have it.
+A recovery needs the name that the run had.
+
 Run this example with the gem installed. It prints `present` twice, from a
 fresh read and then a read that permits a kept answer. It uses an in-memory
 fixture and sends no writes.

@@ -137,6 +137,16 @@ try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(https)), provide
   first driver wins: `observation.sourceOf(name)` gives the driver of a field,
   `observation.sources()` and `observation.differences()` give the fields of other
   drivers, and `view.differences()` lists each `SourceDifference`.
+- **Caches.** `driver.cached(maxAge, maxBytes)` keeps configuration answers in memory.
+  `device.load` always asks the device. `device.loadKept` permits an answer within both
+  age limits. `device.names(Pool.class)` reads the names of a kind without the settings,
+  and `namesKept` permits a kept answer. `view.readAt()` gives the time of the oldest
+  answer. `device.caches()` gives a `CacheStatus` for each cache. Call
+  `device.clearCaches()` after a change by another program. A transaction, a readback
+  and a recovery never use a cache.
+- **Names of drivers.** If an authority has two drivers of one type, give one of them
+  another name with `withName`. A view gives the name as the source, and errors and the
+  journal have it. A recovery needs the name that the run had.
 - **Activation.** `activation(key, mode)` sets how the change of a WAF policy or an
   access profile that traffic uses goes into effect: `copy` stages a copy and
   switches to it, and `in-place` runs the store and the apply before the switch.

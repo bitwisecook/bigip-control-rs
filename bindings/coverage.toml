@@ -5611,6 +5611,57 @@ source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.
 fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
 
 [[parity_contract]]
+id = "adaptor.names"
+layer = "Adaptor"
+rust = "rust:blocking::Device::names_fresh"
+scope = "Read the key of each object of a kind, without its settings."
+owner = "SDK adaptor integration"
+
+[parity_contract.bindings.swift]
+symbol = "Device.names"
+source = "bindings/swift/Sources/BigipAdaptor/Cache.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/CacheTests.swift"
+
+[parity_contract.bindings.kotlin]
+symbol = "Device.names"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.kt"
+fixture = "bindings/kotlin/test/adaptor/CacheTest.kt"
+
+[[parity_contract]]
+id = "adaptor.caches"
+layer = "Adaptor"
+rust = "rust:blocking::Device::caches"
+scope = "Read the status of each cache of a device, without a device request."
+owner = "SDK adaptor integration"
+
+[parity_contract.bindings.swift]
+symbol = "Device.caches"
+source = "bindings/swift/Sources/BigipAdaptor/Cache.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/CacheTests.swift"
+
+[parity_contract.bindings.kotlin]
+symbol = "Device.caches"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.kt"
+fixture = "bindings/kotlin/test/adaptor/CacheTest.kt"
+
+[[parity_contract]]
+id = "adaptor.clear-caches"
+layer = "Adaptor"
+rust = "rust:blocking::Device::clear_caches"
+scope = "Empty each cache of a device."
+owner = "SDK adaptor integration"
+
+[parity_contract.bindings.swift]
+symbol = "Device.clearCaches"
+source = "bindings/swift/Sources/BigipAdaptor/Cache.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/CacheTests.swift"
+
+[parity_contract.bindings.kotlin]
+symbol = "Device.clearCaches"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.kt"
+fixture = "bindings/kotlin/test/adaptor/CacheTest.kt"
+
+[[parity_contract]]
 id = "model.certificate-pair"
 layer = "Model"
 rust = "rust:tls::is_pair"

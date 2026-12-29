@@ -215,6 +215,7 @@ Adaptor and drivers
    bigip_control.ArchiveDriver
    bigip_control.driver.ListDriver
    bigip_control.driver.CachedDriver
+   bigip_control.driver.CacheStatus
 
 .. autosummary::
    :toctree: api

@@ -760,6 +760,15 @@ observations. `loadKept()` applies the shorter of the driver and call age
 limits in milliseconds. Use `load()` for a fresh observation. Qualification,
 readback and recovery use fresh evidence.
 
+`device.names("ltm/pool")` reads the key of each pool without its settings.
+`namesKept()` also permits a kept answer. `view.readAt` is the time of the
+oldest answer in a view. `device.caches()` gives the entries, hits and misses of
+each cache. Call `device.clearCaches()` after a change by another program.
+
+If an authority has two drivers of one type, give one of them another `name` in
+its options. A view gives the name as the source, and errors and the journal
+have it. A recovery needs the name that the run had.
+
 This example reads a pool from an in-memory fixture. Run it in a Node
 project with the matching native package. It reports `present` twice
 and makes no writes.

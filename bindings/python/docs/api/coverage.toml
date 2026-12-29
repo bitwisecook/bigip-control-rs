@@ -1827,6 +1827,10 @@ calls = [
     { method = "baseline_readiness", effect = "Reads local configuration, licence-command and provisioning readiness. Unknown flags are None." },
     { method = "load", effect = "Reads fresh observations for the selected kinds or keys. The returned View holds that evidence." },
     { method = "load_kept", effect = "Reads the same targets and allows an answer within both cache age limits. The per-read max_age is in seconds." },
+    { method = "names", effect = "Reads the key of each object of a kind, without its settings. The device answers." },
+    { method = "names_kept", effect = "Reads the same keys and allows an answer within both cache age limits. max_age is in seconds." },
+    { method = "caches", effect = "Gives the CacheStatus of each cache without a device request." },
+    { method = "clear_caches", effect = "Empties each cache of the device, for example after a change by another program." },
     { method = "statistics", effect = "Reads statistics for the selected kind against the given View." },
     { method = "workload_status", effect = "Reads status for the objects and entries written by the workload. It takes no action on a run." },
     { method = "adopt", effect = "Reads the objects and records their approved ownership in the adaptor journal." },
@@ -1918,6 +1922,10 @@ terms = ["Authority", "Baseline", "Preview"]
 calls = [
     { method = "load", effect = "Await fresh observations for the selected kinds or keys." },
     { method = "load_kept", effect = "Await a View that allows an answer within both cache age limits. The per-read max_age is in seconds." },
+    { method = "names", effect = "Await the key of each object of a kind, without its settings. The device answers." },
+    { method = "names_kept", effect = "Await the same keys and allow an answer within both cache age limits. max_age is in seconds." },
+    { method = "caches", effect = "Gives the CacheStatus of each cache synchronously, without a device request." },
+    { method = "clear_caches", effect = "Empties each cache of the device synchronously." },
     { method = "identity", effect = "Await the device version and build read." },
     { method = "access", effect = "Await the account scope read. An archive has no account and gives None." },
     { method = "license_status", effect = "Await the reported licence fields through a protected live driver." },
@@ -1962,6 +1970,7 @@ manual = "bindings/python/docs/adaptor.html#change-many-devices-in-one-transacti
 manual_title = "Change many devices with the Python adaptor"
 calls = [
     { method = "load", effect = "Reads selected objects across the estate. Each returned authority has a View or the error for that read." },
+    { method = "load_kept", effect = "Reads the same objects and allows cache answers that are less than max_age seconds old." },
     { method = "transaction", effect = "Creates a local stage draft. Participants use request IDs in the form release/stage/authority." },
     { method = "parallel", effect = "Returns an Estate with a limit on simultaneous device preparation in a stage." },
     { method = "status", effect = "Reads a recorded stage from the journal without polling devices." },
@@ -2125,6 +2134,18 @@ example = "compose-python-drivers-example"
 snippet = "read_kept"
 terms = ["Driver", "Observation", "Qualification", "Fixture"]
 related = [{ action = "Read with an explicit age limit", target = "bigip_control.adaptor.Device.load_kept" }, { action = "Await a read with an explicit age limit", target = "bigip_control.adaptor.AsyncDevice.load_kept" }]
+
+[entities."bigip_control.driver.CacheStatus"]
+family = "driver-composition"
+context = "Device.caches gives one CacheStatus for each cache in the driver of the device, with an inner cache before the outer one. Use it to see if a cache helps a query."
+effect_title = "Read the counts of a cache"
+effect = ":meth:`Device.caches <bigip_control.adaptor.Device.caches>` makes no device request. While ``writes`` is more than zero, a write runs or is in doubt and the device answers each read. :meth:`Device.clear_caches <bigip_control.adaptor.Device.clear_caches>` empties the caches after a change by another program."
+usage = "The async fixture reads through one cache. Its kept answer is a hit, and its fresh load asks the source."
+diagram = "python-driver-reads"
+example = "compose-python-drivers-example"
+snippet = "read_kept"
+terms = ["Driver", "Observation", "Fixture"]
+related = [{ action = "Make the cache", target = "bigip_control.driver.CachedDriver" }, { action = "Permit an answer of the cache", target = "bigip_control.adaptor.Device.load_kept" }]
 
 [families.providers-journal]
 title = "Supply a journal"
