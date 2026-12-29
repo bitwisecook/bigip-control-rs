@@ -39,6 +39,7 @@ pub mod driver;
 pub mod model;
 pub mod observation;
 pub mod onboarding;
+pub mod projected_inventory;
 mod read_error;
 pub use read_error::ReadError;
 pub mod run_review;

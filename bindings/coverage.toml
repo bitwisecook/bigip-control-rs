@@ -5868,11 +5868,8 @@ scope = "Combine projected captures of the same member and inspect their objects
 owner = "SDK observation integration"
 
 [parity_contract.open]
-tcl = "Expose a snapshot handle and direct links through the native Tcl package."
-ruby = "Expose the owned snapshot and direct links through the native extension."
 java = "Expose the owned snapshot and direct links through JNI."
 kotlin = "Wrap the JNI snapshot and direct links in Kotlin."
-wasm = "Exercise offline snapshot assembly and links in WASM. A native host remains required for live REST acquisition."
 
 [parity_contract.bindings.rust]
 symbol = "ProjectedSnapshot::new"
@@ -5913,6 +5910,21 @@ fixture = "bindings/js/test/transport/driver.test.mjs"
 symbol = "InventorySnapshot"
 source = "bindings/js/driver/inventory.mts"
 fixture = "bindings/js/test/transport/inventory.types.mts"
+
+[parity_contract.bindings.ruby]
+symbol = "RestDriver#inventory_snapshot"
+source = "bindings/ruby/lib/bigip/adaptor/inventory.rb"
+fixture = "bindings/ruby/test/transport/driver_test.rb"
+
+[parity_contract.bindings.tcl]
+symbol = "RestDriver inventory_snapshot"
+source = "bindings/tcl/driver/rest.tcl"
+fixture = "bindings/tcl/tests/driver/test-raw.tcl"
+
+[parity_contract.bindings.wasm]
+symbol = "NativeProjectedSnapshot::from_documents"
+source = "bindings/wasm/src/front.rs"
+fixture = "bindings/wasm/test/adaptor/projected-inventory.mjs"
 
 [[parity_contract]]
 id = "adaptor.inventory-paging"
@@ -5983,6 +5995,11 @@ fixture = "bindings/js/test/transport/driver.test.mjs"
 symbol = "InventoryScan.page"
 source = "bindings/js/driver/inventory.mts"
 fixture = "bindings/js/test/transport/inventory.types.mts"
+
+[parity_contract.bindings.wasm]
+symbol = "NativeInventoryScan::continue_page"
+source = "bindings/wasm/src/front.rs"
+fixture = "bindings/wasm/test/adaptor/archive.mjs"
 
 [[parity_contract]]
 id = "adaptor.scoped-inventory-refresh"

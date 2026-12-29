@@ -9,7 +9,7 @@ import type { Credential, DriverSettings } from "../adaptor/drivers.mjs";
 import type { DriverTree } from "../driver/composition.mjs";
 import type { FixtureAnswer } from "../adaptor/fixture.mjs";
 import type { SyncOptions } from "../adaptor/run.mjs";
-import { inventoryCaptures, inventoryOf, inventorySelection, inventorySnapshotOf, syncInventorySetOf } from "../driver/inventory.mjs";
+import { inventoryCaptures, inventoryDocument, inventoryOf, inventorySelection, inventorySnapshotOf, syncInventorySetOf } from "../driver/inventory.mjs";
 import type { InventoryRequest, InventorySet, InventorySnapshot, RestInventory } from "../driver/inventory.mjs";
 import { applicationsOf, checkOf, declaredPath, readOf } from "../driver/declared.mjs";
 import type {
@@ -119,6 +119,11 @@ export class RestDriver extends ConnectedDriver {
   /** Read the two legs of each connection to a listener port, from 0 to 65535. */
   sampleConnections(listenerPort: number, options?: SyncDriverOptions): ConnectionSample {
     return raw(this, "connection_sample", { listener_port: portOf(listenerPort) }, options, connectionSampleOf);
+  }
+
+  /** Read one projection as a portable document for an offline SDK consumer. */
+  inventoryDocument(request: InventoryRequest, options?: SyncDriverOptions): string {
+    return raw(this, "rest_inventory", inventorySelection(request), options, inventoryDocument);
   }
 
   /** Capture a retained inventory set in one native wait. */

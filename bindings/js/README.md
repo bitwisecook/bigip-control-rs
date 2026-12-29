@@ -759,6 +759,11 @@ A null continuation means the observed rows are exhausted. Read
 Projected REST captures leave coverage unproved. The sync entry exposes the same
 snapshot and scan types and acquires the snapshot without a Promise.
 
+Use `rest.inventoryDocument(request)` to export one projected read as tagged
+JSON with its original generation numbers. The browser WASM SDK can combine
+documents from one authority and member using
+[the offline snapshot API](../wasm/docs/archive-observation.md#join-projected-rest-evidence-from-a-native-host).
+
 ### Refresh selected inventory collections
 
 Keep an inventory set when audit events or another caller identify which

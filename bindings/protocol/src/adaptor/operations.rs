@@ -124,6 +124,9 @@ mod tests {
             "fields": ["interval"], "page_size": 2, "max_rows": 2
         });
         let result = invoke_value_over("rest_inventory", input.clone(), Device::default()).unwrap();
+        let imported = crate::projected_inventory::read_document(&result.to_string()).unwrap();
+        assert_eq!(crate::projected_inventory::document(&imported), result);
+        assert!(!imported.observations[0].provenance.complete);
         assert_eq!(result["member"], "machineId:lab");
         assert_eq!(result["observations"][0]["revision"], "9007199254740993");
         assert_eq!(

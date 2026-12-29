@@ -255,6 +255,12 @@ test("native snapshot scans page through pinned observations without another exc
     assert.equal(calls.length, before);
   }
   assert.equal(calls.filter(target => target.includes("/mgmt/tm/ltm/")).length, 4);
+  const exported = JSON.parse(await asynchronous.inventoryDocument(requests[0]));
+  const syncExported = JSON.parse(synchronous.inventoryDocument(requests[1]));
+  assert.equal(exported.member, "machineId:lab");
+  assert.equal(exported.observations.find(row => row.key.name === "/Common/back").revision, "9007199254740993");
+  assert.equal(syncExported.observations[0].fields["default-pool"].value.value, "/Common/back");
+
 
   const before = calls.length;
   const aborted = AbortSignal.abort(new Error("stop capture"));
