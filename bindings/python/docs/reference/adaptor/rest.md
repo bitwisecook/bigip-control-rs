@@ -115,3 +115,28 @@ resume only its original scan, even when two scans share a revision. A `None`
 continuation marks exhaustion of the local scan.
 Check `scan.has_coverage` separately to see whether the source proved coverage.
 A timed-out page leaves its input cursor usable for retry.
+
+## Refresh selected inventory collections
+
+Use `inventory_set` to capture a fixed plan on one REST member. Call
+`refresh` with the exact kinds and partitions affected by an audit event. It
+rereads those collections with the original field projections and row budgets,
+then publishes one revision. A failed or timed-out refresh leaves the previous
+revision available.
+
+```python
+from bigip_control.driver.rest import InventoryRequest, InventoryScope, inventory_set
+
+captured = inventory_set(driver, [
+    InventoryRequest("east-a", "ltm/pool", "Common", ("description",)),
+])
+scope = InventoryScope("ltm/pool", "Common")
+captured.refresh([scope], timeout=3)
+snapshot = captured.snapshot()
+pool_capture = captured.projection(scope)
+```
+
+`snapshot` opens an immutable view for local scans and links. `projection`
+returns one collection's retained observations and original capture time.
+Both operations are local. Earlier snapshots, scans and projections can
+outlive the set. Each continuation belongs to the scan that produced it.

@@ -10,8 +10,8 @@ from datetime import datetime, timezone
 from typing import Literal
 
 from bigip_control._native import (
-    Key, Observation, Providers, RestDriver, View, _ProjectedSnapshot, inventory_rest,
-    inventory_snapshot_rest,
+    Key, Observation, Providers, RestDriver, View, _InventorySet, _ProjectedSnapshot,
+    inventory_rest, inventory_set_rest, inventory_snapshot_rest,
 )
 from bigip_control._native import (
     InventoryCursor as InventoryCursor,
@@ -90,11 +90,13 @@ def inventory(
     row does not establish absence. The result owns its observations.
     """
     request = InventoryRequest(authority, kind, partition, fields, page_size, max_rows)
-    scope, member, version, build, millis, observations = inventory_rest(
-        driver, *request._projection(), providers, timeout,
-    )
+    return _capture(inventory_rest(driver, *request._projection(), providers, timeout))
+
+
+def _capture(reply: tuple[str, str, str, str, int, list[Observation]]) -> RestInventory:
+    authority, member, version, build, millis, observations = reply
     return RestInventory(
-        scope, member, version, build, datetime.fromtimestamp(millis / 1000, tz=timezone.utc), tuple(observations),
+        authority, member, version, build, datetime.fromtimestamp(millis / 1000, tz=timezone.utc), tuple(observations),
     )
 
 
@@ -178,10 +180,65 @@ def inventory_snapshot(
     snapshot = inventory_snapshot_rest(
         driver, [request._projection() for request in projections], providers, timeout,
     )
+    return _snapshot(snapshot)
+
+
+def _snapshot(snapshot: _ProjectedSnapshot) -> InventorySnapshot:
     return InventorySnapshot(
         snapshot.view, snapshot.member, snapshot.version, snapshot.build,
         datetime.fromtimestamp(snapshot.read_at_ms / 1000, tz=timezone.utc), snapshot,
     )
+
+
+@dataclass(frozen=True)
+class InventoryScope:
+    """One exact collection in an inventory set's original plan."""
+
+    kind: str
+    partition: str
+
+
+@dataclass(frozen=True)
+class InventorySet:
+    """A fixed capture plan with a connection to one verified REST member."""
+
+    _native: _InventorySet = field(repr=False)
+
+    def refresh(self, scopes: Sequence[InventoryScope], *, timeout: float | None = None) -> None:
+        """Reread the selected collections and publish one revision on success.
+
+        An empty selection makes no device request. A failed or timed-out
+        refresh retains the previous revision. A concurrent call may report
+        that the set is busy.
+        """
+        self._native.refresh([(scope.kind, scope.partition) for scope in scopes], timeout)
+
+    def snapshot(self, *, timeout: float | None = None) -> InventorySnapshot:
+        """Open an immutable snapshot for local queries, without a device request."""
+        return _snapshot(self._native.snapshot(timeout))
+
+    def projection(self, scope: InventoryScope) -> RestInventory:
+        """Copy one retained capture and its observation time, without device I/O."""
+        return _capture(self._native.projection(scope.kind, scope.partition))
+
+
+def inventory_set(
+    driver: RestDriver,
+    projections: Sequence[InventoryRequest],
+    *,
+    providers: Providers | None = None,
+    timeout: float | None = None,
+) -> InventorySet:
+    """Capture a fixed plan of distinct collections for one authority.
+
+    Refresh reuses the same connection, field projections and row budgets.
+    Returned snapshots and projections can outlive the set.
+    """
+    if not projections:
+        raise ValueError("an inventory set needs a collection")
+    return InventorySet(inventory_set_rest(
+        driver, [request._projection() for request in projections], providers, timeout,
+    ))
 
 
 @dataclass(frozen=True)

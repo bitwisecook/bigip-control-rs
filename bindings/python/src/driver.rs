@@ -5,14 +5,18 @@
 
 use std::collections::BTreeMap;
 use std::num::NonZeroUsize;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, MutexGuard, TryLockError};
 use std::time::SystemTime;
 
 use bigip_control::{
     Call, Class, Delivery, Kind, Problem,
     blocking::Providers,
-    inventory::{Continuation, Inventory, LinkReason, ProjectedSnapshot, Query},
-    managed::InventoryRequest,
+    inventory::{
+        Continuation, Inventory, InventoryScope, LinkReason, ProjectedInventorySet,
+        ProjectedSnapshot, Query,
+    },
+    managed::{InventoryRequest, ManagedReads, ProjectedInventory},
+    transport::Connection,
 };
 use bigip_control_protocol::{
     ConnectedDriver, Failure,
@@ -27,7 +31,7 @@ use pyo3::types::PyTuple;
 
 use crate::call::{async_in_sync, wait};
 use crate::connection::{PyArchiveDriver, PyProviders, PyRestDriver, PyTmshDriver};
-use crate::error::raise_record;
+use crate::error::{raise, raise_record};
 use crate::exchange::capture;
 use crate::key::PyKey;
 use crate::observation::PyObservation;
@@ -150,14 +154,18 @@ pub(crate) fn inventory_rest(
             .rest_inventory(&request)
             .map_err(|error| Failure::from(Problem::from(error)))
     })?;
-    Ok((
+    Ok(inventory_reply(result))
+}
+
+fn inventory_reply(result: ProjectedInventory) -> InventoryReply {
+    (
         result.authority,
         result.identity.member,
         result.identity.version,
         result.identity.build,
         inventory_time(result.read_at),
         result.observations.into_iter().map(PyObservation).collect(),
-    ))
+    )
 }
 
 type InventoryProjection = (String, String, String, Vec<String>, usize, usize);
@@ -197,17 +205,23 @@ fn read_inventory<R: Send + 'static>(
     }
     let driver = ConnectedDriver::Rest(connection.0.clone());
     let providers = shared(providers);
+    wait_inventory(py, timeout, move |call| {
+        let gate = Gate::new(call.clone(), call.clone());
+        read(&session(&driver, &providers, &gate)?, call)
+    })
+}
+
+fn wait_inventory<R: Send + 'static>(
+    py: Python<'_>,
+    timeout: Option<f64>,
+    work: impl FnOnce(&Call) -> Result<R, Failure> + Send + 'static,
+) -> PyResult<R> {
     let (result, raised) = wait(
         py,
         timeout,
         false,
         || None,
-        move |call| {
-            let gate = Gate::new(call.clone(), call.clone());
-            Ok(capture(|| {
-                read(&session(&driver, &providers, &gate)?, call)
-            }))
-        },
+        move |call| Ok(capture(|| work(call))),
     )?;
     result.map_err(|failure| {
         let error = raise_record(py, &failure.record().to_string());
@@ -220,7 +234,7 @@ fn read_inventory<R: Send + 'static>(
 
 /// The native view and direct relationship lookups of combined REST captures.
 #[pyclass(frozen, module = "bigip_control._native", name = "_ProjectedSnapshot")]
-pub(crate) struct PyProjectedSnapshot(ProjectedSnapshot);
+pub(crate) struct PyProjectedSnapshot(Arc<ProjectedSnapshot>);
 
 type PySnapshotLink<'py> = (Option<Bound<'py, PyAny>>, Option<&'static str>);
 
@@ -260,7 +274,7 @@ impl PyProjectedSnapshot {
         fields: Option<Vec<String>>,
         timeout: Option<f64>,
     ) -> PyResult<PyInventoryScan> {
-        let captured = self.0.clone();
+        let captured = Arc::clone(&self.0);
         let query = Query {
             kind: Kind::new(kind),
             partition,
@@ -393,8 +407,135 @@ pub(crate) fn inventory_snapshot_rest(
             .collect::<Result<Vec<_>, _>>()
             .map_err(|error| Failure::from(Problem::from(error)))?;
         ProjectedSnapshot::new(call, captures)
+            .map(Arc::new)
             .map(PyProjectedSnapshot)
             .map_err(Failure::from)
+    })
+}
+
+/// Retains the fixed projections and native REST connection for scoped refresh.
+#[pyclass(frozen, module = "bigip_control._native", name = "_InventorySet")]
+pub(crate) struct PyInventorySet {
+    connection: Connection,
+    set: Arc<Mutex<ProjectedInventorySet>>,
+}
+
+fn lock_inventory(
+    set: &Mutex<ProjectedInventorySet>,
+) -> Result<MutexGuard<'_, ProjectedInventorySet>, Problem> {
+    set.try_lock().map_err(|error| {
+        let (class, code, message) = match error {
+            TryLockError::WouldBlock => (
+                Class::Exhausted,
+                "bigip.inventory.busy",
+                "inventory refresh is in progress",
+            ),
+            TryLockError::Poisoned(_) => (
+                Class::Internal,
+                "bigip.inventory.lock",
+                "inventory set is unavailable",
+            ),
+        };
+        Problem::new(class, code, message)
+    })
+}
+
+#[pymethods]
+impl PyInventorySet {
+    #[pyo3(signature = (scopes, timeout=None))]
+    fn refresh(
+        &self,
+        py: Python<'_>,
+        scopes: Vec<(String, String)>,
+        timeout: Option<f64>,
+    ) -> PyResult<()> {
+        let mut current = lock_inventory(&self.set).map_err(|error| raise(py, &error.into()))?;
+        let mut candidate = current.clone();
+        let connection = self.connection.clone();
+        let scopes = scopes
+            .into_iter()
+            .map(|(kind, partition)| InventoryScope {
+                kind: Kind::new(&kind),
+                partition,
+            })
+            .collect::<Vec<_>>();
+        // A timed-out worker owns only the candidate and cannot publish it later.
+        *current = wait_inventory(py, timeout, move |call| {
+            let reader = ManagedReads::pinned(connection, candidate.identity().clone());
+            candidate.refresh(call, &reader, &scopes)?;
+            Ok(candidate)
+        })?;
+        Ok(())
+    }
+
+    #[pyo3(signature = (timeout=None))]
+    fn snapshot(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<PyProjectedSnapshot> {
+        let set = Arc::clone(&self.set);
+        wait(
+            py,
+            timeout,
+            false,
+            || None,
+            move |call| Ok(PyProjectedSnapshot(lock_inventory(&set)?.snapshot(call)?)),
+        )
+    }
+
+    fn projection(
+        &self,
+        py: Python<'_>,
+        kind: &str,
+        partition: String,
+    ) -> PyResult<InventoryReply> {
+        let scope = InventoryScope {
+            kind: Kind::new(kind),
+            partition,
+        };
+        let set = lock_inventory(&self.set).map_err(|error| raise(py, &error.into()))?;
+        let capture = set.projection(&scope).ok_or_else(|| {
+            raise(
+                py,
+                &Problem::new(
+                    Class::NotFound,
+                    "bigip.inventory.scope",
+                    "inventory scope was not captured",
+                )
+                .into(),
+            )
+        })?;
+        Ok(inventory_reply(capture.clone()))
+    }
+}
+
+#[pyfunction]
+#[pyo3(signature = (driver, projections, providers=None, timeout=None))]
+pub(crate) fn inventory_set_rest(
+    py: Python<'_>,
+    driver: &PyRestDriver,
+    projections: Vec<InventoryProjection>,
+    providers: Option<&PyProviders>,
+    timeout: Option<f64>,
+) -> PyResult<PyInventorySet> {
+    if projections.is_empty() {
+        return Err(PyValueError::new_err("an inventory set needs a collection"));
+    }
+    let connection = driver.primary_connection();
+    if connection.1 || providers.is_some_and(|p| p.1) {
+        return Err(async_in_sync(py));
+    }
+    let connection = connection.0.clone();
+    let providers = shared(providers);
+    let requests = projections
+        .into_iter()
+        .map(inventory_request)
+        .collect::<PyResult<Vec<_>>>()?;
+    wait_inventory(py, timeout, move |call| {
+        providers.configure_connection(&connection);
+        let reader = ManagedReads::connect(call, connection.clone())?;
+        let set = ProjectedInventorySet::capture(call, &reader, requests)?;
+        Ok(PyInventorySet {
+            connection,
+            set: Arc::new(Mutex::new(set)),
+        })
     })
 }
 
