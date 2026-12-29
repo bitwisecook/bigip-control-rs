@@ -5749,7 +5749,7 @@ manual = "bindings/go/docs/reference/adaptor/index.html#verify-a-fleet-tls-rollo
 symbol = "bigip_control.tls_rollout.verify_rollout"
 source = "bindings/python/python/bigip_control/tls_rollout.py"
 fixture = "bindings/python/tests/adaptor/test_tls_rollout.py"
-manual = "bindings/python/docs/reference/adaptor/index.md#verify-a-fleet-tls-rollout"
+manual = "bindings/python/docs/reference/adaptor/index.html#verify-a-fleet-tls-rollout"
 
 [[parity_contract]]
 id = "execution.preview"
