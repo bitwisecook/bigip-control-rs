@@ -1137,6 +1137,12 @@ facts = { class = "stale", advice = "refresh", template = "the continuation belo
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.inventory.document"
+facts = { class = "invalid", advice = "never", template = "the projected inventory document contains invalid capture metadata or observations" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.inventory.duplicate"
 facts = { class = "integrity", advice = "operator-action", template = "the observation contains conflicting records for one inventory key" }
 
@@ -1145,6 +1151,12 @@ part = "errors"
 record = "code"
 id = "bigip.inventory.scope"
 facts = { class = "invalid", advice = "never", template = "inventory requires a concrete kind and an exact partition name if supplied" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.inventory.search"
+facts = { class = "invalid", advice = "never", template = "the inventory search has invalid criteria or comparison values" }
 
 [[record]]
 part = "errors"
