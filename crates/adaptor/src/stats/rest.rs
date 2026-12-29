@@ -24,7 +24,9 @@ use bigip_profiler::{
 use bigip_transport::{HttpExchange, HttpRequest};
 use serde::Serialize;
 
+mod async_connection;
 mod connection_filter;
+pub use async_connection::lookup_connections_over;
 pub use connection_filter::{
     ConnectionEnd, ConnectionLookup, ConnectionLookupSample, EndpointMatch,
 };
@@ -180,32 +182,17 @@ impl<E: HttpExchange> RestSamples<E> {
         limit: Option<NonZeroUsize>,
         matches: impl Fn(&Connection) -> bool,
     ) -> Result<(Vec<Connection>, Option<String>), Problem> {
-        // A literal percent in an address is the route-domain delimiter, not a URI escape.
-        let escaped = options.replace('%', "%25");
-        let path = format!("{CONNECTION_STATS}?options={escaped}");
+        let path = connection_path(options);
         self.read(call, &path, |body, warning| {
             let link = body.get("selfLink")?.as_str()?;
-            let target = self.driver.exchange().page_path(link)?;
-            if !connection_scope(&target, options) || !connection_envelope(body) {
-                return None;
-            }
-            let Some(entries) = body.get("entries") else {
-                return Some(Ok((Vec::new(), warning)));
-            };
-            let count = entries.as_object()?.len();
-            if let Some(limit) = limit.filter(|limit| count > limit.get()) {
-                return Some(Err(Problem::new(
-                    Class::Invalid,
-                    "bigip.connection.row-limit",
-                    format!("the device returned {count} connections, exceeding the row budget of {limit}"),
-                )
-                .delivered(Delivery::Answered)));
-            }
-            let rows = decode_connection_rows(body)?
-                .into_iter()
-                .map(connection)
-                .collect::<Option<Vec<_>>>()?;
-            rows.iter().all(matches).then_some(Ok((rows, warning)))
+            connection_rows(
+                body,
+                &self.driver.exchange().page_path(link)?,
+                options,
+                limit,
+                matches,
+            )
+            .map(|rows| rows.map(|rows| (rows, warning)))
         })?
     }
 
@@ -312,6 +299,40 @@ pub(crate) fn utc(time: SystemTime) -> Option<String> {
     let (hour, minute, second) = (rest / 3_600, rest / 60 % 60, rest % 60);
     (year <= 9_999)
         .then(|| format!("{year:04}-{month:02}-{date:02}T{hour:02}:{minute:02}:{second:02}Z"))
+}
+
+fn connection_path(options: &str) -> String {
+    // A literal percent in an address is the route-domain delimiter, not a URI escape.
+    format!("{CONNECTION_STATS}?options={}", options.replace('%', "%25"))
+}
+
+fn connection_rows(
+    body: &serde_json::Value,
+    target: &str,
+    options: &str,
+    limit: Option<NonZeroUsize>,
+    matches: impl Fn(&Connection) -> bool,
+) -> Option<Result<Vec<Connection>, Problem>> {
+    if !connection_scope(target, options) || !connection_envelope(body) {
+        return None;
+    }
+    let Some(entries) = body.get("entries") else {
+        return Some(Ok(Vec::new()));
+    };
+    let count = entries.as_object()?.len();
+    if let Some(limit) = limit.filter(|limit| count > limit.get()) {
+        return Some(Err(Problem::new(
+            Class::Invalid,
+            "bigip.connection.row-limit",
+            format!("the device returned {count} connections, exceeding the row budget of {limit}"),
+        )
+        .delivered(Delivery::Answered)));
+    }
+    let rows = decode_connection_rows(body)?
+        .into_iter()
+        .map(connection)
+        .collect::<Option<Vec<_>>>()?;
+    rows.iter().all(matches).then_some(Ok(rows))
 }
 
 /// Verifies the echoed filter on the already origin-checked link. BIG-IP

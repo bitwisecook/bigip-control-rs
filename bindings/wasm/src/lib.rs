@@ -1,13 +1,15 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Offline BIG-IP operations for a browser.
+//! BIG-IP operations for a browser.
 
+mod connection_lookup;
 mod front;
 
 use bigip_control::Report;
 use wasm_bindgen::prelude::*;
 
+pub use connection_lookup::lookup_connections;
 pub use front::{
     NativeAdaptor, NativeDevice, NativeDriver, NativeDrivers, NativeFixture, NativeKey,
     NativeOutcome, NativeRun, NativeTransaction, NativeView, SavedTmstat, use_browser_clock,

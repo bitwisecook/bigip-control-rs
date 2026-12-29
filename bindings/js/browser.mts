@@ -13,6 +13,9 @@ import type { Statistics } from "./adaptor/statistics.mjs";
 import { viewOf } from "./adaptor/view.mjs";
 import type { Field, Value, View } from "./adaptor/view.mjs";
 
+export { BrowserRestDriver } from "./browser-rest.mjs";
+export type { BrowserConnectionReader, BrowserLookupOptions } from "./browser-rest.mjs";
+export type { ConnectionLookup, ConnectionLookupSample, DeviceIdentity } from "./profile/profile.mjs";
 export { planRelease } from "./application/application.mjs";
 export { Declaration, DeclaredPlan } from "./driver/declared.mjs";
 export { Route } from "./driver/rest.mjs";
@@ -31,8 +34,10 @@ export type {
 export const driverCapabilities = Object.freeze({
   /** Reads the bytes of an SCF, a decrypted UCS or a QKView. */
   archive: "read-only",
-  /** iControl REST connections are possible only from a native host. */
+  /** The general iControl REST driver requires a native host. */
   rest: "native-host-required",
+  /** Scoped connection reads over Fetch on a configured HTTPS origin. */
+  connectionLookup: "read-only",
   /** Remote tmsh commands are possible only from a native host. */
   tmsh: "native-host-required",
 } as const);

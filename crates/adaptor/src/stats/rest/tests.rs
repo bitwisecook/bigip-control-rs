@@ -494,3 +494,126 @@ fn a_lookup_checks_its_budget_and_selectors_before_reading() {
         assert_eq!(problem.delivery, Delivery::NotSent);
     }
 }
+
+#[test]
+fn asynchronous_lookup_verifies_its_scope_and_surrounding_identity() {
+    use bigip_transport::page_path;
+    use std::{
+        future::ready,
+        pin::pin,
+        task::{Context, Poll, Waker},
+    };
+
+    let query = ConnectionLookup::new(
+        ConnectionEnd::Listener,
+        EndpointMatch::Port { port: 19_960 },
+        NonZeroUsize::new(1).unwrap(),
+    );
+    let identity = DeviceIdentity {
+        member: "machineId:lab".into(),
+        version: "21.1.0.4".into(),
+        build: "0.0.5".into(),
+    };
+    let normal = evidence(CONNECTION_STATS_KIND, 0);
+    let mut foreign = normal.clone();
+    foreign["selfLink"] = json!(format!("https://other.invalid{CONNECTIONS}"));
+    let mut oversized = normal.clone();
+    let another = oversized["entries"]
+        .as_object()
+        .unwrap()
+        .values()
+        .next()
+        .unwrap()
+        .clone();
+    oversized["entries"]["another"] = another;
+    let version = "/mgmt/tm/sys/version";
+    let member = "/mgmt/tm/cm/device";
+    let all = [version, member, CONNECTIONS, version, member];
+    let through_table = &all[..3];
+    for (body, status, changed, abort_on, expected_paths, expected_code) in [
+        (normal.clone(), 200, false, None, all.as_slice(), None),
+        (
+            normal.clone(),
+            200,
+            true,
+            None,
+            all.as_slice(),
+            Some("bigip.device.identity-changed"),
+        ),
+        (
+            normal.clone(),
+            200,
+            false,
+            Some(CONNECTIONS),
+            through_table,
+            Some("bigip.call.cancelled"),
+        ),
+        (
+            normal,
+            429,
+            false,
+            None,
+            through_table,
+            Some("bigip.rest.429"),
+        ),
+        (
+            oversized,
+            200,
+            false,
+            None,
+            all.as_slice(),
+            Some("bigip.connection.row-limit"),
+        ),
+        (
+            foreign,
+            200,
+            false,
+            None,
+            through_table,
+            Some("bigip.rest.reply"),
+        ),
+    ] {
+        let fixture = Fixture {
+            changes: changed,
+            ..Fixture::new([(CONNECTIONS, status, body)])
+        };
+        let call = Call::new();
+        let mut paths = Vec::new();
+        let result = {
+            let mut lookup = pin!(lookup_connections_over(
+                &call,
+                &identity,
+                query.clone(),
+                |request| {
+                    let result = fixture.exchange(&call, &request);
+                    if abort_on == Some(request.path.as_str()) {
+                        call.cancel();
+                    }
+                    paths.push(request.path);
+                    ready(result)
+                },
+                |link| page_path(link, None),
+            ));
+            let Poll::Ready(result) = lookup
+                .as_mut()
+                .poll(&mut Context::from_waker(Waker::noop()))
+            else {
+                panic!("fixture replies immediately")
+            };
+            result
+        };
+        assert_eq!(paths, expected_paths);
+        if let Some(code) = expected_code {
+            assert_eq!(result.unwrap_err().code, code);
+        } else {
+            let result = result.unwrap();
+            assert_eq!(result.device, identity);
+            assert_eq!(result.query, query);
+            assert_eq!(
+                result.connections[0].origin.as_ref().unwrap().port,
+                Some(19_990)
+            );
+            assert_eq!(result.warning.as_deref(), Some("fixture warning"));
+        }
+    }
+}

@@ -5788,8 +5788,11 @@ rust = "rust:stats::rest::RestSamples::lookup_connections"
 scope = "Read a bounded two-leg connection table through the native REST driver, retaining the device, endpoint roles, route domains, and observation scope."
 owner = "SDK observation integration"
 
-[parity_contract.open]
-wasm = "Qualify a browser-supported transport for scoped live reads."
+[parity_contract.bindings.wasm]
+symbol = "BrowserRestDriver.lookupConnections"
+source = "bindings/js/browser-rest.mts"
+fixture = "bindings/wasm/test/driver/connection-lookup.mjs"
+manual = "bindings/wasm/README.html#look-up-live-connections"
 
 [parity_contract.bindings.javascript]
 symbol = "RestDriver.lookupConnections"

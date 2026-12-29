@@ -4,7 +4,7 @@
 
 [API and driver coverage](../coverage.md)
 
-Build the offline API with the Rust Wasm target and the matching wasm-bindgen CLI.
+Build the browser API with the Rust Wasm target and the matching wasm-bindgen CLI.
 
 ```sh
 rustup target add wasm32-unknown-unknown
@@ -24,8 +24,8 @@ point of your browser bundler.
 <!-- example: source bindings/wasm/examples/model/endpoint.mjs -->
 
 `bigip-control-wasm/browser` parses endpoints and monitor policies, runs estate fixtures,
-plans rollouts and decodes profiling data. It uses only data in memory, so it
-does not use device credentials.
+plans rollouts and decodes profiling data in memory. The separate scoped
+connection reader can reach a device using credentials you provide per read.
 
 The module uses the [shared operation table](../README.md#requests-and-responses).
 To build the API documentation, run
@@ -67,9 +67,9 @@ shows where the cache and selection rule are used.
 The archive driver reads the bytes of a saved configuration. These functions
 are possible only from a native host:
 
-- direct iControl REST requests
+- arbitrary iControl REST requests
 - remote tmsh commands
-- samples of iRule timing and of the connection table from a device
+- live samples of iRule timing
 - reads, checks and changes of a declared application
 - the resolvers that get the value of a secret, and the write of a secret
 
@@ -86,6 +86,41 @@ Use this module as the entry point of your browser bundler. It shows the driver
 availability on the page.
 
 <!-- example: source bindings/wasm/examples/transport/drivers.mjs -->
+
+## Look up live connections
+
+```js
+import init, { lookupConnections } from "bigip-control-wasm";
+import { BrowserRestDriver } from "bigip-control-wasm/browser";
+
+await init();
+const rest = new BrowserRestDriver("https://management.example", {
+  member: "machineId:reviewed-member",
+  version: "21.1.0.4",
+  build: "0.0.5",
+}, lookupConnections);
+const sample = await rest.lookupConnections({
+  endpoints: { listener: { port: 443 }, origin: { ip: "192.0.2.25", port: 8443 } },
+  maxRows: 100,
+}, { token: tokenFromYourApplication, signal: AbortSignal.timeout(5000) });
+console.log(sample.device.member, sample.connections);
+```
+
+Supply the member and running build from your reviewed inventory. A lookup
+takes an explicit `token` or `authorization` header and uses the browser's
+normal HTTPS certificate checks. Fetch goes directly to the configured
+origin. The driver sends no telemetry and uses no SDK-operated service.
+For a cross-origin deployment, the endpoint must allow the page's origin and
+authentication header. Provide `Access-Control-Expose-Headers: X-F5-API-Status`
+to surface the device's warning. If a cross-origin response has no visible
+warning, the result records that the header's visibility is unconfirmed.
+[Browser CORS requirements](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS)
+
+The driver issues bounded GETs without automatic retries. It verifies the
+physical member and build before and after the table, rejects redirects and
+caps each response body at 2 MiB. An oversized or unproved table produces an
+error. See the [shared connection evidence guide](../protocol/docs/connection-sample.md#find-a-flow-across-both-legs)
+for the selector roles and limits of an observation.
 
 ## Preview a REST request target
 
