@@ -678,6 +678,43 @@ pub unsafe extern "C" fn bigip_device_declared_workload(
     })
 }
 
+/// Drafts deployment for one AS3 tenant. No I/O.
+///
+/// # Safety
+/// The document, tenant, owner and any non-null request ID are readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_device_as3_workload(
+    device: Option<&DeviceHandle>,
+    document: *const c_char,
+    tenant: *const c_char,
+    owner: *const c_char,
+    request_id: *const c_char,
+    out: Out<'_, Option<Box<TransactionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let device = device.ok_or_else(|| invalid("missing device"))?;
+        // SAFETY: the caller promises readable text.
+        let (document, tenant, owner, id) = unsafe {
+            (
+                text_in(document, "AS3 declaration")?,
+                text_in(tenant, "AS3 tenant")?,
+                text_in(owner, "owner")?,
+                request_id_of(request_id)?,
+            )
+        };
+        let json = serde_json::from_str(document).map_err(|_| invalid("invalid AS3 JSON"))?;
+        let declaration = bigip_control::application::as3::Declaration::from_json(json)
+            .map_err(|_| invalid("invalid AS3 declaration"))?;
+        Ok(TransactionHandle::new(device.device.as3_workload(
+            &declaration,
+            tenant,
+            owner,
+            id,
+        )?))
+    })
+}
+
 /// Plans irreversible retirement of a Declarative API application. No I/O.
 ///
 /// # Safety
@@ -1110,6 +1147,16 @@ pub extern "C" fn bigip_transaction_load(
     error: ErrorOut<'_>,
 ) -> u32 {
     done(error, || io(tx, call, |tx, call| draft(tx)?.load(call)))
+}
+
+/// Runs native AS3 comparison, which can record state on the device, then loads the baseline.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_transaction_compare(
+    tx: Option<&TransactionHandle>,
+    call: Option<&CallHandle>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    done(error, || io(tx, call, |tx, call| draft(tx)?.compare(call)))
 }
 
 /// The pure preview. It does no I/O.
