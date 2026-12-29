@@ -1,0 +1,16 @@
+digraph python_as3_endpoint_policy {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    service [label="ServiceHttp.policy_endpoint\nService names the declared policy"];
+    policy [label="EndpointPolicy\nSaved strategy and ordered rules"];
+    rule [label="EndpointPolicyRule\nOne declared rule"];
+    condition [label="PolicyCondition\nInspect the condition type"];
+    host [label="PolicyConditionHttpHost\nHost match at a declared event"];
+    compare [label="PolicyCompareString\nComparison operand and values"];
+    action [label="PolicyAction\nInspect the action type"];
+    forward [label="PolicyActionForward\nRead the forwarding selection"];
+    select [label="PolicyActionForwardSelect.pool\nDeclared pool or device link"];
+    service -> policy -> rule;
+    rule -> condition -> host -> compare;
+    rule -> action -> forward -> select;
+}

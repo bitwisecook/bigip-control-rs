@@ -16,6 +16,46 @@ PROTOCOL = tuple(ROOT / "bindings/protocol/src" / name for name in ("lib.rs", "a
 SAFE_INSPECTION = {"GET", "HEAD", "OPTIONS"}
 
 
+# Stable exported namespaces provide an initial grouping. A reviewed contract
+# supplies the narrower layer. The blocking::Device facade spans several
+# layers, so its remaining methods need explicit review.
+RUST_LAYER_NAMESPACES = {
+    "transport": "Transport",
+    "driver": "Driver",
+    "blocking::Driver": "Driver",
+    "blocking::DriverRoute": "Driver",
+    "blocking::ListDriver": "Driver",
+    "blocking::CacheOptions": "Driver",
+    "model": "Model",
+    "field": "Model",
+    "projection": "Model",
+    "tls": "Model",
+    "variable": "Model",
+    "managed": "Adaptor",
+    "files": "Adaptor",
+    "stats": "Adaptor",
+    "blocking::Adaptor": "Adaptor",
+    "blocking::Transaction": "Execution",
+    "blocking::Prepared": "Execution",
+    "blocking::Run": "Execution",
+    "blocking::CommitOutcome": "Execution",
+    "journal": "Execution",
+    "record": "Execution",
+    "order": "Planner",
+    "application": "Application",
+    "application::as3": "Workload engine",
+    "application::declared": "Workload engine",
+    "application::fast": "Workload engine",
+    "application::iapps": "Workload engine",
+    "application::iapps_lx": "Workload engine",
+    "baseline::onboarding": "Onboarding",
+    "estate": "Estate",
+    "blocking::Estate": "Estate",
+    "blocking::EstateTransaction": "Orchestrator",
+    "blocking::PreparedEstate": "Orchestrator",
+}
+
+
 class Crate:
     """The rustdoc JSON of one package, with access to the packages that it re-exports."""
 
@@ -273,6 +313,136 @@ def coverage_summary(items, covered, unavailable):
     return summary
 
 
+def rust_operation_inventory(items, contracts):
+    """Count callable Rust export paths in the supplied Rustdoc inventory.
+
+    Aliases remain separate paths. Trait declarations count their callable
+    members; concrete implementations do not introduce separate contracts.
+    """
+    contract_layers = {}
+    for contract in contracts.values():
+        contract_layers.setdefault(contract["rust"], set()).add(contract["layer"])
+
+    def layer_of(key, parts):
+        if layers := contract_layers.get(key):
+            return next(iter(layers)) if len(layers) == 1 else "Unclassified"
+        for end in range(len(parts) - 1, 0, -1):
+            if layer := RUST_LAYER_NAMESPACES.get("::".join(parts[:end])):
+                return layer
+        return "Unclassified"
+
+    groups = {}
+    unresolved = []
+    implementation_methods = 0
+    for key, entry in sorted(items.items()):
+        if entry["family"] != "Rust API":
+            continue
+        if entry.get("kind") == "external re-export":
+            unresolved.append(key)
+        if entry.get("kind") != "function":
+            continue
+        parts = key.removeprefix("rust:").split("::")
+        if any(part.startswith("impl ") for part in parts):
+            implementation_methods += 1
+            continue
+        matched = key in contract_layers
+        layer = groups.setdefault(layer_of(key, parts), {})
+        namespace = "::".join(parts[:-1]) or "(root)"
+        group = layer.setdefault(namespace, {"total": 0, "matched": 0, "unmatched": []})
+        group["total"] += 1
+        group["matched"] += matched
+        if not matched:
+            group["unmatched"].append(key)
+
+    by_layer = {}
+    for layer, namespaces in sorted(groups.items()):
+        total = sum(group["total"] for group in namespaces.values())
+        matched = sum(group["matched"] for group in namespaces.values())
+        by_layer[layer] = {
+            "total": total, "matched": matched, "unmatched": total - matched,
+            "namespaces": dict(sorted(namespaces.items())),
+        }
+    return {
+        **{heading: sum(bucket[heading] for bucket in by_layer.values())
+           for heading in ("total", "matched", "unmatched")},
+        "by_layer": by_layer,
+        "unresolved_reexports": unresolved,
+        "excluded_trait_implementation_methods": implementation_methods,
+    }
+
+
+def parity_inventory(items, settings, site):
+    """Report reviewed contracts without changing the existing coverage gate."""
+    languages = settings["languages"]
+    owners = settings.get("parity_owners", {})
+    baseline = settings.get("parity_baseline", {}).get("revision")
+    if baseline is not None and not re.fullmatch(r"[a-f0-9]{64}", baseline):
+        raise ValueError("invalid parity baseline revision")
+    if owners.keys() - languages.keys() or not all(owner.strip() for owner in owners.values()):
+        raise ValueError("invalid parity owner")
+    contracts = {}
+    summary = {language: {} for language in languages}
+    for contract in settings.get("parity_contract", ()):
+        key = contract["id"]
+        layer = contract["layer"]
+        rust = contract["rust"]
+        if (key in contracts or not re.fullmatch(r"[a-z][a-z0-9]*(?:[.-][a-z0-9]+)+", key)
+                or not layer.strip() or not rust.startswith("rust:") or rust == "rust:"
+                or not contract["scope"].strip() or not contract["owner"].strip()):
+            raise ValueError(f"invalid or duplicate parity contract: {key}")
+        bindings = contract.get("bindings", {})
+        gaps = contract.get("open", {})
+        if (bindings.keys() | gaps.keys()) - languages.keys():
+            raise ValueError(f"unknown language in parity contract: {key}")
+        if bindings.keys() & gaps.keys() or not all(reason.strip() for reason in gaps.values()):
+            raise ValueError(f"invalid open parity entry: {key}")
+        report = {
+            "layer": layer, "rust": rust, "scope": contract["scope"], "owner": contract["owner"],
+            "rust_inventory": "listed" if rust in items else "not enumerated",
+            "rust_feature": contract.get("rust_feature"),
+            "bindings": {},
+        }
+        for language in languages:
+            binding = bindings.get(language, {})
+            if binding:
+                if binding.keys() - {"symbol", "source", "fixture", "manual"}:
+                    raise ValueError(f"invalid parity entry point fields: {key} {language}")
+                if not binding.get("symbol", "").strip() or not binding.get("source"):
+                    raise ValueError(f"missing parity entry point: {key} {language}")
+                check_source(binding["source"], f"{language} parity entry point")
+                if fixture := binding.get("fixture"):
+                    check_source(fixture, f"{language} parity fixture")
+                if manual := binding.get("manual"):
+                    check_manual(manual, site)
+            # Source links and fixture files establish entry points to review.
+            # Verification at an exact installed, connected or published revision is separate.
+            report["bindings"][language] = {
+                **binding,
+                "owner": owners.get(language, contract["owner"]),
+                "public_api": "present" if binding else "open" if language in gaps else "unreviewed",
+                "gap": gaps.get(language),
+                "installed": "unrecorded",
+                "connected": "unrecorded",
+                "published_docs": "unrecorded",
+            }
+            counts = summary[language].setdefault(layer, {
+                "contracts": 0, "public_api": 0, "open_api": 0, "fixture_source": 0, "manual_source": 0,
+                "installed": 0, "connected": 0, "published_docs": 0,
+            })
+            counts["contracts"] += 1
+            counts["public_api"] += bool(binding)
+            counts["open_api"] += language in gaps
+            counts["fixture_source"] += bool(binding.get("fixture"))
+            counts["manual_source"] += bool(binding.get("manual"))
+        contracts[key] = report
+    return {
+        "baseline_revision": baseline,
+        "contracts": contracts,
+        "summary_by_layer": summary,
+        "rust_operations": rust_operation_inventory(items, contracts),
+    }
+
+
 def audit(rustdoc, settings, site=None, read=lambda _name: None):
     items = inventory(rustdoc, settings, read)
     languages = settings["languages"]
@@ -321,6 +491,7 @@ def audit(rustdoc, settings, site=None, read=lambda _name: None):
         "covered": covered,
         "unavailable": unavailable,
         "summary": coverage_summary(items, covered, unavailable),
+        "parity": parity_inventory(items, settings, site),
     }
 
 
@@ -345,7 +516,12 @@ def check_rest_https_reports(paths, items, settings):
         if record["family"] == "iControl REST" and "items" not in record
     }
     runtimes = settings["rest_https_runtimes"]
-    if missing := set(settings["languages"]) - no_carrier - runtimes.keys():
+    pending = settings.get("rest_https_pending", {})
+    languages = settings["languages"]
+    if (pending.keys() - languages.keys() or pending.keys() & (runtimes.keys() | no_carrier)
+            or not all(reason.strip() for reason in pending.values())):
+        raise ValueError("invalid pending REST HTTPS language")
+    if missing := languages.keys() - no_carrier - runtimes.keys() - pending.keys():
         raise ValueError(f"REST HTTPS runtime matrix is missing native languages: {', '.join(sorted(missing))}")
     expected = {}
     for language, names in runtimes.items():
@@ -382,16 +558,19 @@ def load_inventory(path, site=None, rest_requests=None, rest_https_requests=()):
     data["rest_https_transport"], data["rest_https_matrix"] = check_rest_https_reports(
         rest_https_requests, data["items"], settings
     )
+    data["rest_https_pending"] = settings.get("rest_https_pending", {})
     return data
 
 
-def report_rest_https(reports, matrix):
+def report_rest_https(reports, matrix, pending=None):
     for runtime, keys in sorted(reports.items()):
         label = runtime if runtime in matrix else f"{runtime} (supplemental)"
         print(f"{label}: {len(keys)} REST requests through loopback HTTPS")
     missing = [runtime for runtime, result in matrix.items() if not result["verified"]]
     if missing:
         print(f"REST HTTPS reports pending: {', '.join(missing)}")
+    for language, reason in sorted((pending or {}).items()):
+        print(f"{language}: REST HTTPS matrix qualification open ({reason})")
     return missing
 
 
@@ -399,6 +578,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("rustdoc", type=Path, nargs="?")
     parser.add_argument("--out", type=Path)
+    parser.add_argument("--parity-source", action="store_true",
+                        help="verify the reviewed parity entries without a Rustdoc build")
     parser.add_argument("--site", type=Path, help="verify the native documentation targets")
     parser.add_argument("--rest-requests", type=Path, help="verify the scripted Rust REST request report")
     parser.add_argument("--rest-https-requests", type=Path, action="append", default=[],
@@ -408,12 +589,24 @@ def main():
     parser.add_argument("--require-rest-https-matrix", action="store_true",
                         help="fail if any configured REST HTTPS runtime report is missing")
     args = parser.parse_args()
+    if args.parity_source:
+        if any((args.rustdoc, args.rest_requests, args.rest_https_requests,
+                args.require_complete, args.require_rest_https_matrix)):
+            parser.error("--parity-source checks reviewed source entries only")
+        settings = tomllib.loads(EVIDENCE.read_text())
+        result = parity_inventory({}, settings, args.site)
+        result["rust_operations"] = None
+        if args.out:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        print(f"Verified sources for {len(result['contracts'])} reviewed parity contracts")
+        return
     if args.rustdoc is None:
         if not args.require_rest_https_matrix or any((args.out, args.site, args.rest_requests, args.require_complete)):
             parser.error("supply rustdoc JSON for the API inventory, or check only --require-rest-https-matrix")
         settings = tomllib.loads(EVIDENCE.read_text())
         reports, matrix = check_rest_https_reports(args.rest_https_requests, rest_inventory(), settings)
-        if report_rest_https(reports, matrix):
+        if report_rest_https(reports, matrix, settings.get("rest_https_pending")):
             raise SystemExit(1)
         return
     result = load_inventory(args.rustdoc, args.site, args.rest_requests, args.rest_https_requests)
@@ -425,7 +618,9 @@ def main():
         print(f"{family}: {count}")
     if "rest_request_transport" in result:
         print(f"Rust REST requests through the scripted transport: {len(result['rest_request_transport'])}")
-    missing_https = report_rest_https(result["rest_https_transport"], result["rest_https_matrix"])
+    missing_https = report_rest_https(
+        result["rest_https_transport"], result["rest_https_matrix"], result.get("rest_https_pending")
+    )
     incomplete = False
     for language, families in result["summary"].items():
         covered = sum(counters["covered"] for counters in families.values())
@@ -433,6 +628,26 @@ def main():
         unrecorded = sum(counters["unrecorded"] for counters in families.values())
         print(f"{language}: {covered} covered, {unavailable} documented unavailable, {unrecorded} unrecorded")
         incomplete |= unrecorded != 0
+    parity = result.get("parity", {})
+    if operations := parity.get("rust_operations"):
+        print(f"Rust callable export paths: {operations['total']}, "
+              f"{operations['matched']} matched to parity contracts, {operations['unmatched']} unmatched")
+        for layer, counts in operations["by_layer"].items():
+            print(f"  {layer}: {counts['unmatched']} unmatched of {counts['total']}")
+        if unresolved := operations["unresolved_reexports"]:
+            print(f"Rust re-exports with no resolved item kind: {len(unresolved)}")
+    for language, layers in parity.get("summary_by_layer", {}).items():
+        if not any(counts["public_api"] or counts["open_api"] for counts in layers.values()):
+            continue
+        print(f"{language} parity (reviewed contracts only):")
+        for layer, counts in sorted(layers.items()):
+            print(f"  {layer}: {counts['public_api']}/{counts['contracts']} public API, "
+                  f"{counts['open_api']} open API gaps, "
+                  f"{counts['fixture_source']} fixture sources, {counts['installed']} installed, "
+                  f"{counts['connected']} connected, {counts['published_docs']} published docs")
+    if unmatched := [key for key, row in parity.get("contracts", {}).items()
+                     if row["rust_inventory"] == "not enumerated"]:
+        print(f"Parity Rust exports awaiting inventory reconciliation: {', '.join(unmatched)}")
     for entry in result["unavailable"]:
         print(f"{entry['language']} {entry['family']}: {entry['items']} unavailable ({entry['reason']})")
     if (args.require_complete and incomplete) or (args.require_rest_https_matrix and missing_https):

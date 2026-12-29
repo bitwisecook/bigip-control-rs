@@ -1,0 +1,13 @@
+digraph python_estate_placement_replay {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    definition [label="EstateDefinition\nBinds text and functions"];
+    snapshot [label="EstateSnapshot\nKeeps input and answers"];
+    place [label="place()\nSelects units"];
+    answers [label="answers()\nGives saved responses"];
+    check [label="check()\nValidates proposed changes"];
+    invalid [label="InvalidError\nRefuses an unplaced change"];
+    definition -> snapshot -> place -> check -> invalid;
+    snapshot -> answers;
+    answers -> definition [label="match on reopen"];
+}

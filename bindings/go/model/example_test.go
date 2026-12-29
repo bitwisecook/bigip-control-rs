@@ -12,7 +12,7 @@ import (
 )
 
 func ExampleParseMonitorPolicy() {
-	// The empty client finds the bigip-control-bridge program on PATH.
+	// The zero-value client calls the linked native library.
 	client := bigip.Client{}
 
 	// Read a monitor rule in the syntax of tmsh.

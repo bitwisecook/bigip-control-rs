@@ -1,0 +1,13 @@
+digraph python_native_telemetry_profiles {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    load [label="Device.load\nRead saved profile configuration"];
+    netflow [label="ProfileNetflow\nRead flow record format and sampling"];
+    logging [label="ProfileRequestLog\nRead logging controls"];
+    counters [label="ProfileStatistics\nRead counter names"];
+    analytics [label="ProfileTcpAnalytics\nRead collection dimensions"];
+    load -> netflow;
+    load -> logging;
+    load -> counters;
+    load -> analytics;
+}

@@ -61,7 +61,7 @@ cmd_connection_ssh(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     return made(interp, state, result, CONNECTION, connection, error);
 }
 
-/* connection_shell_over_rest https and connection_asm_shell shell. */
+/* A connection derived from a carrier. */
 static int
 carrier_of(Tcl_Interp *interp, State *state, Tcl_Obj *name,
            bigip_result (*make)(const bigip_connection *, bigip_connection **, bigip_error **))
@@ -74,6 +74,25 @@ carrier_of(Tcl_Interp *interp, State *state, Tcl_Obj *name,
     bigip_error *error = NULL;
     bigip_result result = make(from->pointer, &connection, &error);
     return made(interp, state, result, CONNECTION, connection, error);
+}
+
+int
+cmd_connection_tmsh_over_bash(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    return carrier_of(interp, state, objv[0], bigip_connection_tmsh_over_bash);
+}
+
+int
+cmd_bash_driver(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *ssh = get_handle(interp, state, objv[0], CONNECTION);
+    if (ssh == NULL) {
+        return TCL_ERROR;
+    }
+    bigip_bash_driver *bash = NULL;
+    bigip_error *error = NULL;
+    bigip_result result = bigip_bash_driver_new(ssh->pointer, &bash, &error);
+    return made(interp, state, result, BASH_DRIVER, bash, error);
 }
 
 int
@@ -215,6 +234,84 @@ cmd_driver_archive(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     bigip_result result = bigip_driver_archive_with_options(connection->pointer, texts[0], has_token ? &token : NULL,
                                                             &driver, &error);
     arena_free(&arena);
+    return made(interp, state, result, DRIVER, driver, error);
+}
+
+/* driver_list drivers rule */
+int
+cmd_driver_list(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    if (strcmp(Tcl_GetString(objv[1]), "ordered") != 0) {
+        return invalid(interp, "-rule takes the value ordered");
+    }
+    Tcl_Obj **items;
+    Tcl_Size count;
+    if (Tcl_ListObjGetElements(interp, objv[0], &count, &items) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    if (count == 0 || (size_t) count > SIZE_MAX / sizeof(const bigip_driver *)) {
+        return invalid(interp, "a driver list needs a non-empty list of children");
+    }
+    Arena arena = {0};
+    const bigip_driver **children = arena_alloc(&arena, (size_t) count * sizeof(*children));
+    for (Tcl_Size i = 0; i < count; ++i) {
+        Handle *child = get_handle(interp, state, items[i], DRIVER);
+        if (child == NULL) {
+            arena_free(&arena);
+            return TCL_ERROR;
+        }
+        children[i] = child->pointer;
+    }
+    bigip_driver *driver = NULL;
+    bigip_error *error = NULL;
+    bigip_result result = bigip_driver_list(children, (size_t) count, BIGIP_LIST_ORDERED, &driver, &error);
+    arena_free(&arena);
+    return made(interp, state, result, DRIVER, driver, error);
+}
+
+/* driver_routed primary tmui asm_shell zonerunner_shell: an empty route is unused. */
+int
+cmd_driver_routed(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *primary = get_handle(interp, state, objv[0], DRIVER);
+    if (primary == NULL) {
+        return TCL_ERROR;
+    }
+    void *routes[3] = {NULL, NULL, NULL};
+    for (int i = 0; i < 3; ++i) {
+        if (Tcl_GetCharLength(objv[i + 1]) == 0) {
+            continue;
+        }
+        Handle *route = get_handle(interp, state, objv[i + 1], i == 0 ? DRIVER : CONNECTION);
+        if (route == NULL) {
+            return TCL_ERROR;
+        }
+        routes[i] = route->pointer;
+    }
+    bigip_driver *driver = NULL;
+    bigip_error *error = NULL;
+    bigip_result result = bigip_driver_routed(primary->pointer, routes[0], routes[1], routes[2], &driver, &error);
+    return made(interp, state, result, DRIVER, driver, error);
+}
+
+/* driver_cached driver max_age_ms max_bytes */
+int
+cmd_driver_cached(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *child = get_handle(interp, state, objv[0], DRIVER);
+    uint64_t age, bytes;
+    if (child == NULL ||
+        unsigned_in(interp, objv[1], &age, "the cache age takes a non-negative number of milliseconds") != TCL_OK ||
+        unsigned_in(interp, objv[2], &bytes, "-max-bytes takes a non-negative integer") != TCL_OK) {
+        return TCL_ERROR;
+    }
+    if (bytes > SIZE_MAX) {
+        return invalid(interp, "-max-bytes exceeds the size limit");
+    }
+    const bigip_cache_options options = {.max_age_ms = age, .max_bytes = (size_t) bytes};
+    bigip_driver *driver = NULL;
+    bigip_error *error = NULL;
+    bigip_result result = bigip_driver_cached(child->pointer, &options, &driver, &error);
     return made(interp, state, result, DRIVER, driver, error);
 }
 

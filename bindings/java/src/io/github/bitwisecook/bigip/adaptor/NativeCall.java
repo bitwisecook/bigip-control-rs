@@ -11,6 +11,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.function.Consumer;
 import java.util.function.LongFunction;
 import io.github.bitwisecook.bigip.transport.Callbacks;
 
@@ -57,6 +58,11 @@ final class NativeCall {
      * value of the program, the call is cancelled.
      */
     static <T> BigipFuture<T> start(Executor completion, LongFunction<T> work) {
+        return start(completion, work, value -> {});
+    }
+
+    /** Releases an owned result if cancellation or timeout won the race to complete the future. */
+    static <T> BigipFuture<T> start(Executor completion, LongFunction<T> work, Consumer<T> discard) {
         var future = new BigipFuture<T>(completion);
         var call = new NativeCall();
         future.whenComplete((value, failure) -> call.cancel());
@@ -76,7 +82,7 @@ final class NativeCall {
             final Throwable error = failure;
             Runnable settle = () -> {
                 if (error != null) future.completeExceptionally(error);
-                else future.complete(result);
+                else if (!future.complete(result)) discard.accept(result);
             };
             try {
                 completion.execute(settle);

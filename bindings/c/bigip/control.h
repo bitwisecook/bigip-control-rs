@@ -72,7 +72,12 @@ const char *bigip_error_retry(const bigip_error *error);
 const char *bigip_error_delivery(const bigip_error *error);
 /** The one retry question: true if the same call can run again. */
 bool bigip_error_retryable(const bigip_error *error);
-/** Run of an error in doubt, or NULL. */
+/**
+ * Run ID from an uncertain result or an ended wait, or NULL when the error has no ID.
+ * This string belongs to the error. Copy the ID before calling bigip_error_free().
+ * Reopen it in the same journal with @ref bigip_adaptor_run "bigip_adaptor_run()".
+ * See @ref c_checked_run_lookup "the checked-run example".
+ */
 const char *bigip_error_run(const bigip_error *error);
 /** Attempt of an error in doubt, or NULL. */
 const char *bigip_error_attempt(const bigip_error *error);
@@ -186,6 +191,28 @@ bigip_result bigip_connection_https(const char *authority, const char *account, 
  */
 bigip_result bigip_connection_ssh(const char *authority, const char *account, const char *known_hosts,
                                   bigip_connection **connection, bigip_error **error);
+/** Derives a tmsh-over-Bash connection from native SSH without I/O.
+ * It retains the account and host-key checks. A tmsh-only login is refused on use.
+ * Pass it to bigip_driver_tmsh() and release it with bigip_connection_free().
+ */
+bigip_result bigip_connection_tmsh_over_bash(const bigip_connection *ssh, bigip_connection **connection,
+                                              bigip_error **error);
+
+/** A Bash capability driver. It does not register with an adaptor. */
+typedef struct bigip_bash_driver bigip_bash_driver;
+
+/** Retains an SSH connection and selects its Bash login without I/O. */
+bigip_result bigip_bash_driver_new(const bigip_connection *ssh, bigip_bash_driver **bash,
+                                   bigip_error **error);
+/** Contacts the device to verify its Bash login and read capabilities.
+ * The JSON object has version, protected_input and protected_replies.
+ * Free the reply with bigip_text_free(). NULL providers supply no new credentials.
+ */
+bigip_result bigip_bash_driver_capabilities(const bigip_bash_driver *bash, const bigip_providers *providers,
+                                            const bigip_call *call, char **reply, bigip_error **error);
+/** Releases the caller's Bash capability handle. NULL is safe. */
+void bigip_bash_driver_free(bigip_bash_driver *bash);
+
 /** The device shell and tmsh through the iControl REST driver of an HTTPS connection. */
 bigip_result bigip_connection_shell_over_rest(const bigip_connection *https, bigip_connection **connection,
                                               bigip_error **error);
@@ -248,8 +275,46 @@ bigip_result bigip_driver_archive_with_options(const bigip_connection *connectio
 /** The driver that suits a connection: iControl REST for HTTPS, tmsh for a shell and the archive
  *  driver for a file. */
 bigip_result bigip_driver_of(const bigip_connection *connection, bigip_driver **driver, bigip_error **error);
-/** The tmui driver over an HTTPS connection. Give it to a driver with bigip_driver_set_tmui(). */
+/** The tmui driver over an HTTPS connection. Use it with bigip_driver_routed() or bigip_driver_set_tmui(). */
 bigip_result bigip_driver_tmui(const bigip_connection *connection, bigip_driver **driver, bigip_error **error);
+/** How a driver list routes reads and writes. */
+typedef uint32_t bigip_list_rule;
+enum {
+    /** Read fallback only after no send. Writes use the first driver that can carry the whole
+     * change. If only ordered groups can carry it, the transaction must accept them. */
+    BIGIP_LIST_ORDERED = 0
+};
+
+/** Makes an ordered composition without I/O. Pass a non-empty array of driver handles.
+ * The composition retains the children in array order. Free them or reuse them after this call.
+ * The caller releases the result with bigip_driver_free(). Configure leaf options before wrapping.
+ * The result is for bigip_adaptor_open() through bigip_drivers_add(). */
+bigip_result bigip_driver_list(const bigip_driver *const *children, size_t count, bigip_list_rule rule,
+                               bigip_driver **driver, bigip_error **error);
+
+/** Composes a bare REST or tmsh driver with at least one named route without I/O.
+ * Give NULL for each unused route. The TMUI driver shares the primary HTTPS
+ * connection or its tmsh-over-REST origin. ASM requires bigip_connection_asm_shell()
+ * from the primary tmsh connection. The ZoneRunner shell uses that primary connection.
+ * The result retains its inputs. Free it with bigip_driver_free(). Use it in an adaptor,
+ * list or cache. */
+bigip_result bigip_driver_routed(const bigip_driver *primary, const bigip_driver *tmui,
+                                 const bigip_connection *asm_shell, const bigip_connection *zonerunner_shell,
+                                 bigip_driver **driver, bigip_error **error);
+
+/** Limits for a driver's observation cache. */
+typedef struct {
+    uint64_t max_age_ms; /**< Maximum age in milliseconds. Use zero to require fresh answers. */
+    size_t max_bytes; /**< Approximate byte limit. Use zero to keep no answers. */
+} bigip_cache_options;
+
+/** Makes a cache over a driver without I/O. Pass readable options and a driver.
+ * The result retains the child and copies the options. Free it with bigip_driver_free().
+ * bigip_device_load_kept() can reuse a recent answer. Transactions, readback and recovery use fresh evidence.
+ * Register the result with bigip_drivers_add() for bigip_adaptor_open(). */
+bigip_result bigip_driver_cached(const bigip_driver *driver, const bigip_cache_options *options,
+                                 bigip_driver **cached, bigip_error **error);
+
 /**
  * Gives a REST or tmsh driver the tmui driver of the same device, for the items that only the
  * Configuration utility writes. The tmui driver stays yours.
@@ -259,12 +324,16 @@ bigip_result bigip_driver_set_tmui(bigip_driver *driver, const bigip_driver *tmu
 bigip_result bigip_driver_set_asm(bigip_driver *driver, const bigip_connection *carrier, bigip_error **error);
 /** Gives a tmsh driver a shell of the same device, for ZoneRunner. */
 bigip_result bigip_driver_set_shell(bigip_driver *driver, const bigip_connection *shell, bigip_error **error);
+/** Releases the caller's driver handle. A composition or registration that retained it stays usable. */
 void bigip_driver_free(bigip_driver *driver);
 
+/** Creates an empty authority map. Add a driver for each authority and open an adaptor. */
 bigip_drivers *bigip_drivers_new(void);
-/** Adds a driver at the end of the drivers of an authority. The driver stays yours. */
+/** Adds a driver for an authority and retains it. Pass one leaf or composition for each authority.
+ * Repeated additions for an authority still form an ordered list. */
 bigip_result bigip_drivers_add(bigip_drivers *drivers, const char *authority, const bigip_driver *driver,
                                bigip_error **error);
+/** Releases an authority map. An adaptor already opened with it keeps its own drivers. */
 void bigip_drivers_free(bigip_drivers *drivers);
 
 /** A journal in memory, which ends with the process. */
@@ -312,6 +381,17 @@ bigip_result bigip_driver_invoke(const bigip_driver *driver, const bigip_provide
                                  const char *request, const bigip_call *call, char **reply,
                                  bigip_error **error);
 /**
+ * Runs one offline protocol request in this process, without a driver or transport.
+ * @param request Readable bytes. NULL is permitted when length is zero.
+ * @param length The number of bytes, with no terminator. The protocol limits a request to 16 MiB.
+ * @param reply JSON result or error envelope. Free it with @ref bigip_text_free "bigip_text_free()".
+ * @param error Optional error for a bad input pointer or failure to produce a reply.
+ * @return BIGIP_SUCCEEDED also for a rejected protocol request. Inspect the JSON reply.
+ */
+bigip_result bigip_protocol_invoke(const uint8_t *request, size_t length, char **reply,
+                                   bigip_error **error);
+
+/**
  * Runs the request `estate_preview_drivers` of the binding protocol, as bigip_driver_invoke() does.
  * Each authority has one REST, tmsh or archive driver in the set. The request only reads. After the
  * end of the call, a read that started can continue until its own limit.
@@ -331,6 +411,37 @@ typedef struct bigip_key bigip_key;
 typedef struct bigip_view bigip_view;
 /** The facts about one object from one source. A view lends it. */
 typedef struct bigip_observation bigip_observation;
+/** One bounded REST configuration projection. It owns the observations that it lends. */
+typedef struct bigip_rest_inventory bigip_rest_inventory;
+
+/** Project one concrete REST collection in one partition. */
+typedef struct {
+    const char *authority; /**< Caller-selected configuration authority. */
+    const char *kind; /**< Catalogue kind such as `ltm/pool`. */
+    const char *partition; /**< Exact partition name without a slash. */
+    const char *const *fields; /**< Catalogue field names. NULL is legal for zero fields. */
+    size_t field_count; /**< Zero requests identity and generation only. */
+    size_t page_size; /**< Positive row limit per REST exchange, up to 500. */
+    size_t max_rows; /**< Positive total row budget. An over-budget result fails. */
+} bigip_rest_inventory_request;
+
+/** Reads a projected running inventory for discovery through a native REST driver.
+ * The result preserves selected fields and object generations. It does not prove absence.
+ * Providers and call are optional. Free the result with bigip_rest_inventory_free().
+ */
+bigip_result bigip_driver_inventory_rest(const bigip_driver *driver, const bigip_providers *providers,
+                                          const bigip_rest_inventory_request *request, const bigip_call *call,
+                                          bigip_rest_inventory **inventory, bigip_error **error);
+void bigip_rest_inventory_free(const bigip_rest_inventory *inventory);
+const char *bigip_rest_inventory_authority(const bigip_rest_inventory *inventory);
+const char *bigip_rest_inventory_member(const bigip_rest_inventory *inventory);
+const char *bigip_rest_inventory_version(const bigip_rest_inventory *inventory);
+const char *bigip_rest_inventory_build(const bigip_rest_inventory *inventory);
+/** Time at which this read started, in Unix milliseconds. Zero for NULL. */
+uint64_t bigip_rest_inventory_read_at_ms(const bigip_rest_inventory *inventory);
+size_t bigip_rest_inventory_count(const bigip_rest_inventory *inventory);
+/** A borrowed observation, valid while the inventory is alive, or NULL. */
+const bigip_observation *bigip_rest_inventory_at(const bigip_rest_inventory *inventory, size_t index);
 /** A transaction: a draft bound to a device and its journal. */
 typedef struct bigip_transaction bigip_transaction;
 /** A preview: the changes, the units and the blockers. */
@@ -346,7 +457,39 @@ typedef struct bigip_run_statuses bigip_run_statuses;
 /** The outcome of a run. */
 typedef struct bigip_outcome bigip_outcome;
 
-/** Opens an adaptor for the drivers. NULL providers keep the journal in memory. */
+/**
+ * Opens a C adaptor for the drivers of each authority and the journal of their changes.
+ *
+ * Register each authority with @ref bigip_drivers_add "bigip_drivers_add()". The adaptor
+ * retains its own drivers, so release the input driver list after the call. Use
+ * @ref bigip_adaptor_device "bigip_adaptor_device()" to select the authority for reads and changes.
+ *
+ * The call waits synchronously. Pass NULL for an unlimited wait, or use
+ * @ref bigip_call_new "bigip_call_new()" to set a limit. NULL providers keep the journal
+ * in memory. Use @ref bigip_providers_journal "bigip_providers_journal()" and the same
+ * authority setup when another process must reopen a run.
+ *
+ * Check for `BIGIP_SUCCEEDED` before using the owned adaptor in `*adaptor`. Release it with
+ * @ref bigip_adaptor_free "bigip_adaptor_free()". On `BIGIP_FAILED`, read the available error
+ * with @ref bigip_error_code "bigip_error_code()" and free it with
+ * @ref bigip_error_free "bigip_error_free()". Pass NULL for `error` if you need only the status.
+ *
+ * @anchor c_adaptor_flow
+ * <a href="../docs/design/api/adaptor.html#adaptor-flow-diagram">
+ * <img src="../docs/guides/projection-flow.svg" alt="The adaptor reads through a driver and projects the result into a typed view">
+ * </a>
+ *
+ * <a href="../python-api/glossary.html#term-Authority">Authority</a> ·
+ * <a href="../python-api/glossary.html#term-Journal">Journal</a> ·
+ * <a href="../docs/design/api/adaptor.html">Adaptor design</a>
+ *
+ * @anchor c_adaptor_fixture_open
+ * The fixture registers a REST driver for `east-a`. The `check` helper reads and frees the
+ * error on failure, then exits. The <a href="../bindings/c/docs/check-a-change.html#run-the-checked-change">
+ * complete C example</a> then loads and checks a pool change.
+ *
+ * @snippet adaptor/checked_change.c open-adaptor
+ */
 bigip_result bigip_adaptor_open(const bigip_drivers *drivers, const bigip_providers *providers,
                                 const bigip_call *call, bigip_adaptor **adaptor,
                                 bigip_error **error);
@@ -355,13 +498,25 @@ bigip_result bigip_adaptor_open(const bigip_drivers *drivers, const bigip_provid
  * bigip_logout_wait(). A device, a transaction or a run that it gave stays usable.
  */
 void bigip_adaptor_free(bigip_adaptor *adaptor);
-/** The device of an authority. No I/O. */
+/**
+ * Selects the device of a registered authority without contacting BIG-IP.
+ * On `BIGIP_SUCCEEDED`, the caller owns `*device` and must release it with
+ * @ref bigip_device_free "bigip_device_free()". It remains usable after the adaptor is freed.
+ * An unknown authority returns `BIGIP_FAILED` with error code `bigip.adaptor.authority`.
+ * Use @ref bigip_device_load "bigip_device_load()" to read that authority.
+ */
 bigip_result bigip_adaptor_device(const bigip_adaptor *adaptor, const char *authority,
                                   bigip_device **device, bigip_error **error);
-/** Finds a run by its ID, from this or another process. */
+/**
+ * Opens an owned run handle by its run ID. Use the same durable journal and configured
+ * authorities when reopening from another process. Free the handle with bigip_run_free().
+ */
 bigip_result bigip_adaptor_run(const bigip_adaptor *adaptor, const char *id,
                                const bigip_call *call, bigip_run **run, bigip_error **error);
-/** Finds the durable run for a request ID. */
+/**
+ * Opens the admitted run for a request ID in this adaptor's journal. Use bigip_adaptor_run()
+ * when you have the run ID. Free the returned handle with bigip_run_free().
+ */
 bigip_result bigip_adaptor_run_for_request(const bigip_adaptor *adaptor, const char *request_id,
                                            const bigip_call *call, bigip_run **run, bigip_error **error);
 /** Continues each run of the journal that has no final outcome. */
@@ -371,6 +526,7 @@ size_t bigip_run_statuses_count(const bigip_run_statuses *statuses);
 const bigip_run_status *bigip_run_statuses_at(const bigip_run_statuses *statuses, size_t index);
 void bigip_run_statuses_free(bigip_run_statuses *statuses);
 
+/** Releases the caller's device handle returned by bigip_adaptor_device(). Accepts NULL. */
 void bigip_device_free(bigip_device *device);
 const char *bigip_device_authority(const bigip_device *device);
 /**
@@ -411,10 +567,42 @@ typedef struct {
 
 /**
  * @anchor device_load_c
- * Loads objects into a view.
+ * Reads objects into an immutable view. The call waits synchronously.
+ *
+ * Select an authority with @ref bigip_adaptor_device "bigip_adaptor_device()". Set the kinds,
+ * keys and paths to follow in @ref bigip_load_options. Keep the options and their inputs alive
+ * until the call returns.
+ *
+ * On `BIGIP_SUCCEEDED`, the caller owns `*view`. Lookups in the view use the loaded evidence
+ * without I/O. Observations from @ref bigip_view_get "bigip_view_get()" and their fields borrow
+ * from the view. Keep the view alive until their last use, then call
+ * @ref bigip_view_free "bigip_view_free()". On `BIGIP_FAILED`, inspect and free any returned
+ * error with @ref bigip_error_code and @ref bigip_error_free.
+ *
+ * @anchor c_device_observation_flow
+ * <a href="../docs/design/object-model.html#observation-flow-diagram">
+ * <img src="../docs/guides/observation-flow.svg" alt="A device load returns evidence in a view">
+ * </a>
+ *
+ * <a href="../python-api/glossary.html#term-Observation">Observation</a> ·
+ * <a href="../python-api/glossary.html#term-View">View</a>
+ *
+ * @anchor c_device_archive_example
+ * The <a href="../bindings/c/docs/read-a-snapshot.html#run-the-archive-example">complete C example</a>
+ * opens a saved SCF. Its helper frees the adaptor after selecting the device. It then loads the
+ * listener and follows the default pool, monitors and rules. The fixture shows
+ * `/Tenant/App/backend`. The `check` helper reports and frees an error, then exits on failure.
+ *
+ * @snippet adaptor/archive.c c-archive-load
  */
 bigip_result bigip_device_load(const bigip_device *device, const bigip_load_options *options,
                                bigip_view **view, bigip_error **error);
+/** Uses the same selection and ownership as bigip_device_load(). That call reads fresh.
+ * This call permits a cached answer if its age is below both `max_age_ms` and the driver's limit.
+ * Use zero for fresh answers. A driver without a cache reads the source directly.
+ * A kept answer describes an earlier observation. Transaction baselines and readback stay fresh. */
+bigip_result bigip_device_load_kept(const bigip_device *device, const bigip_load_options *options,
+                                    uint64_t max_age_ms, bigip_view **view, bigip_error **error);
 /** The software of a device. */
 typedef struct {
     const char *version; /**< Version, such as `21.1.0`. */
@@ -481,6 +669,20 @@ bigip_result bigip_device_software_inventory(const bigip_device *device, const b
  *  Free the result with bigip_text_free(). */
 bigip_result bigip_device_onboarding_extension(const bigip_device *device, const bigip_call *call,
                                                char **json, bigip_error **error);
+/** An owned observation of the installed Declarative Onboarding extension. */
+typedef struct bigip_onboarding_extension bigip_onboarding_extension;
+/** Reads the installed extension. A device without DO gives a not-found error. */
+bigip_result bigip_onboarding_extension_read(const bigip_device *device, const bigip_call *call,
+                                              bigip_onboarding_extension **extension, bigip_error **error);
+/** Frees the extension observation. NULL is safe. */
+void bigip_onboarding_extension_free(bigip_onboarding_extension *extension);
+/** Borrows the version until the extension is freed. NULL if the extension is NULL. */
+const char *bigip_onboarding_extension_version(const bigip_onboarding_extension *extension);
+/** Borrows the newest accepted schema version. NULL if the extension is NULL. */
+const char *bigip_onboarding_extension_schema_current(const bigip_onboarding_extension *extension);
+/** Borrows the oldest accepted schema version. NULL if the extension is NULL. */
+const char *bigip_onboarding_extension_schema_minimum(const bigip_onboarding_extension *extension);
+
 /** Shows what a deployment of the DO document would change, without a change of the device. The JSON
  *  has names and no values. bindings/c/docs/index.md has its members. Free it with bigip_text_free(). */
 bigip_result bigip_device_onboarding_preview(const bigip_device *device, const char *document,
@@ -494,6 +696,32 @@ bigip_result bigip_device_onboarding_changes(const bigip_device *device, const c
  *  unknown), result_code, rolled_back and message_id. Free the result with bigip_text_free(). */
 bigip_result bigip_device_onboarding_task(const bigip_device *device, const char *id,
                                           const bigip_call *call, char **json, bigip_error **error);
+/** An owned result of reading one Declarative Onboarding task. */
+typedef struct bigip_onboarding_task bigip_onboarding_task;
+/** Task states. The unknown state gives no evidence of success. */
+typedef uint32_t bigip_onboarding_task_state;
+enum {
+    BIGIP_ONBOARDING_TASK_UNKNOWN = 0,
+    BIGIP_ONBOARDING_TASK_RUNNING = 1,
+    BIGIP_ONBOARDING_TASK_SUCCEEDED = 2,
+    BIGIP_ONBOARDING_TASK_FAILED = 3,
+};
+/** Reads the result of one task from its UUID on this device. Does not start a task. */
+bigip_result bigip_onboarding_task_read(const bigip_device *device, const char *id,
+                                       const bigip_call *call, bigip_onboarding_task **task, bigip_error **error);
+/** Frees the task observation. NULL is safe. */
+void bigip_onboarding_task_free(bigip_onboarding_task *task);
+/** Borrows the verified UUID until the task is freed. NULL if the task is NULL. */
+const char *bigip_onboarding_task_id(const bigip_onboarding_task *task);
+/** Returns the reported state, or BIGIP_ONBOARDING_TASK_UNKNOWN for NULL. */
+bigip_onboarding_task_state bigip_onboarding_task_get_state(const bigip_onboarding_task *task);
+/** Writes the task body result code when present. Returns false without writing for an absent code or NULL. */
+bool bigip_onboarding_task_result_code(const bigip_onboarding_task *task, uint16_t *value);
+/** True when the response reports rollback. The restore can be incomplete. */
+bool bigip_onboarding_task_rolled_back(const bigip_onboarding_task *task);
+/** Borrows the message identifier until the task is freed. NULL when absent. */
+const char *bigip_onboarding_task_message_id(const bigip_onboarding_task *task);
+
 /** Reads a statistics facet for a kind against a loaded view of this device.
  *  JSON contains authority, samples, unjoined rows and refused fields.
  *  Each sample includes a recursive object key, source, epoch, time_unix_ns
@@ -560,6 +788,7 @@ bigip_result bigip_document_view(const char *engine, const char *authority, cons
  */
 bigip_result bigip_view_document_object(const bigip_view *view, const char *pointer, size_t index,
                                         const bigip_key **key, bigip_error **error);
+/** Releases the view. Observations and other values borrowed from it become invalid. */
 void bigip_view_free(bigip_view *view);
 const char *bigip_view_authority(const bigip_view *view);
 size_t bigip_view_count(const bigip_view *view);
@@ -1030,7 +1259,39 @@ bigip_result bigip_transaction_stored(const bigip_transaction *transaction, char
 /** Reads the baseline of each object that the edits name. */
 bigip_result bigip_transaction_load(bigip_transaction *transaction, const bigip_call *call,
                                     bigip_error **error);
-/** The pure preview. It does no I/O. */
+/**
+ * Previews a transaction against its current baseline without device I/O or run admission.
+ *
+ * Draft the change and use @ref bigip_transaction_load "bigip_transaction_load()" to read
+ * the baseline. `BIGIP_SUCCEEDED` means that the call returned an owned preview in `*preview`.
+ * Check @ref bigip_preview_ready "bigip_preview_ready()" before you proceed.
+ * An unread baseline can give `false` with an empty blocker list. Read the requirements in
+ * @ref bigip_preview_json "bigip_preview_json()", load the baseline and preview again.
+ * If the baseline is loaded, inspect the blockers with @ref bigip_preview_blocker_count
+ * and @ref bigip_preview_blocker_at, then correct the draft or its evidence.
+ *
+ * Free the preview with @ref bigip_preview_free "bigip_preview_free()". If the call returns
+ * `BIGIP_FAILED`, inspect the available error and free it with @ref bigip_error_free "bigip_error_free()".
+ * A ready preview lets you proceed to @ref bigip_transaction_qualify "bigip_transaction_qualify()",
+ * which waits synchronously, can read fresh device evidence and applies no configuration changes.
+ *
+ * @anchor c_transaction_preview_flow
+ * <a href="../docs/design/execution-timelines.html#checked-execution-state">
+ * <img src="../docs/design/diagrams/error-execution-state.svg" alt="A draft and baseline produce a preview before qualification and run admission">
+ * </a>
+ *
+ * <a href="../python-api/glossary.html#term-Baseline">Baseline</a> ·
+ * <a href="../python-api/glossary.html#term-Preview">Preview</a> ·
+ * <a href="../docs/design/execution-timelines.html#preview-and-qualification">Preview and qualification</a>
+ *
+ * @anchor c_transaction_preview_example
+ * Load the fixture baseline and check that the preview has one ready change. At this point
+ * the ratio is still 2 and there is no run. The
+ * <a href="../bindings/c/docs/check-a-change.html#run-the-checked-change">complete C example</a>
+ * then commits ratio 5 and verifies the inverse.
+ *
+ * @snippet adaptor/checked_change.c preview-transaction
+ */
 bigip_result bigip_transaction_preview(const bigip_transaction *transaction,
                                        bigip_preview **preview, bigip_error **error);
 /** Every reason why the end result of the edits is not valid. Pure. */
@@ -1052,7 +1313,11 @@ bigip_result bigip_transaction_accept_ordered(bigip_transaction *transaction,
 /** Refuses every step that has no inverse, also after an accept: bigip.call.irreversible. */
 bigip_result bigip_transaction_forbid_irreversible(bigip_transaction *transaction,
                                                    bigip_error **error);
-/** Reads the footprint again and checks it. No effect. */
+/**
+ * Checks the current evidence and can read the objects that the proposed change affects.
+ * On `BIGIP_SUCCEEDED`, free the returned preview with bigip_preview_free().
+ * This call can refuse a stale proposal before a run is admitted or a change is applied.
+ */
 bigip_result bigip_transaction_qualify(bigip_transaction *transaction, const bigip_call *call,
                                        bigip_preview **preview, bigip_error **error);
 /**
@@ -1063,10 +1328,18 @@ bigip_result bigip_transaction_qualify(bigip_transaction *transaction, const big
  */
 bigip_result bigip_transaction_find_run(bigip_transaction *transaction, const bigip_call *call,
                                         bigip_run **run, bigip_error **error);
-/** Qualifies, admits with the request ID, and gives the run without a wait. */
+/**
+ * Qualifies and admits the change with the request ID. Returns an owned run handle
+ * before waiting for its outcome. Use bigip_run_outcome() to continue the run and
+ * bigip_run_free() after the last use of the handle.
+ */
 bigip_result bigip_transaction_submit(bigip_transaction *transaction, const bigip_call *call,
                                       bigip_run **run, bigip_error **error);
-/** Submits, then waits for the outcome. */
+/**
+ * Submits and waits for an outcome. A cancelled wait can return the admitted run ID
+ * through bigip_error_run(). Use a fresh call and reopen that run to continue it.
+ * Free a returned outcome with bigip_outcome_free().
+ */
 bigip_result bigip_transaction_commit(bigip_transaction *transaction, const bigip_call *call,
                                       bigip_outcome **outcome, bigip_error **error);
 /** Locks, runs each step before the switch, and stops before it. The handle
@@ -1091,7 +1364,10 @@ bigip_result bigip_prepared_commit(bigip_prepared *prepared, const bigip_call *c
 /** Aborts before the switch and gives up the locks. */
 bigip_result bigip_prepared_stop(bigip_prepared *prepared, const bigip_call *call,
                                  bigip_run_status **status, bigip_error **error);
-/** The run, from admission. Returns false before it. */
+/**
+ * Gets an owned handle for the admitted run. Returns false if the handle is unavailable.
+ * The returned handle remains usable after bigip_transaction_free().
+ */
 bool bigip_transaction_run(const bigip_transaction *transaction, bigip_run **run);
 
 /** An estate shares the adaptor's connections and durable journal. */
@@ -1244,7 +1520,8 @@ bigip_result bigip_estate_config_sync_apply(const bigip_estate *estate, const ch
 bigip_result bigip_estate_config_sync_status(const bigip_estate *estate, const char *request_id,
                                              const bigip_call *call, char **json, bigip_error **error);
 
-/** Reads the estate journal's status for an ID as JSON. Free with bigip_text_free(). */
+/** Reads the estate journal's status for an ID as JSON, or gives bigip.estate.not-found.
+ *  Free the JSON with bigip_text_free(). */
 bigip_result bigip_estate_status(const bigip_estate *estate, const char *id, const bigip_call *call,
                                  char **json, bigip_error **error);
 /** Continues unfinished estate stages from the journal after a coordinator stops.
@@ -1274,17 +1551,21 @@ typedef struct {
     bigip_data value; /**< Value of the edit, or NONE. A secret has no value here. */
 } bigip_change;
 
+/** Releases the owned preview and invalidates its borrowed data. Accepts NULL. */
 void bigip_preview_free(bigip_preview *preview);
 /** Digest that a stored preview and an approval name. */
 const char *bigip_preview_digest(const bigip_preview *preview);
-/** True when nothing blocks the change. */
+/** True when the baseline requirements are met and no blocker prevents the change. */
 bool bigip_preview_ready(const bigip_preview *preview);
 /** Whole preview as JSON: changes, units, requirements and blockers. "requirements" is there only
  *  when a load must still read objects, and names each one. */
 const char *bigip_preview_json(const bigip_preview *preview);
+/** Number of changes described in the preview. */
 size_t bigip_preview_change_count(const bigip_preview *preview);
 const bigip_change *bigip_preview_change_at(const bigip_preview *preview, size_t index);
+/** Number of blockers described in the preview. */
 size_t bigip_preview_blocker_count(const bigip_preview *preview);
+/** A blocker lent by the preview. Keep the preview alive while you use the blocker. */
 const bigip_error *bigip_preview_blocker_at(const bigip_preview *preview, size_t index);
 /** Steps that have no inverse. The message of each gives the reason. */
 size_t bigip_preview_irreversible_count(const bigip_preview *preview);
@@ -1304,14 +1585,26 @@ size_t bigip_preview_group_key_count(const bigip_preview *preview, size_t index)
 const bigip_key *bigip_preview_group_key_at(const bigip_preview *preview, size_t index,
                                             size_t key);
 
-/** Frees a run. The run continues. */
+/**
+ * Frees this handle. An admitted run continues. Use bigip_run_stop() to request a safe stop.
+ */
 void bigip_run_free(bigip_run *run);
-/** Run ID. bigip_adaptor_run() finds it from another process. */
+/**
+ * Returns the run ID as a string that belongs to the run handle. Copy it before freeing
+ * the handle. Use the ID with bigip_adaptor_run().
+ */
 const char *bigip_run_id(const bigip_run *run);
-/** The status. It reads only the journal. */
+/**
+ * Reads the run state, attempt count and cause from the journal. Free the returned status
+ * with bigip_run_status_free(). Its ID, state, and cause are borrowed until that free.
+ */
 bigip_result bigip_run_status_of(const bigip_run *run, const bigip_call *call,
                                  bigip_run_status **status, bigip_error **error);
-/** Continues the run until it has an outcome or is in doubt. The limit ends the wait only. */
+/**
+ * Continues the original run or returns its recorded outcome. The call limit applies
+ * to this wait. If the wait ends, use another call for the same run.
+ * Free the returned outcome with bigip_outcome_free().
+ */
 bigip_result bigip_run_outcome(const bigip_run *run, const bigip_call *call,
                                bigip_outcome **outcome, bigip_error **error);
 /** Asks the core to stop the run at the next safe point. */
@@ -1343,8 +1636,10 @@ const bigip_error *bigip_run_status_cause(const bigip_run_status *status);
 /** The actor, the reason, the time "at" in seconds since 1970 and the digest of bigip_run_close() as
  *  JSON, or NULL for a run that nobody closed. The status owns the text. */
 const char *bigip_run_status_closed(const bigip_run_status *status);
+/** Release an owned status and the text and error that it owns. */
 void bigip_run_status_free(bigip_run_status *status);
 
+/** Release an owned outcome and invalidate text borrowed from it. An owned run handle stays valid. */
 void bigip_outcome_free(bigip_outcome *outcome);
 /** True when the run committed. False when the device already had the values. */
 bool bigip_outcome_committed(const bigip_outcome *outcome);

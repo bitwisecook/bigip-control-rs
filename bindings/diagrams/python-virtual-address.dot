@@ -1,0 +1,13 @@
+digraph python_virtual_address {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    checkout [label="Virtual.destination\nCheckout listener, port 443"];
+    health [label="Virtual.destination\nHealth listener, port 8443"];
+    address [label="VirtualAddress\nShared address in route domain 2"];
+    link [label="VirtualAddressLinks.traffic_group\nConfigured group name and link evidence"];
+    group [label="TrafficGroup\nLoaded saved failover configuration"];
+    checkout -> address [label="same IP and route domain"];
+    health -> address [label="same IP and route domain"];
+    address -> link [label="links"];
+    link -> group [label="follow traffic_group"];
+}

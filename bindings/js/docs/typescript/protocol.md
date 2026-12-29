@@ -2,13 +2,23 @@
 
 [TypeScript manual](../../typescript.md#api-reference) · [Source](../../protocol/index.mts)
 
-This subpath is for a tool that speaks the [binding protocol](../../../protocol/docs/README.md), such as a
-bridge to another language. A program uses the classes of `bigip-control`.
+[JavaScript examples](../javascript/protocol.md)
+· [Binding protocol](../../../protocol/docs/README.md)
+
+Use this subpath for a custom integration that needs an offline protocol operation. The calls run synchronously in the Node.js process without
+contacting a device. Use the high-level
+[adaptor](../../README.md#open-an-adaptor) for checked device changes.
+
+<a id="typescript-wire-protocol-flow"></a>
+
+<!-- diagram: linked dynamic-typescript-wire-protocol-flow -->
+
+![The TypeScript overload selects the wire result type from the operation name.](../../../diagrams/wire-protocol-flow.svg)
 
 ## invoke
 
-The operation name selects the types of the request and the result. The function runs an
-operation that needs no device, in the process of your program.
+The overload selects the input and result types by operation name.
+A protocol refusal throws [BigipError](../../../../typescript-api/classes/BigipError.html).
 
 ### monitor_policy
 
@@ -52,19 +62,29 @@ export function invoke(operation: "profile_disassemble", input: string): Disasse
 
 ### Example
 
-```ts
+This complete example selects a result variant by its `mode`.
+
+<a id="read-the-typed-monitor-result"></a>
+
+<!-- example-links: dynamic-typescript-protocol-invoke -->
+
+```typescript
 import { BigipError } from "bigip-control";
 import { invoke } from "bigip-control/protocol";
 
 try {
   // The name of the operation selects the type of the result.
   const policy = invoke("monitor_policy", "/Common/tcp");
-  if (policy.mode === "all_of") console.log(policy.monitors);
+  if (policy.mode === "all_of") console.log(policy.monitors.join(" "));
 } catch (error) {
   if (error instanceof BigipError) console.error(error.code, error.message);
   else throw error;
 }
 ```
+
+Save the code as `typed-monitor-result.mts` and run
+`node typed-monitor-result.mts` with the Node.js binding installed.
+Expect `/Common/tcp`.
 
 ## respond
 
@@ -72,8 +92,13 @@ try {
 export function respond(request: string): string;
 ```
 
-Takes the JSON text of a request, and returns the JSON text of the reply. A refusal is a part of the reply, so
-the function does not throw it.
+Pass the JSON text of the versioned request. The function returns JSON
+text for the response envelope. A protocol refusal appears in the
+returned `error` field. A non-string argument or failure to run the
+module can throw an exception.
+
+[Complete refusal example](../javascript/protocol.md#read-a-protocol-refusal)
+· [Response fields](../../../protocol/docs/README.md#response)
 
 ## Related reference
 

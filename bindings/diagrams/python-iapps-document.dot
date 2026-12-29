@@ -1,0 +1,14 @@
+digraph python_iapps_document {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    parse [label="iapps.parse"];
+    service [label="Service"];
+    link [label="Template reference"];
+    table [label="Table"];
+    row [label="Row"];
+    parse -> service [label="Read local input"];
+    service -> link [label="Read template"];
+    service -> table [label="Read tables"];
+    table -> row [label="Read cells by column order"];
+}

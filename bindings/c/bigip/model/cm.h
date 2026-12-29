@@ -178,15 +178,16 @@ typedef enum bigip_cm_traffic_group_auto_failback_enabled {
     BIGIP_CM_TRAFFIC_GROUP_AUTO_FAILBACK_ENABLED_ENABLED,  /**< `enabled` */
     BIGIP_CM_TRAFFIC_GROUP_AUTO_FAILBACK_ENABLED_DISABLED, /**< `disabled` */
     BIGIP_CM_TRAFFIC_GROUP_AUTO_FAILBACK_ENABLED_FALSE,    /**< `false` */
+    BIGIP_CM_TRAFFIC_GROUP_AUTO_FAILBACK_ENABLED_TRUE,     /**< `true` */
 } bigip_cm_traffic_group_auto_failback_enabled;
 
 static const char *const bigip_cm_traffic_group_auto_failback_enabled_words[] = {
-    "enabled", "disabled", "false"};
+    "enabled", "disabled", "false", "true"};
 
 /** The word of a value, or NULL for BIGIP_CM_TRAFFIC_GROUP_AUTO_FAILBACK_ENABLED_UNRECOGNISED. */
 static inline const char *bigip_cm_traffic_group_auto_failback_enabled_text(
     bigip_cm_traffic_group_auto_failback_enabled value) {
-    return (int)value > 0 && (int)value <= 3
+    return (int)value > 0 && (int)value <= 4
                ? bigip_cm_traffic_group_auto_failback_enabled_words[(int)value - 1]
                : NULL;
 }
@@ -195,7 +196,7 @@ static inline const char *bigip_cm_traffic_group_auto_failback_enabled_text(
 static inline bigip_cm_traffic_group_auto_failback_enabled
 bigip_cm_traffic_group_auto_failback_enabled_from(const char *text) {
     return (bigip_cm_traffic_group_auto_failback_enabled)bigip_model_word(
-        text, bigip_cm_traffic_group_auto_failback_enabled_words, 3);
+        text, bigip_cm_traffic_group_auto_failback_enabled_words, 4);
 }
 
 /** The words of `failover-method` of `cm/traffic-group`. */

@@ -1,0 +1,16 @@
+digraph python_network_observation {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    source [label="Supplied observation source"];
+    load [label="Device.load"];
+    view [label="View.get"];
+    vlan [label="Vlan tag"];
+    self_ip [label="Self address"];
+    trunk [label="Trunk bandwidth"];
+    source -> load [label="Supply facts"];
+    load -> view [label="Read once"];
+    view -> vlan;
+    view -> self_ip;
+    view -> trunk;
+}

@@ -1,0 +1,22 @@
+digraph python_fast_transport_members {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    parser [label="fast.parse
+Read the named template input"];
+    tcp_definition [label="TCP definition
+Typed document root"];
+    udp_definition [label="UDP definition
+Typed document root"];
+    tcp [label="TcpParameters
+Requested listener and member list"];
+    udp [label="UdpParameters
+Requested listener and existing members"];
+    tcp_member [label="TcpParametersPoolMembers
+Read direct addresses and service port"];
+    udp_member [label="UdpParametersExistingPoolMembers
+Read node link and service port"];
+    node_link [label="DeviceLink
+Identifies the existing node"];
+    parser -> tcp_definition -> tcp -> tcp_member;
+    parser -> udp_definition -> udp -> udp_member -> node_link;
+}

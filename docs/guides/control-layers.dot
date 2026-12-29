@@ -1,0 +1,24 @@
+digraph control_layers {
+  graph [rankdir=LR, bgcolor="transparent", pad=0.15, nodesep=0.36, ranksep=0.45];
+  node [shape=box, style="rounded,filled", fontname="sans-serif", fontsize=11, color="#37546b", fillcolor="#edf5fb", fontcolor="#16334a", margin="0.13,0.10"];
+  edge [fontname="sans-serif", fontsize=9, color="#37546b", fontcolor="#16334a"];
+
+  host [label="Host or\nlanguage binding"];
+  estate [label="Application\nand estate"];
+  executor [label="Execution\nand journal"];
+  adaptor [label="Adaptor"];
+  device [label="Device handle\nOne authority"];
+  { rank=same; adaptor; device }
+  model [label="Observations\nand drafts"];
+  driver [label="Native driver", fillcolor="#f5f2e8"];
+  transport [label="Transport", fillcolor="#f5f2e8"];
+
+  host -> estate [label="desired state"];
+  host -> adaptor [label="read"];
+  estate -> executor [label="checked plan"];
+  executor -> adaptor [label="execute unit"];
+  adaptor -> device [label="select authority"];
+  device -> model [label="project read"];
+  device -> driver [label="native operation"];
+  driver -> transport [label="carry request"];
+}

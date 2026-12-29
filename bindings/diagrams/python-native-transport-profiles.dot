@@ -1,0 +1,11 @@
+digraph python_native_transport_profiles {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    load [label="Device.load\nRead the saved configuration"];
+    ip [label="ProfileIpother\nRead the idle timer and IP lifetime settings"];
+    sctp [label="ProfileSctp\nRead liveness and multihoming settings"];
+    ip_parent [label="ProfileIpotherLinks.defaults_from\nInspect the configured IP parent"];
+    sctp_parent [label="ProfileSctpLinks.defaults_from\nInspect the configured SCTP parent"];
+    load -> ip -> ip_parent;
+    load -> sctp -> sctp_parent;
+}

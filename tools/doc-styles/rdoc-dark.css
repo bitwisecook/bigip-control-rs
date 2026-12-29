@@ -1,0 +1,33 @@
+/* SPDX-License-Identifier: MIT */
+
+:root {
+    color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --highlight-color: #f7c96a;
+        --secondary-highlight-color: #d3baff;
+        --text-color: #e8f0f7;
+        --background-color: #131d29;
+        --code-block-background-color: #1b2a3a;
+        --link-color: #9ad8ff;
+        --border-color: #637d94;
+        --scrollbar-thumb-hover-background: #b7c8d8;
+        --table-header-background-color: #263d53;
+        --table-td-background-color: #1b2a3a;
+    }
+
+    .ruby-keyword { color: #ff9a94; }
+    .ruby-constant,
+    .ruby-ivar,
+    .ruby-value { color: #f7c96a; }
+    .ruby-identifier { color: #9ad8ff; }
+    .ruby-comment { color: #b7c8d8; }
+    .ruby-node,
+    .ruby-regexp { color: #d3baff; }
+    .ruby-operator,
+    .ruby-string { color: #a4d5ba; }
+
+    a { text-decoration-color: var(--border-color); }
+}

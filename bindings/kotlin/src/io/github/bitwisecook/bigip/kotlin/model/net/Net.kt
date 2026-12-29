@@ -4640,6 +4640,10 @@ val VlanGroup.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Parti
 val VlanGroup.members: Links<TunnelsTunnel>
     get() = members()
 
+/** member-targets. Each VLAN or tunnel named by the group. */
+val VlanGroup.memberTargets: Links<BigipObject>
+    get() = memberTargets()
+
 /** proxy-excludes. */
 val VlanGroup.proxyExcludes: List<String>?
     get() = proxyExcludes().orElse(null)

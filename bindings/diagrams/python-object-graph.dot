@@ -1,0 +1,21 @@
+digraph python_object_graph {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.32];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    load [label="Device.load\nReads the observations"];
+    view [label="View\nHolds one configuration graph"];
+    ref [label="ObjectRef\nIdentifies the object"];
+    ltm [label="Ltm\nGroups object kinds"];
+    collection [label="Objects\nMaps names to objects"];
+    listener [label="Virtual\nSelects pool and iRules"];
+    rule [label="Rule\nThe attached iRule"];
+    pool [label="Pool\nOwns its members"];
+    members [label="PoolMembers\nSelects pool members"];
+    parts [label="Parts\nLimits collection to one owner"];
+    member [label="PoolMember\nA node and port in a pool"];
+    server [label="Node\nSupplies the server address"];
+    load -> view -> ltm -> collection -> listener;
+    view -> ref;
+    listener -> pool -> members -> member -> server;
+    listener -> rule;
+    members -> parts;
+}

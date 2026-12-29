@@ -789,7 +789,8 @@ pub enum Error {
 }
 
 impl Error {
-    /// The fields of the error.
+    /// The fields of the error. For [`Self::InDoubt`], this describes the
+    /// last attempt. Match the error variant before choosing what to do.
     #[must_use]
     pub fn problem(&self) -> &Problem {
         match self {
@@ -823,7 +824,11 @@ impl Error {
         }
     }
 
-    /// The run, for an error in doubt.
+    /// The recorded run reference in [`Self::InDoubt`]. Use that ID and
+    /// the same journal to reopen the run. If a caller wait ends with
+    /// another error, look for the run on the transaction.
+    ///
+    /// See [inspect or continue a run](../../crates/control/docs/errors-and-recovery.html#inspect-or-continue-a-run).
     #[must_use]
     pub fn run(&self) -> Option<&RunRef> {
         match self {

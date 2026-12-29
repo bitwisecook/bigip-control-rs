@@ -227,6 +227,8 @@ public final class TrafficGroup extends TypedObject implements Named<TrafficGrou
         DISABLED("disabled"),
         /** <code>false</code>. */
         FALSE("false"),
+        /** <code>true</code>. */
+        TRUE("true"),
         ;
 
         private final String text;

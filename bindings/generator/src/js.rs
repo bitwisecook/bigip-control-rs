@@ -191,6 +191,9 @@ fn row(interface: &Interface, field: &Field, shared: &BTreeMap<&[Box<str>], Stri
         let kinds = shared.get(&*field.to).cloned();
         facts.push(format!("to: {}", kinds.unwrap_or_else(|| array(&field.to))));
     }
+    if let Some(filter) = &field.filter {
+        facts.push(format!("filter: {}", quote(filter)));
+    }
     if let Some(link) = &field.through {
         facts.push(format!("through: {}", quote(link)));
     }

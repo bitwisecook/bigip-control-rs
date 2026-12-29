@@ -4,7 +4,6 @@
 //! One device and its ownership claims.
 
 use std::collections::BTreeMap;
-use std::time::Duration;
 
 use bigip_control::application::native::{Document, Placement, Workload, compile};
 use bigip_control::baseline::ProvisionLevel;
@@ -13,7 +12,6 @@ use bigip_control::{Call, Kind, ObjectRef, Read};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
-use crate::cache::PyCacheStatus;
 use crate::call::wait;
 use crate::error::core;
 use crate::key::{KindName, Kinds, PyKey};
@@ -238,8 +236,8 @@ impl PyDevice {
     /// one named `name`, or the `keys`, and every object of each kind that a
     /// `follow` path reaches. `whole` says that the account sees every
     /// partition, so a missing object of a kind read in full is not there.
-    /// `max_age` is the age of the oldest answer of a cache to use.
-    #[pyo3(signature = (kind = None, name = None, *, keys = None, follow = Vec::new(), whole = false, partial = false, max_age = None, timeout = None))]
+    /// Reads the source even with a cached driver.
+    #[pyo3(signature = (kind = None, name = None, *, keys = None, follow = Vec::new(), whole = false, partial = false, timeout = None))]
     #[expect(clippy::too_many_arguments, reason = "the keyword arguments of Python")]
     fn load(
         &self,
@@ -250,9 +248,28 @@ impl PyDevice {
         follow: Vec<String>,
         whole: bool,
         partial: bool,
-        max_age: Option<Duration>,
         timeout: Option<f64>,
     ) -> PyResult<PyView> {
+        self.load_kept(py, kind, name, 0.0, keys, follow, whole, partial, timeout)
+    }
+
+    /// Loads a view allowing kept answers less than `max_age` seconds old.
+    /// The cache's own age limit still applies. Zero always reads the source.
+    #[pyo3(signature = (kind = None, name = None, *, max_age, keys = None, follow = Vec::new(), whole = false, partial = false, timeout = None))]
+    #[expect(clippy::too_many_arguments, reason = "the keyword arguments of Python")]
+    fn load_kept(
+        &self,
+        py: Python<'_>,
+        kind: Option<Kinds>,
+        name: Option<&str>,
+        max_age: f64,
+        keys: Option<Vec<PyKey>>,
+        follow: Vec<String>,
+        whole: bool,
+        partial: bool,
+        timeout: Option<f64>,
+    ) -> PyResult<PyView> {
+        let max_age = crate::connection::cache_age(max_age)?;
         let read = read_of(py, &self.0, kind, name, keys, follow, whole, partial)?;
         let device = self.0.clone();
         let caller = device.place() == CorePlace::Caller;
@@ -261,31 +278,9 @@ impl PyDevice {
             timeout,
             caller,
             || None,
-            move |call| device.load_kept(call, read, max_age.unwrap_or(Duration::MAX)),
+            move |call| device.load_kept(call, read, max_age),
         )
         .map(PyView)
-    }
-
-    /// The key of each object of a kind, without its settings.
-    #[pyo3(signature = (kind, *, timeout = None))]
-    fn names(&self, py: Python<'_>, kind: KindName, timeout: Option<f64>) -> PyResult<Vec<PyKey>> {
-        let device = self.0.clone();
-        let caller = device.place() == CorePlace::Caller;
-        let work = move |call: &Call| device.names(call, &kind.0);
-        let keys = wait(py, timeout, caller, || None, work)?;
-        Ok(keys.into_iter().map(PyKey).collect())
-    }
-
-    /// What each cache of the device holds, with an inner cache before the
-    /// outer one. No I/O to the device.
-    fn caches(&self, py: Python<'_>) -> PyResult<Vec<PyCacheStatus>> {
-        let caches = core(py, self.0.caches())?;
-        Ok(caches.into_iter().map(PyCacheStatus::from).collect())
-    }
-
-    /// Empties each cache of the device.
-    fn clear_caches(&self, py: Python<'_>) -> PyResult<()> {
-        core(py, self.0.clear_caches())
     }
 
     /// Reads a statistics facet for a kind in the supplied configuration view.

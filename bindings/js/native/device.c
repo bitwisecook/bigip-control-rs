@@ -31,22 +31,25 @@ static bool key_arg(napi_env env, const handle *device, napi_value value, arena 
     return true;
 }
 
-/* deviceLoad(sync, call, device, kind, keys, follow, whole, maxAge|null): keys are the texts of key_arg. */
-static napi_value device_load(napi_env env, napi_callback_info info) {
+/* Keys are the texts of key_arg. Only deviceLoadKept supplies an age after whole. */
+static napi_value load_device(napi_env env, napi_callback_info info, bool kept) {
     size_t count = 8;
     napi_value args[8];
     bool sync, ok, array = false;
     wait_call *call;
     uint32_t length = 0;
-    if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok || count < 8 ||
+    if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok || count < (kept ? 8u : 7u) ||
         !form_of(env, args, &sync, &call)) {
         return NULL;
     }
     job *self = new_job(env, OP_LOAD, args[2], H_DEVICE);
     if (self == NULL) return NULL;
     self->call = wait_call_retain(call);
+    if (kept && !count_arg(env, args[7], &self->max_age_ms, "expected a non-negative maximum age in milliseconds")) {
+        job_free(env, self);
+        return NULL;
+    }
     self->load.call = call_of(self->call);
-    self->max_age = BIGIP_ANY_AGE;
     self->kind = optional_text(env, args[3], &self->texts, &ok);
     self->load.kinds = &self->kind;
     self->load.kind_count = self->kind != NULL;
@@ -80,71 +83,15 @@ static napi_value device_load(napi_env env, napi_callback_info info) {
     self->load.keys = (const bigip_key *const *)self->keys;
     self->load.key_count = self->key_count;
     if (!texts_arg(env, args[5], &self->texts, (const char ***)&self->load.follow, &self->load.follow_count) ||
-        napi_get_value_bool(env, args[6], &self->load.whole) != napi_ok ||
-        (!is_nullish(env, args[7]) &&
-         !count_arg(env, args[7], &self->max_age, "the age is a whole number of milliseconds from 0"))) {
+        napi_get_value_bool(env, args[6], &self->load.whole) != napi_ok) {
         job_free(env, self);
         return NULL;
     }
     return run_job(env, self, sync);
 }
 
-/* deviceNames(sync, call, device, kind) gives the keys. */
-static napi_value device_names(napi_env env, napi_callback_info info) {
-    ARGS(4)
-    bool sync;
-    wait_call *call;
-    if (!form_of(env, args, &sync, &call)) return NULL;
-    job *self = new_job(env, OP_NAMES, args[2], H_DEVICE);
-    if (self == NULL) return NULL;
-    self->call = wait_call_retain(call);
-    if ((self->kind = text_arg(env, args[3], &self->texts)) == NULL) {
-        job_free(env, self);
-        return NULL;
-    }
-    return run_job(env, self, sync);
-}
-
-static void set_count(napi_env env, napi_value object, const char *name, uint64_t count) {
-    napi_value value;
-    napi_create_double(env, (double)count, &value);
-    napi_set_named_property(env, object, name, value);
-}
-
-/* deviceCaches(device) gives {entries, bytes, hits, misses, writes} of each cache. */
-static napi_value device_caches(napi_env env, napi_callback_info info) {
-    ARGS(1)
-    handle *device = handle_of(env, args[0], H_DEVICE);
-    if (device == NULL) return NULL;
-    bigip_caches *caches = NULL;
-    bigip_error *error = NULL;
-    if (bigip_device_caches(device->ptr, &caches, &error) != BIGIP_SUCCEEDED) return failed(env, error);
-    napi_value list;
-    const size_t length = bigip_caches_count(caches);
-    napi_create_array_with_length(env, length, &list);
-    for (size_t i = 0; i < length; ++i) {
-        const bigip_cache_status *status = bigip_caches_at(caches, i);
-        napi_value object;
-        napi_create_object(env, &object);
-        set_count(env, object, "entries", status->entries);
-        set_count(env, object, "bytes", status->bytes);
-        set_count(env, object, "hits", status->hits);
-        set_count(env, object, "misses", status->misses);
-        set_count(env, object, "writes", status->writes);
-        napi_set_element(env, list, (uint32_t)i, object);
-    }
-    bigip_caches_free(caches);
-    return pair(env, NULL, list);
-}
-
-static napi_value device_clear_caches(napi_env env, napi_callback_info info) {
-    ARGS(1)
-    handle *device = handle_of(env, args[0], H_DEVICE);
-    if (device == NULL) return NULL;
-    bigip_error *error = NULL;
-    if (bigip_device_clear_caches(device->ptr, &error) != BIGIP_SUCCEEDED) return failed(env, error);
-    return pair(env, NULL, NULL);
-}
+static napi_value device_load(napi_env env, napi_callback_info info) { return load_device(env, info, false); }
+static napi_value device_load_kept(napi_env env, napi_callback_info info) { return load_device(env, info, true); }
 
 /* deviceStatistics(sync, call, device, view, kind) gives the facet as tagged JSON. */
 static napi_value device_statistics(napi_env env, napi_callback_info info) {

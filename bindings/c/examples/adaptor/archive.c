@@ -13,13 +13,16 @@
 #include <inttypes.h>
 
 // Loads all the objects of one kind, and the objects that the links lead to.
-static bigip_view *load_all(const bigip_device *device, const char *kind, const char *const *follow, size_t count) {
-    const bigip_load_options options = {.kinds = &kind, .kind_count = 1, .follow = follow, .follow_count = count};
+// [c-archive-load]
+static bigip_view *load_all(const bigip_device *device, const char *catalogue_kind, const char *const *follow,
+                            size_t count) {
+    const bigip_load_options options = {.kinds = &catalogue_kind, .kind_count = 1, .follow = follow, .follow_count = count};
     bigip_view *view = NULL;
     bigip_error *error = NULL;
     check(bigip_device_load(device, &options, &view, &error), &error);
     return view;
 }
+// [c-archive-load]
 
 // Shows the interval and the timeout of a monitor. A monitor has a struct for its type.
 static void print_monitor(bigip_object any) {

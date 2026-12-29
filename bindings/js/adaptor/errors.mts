@@ -23,7 +23,10 @@ export type RetryAdvice = "never" | "refresh" | "after-delay" | "inspect-attempt
 /** How far a request came. */
 export type Delivery = "not-sent" | "maybe-delivered" | "answered";
 
-/** The handle of a run in an error. `adaptor.run(ref.id)` finds the run from any process. */
+/**
+ * The identifier of an admitted run carried by an error. Pass `id` to `adaptor.run()`
+ * on an adaptor with the same journal. Use a durable journal to reopen it from another process.
+ */
 export interface RunRef {
   readonly id: string;
 }
@@ -157,8 +160,20 @@ const hasBrand = (value: unknown, symbol: symbol): boolean =>
 
 export interface BigipError extends BigipErrorFields {}
 /**
- * The base of every error of the library. `instanceof BigipError` is true for each class, also for a class that
- * extends a built-in type, and for an error of another copy of the package.
+ * The base of the library's structured errors. `instanceof BigipError` also
+ * recognises library errors that extend a built-in type or come from another
+ * copy of this package. Read `kind`, `code` and `delivery` before choosing
+ * what to do next.
+ *
+ * The typed browser helpers raise structured JavaScript errors. Native Wasm
+ * fixture classes throw JSON strings. To recover a fixture run, keep its
+ * original adaptor and Wasm instance. Another adaptor has its own in-memory
+ * journal even when it shares the fixture. A fresh Wasm instance cannot
+ * access the original journal.
+ *
+ * [Interpret a Node.js error](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/javascript/checked-execution.html#interpret-a-refused-or-uncertain-result) ·
+ * [Narrow a TypeScript error](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/typescript/checked-execution.html#narrow-a-checked-result) ·
+ * [Read a browser fixture error record](https://bitwisecook.github.io/bigip-control-rs/bindings/wasm/docs/checked-execution.html#read-the-error-record)
  */
 export class BigipError extends Error {
   protected constructor(record: ErrorRecord, options?: ErrorOptions) {
@@ -328,7 +343,16 @@ export interface InDoubtError {
   /** The class, the delivery and the code of the last try. It never changes the type. */
   readonly lastAttempt: LastAttempt | null;
 }
-/** An effect was possibly applied. Keep `run.id`; `run.outcome()` later. Never send again. */
+/**
+ * A change may have taken effect. The `run` field contains its identifier.
+ * Await `adaptor.run(error.run.id)` with the same journal. Inspect the returned
+ * run with `status()`, then use `outcome()` to resolve the existing attempt.
+ * Keep the original operation and its run ID for recovery.
+ *
+ * [Reopen the run after a lost reply](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/javascript/checked-execution.html#recover-the-same-run) ·
+ * [Narrow a caught error and resolve the run](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/typescript/checked-execution.html#narrow-a-checked-result) ·
+ * [Restart with a saved run](https://bitwisecook.github.io/bigip-control-rs/docs/design/async-calls.html#recovering-an-admitted-run)
+ */
 export class InDoubtError extends BigipError {
   override retryable(): false { return false; }
 }
@@ -553,7 +577,17 @@ export function notSent(error: unknown): unknown {
   return errorOf(Object.freeze({ ...record, delivery: "not-sent" as const }), { cause: error.cause });
 }
 
-/** True for every error of the library, also from another copy of the package. */
+/**
+ * Narrows a caught value to the binding's structured error types. Check `kind`
+ * before `class`. Recognises errors produced by another copy of this package.
+ *
+ * Browser helpers such as `MonitorPolicy.parse()` use this guard. Native Wasm
+ * fixture classes such as `NativeTransaction` throw encoded records as strings.
+ * Use the error handling for the API that raised the error.
+ *
+ * [Narrow a TypeScript error](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/typescript/checked-execution.html#narrow-a-checked-result) ·
+ * [Read a browser fixture error record](https://bitwisecook.github.io/bigip-control-rs/bindings/wasm/docs/checked-execution.html#read-the-error-record)
+ */
 export function isBigipError(value: unknown): value is AnyBigipError { return hasBrand(value, brand); }
 
 /**

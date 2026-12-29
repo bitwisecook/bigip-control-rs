@@ -169,7 +169,6 @@ proc ::adaptor_test::each_edit_and_each_wait {} {
         same [[$again commit] committed] 0 "commit of the same values"
 
         # The other edits, in a preview.
-        $lab add_monitor /P/old-probe 5
         set edits [$device transaction]
         $edits clear $key [list members $web1 ratio]
         $edits pending $key description "the cloud address"

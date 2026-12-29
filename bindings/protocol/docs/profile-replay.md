@@ -30,5 +30,5 @@ jq -n --rawfile records fixtures/profiler/branch-trace.txt '
     rule:"/Common/checkout_branch",
     event:"HTTP_REQUEST", records:$records
   }}' |
-  bigip-control-bridge binding | jq '.result.opcode_stacks[:3]'
+  cargo run --quiet --locked -p bigip-control-protocol --example requests -- /dev/stdin | jq '.result.opcode_stacks[:3]'
 ```

@@ -1,11 +1,14 @@
 # BIG-IP Kotlin binding
 
+[Getting Started](docs/getting-started.md) · [Read and change a pool](docs/core-workflow.md) · [Errors and recovery](docs/errors-and-recovery.md) · [Plan a release and preview an estate](docs/application-and-estate.md) · [Declarative Onboarding](docs/onboarding.md) · [Checked estate stages](docs/estate-stages.md)
+
 [Java binding](../java/docs/index.md) · [Async calls](../../docs/design/async-calls.md#kotlin) · [Manual index](../README.md)
 
-`bigip-control-kotlin` is a small module over the async API of the Java binding. Each
-call that does I/O is a `suspend fun`. It is the one async form of Kotlin, and it does
-not export the Java `AsyncAdaptor`. Views, keys, values, previews and errors are the
-Java types.
+`bigip-control-kotlin` wraps the async API of the Java binding. Open an
+adaptor synchronously. Load device state, commit and recover a run with
+suspending calls. The wrapper also provides synchronous journal operations,
+including `claims` and `relinquish`. Views, keys, values, previews and errors
+are Java types.
 
 ```kotlin
 // Connect to the device with HTTPS. The connection does not contain the password.
@@ -53,9 +56,10 @@ The packages have the layer names of the Java binding:
 
 | Package | Contents |
 |---|---|
-| `io.github.bitwisecook.bigip.kotlin.adaptor` | `Adaptor`, `Device`, `Transaction`, `Prepared`, `Run`, `Outcome`, `Providers` and `CredentialFunction` |
+| `io.github.bitwisecook.bigip.kotlin.adaptor` | `Adaptor`, `Device`, `Estate`, `Transaction`, `Prepared`, `Run`, `Outcome`, `Providers` and `CredentialFunction` |
+| `io.github.bitwisecook.bigip.kotlin.application` | `Application` and `ReleasePlan` |
 | `io.github.bitwisecook.bigip.kotlin.transport` | `Connection` and `Exchange` |
-| `io.github.bitwisecook.bigip.kotlin.driver` | `Driver`, `RestDriver`, `TmshDriver`, `TmctlDriver`, `ArchiveDriver`, `CachedDriver`, `DriverList` and `TmuiDriver` |
+| `io.github.bitwisecook.bigip.kotlin.driver` | `Driver`, `RestDriver`, `TmshDriver`, `TmctlDriver`, `ArchiveDriver` and `TmuiDriver` |
 | `io.github.bitwisecook.bigip.kotlin.secret` | `SecretResolver` |
 | `io.github.bitwisecook.bigip.kotlin.errors` | The fields of an error, and `errorOf` |
 | `io.github.bitwisecook.bigip.kotlin.model` | `get`, `find`, `all`, `ref` and `ofType`, and the generated properties of each kind |
@@ -169,59 +173,6 @@ creates an object, and `delete(pool)` deletes one.
 `bigip-control-generate kotlin` writes the generated packages. Do not edit them. The tests
 `test/model/LinksTest.kt` and `test/model/KindsTest.kt` show each call.
 
-## Use a cache and a list of drivers
-
-A cache and a list are drivers too, so they nest in any order:
-
-| Tree | Use |
-| --- | --- |
-| `DriverList(rest, tmsh)` | A read uses the first driver that answers. The next driver gives the fields that the first does not give, and answers if a request to the first was not sent. A write goes through the first driver that can carry it. |
-| `CachedDriver(driver, maxAge = 5.minutes)` | `device.load` and `device.names` can give an answer that the cache kept. |
-| `DriverList(CachedDriver(rest, age), tmsh)` | Only the answers of iControl REST are kept. |
-| `CachedDriver(DriverList(rest, tmsh), age)` | The joined answers are kept. |
-
-[`BigipCachedDrivers.kt`](examples/adaptor/BigipCachedDrivers.kt) puts a cache in front of a
-list, and shows the pools of a device from the cache and then from the device. In short:
-
-```kotlin
-// Keep the answers of the two drivers for a maximum of five minutes.
-val driver = CachedDriver(DriverList(rest, tmsh), maxAge = 5.minutes)
-
-Adaptor.open(mapOf("site" to driver), providers).use { adaptor ->
-    val device = adaptor.device("site")
-
-    // This load can use the cache. The time of the data is in the view.
-    val view = device.load(Pool::class)
-    println(view.readAt)
-
-    // Let the device answer when the age of the data is important.
-    val fresh = device.load(Pool::class, maxAge = Duration.ZERO)
-}
-```
-
-- **A cache is your choice.** Without one, nothing is kept. You give the maximum age, and
-  the memory if 64 MiB is not right. The data is in memory only, and secret values are not
-  in it.
-- **A write never uses a cache.** A transaction, its readback, an adoption and a recovery
-  read from the device. Each write, file transfer and ConfigSync push of this adaptor
-  empties the caches of all its devices. While a write runs or is in doubt, the caches of
-  its device give nothing.
-- **A cache does not see a change by another program,** such as the Configuration utility
-  or a ConfigSync that starts on a peer. Give `load` a shorter
-  `maxAge`, or `Duration.ZERO` for an answer of the device. `device.clearCaches` empties the
-  caches.
-- **A view can have answers of different ages.** `view.readAt` gives the time of the oldest one.
-- **An archive does not go into a cache.** The driver opens the file one time, so open a
-  new adaptor for a file that changed.
-- **All drivers of a list must reach one device.** The list compares the version, the build
-  and the base MAC before it uses a second driver, and before each write. If they are
-  different, the code is `bigip.device.identity-changed`. If the account of a driver cannot
-  see the base MAC, that driver cannot write in a list. The code is
-  `bigip.device.identity-unknown`.
-- **Each driver has a name,** such as `rest` or `tmsh`, and the journal keeps the name for
-  each change. Give a second driver of the same type a name with `name =`. A recovery uses
-  the driver with that name. A cache and a list have no name.
-
 ## Deploy an AS3 tenant or an application of FAST
 
 `device.as3Workload` plans one tenant of an AS3 declaration as a transaction. The
@@ -313,6 +264,25 @@ AS3 and of BIG-IP.
   give an empty `Optional`.
 - **Streams.** The native library has no scan and no progress stream yet, so the module
   has no `Flow` yet.
+
+## Handle errors and recover an admitted run
+
+The Kotlin wrapper uses the Java `BigipException` subtypes. Use the
+[Java error reference](../java/docs/errors.md) to identify the class. In your
+Kotlin code, catch that subtype inside the coroutine. Read `delivery()` and
+`retryable()` before you repeat an operation.
+
+To recover an `InDoubtException`, save `error.run().orElseThrow()` and open
+the same run with `adaptor.run(id)`. Await
+`run.outcome()`. Keep recovery outside the cancelled coroutine if the wait
+stopped first. Get the admitted run from `tx.run` if the call stopped before
+it returned an ID. See [the Kotlin wait rules](../../docs/design/async-calls.md#kotlin).
+
+Run the [Kotlin exchange fixture](test/driver/ErrorMatrix.kt) with the shared
+[error case runner](../tests/test_error_matrix.py). The case
+`rest-transaction/lost-after-apply` simulates a lost reply. It checks recovery
+and the native commit count. The [shared scenario and diagram](../../docs/guides/binding-workflows.md#recover-after-a-lost-reply)
+show what happens between the Kotlin call and the device.
 
 ## Build and test
 

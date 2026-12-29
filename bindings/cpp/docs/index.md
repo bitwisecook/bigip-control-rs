@@ -1,5 +1,7 @@
 # BIG-IP C++ binding
 
+[Getting started](getting-started.md) · [Read a snapshot](read-a-snapshot.md) · [Check a change](check-a-change.md) · [Errors and recovery](errors-and-recovery.md) · [Shared architecture](../../../docs/design/workspace.md)
+
 [Read-only archive drivers](../../../reference/cpp/archive/index.html)
 
 [Browse tmsh commands and topics](../../../reference/cpp/tmsh/index.html).
@@ -8,13 +10,17 @@
 
 [Manual index](../../README.md) · [Source](../manual.dox)
 
-The C++ binding has two parts. The typed API reads configuration and devices in
-your process through the static C library. `bigip::invoke` sends requests of the
-binding protocol to the bigip-control-bridge program.
+The typed C++ API and `bigip::invoke` run in your process through
+the native C SDK library. From the source checkout, set `BIGIP_SDK`
+to the extracted SDK directory. On Linux, run
 
-Build bigip.o with a C11 compiler, as the [C manual](../../c/docs/index.md)
-shows. Include cpp/bigip.hpp and link bigip.o into your POSIX C++17 application.
-Put bigip-control-bridge on PATH, or give its path as the second argument.
+```sh
+c++ -std=c++17 -I"$BIGIP_SDK/include" bindings/cpp/examples/layers.cpp \
+  "$BIGIP_SDK/lib/libbigip-control.a" -lpthread -ldl -lm -o layers-cpp
+```
+
+See [build and install](../../../docs/build-bindings.md#install-from-a-bundle)
+for platform linker options.
 
 cpp/bigip.hpp includes all the headers of the typed API. Each layer has its own
 header in the folder [bigip](../bigip), with the same names as the
@@ -22,12 +28,16 @@ header in the folder [bigip](../bigip), with the same names as the
 includes the C header of its layer. The examples and the tests are in folders
 with the same names as the layers.
 
+<a id="run-one-bridge-request"></a>
+
+## Run one offline request
+
 ```cpp
 #include "cpp/bigip.hpp"
 #include <iostream>
 
 int main() {
-    // Send one request to the bridge program. The reply is JSON.
+    // Run an offline request. The native library returns JSON.
     const auto response = bigip::invoke(
         R"({"version":1,"operation":"monitor_policy","input":"/Common/tcp"})");
     std::cout << response << '\n';
@@ -35,11 +45,49 @@ int main() {
 ```
 
 bigip::invoke returns the JSON reply as a std::string. Use a JSON library to
-read the result or the error. If the process fails, the function throws
-std::runtime_error. If the request contains a NUL byte, it throws
+read the result or the error. If the library cannot return a reply, the
+function throws std::runtime_error. If the request contains a NUL byte, it throws
 std::invalid_argument.
 
 Run doxygen c/Doxyfile from the binding folder to make the Doxygen manual.
+
+## Compose drivers for one authority
+
+[Driver rules and cache limits](../../../docs/design/api/adaptor.md#driver-composition-diagram)
+· [Driver declarations](../bigip/control.hpp)
+· [Complete fixture](../tests/adaptor/adaptor_test.cpp)
+
+<a id="cpp-driver-tree"></a>
+
+<!-- diagram: linked driver-composition -->
+
+![The adaptor receives one driver for an authority. An optional cache wraps the ordered children.](../../../docs/design/diagrams/driver-composition.svg)
+
+Get a `bigip::adaptor::Device` from its adaptor. Give the
+authority map one driver for each device. The ordered driver selects the
+route. The children must address the same device.
+
+<a id="cpp-compose-rest-and-tmsh"></a>
+
+The example uses a REST driver and a tmsh driver that you already created.
+
+```cpp
+using namespace std::chrono_literals;
+
+const auto ordered = bigip::Driver::ordered({rest, tmsh});
+const auto cached = ordered.cached(1s, 1024 * 1024);
+bigip::Drivers drivers;
+drivers.add("east-a", cached);
+const auto adaptor = bigip::adaptor::Adaptor::open(drivers);
+const auto device = adaptor.device("east-a");
+
+const auto fresh = device.load(selection);
+const auto recent = device.load_kept(selection, 1s);
+```
+
+Both reads are synchronous. The second can reuse an observation if its age
+is below both limits. Use a fresh view to check a change. The adaptor always
+uses fresh evidence for transaction baselines, readback and recovery.
 
 ## Open an adaptor and change a pool
 
@@ -54,7 +102,7 @@ outcome.
 const auto connection = bigip::transport::Connection::exchange(std::make_shared<CurlDriver>());
 bigip::Drivers drivers;
 drivers.add("east-a", bigip::Driver::rest(connection));
-const auto adaptor = bigip::Adaptor::open(drivers);
+const auto adaptor = bigip::adaptor::Adaptor::open(drivers);
 const auto device = adaptor.device("east-a");
 
 // Change the ratio of a member in a draft. This step sends nothing.
@@ -255,44 +303,6 @@ The tests [kinds_test.cpp](../tests/model/kinds_test.cpp) and
 [links_test.cpp](../tests/model/links_test.cpp) use these calls. After a change
 of the catalogue, `bigip-control-generate cpp bindings/cpp/bigip/model` writes
 the headers again.
-
-## Use a cache and a list of drivers
-
-A cache and a list are drivers too, so they nest in any order:
-
-| Tree | Use |
-| --- | --- |
-| `Driver::list({rest, tmsh})` | A read uses the first driver that answers. The next driver gives the fields that the first does not give, and answers if a request to the first was not sent. A write goes through the first driver that can carry it. |
-| `driver.cached(5min)` | `Device::load` and `Device::names` can give an answer that the cache kept. |
-| `Driver::list({rest.cached(5min), tmsh})` | Only the answers of iControl REST are kept. |
-| `Driver::list({rest, tmsh}).cached(5min)` | The joined answers are kept. |
-
-This program puts a cache in front of a list:
-
-<!-- example: source bindings/cpp/examples/adaptor/cached_drivers.cpp -->
-
-- **A cache is your choice.** Without one, nothing is kept. You give the maximum age, and
-  the memory if 64 MiB is not right. The data is in memory only, and secret values are not
-  in it.
-- **A write never uses a cache.** A transaction, its readback, an adoption and a recovery
-  read from the device. Each write, file transfer and ConfigSync push of this adaptor
-  empties the caches of all its devices. While a write runs or is in doubt, the caches of
-  its device give nothing.
-- **A cache does not see a change by another program,** such as the Configuration utility
-  or a ConfigSync that starts on a peer. Give `load`
-  a shorter `LoadOptions::max_age`, or 0 for an answer of the device. `Device::clear_caches`
-  empties the caches.
-- **A view can have answers of different ages.** `View::read_at` gives the time of the oldest one.
-- **An archive does not go into a cache.** The driver opens the file one time, so open a
-  new adaptor for a file that changed.
-- **All drivers of a list must reach one device.** The list compares the version, the build
-  and the base MAC before it uses a second driver, and before each write. If they are
-  different, the code is `bigip.device.identity-changed`. If the account of a driver cannot
-  see the base MAC, that driver cannot write in a list. The code is
-  `bigip.device.identity-unknown`.
-- **Each driver has a name,** such as `rest` or `tmsh`, and the journal keeps the name for
-  each change. Give a second driver of the same type a name with `Driver::with_name`. A recovery uses
-  the driver with that name. A cache and a list have no name.
 
 ## API reference
 
@@ -530,6 +540,60 @@ To read through tmsh with the same HTTPS account, put `--tmsh` at the end.
 
 <!-- example: source bindings/cpp/examples/adaptor/virtual_configuration.cpp -->
 
+## Draft workloads
+
+`Device::workload()` compiles a native workload with a role-to-authority
+map. Use `declared_workload()` for the built-in Declarative API. Use
+`iapp_creation()` or `iapps_lx_creation()` to draft those workload types
+with reviewed templates and protected input tokens. These methods return a
+device transaction. Load and review its preview before you admit a run.
+Use `workload_status()` to read device-reported state for a native workload.
+
+[Workload engine design](../../../docs/design/layers.md#engines)
+· [Draft fixture](../tests/adaptor/adaptor_test.cpp)
+
+## Review Declarative Onboarding
+
+Use `Device::onboarding_extension()` to read the installed extension and its
+schema range. Use `onboarding_task(uuid)` to read an existing task. The result
+owns its fields and has an `OnboardingTaskState`, optional result code and
+optional message identifier. Both reads use the configured device and leave
+the task unchanged.
+
+```cpp
+const auto extension = device.onboarding_extension();
+const auto task = device.onboarding_task(uuid);
+if (task.state == bigip::OnboardingTaskState::failed && task.result_code) {
+    std::cerr << "DO task " << task.id << " returned " << *task.result_code << '\n';
+}
+```
+
+Use `onboarding_extension_json()` and `onboarding_task_json()` when you need
+the serialised reports. Use `onboarding_preview()` to review the scope and
+`onboarding_changes()` to compare native fields. Both review methods return
+JSON. Use `onboarding()` with the reviewed document and a versioned
+`SecretToken` to draft a checked device transaction.
+
+[Onboarding and baseline design](../../../docs/design/device-onboarding.md#configure-the-device-with-declarative-onboarding)
+· [C++ fixture](../tests/adaptor/adaptor_test.cpp)
+
+## Coordinate an estate stage
+
+Open an `Estate` from the adaptor that owns the configured authorities and
+journal. Use `transaction()` with the authority order. Attach unsubmitted
+device drafts with `use_draft()` or compile a native workload with
+`use_workload()`. Read `preview()` before preparing the stage.
+
+`prepare()` stops before the durable decision. Use `commit()` to record the
+decision and switch the participants, or `stop()` to abort before the
+decision. The preview, outcomes and journal status use the shared JSON
+records. Keep the stage ID and reopen the same journal before using
+`status()` or `recover()` after a lost reply. The implementation uses the same
+Rust coordinator as the C API.
+
+[Estate transaction design](../../../docs/design/layers.md#estate-transactions)
+· [Two-participant fixture](../tests/adaptor/adaptor_test.cpp)
+
 ## Rehearse an estate transaction
 
 ![C++ rehearses LTM changes and compensation if DNS publication fails.](../examples/estate.svg)
@@ -549,7 +613,7 @@ rollback did not put back.
 
 [Build and run the complete
 program](../../../c-family-api/cpp_rollout_example.html) with the checkout
-release fixture. The planner does not use the bridge program. It returns the
+release fixture. The planner returns the
 stages, the object changes in dependency order and the traffic weights.
 
 <!-- example: source bindings/cpp/examples/orchestrator/rollout.cpp -->

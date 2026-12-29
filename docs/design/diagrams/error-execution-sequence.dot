@@ -1,0 +1,54 @@
+digraph checked_sequence {
+  graph [rankdir=TB, bgcolor="transparent", compound=true, ranksep=0.35];
+  node [shape=box, style="rounded,filled", fillcolor="#edf5fb", color="#37546b", fontname="sans-serif", fontsize=11];
+  edge [fontname="sans-serif", fontsize=9, color="#37546b"];
+
+  subgraph cluster_preview {
+    label="1. Preview and qualification"; color="#a6b8c5";
+    {rank=same; application; planner; orchestrator; estate;}
+    application [label="Application\nDesired configuration"];
+    planner [label="Planner\nProposed changes"];
+    orchestrator [label="Orchestrator\nStage and dependencies"];
+    estate [label="Estate\nSelect participants"];
+    application -> planner -> orchestrator -> estate;
+    {rank=same; adaptor; driver; transport; device;}
+    adaptor [label="Adaptor\nCompare and qualify"];
+    driver [label="Driver\nEncode native read"];
+    transport [label="Transport\nCarry request"];
+    device [label="Device\nSupply baseline"];
+    estate -> adaptor [label="Read authority"];
+    adaptor -> driver -> transport -> device;
+    proposed [label="Caller\nPreview, blockers or stale refusal"];
+    device -> proposed [label="Reply returns via transport and driver"];
+    adaptor -> proposed [label="Observed state and proposed units"];
+  }
+
+  subgraph cluster_commit {
+    label="2. Admit and commit"; color="#a6b8c5";
+    journal [label="Journal\nRecord run and request ID"];
+    execution [label="Execution and estate\nRecord attempt; decide switch"];
+    {rank=same; encode; send; apply;}
+    encode [label="Adaptor and driver\nEncode admitted operation"];
+    send [label="Transport\nSend once"];
+    apply [label="Device\nApply and answer"];
+    result [label="Caller\nHandle, verified result or uncertainty"];
+    journal -> execution [label="Admission durable before mutations"];
+    execution -> encode [label="For an estate, commit decision before switch"];
+    encode -> send -> apply;
+    apply -> result [label="Reply and readback return as evidence"];
+  }
+
+  subgraph cluster_recovery {
+    label="3. Recover an uncertain result"; color="#a6b8c5";
+    reopen [label="Caller\nReopen same run ID"];
+    records [label="Journal\nRead bound attempt and receipt"];
+    {rank=same; resolve; observe; settled;}
+    resolve [label="Adaptor and driver\nResolve native identity"];
+    observe [label="Transport and device\nRead task, fence or target"];
+    settled [label="Journal and caller\nVerified outcome or hold"];
+    reopen -> records -> resolve;
+    resolve -> observe -> settled;
+  }
+  proposed -> journal [label="Only on explicit admission"];
+  result -> reopen [label="If an effect is uncertain"];
+}

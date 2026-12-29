@@ -21,7 +21,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "../../c/bigip/cache.h"
 #include "../../c/bigip/control.h"
 #include "../../c/bigip/as3.h"
 #include "../../c/bigip/model.h"
@@ -33,7 +32,7 @@ typedef int Tcl_Size;
 #define STATE_KEY "bigip::adaptor"
 
 typedef enum { ADAPTOR, DEVICE, TRANSACTION, RUN, PREPARED, OUTCOME, FIXTURE, CONNECTION, DRIVER, VIEW,
-               FAST_APPLICATION } Type;
+               BASH_DRIVER, FAST_APPLICATION } Type;
 
 typedef struct Handle {
     Type type;
@@ -94,13 +93,13 @@ typedef int Subcommand(Tcl_Interp *, State *, Tcl_Obj *const[]);
 typedef enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_PREPARE, OP_COMMIT, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_STOP, OP_RUN_OUTCOME, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
-    OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_NAMES,
-    OP_FAST_RENDER, OP_COMPARE, OP_TEMPORARY_FILES
+    OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS,
+    OP_FAST_RENDER, OP_COMPARE, OP_TEMPORARY_FILES, OP_BASH_CAPABILITIES
 } Operation;
 
 typedef struct {
     bigip_load_options options;
-    uint64_t max_age;
+    uint64_t max_age_ms;
 } Load;
 
 typedef struct {
@@ -124,7 +123,7 @@ typedef struct {
 typedef struct {
     Operation op;
     void *subject;        /* the handle of the call: the drivers of an open */
-    const void *argument; /* the providers of an open, the Load of a load, or an ID */
+    const void *argument; /* the providers of an open, the options of a load, or an ID */
     const bigip_call *call;
     Queue *queue;
     bool done;            /* with jobLock */
@@ -171,6 +170,7 @@ bool run_job(Job *job);
 Callback *new_callback(Tcl_Interp *interp, Tcl_Obj *command);
 void free_callback(void *context);
 int limit_in(Tcl_Interp *interp, Tcl_Obj *value, uint32_t *limit);
+int unsigned_in(Tcl_Interp *interp, Tcl_Obj *value, uint64_t *number, const char *message);
 int wait_for(Tcl_Interp *interp, State *state, Wait *wait, uint32_t limit);
 int busy(Tcl_Interp *interp, State *state);
 int handle_wait(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[], Type from, Operation op, Type to);
@@ -203,6 +203,8 @@ int cmd_object_variable(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 /* Connections and drivers, in connection.c. */
 int cmd_connection_https(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_connection_ssh(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_connection_tmsh_over_bash(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_bash_driver(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_connection_shell_over_rest(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_connection_asm_shell(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_connection_file(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
@@ -212,25 +214,19 @@ int cmd_connection_exchange(Tcl_Interp *interp, State *state, Tcl_Obj *const obj
 int cmd_connection_with_account(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_driver(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_driver_archive(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_driver_list(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_driver_routed(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_driver_cached(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_driver_tmui(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_driver_asm(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_driver_shell(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int add_drivers(Tcl_Interp *interp, State *state, bigip_drivers *drivers, const char *authority, Tcl_Obj *value);
 
-/* Caches and lists of drivers, in cache.c. */
-int age_in(Tcl_Interp *interp, Tcl_Obj *value, uint64_t *age);
-int cmd_driver_name(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
-int cmd_driver_cached(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
-int cmd_driver_list(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
-int cmd_names(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
-int cmd_caches(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
-int cmd_clear_caches(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
-int cmd_view_read_at(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
-
 /* Devices, in device.c. */
 int cmd_authority(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_key(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_load(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_load_kept(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_statistics(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_transaction(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_declared_workload(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);

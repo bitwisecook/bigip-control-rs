@@ -1,0 +1,20 @@
+digraph python_allocation_reservation {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.32];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    handle [label="Allocations\nReads and records reservations"];
+    provider [label="Allocator\nSupplies external reports"];
+    family [label="Family\nSelects IPv4 or IPv6"];
+    query [label="Query\nAsks about scoped capacity"];
+    candidates [label="Candidates\nKeeps snapshot revision"];
+    candidate [label="Candidate\nReports a pool or address"];
+    proposal [label="Proposal\nRequests one allocation"];
+    allocation [label="Allocation\nRecords operation and epoch"];
+    identity [label="Identity\nNames provider and version"];
+    reservation [label="Reservation\nKeeps the journal evidence"];
+    family -> query;
+    handle -> query -> provider -> candidates -> candidate;
+    candidates -> proposal;
+    handle -> proposal -> allocation -> reservation;
+    provider -> allocation;
+    identity -> reservation;
+}

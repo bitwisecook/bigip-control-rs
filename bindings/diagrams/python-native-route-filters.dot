@@ -1,0 +1,11 @@
+digraph python_native_route_filters {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    load [label="Device.load\nRead saved routing filters"];
+    prefix [label="RoutingPrefixList\nSelect a named prefix rule"];
+    community [label="RoutingCommunityList\nSelect a named community rule"];
+    prefix_row [label="RoutingPrefixListEntry\nInspect action, range and prefix state"];
+    community_row [label="RoutingCommunityListEntry\nRead action and pattern text"];
+    load -> prefix -> prefix_row;
+    load -> community -> community_row;
+}

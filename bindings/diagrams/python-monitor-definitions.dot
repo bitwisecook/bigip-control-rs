@@ -1,0 +1,15 @@
+digraph python_monitor_definitions {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    view [label="Device.load\nLoad from the local SCF"];
+    pool [label="Pool.monitor\nConfigured quorum and names"];
+    tcp [label="MonitorTcp\nTCP probe configuration"];
+    http [label="MonitorHttp\nHTTP probe configuration"];
+    tcp_links [label="MonitorTcpLinks\nParent name and evidence"];
+    http_links [label="MonitorHttpLinks\nParent name and evidence"];
+    view -> pool;
+    pool -> tcp [label="follow monitor"];
+    pool -> http [label="follow monitor"];
+    tcp -> tcp_links [label="links"];
+    http -> http_links [label="links"];
+}

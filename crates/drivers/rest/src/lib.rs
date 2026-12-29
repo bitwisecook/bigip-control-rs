@@ -1003,13 +1003,20 @@ impl<E: HttpExchange> RestDriver<E> {
     pub fn collection(&self, call: &Call, path: &str) -> Result<Vec<Value>, Problem> {
         let join = if path.contains('?') { '&' } else { '?' };
         let mut items: Vec<Value> = vec![];
+        let mut progress = CollectionProgress::default();
         loop {
-            let page = self.get(
+            let mut page = self.get(
                 call,
                 &format!("{path}{join}%24top={PAGE}&%24skip={}", items.len()),
             )?;
-            let count = add_page(&mut items, page, path)?;
-            if count < PAGE {
+            let found = page_items(&mut page, path)?;
+            // A service that ignores `$skip` must not keep the read running.
+            if found.first().is_some_and(|first| items.contains(first)) {
+                return Err(unpaged(format!("{path}: the same page came again")));
+            }
+            let more = progress.advance(&page, found.len(), PAGE, path)?;
+            items.extend(found);
+            if !more {
                 return Ok(items);
             }
         }
@@ -1342,16 +1349,69 @@ pub fn page_items(page: &mut Value, path: &str) -> Result<Vec<Value>, Problem> {
     }
 }
 
-/// Adds the items of one page, and gives their number.
-fn add_page(items: &mut Vec<Value>, mut page: Value, path: &str) -> Result<usize, Problem> {
-    let found = page_items(&mut page, path)?;
-    // Without this test, a service that ignores `$skip` never stops.
-    if found.first().is_some_and(|first| items.contains(first)) {
-        return Err(unpaged(format!("{path}: the same page came again")));
+/// Tracks completion evidence for one offset-based native collection read.
+/// A stable item count does not establish a stable configuration revision.
+#[derive(Debug, Default)]
+pub struct CollectionProgress {
+    received: usize,
+    total: Option<u64>,
+    expected_page: bool,
+}
+
+impl CollectionProgress {
+    /// Validates a page and returns true when another offset must be read.
+    /// A native link is evidence of another page. The caller constructs the
+    /// next request from its original path and the number of items read so far.
+    ///
+    /// # Errors
+    /// `integrity` for malformed or contradictory pagination evidence.
+    pub fn advance(
+        &mut self,
+        page: &Value,
+        count: usize,
+        requested: usize,
+        path: &str,
+    ) -> Result<bool, Problem> {
+        let fail = |reason| unpaged(format!("{path}: {reason}"));
+        let advertised = page
+            .get("totalItems")
+            .map(|value| value.as_u64().ok_or_else(|| fail("invalid totalItems")))
+            .transpose()?;
+        if self
+            .total
+            .zip(advertised)
+            .is_some_and(|(first, new)| first != new)
+        {
+            return Err(fail("totalItems changed between pages"));
+        }
+        let total = advertised.or(self.total);
+        let linked = match page.get("nextLink") {
+            None | Some(Value::Null) => false,
+            Some(Value::String(link)) if !link.trim().is_empty() => true,
+            Some(_) => return Err(fail("invalid nextLink")),
+        };
+        let received = self
+            .received
+            .checked_add(count)
+            .ok_or_else(|| fail("item count overflow"))?;
+        let remaining = match total {
+            Some(total) if (received as u64) > total => {
+                return Err(fail("items exceed totalItems"));
+            }
+            Some(total) => (received as u64) < total,
+            None => count >= requested,
+        };
+        if linked && total == Some(received as u64) {
+            return Err(fail("nextLink contradicts totalItems"));
+        }
+        if count == 0 && (self.expected_page || linked || remaining) {
+            return Err(fail("the next page contains no items"));
+        }
+        self.received = received;
+        self.total = total;
+        self.expected_page = linked || (total.is_some() && remaining);
+        Ok(linked || remaining)
     }
-    let count = found.len();
-    items.extend(found);
-    Ok(count)
 }
 
 fn unpaged(message: String) -> Problem {
@@ -1747,6 +1807,48 @@ mod tests {
         let driver = script(&[json!({"items": page}), json!({"items": page})]);
         let problem = driver.collection(&Call::new(), "/x").unwrap_err();
         assert_eq!(problem.code, "bigip.rest.pages");
+    }
+
+    #[test]
+    fn a_short_page_with_a_link_continues_on_the_original_path() {
+        let driver = script(&[
+            json!({"items": [1], "nextLink": "https://other.invalid/different?%24skip=900"}),
+            json!({"items": [2], "totalItems": 2}),
+        ]);
+        let path = "/mgmt/tm/ltm/pool?expandSubcollections=true";
+        assert_eq!(
+            driver.collection(&Call::new(), path).unwrap(),
+            vec![json!(1), json!(2)]
+        );
+        assert_eq!(
+            *driver.exchange().1.lock().unwrap(),
+            [
+                format!("{path}&%24top={PAGE}&%24skip=0"),
+                format!("{path}&%24top={PAGE}&%24skip=1"),
+            ]
+        );
+    }
+
+    #[test]
+    fn incompatible_pagination_evidence_refuses_the_collection() {
+        for replies in [
+            vec![
+                json!({"items": [1], "totalItems": 2}),
+                json!({"items": [2], "totalItems": 3}),
+            ],
+            vec![json!({"items": [1], "totalItems": 0})],
+            vec![json!({"items": [1], "totalItems": "1"})],
+            vec![json!({"items": [1], "nextLink": 2})],
+            vec![json!({"items": [1], "totalItems": 1, "nextLink": "/more"})],
+            vec![
+                json!({"items": [1], "nextLink": "/more"}),
+                json!({"items": []}),
+            ],
+        ] {
+            let problem = script(&replies).collection(&Call::new(), "/x").unwrap_err();
+            assert_eq!(problem.code, "bigip.rest.pages", "{replies:?}");
+            assert_eq!(problem.class, Class::Integrity);
+        }
     }
 
     #[test]

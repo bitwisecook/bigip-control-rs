@@ -9,8 +9,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.concurrent.CompletableFuture;
 import io.github.bitwisecook.bigip.NativeText;
 import io.github.bitwisecook.bigip.adaptor.Providers;
+import io.github.bitwisecook.bigip.adaptor.RestInventory;
 import io.github.bitwisecook.bigip.profile.ConnectionSample;
 import io.github.bitwisecook.bigip.profile.RuleTiming;
 import io.github.bitwisecook.bigip.profile.TimingSample;
@@ -25,7 +27,7 @@ import io.github.bitwisecook.bigip.transport.RestResponse;
  * var rest = new RestDriver(https).withTmui(new TmuiDriver(https));
  * }</pre>
  */
-public final class RestDriver extends ConnectedDriver {
+public final class RestDriver extends Driver {
     private final Optional<TmuiDriver> tmui;
 
     /**
@@ -34,10 +36,10 @@ public final class RestDriver extends ConnectedDriver {
      * @param connection connection with iControl REST, such as HTTPS, an exchange or the fixture
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the connection does not carry it
      */
-    public RestDriver(Connection connection) { this(connection, Optional.empty(), Optional.empty()); }
+    public RestDriver(Connection connection) { this(connection, Optional.empty()); }
 
-    private RestDriver(Connection connection, Optional<TmuiDriver> tmui, Optional<String> name) {
-        super(connection, name, Native::rest);
+    private RestDriver(Connection connection, Optional<TmuiDriver> tmui) {
+        super(connection, Native::rest);
         this.tmui = tmui;
         tmui.ifPresent(this::set);
     }
@@ -50,12 +52,7 @@ public final class RestDriver extends ConnectedDriver {
      * @return the new driver
      */
     public RestDriver withTmui(TmuiDriver tmui) {
-        return new RestDriver(connection(), Optional.of(Objects.requireNonNull(tmui, "tmui")), name());
-    }
-
-    @Override
-    public RestDriver withName(String name) {
-        return new RestDriver(connection(), tmui, Optional.of(Objects.requireNonNull(name, "name")));
+        return new RestDriver(connection(), Optional.of(Objects.requireNonNull(tmui, "tmui")));
     }
 
     /** {@return the tmui driver, if there is one} */
@@ -101,6 +98,35 @@ public final class RestDriver extends ConnectedDriver {
             Native.inspect(driver, provided, code, template, keys, pairs, call));
         var headers = Arrays.copyOfRange(parts, 2, parts.length, byte[][].class);
         return new RestResponse(((Long) parts[0]).intValue(), headers, (byte[]) parts[1]);
+    }
+
+    /**
+     * Reads selected fields using the credentials of the configured connection.
+     *
+     * @param request one concrete catalogue kind in one partition
+     * @return the bounded inventory
+     */
+    public CompletableFuture<RestInventory> inventory(InventoryRequest request) {
+        return inventory(request, Providers.inMemory());
+    }
+
+    /**
+     * Reads selected running fields for discovery. An over-budget collection fails the future.
+     * Cancelling the future cancels the native wait.
+     *
+     * @param request one concrete catalogue kind in one partition
+     * @param providers credentials of the account
+     * @return the observed rows and the verified device that supplied them
+     */
+    public CompletableFuture<RestInventory> inventory(InventoryRequest request, Providers providers) {
+        var authority = NativeText.encode(request.authority(), "inventory authority");
+        var kind = NativeText.encode(request.kind(), "inventory kind");
+        var partition = NativeText.encode(request.partition(), "inventory partition");
+        var fields = request.fields().stream().map(field -> NativeText.encode(field, "inventory field"))
+            .toArray(byte[][]::new);
+        return requestAsync(providers, (driver, provided, call) ->
+            Native.inventory(driver, provided, authority, kind, partition, fields, request.pageSize(),
+                request.maxRows(), call));
     }
 
     /**

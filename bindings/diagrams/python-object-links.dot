@@ -1,0 +1,21 @@
+digraph python_object_links {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.32];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    object [label="BigipObject\nHas configured relations"];
+    links [label="Links\nExposes configured names and states"];
+    virtual [label="VirtualLinks\nDefault pool and iRules"];
+    member [label="PoolMemberLinks\nNode"];
+    pool [label="PoolLinks\nMonitors"];
+    link [label="Link\nFollows one relation"];
+    list [label="LinkList\nFollows an ordered list"];
+    state [label="LinkState\nHolds a path and resolution state"];
+    reason [label="Reason\nUnset, absent or unread"];
+    link_error [label="LinkError\nFollowing a link failed"];
+    missing [label="ObjectNotFoundError\nNamed graph lookup failed"];
+    object -> links -> {virtual member pool};
+    object -> {link list};
+    {virtual member pool} -> state;
+    state -> reason;
+    {link list state} -> link_error;
+    object -> missing -> reason;
+}

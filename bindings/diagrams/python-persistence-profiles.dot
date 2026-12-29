@@ -1,0 +1,15 @@
+digraph python_persistence_profiles {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    view [label="Device.load\nLoad from the local SCF"];
+    cookie [label="PersistenceCookie\nSaved cookie name and method"];
+    cookie_links [label="PersistenceCookieLinks\nCookie parent loaded"];
+    virtual [label="VirtualLinks.fallback_persistence\nSaved fallback reference"];
+    source [label="PersistenceSourceAddr\nSaved address mask and timeout"];
+    source_links [label="PersistenceSourceAddrLinks\nParent name, target not loaded"];
+    view -> cookie [label="load by name"];
+    cookie -> cookie_links [label="links"];
+    view -> virtual [label="inspect listener"];
+    virtual -> source [label="follow fallback"];
+    source -> source_links [label="links"];
+}

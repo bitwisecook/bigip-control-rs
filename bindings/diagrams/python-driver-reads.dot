@@ -1,0 +1,26 @@
+digraph python_driver_reads {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    connection [label="Connection selects the transport"];
+    rest [label="REST reads management objects"];
+    tmsh [label="tmsh runs read commands"];
+    archive [label="Archive reads saved configuration"];
+    ordered [label="ListDriver routes reads in child order"];
+    cache [label="CachedDriver can supply a kept answer"];
+    load [label="Device.load reads through its driver"];
+    view [label="View gives typed objects"];
+    connection -> rest [label="HTTPS or HTTP exchange"];
+    connection -> tmsh [label="Shell transport"];
+    connection -> archive [label="File or bytes"];
+    rest -> load;
+    tmsh -> load;
+    archive -> load;
+    rest -> ordered [style=dashed];
+    tmsh -> ordered [style=dashed];
+    archive -> ordered [style=dashed];
+    ordered -> load [label="Without a cache"];
+    ordered -> cache [label="Optional wrapper"];
+    cache -> load [label="Fresh unless kept reads are allowed"];
+    load -> view [label="Read evidence"];
+}

@@ -11150,6 +11150,14 @@ impl<'v> VlanGroup<'v> {
     /// # Errors
     /// The source does not give it, or the load did not read it.
     pub fn members(&self) -> Result<Links<'v, TunnelsTunnel<'v>>, Error> {
+        self.0.links_of_kind("members", "net/tunnels/tunnel")
+    }
+
+    /// member-targets. Each VLAN or tunnel named by the group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn member_targets(&self) -> Result<Links<'v, Any<'v>>, Error> {
         self.0.links("members")
     }
 

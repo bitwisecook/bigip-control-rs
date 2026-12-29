@@ -5,7 +5,7 @@
 
 use std::ffi::c_char;
 
-use bigip_control::blocking::{self, Driver, Providers};
+use bigip_control::blocking::{self, Providers};
 
 use crate::ffi::Out;
 
@@ -30,14 +30,7 @@ pub extern "C" fn bigip_adaptor_open(
 ) -> u32 {
     status(out, error, || {
         let drivers = drivers.ok_or_else(|| invalid("missing drivers"))?;
-        let drivers: Vec<(String, Driver)> = drivers
-            .0
-            .iter()
-            .map(|(a, d)| {
-                let list: Vec<_> = d.iter().map(|(driver, _)| driver.clone()).collect();
-                (a.clone(), Driver::from(list))
-            })
-            .collect();
+        let drivers: Vec<_> = drivers.adaptor_drivers().collect();
         let providers = providers.map_or_else(Providers::in_memory, |p| p.0.clone());
         let adaptor = wait(
             call,

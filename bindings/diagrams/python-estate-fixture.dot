@@ -1,0 +1,23 @@
+digraph python_estate_fixture {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.35];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    helper [label="Estate\nPairs a manifest with its target"];
+    fixture [label="FixtureBackend\nSupplies in-memory observations"];
+    preview [label="preview\nPlans the changes"];
+    step [label="PreviewStep\nDictionary result"];
+    preview_result [label="EstatePreview\nKeeps steps and diagnostics"];
+    change [label="PlannedChange\nIdentifies an object and prerequisites"];
+    check [label="check_deployment\nTests fixture prerequisites"];
+    check_result [label="DeploymentCheck\nReports readiness"];
+    blocker [label="DeploymentBlocker\nGives the reason"];
+    deploy [label="deploy\nChecks and applies"];
+    rehearse [label="rehearse\nExercises rollback"];
+    rehearsal_result [label="RehearsalResult\nGives the outcome"];
+    write [label="FixtureWrite\nRecords an attempted change"];
+    fixture -> helper;
+    helper -> preview -> preview_result -> change;
+    preview -> step;
+    helper -> check -> check_result -> blocker;
+    helper -> deploy -> rehearsal_result -> write;
+    fixture -> rehearse -> rehearsal_result;
+}

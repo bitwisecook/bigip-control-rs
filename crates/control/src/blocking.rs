@@ -66,7 +66,7 @@ mod traffic;
 
 pub use allocation::Allocations;
 pub use bigip_adaptor::cache::{CacheOptions, CacheStatus};
-pub use drivers::Driver;
+pub use drivers::{Driver, DriverRoute, ListDriver, ListRule};
 pub use release::{TrafficControl, TrafficScopes};
 
 pub use bigip_execution::estate::{Closure, EstateState, Phase, ReleasePolicy, SyncParticipant};
@@ -268,9 +268,20 @@ impl std::fmt::Debug for Adaptor {
 }
 
 impl Adaptor {
-    /// Opens an adaptor for the driver of each authority: a real driver, a
-    /// cache, or a list, nested in any order. It puts the credentials provider
-    /// in each connection that has none. No I/O.
+    /// Opens an adaptor with one driver per authority. Use a [`ListDriver`]
+    /// for an authority that needs several drivers. The adaptor supplies the
+    /// credentials provider to each connection that has none. No I/O.
+    ///
+    /// ```
+    /// use bigip_control::blocking::{Adaptor, Driver, ListDriver, ListRule, Providers};
+    ///
+    /// # fn open(rest: Driver, tmsh: Driver) -> Result<Adaptor, bigip_control::Error> {
+    /// let driver = ListDriver::new([rest, tmsh], ListRule::Ordered);
+    /// Adaptor::open([("east", driver)], Providers::in_memory())
+    /// # }
+    /// ```
+    ///
+    /// Existing driver arrays and vectors convert to a list with [`ListRule::Ordered`].
     ///
     /// # Errors
     /// `invalid`, code `bigip.adaptor.duplicate`, for an authority that has
@@ -613,7 +624,42 @@ fn no_drivers(authority: &str) -> Problem {
 /// Samples and the LTM log of one device, over its REST driver.
 pub type Samples = bigip_adaptor::stats::rest::RestSamples<Arc<dyn HttpExchange>>;
 
-/// One device. Every verb for one device is on it.
+/// A handle to one authority and its configured driver or driver list.
+///
+/// Get a device with [`Adaptor::device`]. This lookup does no I/O. If the
+/// authority is not registered, it returns `bigip.adaptor.authority`.
+/// The device keeps a clone of the adaptor. Cloning the device shares that
+/// adaptor and its providers.
+///
+/// # Read a saved configuration
+///
+/// [`Self::load`] runs synchronously. The [`crate::Device`] form uses
+/// `.await` and normally runs the load on a worker. For a device configured
+/// with [`Place::Caller`], the async form calls the driver inline.
+///
+/// The archive example uses a device bound to a saved SCF. Load the listener
+/// and follow links to its default pool, monitors and rules.
+///
+/// ```no_run
+/// # use bigip_control::{Call, Error, Read, blocking::Device};
+/// # fn read_archive(device: &Device, call: Call) -> Result<(), Error> {
+/// let read = Read::kind("ltm/virtual")
+///     .follow("default-pool.monitor")
+///     .follow("rules");
+/// let view = device.load(&call, read)?;
+/// # let _ = view;
+/// # Ok(())
+/// # }
+/// ```
+///
+/// The view keeps evidence from the load. Its lookups do no I/O. A driver
+/// cache can supply evidence to `load`. Use [`Self::load_fresh`] to bypass
+/// cached results. To read changes to an open archive file, open a new
+/// archive-backed device.
+///
+/// The full example shows the pool `/Tenant/App/backend` and its saved
+/// members. [Run the full archive example](../../../crates/control/docs/read-a-snapshot.html#run-the-archive-example)
+/// or [follow the evidence in the observation diagram](../../../crates/control/docs/read-a-snapshot.html#observation-flow).
 #[derive(Clone, Debug)]
 pub struct Device {
     adaptor: Adaptor,
@@ -2729,7 +2775,19 @@ pub fn member_name(pool: &ObjectRef, name: &str) -> String {
     format!("/{partition}/{name}")
 }
 
-/// A draft bound to one device. One owner; an edit does no I/O.
+/// A synchronous draft bound to one device.
+///
+/// Edit the draft, then use [`load`](Self::load) to read the baseline.
+/// Inspect [`preview`](Self::preview) to see the planned changes and blockers.
+/// Edits and previews do no I/O. [`qualify`](Self::qualify) reads again to check
+/// the baseline, capabilities and route. Qualification makes no device changes.
+///
+/// [`submit`](Self::submit) checks the change and records a [Run] with the
+/// request ID. [`commit`](Self::commit) also drives that run to an outcome.
+///
+/// See the [complete in-memory example](../../../crates/control/docs/check-a-change.html#run-the-checked-change)
+/// and the [admission and commit sequence](../../../docs/design/execution-timelines.html#admit-and-commit).
+/// For callers that await I/O, see [`bigip_control::Transaction`](crate::Transaction).
 #[derive(Debug)]
 pub struct Transaction {
     device: Device,
@@ -2878,7 +2936,8 @@ impl Transaction {
         &self.request_id
     }
 
-    /// The run, from admission.
+    /// Borrows the run handle recorded after admission. Clone the handle to
+    /// retain it after dropping the draft.
     #[must_use]
     pub fn run(&self) -> Option<&Run> {
         self.run.as_ref()
@@ -3288,9 +3347,10 @@ impl Transaction {
         })
     }
 
-    /// Qualifies the preview, admits it with the request ID, and returns the
-    /// run without a wait. A second submit with the same ID and preview gives
-    /// the same run.
+    /// Qualifies the preview and records the admitted run with the request
+    /// ID. This synchronous call returns before [`Run::outcome`] drives the
+    /// run. Submitting the same request ID and preview gives the same run
+    /// if the change is still valid.
     ///
     /// # Errors
     /// As [`Self::qualify`], or `conflict` for a reused request ID. A request ID
@@ -3431,7 +3491,13 @@ impl Transaction {
         }
     }
 
-    /// Submits, then waits for the outcome of the run.
+    /// Submits, then drives the admitted run to an outcome.
+    ///
+    /// A time limit or cancellation can end this call after admission. Use
+    /// [`Self::run`] to check for the run, then use a fresh [Call] with
+    /// [`Run::outcome`] to continue it. Use [`Run::stop`] to request a safe stop.
+    ///
+    /// See [recover the run after a lost reply](../../../crates/control/docs/errors-and-recovery.html#replay-a-lost-rest-commit-reply).
     ///
     /// # Errors
     /// The error of the outcome: `InDoubt` with the run, `Conflict` for a lost
@@ -3667,7 +3733,19 @@ impl From<RunRecord> for RunStatus {
     }
 }
 
-/// The handle of a durable run.
+/// A cloneable handle to an admitted run.
+///
+/// Read the journal with [`status`](Self::status). Continue the run with
+/// [`outcome`](Self::outcome), or request a safe stop with [`stop`](Self::stop).
+/// Dropping the handle leaves the admitted run available for recovery.
+/// Store the [ID](Self::id) to reopen the run with [`Adaptor::run`].
+/// To reopen it in a new process, configure the same authority and persistent
+/// journal. If you have only the request ID, use [`Adaptor::run_for_request`].
+///
+/// See the [Rust recovery guide](../../../crates/control/docs/errors-and-recovery.html#inspect-or-continue-a-run)
+/// and the [recovery sequence](../../../docs/design/execution-timelines.html#recover-an-uncertain-result).
+/// See also the [checked run example](../../../crates/control/docs/check-a-change.html#verify-the-run-and-its-inverse).
+/// For awaitable calls, see [`crate::Run`].
 #[derive(Clone, Debug)]
 pub struct Run {
     adaptor: Adaptor,
@@ -3682,7 +3760,9 @@ impl Run {
         &self.id.0
     }
 
-    /// The status. It reads only the journal.
+    /// Reads a journal snapshot with the state, attempt count and cause.
+    /// This synchronous call makes no device requests. The [`RunStatus`]
+    /// owns its data.
     ///
     /// # Errors
     /// The problem of the journal.
@@ -3691,7 +3771,14 @@ impl Run {
             .with_executor(&self.authority, |e| Ok(e.status(&self.id)?.into()))
     }
 
-    /// Continues the run until it has an outcome or is in doubt.
+    /// Returns a recorded final outcome or continues the same run, which
+    /// can contact the device to verify or complete work.
+    ///
+    /// A timeout or [`Call::cancel`] can end the wait. Use a fresh [`Call`]
+    /// with the same run to wait again. To request a safe stop, use
+    /// [`Self::stop`]. See [admission and caller waits](../../../docs/design/async-calls.html#run-admission-and-caller-waits).
+    ///
+    /// See [recover the run after a lost reply](../../../crates/control/docs/errors-and-recovery.html#replay-a-lost-rest-commit-reply).
     ///
     /// # Errors
     /// As [`Transaction::commit`].
@@ -3725,11 +3812,13 @@ impl Run {
             .collect())
     }
 
-    /// Asks the core to stop at the next safe point. Before an effect it
-    /// stops; after a possible submission it records only.
+    /// Requests a stop at the next safe point. If the run is prepared,
+    /// this can contact the device to release staged work. After a possible
+    /// submission, this returns the current [`RunStatus`]. Use
+    /// [`Self::outcome`] to continue recovery as needed.
     ///
     /// # Errors
-    /// The problem of the journal.
+    /// A problem reading the journal or stopping the run.
     pub fn stop(&self) -> Result<RunStatus, Error> {
         self.adaptor
             .with_executor(&self.authority, |e| Ok(e.stop(&self.id)?.into()))

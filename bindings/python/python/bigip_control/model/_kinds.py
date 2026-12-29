@@ -216,12 +216,13 @@ class _Target(_Property["Object | str | None"]):
 
 
 class _Targets(_Property["Links[Object]"]):
-    def __init__(self, id: str, doc: str, through: str | None) -> None:
+    def __init__(self, id: str, doc: str, through: str | None, kind: str | None) -> None:
         super().__init__(id, doc)
         self._through = through
+        self._kind = kind
 
     def read(self, node: Node) -> Links[Object]:
-        return Links(node, self.id, self._through, None)
+        return Links(node, self.id, self._through, self._kind)
 
 
 class _Monitors(_Property["MonitorRule | None"]):
@@ -246,8 +247,12 @@ class _State(_Property["Link[Object]"]):
 
 
 class _States(_Property["tuple[Link[Object], ...]"]):
+    def __init__(self, id: str, doc: str, kind: str | None) -> None:
+        super().__init__(id, doc)
+        self._kind = kind
+
     def read(self, node: Node) -> tuple[Link[Object], ...]:
-        return tuple(Link(link) for link in node.links(self.id))
+        return tuple(Link(link) for link in node.links(self.id, kind=self._kind))
 
 
 # The links.
@@ -811,7 +816,7 @@ def _property(field: InterfaceField, word: type[Word] | None) -> _Property[Any]:
         case "link" | "link-or-word":
             return _Target(id, doc, shape == "link-or-word")
         case "links" | "attachments":
-            return _Targets(id, doc, field.get("through"))
+            return _Targets(id, doc, field.get("through"), field.get("filter"))
         case "monitors":
             return _Monitors(id, doc)
         case "parts":
@@ -826,7 +831,7 @@ def _link_property(field: InterfaceField) -> _Property[Any] | None:
         case "link" | "link-or-word":
             return _State(id, doc)
         case "links":
-            return _States(id, doc)
+            return _States(id, doc, field.get("filter"))
         case "attachments":
             return _Parts(id, f"{doc} Each entry with its settings.", field["part"])
         case _:

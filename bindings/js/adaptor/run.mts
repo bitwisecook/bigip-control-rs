@@ -62,8 +62,9 @@ export interface RunDecision {
 }
 
 /**
- * The options of each async call. An abort rejects the promise with `signal.reason` at once. Before the admission, it
- * also ends the request: nothing is sent, and there is no run. After the admission, it stops only the wait.
+ * The options of each async call. An abort rejects the promise with `signal.reason`.
+ * Before admission it ends the request with no recorded run or native write.
+ * After admission it ends the caller's wait and the run can continue.
  */
 export interface WaitOptions {
   signal?: AbortSignal | undefined;
@@ -116,7 +117,15 @@ export const statusesOf = (raw: readonly RawStatus[]): readonly RunStatus[] => O
 
 export let runOf: (raw: RawRun) => Run;
 
-/** A durable run. `adaptor.run(id)` finds it from another process. */
+/**
+ * An admitted operation in its journal. `status()` reads the record.
+ * `outcome()` can continue the same operation and resolve an uncertain attempt.
+ * Reopen it by ID from another process with the same durable journal.
+ *
+ * [Node.js recovery](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/javascript/checked-execution.html#recover-the-same-run) ·
+ * [TypeScript recovery](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/typescript/checked-execution.html#narrow-a-checked-result) ·
+ * [Run admission and caller waits](https://bitwisecook.github.io/bigip-control-rs/docs/design/async-calls.html#run-admission-and-caller-waits)
+ */
 export class Run {
   readonly #handle: RunHandle;
   readonly id: string;
@@ -130,12 +139,24 @@ export class Run {
     Object.freeze(this);
   }
 
-  /** The status. It reads only the journal. */
+  /**
+   * Reads a snapshot of the recorded run status. This reads the journal
+   * without contacting BIG-IP.
+   *
+   * [Inspect an admitted Node.js run](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/javascript/checked-execution.html#inspect-an-admitted-run) ·
+   * [Inspect the same run in TypeScript](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/typescript/checked-execution.html#narrow-a-checked-result)
+   */
   async status(options?: WaitOptions): Promise<RunStatus> {
     return wait(options, (sync, call) => native().runStatus(sync, call, this.#handle), statusOf);
   }
 
-  /** Continues the run until it has an outcome or is in doubt. An abort ends the wait only. */
+  /**
+   * Reads the recorded outcome or continues this run. An unfinished run can
+   * contact BIG-IP and can remain in doubt. An abort ends the caller's wait.
+   *
+   * [Recover the same run in Node.js](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/javascript/checked-execution.html#recover-the-same-run) ·
+   * [Recover the same run in TypeScript](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/typescript/checked-execution.html#narrow-a-checked-result)
+   */
   async outcome(options?: WaitOptions): Promise<Outcome> {
     return wait(options, (sync, call) => native().runOutcome(sync, call, this.#handle), outcomeOf);
   }
@@ -183,14 +204,29 @@ export interface OutcomeActions {
   forbidIrreversible(): void;
   /** Accepts a revert that runs as ordered groups. */
   acceptOrdered(): void;
-  /** A new transaction that restores the values before the run, and its outcome. */
+  /**
+   * Starts a checked inverse transaction with its own run and request ID.
+   * A satisfied run owns no change and rejects with `bigip.revert.not-owned`.
+   * The returned {@link OutcomeActions.run | run} belongs to the inverse.
+   * If the wait fails with an inverse run ID, reopen that run.
+   */
   revert(options?: WaitOptions): Promise<Outcome>;
 }
 
 /**
- * The outcome of a run. The device has the values of the change: a failure is always an error, and not an outcome.
- * `committed` is false if no evidence shows that this run made the change. The device had the values before, or a
- * declaration was sent and its answer was lost. The `state` is then `satisfied`, and there is nothing to revert.
+ * The result of a run that reached the requested values.
+ *
+ * With `state: "committed"`, the `attempt` names the write that this run owns.
+ * With `state: "satisfied"`, the run found the desired values but has no proof
+ * that it wrote them. That result has `committed: false` and `attempt: null`.
+ * An unfinished or failed run can reject while you wait for its outcome.
+ *
+ * Read {@link OutcomeActions.run | run} and the result fields locally.
+ * Await {@link OutcomeActions.revert | revert()} to restore the values through
+ * a new checked transaction. Save the new run ID separately.
+ *
+ * [Run the prepare, commit and revert fixture](https://bitwisecook.github.io/bigip-control-rs/bindings/js/examples/adaptor/prepared-switch.mts) ·
+ * [Shared execution sequence](https://bitwisecook.github.io/bigip-control-rs/docs/design/execution-timelines.html#checked-execution-sequence)
  */
 export type Outcome = OutcomeActions & (
   | { readonly state: "committed"; readonly committed: true; readonly attempt: string }

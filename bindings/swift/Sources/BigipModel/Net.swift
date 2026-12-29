@@ -10824,6 +10824,11 @@ extension Net {
 
         /// members.
         public var members: BigipModel.Links<BigipModel.Net.TunnelsTunnel> {
+            get throws(BigipErrors.BigipError) { try _links("members", kind: "net/tunnels/tunnel") }
+        }
+
+        /// member-targets. Each VLAN or tunnel named by the group.
+        public var memberTargets: BigipModel.Links<any BigipModel.BigipObject> {
             get throws(BigipErrors.BigipError) { try _links("members") }
         }
 

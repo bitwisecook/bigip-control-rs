@@ -4,7 +4,20 @@ This page is part of the [design](workspace.md). The [language manuals](../../bi
 
 [Examples in each language](estate-languages.md) · [Estates and releases](planning.md) · [Application schema](application-schema.md) · [Native types](native-types.md) · [Workspace](workspace.md)
 
-A user defines an estate in the language of their project. The definition is a set of ordinary objects. The estate planner, the application planner and bigip-report all use the same definition.
+An estate definition is a set of objects that describes topology and placement.
+The estate planner, the application planner and bigip-report share this model.
+
+The builder, callback and rule examples on this page describe the design.
+Check the installed binding before using them. Java can
+[preview a manifest with readers for each authority](../../bindings/java/docs/getting-started.md#compare-a-checkout-manifest-with-saved-configuration)
+and [rehearse grouped changes in memory](../../bindings/java/docs/getting-started.md#rehearse-checkout-publication-and-rollback).
+[Swift](../../bindings/swift/docs/getting-started.md#plan-and-preview-an-estate)
+and [Kotlin](../../bindings/kotlin/docs/application-and-estate.md#preview-an-estate)
+also expose release planning and connected manifest previews. Swift can
+[stage checked device drafts](../../bindings/swift/docs/getting-started.md#rehearse-a-checked-estate-stage)
+with a durable journal. The Swift stage currently covers direct device
+participants. A connected deployment that coordinates HA and DNS requires a
+binding with those estate routes.
 
 Three things are separate:
 
@@ -25,6 +38,56 @@ flowchart LR
   snapshot --> application[Application planner]
   snapshot --> report[bigip-report]
 ```
+
+## Use one estate definition across planning and reporting
+
+The author supplies authorities, topology and [placement](../glossary.rst#term-Placement) rules. The planner uses their relationships to select a deployment scope. A connected adaptor supplies observations only when an operation asks it to read.
+
+<a id="estate-definition-flow-diagram"></a>
+
+<!-- diagram: linked plan-flow -->
+
+![Desired resources enter the estate planner. Qualify the preview before admitting checked execution.](../guides/plan-flow.svg)
+
+[Try the checkout estate](../../bindings/python/docs/estate-deployment.md) · [Build a topology in Python](../../bindings/python/docs/estate-deployment.md#build-a-topology-in-python) · [Diagram source](../guides/plan-flow.dot)
+
+<a id="estate-definition-worked-example"></a>
+
+Run the fixture with the Python binding installed. It reports `create` for a versioned absence and `blocked` for unknown evidence.
+
+```bash
+python bindings/python/examples/estate/observed_object.py
+```
+
+Use the [checkout estate walkthrough](checkout-workload.md#estate-placement) to map the edge and DNS authorities to their writers and native objects. Its [timeline](checkout-workload.md#checkout-timeline) follows prepare, publication and recovery.
+
+## Map DNS publication to the HA listener
+
+The [shared checkout topology](../guides/estate-topology.svg) follows the
+client. The client looks up `checkout.example.net`, then connects to the
+LTM listener. The planner follows the dependencies in deployment order.
+It prepares the LTM resources first and permits DNS publication only
+after the listener is ready.
+
+In the [checkout manifest](../../fixtures/estate/checkout-rehearsal.json),
+`sites[].listener` identifies `east:ltm/virtual:/Common/checkout`.
+`sites[].dns_member` identifies the server virtual entry
+`dns:gtm/server/virtual-servers:/Common/checkout-east`. Its `requires`
+list points to the LTM listener. The A pool requires that DNS entry,
+and `publication` identifies the Wide IP that requires the A pool.
+
+In an HA deployment, give the LTM pair one configuration authority, with
+a designated writer and the other member as its ConfigSync peer. Keep the
+DNS member tied to the service listener address that the traffic group
+serves. The writer's management address identifies where to send the
+change. The traffic group determines which LTM member serves the listener.
+Use the [sync-group readiness checks](layers.md#sync-groups) before changing
+DNS publication on its own authority.
+
+The diagram shows the intended HTTPS path. The fixture has one LTM member
+and a TCP listener at `192.0.2.10:443`. It checks dependency order and
+compensation. Peer convergence, TLS and client traffic need separate
+[connected evidence](checkout-workload.md#add-an-ha-pair).
 
 ## Small and large estates
 
@@ -382,6 +445,10 @@ estate.add(Rule("common", change=shared))
 A change contains the action, the unit, and the type and path of the object. It also contains the objects that it uses, its address and its pool members. The rule also gets the application, the role, the space and the folder. Each pool member contains its space and its smallest network. A rule can thus refuse a management address or a private address.
 
 ### The error
+
+The names of the rule error record and its accessors below describe the design.
+Use the [language manuals](../../bindings/README.md) for the error types and
+fields available in an installed binding.
 
 A rule returns a message for each fault. The library collects the messages of all rules and raises one error of the [taxonomy](errors.md#one-taxonomy): `InvalidError`, with the code `bigip.estate.rule-violated` and the structured field `violations`. Each violation has the rule ID, the message, the subject (an application, a unit or an object), the path and the origin in the source. The estate has no error type of its own.
 

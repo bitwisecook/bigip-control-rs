@@ -1,0 +1,14 @@
+digraph python_serving_cohorts {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    path [label="Serving path names DNS and wide IP"];
+    cohort [label="Cohort names pool and listeners"];
+    read [label="Read pools for the stage"];
+    plan [label="Traffic plan records live and idle"];
+    refuse [label="Reject a path without one enabled pool"];
+    path -> cohort [label="Define two"];
+    cohort -> read [label="Read the two pools"];
+    read -> plan [label="Exactly one enabled"];
+    read -> refuse [label="Wrong count"];
+}

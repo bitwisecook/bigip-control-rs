@@ -1,0 +1,15 @@
+digraph python_as3_monitor_variants {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    document [label="as3.parse\nRead a local declaration"];
+    pool [label="Pool.monitors\nRead the named monitor references"];
+    https [label="MonitorHttps\nHTTPS request and expected text"];
+    tls [label="MonitorHttps.client_tls\nNamed SSL profile reference"];
+    tcp [label="MonitorTcp\nTCP message, expected text and timing"];
+    udp [label="MonitorUdp\nUDP message, expected text and timing"];
+    document -> pool;
+    pool -> https;
+    pool -> tcp;
+    pool -> udp;
+    https -> tls;
+}

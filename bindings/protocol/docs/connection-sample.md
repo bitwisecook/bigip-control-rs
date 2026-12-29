@@ -5,6 +5,9 @@ The table has its `query`, its `connections` and an API `warning` if there is on
 
 If the driver refuses the read, the operation returns a typed error. It also
 returns an error if the identity of the appliance changes during the read.
+The response must echo the requested listener filter on the verified
+management origin. Partial or unrecognised response framing returns an
+error, including when the reply contains no rows.
 
 Each row gives the endpoints of the client, the listener, the source on the
 appliance and the origin. An endpoint has an IP address, and can have a route

@@ -1,5 +1,7 @@
 # Swift binding
 
+[Getting Started](docs/getting-started.md) · [Read and change a pool](docs/core-workflow.md) · [Errors and recovery](docs/errors-and-recovery.md)
+
 `BigipControl` is a SwiftPM package for the front door of the library: open an
 adaptor, get a device, load a view, and change objects through a transaction.
 It calls the [C ABI](../c/bigip/control.h). It uses Swift 6 language mode with
@@ -12,15 +14,32 @@ The package has one target and one library for each layer:
 | `BigipErrors` | errors | `BigipError`, `ErrorDetail` and `ErrorOutcome` |
 | `BigipTransport` | transport | `Connection`, `Exchange`, `Request`, `Response`, `Header` and `FixtureDevice` |
 | `BigipSecret` | secret | `SecretToken`, `SecretLookup` and `SecretResolver` |
-| `BigipDriver` | driver | `Driver`, `RestDriver`, `TmshDriver`, `TmctlDriver`, `ArchiveDriver`, `ArchiveFormat`, `CachedDriver`, `DriverList`, `TmuiDriver` and `DriverOrder` |
+| `BigipDriver` | driver | `Driver`, `RestDriver`, `TmshDriver`, `TmctlDriver`, `ArchiveDriver`, `ArchiveFormat`, `TmuiDriver` and `DriverOrder` |
 | `BigipAdaptor` | adaptor | `Adaptor`, `Device`, `Transaction`, `Run`, the views and the values |
 | `BigipModel` | model | The generated structs of each kind |
+| `BigipApplication` | application | The offline release plan and its traffic targets |
+| `BigipEstate` | estate | Read-only previews with native steps and failed-read diagnostics |
 
 Import each target that you use.
 
 [Layers](../../docs/design/layers.md) ·
 [Async calls](../../docs/design/async-calls.md) ·
 [Retries and errors](../../docs/design/errors.md#swift)
+
+## Estate, workloads and onboarding
+
+- [Estate definition](../../docs/design/estate-definition.md) explains device
+  placement, HA groups and DNS authorities. Use `Estate.preview` to compare a
+  manifest with its drivers. Use the adaptor for checked writes on one device.
+  Grouped execution requires a binding with an estate executor.
+- [Application schema](../../docs/design/application-schema.md) defines a
+  workload. [Checkout](../../docs/design/checkout-workload.md) links the workload
+  to its LTM and DNS objects. Swift can read and change supported native
+  objects through the adaptor. Create a `ReleasePlan` before connecting to an
+  estate. [Run both read-only examples](docs/getting-started.md#estate-plan-and-preview).
+- [Device onboarding](../../docs/design/device-onboarding.md) covers first
+  contact, native setup, Declarative Onboarding and readiness for an estate.
+  Swift can configure supported objects on a managed device.
 
 ## Build
 
@@ -90,11 +109,11 @@ do {
     let outcome = try await tx.commit()
     _ = try await outcome.revert()
 } catch BigipError.inDoubt(let detail) {
-    // The library does not know if the device made the change. Do not send it again.
+    // The change might have reached the device. Keep the original run ID.
     print("keep the run \(detail.run ?? "")")
 } catch is CancellationError {
-    // Only the wait stopped. Wait for the result again.
-    _ = try await tx.run?.outcome()
+    // Keep an admitted run ID for a task that is still active.
+    print("resume run \(tx.run?.id ?? "-")")
 }
 ```
 
@@ -106,7 +125,6 @@ device:
 cd bindings/swift/Examples/Consumer
 swift run Consumer
 swift run CertificatePath ../../../../fixtures/tls-path/backup.ucs /Shop/checkout
-swift run CachedDrivers
 ```
 
 ## API
@@ -114,19 +132,18 @@ swift run CachedDrivers
 | Type | Contents |
 | --- | --- |
 | `Adaptor` | `open(_:providers:) async throws`, with one driver or a list of drivers for each authority, `device(_:)`, `run(_:) async throws`, `recover() async throws` |
-| `Device` | `authority`, `load(_:follow:whole:partial:maxAge:)` with structs or names, `load(kinds:keys:follow:whole:partial:maxAge:)`, `names(_:)`, `names(kind:)`, `identity()`, `access()`, all `async throws`, `caches()`, `clearCaches()`, `key(kind:path:)`, `statistics(_:kind:) async throws`, `transaction(requestID:owner:)`, `restore(_:)`. Ownership: `adopt(_:owner:managed:actor:approval:expected:)`, `claims(_:)`, `relinquish(_:owner:actor:approval:)`, all `async throws`. |
+| `Device` | `authority`, `load(_:follow:whole:partial:)` with structs or names, `load(kinds:keys:follow:whole:partial:)`, `identity()`, `access()`, all `async throws`, `key(kind:path:)`, `statistics(_:kind:) async throws`, `transaction(requestID:owner:)`, `restore(_:)`. Ownership: `adopt(_:owner:managed:actor:approval:expected:)`, `claims(_:)`, `relinquish(_:owner:actor:approval:)`, all `async throws`. |
 | `Key` | `kind`, `name`, `parent`, `part(kind:name:)`, which gives the key of a part, such as a member of a pool, for `add` and `delete`. No I/O. |
 | `Transaction` | Edits: `set`, `clear`, `pending`, `add`, `delete`, `converge`, `secret`, `edit { }`. Pure: `stored()`, `preview()`, `check()`, `acceptIrreversible()`, `forbidIrreversible()`, `acceptOrdered()`, `activation(_:_:)`. I/O: `load`, `qualify`, `submit`, `commit`, `prepare`. `setHoldLimit(_:)`. The property `run`. |
 | `Prepared` | `run`, `preview`, `commit()`, `stop()`, both `async throws`. Commit or stop uses it up. |
-| `Run` | `id`, `status()`, `outcome()`, `stop()`, all `async throws`. The `cause` of a `RunStatus` is the error that says why the run did not commit or is in doubt, or what a revert did not find. |
+| `Run` | `id` is synchronous. `status()`, `outcome()` and `stop()` are `async throws`. The `cause` of a `RunStatus` is the error that says why the run did not commit or is in doubt, or what a revert did not find. |
 | `Outcome` | `committed`, `attempt`, `run`, `acceptIrreversible()`, `forbidIrreversible()`, `acceptOrdered()`, `revert() async throws` |
 | `View`, `Observation`, `Field`, `Key`, `Preview`, `Change`, `SourceDifference`, `Claim` | Value types. Access does no I/O. |
 | `Value`, `Field.State`, `Desired` | Enums with associated values. `Value` and `Desired` accept literals. |
 | `Connection` | The transport to one authority. It holds no password. `.https(_:account:verifyTLS:)`, `.https(_:account:ca:)`, `.ssh(_:account:knownHosts:)`, `.shellOverRest(_:)`, `.asmShell(_:)`, `.file(_:)`, `.bytes(name:content:)`, `.fixture(_:)`, `.exchange(_:)`, `.exchange(verifiesTLS:_:)`, `withAccount(_:)`. All throw. |
 | `CaCertificates` | Your own certificate authorities for `.https(_:account:ca:)`: `.file(_:)` or `.pem(_:)`. Without them, the certificate of a device must come from a public authority. The certificate must have the name or the address that you connect to in its subject alternative name. The certificate that a new BIG-IP makes for itself normally does not have it. |
-| `RestDriver`, `TmshDriver`, `ArchiveDriver` | Drivers of the adaptor over a connection: `RestDriver(_:tmui:name:)`, `TmshDriver(_:tmui:asm:shell:name:)`, `ArchiveDriver(_:format:passphrase:name:)`. The passphrase is the `SecretToken` of an encrypted UCS, and the resolver of the providers gives its value when the first read opens the file. The base class is `ConnectedDriver`, a `Driver`. |
-| `TmctlDriver` | `TmctlDriver(_:name:)` over a shell connection. Pair with a REST or tmsh configuration driver. |
-| `CachedDriver`, `DriverList` | Drivers over [other drivers](#use-a-cache-and-a-list-of-drivers): `CachedDriver(_:maxAge:maxBytes:)` and `DriverList(_:)`. `CacheStatus` has `entries`, `bytes`, `hits`, `misses` and `writes`. |
+| `RestDriver`, `TmshDriver`, `ArchiveDriver` | Drivers of the adaptor over a connection: `RestDriver(_:tmui:)`, `TmshDriver(_:tmui:asm:shell:)`, `ArchiveDriver(_:format:passphrase:)`. The passphrase is the `SecretToken` of an encrypted UCS, and the resolver of the providers gives its value when the first read opens the file. The base class is `Driver`. |
+| `TmctlDriver` | `TmctlDriver(_:)` over a shell connection. Pair with a REST or tmsh configuration driver. |
 | `TmuiDriver` | `TmuiDriver(_:)` over HTTPS. It is only the `tmui` option of a REST or tmsh driver. |
 | `Providers` | `.inMemory`, `.journal(_:)`, `secrets(_:)`, `credentials(_:)` |
 | `Exchange`, `SecretResolver` | `Sendable` protocols. A function also makes one. |
@@ -274,55 +291,6 @@ The tests [`LinksTests`](Tests/BigipModelTests/LinksTests.swift) and
 catalogue, `bigip-control-generate swift bindings/swift/Sources/BigipModel` writes the sources
 again. Do not edit them.
 
-## Use a cache and a list of drivers
-
-A cache and a list are drivers too, so they nest in any order:
-
-| Tree | Use |
-| --- | --- |
-| `DriverList([rest, tmsh])` | A read uses the first driver that answers. The next driver gives the fields that the first does not give, and answers if a request to the first was not sent. A write goes through the first driver that can carry it. |
-| `CachedDriver(driver, maxAge: .seconds(300))` | `load` and `names` can give an answer that the cache kept. |
-| `DriverList([CachedDriver(rest, maxAge: age), tmsh])` | Only the answers of iControl REST are kept. |
-| `CachedDriver(DriverList([rest, tmsh]), maxAge: age)` | The joined answers are kept. |
-
-The example [`CachedDrivers`](Examples/Consumer/Sources/CachedDrivers/main.swift) puts a cache in
-front of a list, and shows the pools of a device from the cache and then from the device. In short:
-
-```swift
-// Keep the answers of the two drivers for a maximum of five minutes.
-let driver = try CachedDriver(DriverList([rest, tmsh]), maxAge: .seconds(300))
-let device = try await Adaptor.open(["site": driver], providers: providers).device("site")
-
-// This load can use the cache. The time of the data is in the view.
-let view = try await device.load(Ltm.Pool.self)
-print(view.readAt ?? .now)
-
-// Let the device answer when the age of the data is important.
-let fresh = try await device.load(Ltm.Pool.self, maxAge: .zero)
-```
-
-- **A cache is your choice.** Without one, nothing is kept. You give the maximum age, and
-  the memory if 64 MiB is not right. The data is in memory only, and secret values are not
-  in it.
-- **A write never uses a cache.** A transaction, its readback, an adoption and a recovery
-  read from the device. Each write, file transfer and ConfigSync push of this adaptor
-  empties the caches of all its devices. While a write runs or is in doubt, the caches of
-  its device give nothing.
-- **A cache does not see a change by another program,** such as the Configuration utility
-  or a ConfigSync that starts on a peer. Give `load` a shorter
-  `maxAge`, or `.zero` for an answer of the device. `clearCaches()` empties the caches.
-- **A view can have answers of different ages.** `View.readAt` gives the time of the oldest one.
-- **An archive does not go into a cache.** The driver opens the file one time, so open a
-  new adaptor for a file that changed.
-- **All drivers of a list must reach one device.** The list compares the version, the build
-  and the base MAC before it uses a second driver, and before each write. If they are
-  different, the code is `bigip.device.identity-changed`. If the account of a driver cannot
-  see the base MAC, that driver cannot write in a list. The code is
-  `bigip.device.identity-unknown`.
-- **Each driver has a name,** such as `rest` or `tmsh`, and the journal keeps the name for
-  each change. Give a second driver of the same type a name with `name:`. A recovery uses
-  the driver with that name. A cache and a list have no name.
-
 ## Deploy an AS3 tenant or an application of FAST
 
 `device.as3Workload` plans one tenant of an AS3 declaration as a transaction. The
@@ -356,14 +324,16 @@ AS3 and of BIG-IP.
   continuation.
 - A cancellation of the task calls `bigip_call_cancel`. The wait stops at once,
   and the call throws `CancellationError`, never a `BigipError`.
-- Before the admission, the cancellation ends the request. Nothing is sent,
-  and `tx.run` stays `nil`. If the task is cancelled before the call starts,
-  the call does not start.
+- Before admission, cancellation ends the request without an admitted run
+  or a device write. Qualification can already have made device reads. If
+  the task was cancelled before the call starts, the call does not start.
 - After the admission, the run continues, and `tx.run` has it.
   `run.outcome()` gives the outcome later.
 - The binding gives no limit to a wait. To stop a wait at a limit, cancel its
   task with a timer, for example in a task group. It is a cancellation, with
   the same rules.
+
+[Cancel an outcome wait and resume the admitted run](docs/errors-and-recovery.md#cancel-the-wait-after-admission).
 
 ## Callbacks
 
@@ -401,6 +371,20 @@ AS3 and of BIG-IP.
 - When two drivers give a field differently, the first driver in the list wins. `Observation.sources` gives the driver of each field that another driver gave, and `sourceOf(_:)` the driver of one field. `Observation.differences` and `View.differences` give the values of the other drivers.
 - `activation(key, "in-place")` changes a WAF policy or an access profile that traffic uses before the switch, with no copy, and `preview().inPlace` lists it as a `BigipError`. `"copy"` stages a copy and switches to it.
 - `preview().warnings` gives what the plan cannot check and the program should, as a list of `BigipError`. A warning blocks nothing.
+
+### Recover after a lost commit reply
+
+Catch `BigipError.inDoubt(let detail)` and keep `detail.run` when it is present.
+Open the same run with
+`try await adaptor.run(id)` and read `try await run.outcome()`. A
+`CancellationError` ends the waiting task. If the run was admitted, get its
+handle from `tx.run` and recover it from a new task.
+
+The [Swift exchange fixture](Tests/ErrorMatrix/Sources/ErrorMatrix/main.swift)
+uses the [shared error case runner](../tests/test_error_matrix.py). The
+`rest-transaction/lost-after-apply` case checks that a lost reply leads to
+recovery after one native commit. See the
+[shared scenario and diagram](../../docs/guides/binding-workflows.md#recover-after-a-lost-reply).
 
 ## Limits
 

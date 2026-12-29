@@ -7,6 +7,7 @@
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -119,6 +120,7 @@ public class AdaptorTest {
         aPreparedTransactionSwitchesOnCommitOrStops();
         anOwnerThatTrafficUsesChangesByCopyOrInPlace();
         aListOfDriversReadsAndWritesThroughItsFirstDriver();
+        aCompositionKeepsItsChildrenAndReadsFreshByDefault();
         statisticsUseTheViewAndTheConfiguredTmctlDriver();
         connectionsAndDriversCheckWhatTheyCarry();
         anArchiveResolvesItsPassphraseOnlyForAnEncryptedRead();
@@ -747,6 +749,44 @@ public class AdaptorTest {
                 assert codes.equals(List.of("bigip.activation.kind")) : codes;
             }
         }
+    }
+
+    static void aCompositionKeepsItsChildrenAndReadsFreshByDefault() throws Exception {
+        try (var lab = fixture()) {
+            var exchange = new Forward(lab);
+            var leaves = List.of(new RestDriver(Connection.exchange(exchange)),
+                                 new TmshDriver(Connection.fixture(lab)));
+            var age = Duration.ofMinutes(1);
+            try (var ordered = Driver.ordered(leaves); var cache = ordered.cached(age, 1_000_000);
+                 var adaptor = Adaptor.open(Map.of("east-a", cache));
+                 var async = AsyncAdaptor.open(Map.of("east-a", cache))) {
+                expect(UnsupportedOperationException.class, cache::connection);
+                // The cache retained the list. Both adaptors retained the cache.
+                ordered.close();
+                cache.close();
+
+                var device = adaptor.device("east-a");
+                var options = LoadOptions.keys(device.key("ltm/pool", POOL));
+                int before = exchange.calls.get();
+                assert device.loadKept(options, age).size() == 1;
+                int first = exchange.calls.get();
+                assert first > before;
+                assert device.loadKept(options, age).size() == 1 && exchange.calls.get() == first;
+                assert device.load(options).size() == 1 && exchange.calls.get() > first;
+                expect(IllegalArgumentException.class, () -> device.loadKept(options, Duration.ofNanos(-1)));
+
+                var asyncDevice = async.device("east-a");
+                before = exchange.calls.get();
+                assert asyncDevice.loadKept(options, age).get(5, TimeUnit.SECONDS).size() == 1;
+                first = exchange.calls.get();
+                assert first > before;
+                assert asyncDevice.loadKept(options, age).get(5, TimeUnit.SECONDS).size() == 1;
+                assert exchange.calls.get() == first;
+                assert asyncDevice.load(options).get(5, TimeUnit.SECONDS).size() == 1;
+                assert exchange.calls.get() > first && lab.writes() == 0;
+            }
+        }
+        expect(IllegalArgumentException.class, () -> Driver.ordered(List.of()));
     }
 
     static void aListOfDriversReadsAndWritesThroughItsFirstDriver() {

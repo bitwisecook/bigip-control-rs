@@ -1,0 +1,8 @@
+digraph python_object_uses {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.32];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    object [label="BigipObject.used_by\nFinds known reverse references"];
+    uses [label="Uses\nRecords references and coverage"];
+    use [label="Use\nIdentifies the source object and field"];
+    object -> uses -> use;
+}

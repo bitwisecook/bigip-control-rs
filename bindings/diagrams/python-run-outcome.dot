@@ -1,0 +1,14 @@
+digraph python_run_outcome {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    run [label="Original run"];
+    outcome [label="Outcome"];
+    satisfied [label="Satisfied: no owned effect"];
+    committed [label="Committed: effect recorded"];
+    reverse [label="Revert in a separate run"];
+    run -> outcome [label="Read result"];
+    outcome -> satisfied;
+    outcome -> committed;
+    committed -> reverse [label="Qualify the inverse"];
+}

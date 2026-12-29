@@ -17,6 +17,7 @@ namespace eval ::bigip {
         connected_estate {manifest manifest drivers json}
         rest_binding {route text parameters {list text} query {map text}}
         inspection {method text route text parameters {list text} query {map text}}
+        rest_inventory {authority text kind text partition text fields {list text} page_size uint max_rows uint}
         ingress {listener object_id blue object_id green object_id}
         rollout {strategy text stages {list {map uint}}}
         release {topology manifest blue_revision text green_revision text ingress {map ingress} rollout rollout}
@@ -147,36 +148,14 @@ proc ::bigip::_pack {node buffer {depth 0}} {
     }
 }
 
-proc ::bigip::_json {node} {
-    lassign $node kind value
-    switch -- $kind {
-        0 {return null}
-        1 {return [::json::write string $value]}
-        2 - 7 {return $value}
-        3 {return false}
-        4 {return true}
-        5 {return [::json::write array {*}[lmap child $value {_json $child}]]}
-        6 {
-            set fields {}
-            dict for {key child} $value {
-                lappend fields $key [_json $child]
-            }
-            return [::json::write object {*}$fields]
-        }
-    }
-}
-
-oo::class create ::bigip::Bridge {
-    variable executable
-
+oo::class create ::bigip::Client {
     constructor {{command {}}} {
-        set executable $command
+        if {$command ne {}} {
+            ::bigip::_invalid "the native BIG-IP client does not take an executable"
+        }
     }
 
     method invoke {request} {
-        if {$executable ne {}} {
-            return [exec -ignorestderr -- $executable binding << $request]
-        }
         package require bigip::native 1.0
         tailcall ::bigip::_native_json $request
     }
@@ -184,43 +163,16 @@ oo::class create ::bigip::Bridge {
     # Runs an operation that needs no device.
     method call {operation shape input} {
         set node [::bigip::_typed $shape $input]
-        if {$executable eq {}} {
-            package require bigip::native 1.0
-            set tokens {}
-            ::bigip::_pack $node tokens
-            tailcall ::bigip::_native_call $operation $tokens
-        }
-        package require json
-        package require json::write
-        set value [::bigip::_json $node]
-        # This operation takes its record as JSON text, not as an object.
-        if {$operation eq "profile_disassemble"} {
-            set value [::json::write string $value]
-        }
-        set request [::json::write object version 1 operation [::json::write string $operation] input $value]
-        set response [::json::json2dict [my invoke $request]]
-        if {[dict get $response version] ne "1" ||
-            [dict exists $response result] == [dict exists $response error]} {
-            ::bigip::_invalid "invalid BIG-IP response envelope" bigip.tcl.reply
-        }
-        if {[dict exists $response error]} {
-            set record [dict get $response error]
-            return -code error -errorcode [::bigip::_error_code $record] [dict get $record message]
-        }
-        return [dict get $response result]
+        package require bigip::native 1.0
+        set tokens {}
+        ::bigip::_pack $node tokens
+        tailcall ::bigip::_native_call $operation $tokens
     }
 }
 
-# The -errorcode of an error record from the bridge program.
-proc ::bigip::_error_code {record} {
-    set kind [dict get $record kind]
-    set fields [dict create class [dict get $record class] kind $kind code [dict get $record code] \
-        retry [dict get $record retry advice] delivery [dict get $record delivery] \
-        retryable [expr {[dict get $record retryable] ? 1 : 0}] \
-        attempts [llength [dict get $record attempts]] in_doubt [expr {$kind eq "in-doubt"}]]
-    if {[dict exists $record detail]} {dict set fields detail [dict get $record detail]}
-    set type [expr {$kind in {in-doubt partial} ? $kind : [dict get $fields class]}]
-    return [list BIGIP [string toupper $type] [dict get $fields code] $fields]
+# Keep the former class name for callers and subclass declarations.
+oo::class create ::bigip::Bridge {
+    superclass ::bigip::Client
 }
 
 oo::class create ::bigip::Owned {
@@ -234,27 +186,27 @@ oo::class create ::bigip::Owned {
 
 oo::class create ::bigip::Layer {
     superclass ::bigip::Owned
-    variable bridge ownBridge
+    variable offlineClient ownClient
 
     constructor {{connection {}}} {
-        set ownBridge [expr {$connection eq {}}]
-        if {$ownBridge} {
-            set bridge [::bigip::Bridge new]
+        set ownClient [expr {$connection eq {}}]
+        if {$ownClient} {
+            set offlineClient [::bigip::Client new]
         } else {
-            set bridge $connection
+            set offlineClient $connection
         }
     }
 
     destructor {
-        if {$ownBridge} {
-            $bridge destroy
+        if {$ownClient} {
+            $offlineClient destroy
         }
     }
 
     method call {operation shape input} {
-        tailcall $bridge call $operation $shape $input
+        tailcall $offlineClient call $operation $shape $input
     }
-    method connection {} {return $bridge}
+    method connection {} {return $offlineClient}
     method result {input class data} {
         if {[info object isa typeof $input ::bigip::Record]} {
             return [my own ::bigip::$class $data]
@@ -273,7 +225,6 @@ source [file join [file dirname [info script]] adaptor handle.tcl]
 source [file join [file dirname [info script]] transport exchange.tcl]
 source [file join [file dirname [info script]] transport connection.tcl]
 source [file join [file dirname [info script]] driver driver.tcl]
-source [file join [file dirname [info script]] driver cache.tcl]
 source [file join [file dirname [info script]] driver rest.tcl]
 source [file join [file dirname [info script]] driver declared.tcl]
 source [file join [file dirname [info script]] driver tmsh.tcl]

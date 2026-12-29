@@ -247,7 +247,7 @@ facts = { to = ["sys/application/service"] }
 part = "model"
 record = "field"
 id = "cm/traffic-group#auto-failback-enabled"
-facts = { keywords = ["enabled", "disabled", "false"] }
+facts = { keywords = ["enabled", "disabled", "false", "true"] }
 
 [[record]]
 part = "model"

@@ -30,6 +30,10 @@ oo::class create ::bigip::Connection {
     self method ssh {authority account knownHosts} {
         return [my Make connection_ssh $authority $account $knownHosts]
     }
+    # Tmsh through the authenticated Bash login of a native SSH connection.
+    self method tmsh_over_bash {ssh} {
+        return [my Make connection_tmsh_over_bash [::bigip::_handle_of $ssh ::bigip::Connection "SSH connection"]]
+    }
     # The device shell and tmsh through the iControl REST driver of an HTTPS connection.
     self method shell_over_rest {https} {
         return [my Make connection_shell_over_rest [::bigip::_handle_of $https ::bigip::Connection connection]]

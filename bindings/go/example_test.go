@@ -11,7 +11,7 @@ import (
 )
 
 func ExampleAPIError() {
-	// This is the error of a call when the bridge program refuses the input.
+	// This is the error of a call when the native library refuses the input.
 	var err error = &bigip.APIError{
 		Code:    "bigip.protocol.invalid-request",
 		Message: "expected a monitor expression",

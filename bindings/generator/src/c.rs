@@ -450,6 +450,14 @@ fn links_getters(getter: &mut Get<'_>, interface: &Interface, field: &Field, nam
     };
     let through = field.through.as_deref().map_or("NULL".into(), quote);
     let (to, object) = target(interface, link);
+    let (link_list, args) = if let Some(kind) = field.filter.as_deref() {
+        (
+            "links_of_kind",
+            format!("{id}, {through}, {}, value", quote(kind)),
+        )
+    } else {
+        ("links", format!("{id}, {through}, value"))
+    };
     getter(
         &format!(
             "{} It gives the links, with the name of each target. bigip_links_count() counts them.",
@@ -457,8 +465,8 @@ fn links_getters(getter: &mut Get<'_>, interface: &Interface, field: &Field, nam
         ),
         &format!("get_{name}"),
         "const bigip_links **value",
-        "links",
-        &format!("{id}, {through}, value"),
+        link_list,
+        &args,
     );
     let next = format!(
         "The next target of `{}`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.",
@@ -473,12 +481,13 @@ fn links_getters(getter: &mut Get<'_>, interface: &Interface, field: &Field, nam
             &format!("{id}, {through}, kind, cursor, target"),
         );
     } else {
+        let kind = field.filter.as_deref().map_or("NULL".into(), quote);
         getter(
             &next,
             &format!("next_{name}"),
             &format!("size_t *cursor, {to} *target"),
             "next_link",
-            &format!("{id}, {through}, NULL, cursor, {object}"),
+            &format!("{id}, {through}, {kind}, cursor, {object}"),
         );
     }
     if field.shape() == Shape::Attachments {

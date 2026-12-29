@@ -1,0 +1,10 @@
+digraph python_saved_ssl_file_metadata {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    load [label="Device.load\nRead saved file records"];
+    certificate [label="FileSslCert\nInspect reported certificate fields"];
+    record [label="FileSslKey\nInspect recorded key size"];
+    issuer [label="FileSslCertLinks.issuer_cert\nFollow the configured issuer"];
+    load -> certificate -> issuer;
+    load -> record;
+}

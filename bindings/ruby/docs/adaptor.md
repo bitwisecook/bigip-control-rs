@@ -1,9 +1,20 @@
 # BigIP::Adaptor
 
 [Ruby manual](index.md#api-reference)
+· [BigIP::Adaptor](../../../ruby-api/BigIP/Adaptor.html)
+· [The adaptor layer](../../../docs/design/layers.md#the-adaptor)
 
-The front door. It needs the native module of the gem. Without it, `Adaptor.open`
-raises `LoadError`. A wait takes `timeout:` in seconds, and `nil` has no limit.
+Use an adaptor to load device observations, draft checked changes and
+recover admitted runs. Give it a driver for each authority and providers
+for the journal, credentials or secret resolution where required.
+`Adaptor.open` needs the native module of the gem. A wait takes `timeout:`
+in seconds. `nil` gives no caller wait limit.
+
+<a id="ruby-adaptor-layers"></a>
+
+<!-- diagram: linked control-layers -->
+
+![The Ruby adaptor uses a driver and transport for device requests, and a journal for admitted runs.](../../../docs/guides/control-layers.svg)
 
 ## Waits
 
@@ -26,7 +37,7 @@ raises `LoadError`. A wait takes `timeout:` in seconds, and `nil` has no limit.
 
 | Call | Result |
 |---|---|
-| `BigIP::Adaptor.open(drivers, providers: nil)` | An `Adaptor`. `drivers` is a `Hash` from each authority to a driver, or to an `Array` of drivers in order. |
+| `BigIP::Adaptor.open(drivers, providers: nil)` | An `Adaptor` with one driver per authority. Legacy arrays use the ordered list rule. |
 | `adaptor.device(authority)` | A `Device`. No I/O. |
 | `adaptor.run(id)` | The `Run` of an ID, from the journal |
 | `adaptor.recover` | An `Array` of `RunStatus`, for each run that the call continued |
@@ -56,12 +67,10 @@ certificate first.
 | `BigIP::Connection.fixture(device)` | The `FixtureDevice` in memory, for tests: iControl REST and tmsh |
 | `BigIP::Connection.exchange(mine = nil, verifies_tls: nil) { \|request\| ... }` | iControl REST through your exchange: an `Exchange`, an object with `call`, or the block |
 | `connection.with_account(account)` | A copy for another account |
-| `BigIP::RestDriver.new(connection, tmui: nil, name: nil)` | The iControl REST driver, for reads and writes |
-| `BigIP::TmshDriver.new(connection, tmui: nil, asm: nil, shell: nil, name: nil)` | The tmsh driver, for reads and writes. `shell:` is for ZoneRunner. |
-| `BigIP::TmctlDriver.new(shell, name: nil)` | Reads statistics over a shell. Pair it with a REST or tmsh configuration driver. |
-| `BigIP::ArchiveDriver.new(connection, format: nil, passphrase: nil, name: nil)` | The archive driver. Read-only. `format:` is `:scf`, `:ucs` or `:qkview`, and without one the driver infers it. `passphrase:` is the `SecretToken` of an encrypted UCS. |
-| `BigIP::CachedDriver.new(driver, max_age:, max_bytes: 64 << 20)` | A [cache](#use-a-cache-and-a-list-of-drivers) in front of any driver. `max_age:` is in seconds. |
-| `BigIP::DriverList.new(*drivers)` | One driver from a [list](#use-a-cache-and-a-list-of-drivers) of drivers that reach the same device |
+| `BigIP::RestDriver.new(connection, tmui: nil)` | The iControl REST driver, for reads and writes |
+| `BigIP::TmshDriver.new(connection, tmui: nil, asm: nil, shell: nil)` | The tmsh driver, for reads and writes. `shell:` is for ZoneRunner. |
+| `BigIP::TmctlDriver.new(shell)` | Reads statistics over a shell. Pair it with a REST or tmsh configuration driver. |
+| `BigIP::ArchiveDriver.new(connection, format: nil, passphrase: nil)` | The archive driver. Read-only. `format:` is `:scf`, `:ucs` or `:qkview`, and without one the driver infers it. `passphrase:` is the `SecretToken` of an encrypted UCS. |
 | `BigIP::TmuiDriver.new(connection)` | The tmui driver over HTTPS. Only for `tmui:` of a REST or tmsh driver. |
 
 ## Providers
@@ -80,24 +89,81 @@ and the account, and returns the password as a `String` or a `SecretValue`, or
 `nil`. `nil` or an exception fails the login with `UnauthenticatedError`, code
 `bigip.credentials.failed`.
 
-A live driver `Array` may contain REST and tmsh drivers and tmctl for statistics.
-A configuration read uses the next driver
-only when the driver before it did not send. A write goes through the first
-driver that carries the whole change, as one switch. When no driver carries it,
-it runs as ordered groups, each in its own native transaction: `preview.groups`
-lists them, and the commit needs `tx.accept_ordered`. When two drivers give a
-field with different values, the view keeps the value of the first driver.
+## Compose drivers and choose read freshness
+
+Use [`BigIP::ListDriver`](../../../ruby-api/BigIP/ListDriver.html) with
+`rule: :ordered` when one authority uses more than one driver. Later drivers
+can supply fields missing from the first answer. A failed primary read
+permits fallback only when the request did not send. A checked change uses
+one driver if it can carry the full change. If the preview proposes ordered
+groups, review `preview.groups` and use `tx.accept_ordered` before committing.
+
+Use [`BigIP::CachedDriver`](../../../ruby-api/BigIP/CachedDriver.html) for queries
+that can accept older configuration observations.
+[`device.load_kept`](../../../ruby-api/BigIP/Device.html#method-i-load_kept)
+uses the shorter of the driver and call age limits, in seconds.
+`device.load` reads fresh. Qualification, readback and recovery use fresh
+evidence. The cache can still give an older answer after an outside writer
+changes the device.
+
+Run this example with the gem installed. It prints `present` twice, from a
+fresh read and then a read that permits a kept answer. It uses an in-memory
+fixture and sends no writes.
+
+```ruby
+require "bigip"
+
+fixture = BigIP::FixtureDevice.with_pool("/P/web", [["/P/node:80", 2]])
+rest = BigIP::RestDriver.new(BigIP::Connection.fixture(fixture))
+drivers = BigIP::ListDriver.new([rest], rule: :ordered)
+cached = BigIP::CachedDriver.new(drivers, max_age: 60)
+device = BigIP::Adaptor.open({ "east" => cached }).device("east")
+key = device.key("ltm/pool", "/P/web")
+puts device.load(key).observation(key).presence
+puts device.load_kept(key, max_age: 10).observation(key).presence
+```
+
+[Driver routing](../../../docs/design/layers.md#connections-and-drivers) ·
+[Observation glossary](../../../python-api/glossary.html#term-Observation)
 
 ## Device and View
+
+`device.load` reads the requested objects. With the archive driver it
+reads saved bytes. The view and its typed getters use the resulting
+[observations](../../../docs/glossary.rst#term-Observation) without refreshing
+the source. Request a new view to get newer evidence. Inspect
+`view.refused` after a partial load.
+
+[Device#load](../../../ruby-api/BigIP/Device.html#method-i-load)
+· [View#observation](../../../ruby-api/BigIP/View.html#method-i-observation)
+· [Read and interpret a saved topology](archive-observation.md)
+
+<a id="read-one-ruby-observation"></a>
+
+<!-- example-links: dynamic-ruby-observation -->
+
+```ruby
+require "bigip"
+
+connection = BigIP::Connection.file("fixtures/archive-objects.scf")
+adaptor = BigIP::Adaptor.open({ "snapshot" => BigIP::ArchiveDriver.new(connection, format: :scf) })
+device = adaptor.device("snapshot")
+key = device.key("ltm/virtual", "/Tenant/App/checkout")
+view = device.load(key)
+observation = view.observation(key)
+puts observation.presence
+```
+
+With the [complete archive fixture](archive-observation.md#run-the-complete-example),
+the excerpt prints `present`. That is evidence about the named object in
+the saved configuration.
 
 | Call | Result |
 |---|---|
 | `device.authority` | The authority |
 | `device.key(kind, path)`, `Ltm::Pool.ref(path)` | A `Key`. No I/O. Two keys with the same kind, name and parent are equal. |
 | `key.part(kind, name)`, `key.parent` | The `Key` of a part, such as `pool.part("ltm/pool/members", "/Common/web1:80")`, for `tx.add` and `tx.delete`. The `Key` of its object |
-| `device.load(*targets, follow: [], whole: false, partial: false, max_age: nil, timeout: nil)` | A `View`. A target is a class or a kind for every object of it, or a `Key` or an object. `follow` has link paths, such as `"default_pool.monitor"`. With `partial`, `view.refused` has each kind that the device refused. |
-| `device.names(kind, timeout: nil)` | The `Key` of each object of a class or a kind, without its settings |
-| `device.caches`, `device.clear_caches` | The `CacheStatus` of each cache in the driver, with `entries`, `bytes`, `hits`, `misses` and `writes`. The second empties them. |
+| `device.load(*targets, follow: [], whole: false, partial: false, timeout: nil)` | A `View`. A target is a class or a kind for every object of it, or a `Key` or an object. `follow` has link paths, such as `"default_pool.monitor"`. With `partial`, `view.refused` has each kind that the device refused. |
 | `device.identity`, `device.access` | A `DeviceIdentity` with `version` and `build`. An `AccountAccess` with `account`, `shell`, `roles` and `sees_all_partitions?`, or `nil` for an archive |
 | `device.statistics(view, kind, timeout: nil)` | A `Hash` with `authority`, `samples`, `unjoined` rows and `refused` fields. Requires a `View` from a load of that device. |
 | `device.transaction(request_id: nil, owner: nil)` | A `Transaction`. No I/O. With an owner, a claim of another owner is the blocker `bigip.ownership.other`. With no owner, only unclaimed objects change. |
@@ -106,7 +172,7 @@ field with different values, the view keeps the value of the first driver.
 | `device.claims(keys)` | The `Claim` of each key, or `nil`. Reads the journal only. |
 | `device.relinquish(keys, owner:, actor:, approval:)` | Ends the claims, and gives them. No claim raises `NotFoundError` with `bigip.ownership.none`. |
 | `claim.key`, `.owner`, `.managed`, `.revision`, `.digest`, `.actor`, `.approval`, `.at` | `managed` is empty for the full object. `revision` can be `nil`. |
-| `view.all(Ltm::Pool)` | A frozen `Hash` from each full name to its object. An empty one is a proof that the device has none. |
+| `view.all(Ltm::Pool)` | A frozen `Hash` from each full name to its object. An empty result describes the loaded kind in the available scope. |
 | `view[Ltm::Pool, name]`, `view[key]` | The object, or `nil` if the device does not have it. `NotLoadedError` if the view cannot tell |
 | `view.fetch(Ltm::Pool, name)`, `view.fetch(key)` | The object, or `NotFoundError`, or the value of the block |
 | `view.each`, `view.size` | `View` is `Enumerable` over its objects |
@@ -123,44 +189,6 @@ field with different values, the view keeps the value of the first driver.
 A statistics sample includes the full object key, source, and values by statistic ID. Ruby keeps
 large integer counters exact. Unknown `time_unix_ns` and `epoch` are `nil`. A known time is decimal
 text containing the signed Unix nanoseconds.
-
-## Use a cache and a list of drivers
-
-A cache and a list are drivers too, so they nest in any order:
-
-| Tree | Use |
-| --- | --- |
-| `BigIP::DriverList.new(rest, tmsh)` | A read uses the first driver that answers. The next driver gives the fields that the first does not give, and answers if a request to the first was not sent. A write goes through the first driver that can carry it. |
-| `BigIP::CachedDriver.new(driver, max_age: 300)` | `device.load` and `device.names` can give an answer that the cache kept. |
-| `BigIP::DriverList.new(BigIP::CachedDriver.new(rest, max_age: age), tmsh)` | Only the answers of iControl REST are kept. |
-| `BigIP::CachedDriver.new(BigIP::DriverList.new(rest, tmsh), max_age: age)` | The joined answers are kept. |
-
-This program puts a cache in front of a list:
-
-<!-- example: source bindings/ruby/examples/adaptor/cached_drivers.rb -->
-
-- **A cache is your choice.** Without one, nothing is kept. You give the maximum age, and
-  the memory if 64 MiB is not right. The data is in memory only, and secret values are not
-  in it.
-- **A write never uses a cache.** A transaction, its readback, an adoption and a recovery
-  read from the device. Each write, file transfer and ConfigSync push of this adaptor
-  empties the caches of all its devices. While a write runs or is in doubt, the caches of
-  its device give nothing.
-- **A cache does not see a change by another program,** such as the Configuration utility
-  or a ConfigSync that starts on a peer. Give `load` a
-  shorter `max_age:` in seconds, or 0 for an answer of the device. `device.clear_caches` empties the
-  caches.
-- **A view can have answers of different ages.** `view.read_at` gives the time of the oldest one.
-- **An archive does not go into a cache.** The driver opens the file one time, so open a
-  new adaptor for a file that changed.
-- **All drivers of a list must reach one device.** The list compares the version, the build
-  and the base MAC before it uses a second driver, and before each write. If they are
-  different, the code is `bigip.device.identity-changed`. If the account of a driver cannot
-  see the base MAC, that driver cannot write in a list. The code is
-  `bigip.device.identity-unknown`.
-- **Each driver has a name,** such as `rest` or `tmsh`, and the journal keeps the name for
-  each change. Give a second driver of the same type a name with `name:`. A recovery uses
-  the driver with that name. A cache and a list have no name.
 
 ## Transaction
 
@@ -263,6 +291,25 @@ end
 | `outcome.accept_irreversible`, `.forbid_irreversible` | Accepts or refuses the steps of the revert that have no inverse |
 | `outcome.accept_ordered` | Accepts a revert that runs as ordered groups |
 | `outcome.revert(timeout: nil)` | Restores the values before the run, and gives its `Outcome` |
+
+### Hold a prepared change
+
+Use `tx.prepare` to admit the run and carry out its preparation steps.
+Read `prepared.preview` for work that can take effect in place. Use
+`prepared.commit` to send the switch or `prepared.stop` to abort before it.
+If the commit wait times out, use `prepared.run.outcome` to wait on that
+same run. See the [complete preparation fixture](../examples/adaptor/prepared_pool_edit.rb)
+and the [shared admission diagram](checked-execution.md#checked-execution-diagram).
+See [the native Prepared methods](../../../ruby-api/BigIP/Prepared.html).
+
+### Read an outcome and revert
+
+Use `outcome.committed?` to check whether the run committed and `outcome.run`
+to inspect its journal record. `outcome.revert` requests a separate checked
+inverse. Read the device again to confirm the restored value. The
+[complete pool fixture](../examples/adaptor/checked_pool_edit.rb) reads the
+ratio after both the original change and its inverse.
+See [the native Outcome methods](../../../ruby-api/BigIP/Outcome.html).
 
 ## Errors
 

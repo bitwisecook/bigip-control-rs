@@ -6,6 +6,10 @@ Application rollout selects the serving revision that receives traffic, and
 when to go to the next stage. Estate makes the changes for one stage and makes
 sure that they are correct.
 
+To define a new application, use the [checkout input and placement walkthrough](../design/checkout-workload.md#application-input). It follows the input to [objects and devices](../design/checkout-workload.md#object-mapping) and compares [native, iApps, iApps LX, Declarative API and AS3 workloads](../design/checkout-workload.md#choose-a-workload-form). Use the
+[workload timeline](../design/diagrams/workload-timeline.html#define) to follow
+each form from definition to recovery.
+
 Make the allocation decision at an existing client-facing listener. Put blue
 and green behind that listener, with different downstream targets.
 
@@ -17,6 +21,26 @@ You can use the same method for a planned rename or migration:
 4. Retire the old path.
 
 ![All-blue advances to an east 5% canary. Promotion either moves both sites to green or restores the previous allocation.](blue-green.svg)
+
+## Choose a stage before you change traffic
+
+Supply the current and desired revisions, ingress and strategy. Inspect the [allocations](../glossary.rst#term-Release) in the resulting plan. Use an estate transaction to execute one accepted stage. Check its result before promoting the next stage.
+
+<a id="guide-application-flow-diagram"></a>
+
+<!-- diagram: linked plan-flow -->
+
+![A release and its inventory go to the estate planner. Qualify the plan towards execution.](plan-flow.svg)
+
+[Application schema](../design/application-schema.md) · [Python planning reference](../../bindings/python/docs/reference/application/plan.md) · [Diagram source](plan-flow.dot)
+
+<a id="guide-application-flow-example"></a>
+
+Run the Python example with the binding installed. Inspect the east canary allocation and the subsequent promotion allocations.
+
+```bash
+python bindings/python/examples/estate/estate.py release fixtures/estate/checkout-two-site-release.json
+```
 
 ## Allocation
 

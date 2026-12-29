@@ -6,6 +6,26 @@ This page is part of the [design](workspace.md). The [language manuals](../../bi
 
 Users keep their names. The planner tracks each resource by a logical ID and treats its BIG-IP name as data. An estate can have inconsistent names, more than one deployment tool and years of history. You can manage such an estate and rename nothing.
 
+## Keep object identity separate from ownership
+
+The model identifies the object. The planner binds an application role to that identity and records a [claim](../glossary.rst#term-Claim) for the managed fields. Adoption compares observations with expectations before establishing the claim.
+
+<a id="naming-flow-diagram"></a>
+
+<!-- diagram: linked observation-flow -->
+
+![A view supplies identity evidence. A draft can propose adopted or renamed resources before execution.](../guides/observation-flow.svg)
+
+[Read object identity in the model](object-model.md#identifiers) · [Read objects with the Python adaptor](../../bindings/python/docs/adaptor.md#read-an-object-and-follow-its-links) · [Diagram source](../guides/observation-flow.dot)
+
+<a id="naming-worked-example"></a>
+
+Run the SCF example with the Python binding installed. It prints a listener, the referenced pool and monitor settings, and the DNS objects.
+
+```bash
+python bindings/python/examples/adaptor/archive.py scf fixtures/archive-objects.scf
+```
+
 ## Identity
 
 | Identity | Example | Rules |

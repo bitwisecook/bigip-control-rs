@@ -585,6 +585,12 @@ facts = { class = "integrity", advice = "operator-action", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.bash.version"
+facts = { class = "integrity", advice = "operator-action", template = "the Bash login did not return its version" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.c.argument"
 facts = { class = "invalid", advice = "never", template = "" }
 
@@ -1121,6 +1127,30 @@ part = "errors"
 record = "code"
 id = "bigip.interface.conflict"
 facts = { class = "internal", advice = "operator-action", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.inventory.authority"
+facts = { class = "integrity", advice = "operator-action", template = "an inventory record belongs to a different configuration authority" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.inventory.continuation"
+facts = { class = "stale", advice = "refresh", template = "the continuation belongs to another inventory scan" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.inventory.duplicate"
+facts = { class = "integrity", advice = "operator-action", template = "the observation contains conflicting records for one inventory key" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.inventory.scope"
+facts = { class = "invalid", advice = "never", template = "inventory requires a concrete kind and an exact partition name if supplied" }
 
 [[record]]
 part = "errors"
@@ -1827,6 +1857,12 @@ facts = { class = "any", advice = "never", template = "a switch needs a unit" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.transport.bash-login"
+facts = { class = "unsupported", advice = "never", template = "the account did not prove a Bash login; no device command was sent" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.transport.certificate"
 facts = { class = "integrity", advice = "never", template = "the certificate of {authority} is not trusted: {reason}" }
 
@@ -1889,6 +1925,12 @@ part = "errors"
 record = "code"
 id = "bigip.transport.ssh"
 facts = { class = "any", advice = "never", template = "the shell status is missing" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.transport.tmsh-over-shell"
+facts = { class = "any", advice = "never", template = "" }
 
 [[record]]
 part = "errors"
@@ -2407,3 +2449,21 @@ part = "errors"
 record = "code"
 id = "bigip.baseline.readiness"
 facts = { class = "unsupported", advice = "never", template = "no driver observes device baseline readiness" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.inventory.budget"
+facts = { class = "exhausted", advice = "never", template = "the projected REST collection exceeds its row limit" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.inventory.projection"
+facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.inventory.reply"
+facts = { class = "integrity", advice = "operator-action", template = "" }

@@ -1987,6 +1987,26 @@ reason = "The value names the object that has it."
 "asm/signatures" = ["name"]
 
 [[exception]]
+reason = "The name identifies an entry of the certificate and key chain. The cert and key fields name the files."
+
+[exception.paths]
+"ltm/profile/client-ssl" = ["cert-key-chain/name"]
+
+[[exception]]
+reason = "The value is a cipher string with operators. The cipher-group field names a group."
+
+[exception.paths]
+"ltm/profile/client-ssl" = ["ciphers"]
+
+# BIG-IP 21.1.0 SSL Administration, Additional SSL Profile Configuration Options, Server name.
+# https://techdocs.f5.com/en-us/bigip-21-1-0/big-ip-system-ssl-administration/additional-ssl-profile-configuration-options.html
+[[exception]]
+reason = "The value is an SNI domain name or wildcard pattern. It does not name a BIG-IP object."
+
+[exception.paths]
+"ltm/profile/client-ssl" = ["server-name"]
+
+[[exception]]
 reason = "The program of the monitor gives the variable its name and its value."
 
 [exception.paths]

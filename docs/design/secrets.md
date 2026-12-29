@@ -1,8 +1,20 @@
 # Secrets on BIG-IP
 
-This page is part of the [design](workspace.md). Native bindings use tokens, resolvers and agent maps. A secret is a field of a [checked transaction](layers.md#edit-through-the-transaction). See the [binding workflow](../../bindings/protocol/docs/secrets.md), the [implementation status](#order-of-the-work) and the [device behavior observed on BIG-IP 21.1](#what-a-device-does).
+This page is part of the [design](workspace.md). Native bindings use tokens, resolvers and agent maps. A secret is a field of a [checked transaction](layers.md#edit-through-the-transaction). See the [binding workflow](../../bindings/protocol/docs/secrets.md), the [implementation status](#order-of-the-work) and the [device behaviour observed on BIG-IP 21.1](#what-a-device-does).
 
-[Host providers](api/operations.md#secrets-and-sessions) · [Appliance adaptor](api/adapter.md) · [Estate definition](estate-definition.md) · [Application schema](application-schema.md) · [Execution contracts](execution-contracts.md)
+[Host providers](api/operations.md#secrets-and-sessions) · [Appliance adaptor](api/adaptor.md) · [Estate definition](estate-definition.md) · [Application schema](application-schema.md) · [Execution contracts](execution-contracts.md)
+
+## Keep secret tokens at planning boundaries
+
+Put the token in intent. Supply the resolver through the adaptor providers. The driver asks the resolver when it prepares an [admitted](../glossary.rst#term-Admission) operation that needs the secret. The plan and journal identify the token and operation.
+
+<a id="secrets-flow-diagram"></a>
+
+<!-- diagram: linked secret-flow -->
+
+![A token passes to an admitted operation. The resolver supplies the value when the driver prepares the native request.](../guides/secret-flow.svg)
+
+[Resolve a secret in Python](../../bindings/python/docs/index.md#use-secrets) · [Separation between providers and operations](api/operations.md#secrets-and-sessions) · [Diagram source](../guides/secret-flow.dot)
 
 ## Decisions
 
@@ -173,9 +185,9 @@ flowchart LR
 - Login credentials and UCS passphrases get the same protection as secrets of the configuration: no format, serialisation, equality, hash, exception stack or nested inspection shows them.
 - The name of an `SnmpCommunity` of DO is the community string, which is a secret. A preview, a draft and a journal have only the number of communities, and names such as `hidden-1`. They have no hash, because a person can guess a short string and compare it.
 
-**Redaction before anything is public.** A problem, an audit, a cause, a trace, an exception of a callback and an answer of the bridge are redacted before they leave the layer. A redacted message can still show a request through a foreign exception or its state. Thus a foreign exception of a driver or a resolver is the native cause only in the same process, for the handler of the program. Its text never goes into `message`, a log, the journal, an audit or an answer of the bridge: these keep only its class and its redacted text. The raw material stays behind a reference to evidence with its own authorisation. The same rules apply to archives, policy documents, command output and before-images.
+**Redaction before anything is public.** A problem, an audit, a cause, a trace, an exception of a callback and a protocol reply are redacted before they leave the layer. A redacted message can still show a request through a foreign exception or its state. Thus a foreign exception of a driver or a resolver is the native cause only in the same process, for the handler of the program. Its text never goes into `message`, a log, the journal, an audit or a protocol reply: these keep only its class and its redacted text. The raw material stays behind a reference to evidence with its own authorisation. The same rules apply to archives, policy documents, command output and before-images.
 
-**The bridge.** A value crosses a process boundary only in a protected path, never in a document. The target is a native callback of the binding, in the same process. Until the bindings have [native sessions](async-calls.md#what-changes-in-the-bindings-now), the bindings that use the bridge, as [the bindings](../../bindings/README.md) list them, send the value of a secret in the request on the standard input of the bridge. It is never in an argument, an environment variable, a file or a log, and each process has one request. This is a known gap. A compatibility process for Go without cgo keeps these limits.
+**Native binding.** The host supplies a protected value through a resolver in the same process. The draft keeps a reference to the value. The driver resolves it for the operation and sends it through the qualified transport. This path keeps the value out of process arguments, environment variables, files and logs.
 
 **Files.** A file goes by the policy of its source and its sensitivity. A URL that the worker serves needs an approved origin that the device can reach, a short life, a token for one use and a digest. A check of the size is weaker evidence. A protected artefact needs a transfer path and a retention policy that suit it.
 
@@ -256,7 +268,7 @@ An error has a [reason code](../../bindings/protocol/docs/secrets.md#reasons) an
 
 **Languages.** Each language calls the resolver in its own process. The map, the rules for a value, the write and the check after it are in Rust only, so all languages give the same answer. A value crosses to Rust only in the request that writes it, and never comes back. A browser has the map and the lookup, but no resolver.
 
-**A driver of the user.** The user can write a driver with another HTTP client. It is the transport in Rust, a class with a `send` method in Python, C++ and Java, a function in C, JavaScript and TypeScript, a command in Tcl, a block in Ruby, and an `http.RoundTripper` in Go. The library calls it in the same process. Ruby, JavaScript, TypeScript and Go use a native module for this, and the bridge for all other drivers. The resolver comes from the providers of the adaptor, and the library puts the value in the request. The text of an error in the driver stays out of the message, because it can contain the request.
+**A driver of the user.** The user can write a driver with another HTTP client. It is the transport in Rust, a class with a `send` method in Python, C++ and Java, a function in C, JavaScript and TypeScript, a command in Tcl, a block in Ruby, and an `http.RoundTripper` in Go. The library calls it in the same process. The native SDK routes the callback through the driver that the adaptor uses for the authority. The resolver comes from the providers of the adaptor, and the library puts the value in the request. The text of an error in the driver stays out of the message, because it can contain the request.
 
 ## Adaptor
 

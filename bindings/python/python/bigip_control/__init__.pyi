@@ -1,13 +1,13 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
-from datetime import datetime, timedelta
+from collections.abc import Awaitable, Callable, Iterable, Iterator, Mapping, Sequence
 from enum import Enum
 from ipaddress import IPv4Address, IPv6Address
 from os import PathLike
 from typing import Any, Generic, Literal, Protocol, Self, TypeVar, overload
 
+from bigip_control.driver import CachedDriver, ListDriver
 from bigip_control.transport import Exchange as ProgramExchange
 from bigip_control.errors import (
     BigipError as BigipError,
@@ -129,7 +129,7 @@ class Observation:
         presence: Literal["present", "absent", "unknown"] = "present",
     ) -> None: ...
     @property
-    def key(self) -> Key: ...
+    def key(self) -> Key[Any]: ...
     @property
     def presence(self) -> Literal["present", "absent", "unknown"]: ...
     @property
@@ -219,15 +219,9 @@ class TmuiDriver:
     def connection(self) -> Connection: ...
 
 class RestDriver:
-    """The iControl REST driver over a connection.
+    """The iControl REST driver over a connection."""
 
-    ``name`` is for the source of a field, errors and the journal. Two drivers of a device cannot have
-    the same name. Without one, it is the type, such as ``rest``. The other drivers have it too.
-    """
-
-    def __init__(
-        self, connection: Connection, *, tmui: TmuiDriver | None = None, name: str | None = None
-    ) -> None: ...
+    def __init__(self, connection: Connection, *, tmui: TmuiDriver | None = None) -> None: ...
     @property
     def connection(self) -> Connection: ...
 
@@ -241,7 +235,6 @@ class TmshDriver:
         tmui: TmuiDriver | None = None,
         asm: Connection | None = None,
         shell: Connection | None = None,
-        name: str | None = None,
     ) -> None: ...
     @property
     def connection(self) -> Connection: ...
@@ -255,60 +248,18 @@ class ArchiveDriver:
         *,
         format: Literal["scf", "ucs", "qkview"] | None = None,
         passphrase: SecretToken | None = None,
-        name: str | None = None,
     ) -> None: ...
     @property
     def connection(self) -> Connection: ...
 
 class TmctlDriver:
-    def __init__(self, connection: Connection, *, name: str | None = None) -> None: ...
+    def __init__(self, connection: Connection) -> None: ...
     @property
     def connection(self) -> Connection: ...
 
-class CachedDriver:
-    """A driver with a cache in front of another driver, which can be a list or another cache.
-
-    ``Device.load`` and ``Device.names`` can use an answer that is less than ``max_age`` old. A write,
-    its readback, an adoption and a recovery always read from the device. The data is in memory only,
-    and has no secret value. A cache never keeps the answers of an archive.
-    """
-
-    def __init__(
-        self, driver: Driver, max_age: timedelta, *, max_bytes: int = 67_108_864
-    ) -> None: ...
-
-class DriverList:
-    """One driver from the drivers of one device, in order, such as REST and then tmsh.
-
-    A read uses the first driver that answers, and the next driver gives the fields that the first
-    does not give. A write goes through the first driver that can carry it.
-    """
-
-    def __init__(self, drivers: Iterable[Driver]) -> None: ...
-
-class CacheStatus:
-    """What a cache holds now."""
-
-    @property
-    def entries(self) -> int:
-        """Answers that it keeps."""
-    @property
-    def bytes(self) -> int:
-        """Their approximate size."""
-    @property
-    def hits(self) -> int:
-        """Answers that it gave."""
-    @property
-    def misses(self) -> int:
-        """Questions that it asked the device."""
-    @property
-    def writes(self) -> int:
-        """Writes that run or are in doubt. If there is one, each read goes to the device."""
-
-Driver = (
-    Connection | RestDriver | TmshDriver | TmctlDriver | ArchiveDriver | CachedDriver | DriverList
-)
-CredentialFunction = Callable[[str, str], str | SecretValue | None]
+Driver = Connection | RestDriver | TmshDriver | TmctlDriver | ArchiveDriver | ListDriver | CachedDriver
+_Credential = str | SecretValue | None
+CredentialFunction = Callable[[str, str], _Credential | Awaitable[_Credential]]
 
 class Providers:
     def __init__(
@@ -354,9 +305,6 @@ class View:
 
     @property
     def authority(self) -> str: ...
-    @property
-    def read_at(self) -> datetime | None:
-        """The time of the oldest answer in the view, in UTC. ``None`` if the source does not tell it."""
     def all(self, kind: type[_O]) -> dict[str, _O]:
         """Each object of a kind, by its full path.
 
@@ -398,7 +346,7 @@ class Statistics:
 
 class StatisticSample:
     @property
-    def object(self) -> Key: ...
+    def object(self) -> Key[Any]: ...
     @property
     def authority(self) -> str: ...
     @property
@@ -420,7 +368,7 @@ class UnjoinedStatisticRow:
 
 class RefusedStatistic:
     @property
-    def object(self) -> Key: ...
+    def object(self) -> Key[Any]: ...
     @property
     def statistic(self) -> str: ...
     @property
@@ -428,7 +376,7 @@ class RefusedStatistic:
 
 class SourceDifference:
     @property
-    def key(self) -> Key: ...
+    def key(self) -> Key[Any]: ...
     @property
     def field(self) -> str: ...
     @property
@@ -649,7 +597,7 @@ class ObjectStatus:
     """The state that the device reports for an object or an entry that a workload writes."""
 
     @property
-    def key(self) -> Key: ...
+    def key(self) -> Key[Any]: ...
     @property
     def state(self) -> Literal["available", "offline", "absent", "unknown"]: ...
     @property
@@ -694,23 +642,20 @@ class Device:
         follow: Sequence[str] = (),
         whole: bool = False,
         partial: bool = False,
-        max_age: timedelta | None = None,
         timeout: float | None = None,
-    ) -> View:
-        """Loads objects into a view.
-
-        ``max_age`` is the age of the oldest answer of a cache to use. ``None`` is the limit of the
-        cache. With ``timedelta(0)`` the device answers, and the caches keep the new answer.
-        """
-    @overload
-    def names(self, kind: type[_O], *, timeout: float | None = None) -> list[Key[_O]]:
-        """The key of each object of a kind, without its settings. A cache can answer."""
-    @overload
-    def names(self, kind: str, *, timeout: float | None = None) -> list[Key[Any]]: ...
-    def caches(self) -> list[CacheStatus]:
-        """What each cache of the device holds, with an inner cache before the outer one."""
-    def clear_caches(self) -> None:
-        """Empties each cache of the device, for example after a change in the Configuration utility."""
+    ) -> View: ...
+    def load_kept(
+        self,
+        kind: Kinds | None = None,
+        name: str | None = None,
+        *,
+        max_age: float,
+        keys: Sequence[Key[Object] | Object] | None = None,
+        follow: Sequence[str] = (),
+        whole: bool = False,
+        partial: bool = False,
+        timeout: float | None = None,
+    ) -> View: ...
     def statistics(self, view: View, kind: str, *, timeout: float | None = None) -> Statistics: ...
     def transaction(
         self,
@@ -1119,17 +1064,18 @@ class AsyncDevice:
         follow: Sequence[str] = (),
         whole: bool = False,
         partial: bool = False,
-        max_age: timedelta | None = None,
     ) -> View: ...
-    @overload
-    async def names(self, kind: type[_O]) -> list[Key[_O]]:
-        """The key of each object of a kind, without its settings. A cache can answer."""
-    @overload
-    async def names(self, kind: str) -> list[Key[Any]]: ...
-    def caches(self) -> list[CacheStatus]:
-        """What each cache of the device holds, with an inner cache before the outer one."""
-    def clear_caches(self) -> None:
-        """Empties each cache of the device, for example after a change in the Configuration utility."""
+    async def load_kept(
+        self,
+        kind: Kinds | None = None,
+        name: str | None = None,
+        *,
+        max_age: float,
+        keys: Sequence[Key[Object] | Object] | None = None,
+        follow: Sequence[str] = (),
+        whole: bool = False,
+        partial: bool = False,
+    ) -> View: ...
     async def statistics(self, view: View, kind: str) -> Statistics: ...
     def transaction(
         self,

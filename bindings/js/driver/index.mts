@@ -3,6 +3,9 @@
 
 import "../adaptor/native.mjs";
 
+export { CachedDriver, ListDriver } from "./composition.mjs";
+export type { CacheOptions, DriverTree } from "./composition.mjs";
+
 export { RestResponse, Route } from "./rest.mjs";
 export type { Query } from "./rest.mjs";
 export { TmshWriter } from "./tmsh.mjs";
@@ -15,3 +18,5 @@ export type {
   DeclaredApplications, DeclaredBlocker, DeclaredChange, DeclaredCheck, DeclaredComparison, DeclaredFailure,
   DeclaredMember, DeclaredResource, DeclaredUnconfirmed, ObservedApplication, ObservedResource,
 } from "./declared.mjs";
+
+export type { InventoryRequest, RestInventory } from "./inventory.mjs";

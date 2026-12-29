@@ -1,0 +1,15 @@
+digraph python_udp_profile {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    view [label="Device.load\nLoad one UDP profile in the fixture"];
+    child [label="ProfileUdp\nChild idle timeout and datagram mode"];
+    link [label="ProfileUdpLinks.defaults_from\nParent reference in the child view"];
+    parent [label="ProfileUdp.idle_timeout\nTimeout from a separate parent read"];
+    draft [label="ProfileUdpEdit.idle_timeout\nLocal replacement value"];
+    preview [label="Transaction.qualify\nInspect the capability refusal"];
+    view -> child;
+    child -> link [label="read links"];
+    link -> parent [label="load by name"];
+    child -> draft [label="Transaction.edit"];
+    draft -> preview [label="load and preview"];
+}

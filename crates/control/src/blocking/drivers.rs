@@ -29,14 +29,15 @@ use bigip_transport::HttpExchange;
 use super::Providers;
 use crate::connection::{Carries, Connection};
 
-/// A driver of a device: a real driver over its connection, a cache around a
-/// driver, or a list of drivers. They nest in any order. The adaptor takes one
+/// A driver of a device: a real driver over its connection, a routed driver,
+/// a cache around a driver, or a list of drivers. They nest in any order. The adaptor takes one
 /// for each device, and does not know what is in it. It is plain data until
 /// the adaptor opens.
 ///
 /// Make a real driver from one of [`crate::driver`] over a [`Connection`]:
-/// `Driver::from(TmshDriver::new(ssh)).with_shell(ssh)`. Make a cache with
-/// [`Self::cached`], and a list with [`Self::list`] or from an array.
+/// `Driver::from(TmshDriver::new(ssh))`. Use [`Self::routed`] for specialised
+/// routes. Make a cache with
+/// [`Self::cached`]. Use [`ListDriver`] to compose drivers with a [`ListRule`].
 ///
 /// Each real driver keeps the account of its connection. The first account
 /// reads the roles of the session.
@@ -47,11 +48,36 @@ pub struct Driver {
     misplaced: Option<&'static str>,
 }
 
+/// A driver that composes other drivers of the same device.
+///
+/// Give it to [`super::Adaptor::open`] as the driver for one authority, or
+/// convert it to [`Driver`] to put a cache around it. Each child may be a
+/// leaf, a cached driver or another list driver.
+#[derive(Clone, Debug)]
+pub struct ListDriver {
+    drivers: Vec<Driver>,
+    rule: ListRule,
+}
+
+/// How a [`ListDriver`] uses its children.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum ListRule {
+    /// Use the children in order. A primary read tries the next driver only
+    /// after a failure that proves the request was not sent. Later drivers can
+    /// supply fields or objects the first answer did not give. For writes, use
+    /// the first driver that can carry the whole change, or plan ordered groups
+    /// that require explicit acceptance before admission. A statistics-only
+    /// driver supplies statistics alongside a configuration driver.
+    Ordered,
+}
+
 #[derive(Clone, Debug)]
 enum Node {
     Leaf(Box<Leaf>),
+    Routed(Box<Leaf>, ExtraRoutes),
     Cached(Box<Driver>, CacheOptions),
-    List(Vec<Driver>),
+    List(ListDriver),
 }
 
 /// One real driver, with the carriers that it needs beside its own.
@@ -59,9 +85,29 @@ enum Node {
 struct Leaf {
     route: Route,
     name: Option<String>,
+    legacy: ExtraRoutes,
+}
+
+#[derive(Clone, Debug, Default)]
+struct ExtraRoutes {
     asm: Option<Connection>,
     shell: Option<Connection>,
     tmui: Option<Connection>,
+}
+
+/// A specialised route in a [`Driver::routed`] composition.
+#[derive(Clone, Debug)]
+#[non_exhaustive]
+pub enum DriverRoute {
+    /// Configuration utility forms. Use the primary HTTPS connection or the
+    /// HTTPS origin of a primary tmsh connection made with
+    /// [`Connection::shell_over_rest`].
+    Tmui(Connection),
+    /// The WAF routes of a tmsh driver. Use a connection made with
+    /// [`Connection::asm_shell`] from the primary tmsh connection.
+    AsmShell(Connection),
+    /// `ZoneRunner` commands through the shell of the primary tmsh connection.
+    ZoneRunnerShell(Connection),
 }
 
 /// What a driver becomes when the adaptor opens.
@@ -170,16 +216,96 @@ impl Driver {
         Self::of(Node::Cached(Box::new(self), options))
     }
 
-    /// A list of drivers of one device, in order, such as REST and then tmsh. A
-    /// read uses the first driver that answers, and the next driver only after a
-    /// failure with `NotSent`. A field that a driver does not give comes from
-    /// the next driver that gives it. A write goes through the first driver that
-    /// can carry it; a change that one driver cannot carry runs as ordered
-    /// groups, each with its readback. A tmctl driver in the list gives only
-    /// statistics.
+    /// Compose a bare REST or tmsh driver with one or more specialised routes.
+    /// Use the same connection bindings as the primary, so the routes retain its
+    /// account, endpoint and transport trust. This operation does not contact
+    /// the device. Normal qualification and device checks still apply.
+    ///
+    /// The result can be registered with an adaptor, put in an ordered list or
+    /// wrapped in a cache.
+    ///
+    /// # Errors
+    /// Refuses duplicate routes, legacy leaf options and carriers without the
+    /// required connection lineage. REST accepts only the TMUI route.
+    pub fn routed(
+        primary: impl Into<Self>,
+        routes: impl IntoIterator<Item = DriverRoute>,
+    ) -> Result<Self, Error> {
+        let Self {
+            node: Node::Leaf(leaf),
+            misplaced: None,
+        } = primary.into()
+        else {
+            return Err(invalid(
+                "a routed driver needs a bare REST or tmsh driver".into(),
+            ));
+        };
+        let primary = leaf.connection();
+        let tmsh = matches!(leaf.route, Route::Tmsh(_));
+        if !matches!(leaf.route, Route::Rest(_) | Route::Tmsh(_)) || !leaf.legacy.is_empty() {
+            return Err(invalid(
+                "a routed driver needs a bare REST or tmsh driver".into(),
+            ));
+        }
+        let same_scope = |carrier: &Connection| {
+            primary.account() == carrier.account() && primary.authority() == carrier.authority()
+        };
+        if primary.account().is_none_or(str::is_empty)
+            || primary.authority().is_none_or(str::is_empty)
+            || primary
+                .shell_rest_origin()
+                .is_some_and(|rest| !same_scope(rest))
+        {
+            return Err(invalid(
+                "the primary driver needs one account and endpoint".into(),
+            ));
+        }
+        let mut extra = ExtraRoutes::default();
+        for route in routes {
+            let (name, carrier, bound, slot) = match route {
+                DriverRoute::Tmui(carrier) => {
+                    let origin = if tmsh {
+                        primary.shell_rest_origin()
+                    } else {
+                        Some(primary)
+                    };
+                    carrier.plain("the TMUI route")?;
+                    let bound = origin.is_some_and(|rest| rest.same_binding(&carrier));
+                    ("TMUI", carrier, bound, &mut extra.tmui)
+                }
+                DriverRoute::AsmShell(carrier) if tmsh => {
+                    let bound = carrier
+                        .asm_shell_origin()
+                        .is_some_and(|shell| shell.same_binding(primary));
+                    ("ASM over shell", carrier, bound, &mut extra.asm)
+                }
+                DriverRoute::ZoneRunnerShell(carrier) if tmsh => {
+                    carrier.shell_carrier("the ZoneRunner route")?;
+                    let bound = carrier.same_binding(primary);
+                    ("ZoneRunner shell", carrier, bound, &mut extra.shell)
+                }
+                _ => return Err(invalid("REST takes only a TMUI route".into())),
+            };
+            if !bound || !same_scope(&carrier) {
+                return Err(invalid(format!(
+                    "the {name} route must keep the primary connection and account"
+                )));
+            }
+            if slot.replace(carrier).is_some() {
+                return Err(invalid(format!("duplicate {name} route")));
+            }
+        }
+        if extra.is_empty() {
+            return Err(invalid("a routed driver needs at least one route".into()));
+        }
+        Ok(Self::of(Node::Routed(leaf, extra)))
+    }
+
+    /// Composes drivers with [`ListRule::Ordered`]. Use [`ListDriver::new`]
+    /// to name the rule when building a driver tree.
     #[must_use]
     pub fn list(drivers: impl IntoIterator<Item = impl Into<Self>>) -> Self {
-        Self::of(Node::List(drivers.into_iter().map(Into::into).collect()))
+        ListDriver::new(drivers, ListRule::Ordered).into()
     }
 
     /// The list of the driver of each connection, in the order of the
@@ -255,7 +381,7 @@ impl Driver {
     /// own session, so it refuses this option when the adaptor opens.
     #[must_use]
     pub fn with_asm(self, carrier: Connection) -> Self {
-        self.with("an asm carrier", |leaf| leaf.asm = Some(carrier))
+        self.with("an asm carrier", |leaf| leaf.legacy.asm = Some(carrier))
     }
 
     /// The tmsh driver with a shell of the same device, such as SSH with a
@@ -264,7 +390,7 @@ impl Driver {
     /// administrator has a shell. Only the tmsh driver takes it.
     #[must_use]
     pub fn with_shell(self, shell: Connection) -> Self {
-        self.with("a shell", |leaf| leaf.shell = Some(shell))
+        self.with("a shell", |leaf| leaf.legacy.shell = Some(shell))
     }
 
     /// The driver with the tmui driver of the same device over an HTTPS
@@ -277,28 +403,37 @@ impl Driver {
     /// refused.
     #[must_use]
     pub fn with_tmui(self, https: Connection) -> Self {
-        self.with("a tmui driver", |leaf| leaf.tmui = Some(https))
+        self.with("a tmui driver", |leaf| leaf.legacy.tmui = Some(https))
     }
 
     /// The real drivers, in order.
-    fn leaves(&self) -> Vec<&Leaf> {
+    fn leaves(&self) -> Vec<(&Leaf, &ExtraRoutes)> {
         match &self.node {
-            Node::Leaf(leaf) => vec![leaf],
+            Node::Leaf(leaf) => vec![(leaf, &leaf.legacy)],
+            Node::Routed(leaf, routes) => vec![(leaf, routes)],
             Node::Cached(driver, _) => driver.leaves(),
-            Node::List(drivers) => drivers.iter().flat_map(Self::leaves).collect(),
+            Node::List(list) => list.drivers.iter().flat_map(Self::leaves).collect(),
         }
     }
 
     /// Puts the provider in each connection that has none.
     pub(super) fn fill(&self, provider: Option<&Arc<dyn CredentialProvider>>) {
-        for connection in self.leaves().into_iter().flat_map(Leaf::connections) {
+        for connection in self.connection_refs() {
             connection.fill(provider);
         }
     }
 
     pub(super) fn connections(&self) -> Vec<Connection> {
-        let leaves = self.leaves().into_iter();
-        leaves.flat_map(Leaf::connections).cloned().collect()
+        self.connection_refs().cloned().collect()
+    }
+
+    fn connection_refs(&self) -> impl Iterator<Item = &Connection> {
+        self.leaves().into_iter().flat_map(|(leaf, routes)| {
+            std::iter::once(leaf.connection())
+                .chain(routes.asm.as_ref())
+                .chain(routes.shell.as_ref())
+                .chain(routes.tmui.as_ref())
+        })
     }
 
     /// The reader of the access of the first account.
@@ -307,16 +442,19 @@ impl Driver {
     }
 
     fn access_driver(&self) -> Option<&Leaf> {
-        self.leaves().into_iter().find(|leaf| {
-            matches!(leaf.route, Route::Rest(_) | Route::Tmsh(_))
-                && leaf.connection().account().is_some()
-        })
+        self.leaves()
+            .into_iter()
+            .map(|(leaf, _)| leaf)
+            .find(|leaf| {
+                matches!(leaf.route, Route::Rest(_) | Route::Tmsh(_))
+                    && leaf.connection().account().is_some()
+            })
     }
 
     fn first_rest(&self) -> Option<&Connection> {
         self.leaves()
             .into_iter()
-            .find_map(|leaf| match &leaf.route {
+            .find_map(|(leaf, _)| match &leaf.route {
                 Route::Rest(connection) => Some(connection),
                 _ => None,
             })
@@ -391,7 +529,8 @@ impl Driver {
             )));
         }
         match &self.node {
-            Node::Leaf(leaf) => leaf.bind(tree),
+            Node::Leaf(leaf) => leaf.bind(tree, &leaf.legacy),
+            Node::Routed(leaf, routes) => leaf.bind(tree, routes),
             Node::Cached(driver, options) => match driver.bind(tree)? {
                 Part::Statistics(_) => Err(invalid(format!(
                     "a cache of {authority} has only a tmctl driver, and no cache keeps statistics"
@@ -406,16 +545,34 @@ impl Driver {
                     Ok(Part::Configuration(reads, writes))
                 }
             },
-            Node::List(drivers) => match drivers.as_slice() {
-                [] => Err(invalid(format!("no driver for {authority}"))),
-                [one] => one.bind(tree),
-                many => bind_list(many, tree),
+            Node::List(list) => list.bind(tree),
+        }
+    }
+}
+
+impl ListDriver {
+    /// Builds a composition for one authority. The adaptor validates the
+    /// children when it opens the driver. A single child runs as-is.
+    #[must_use]
+    pub fn new(drivers: impl IntoIterator<Item = impl Into<Driver>>, rule: ListRule) -> Self {
+        Self {
+            drivers: drivers.into_iter().map(Into::into).collect(),
+            rule,
+        }
+    }
+
+    fn bind(&self, tree: &mut Tree<'_>) -> Result<Part, Error> {
+        match self.drivers.as_slice() {
+            [] => Err(invalid(format!("no driver for {}", tree.authority))),
+            [one] => one.bind(tree),
+            many => match self.rule {
+                ListRule::Ordered => bind_ordered(many, tree),
             },
         }
     }
 }
 
-fn bind_list(many: &[Driver], tree: &mut Tree<'_>) -> Result<Part, Error> {
+fn bind_ordered(many: &[Driver], tree: &mut Tree<'_>) -> Result<Part, Error> {
     let authority = tree.authority;
     let mut drivers = Vec::new();
     let mut statistics = Vec::new();
@@ -450,14 +607,18 @@ fn bind_list(many: &[Driver], tree: &mut Tree<'_>) -> Result<Part, Error> {
     Ok(Part::Configuration(reads, Some(ordered)))
 }
 
+impl ExtraRoutes {
+    fn is_empty(&self) -> bool {
+        self.asm.is_none() && self.shell.is_none() && self.tmui.is_none()
+    }
+}
+
 impl Leaf {
     fn of(route: Route) -> Self {
         Self {
             route,
             name: None,
-            asm: None,
-            shell: None,
-            tmui: None,
+            legacy: ExtraRoutes::default(),
         }
     }
 
@@ -467,13 +628,6 @@ impl Leaf {
 
     fn connection(&self) -> &Connection {
         self.route.connection()
-    }
-
-    fn connections(&self) -> impl Iterator<Item = &Connection> {
-        std::iter::once(self.connection())
-            .chain(self.asm.as_ref())
-            .chain(self.shell.as_ref())
-            .chain(self.tmui.as_ref())
     }
 
     /// The codec with the name of the driver.
@@ -515,8 +669,8 @@ impl Leaf {
     }
 
     /// The codec of the tmui driver, if the driver has one.
-    fn tmui_codec(&self, authority: &str) -> Result<Option<TmuiCodec>, Error> {
-        let Some(https) = &self.tmui else {
+    fn tmui_codec(routes: &ExtraRoutes, authority: &str) -> Result<Option<TmuiCodec>, Error> {
+        let Some(https) = &routes.tmui else {
             return Ok(None);
         };
         let account = https.account().ok_or_else(|| {
@@ -536,7 +690,7 @@ impl Leaf {
     }
 
     fn tmctl_route(&self, authority: &str, connection: &Connection) -> Result<stats::Route, Error> {
-        if self.asm.is_some() || self.shell.is_some() || self.tmui.is_some() {
+        if !self.legacy.is_empty() {
             return Err(invalid(format!(
                 "the tmctl driver of {authority} takes its own shell connection"
             )));
@@ -565,8 +719,7 @@ impl Leaf {
                     .map(|exchange| access::rest_reader(exchange, account))
             } else {
                 connection
-                    .tmsh_carrier("the access of the tmctl account")
-                    .ok()
+                    .tmsh_for_shell_access()
                     .map(|carrier| access::tmsh_reader(carrier, account))
             }
         });
@@ -577,15 +730,16 @@ impl Leaf {
     }
 
     /// The reads and the writes of this driver.
-    fn bind(&self, tree: &Tree<'_>) -> Result<Part, Error> {
+    fn bind(&self, tree: &Tree<'_>, routes: &ExtraRoutes) -> Result<Part, Error> {
         let (authority, providers) = (tree.authority, tree.providers);
         let name = self.route.name();
-        if !matches!(self.route, Route::Tmsh(_)) && (self.asm.is_some() || self.shell.is_some()) {
+        if !matches!(self.route, Route::Tmsh(_)) && (routes.asm.is_some() || routes.shell.is_some())
+        {
             return Err(invalid(format!(
                 "only a tmsh driver takes an asm carrier or a shell; the {name} driver of {authority} has one"
             )));
         }
-        let tmui = self.tmui_codec(authority)?;
+        let tmui = Self::tmui_codec(routes, authority)?;
         Ok(match &self.route {
             Route::Rest(connection) => {
                 let exchange = connection.http("the REST driver")?;
@@ -611,7 +765,7 @@ impl Leaf {
                     Some(resolver) => codec.with_secrets(Arc::clone(resolver)),
                     None => codec,
                 };
-                let codec = match &self.shell {
+                let codec = match &routes.shell {
                     Some(shell) => codec.with_shell(shell.shell_carrier("a shell for ZoneRunner")?),
                     None => codec,
                 };
@@ -623,7 +777,7 @@ impl Leaf {
                     Some(rest) => codec.with_rest(rest.http("the identity of the device")?),
                     None => codec,
                 };
-                let codec = Arc::new(match &self.asm {
+                let codec = Arc::new(match &routes.asm {
                     Some(asm) => codec.with_asm(asm.http("the /mgmt/tm/asm routes")?),
                     None => codec,
                 });
@@ -709,6 +863,12 @@ impl From<ArchiveDriver<Connection>> for Driver {
     /// The archive driver: read-only, with an offline authority.
     fn from(driver: ArchiveDriver<Connection>) -> Self {
         Self::archive(&driver, None, None)
+    }
+}
+
+impl From<ListDriver> for Driver {
+    fn from(driver: ListDriver) -> Self {
+        Self::of(Node::List(driver))
     }
 }
 

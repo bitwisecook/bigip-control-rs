@@ -27,8 +27,39 @@ module BigIP
     end
   end
 
-  # A transaction: edits bound to a device and its journal. Device#transaction gives it. Each
-  # edit does no I/O and returns the transaction. A wait takes +timeout:+ in seconds.
+  # +BigIP::Adaptor::Transaction+ holds a draft for one device and its journal.
+  # Create it with Device#transaction and add local edits with Transaction#set
+  # or Transaction#edit.
+  # Call Transaction#load to read the baseline. Transaction#preview uses that
+  # evidence and the edits to describe the change and blockers.
+  #
+  # Transaction#submit qualifies and waits for admission. Transaction#commit
+  # also waits for the outcome. Both calls block the caller while other Ruby
+  # threads can run. Set +timeout:+ in seconds to limit a wait.
+  #
+  # If a wait ends before admission, the request can stop without a write.
+  # After admission, retain the original Run. Use Transaction#run to look it up.
+  # If the handle is still missing, keep the request ID and journal. Wait for
+  # admission to settle before replacing the request.
+  #
+  # == Draft, preview and execution
+  #
+  # {rdoc-image:../../docs/guides/execution-flow.svg:An admitted attempt stays in the run record}[link:../bindings/ruby/docs/checked-execution.html#checked-execution-diagram]
+  #
+  # {Preview}[link:../python-api/glossary.html#term-Preview] ·
+  # {Run admission and caller waits}[link:../docs/design/async-calls.html#run-admission-and-caller-waits] ·
+  # {Ruby checked execution}[link:../bindings/ruby/docs/checked-execution.html]
+  #
+  # == Preview, commit and revert a fixture member change
+  #
+  # From the source tree or unpacked manual, use
+  # <tt>ruby bindings/ruby/examples/adaptor/checked_pool_edit.rb</tt> with the gem installed.
+  #
+  # Expect <tt>true committed 5 2</tt>. The fixture ratio stays at 2 during preview, changes to 5 at commit, and returns to 2 on revert.
+  #
+  # {Download the complete example}[link:../bindings/ruby/examples/adaptor/checked_pool_edit.rb]
+  #
+  #   :include: adaptor/checked_pool_edit.rb
   class Transaction
     attr_reader :request_id
 
@@ -147,12 +178,19 @@ module BigIP
       native_qualify(AdaptorNative.milliseconds(timeout))
     end
 
-    # Qualifies, admits with the request ID, and gives the Run without a wait for its outcome.
+    # Blocks while it qualifies and admits the change with the request ID.
+    # It returns the admitted Run. Run#outcome can wait for the result separately.
+    #
+    # {Separate admission from the outcome wait}[link:../bindings/ruby/docs/checked-execution.html#find-the-admitted-run-after-a-wait-ends]
     def submit(timeout: nil)
       native_submit(AdaptorNative.milliseconds(timeout))
     end
 
-    # Submits, then waits for the Outcome.
+    # Submits and waits for the Outcome. A WaitTimeoutError can carry the
+    # admitted Run as Error#run. Keep this transaction and check Transaction#run
+    # if the error gives no run. Use the same run to inspect or continue the change.
+    #
+    # {Run the held-write fixture}[link:../bindings/ruby/docs/checked-execution.html#find-the-admitted-run-after-a-wait-ends]
     def commit(timeout: nil)
       native_commit(AdaptorNative.milliseconds(timeout))
     end
@@ -184,10 +222,28 @@ module BigIP
     end
   end
 
-  # A transaction that ran each step before its switch and holds its locks. Transaction#prepare
-  # gives it. A commit or a stop uses it up: a second one raises ConflictError with the code
-  # bigip.prepare.done. Without a commit or a stop, the locks expire and the hold limit aborts
-  # the run. It is safe in threads.
+  # Transaction#prepare admits a Run, executes its preparation steps and
+  # returns this handle with the locks held. Check #preview for any work done
+  # in place before the switch. Call #commit or #stop once. Repeating either
+  # raises ConflictError with code +bigip.prepare.done+. The hold limit
+  # aborts a run that waits too long for that decision.
+  #
+  # == From preparation to switch
+  #
+  # {rdoc-image:../../docs/guides/execution-flow.svg:Preparation holds the run before the switch}[link:../bindings/ruby/docs/checked-execution.html#checked-execution-diagram]
+  #
+  # {Admission and caller waits}[link:../docs/design/async-calls.html#run-admission-and-caller-waits] ·
+  # {Ruby preparation guide}[link:../bindings/ruby/docs/adaptor.html#hold-a-prepared-change]
+  #
+  # == Hold, commit and stop on the fixture
+  #
+  # With the gem installed, use <tt>ruby bindings/ruby/examples/adaptor/prepared_pool_edit.rb</tt>.
+  # Expect <tt>prepared 2 committed 7 stopped 7</tt>. The first run switches
+  # the pool ratio. The second stops before switching it.
+  #
+  # {Download the complete example}[link:../bindings/ruby/examples/adaptor/prepared_pool_edit.rb]
+  #
+  #   :include: adaptor/prepared_pool_edit.rb
   class Prepared
     # The Run.
     def run
@@ -199,8 +255,8 @@ module BigIP
       native_preview
     end
 
-    # Sends the switch, then waits for the Outcome. The limit ends the wait only: then
-    # Run#outcome waits again.
+    # Sends the switch, then blocks for the Outcome. A wait timeout ends the
+    # caller's wait. Use #run and Run#outcome to wait for the same operation.
     def commit(timeout: nil)
       native_commit(AdaptorNative.milliseconds(timeout))
     end

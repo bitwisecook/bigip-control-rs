@@ -6,6 +6,44 @@ This page is part of the [design](workspace.md). The [language manuals](../../bi
 
 A program sees a network failure only when the library cannot hide it safely. The library tries again where a second try cannot do harm, and it stops where a second try could apply a change two times. When it stops, the program gets one error, in the native form of its language, with the same structured facts in every language.
 
+[Checked execution boundaries](execution-timelines.md) · [Caller waits and cancellation](async-calls.md#run-admission-and-caller-waits) · [Glossary](../glossary.rst)
+
+## Error handling by language
+
+Open the manual for the language and runtime that your program uses. These pages show how to read an error, inspect the original run or recover where the binding supports it.
+
+| Runtime | Manual |
+| --- | --- |
+| Rust | [Errors and recovery](../../crates/control/docs/errors-and-recovery.md) |
+| Python | [Errors and recovery](../../bindings/python/docs/errors.md) |
+| Go | [Errors and recovery](../../bindings/go/docs/errors-and-recovery.md) |
+| C and C++ | [C errors and recovery](../../bindings/c/docs/errors-and-recovery.md) · [C++ errors and recovery](../../bindings/cpp/docs/errors-and-recovery.md) |
+| Tcl and Ruby | [Tcl errors and recovery](../../bindings/tcl/docs/errors.md) · [Ruby errors and recovery](../../bindings/ruby/docs/checked-execution.md) |
+| Java and Kotlin | [Java errors and recovery](../../bindings/java/docs/errors.md) · [Kotlin errors and recovery](../../bindings/kotlin/docs/errors-and-recovery.md) |
+| JavaScript and TypeScript in Node.js | [JavaScript recovery](../../bindings/js/docs/javascript/checked-execution.md) · [TypeScript error narrowing](../../bindings/js/docs/typescript/checked-execution.md) |
+| WebAssembly in a browser | [Inspect and recover a browser fixture](../../bindings/wasm/docs/checked-execution.md) |
+| Swift | [Errors and recovery](../../bindings/swift/docs/errors-and-recovery.md) |
+
+## Use delivery evidence to choose the next action
+
+The driver records the native reply or transport [delivery](../glossary.rst#term-Delivery) evidence. The executor records an attempt when it admits work. If the driver might have sent a change, reopen the same run and use its recorded evidence to find the outcome.
+
+<a id="errors-flow-diagram"></a>
+
+<!-- diagram: linked execution-flow -->
+
+![The host submits a request ID. The journal stores the admitted run. The worker sends a scoped attempt and verifies its effect.](../guides/execution-flow.svg)
+
+[Inspect Python errors](../../bindings/python/docs/adaptor.md#errors) · [Recover an admitted Python run](async-calls.md#recovering-an-admitted-run) · [Diagram source](../guides/execution-flow.dot)
+
+<a id="errors-worked-example"></a>
+
+In a checkout with the Python binding installed, run the fixture below. It opens the same admitted run through the blocking and asynchronous facades. Both report `committed`.
+
+```bash
+python bindings/python/examples/adaptor/durable_run.py
+```
+
 ## Retries
 
 ### Which layer tries again
@@ -436,9 +474,11 @@ Where a language has built-in error types, each type of the taxonomy also extend
   - A type that extends `OSError` sets `errno` and `strerror`, such as `ECONNREFUSED` for a refused connection.
   - `PartialError` overrides `derive`, so `except*` keeps the type in each part.
 
-### Across the bridge
+<a id="across-the-bridge"></a>
 
-The protocol carries the full error, not only a code and a message:
+### Across the language boundary
+
+The native protocol carries the complete error record.
 
 ```json
 {"version": 1, "error": {"code": "bigip.lock.held", "class": "conflict", "retry": {"advice": "after-delay", "seconds": 30},
@@ -449,7 +489,7 @@ The protocol carries the full error, not only a code and a message:
 ```
 
 - Each binding makes its native error from this record. No binding decides a class from a code or a message.
-- The bridge uses codes of the taxonomy, such as `bigip.edit.refused`, `bigip.deploy.blocked` and `bigip.read.failed`.
+- The protocol uses codes of the taxonomy, such as `bigip.edit.refused`, `bigip.deploy.blocked` and `bigip.read.failed`.
 - The binding protocol projects `refused`, `exhausted` and `internal` as `Rejected`, `Busy` and `Unrecognised` for SDK error details.
 
 ## Tests

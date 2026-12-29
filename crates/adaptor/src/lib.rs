@@ -26,6 +26,8 @@ pub use bigip_call::{Call, Class as ProblemClass, Delivery as ProblemDelivery, P
 /// observation. It never changes, and access to it does no I/O.
 pub use bigip_object::View;
 
+pub mod inventory;
+
 /// The native steps of this layer, with their retry classes from the
 /// error part of the catalogue.
 pub mod steps {

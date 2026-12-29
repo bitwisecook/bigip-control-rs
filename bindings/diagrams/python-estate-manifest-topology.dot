@@ -1,0 +1,11 @@
+digraph python_estate_manifest_topology {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.32];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    input [label="ManifestInput\nTyped manifest or equivalent mapping"];
+    manifest [label="Manifest\nNames application and revision"];
+    authority [label="Authority\nDefines the role and device membership"];
+    path [label="ServingPath\nPairs listener and DNS member"];
+    desired [label="DesiredObject\nPairs an identity and its configuration"];
+    input -> manifest -> {authority path desired};
+    path -> desired;
+}

@@ -21,7 +21,7 @@ REST = "rest:GET /mgmt/tm/ltm/virtual"
 OTHER_REST = "rest:GET /mgmt/tm/ltm/pool"
 TMSH = "tmsh:modules/ltm/ltm_virtual.html"
 INVENTORY = {
-    OPERATION: {"family": "Rust API"},
+    OPERATION: {"family": "Rust API", "kind": "function"},
     REST: {"family": "iControl REST"},
     OTHER_REST: {"family": "iControl REST"},
     TMSH: {"family": "tmsh"},
@@ -144,6 +144,172 @@ pub fn invoke_value(operation: &str) {
                 })
 
 
+class RustOperationInventoryTest(unittest.TestCase):
+    def test_namespace_rules_preserve_unmatched_aliases_and_unclassified_paths(self):
+        symbols = (
+            "transport::HttpExchange::exchange", "application::as3::parse",
+            "blocking::ListDriver::new", "blocking::Device::diagnostic",
+            "blocking::Device::onboarding_preview", "diagnostic",
+            "blocking::Device::impl External::check",
+        )
+        items = {f"rust:{name}": {"family": "Rust API", "kind": "function"} for name in symbols}
+        items.update({
+            "rust:transport::HttpExchange": {"family": "Rust API", "kind": "trait"},
+            "rust:other": {"family": "Rust API", "kind": "external re-export"},
+            "operation:diagnostic": {"family": "Binding protocol"},
+            REST: {"family": "iControl REST"},
+        })
+        report = coverage.rust_operation_inventory(items, {
+            "onboarding.preview": {
+                "rust": "rust:blocking::Device::onboarding_preview", "layer": "Onboarding",
+            },
+            "archive.open": {"rust": "rust:driver::archive::open", "layer": "Driver"},
+        })
+        self.assertEqual((report["total"], report["matched"], report["unmatched"]), (6, 1, 5))
+        self.assertEqual(report["unresolved_reexports"], ["rust:other"])
+        self.assertEqual(report["excluded_trait_implementation_methods"], 1)
+        layers = report["by_layer"]
+        self.assertEqual(layers["Onboarding"]["matched"], 1)
+        self.assertEqual(layers["Transport"]["namespaces"]["transport::HttpExchange"]["unmatched"],
+                         ["rust:transport::HttpExchange::exchange"])
+        self.assertEqual(layers["Workload engine"]["namespaces"]["application::as3"]["unmatched"],
+                         ["rust:application::as3::parse"])
+        self.assertEqual(layers["Driver"]["namespaces"]["blocking::ListDriver"]["unmatched"],
+                         ["rust:blocking::ListDriver::new"])
+        self.assertEqual(layers["Unclassified"]["unmatched"], 2)
+        self.assertEqual(layers["Unclassified"]["namespaces"]["(root)"]["unmatched"], ["rust:diagnostic"])
+        self.assertEqual(layers["Unclassified"]["namespaces"]["blocking::Device"]["unmatched"],
+                         ["rust:blocking::Device::diagnostic"])
+
+    def test_one_export_with_two_reviewed_layers_counts_once_and_stays_unclassified(self):
+        item = "rust:application::plan"
+        items = {item: {"family": "Rust API", "kind": "function"}}
+        report = coverage.rust_operation_inventory(items, {
+            "application.plan": {"rust": item, "layer": "Application"},
+            "estate.plan": {"rust": item, "layer": "Estate"},
+        })
+        self.assertEqual(report["total"], 1)
+        self.assertEqual(report["matched"], 1)
+        self.assertEqual(set(report["by_layer"]), {"Unclassified"})
+        self.assertEqual(report["by_layer"]["Unclassified"]["namespaces"]["application"]["unmatched"], [])
+
+    def test_rustdoc_trait_members_participate_but_native_and_installed_proof_stay_open(self):
+        rustdoc = package("bigip_control", {
+            1: item("transport", "module", {"items": [2]}),
+            2: item("Carrier", "trait", {"items": [3]}),
+            3: item("exchange", "function", {}),
+        })
+        rustdoc["index"]["0"]["inner"]["module"]["items"] = [1]
+        rustdoc["format_version"] = 1
+        settings = {"languages": {"swift": "Swift"}, "archive_projections": {}}
+        with patch.object(coverage, "operations", return_value=set()), patch.object(
+            coverage, "rest_inventory", return_value={}
+        ), patch.object(coverage, "tmsh_topics", return_value=()):
+            report = coverage.audit(rustdoc, settings)
+        self.assertEqual(report["covered"], {"swift": {}})
+        self.assertEqual(report["summary"]["swift"]["Rust API"]["unrecorded"], 3)
+        denominator = report["parity"]["rust_operations"]
+        self.assertEqual((denominator["total"], denominator["matched"], denominator["unmatched"]), (1, 0, 1))
+        self.assertEqual(
+            denominator["by_layer"]["Transport"]["namespaces"]["transport::Carrier"]["unmatched"],
+            ["rust:transport::Carrier::exchange"],
+        )
+
+
+class ParityTest(unittest.TestCase):
+    def contract(self, **fields):
+        return {
+            "id": "adaptor.load", "layer": "Adaptor", "rust": OPERATION,
+            "scope": "Load a test configuration.", "owner": "Adaptor maintainers", **fields,
+        }
+
+    def test_source_links_do_not_credit_installed_connected_or_published_proof(self):
+        binding = {"symbol": "Device.load", "source": SOURCE, "fixture": SOURCE, "manual": MANUAL}
+        settings = {
+            "languages": {"swift": "Swift", "kotlin": "Kotlin"},
+            "parity_owners": {"kotlin": "Kotlin maintainers"},
+            "parity_contract": [
+                self.contract(bindings={"swift": binding}, open={"kotlin": "A native entry point is pending."}),
+                self.contract(id="adaptor.other", rust="rust:managed::Other"),
+            ],
+        }
+        with patch.object(coverage, "inventory", return_value=INVENTORY):
+            report = coverage.audit({"format_version": 1}, settings)
+        parity = report["parity"]
+        load = parity["contracts"]["adaptor.load"]
+        self.assertEqual(load["rust_inventory"], "listed")
+        self.assertEqual(parity["contracts"]["adaptor.other"]["rust_inventory"], "not enumerated")
+        self.assertEqual(load["bindings"]["swift"]["public_api"], "present")
+        self.assertEqual(load["bindings"]["kotlin"]["public_api"], "open")
+        self.assertEqual(load["bindings"]["kotlin"]["owner"], "Kotlin maintainers")
+        self.assertEqual(load["bindings"]["kotlin"]["gap"], "A native entry point is pending.")
+        self.assertEqual(parity["contracts"]["adaptor.other"]["bindings"]["kotlin"]["public_api"],
+                         "unreviewed")
+        self.assertEqual(parity["summary_by_layer"]["swift"]["Adaptor"], {
+            "contracts": 2, "public_api": 1, "open_api": 0, "fixture_source": 1, "manual_source": 1,
+            "installed": 0, "connected": 0, "published_docs": 0,
+        })
+        self.assertEqual(report["summary"]["swift"]["Rust API"]["unrecorded"], 1)
+
+    def test_unknown_language_and_duplicate_identifier_are_refused(self):
+        settings = {"languages": {"swift": "Swift"}}
+        with self.assertRaisesRegex(ValueError, "unknown language"):
+            coverage.parity_inventory(INVENTORY, {
+                **settings, "parity_contract": [self.contract(bindings={"typo": {}})],
+            }, None)
+        with self.assertRaisesRegex(ValueError, "duplicate parity contract"):
+            coverage.parity_inventory(INVENTORY, {
+                **settings, "parity_contract": [self.contract(), self.contract()],
+            }, None)
+
+    def test_source_and_rendered_manual_require_valid_targets(self):
+        def settings(binding):
+            return {
+                "languages": {"kotlin": "Kotlin"},
+                "parity_contract": [self.contract(bindings={"kotlin": binding})],
+            }
+
+        with self.assertRaisesRegex(ValueError, "missing kotlin parity entry point"):
+            coverage.parity_inventory(INVENTORY, settings({
+                "symbol": "Device.load", "source": "missing.kt",
+            }), None)
+        with self.assertRaisesRegex(ValueError, "invalid parity entry point fields"):
+            coverage.parity_inventory(INVENTORY, settings({
+                "symbol": "Device.load", "source": SOURCE, "installed": "passed",
+            }), None)
+        with tempfile.TemporaryDirectory() as work:
+            site = Path(work)
+            (site / "api.html").write_text("<p>Missing anchor</p>")
+            with self.assertRaisesRegex(ValueError, "missing rendered reference"):
+                coverage.parity_inventory(INVENTORY, settings({
+                    "symbol": "Device.load", "source": SOURCE, "manual": MANUAL,
+                }), site)
+
+
+    def test_https_pending_language_preserves_existing_required_runtimes(self):
+        settings = {
+            "languages": {"python": "Python", "swift": "Swift"},
+            "rest_https_runtimes": {"python": ["python"]},
+            "rest_https_pending": {"swift": "Native loopback report pending."},
+        }
+        items = {REST: {"family": "iControl REST", "driver": "inspection"}}
+        with tempfile.TemporaryDirectory() as work:
+            path = Path(work) / "python.json"
+            path.write_text(json.dumps([REST]))
+            reports, matrix = coverage.check_rest_https_reports([path], items, settings)
+            printed = StringIO()
+            with redirect_stdout(printed):
+                self.assertEqual(coverage.report_rest_https(reports, matrix,
+                                                           settings["rest_https_pending"]), [])
+            self.assertIn("swift: REST HTTPS matrix qualification open", printed.getvalue())
+            _, matrix = coverage.check_rest_https_reports([], items, settings)
+            self.assertFalse(matrix["python"]["verified"])
+        with self.assertRaisesRegex(ValueError, "invalid pending REST HTTPS language"):
+            coverage.check_rest_https_reports([], items, {
+                **settings, "rest_https_pending": {"python": "Already required."},
+            })
+
+
 class CoverageTest(unittest.TestCase):
     def audit(self, unavailable, *, proof=PROOF, rendered_anchor=True):
         settings = {"languages": {"wasm": "browser"}, "unavailable": unavailable, "proof": [proof]}
@@ -186,10 +352,13 @@ class CoverageTest(unittest.TestCase):
     def test_completed_native_surface_accepts_documented_unavailability(self):
         report = self.audit([UNAVAILABLE, dict(UNAVAILABLE, family="tmsh", items=[TMSH])])
         self.assertEqual(report["unavailable"][1]["item_keys"], [TMSH])
+        self.assertEqual(report["parity"]["rust_operations"]["unmatched"], 1)
+        printed = StringIO()
         with patch.object(coverage, "load_inventory", return_value=report), patch(
             "sys.argv", ["binding_coverage.py", "rustdoc.json", "--require-complete"]
-        ), redirect_stdout(StringIO()):
+        ), redirect_stdout(printed):
             coverage.main()
+        self.assertIn("0 matched to parity contracts, 1 unmatched", printed.getvalue())
 
     def test_item_availability_can_coexist_with_native_sibling(self):
         report = self.audit([dict(UNAVAILABLE, items=[REST])], proof=dict(PROOF, items=[OPERATION, OTHER_REST]))

@@ -6,6 +6,13 @@ This page is part of the [design](workspace.md). Its rules are decided, and the 
 
 ## Rules for every language
 
+Choose the wait form supported by the method. A
+[synchronous call](../glossary.rst#term-Synchronous-call) returns before its
+caller continues. An
+[asynchronous call](../glossary.rst#term-Asynchronous-call) lets the caller
+await the result. Check whether [cancellation](../glossary.rst#term-Cancellation)
+stops the caller's wait or requests a stop of the admitted run.
+
 1. **A property never does I/O.** A loaded view answers at once. `follow` walks a loaded view and does no I/O. A link that is not loaded raises [`NotLoadedError`](errors.md#one-taxonomy), with the one call that loads it: `device.extend(view, follow=[…])`, which is async.
 2. **Two forms only for the objects that do I/O.** `adaptor.device(authority)` and `device.transaction()` do no I/O, so they are sync in both forms, and give the object of their form. The objects with two forms are the adaptor, the appliance, the transaction, the prepared transaction, the run, the outcome, which can `revert`, and the estate snapshot. Views, objects, edit handles, previews and errors are the same in the sync and the async API.
 3. **Strict results, lenient inputs.** An async call always returns the one future type of its language. A function of the program that the library calls can be sync or async: a driver, an observation source, a secret resolver, an [estate function](estate-languages.md).
@@ -22,39 +29,117 @@ This page is part of the [design](workspace.md). Its rules are decided, and the 
    - Before admission, nothing was sent, and `tx.run` is absent. A cancellation then also ends the request.
    - To stop a run, the program calls `run.stop()`. Before the switch, the core aborts and removes what it staged. After a possible submission, the core cannot undo it. It records the request and the outcome, and the program can revert.
    - When the deadline of a run passes after an effect was possibly delivered, the run is in doubt, and its wait gives `InDoubtError`.
-8. **Close.** Each object with two forms has one close in each form, which returns nothing. A close before a submit discards the draft. A close of a prepared transaction before its commit stops it: the core aborts and releases its locks. A close after a submit only stops the wait: the run continues, and `run.stop()` is the way to stop it. If the program does not close them, a finaliser releases the native memory, the session on the device expires, and the library gives a warning. A finaliser never does I/O.
+8. **Close.** A close releases the local handle. Closing a draft before submit discards it. Closing a prepared handle ends lock renewal. Use its explicit stop operation to request cleanup and release the preparation. If the handle closes first, the locks can expire. Recovery checks the hold limit and lock state before it can abort the prepared run. After submit, keep the run ID to inspect the admitted run or request a safe stop. A finaliser releases native memory without device I/O.
 9. **Concurrency.** A view is safe in more than one task and thread. A transaction has one owner, and a second concurrent user gets an error. Calls in parallel to one device wait at the limit of the core for each device. They are not refused.
 10. **Streams.** A scan in pages, a watch and the progress of a commit use the async iteration of the language. A stream reads only as fast as the program consumes it. When the program stops, the stream closes its cursor. The end of a progress stream stops only that stream, not the run.
 
-## Python
+## Run admission and caller waits
 
-```python
-async with AsyncAdaptor.open(drivers) as adaptor:
-    async with asyncio.TaskGroup() as group:                 # all devices in parallel
-        loads = [group.create_task(adaptor.device(a).load("ltm/virtual")) for a in authorities]
-    device = adaptor.device("east-a")                        # sync: no I/O
-    async with device.transaction() as tx:                   # an exception discards the draft
-        vs = tx.edit(view.ltm.virtuals["/Common/dns"])       # sync: no I/O
-        vs.destination = ltm.Destination(ip_address("1.1.1.1"), port=53)
-        try:
-            async with asyncio.timeout(30):
-                outcome = await tx.commit()        # submit, then wait
-        except TimeoutError:
-            if tx.run is None:                     # before admission: nothing was sent
-                raise
-            outcome = await tx.run.outcome()       # the run continued
-    async for page in device.scan("ltm/pool"):
-        ...
+The admission record separates two timelines. Before admission, the caller
+has a request ID and the device may have been read for qualification. After
+admission, the core owns a durable run and records its effects in the journal.
+The first wait and any later wait observe that same run.
+
+<a id="async-commit-diagram"></a>
+
+<!-- diagram: linked async-commit -->
+
+![A draft is checked and admitted. The durable run and its caller's wait then proceed independently.](../../bindings/diagrams/async-commit.svg)
+
+| Event | Caller | Core |
+|---|---|---|
+| Cancellation ends the request before admission | Returns cancellation | Records no admitted run and sends no native write |
+| Cancellation ends the wait after admission | Returns cancellation and can look up the run | Continues the admitted run under its own deadline |
+| A run deadline passes after possible delivery | Reports an in-doubt outcome | Records the uncertainty for recovery |
+
+Use a request ID to resolve uncertain admission, and a run handle or its ID
+to inspect an admitted change. The [native Python reference](https://bitwisecook.github.io/bigip-control-rs/python-api/api/bigip_control.AsyncTransaction.html#bigip_control.AsyncTransaction.commit)
+shows how to cancel and rejoin the wait. The [diagram source](../../bindings/diagrams/async-commit.dot)
+is shared with that page.
+
+## Recovering an admitted run
+
+The journal records the operation, its attempts, and evidence from native
+interfaces. Save the run ID at admission. A new process can open the same
+durable journal with the same authority configuration and use that ID to
+find the run. The caller's timeout and the core's run deadline are
+independent.
+
+<a id="durable-run-diagram"></a>
+
+<!-- diagram: linked durable-run -->
+
+![A saved ID finds the journalled run. Status reads the record, outcome can continue the run, and stop asks for a safe end.](../../bindings/diagrams/durable-run.svg)
+
+| Operation | Effect |
+|---|---|
+| Look up a run or read its status | Reads journal evidence. Status is a point-in-time record of the run and makes no live device read. |
+| Get its outcome | Reads a settled result or continues an unfinished run. This may contact the device to verify or complete work. An effect that is still uncertain remains in doubt. |
+| Request a safe stop | Can stop before an effect and release preparation resources. If a submission could already have reached the device, a stop cannot undo it. Inspect the returned state. |
+
+`admitted`, `prepared` and `in-doubt` can still change. In `committed`,
+a run attempt made the change. In `satisfied`, the intended state was
+present without a committed attempt of this run. `not-committed`,
+`refused`, `lost-race` and `stopped` are final states. See the cause before
+deciding how to proceed.
+
+<a id="durable-run-python-example"></a>
+
+The fixture exercise opens and closes adaptors while retaining the same
+journal and simulated device. Both Python APIs can read the original
+result. The fixture verifies that the device received one commit.
+
+```sh
+python3 bindings/python/examples/adaptor/durable_run.py
 ```
 
-- **Names.** `AsyncAdaptor` and `AsyncTransaction` are in the same package as `Adaptor` and `Transaction`, as in httpx and psycopg. A module can import both, and the name tells which form it is.
-- **The loop of the call.** Each call gets the running loop when it starts, makes an asyncio future, and releases the GIL. The core completes the future with `call_soon_threadsafe`. Thus any loop works, such as uvloop, or a new loop for each test.
-- **Trio.** The binding does not support trio directly. Trio code uses the sync API with `trio.to_thread.run_sync`.
-- **The sync API in a running loop.** The sync API refuses to run in a thread that has a running loop, as `asyncio.run` does. It would stop the loop, and it would deadlock with an async driver of the program that needs the loop.
-- **Callbacks.** A driver is a `Protocol` with `async def` or `def` methods. The core runs each coroutine of a callback on the loop of the call that needs it, which that call got when it started. A late answer to a closed loop is dropped. The async API runs a sync callback with `asyncio.to_thread`, so it does not stop the loop. The sync API cannot use an async callback, and refuses one when the adaptor opens.
-- **Cancellation.** The library never catches `asyncio.CancelledError` without raising it again, because `TaskGroup` and `asyncio.timeout` need it. The run is in the core, not in a task of the loop, so it continues without `asyncio.shield`.
-- **Types.** The stubs give `async def`, `AsyncIterator` and `Self`, so a type checker tells the two forms apart.
-- **Version.** The minimum is Python 3.11, for `TaskGroup`, `asyncio.timeout` and `except*`. The [errors](errors.md#python) use `except*` for `PartialError`.
+[Fixture source](../../bindings/python/examples/adaptor/durable_run.py) ·
+[Diagram source](../../bindings/diagrams/durable-run.dot) ·
+[Python `Run`](https://bitwisecook.github.io/bigip-control-rs/python-api/api/bigip_control.Run.html#run-recovery-example) ·
+[Python `AsyncRun`](https://bitwisecook.github.io/bigip-control-rs/python-api/api/bigip_control.AsyncRun.html#async-run-recovery-example)
+
+## Python
+
+Use `AsyncAdaptor` in asyncio. Await a device read or a transaction
+operation that can wait for I/O. Obtaining the device and editing the draft
+are local steps. A blocking caller uses `Adaptor` outside the event loop.
+
+<a id="python-load-preview-example"></a>
+
+This fragment takes a configured `AsyncDevice` and shows which steps wait.
+The fixture below supplies the connection, starting pool and journal.
+
+<!-- example-links: python-load-preview -->
+
+```python
+from bigip_control import pool
+
+async def inspect_ratio_change(device):
+    async with device.transaction("checkout-ratio") as tx:
+        tx.edit(pool("/P/checkout")).members["web1:8443"].ratio = 6
+        await tx.load()
+        return tx.preview()
+```
+
+[Check the native transaction methods](https://bitwisecook.github.io/bigip-control-rs/python-api/api/bigip_control.AsyncTransaction.html#bigip_control.AsyncTransaction) ·
+[Use a blocking adaptor](../../bindings/python/docs/adaptor.md) ·
+[Recover after cancelling a wait](#recovering-an-admitted-run)
+
+<a id="python-async-commit-fixture"></a>
+
+Run the [complete fixture](../../bindings/python/examples/adaptor/async_commit.py)
+from the repository root with the Python binding installed. It cancels the caller's
+wait after admission. The same run returns `committed` and the fixture verifies
+one device write.
+
+```bash
+python bindings/python/examples/adaptor/async_commit.py
+```
+
+Use Python's asyncio APIs for cancellation and time limits. With Trio, call
+the blocking API in `trio.to_thread.run_sync`. A blocking API call in a thread
+with a running asyncio loop refuses. The async stubs identify awaitable calls
+with `async def`. The current Python estate transaction interface is blocking.
 
 ## Java
 
@@ -74,10 +159,16 @@ CompletableFuture<Outcome> outcome = tx.load()
 - **Java 21.** The proposed minimum is Java 21, for virtual threads, sealed exceptions, records and the pattern `switch`.
 - **Two forms.** The blocking `Adaptor` is the main form, because with virtual threads blocking code is usual Java again. `AsyncAdaptor` returns `CompletableFuture`, for code with callbacks or reactive streams.
 - **The wait is in Java.** A virtual thread in a JNI call stays on its carrier thread. Thus a blocking native call in each virtual thread uses all the carriers. Each JNI call returns at once and completes a Java future later. The blocking API waits with `get`, so the virtual thread parks. It removes the `ExecutionException`, so the program catches `InDoubtException` directly. `join` is not used, because it continues to wait after an interrupt.
-- **The future.** The binding returns a subclass of `CompletableFuture`:
-  - Each wait has its own future, a view of the run. `cancel` cancels that wait only. `run.stop()` stops the run.
-  - It completes on an `Executor` that the program can set. The default makes a virtual thread for each task. Thus a `thenApply` of the program never runs on a thread of the core.
-- **Interrupts.** An interrupt stops a blocking wait, as rule 7 says, keeps the interrupt flag, and throws the JDK `CancellationException`, as a cancelled future does. `tx.run` has the handle of the run. A program that needs a limit on a wait uses `orTimeout` on the future of the async form.
+- **The future.** The binding returns a subclass of `CompletableFuture`.
+  Before admission, `cancel` or `orTimeout` can end the request.
+  After admission, either one ends the caller's wait and the run can continue.
+  The future completes on an `Executor` that the program can set. The default
+  uses a virtual thread for each task, so `thenApply` does not run on a core thread.
+- **Interrupts.** An interrupt ends the blocking call's wait, restores the
+  interrupt flag and throws the JDK `CancellationException`. Check `tx.run()`
+  for the admitted run. Keep the request ID and journal if admission is
+  uncertain. To ask for a safe stop, call `run.stop()` and inspect the
+  returned state. See the [Java example](../../bindings/java/docs/errors.md).
 - **Streams.** A sync scan gives a `Stream<T>` that the program closes with try-with-resources. An async scan gives a `Flow.Publisher<T>`, which Reactor, RxJava and Mutiny can use.
 - **Callbacks.** A driver can block, or return a `CompletionStage`. The core calls it on the `Executor` of its registration, by default a new virtual thread, never on a thread of the core. The native thread that asks for it is attached to the JVM only for the call.
 - **Null.** The API has JSpecify `@NullMarked`, so Kotlin knows which values can be null.
@@ -131,7 +222,7 @@ The C callbacks now prove that the design is possible. The REST hook returns a B
 - **Versions.** Callback tables have a version, a size and capabilities that both sides negotiate, stable integer values, opaque handles with explicit frees, and buffers with a length. The version of the ABI, the version of the wire schema and the compatibility of the catalogue are independent. Rust code uses Rust traits. A process plugin uses typed messages with a version, and has the same failure, lifetime and authority rules.
 - **Limits on both sides.** The provider gets the deadline and the size limit of the admitted call, and the core enforces the limit on each chunk that it accepts. Repeated headers stay as pairs through each conversion. A body has an owner, a rule that says if it can be sent again, and a cleanup for protected input.
 - **Control flow of the language stops at the trampoline.** In Python, an interrupt or an exit goes on in Python after Rust returns, and the admitted attempt stays inspectable. In Go, a handler runs in its own goroutine, so `runtime.Goexit` or a panic never crosses Rust frames, and the handler settles one time. In Node, a callback is a bounded async completion, so Rust can suspend work and no OS thread waits for each operation. A completion that nobody reads, or that was cancelled, still returns its permit, and the teardown of the environment is defined.
-- **Native sessions first.** Where a binding links Rust, a long-lived native session is the connected path. A compatibility process sends requests and replies through a pipe or a socket, never through a temporary file. The one-request bridge loses the session, repeats the process start and the login, and can lose a receipt when Go cancels by a kill of the process. Raw `invoke` stays under a marked protocol API. A compatibility process for Go without cgo, or a platform without the library, keeps bounded sessions, negotiates the wire version and the capabilities, and gets request IDs, deadlines and advisory cancellation apart from the submissions. Both paths return the same durable run. A native library checks its ABI version when it loads, also in an installed package that finds an old library.
+- **Native sessions.** Each SDK calls the core in its own process. An adaptor keeps the connected session. Use the raw `invoke` entry for the offline protocol. A binding that uses the C ABI checks the library version when it loads. After a caller stops waiting on an admitted run, use its retained run ID to inspect the outcome.
 
 **Tests.** The first async and blocking slice uses one callback fixture, and shows a shutdown with a call that is not complete. The tests also cover a cancellation before admission, after admission but before the handle arrives, after a stage and during the switch; a driver that stalls; a lost reply; a late completion after close; a second waiter; and a restart without the first runtime of the binding. A sync and an async call give equal outcomes for the same observations and run policy. The tests also cover a Go handler that calls `runtime.Goexit` or panics, and a Python interrupt in a callback. Each settles one time, and the admitted attempt stays inspectable.
 
@@ -149,7 +240,7 @@ The C callbacks now prove that the design is possible. The REST hook returns a B
 | Node and Ruby: outgoing headers become a map | Pairs, so repeated headers stay |
 | Go: a request with a body has `GetBody`, so a `RoundTripper` can send it again | `GetBody` only where the retry class of the operation permits a second send |
 | Node: the native callback holds an OS thread for each operation | Bounded async completions |
-| Go, Ruby, JavaScript, TypeScript, the raw clients of C, C++ and Java, and the secret calls of Java use the one-request bridge, as the [bindings](../../bindings/README.md) say | Native sessions; the bridge only as a compatibility process |
+| SDK runtime boundary | Native SDK calls stay in the host process. The [binding manuals](../../bindings/README.md) identify how each language loads the SDK. |
 | Python, Ruby, Go and JavaScript: some properties read the device | A property reads the loaded view only |
 | Java: `ReadSession` with `openSsh`, `openRest` and `openTmshOverRest`, and four checked exceptions | `Adaptor.open(drivers)`, and the unchecked taxonomy |
 | Each binding has its own constructor: `Adaptor(driver=)`, `createClient().adaptor`, `Client{}.Adaptor`, `client.adaptor` | `Adaptor.open(drivers)` and `adaptor.device(authority)`, as the [layers](layers.md#what-goes-away) list |

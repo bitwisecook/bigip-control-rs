@@ -48,21 +48,33 @@ export function noRun(error: unknown): null {
 }
 
 /**
- * The adaptor. `Adaptor.open(drivers)` opens it, and `adaptor.device(authority)` gives a device, which loads views and
- * makes transactions. Each call that does I/O gives a Promise and takes `{ signal }`.
+ * Opens drivers for one or more authorities and gives access to their devices and recorded runs.
  *
- * @example
- * ```ts
- * const https = Connection.https("bigip.example:443", "admin");
- * await using adaptor = await Adaptor.open({ "east-a": new RestDriver(https) }, {
- *   credentials: (authority, account) => vault.password(authority, account),
- * });
- * const device = adaptor.device("east-a");
- * const pool = device.key("ltm/pool", "/Common/web");
- * await using tx = device.transaction({ requestId: "change-1" });
- * tx.set(pool, ["members", "/Common/web1:80", "ratio"], 5);
- * const outcome = await tx.commit({ signal: AbortSignal.timeout(30_000) });
- * ```
+ * @remarks
+ * Call {@link Adaptor.open} and await the adaptor. {@link Adaptor.device} then selects an
+ * [authority](https://bitwisecook.github.io/bigip-control-rs/python-api/glossary.html#term-Authority) without reading it.
+ * Await {@link Device.load} to read its objects. For connected changes that must recover
+ * after the process ends, configure {@link AdaptorOptions.journal | a durable journal}.
+ * {@link Adaptor.run} reopens a recorded run using its ID. Pass an `AbortSignal` in the
+ * {@link WaitOptions | wait options} of an I/O method to control the caller's wait.
+ *
+ * <a id="adaptor-drivers-diagram"></a>
+ *
+ * [![The adaptor connects the model to the driver and transport.](../../../docs/guides/control-layers.svg)](https://bitwisecook.github.io/bigip-control-rs/docs/design/layers.html#control-layer-diagram)
+ *
+ * [Adaptor architecture](https://bitwisecook.github.io/bigip-control-rs/docs/design/layers.html#the-adaptor) ·
+ * [Node.js manual](https://bitwisecook.github.io/bigip-control-rs/bindings/js/README.html#open-an-adaptor) ·
+ * [Synchronous entry](https://bitwisecook.github.io/bigip-control-rs/bindings/js/README.html#the-sync-entry)
+ *
+ * <a id="example"></a>
+ *
+ * ### Open one saved source
+ * Run `node bindings/js/examples/adaptor/archive-evidence.mts` from the source tree or the unpacked manual.
+ * Expect `snapshot present /Tenant/App/backend`. The driver reads the saved SCF.
+ *
+ * [Download the complete example](https://bitwisecook.github.io/bigip-control-rs/bindings/js/examples/adaptor/archive-evidence.mts).
+ *
+ * {@includeCode ../examples/adaptor/archive-evidence.mts}
  */
 export class Adaptor implements AsyncDisposable {
   readonly #open: Opened;
@@ -74,8 +86,8 @@ export class Adaptor implements AsyncDisposable {
   }
 
   /**
-   * Opens an adaptor for drivers keyed by authority. A list is the order of the drivers of that authority: a read uses
-   * the next driver only when the one before it did not send.
+   * Opens an adaptor with one driver per authority. Use a `ListDriver` to compose drivers in order.
+   * A legacy array uses the same ordered rule.
    */
   static async open(drivers: Drivers, options?: AdaptorOptions): Promise<Adaptor> {
     const list = nativeDrivers(drivers, false);
@@ -89,7 +101,13 @@ export class Adaptor implements AsyncDisposable {
     return deviceOf(unwrap(native().adaptorDevice(this.#open.handle, String(authority))), String(authority));
   }
 
-  /** Finds a run by its ID, from this or another process. */
+  /**
+   * Reopens a run by ID in this adaptor's journal. Use the same durable journal
+   * to reopen it from another process. Call `status()` to inspect the record or
+   * `outcome()` to continue that run.
+   *
+   * [Reopen the run after a lost reply](https://bitwisecook.github.io/bigip-control-rs/bindings/js/docs/javascript/checked-execution.html#recover-the-same-run)
+   */
   async run(id: string, options?: WaitOptions): Promise<Run> {
     const { handle } = this.#open;
     return wait(options, (sync, call) => native().adaptorRun(sync, call, handle, String(id)), runOf);

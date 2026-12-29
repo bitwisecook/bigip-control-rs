@@ -5494,6 +5494,9 @@ class VlanGroupLinks(ObjectLinks):
     @property
     def members(self) -> tuple[Link[TunnelsTunnel], ...]:
         """members."""
+    @property
+    def member_targets(self) -> tuple[Link[TunnelsTunnel | Vlan], ...]:
+        """member-targets. Each VLAN or tunnel named by the group."""
 
 class VlanGroup(Object):
     """net/vlan-group.
@@ -5537,6 +5540,9 @@ class VlanGroup(Object):
     @property
     def members(self) -> Links[TunnelsTunnel]:
         """members."""
+    @property
+    def member_targets(self) -> Links[TunnelsTunnel | Vlan]:
+        """member-targets. Each VLAN or tunnel named by the group."""
     @property
     def proxy_excludes(self) -> tuple[str, ...] | None:
         """proxy-excludes."""

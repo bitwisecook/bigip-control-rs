@@ -1,0 +1,9 @@
+digraph python_sdk_cancellation {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    prepared [label="Prepared\nHas an admitted run"];
+    stop [label="stop()\nStop before the switch"];
+    status [label="RunStatus\nState stopped"];
+    cancelled [label="CancelledError\nRecorded cause"];
+    prepared -> stop -> status -> cancelled;
+}

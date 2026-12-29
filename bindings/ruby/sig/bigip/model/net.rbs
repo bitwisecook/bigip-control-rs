@@ -4610,6 +4610,9 @@ module BigIP
         # members.
         def members: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel]
 
+        # member-targets. Each VLAN or tunnel named by the group.
+        def member_targets: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan]
+
         # proxy-excludes.
         def proxy_excludes: () -> Array[String]?
 
@@ -4622,6 +4625,7 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def members: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel]]
+        def member_targets: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan]]
       end
 
       # net/vlan/interfaces.

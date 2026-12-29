@@ -343,12 +343,7 @@ type View struct {
 	refused      map[string]error
 	index        sync.Once
 	byKey        map[Key]*Observation
-	readAt       time.Time
 }
-
-// ReadAt returns the time of the oldest answer in the view. It is false if the
-// source does not tell it.
-func (view *View) ReadAt() (time.Time, bool) { return view.readAt, !view.readAt.IsZero() }
 
 // retainedView is the view of the library that a load keeps, for an adoption
 // that names the view and for the links between the objects.
@@ -605,10 +600,6 @@ type LoadOptions struct {
 	// Partial keeps the load if the device refuses a kind. [View.Refused] gives
 	// the error of each such kind.
 	Partial bool
-	// MaxAge is the age of the oldest answer of a [CachedDriver] to use, or nil
-	// for the limit of the cache. With new(time.Duration(0)) the device answers,
-	// and the caches keep the new answer.
-	MaxAge *time.Duration
 }
 
 // Adoption is what [Device.Adopt] records.
@@ -732,16 +723,24 @@ func (preview *Preview) Groups() []Group {
 	return copied
 }
 
-// RunStatus is the status of a run, from the journal.
+// RunStatus is a snapshot of the run's journal record. The value remains
+// usable after [Run.Close]. Call [Run.Status] again for the current record.
+// See [Read a run status] for the lost-reply workflow.
+//
+// [Read a run status]: https://bitwisecook.github.io/bigip-control-rs/bindings/go/docs/errors-and-recovery.html#read-a-run-status
 type RunStatus struct {
-	// ID is the run ID.
+	// ID identifies the admitted run. Save it with the authority and journal
+	// identity for [Adaptor.Run].
 	ID string
-	// State is such as admitted, committed, satisfied or in-doubt.
+	// State is the recorded phase. In-doubt requires recovery evidence.
+	// Committed records a commit by this run. Satisfied records that the
+	// desired values were already present.
 	State string
-	// Attempts is the number of attempts.
+	// Attempts counts attempt records in the journal. Use transport evidence
+	// to count requests sent to a device.
 	Attempts uint32
-	// Cause is why the run did not commit or is in doubt, or what a revert did
-	// not find, or nil.
+	// Cause is the recorded failure, uncertainty or missing item found during
+	// an inverse. It is nil when the record has no cause. Inspect it with State.
 	Cause error
 }
 

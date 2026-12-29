@@ -1,5 +1,7 @@
 # BIG-IP Rust bindings
 
+[Getting started](getting-started.md) · [Read a snapshot](read-a-snapshot.md) · [Check a change](check-a-change.md) · [Errors and recovery](errors-and-recovery.md) · [Shared architecture](../../../docs/design/workspace.md)
+
 Use the Rust packages to read BIG-IP configuration and to plan changes to it.
 
 [Read-only archive drivers](../../../reference/rust/archive/index.html)
