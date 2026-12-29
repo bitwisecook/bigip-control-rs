@@ -57,6 +57,9 @@ oo::class create ::bigip::adaptor::View {
     # errorcode and the message.
     method refused {} {return [my Native view_refused]}
 
+    # Configured certificate file expiry from the loaded view. No I/O.
+    method certificate_expiry_inventory {} {return [my Native view_certificate_expiry]}
+
     # Each field that two drivers give with different values: a list of dictionaries with the key, the
     # field, the source of the kept value, the kept value if there is one, and others, a dictionary from
     # each other driver to its value.

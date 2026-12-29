@@ -278,3 +278,23 @@ so a change of its item `/P/portal_ent` with another change makes a switch. `$la
 gives the number of lock and token data groups.
 [bindings/tcl/tests/adaptor/test-adaptor.tcl](../../../tests/adaptor/test-adaptor.tcl)
 runs the tests that show each call.
+
+## Read configured certificate expiry
+
+Load the certificate-file kind into a view, then read the expiry inventory
+without making another device request.
+
+```tcl
+set view [$device load -kinds sys/file/ssl-cert -whole 1 -partial 1]
+set inventory [$view certificate_expiry_inventory]
+foreach file [dict get $inventory files] {
+    if {[dict get $file state] eq "expires"} {
+        puts [dict get $file expires seconds]
+    }
+}
+```
+
+Check `complete` before treating an empty inventory as absence. A refused kind
+can be retained in a partial load and is recorded separately from per-file
+expiry. Times use signed Unix seconds and a nanosecond offset. The returned
+dictionary and file refs can outlive the view.

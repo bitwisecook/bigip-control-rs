@@ -305,6 +305,7 @@ static const Entry ENTRIES[] = {
     {"load_kept", cmd_load_kept, 8, "device kinds keys follow whole partial timeout max_age_ms"},
     {"view_authority", cmd_view_authority, 1, "view"},
     {"view_refused", cmd_view_refused, 1, "view"},
+    {"view_certificate_expiry", cmd_view_certificate_expiry, 1, "view"},
     {"view_dict", cmd_view_dict, 1, "view"},
     {"view_find", cmd_view_find, 3, "view kind name"},
     {"view_all", cmd_view_all, 2, "view kind"},

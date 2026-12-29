@@ -186,6 +186,7 @@ int cmd_view_dict(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 /* The objects of a view and their links, in object.c. */
 int cmd_view_authority(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_view_refused(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_view_certificate_expiry(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_view_find(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_view_all(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_object_dict(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);

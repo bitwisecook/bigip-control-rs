@@ -114,6 +114,14 @@ an error, and never an empty list.
 [call [arg view] [method refused]]
 Return the object of a ref, the authority of the device, and a dictionary from each kind that the
 device refused to its error.
+[call [arg view] [method certificate_expiry_inventory]]
+Projects configured certificate file expiry without making a device request.
+Returns a dictionary with [const authority], [const read_at], [const complete],
+[const refusal] and [const files]. A time is a dictionary with signed Unix
+[const seconds] and [const nanoseconds]. Each file gives its [const ref] and
+[const state]. A readable expiry has [const expires]. Unread entries may have
+[const unread_reason] and [const detail]. The values remain usable after the
+view is destroyed.
 [call [arg view] [method to_dict]]
 [call [arg view] [method differences]]
 Return the view as a dictionary with [const authority], [const objects] and [const differences].
