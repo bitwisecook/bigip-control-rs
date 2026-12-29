@@ -5,6 +5,10 @@
 # keeps its children, so you can destroy their TclOO objects after construction. The adaptor
 # retains the registered driver. Legacy ordered lists of drivers also work.
 #
+# -name gives a REST, tmsh, tmctl or archive driver another name, for the source of a field, for errors
+# and for the journal. Without it, the name is the type of the driver, such as rest. An authority cannot
+# have two drivers with one name. A recovery needs the name that the run had.
+#
 #   set https [::bigip::Connection https bigip.example:443 admin]
 #   set rest [::bigip::RoutedDriver new [::bigip::RestDriver new $https] \
 #       -tmui [::bigip::TmuiDriver new $https]]
@@ -41,6 +45,9 @@ oo::class create ::bigip::adaptor::DriverHandle {
     }
     method Invoke {operation shape input arguments} {
         tailcall ::bigip::_invoke [list invoke [my Handle]] $operation $shape $input $arguments
+    }
+    method Name {name} {
+        if {$name ne {}} {my Native driver_name $name}
     }
     # Gives the driver the tmui driver of the same device, for the items that only the
     # Configuration utility writes.
@@ -110,8 +117,9 @@ oo::class create ::bigip::RestDriver {
     superclass ::bigip::adaptor::DriverHandle
 
     constructor {connection args} {
-        set options [::bigip::_options $args {-tmui {}}]
+        set options [::bigip::_options $args {-tmui {} -name {}}]
         next rest $connection
+        my Name [dict get $options -name]
         if {[dict get $options -tmui] ne {}} {my Tmui [dict get $options -tmui]}
     }
 }
@@ -141,8 +149,9 @@ oo::class create ::bigip::TmshDriver {
     superclass ::bigip::adaptor::DriverHandle
 
     constructor {connection args} {
-        set options [::bigip::_options $args {-tmui {} -asm {} -shell {}}]
+        set options [::bigip::_options $args {-tmui {} -asm {} -shell {} -name {}}]
         next tmsh $connection
+        my Name [dict get $options -name]
         if {[dict get $options -tmui] ne {}} {my Tmui [dict get $options -tmui]}
         foreach option {asm shell} {
             set carrier [dict get $options -$option]
@@ -157,8 +166,10 @@ oo::class create ::bigip::TmshDriver {
 oo::class create ::bigip::TmctlDriver {
     superclass ::bigip::adaptor::DriverHandle
 
-    constructor {connection} {
+    constructor {connection args} {
+        set options [::bigip::_options $args {-name {}}]
         next tmctl $connection
+        my Name [dict get $options -name]
     }
 }
 
@@ -170,7 +181,7 @@ oo::class create ::bigip::ArchiveDriver {
     superclass ::bigip::adaptor::DriverHandle
 
     constructor {connection args} {
-        set options [::bigip::_options $args {-format {} -passphrase {}}]
+        set options [::bigip::_options $args {-format {} -passphrase {} -name {}}]
         set token [dict get $options -passphrase]
         if {[info object isa object $token] && [info object isa typeof $token ::bigip::SecretToken]} {
             set token [list [$token secret] [$token source] [$token version]]
@@ -178,6 +189,7 @@ oo::class create ::bigip::ArchiveDriver {
             set token [list $token {} {}]
         }
         next archive $connection [dict get $options -format] {*}$token
+        my Name [dict get $options -name]
     }
 }
 
