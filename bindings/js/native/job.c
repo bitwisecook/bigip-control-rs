@@ -25,7 +25,7 @@
 enum {
     OP_OPEN = 1, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE,
     OP_STATUS, OP_OUTCOME, OP_STOP, OP_REVERT, OP_RUN, OP_RECOVER, OP_PREPARED_COMMIT, OP_PREPARED_STOP,
-    OP_ADOPT, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_FIND_RUN, OP_RUN_FOR_REQUEST,
+    OP_ADOPT, OP_STATISTICS, OP_PERSISTENCE_COUNT, OP_INVOKE, OP_INVOKE_DRIVERS, OP_FIND_RUN, OP_RUN_FOR_REQUEST,
     OP_WORKLOAD_STATUS, OP_READINESS, OP_LICENSE, OP_FIRST_CONTACT, OP_NETWORK, OP_SOFTWARE,
     OP_DO_EXTENSION, OP_DO_PREVIEW, OP_DO_CHANGES, OP_DO_TASK, OP_CLAIMS, OP_RELINQUISH, OP_REVIEW, OP_CLOSE
 };
@@ -67,7 +67,7 @@ typedef struct {
     const char *digest;
     const char *actor;
     const char *reason;
-    /* OP_WORKLOAD_STATUS. OP_DO_PREVIEW and OP_DO_CHANGES have only a document. */
+    /* Workload/DO inputs and the persistence query. */
     const char *document;
     const char *placement;
     /* OP_FIRST_CONTACT and OP_NETWORK */
@@ -94,7 +94,7 @@ typedef struct {
 /* True if the output is a text of the library: JSON, or the reply of a raw operation. */
 static bool gives_text(int op) {
     switch (op) {
-    case OP_STATISTICS: case OP_INVOKE: case OP_INVOKE_DRIVERS: case OP_WORKLOAD_STATUS:
+    case OP_STATISTICS: case OP_PERSISTENCE_COUNT: case OP_INVOKE: case OP_INVOKE_DRIVERS: case OP_WORKLOAD_STATUS:
     case OP_READINESS: case OP_LICENSE: case OP_FIRST_CONTACT: case OP_NETWORK: case OP_SOFTWARE:
     case OP_DO_EXTENSION: case OP_DO_PREVIEW: case OP_DO_CHANGES: case OP_DO_TASK:
     case OP_REVIEW: return true;
@@ -156,6 +156,9 @@ static void execute(job *self) {
     case OP_STATISTICS:
         self->result = bigip_device_statistics_tagged(subject, self->view->ptr, self->statistics_kind, call,
                                                      (char **)&self->out, error);
+        break;
+    case OP_PERSISTENCE_COUNT:
+        self->result = bigip_device_persistence_count(subject, self->document, call, (char **)&self->out, error);
         break;
     case OP_WORKLOAD_STATUS:
         self->result = bigip_device_workload_status(subject, self->document, self->placement, call,

@@ -135,3 +135,20 @@ declare const caFile: string | undefined;
 Connection.https("bigip.example:443", "deploy", { caFile });
 // @ts-expect-error: the authorities are PEM text
 Connection.https("bigip.example:443", "deploy", { caPem: new Uint8Array() });
+
+export function persistenceTypes(device: import("bigip-control").Device, blocking: import("bigip-control/sync").Device) {
+  const query: import("bigip-control").PersistenceQuery = {
+    by: "poolMember", pool: "/Tenant/App/web", ip: "2001:db8::1", routeDomain: 0, port: 8443,
+  };
+  const asynchronous: Promise<import("bigip-control").PersistenceCount> =
+    device.persistenceCount(query, { signal: AbortSignal.timeout(100) });
+  const result: import("bigip-control/sync").PersistenceCount = blocking.persistenceCount(query, { timeout: 100 });
+  // @ts-expect-error Pool member observations require a port.
+  void (() => device.persistenceCount({ by: "poolMember", pool: "/Tenant/App/web", ip: "::1" }));
+  // @ts-expect-error A node-address selector takes no pool or port.
+  void (() => device.persistenceCount({ by: "node", ip: "::1", pool: "/Tenant/App/web", port: 443 }));
+  // @ts-expect-error A synchronous read uses a timeout instead of an AbortSignal.
+  void (() => blocking.persistenceCount(query, { signal: AbortSignal.timeout(100) }));
+  const records: bigint = result.records;
+  return { asynchronous, records };
+}

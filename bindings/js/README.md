@@ -739,6 +739,24 @@ the physical member, applied query, host read time, and exact `bigint` counters.
 The driver fails if the reply exceeds the row budget or fails scope verification.
 This live operation uses the native Node driver.
 
+### Count scoped persistence records
+
+Call `device.persistenceCount` on an adaptor device with a protected tmsh
+driver. Select a client, a node or an exact member of a fully qualified pool.
+Pass the BIG-IP route domain separately, including zero when it is explicit.
+
+```js
+const count = await device.persistenceCount({
+  by: "poolMember", pool: "/Tenant/App/web", ip: "2001:db8::1", routeDomain: 0, port: 8443,
+}, { signal });
+console.log(count.device.member, count.records);
+```
+
+The result has a `bigint` count, physical member, running build, query and host
+read time. Incomplete replies raise `IntegrityError`. The sync entry takes
+`{ timeout }` and returns the same observation directly.
+[Shared persistence contract](../protocol/docs/connection-sample.md#count-scoped-persistence-records)
+
 ### Compose drivers and choose read freshness
 
 Give the adaptor one driver tree per authority. Use

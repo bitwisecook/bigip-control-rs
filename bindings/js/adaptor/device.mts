@@ -18,6 +18,8 @@ import { argumentError } from "./errors.mjs";
 import type { DeviceHandle, RawClaim, RawDraft, RawKey, RawView, ViewHandle } from "./host.mjs";
 import { keyFrom, keysOf } from "./key.mjs";
 import type { Key } from "./key.mjs";
+import { persistenceCountOf, persistenceRead } from "./persistence.mjs";
+import type { PersistenceCount, PersistenceQuery } from "./persistence.mjs";
 import type { StoredPreview } from "./preview.mjs";
 import type { WaitOptions } from "./run.mjs";
 import { statisticsFacet } from "./statistics.mjs";
@@ -195,6 +197,11 @@ export class Device {
   /** Reads statistics against a loaded view of this device, preserving integer values as bigint. */
   async statistics(view: View, kind: KindName, options?: WaitOptions): Promise<Statistics> {
     return wait(options, calls.statistics(this.#handle, view, kind), statisticsFacet);
+  }
+
+  /** Counts scoped records through the protected tmsh driver. Returns no persistence keys or rows. */
+  async persistenceCount(query: PersistenceQuery, options?: WaitOptions): Promise<PersistenceCount> {
+    return wait(options, persistenceRead(this.#handle, query), persistenceCountOf);
   }
 
   /**
