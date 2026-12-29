@@ -188,9 +188,7 @@ class TestBindingManualPacks(unittest.TestCase):
             "js/index.js": "void 0;",
             "css/index.css": "body {}",
         }
-        topics = [module.lower() for module in swift["MODULES"]]
-        topics.extend(f"bigipadaptor/{guide}" for guide in swift["GUIDES"])
-        for name in topics:
+        for name in swift["TOPICS"]:
             files[f"documentation/{name}/index.html"] = html
             files[f"data/documentation/{name}.json"] = "{}"
         for name, contents in files.items():
@@ -200,6 +198,7 @@ class TestBindingManualPacks(unittest.TestCase):
             "index/index.json",
             "js/index.js",
             "data/documentation/bigipadaptor/estate.json",
+            "data/documentation/bigipadaptor/bigipdriver/restdriver/lookupconnections(_:providers:).json",
             "data/documentation/bigipapplication.json",
             "documentation/bigipestate/index.html",
             None,

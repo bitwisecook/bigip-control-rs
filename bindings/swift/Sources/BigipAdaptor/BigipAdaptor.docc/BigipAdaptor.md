@@ -10,6 +10,7 @@ Open an adaptor, select a device and run checked changes for one authority at a 
 - <doc:Estate>
 - <doc:Workloads>
 - <doc:Onboarding>
+- <doc:ConnectionLookups>
 
 ### Core types
 

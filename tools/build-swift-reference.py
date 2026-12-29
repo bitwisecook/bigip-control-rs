@@ -19,7 +19,12 @@ MODULES = (
     "BigipEstate", "BigipModel", "BigipSecret", "BigipTransport",
 )
 SYMBOL_TARGETS = ("BigipModel", "BigipApplication", "BigipEstate")
-GUIDES = ("gettingstarted", "estate", "workloads", "onboarding")
+GUIDES = ("gettingstarted", "estate", "workloads", "onboarding", "connectionlookups")
+TOPICS = (
+    *(module.lower() for module in MODULES),
+    *(f"bigipadaptor/{guide}" for guide in GUIDES),
+    "bigipadaptor/bigipdriver/restdriver/lookupconnections(_:providers:)",
+)
 
 
 def build(destination, hosting_base):
@@ -36,7 +41,7 @@ def build(destination, hosting_base):
                  "--scratch-path", str(work / "build"), "--target", target,
                  "-Xswiftc", "-emit-symbol-graph", "-Xswiftc", "-emit-symbol-graph-dir",
                  "-Xswiftc", str(symbols), "-Xswiftc", "-symbol-graph-minimum-access-level",
-                 "-Xswiftc", "public"],
+                 "-Xswiftc", "public", "-Xswiftc", "-emit-extension-block-symbols"],
                 check=True,
             )
         graphs = sorted(symbols.glob("*.symbols.json"))
@@ -64,7 +69,7 @@ def build(destination, hosting_base):
                         str(combined), "--output-path", str(destination),
                         "--hosting-base-path", hosting_base], check=True)
 
-    for name in ("", *(module.lower() for module in MODULES), *(f"bigipadaptor/{guide}" for guide in GUIDES)):
+    for name in ("", *TOPICS):
         page = destination / "documentation" / name / "index.html"
         if not page.is_file():
             raise SystemExit(f"Missing DocC module entry point: {page}")
@@ -86,18 +91,16 @@ class PageAssets(HTMLParser):
 
 def verify_archive(path, hosting_base):
     prefix = f"/{hosting_base.strip('/')}/"
-    modules = [module.lower() for module in MODULES]
-    topics = [*modules, *(f"bigipadaptor/{guide}" for guide in GUIDES)]
     with gzip.open(path) as stream, tarfile.open(fileobj=stream, mode="r:") as archive:
         files = {
             member.name.removeprefix("./"): member
             for member in archive
             if member.isfile() and member.size
         }
-        pages = ["documentation/index.html", *(f"documentation/{module}/index.html" for module in topics)]
+        pages = ["documentation/index.html", *(f"documentation/{module}/index.html" for module in TOPICS)]
         required = {
             *pages, "index/index.json", "data/documentation.json",
-            *(f"data/documentation/{module}.json" for module in topics),
+            *(f"data/documentation/{module}.json" for module in TOPICS),
         }
         if missing := required - files.keys():
             raise ValueError(f"Missing DocC archive members: {', '.join(sorted(missing))}")
