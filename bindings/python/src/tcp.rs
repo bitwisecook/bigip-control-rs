@@ -53,7 +53,7 @@ fn endpoints(tuple: TcpTuple) -> PyResult<Endpoints> {
     ))
 }
 
-fn row(connection: TcpConnection) -> PyResult<Row> {
+fn row(connection: &TcpConnection) -> PyResult<Row> {
     Ok((
         endpoints(connection.client_side)?,
         connection
@@ -138,15 +138,14 @@ pub(crate) fn read_tcp_connection(
             }))
         },
     )?;
-    let sample = core(py, sample.map_err(Into::into)).map_err(|error| {
+    let sample = core(py, sample.map_err(Into::into)).inspect_err(|error| {
         if let Some(raised) = raised {
             error.set_cause(py, Some(raised));
         }
-        error
     })?;
     let (matched, count, connection) = match sample.result {
         TcpMatch::Absent => ("absent", 0, None),
-        TcpMatch::Unique(connection) => ("unique", 1, Some(row(connection)?)),
+        TcpMatch::Unique(connection) => ("unique", 1, Some(row(&connection)?)),
         TcpMatch::Ambiguous { count } => ("ambiguous", count, None),
     };
     Ok((

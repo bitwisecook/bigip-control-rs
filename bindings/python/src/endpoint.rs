@@ -17,13 +17,13 @@ use crate::adaptor::value_error;
 pub(crate) struct Endpoint(Destination);
 
 impl Endpoint {
-    pub(crate) fn tcp_endpoint(&self) -> Result<bigip_object::Endpoint, bigip_control::Error> {
-        if let (Address::Ip(ip), Some(port), None) = (&self.0.address, self.port(), &self.0.folder)
-        {
+    pub(crate) fn tcp_endpoint(self) -> Result<bigip_object::Endpoint, bigip_control::Error> {
+        let (port, route_domain) = (self.port(), self.route_domain());
+        if let (Address::Ip(ip), Some(port), None) = (self.0.address, port, self.0.folder) {
             return Ok(bigip_object::Endpoint {
                 address: bigip_object::Address {
                     ip: ip.addr,
-                    route_domain: self.route_domain(),
+                    route_domain,
                 },
                 port,
             });
