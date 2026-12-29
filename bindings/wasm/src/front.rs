@@ -425,6 +425,14 @@ impl NativeView {
         scan_view(&self.0.snapshot(), kind, partition, fields)
     }
 
+    /// Searches only observations pinned to this view.
+    ///
+    /// # Errors
+    /// Malformed criteria, conflicting evidence or an ended call.
+    pub fn search(&self, query: &str) -> Result<NativeInventoryScan, JsValue> {
+        search_view(&self.0.snapshot(), query)
+    }
+
     /// Joins the saved segments' statistics for one catalogue kind to this view.
     /// The JSON preserves exact integers and records unjoined rows and refused values.
     ///
@@ -473,6 +481,12 @@ fn scan_view(
         fields,
     };
     js(snapshot.scan(&Call::new(), query).map_err(Error::from))
+        .map(|scan| NativeInventoryScan(scan.into_owned()))
+}
+
+fn search_view(snapshot: &Snapshot<'_>, query: &str) -> Result<NativeInventoryScan, JsValue> {
+    let query = js(bigip_control_protocol::inventory_search::query(query).map_err(Error::from))?;
+    js(snapshot.search(&Call::new(), query).map_err(Error::from))
         .map(|scan| NativeInventoryScan(scan.into_owned()))
 }
 
@@ -547,6 +561,14 @@ impl NativeProjectedSnapshot {
         fields: Option<String>,
     ) -> Result<NativeInventoryScan, JsValue> {
         scan_view(&self.0.snapshot(), kind, partition, fields)
+    }
+
+    /// Searches only observations pinned to this snapshot.
+    ///
+    /// # Errors
+    /// Malformed criteria, conflicting evidence or an ended call.
+    pub fn search(&self, query: &str) -> Result<NativeInventoryScan, JsValue> {
+        search_view(&self.0.snapshot(), query)
     }
 
     /// Resolve a direct catalogue link and return tagged local evidence as JSON.

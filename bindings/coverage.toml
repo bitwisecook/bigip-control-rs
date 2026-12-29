@@ -5971,3 +5971,45 @@ fixture = "bindings/js/test/transport/inventory.types.mts"
 symbol = "NativeInventoryScan::continue_page"
 source = "bindings/wasm/src/front.rs"
 fixture = "bindings/wasm/test/adaptor/archive.mjs"
+
+[[parity_contract]]
+id = "adaptor.inventory-search"
+layer = "Adaptor"
+rust = "rust:inventory::Snapshot::search"
+scope = "Find names, typed or opaque properties, and route-domain-scoped addresses on one pinned revision without device requests. Continue the exact search and preserve unresolved coverage."
+owner = "SDK observation integration"
+
+[parity_contract.open]
+cpp = "Expose idiomatic typed pinned search over the native inventory ABI."
+go = "Expose typed pinned search and reuse native paging."
+swift = "Expose typed pinned search and reuse native paging."
+python = "Expose typed pinned search and reuse native paging."
+java = "Expose typed pinned search through JNI."
+kotlin = "Wrap typed JNI pinned search."
+ruby = "Expose typed pinned search through the native extension."
+tcl = "Expose typed pinned search through the native package."
+
+[parity_contract.bindings.rust]
+symbol = "Snapshot::search"
+source = "crates/adaptor/src/inventory.rs"
+fixture = "crates/adaptor/src/inventory.rs"
+
+[parity_contract.bindings.c]
+symbol = "bigip_inventory_snapshot_search_json"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/transport/driver_test.c"
+
+[parity_contract.bindings.javascript]
+symbol = "InventorySnapshot.search"
+source = "bindings/js/native/inventory.c"
+fixture = "bindings/js/test/transport/driver.test.mjs"
+
+[parity_contract.bindings.typescript]
+symbol = "InventorySnapshot.search"
+source = "bindings/js/driver/inventory.mts"
+fixture = "bindings/js/test/transport/inventory.types.mts"
+
+[parity_contract.bindings.wasm]
+symbol = "NativeProjectedSnapshot::search"
+source = "bindings/wasm/src/front.rs"
+fixture = "bindings/wasm/test/adaptor/projected-inventory.mjs"

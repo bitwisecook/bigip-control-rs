@@ -188,6 +188,7 @@ export interface Native {
   inventoryLink(handle: InventorySnapshotHandle, key: KeyTexts, field: string): Result<RawInventoryLink>;
   inventoryScan(handle: InventorySnapshotHandle, kind: string, partition: string | null,
     fields: readonly string[] | null): Result<InventoryScanHandle>;
+  inventorySearch(handle: InventorySnapshotHandle, query: string): Result<InventoryScanHandle>;
   inventoryCoverage(handle: InventoryScanHandle): boolean;
   inventorySharesRevision(first: InventoryScanHandle, second: InventoryScanHandle): boolean;
   inventoryPage(handle: InventoryScanHandle, limit: number, after: InventoryCursorHandle | null):

@@ -765,6 +765,29 @@ documents from one authority and member using
 [the offline snapshot API](../wasm/docs/archive-observation.md#join-projected-rest-evidence-from-a-native-host).
 
 
+### Search without refreshing the snapshot
+
+Use `snapshot.search(query)` to page through fuzzy names, typed field values or
+IP matches on the snapshot's existing revision. For example, an IP search can
+select a single written route domain without collapsing distinct object names.
+
+```javascript
+const search = snapshot.search({
+  kind: "ltm/virtual",
+  partition: "Common",
+  criteria: [{ type: "address", ip: "192.0.2.1", routeDomain: { mode: "exact", id: 42 } }],
+});
+try {
+  const page = search.page(50);
+  for (const listener of page.rows) console.log(listener.key.name);
+} finally {
+  search.close();
+}
+```
+
+See the [shared search semantics](../wasm/docs/archive-observation.md#search-the-pinned-observations)
+for field comparisons, route domains and coverage.
+
 ### Compose drivers and choose read freshness
 
 Give the adaptor one driver tree per authority. Use

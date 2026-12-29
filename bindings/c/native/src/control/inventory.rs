@@ -439,6 +439,34 @@ pub unsafe extern "C" fn bigip_inventory_snapshot_scan(
     })
 }
 
+/// Searches retained inventory evidence without sending device requests.
+/// # Safety
+/// Query must be a readable, NUL-terminated UTF-8 search document.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_inventory_snapshot_search_json(
+    snapshot: Option<&InventorySnapshotHandle>,
+    query: *const c_char,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<InventoryScanHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        with_call_budget(call, "inventory search", |call| {
+            let snapshot = snapshot.ok_or_else(|| invalid("missing inventory snapshot"))?;
+            // SAFETY: the C caller supplies a readable string.
+            let query = unsafe { text_in(query, "inventory search query")? };
+            let query = bigip_control_protocol::inventory_search::query(query)?;
+            Ok(InventoryScanHandle(
+                snapshot
+                    .projected
+                    .snapshot()
+                    .search(call, query)?
+                    .into_owned(),
+            ))
+        })
+    })
+}
+
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_inventory_scan_free(_: Option<Box<InventoryScanHandle>>) {}
 

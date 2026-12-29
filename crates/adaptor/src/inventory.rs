@@ -16,11 +16,16 @@ use std::time::SystemTime;
 use bigip_call::{Call, Class, DeviceIdentity, Problem};
 pub use bigip_object::Reason as LinkReason;
 use bigip_object::{
-    FieldState, Kind, LinkError, Object, ObjectRef, Observation, Presence, Provenance, ReadRefusal,
+    Coverage, FieldState, Kind, LinkError, Object, ObjectRef, Observation, Presence, Provenance,
+    ReadRefusal,
 };
 use bigip_planner::baseline::file_objects::{FileObject, KIND as FILE_KIND};
 
 use crate::{View, codec::rest::ProjectedInventory};
+
+mod search;
+
+pub use search::{FieldMatch, RouteDomainMatch, SearchCriterion, SearchQuery};
 
 /// One concrete kind, optionally restricted to a partition and selected fields.
 #[derive(Clone, Debug)]
@@ -114,7 +119,34 @@ impl<'a> Snapshot<'a> {
     /// # Errors
     /// Invalid scope, conflicting observations of the same key, or an ended call.
     pub fn scan(&self, call: &Call, query: Query) -> Result<Inventory<'a>, Problem> {
-        Inventory::index(call, self.clone(), query)
+        Inventory::index(call, self.clone(), Scope::from(query), None)
+    }
+
+    /// Searches only the retained configuration on this revision.
+    /// Search pages have the same ordering and continuation rules as a scan.
+    /// Missing properties and unobserved scopes cannot prove an empty result.
+    ///
+    /// # Errors
+    /// Invalid scope or criteria, conflicting observations, or an ended call.
+    pub fn search(&self, call: &Call, query: SearchQuery) -> Result<Inventory<'a>, Problem> {
+        call.check()?;
+        let SearchQuery {
+            kind,
+            partition,
+            criteria,
+            fields,
+        } = query;
+        let predicate = search::Predicate::compile(&criteria)?;
+        Inventory::index(
+            call,
+            self.clone(),
+            Scope {
+                kind,
+                partition,
+                fields,
+            },
+            Some(&predicate),
+        )
     }
 }
 
@@ -325,13 +357,74 @@ pub struct Page<'a> {
     pub next: Option<Continuation>,
 }
 
+#[derive(Clone, Debug)]
+struct Scope {
+    kind: Option<Kind>,
+    partition: Option<String>,
+    fields: Option<BTreeSet<String>>,
+}
+
+impl From<Query> for Scope {
+    fn from(
+        Query {
+            kind,
+            partition,
+            fields,
+        }: Query,
+    ) -> Self {
+        Self {
+            kind: Some(kind),
+            partition,
+            fields,
+        }
+    }
+}
+
+impl Scope {
+    fn validate(&self) -> Result<(), Problem> {
+        if self
+            .kind
+            .as_ref()
+            .is_some_and(|kind| kind.as_str().is_empty() || kind.as_str().contains('*'))
+            || self.partition.as_ref().is_some_and(|part| {
+                part.is_empty() || part == "." || part == ".." || part.contains(['/', '\0'])
+            })
+        {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.inventory.scope",
+                "inventory requires a concrete kind and an exact partition name if supplied",
+            ));
+        }
+        Ok(())
+    }
+
+    fn includes(&self, key: &ObjectRef) -> bool {
+        self.kind.as_ref().is_none_or(|kind| key.kind == *kind)
+            && self
+                .partition
+                .as_ref()
+                .is_none_or(|part| in_partition(key, part))
+    }
+
+    fn has_coverage(&self, view: &View) -> bool {
+        if let Some(kind) = &self.kind {
+            view.is_complete(kind) && view.refusal(kind).is_none()
+        } else {
+            matches!(view.coverage(), Coverage::Everything)
+                && view.schema().supplied.is_empty()
+                && view.refused().is_empty()
+        }
+    }
+}
+
 /// An indexed projection of one loaded view. The index borrows observations
 /// and keeps their original field values, names and provenance.
 #[derive(Clone)]
 pub struct Inventory<'a> {
     view: Cow<'a, View>,
     revision: Revision,
-    query: Query,
+    scope: Scope,
     scan: Arc<()>,
     complete: bool,
     rows: Arc<[ObservationPath]>,
@@ -342,7 +435,7 @@ impl fmt::Debug for Inventory<'_> {
         formatter
             .debug_struct("Inventory")
             .field("authority", &self.authority())
-            .field("query", &self.query)
+            .field("scope", &self.scope)
             .field("count", &self.rows.len())
             .finish_non_exhaustive()
     }
@@ -357,45 +450,53 @@ impl<'a> Inventory<'a> {
         Snapshot::new(view).scan(call, query)
     }
 
-    fn index(call: &Call, snapshot: Snapshot<'a>, query: Query) -> Result<Self, Problem> {
-        if query.kind.as_str().is_empty()
-            || query.kind.as_str().contains('*')
-            || query.partition.as_ref().is_some_and(|part| {
-                part.is_empty() || part == "." || part == ".." || part.contains(['/', '\0'])
-            })
-        {
-            return Err(Problem::new(
-                Class::Invalid,
-                "bigip.inventory.scope",
-                "inventory requires a concrete kind and an exact partition name if supplied",
-            ));
-        }
+    fn index(
+        call: &Call,
+        snapshot: Snapshot<'a>,
+        scope: Scope,
+        predicate: Option<&search::Predicate<'_>>,
+    ) -> Result<Self, Problem> {
+        scope.validate()?;
         call.check()?;
         let view = snapshot.view();
         let mut builder = IndexBuilder {
             call,
             authority: view.authority(),
-            query: &query,
+            scope: &scope,
             rows: BTreeMap::new(),
         };
         for observation in view.observations().values() {
             builder.visit(&observation.key, observation, &mut Vec::new())?;
         }
-        let complete = view.is_complete(&query.kind)
-            && view.refusal(&query.kind).is_none()
-            && !builder
-                .rows
-                .values()
-                .any(|(row, _)| matches!(row.presence, Presence::Unknown(_)));
-        let rows = builder.rows.into_values().map(|(_, path)| path).collect();
+        let mut complete = scope.has_coverage(view);
+        let mut rows = Vec::new();
+        for (row, path) in builder.rows.into_values() {
+            call.check()?;
+            let result = match (&row.presence, predicate) {
+                (Presence::Unknown(_), _) => search::Match::Unresolved,
+                (Presence::Absent, Some(_)) => search::Match::No,
+                (Presence::Present, Some(predicate)) => predicate.evaluate(call, row)?,
+                (_, None) => search::Match::Yes,
+            };
+            match result {
+                search::Match::Yes => rows.push(path),
+                search::Match::No => {}
+                search::Match::Unresolved => {
+                    complete = false;
+                    if predicate.is_none() {
+                        rows.push(path);
+                    }
+                }
+            }
+        }
         call.check()?;
         Ok(Self {
             view: Cow::Borrowed(view),
             revision: snapshot.revision,
-            query,
+            scope,
             scan: Arc::new(()),
             complete,
-            rows,
+            rows: rows.into(),
         })
     }
 
@@ -407,7 +508,7 @@ impl<'a> Inventory<'a> {
         Inventory {
             view: Cow::Owned(self.view.into_owned()),
             revision: self.revision,
-            query: self.query,
+            scope: self.scope,
             scan: self.scan,
             complete: self.complete,
             rows: self.rows,
@@ -442,7 +543,10 @@ impl<'a> Inventory<'a> {
     /// The source refusal for the queried kind, if the original load carried it.
     #[must_use]
     pub fn refusal(&self) -> Option<&ReadRefusal> {
-        self.view.refusal(&self.query.kind)
+        self.scope
+            .kind
+            .as_ref()
+            .and_then(|kind| self.view.refusal(kind))
     }
 
     /// Reads up to `limit` rows. Pass no continuation for the first page.
@@ -481,7 +585,7 @@ impl<'a> Inventory<'a> {
             })?;
             rows.push(Row {
                 observation,
-                fields: self.query.fields.as_ref(),
+                fields: self.scope.fields.as_ref(),
             });
         }
         Ok(Page {
@@ -513,7 +617,7 @@ impl ObservationPath {
 struct IndexBuilder<'a, 'q> {
     call: &'q Call,
     authority: &'a str,
-    query: &'q Query,
+    scope: &'q Scope,
     rows: BTreeMap<&'a ObjectRef, (&'a Observation, ObservationPath)>,
 }
 
@@ -525,13 +629,7 @@ impl<'a> IndexBuilder<'a, '_> {
         parts: &mut Vec<&'a str>,
     ) -> Result<(), Problem> {
         self.call.check()?;
-        if observation.key.kind == self.query.kind
-            && self
-                .query
-                .partition
-                .as_ref()
-                .is_none_or(|part| in_partition(&observation.key, part))
-        {
+        if self.scope.includes(&observation.key) {
             if observation.authority.as_ref() != self.authority {
                 return Err(Problem::new(
                     Class::Integrity,
@@ -606,6 +704,273 @@ mod tests {
             partition: Some("Shop".into()),
             fields: Some(["description".into()].into()),
         }
+    }
+
+    #[test]
+    fn search_matches_fuzzy_names_and_combines_typed_properties_on_one_revision() {
+        let call = Call::new();
+        let kind = Kind::new("ltm/pool");
+        let records = [
+            ("/Shop/checkout", 15),
+            ("/Other/checkout", 15),
+            ("/Shop/catalogue", 10),
+        ]
+        .into_iter()
+        .map(|(path, limit)| {
+            let mut row = observation("edge", ObjectRef::new(kind.clone(), path));
+            row.fields
+                .insert("limit".into(), FieldState::explicit(Value::Integer(limit)));
+            row.fields
+                .insert("description".into(), FieldState::explicit("blue group"));
+            row
+        })
+        .collect();
+        let view = view("edge", Coverage::Everything, records);
+        let pinned = Snapshot::new(&view);
+        let name = SearchCriterion::Name {
+            text: "CECKOUT".into(),
+            max_edits: 1,
+        };
+        let across_kinds = SearchQuery {
+            kind: None,
+            partition: None,
+            criteria: vec![name.clone()],
+            fields: Some(BTreeSet::new()),
+        };
+        let all = pinned.search(&call, across_kinds.clone()).unwrap();
+        assert!(all.is_complete());
+        let first = all.page(&call, NonZeroUsize::MIN, None).unwrap();
+        assert_eq!(first.rows[0].key().name.as_deref(), Some("/Other/checkout"));
+        assert!(first.rows[0].to_observation().fields.is_empty());
+        let mine = pinned
+            .search(
+                &call,
+                SearchQuery {
+                    kind: Some(kind),
+                    partition: Some("Shop".into()),
+                    criteria: vec![
+                        name,
+                        SearchCriterion::Field {
+                            field: "limit".into(),
+                            test: FieldMatch::Equals(Value::Integer(15)),
+                        },
+                        SearchCriterion::Field {
+                            field: "description".into(),
+                            test: FieldMatch::TextContains("BLUE".into()),
+                        },
+                    ],
+                    fields: Some(["description".into()].into()),
+                },
+            )
+            .unwrap()
+            .into_owned();
+        assert!(mine.is_complete());
+        assert_eq!(mine.revision(), all.revision());
+        assert_eq!(
+            mine.page(&call, NonZeroUsize::MIN, first.next.as_ref())
+                .unwrap_err()
+                .code,
+            "bigip.inventory.continuation"
+        );
+        let hit = mine.page(&call, NonZeroUsize::MIN, None).unwrap();
+        assert_eq!(hit.rows[0].key().name.as_deref(), Some("/Shop/checkout"));
+        assert_eq!(hit.rows[0].to_observation().fields.len(), 1);
+        assert!(hit.next.is_none());
+        let other = all
+            .page(&call, NonZeroUsize::MIN, first.next.as_ref())
+            .unwrap();
+        assert_eq!(other.rows[0].key().name.as_deref(), Some("/Shop/checkout"));
+
+        let cancelled = Call::new();
+        cancelled.cancel();
+        assert_eq!(
+            pinned.search(&cancelled, across_kinds).unwrap_err().class,
+            Class::Cancelled
+        );
+    }
+
+    #[test]
+    fn search_keeps_duplicate_ips_and_does_not_guess_the_default_route_domain() {
+        let call = Call::new();
+        let kind = Kind::new("ltm/virtual");
+        let mut records: Vec<_> = [
+            ("/Shop/a", "192.0.2.1:443"),
+            ("/Shop/b", "192.0.2.1%0:443"),
+            ("/Other/a", "192.0.2.1%42:8443"),
+        ]
+        .into_iter()
+        .map(|(path, endpoint)| {
+            let mut row = observation("edge", ObjectRef::new(kind.clone(), path));
+            let value = Value::Endpoint(endpoint.parse().unwrap());
+            row.fields.insert(
+                "destination".into(),
+                FieldState::explicit(Value::List(vec![value])),
+            );
+            row
+        })
+        .collect();
+        let mut unknown = observation("edge", ObjectRef::new(kind.clone(), "/Shop/unknown"));
+        unknown.fields.insert(
+            "destination".into(),
+            FieldState::Unread(bigip_object::UnreadReason::Unsupported),
+        );
+        records.push(unknown);
+        let view = view("edge", Coverage::Kinds([kind.clone()].into()), records);
+        let pinned = Snapshot::new(&view);
+        let find = |partition: Option<&str>, route_domain| {
+            pinned
+                .search(
+                    &call,
+                    SearchQuery {
+                        kind: Some(kind.clone()),
+                        partition: partition.map(str::to_owned),
+                        criteria: vec![SearchCriterion::Address {
+                            field: Some("destination".into()),
+                            ip: "192.0.2.1".parse().unwrap(),
+                            route_domain,
+                        }],
+                        fields: None,
+                    },
+                )
+                .unwrap()
+        };
+        let any = find(None, RouteDomainMatch::Any);
+        let page = any
+            .page(&call, NonZeroUsize::new(10).unwrap(), None)
+            .unwrap();
+        assert_eq!(
+            page.rows
+                .iter()
+                .map(|row| row.key().name.as_deref())
+                .collect::<Vec<_>>(),
+            [Some("/Other/a"), Some("/Shop/a"), Some("/Shop/b")]
+        );
+        assert!(page.next.is_none());
+        assert!(!any.is_complete());
+        let explicit = find(Some("Other"), RouteDomainMatch::Exact(42));
+        assert!(explicit.is_complete());
+        let page = explicit.page(&call, NonZeroUsize::MIN, None).unwrap();
+        assert_eq!(page.rows[0].key().name.as_deref(), Some("/Other/a"));
+        let explicit_zero = find(Some("Shop"), RouteDomainMatch::Exact(0));
+        let page = explicit_zero.page(&call, NonZeroUsize::MIN, None).unwrap();
+        assert_eq!(page.rows[0].key().name.as_deref(), Some("/Shop/b"));
+        let unqualified = find(Some("Shop"), RouteDomainMatch::Unqualified);
+        let page = unqualified.page(&call, NonZeroUsize::MIN, None).unwrap();
+        assert_eq!(page.rows[0].key().name.as_deref(), Some("/Shop/a"));
+
+        let empty = find(Some("Other"), RouteDomainMatch::Exact(0));
+        assert!(empty.is_complete());
+        assert!(
+            empty
+                .page(&call, NonZeroUsize::MIN, None)
+                .unwrap()
+                .rows
+                .is_empty()
+        );
+        let partial = find(Some("Shop"), RouteDomainMatch::Exact(9));
+        assert!(!partial.is_complete());
+        assert!(
+            partial
+                .page(&call, NonZeroUsize::MIN, None)
+                .unwrap()
+                .rows
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn global_search_does_not_claim_coverage_of_device_supplied_kinds() {
+        let call = Call::new();
+        let kind = Kind::new("ltm/pool");
+        let mut schema = Schema::new([]);
+        schema.supplied.push(Kind::new("ltm/profile/client-ssl"));
+        let view = View::build("edge", &schema, Coverage::Everything, vec![])
+            .unwrap()
+            .observed(vec![observation(
+                "edge",
+                ObjectRef::new(kind.clone(), "/Shop/checkout"),
+            )]);
+        let snapshot = Snapshot::new(&view);
+        let all = SearchQuery {
+            kind: None,
+            partition: None,
+            criteria: vec![SearchCriterion::Name {
+                text: "checkout".into(),
+                max_edits: 0,
+            }],
+            fields: None,
+        };
+        assert!(!snapshot.search(&call, all.clone()).unwrap().is_complete());
+        assert!(
+            snapshot
+                .search(
+                    &call,
+                    SearchQuery {
+                        kind: Some(kind),
+                        ..all
+                    }
+                )
+                .unwrap()
+                .is_complete()
+        );
+    }
+
+    #[test]
+    fn search_distinguishes_unset_null_and_missing_properties_without_inventing_coverage() {
+        let call = Call::new();
+        let kind = Kind::new("ltm/pool");
+        let records = [
+            ("null", Some(FieldState::ExplicitNull)),
+            ("unset", Some(FieldState::Unset)),
+            ("missing", None),
+        ]
+        .into_iter()
+        .map(|(name, state)| {
+            let mut row = observation(
+                "edge",
+                ObjectRef::new(kind.clone(), &format!("/Shop/{name}")),
+            );
+            if let Some(state) = state {
+                row.fields.insert("description".into(), state);
+            }
+            row
+        })
+        .collect();
+        let view = view("edge", Coverage::Kinds(BTreeSet::new()), records);
+        let pinned = Snapshot::new(&view);
+        for (test, path) in [
+            (FieldMatch::Unset, "/Shop/unset"),
+            (FieldMatch::Null, "/Shop/null"),
+        ] {
+            let search = pinned
+                .search(
+                    &call,
+                    SearchQuery {
+                        kind: Some(kind.clone()),
+                        partition: None,
+                        criteria: vec![SearchCriterion::Field {
+                            field: "description".into(),
+                            test,
+                        }],
+                        fields: None,
+                    },
+                )
+                .unwrap();
+            let page = search.page(&call, NonZeroUsize::MIN, None).unwrap();
+            assert_eq!(page.rows[0].key().name.as_deref(), Some(path));
+            assert!(page.next.is_none());
+            assert!(!search.is_complete());
+        }
+        let query = SearchQuery {
+            kind: None,
+            partition: None,
+            criteria: vec![],
+            fields: None,
+        };
+        assert_eq!(
+            pinned.search(&call, query).unwrap_err().code,
+            "bigip.inventory.search"
+        );
     }
 
     #[test]

@@ -500,6 +500,16 @@ typedef struct {
 bigip_result bigip_inventory_snapshot_scan(const bigip_inventory_snapshot *snapshot,
                                             const bigip_inventory_query *request, const bigip_call *call,
                                             bigip_inventory_scan **scan, bigip_error **error);
+/** Search locally using the SDK's tagged inventory query document.
+ * The query has optional kind, partition and fields with required criteria. A
+ * name criterion is {"type":"name","text":"checkout","max_edits":1}.
+ * An address criterion can select a route domain with
+ * {"type":"address","ip":"192.0.2.1","route_domain":{"mode":"exact","id":42}}.
+ * The scan shares the snapshot revision and has an independent cursor.
+ */
+bigip_result bigip_inventory_snapshot_search_json(const bigip_inventory_snapshot *snapshot,
+                                                  const char *query, const bigip_call *call,
+                                                  bigip_inventory_scan **scan, bigip_error **error);
 void bigip_inventory_scan_free(const bigip_inventory_scan *scan);
 /** True when the source proved coverage of this query's collection. */
 bool bigip_inventory_scan_has_coverage(const bigip_inventory_scan *scan);

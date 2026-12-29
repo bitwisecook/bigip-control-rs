@@ -78,7 +78,7 @@ enum Slot {
     rename_all = "lowercase",
     deny_unknown_fields
 )]
-enum Atom {
+pub(crate) enum Atom {
     Text(Box<str>),
     Integer(String),
     Flag(bool),
@@ -191,7 +191,7 @@ impl Slot {
 }
 
 impl Atom {
-    fn value(self) -> Result<Value, Problem> {
+    pub(crate) fn value(self) -> Result<Value, Problem> {
         Ok(match self {
             Self::Text(text) => Value::Text(text),
             Self::Integer(text) => Value::Integer(

@@ -10,6 +10,8 @@ import type {
 import { rangeError } from "../adaptor/errors.mjs";
 import { copiedObservation, viewOf } from "../adaptor/view.mjs";
 import type { ObservedObject, View } from "../adaptor/view.mjs";
+import { inventorySearchDocument } from "./inventory-search.mjs";
+import type { InventorySearchQuery } from "./inventory-search.mjs";
 import { observation } from "../adaptor/wire-observation.mjs";
 import type { WireObject } from "../adaptor/wire-observation.mjs";
 
@@ -174,6 +176,11 @@ export class InventorySnapshot {
   /** Index one local query over the snapshot. */
   scan({ kind, partition, fields }: InventoryQuery): InventoryScan {
     return scanOf(unwrap(native().inventoryScan(this.#handle, kind, partition ?? null, fields ?? null)));
+  }
+
+  /** Search the observations of this revision without contacting the source. */
+  search(query: InventorySearchQuery): InventoryScan {
+    return scanOf(unwrap(native().inventorySearch(this.#handle, inventorySearchDocument(query))));
   }
 
   close(): void { native().close(this.#handle); }

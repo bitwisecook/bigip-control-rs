@@ -208,6 +208,25 @@ static void check_snapshot(const bigip_driver *driver, device *lab) {
     bigip_key_free(front);
     bigip_key_free(pending);
     bigip_key_free(back);
+    const char *search_query =
+        "{\"criteria\":[{\"type\":\"name\",\"text\":\"frnt\",\"max_edits\":1},"
+        "{\"type\":\"field\",\"field\":\"default-pool\",\"test\":{\"match\":\"equals\","
+        "\"value\":{\"type\":\"text\",\"value\":\"/Common/back\"}}}],\"fields\":[]}";
+    bigip_inventory_scan *search = NULL;
+    assert(bigip_inventory_snapshot_search_json(snapshot, search_query, NULL, &search, &error) == BIGIP_SUCCEEDED);
+    assert(search && !error && !bigip_inventory_scan_has_coverage(search));
+    bigip_inventory_page *page = NULL;
+    assert(bigip_inventory_scan_page(search, 2, NULL, NULL, &page, &error) == BIGIP_SUCCEEDED);
+    assert(bigip_inventory_page_count(page) == 1 && !bigip_inventory_page_next(page));
+    const bigip_observation *match = bigip_inventory_page_at(page, 0);
+    assert(match && strcmp(bigip_key_name(bigip_observation_key(match)), "/Common/front") == 0);
+    assert(bigip_observation_field_count(match) == 0);
+    bigip_inventory_page_free(page);
+    bigip_inventory_scan_free(search);
+    search = NULL;
+    assert(bigip_inventory_snapshot_search_json(snapshot, "{\"criteria\":[]}", NULL, &search, &error) == BIGIP_FAILED);
+    assert(!search && error && strcmp(bigip_error_code(error), "bigip.inventory.search") == 0);
+    bigip_error_free(error);
     check_snapshot_paging(snapshot);
     assert(lab->calls == calls);
 }

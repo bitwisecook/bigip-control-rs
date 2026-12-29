@@ -11,6 +11,8 @@ import { keyFrom } from "./adaptor/key.mjs";
 import type { Key, KeyRecord } from "./adaptor/key.mjs";
 import { statisticsFacet } from "./adaptor/statistics.mjs";
 import type { Statistics } from "./adaptor/statistics.mjs";
+import { inventorySearchDocument } from "./driver/inventory-search.mjs";
+import type { InventorySearchQuery } from "./driver/inventory-search.mjs";
 import type { InventoryLink } from "./driver/inventory.mjs";
 import { copiedObservation, viewOf } from "./adaptor/view.mjs";
 import type { ObservedObject, View } from "./adaptor/view.mjs";
@@ -24,6 +26,7 @@ export { Endpoint, Folder, MonitorPolicy, ObjectPath } from "./model/_values.mjs
 export { DecodedBytecode, RuleTiming, disassemble, replay } from "./profile/profile.mjs";
 export { SecretMap, SecretToken } from "./secret/secret.mjs";
 export type { Statistics, StatisticObject, StatisticSample, StatisticValue } from "./adaptor/statistics.mjs";
+export type { InventorySearchCriterion, InventorySearchQuery, InventorySearchValue } from "./driver/inventory-search.mjs";
 export type { InventoryLink } from "./driver/inventory.mjs";
 export type { Key, KeyRecord } from "./adaptor/key.mjs";
 export type {
@@ -165,6 +168,13 @@ export function loadedView(view: { document(): string }): View {
 export function inventoryRows(page: { document(): string }): readonly ObservedObject[] {
   const rows = JSON.parse(page.document()) as readonly WireObject[];
   return Object.freeze(rows.map(row => copiedObservation(observation(row))));
+}
+
+/** Start a paged local search from a retained view or an imported snapshot. */
+export function searchInventory<Scan>(
+  snapshot: { search(query: string): Scan }, query: InventorySearchQuery,
+): Scan {
+  return snapshot.search(inventorySearchDocument(query));
 }
 
 /** Resolve a direct link in an imported inventory snapshot. */

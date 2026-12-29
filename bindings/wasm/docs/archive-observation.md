@@ -114,6 +114,43 @@ observations made at different times. Use documents from a host you trust.
 The browser validates their format and combines them locally. Device access and
 authentication stay with the native host.
 
+## Search the pinned observations
+
+Use the same local search on a retained archive view or on imported REST
+evidence. The search compares only observed objects and fields. Each criterion
+must match.
+
+```javascript
+import { inventoryRows, searchInventory } from "bigip-control-wasm/browser";
+
+const search = searchInventory(snapshot, {
+  kind: "ltm/virtual",
+  criteria: [
+    { type: "name", text: "chekout", maxEdits: 1 },
+    { type: "address", field: "destination", ip: "192.0.2.1",
+      routeDomain: { mode: "exact", id: 42 } },
+  ],
+  fields: ["destination", "default-pool"],
+});
+try {
+  const page = search.page(50);
+  try {
+    for (const listener of inventoryRows(page)) console.log(listener.key.name);
+  } finally { page.free(); }
+} finally { search.free(); }
+```
+
+Searches match a name substring without case sensitivity and can optionally
+allow edits. Use a slash to search the full path. Field criteria can compare a
+typed value, match text or an opaque value, or distinguish explicit null and
+unset. IP searches match address and endpoint values, including values in lists.
+An unqualified address is preserved as written. Lookups that search across route
+domains can return multiple distinct object identities for the same IP.
+
+Search pages use the same local continuation API as scans. Even an exhausted
+search can have incomplete evidence. Check coverage when displaying an empty
+result.
+
 ## Run the complete browser example
 
 Install the Wasm package and use the

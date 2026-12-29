@@ -19,5 +19,6 @@ export type {
   DeclaredMember, DeclaredResource, DeclaredUnconfirmed, ObservedApplication, ObservedResource,
 } from "./declared.mjs";
 
+export type { InventorySearchCriterion, InventorySearchQuery, InventorySearchValue } from "./inventory-search.mjs";
 export { InventoryCursor, InventoryScan, InventorySnapshot } from "./inventory.mjs";
 export type { InventoryLink, InventoryPage, InventoryQuery, InventoryRequest, RestInventory } from "./inventory.mjs";
