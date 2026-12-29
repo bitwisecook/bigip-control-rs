@@ -5873,8 +5873,6 @@ scope = "Read a bounded native persistence count scoped to a client, node or poo
 owner = "SDK observation integration"
 
 [parity_contract.open]
-ruby = "Expose the native persistence count with typed selectors."
-tcl = "Expose the native persistence count with typed selectors."
 wasm = "Qualify a protected browser-compatible persistence carrier."
 
 [parity_contract.bindings.rust]
@@ -5935,3 +5933,15 @@ symbol = "Device::persistence_count"
 source = "bindings/cpp/bigip/control.hpp"
 fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
 manual = "bindings/cpp/docs/index.html#count-scoped-persistence-records"
+
+[parity_contract.bindings.ruby]
+symbol = "Device#persistence_count"
+source = "bindings/ruby/lib/bigip/adaptor/device.rb"
+fixture = "bindings/ruby/test/adaptor/drivers_test.rb"
+manual = "bindings/ruby/docs/index.html#count-scoped-persistence-records"
+
+[parity_contract.bindings.tcl]
+symbol = "Device.persistence_count"
+source = "bindings/tcl/adaptor/device.tcl"
+fixture = "bindings/tcl/tests/adaptor/test-connection.tcl"
+manual = "bindings/tcl/docs/index.html#count-scoped-persistence-records"

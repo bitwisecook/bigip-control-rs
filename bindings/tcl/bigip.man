@@ -134,6 +134,13 @@ Reads statistics for a class against a view loaded from this device. Returns a
 dictionary with [const authority], [const samples], [const unjoined] and [const refused].
 A sample includes the object identity, source, time, counter epoch and values. An unknown
 time or epoch is [const null]. This command uses the Tcllib [cmd json] package.
+[call [arg device] [method persistence_count] [arg query] [opt {-timeout ms}]]
+Counts records through a protected tmsh driver. The query has [const by] (client,
+node, or pool_member) and an [const address] dictionary with [const ip] and
+optional [const route_domain]. A pool-member query also needs a fully qualified
+[const pool] and [const port]. The dictionary returned has [const device],
+[const query], [const read_started_at], and exact [const records]. An incomplete
+reply gives a [const {BIGIP INTEGRITY}] error.
 [call [arg device] [method transaction] [opt {-request-id id}] [opt {-owner owner}]]
 Returns a transaction. No I/O. With [const -owner], it changes objects for that owner.
 A claim of another owner is a blocker. Without an owner, it changes only objects that

@@ -55,6 +55,57 @@ oo::class create ::bigip::adaptor::Device {
             [dict get $options -timeout]]]
     }
 
+    # Counts scoped persistence records through a protected tmsh driver.
+    # Returns a dictionary with device identity, query, host read time and count.
+    method persistence_count {query args} {
+        set options [::bigip::_options $args {-timeout 0}]
+        if {![dict exists $query by] || ![dict exists $query address ip]} {
+            ::bigip::_invalid "give a persistence selector and an IP address"
+        }
+        set by [dict get $query by]
+        if {$by ni {client node pool_member}} {
+            ::bigip::_invalid "unknown persistence scope"
+        }
+        set fields {by address}
+        if {$by eq "pool_member"} {lappend fields pool port}
+        foreach field [dict keys $query] {
+            if {$field ni $fields} {::bigip::_invalid "unknown persistence selector field: $field"}
+        }
+        set address [dict get $query address]
+        foreach field [dict keys $address] {
+            if {$field ni {ip route_domain}} {::bigip::_invalid "unknown persistence address field: $field"}
+        }
+        package require json
+        package require json::write
+        set endpoint [list ip [::json::write string [dict get $address ip]]]
+        if {[dict exists $address route_domain]} {
+            set domain [dict get $address route_domain]
+            if {![regexp {^(0|[1-9][0-9]*)$} $domain] || $domain > 4294967295} {
+                ::bigip::_invalid "route_domain must be an unsigned 32-bit integer"
+            }
+            lappend endpoint route_domain $domain
+        }
+        set wire [list by [::json::write string $by] address [::json::write object {*}$endpoint]]
+        if {$by eq "pool_member"} {
+            if {![dict exists $query pool] || [dict get $query pool] eq {} ||
+                ![dict exists $query port]} {
+                ::bigip::_invalid "a persistence member query needs a pool path and a nonzero port"
+            }
+            set port [dict get $query port]
+            if {![regexp {^[1-9][0-9]*$} $port] || $port > 65535} {
+                ::bigip::_invalid "a persistence member port must be an integer from 1 to 65535"
+            }
+            lappend wire pool [::json::write string [dict get $query pool]] port $port
+        }
+        set count [::json::json2dict [my Native persistence_count [::json::write object {*}$wire] \
+            [dict get $options -timeout]]]
+        if {[dict exists $count query address route_domain] &&
+            [dict get $count query address route_domain] eq "null"} {
+            dict unset count query address route_domain
+        }
+        return $count
+    }
+
     method View {view} {
         if {![info object isa object $view] || ![info object isa typeof $view ::bigip::adaptor::View]} {
             ::bigip::_invalid "expected a view of a load, not $view"

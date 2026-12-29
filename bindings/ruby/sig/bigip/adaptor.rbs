@@ -182,6 +182,8 @@ module BigIP
 
   class Adaptor
     class Device = ::BigIP::Device
+    class PersistenceQuery = ::BigIP::PersistenceQuery
+    class PersistenceCount = ::BigIP::PersistenceCount
     class Key = ::BigIP::Key
     class View = ::BigIP::View
     class Observation = ::BigIP::Observation
@@ -209,6 +211,22 @@ module BigIP
 
   type load_target = singleton(Model::KindObject) | String | Model::target
 
+  class PersistenceQuery
+    attr_reader by: :client | :node | :pool_member
+    attr_reader address: Address
+    attr_reader pool: String?
+    attr_reader port: Integer?
+
+    def initialize: (Address address, by: (:client | :node | :pool_member), ?pool: String?, ?port: Integer?) -> void
+  end
+
+  class PersistenceCount
+    attr_reader device: DeviceIdentity
+    attr_reader query: PersistenceQuery
+    attr_reader read_started_at: Time
+    attr_reader records: Integer
+  end
+
   class Device
     attr_reader authority: String
 
@@ -218,6 +236,7 @@ module BigIP
     def identity: (?timeout: Numeric?) -> DeviceIdentity
     def access: (?timeout: Numeric?) -> AccountAccess?
     def statistics: (View view, String | singleton(Model::KindObject) kind, ?timeout: Numeric?) -> Hash[String, untyped]
+    def persistence_count: (PersistenceQuery query, ?timeout: Numeric?) -> PersistenceCount
     def transaction: (?request_id: String?, ?owner: String?) -> Adaptor::Transaction
     def restore: (Hash[String, untyped] | String stored) -> Adaptor::Transaction
     def adopt: (Model::target | Array[Model::target] keys, owner: String, actor: String, approval: String, ?managed: Array[String], ?expected: View?, ?timeout: Numeric?) -> Array[Claim]

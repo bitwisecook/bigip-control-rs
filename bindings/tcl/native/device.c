@@ -166,6 +166,26 @@ cmd_statistics(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 }
 
 int
+cmd_persistence_count(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *device = get_handle(interp, state, objv[0], DEVICE);
+    uint32_t limit;
+    if (device == NULL || busy(interp, state) || limit_in(interp, objv[2], &limit) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    Arena arena = {0};
+    const char *query = arena_text(&arena, state, objv[1]);
+    Wait wait = {.op = OP_PERSISTENCE_COUNT, .subject = device->pointer, .argument = query};
+    int status = wait_for(interp, state, &wait, limit);
+    if (status == TCL_OK) {
+        Tcl_SetObjResult(interp, new_text(state, wait.out));
+        bigip_text_free(wait.out);
+    }
+    arena_free(&arena);
+    return status;
+}
+
+int
 cmd_transaction(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
     Handle *device = get_handle(interp, state, objv[0], DEVICE);
