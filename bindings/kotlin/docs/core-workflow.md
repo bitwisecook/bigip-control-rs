@@ -135,3 +135,26 @@ host read time and a `ULong` count. Cancel the coroutine to end the native
 wait. [Shared persistence contract](../../protocol/docs/connection-sample.md#count-scoped-persistence-records)
 
 [Kotlin persistence reference](../../../kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.adaptor/-device/persistence-count.html)
+
+## Project a running REST collection
+
+Use the suspending read on a native REST driver.
+
+```kotlin
+val inventory = driver.inventory(
+    InventoryRequest(
+        authority = "site",
+        kind = "ltm/monitor/http",
+        partition = "Common",
+        fields = listOf("interval"),
+        pageSize = 100,
+        maxRows = 1000,
+    ),
+    providers,
+)
+```
+
+The copied rows have typed fields and object generations. The result records
+the physical member, software version, build and capture time. Coroutine
+cancellation ends the native wait. Use the rows for discovery and obtain
+fresh adaptor evidence for checked changes.

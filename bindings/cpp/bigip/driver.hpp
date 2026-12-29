@@ -74,6 +74,51 @@ private:
     }
 };
 
+/** A bounded projection of one concrete REST collection in one partition. */
+struct InventoryRequest {
+    std::string_view authority;
+    std::string_view kind;
+    std::string_view partition;
+    std::vector<std::string_view> fields; /**< Empty requests identity and generation only. */
+    std::size_t page_size = 100; /**< Positive row limit per REST exchange, up to 500. */
+    std::size_t max_rows = 1000; /**< Positive total row budget. */
+};
+
+/** A projected read tied to one running member. The observations are for discovery. */
+class RestInventory {
+public:
+    std::string_view authority() const { return bigip_rest_inventory_authority(inventory_.get()); }
+    std::string_view member() const { return bigip_rest_inventory_member(inventory_.get()); }
+    std::string_view version() const { return bigip_rest_inventory_version(inventory_.get()); }
+    std::string_view build() const { return bigip_rest_inventory_build(inventory_.get()); }
+    /** Capture time in milliseconds since the Unix epoch. */
+    std::uint64_t read_at_ms() const { return bigip_rest_inventory_read_at_ms(inventory_.get()); }
+    std::size_t size() const { return bigip_rest_inventory_count(inventory_.get()); }
+    /** Lends one observation. @throws std::out_of_range If the index is outside the result. */
+    Observation at(std::size_t index) const {
+        const auto *row = bigip_rest_inventory_at(inventory_.get(), index);
+        if (!row) throw std::out_of_range("Inventory observation index out of range");
+        return Observation(row, nullptr);
+    }
+
+private:
+    friend class Driver;
+    std::unique_ptr<const bigip_rest_inventory, decltype(&bigip_rest_inventory_free)> inventory_;
+
+    explicit RestInventory(decltype(inventory_) inventory) : inventory_(std::move(inventory)) {}
+};
+
+inline RestInventory Driver::inventory(const InventoryRequest &request, const RequestOptions &options) const {
+    detail::NativeValues values;
+    const bigip_rest_inventory_request input{values.text(request.authority), values.text(request.kind),
+        values.text(request.partition), values.texts(request.fields), request.fields.size(),
+        request.page_size, request.max_rows};
+    return RestInventory(detail::Raw::get<bigip_rest_inventory, bigip_rest_inventory_free>(
+        options, [&](auto *providers, auto *call, auto **result, auto **error) {
+            return bigip_driver_inventory_rest(driver_.get(), providers, &input, call, result, error);
+        }));
+}
+
 namespace detail {
 template <typename Parameters, typename Query, typename Use>
 auto with_rest_request(std::string_view route,

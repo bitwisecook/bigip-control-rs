@@ -6,8 +6,9 @@ import json
 from base64 import b64decode
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 
-from bigip_control._native import Providers, RestDriver
+from bigip_control._native import Observation, Providers, RestDriver, inventory_rest
 
 QueryValue = str | int | bool
 
@@ -47,6 +48,49 @@ class Response:
     def text(self) -> str:
         """The body as UTF-8 text."""
         return self.content.decode("utf-8")
+
+
+@dataclass(frozen=True)
+class RestInventory:
+    """Selected observations from one verified running member, for discovery."""
+
+    authority: str
+    member: str
+    version: str
+    build: str
+    read_at: datetime
+    observations: tuple[Observation, ...]
+
+
+def inventory(
+    driver: RestDriver,
+    *,
+    authority: str,
+    kind: str,
+    partition: str,
+    fields: Sequence[str] = (),
+    page_size: int = 100,
+    max_rows: int = 1000,
+    providers: Providers | None = None,
+    timeout: float | None = None,
+) -> RestInventory:
+    """Project one REST collection. An over-budget collection raises an SDK error.
+
+    An empty field selection reads identity and object generations. A missing
+    row does not establish absence. The result owns its observations.
+    """
+    if isinstance(fields, str):
+        raise TypeError("fields must be a sequence of catalogue field names")
+    if type(page_size) is not int or not 1 <= page_size <= 500:
+        raise ValueError("page_size must be an integer from 1 through 500")
+    if type(max_rows) is not int or max_rows <= 0:
+        raise ValueError("max_rows must be a positive integer")
+    scope, member, version, build, millis, observations = inventory_rest(
+        driver, authority, kind, partition, list(fields), page_size, max_rows, providers, timeout,
+    )
+    return RestInventory(
+        scope, member, version, build, datetime.fromtimestamp(millis / 1000, tz=timezone.utc), tuple(observations),
+    )
 
 
 @dataclass(frozen=True)

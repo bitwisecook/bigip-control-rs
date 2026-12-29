@@ -27,7 +27,9 @@ use std::{
 
 use bigip_call::{Class, Problem};
 use bigip_conf_tree::value::ObjectPath;
-use bigip_object::{FieldState, Kind, Observation, Presence, Value, View};
+use bigip_object::{
+    FieldState, Kind, ObjectRef, Observation, Presence, ReadRefusal, UnreadReason, Value, View,
+};
 
 use profiles::{Configuration, Group, Profile};
 
@@ -69,6 +71,100 @@ pub struct Unread {
     pub path: String,
     /// Why the view has no facts.
     pub reason: String,
+}
+
+/// Expiry metadata for the configured certificate objects in a single view.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct CertificateExpiryInventory {
+    /// Authority of the view. Carry this with object keys when combining views.
+    pub authority: String,
+    /// Oldest answer time in the view, if known.
+    pub read_at: Option<SystemTime>,
+    /// Whether the view covered certificate objects in every partition.
+    /// This describes inventory coverage independently of readable expiry values.
+    pub complete: bool,
+    /// A refusal to read this kind, if the view recorded one.
+    pub refusal: Option<ReadRefusal>,
+    /// Present or unresolved objects, ordered by key. Proven absences are omitted.
+    pub files: Vec<CertificateFileExpiry>,
+}
+
+/// Expiry evidence for a configured certificate file.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct CertificateFileExpiry {
+    /// The file's object key.
+    pub key: ObjectRef,
+    /// The expiry reported on the file object itself.
+    pub expires: Result<SystemTime, ExpiryUnavailable>,
+}
+
+/// Why an expiry could not be determined.
+#[derive(Clone, Debug, Eq, PartialEq, thiserror::Error)]
+#[non_exhaustive]
+pub enum ExpiryUnavailable {
+    /// The source could not establish whether the named file exists.
+    #[error("certificate file presence is unknown ({0})")]
+    PresenceUnknown(UnreadReason),
+    /// The source did not read the field.
+    #[error("certificate expiry was unread ({0})")]
+    Unread(UnreadReason),
+    /// The field had no expiry value.
+    #[error("certificate expiry was unset")]
+    Missing,
+    /// The field was unparseable or had an unexpected type.
+    #[error("certificate expiry was not a Unix timestamp")]
+    Invalid,
+    /// The timestamp cannot be represented on this host.
+    #[error("certificate expiry is outside the host timestamp range")]
+    OutOfRange,
+}
+
+/// Projects expiry from a view of certificate files. This uses only the
+/// file-level expiry field in the supplied view and makes no requests.
+/// A bundle contributes the expiry reported on the file object.
+/// For per-certificate details, use [`certificates`].
+#[must_use]
+pub fn certificate_expiry_inventory(view: &View) -> CertificateExpiryInventory {
+    let kind = Kind::new(CERTIFICATE);
+    let refusal = view.refusal(&kind).cloned();
+    let files = view
+        .observations()
+        .values()
+        .filter(|file| file.key.kind == kind)
+        .filter_map(|file| {
+            let expires = match &file.presence {
+                Presence::Present => file_expiry(file),
+                Presence::Unknown(reason) => {
+                    Err(ExpiryUnavailable::PresenceUnknown(reason.clone()))
+                }
+                Presence::Absent => return None,
+            };
+            Some(CertificateFileExpiry {
+                key: file.key.clone(),
+                expires,
+            })
+        })
+        .collect();
+    CertificateExpiryInventory {
+        authority: view.authority().to_owned(),
+        read_at: view.read_at(),
+        complete: refusal.is_none() && view.is_complete(&kind),
+        refusal,
+        files,
+    }
+}
+
+fn file_expiry(file: &Observation) -> Result<SystemTime, ExpiryUnavailable> {
+    match file.fields.get("expiration-date") {
+        Some(FieldState::Known {
+            value: Value::Integer(seconds),
+            ..
+        }) => time(*seconds).ok_or(ExpiryUnavailable::OutOfRange),
+        Some(FieldState::Unread(reason)) => Err(ExpiryUnavailable::Unread(reason.clone())),
+        Some(FieldState::Known { .. } | FieldState::Opaque(_)) => Err(ExpiryUnavailable::Invalid),
+        Some(FieldState::ExplicitNull | FieldState::Unset) => Err(ExpiryUnavailable::Missing),
+        None => Err(ExpiryUnavailable::Unread(UnreadReason::NotRequested)),
+    }
 }
 
 /// One certificate.
