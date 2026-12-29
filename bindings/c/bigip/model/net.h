@@ -1696,6 +1696,148 @@ bigip_net_routing_extcommunity_list_type_from(const char *text) {
         text, bigip_net_routing_extcommunity_list_type_words, 2);
 }
 
+/** The words of `origin` of `net/routing/route-map/entries/match`. */
+typedef enum bigip_net_routing_route_map_entry_match_origin {
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_ORIGIN_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_ORIGIN_EGP,        /**< `egp` */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_ORIGIN_IGP,        /**< `igp` */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_ORIGIN_INCOMPLETE, /**< `incomplete` */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_ORIGIN_NONE,       /**< `none` */
+} bigip_net_routing_route_map_entry_match_origin;
+
+static const char *const bigip_net_routing_route_map_entry_match_origin_words[] = {
+    "egp", "igp", "incomplete", "none"};
+
+/** The word of a value, or NULL for BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_ORIGIN_UNRECOGNISED. */
+static inline const char *bigip_net_routing_route_map_entry_match_origin_text(
+    bigip_net_routing_route_map_entry_match_origin value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_net_routing_route_map_entry_match_origin_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_ORIGIN_UNRECOGNISED. */
+static inline bigip_net_routing_route_map_entry_match_origin
+bigip_net_routing_route_map_entry_match_origin_from(const char *text) {
+    return (bigip_net_routing_route_map_entry_match_origin)bigip_model_word(
+        text, bigip_net_routing_route_map_entry_match_origin_words, 4);
+}
+
+/** The words of `route-type` of `net/routing/route-map/entries/match`. */
+typedef enum bigip_net_routing_route_map_entry_match_route_type {
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_ROUTE_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_ROUTE_TYPE_EXTERNAL_TYPE_1, /**< `external-type-1` */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_ROUTE_TYPE_EXTERNAL_TYPE_2, /**< `external-type-2` */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_ROUTE_TYPE_NONE,            /**< `none` */
+} bigip_net_routing_route_map_entry_match_route_type;
+
+static const char *const bigip_net_routing_route_map_entry_match_route_type_words[] = {
+    "external-type-1", "external-type-2", "none"};
+
+/** The word of a value, or NULL for
+ * BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_ROUTE_TYPE_UNRECOGNISED. */
+static inline const char *bigip_net_routing_route_map_entry_match_route_type_text(
+    bigip_net_routing_route_map_entry_match_route_type value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_net_routing_route_map_entry_match_route_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_ROUTE_TYPE_UNRECOGNISED. */
+static inline bigip_net_routing_route_map_entry_match_route_type
+bigip_net_routing_route_map_entry_match_route_type_from(const char *text) {
+    return (bigip_net_routing_route_map_entry_match_route_type)bigip_model_word(
+        text, bigip_net_routing_route_map_entry_match_route_type_words, 3);
+}
+
+/** The words of `level` of `net/routing/route-map/entries/set`. */
+typedef enum bigip_net_routing_route_map_entry_set_level {
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_LEVEL_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_LEVEL_LEVEL_1,   /**< `level-1` */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_LEVEL_LEVEL_1_2, /**< `level-1-2` */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_LEVEL_LEVEL_2,   /**< `level-2` */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_LEVEL_NONE,      /**< `none` */
+} bigip_net_routing_route_map_entry_set_level;
+
+static const char *const bigip_net_routing_route_map_entry_set_level_words[] = {
+    "level-1", "level-1-2", "level-2", "none"};
+
+/** The word of a value, or NULL for BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_LEVEL_UNRECOGNISED. */
+static inline const char *bigip_net_routing_route_map_entry_set_level_text(
+    bigip_net_routing_route_map_entry_set_level value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_net_routing_route_map_entry_set_level_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_LEVEL_UNRECOGNISED. */
+static inline bigip_net_routing_route_map_entry_set_level
+bigip_net_routing_route_map_entry_set_level_from(const char *text) {
+    return (bigip_net_routing_route_map_entry_set_level)bigip_model_word(
+        text, bigip_net_routing_route_map_entry_set_level_words, 4);
+}
+
+/** The words of `origin` of `net/routing/route-map/entries/set`. */
+typedef enum bigip_net_routing_route_map_entry_set_origin {
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_ORIGIN_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_ORIGIN_EGP,        /**< `egp` */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_ORIGIN_IGP,        /**< `igp` */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_ORIGIN_INCOMPLETE, /**< `incomplete` */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_ORIGIN_NONE,       /**< `none` */
+} bigip_net_routing_route_map_entry_set_origin;
+
+static const char *const bigip_net_routing_route_map_entry_set_origin_words[] = {
+    "egp", "igp", "incomplete", "none"};
+
+/** The word of a value, or NULL for BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_ORIGIN_UNRECOGNISED. */
+static inline const char *bigip_net_routing_route_map_entry_set_origin_text(
+    bigip_net_routing_route_map_entry_set_origin value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_net_routing_route_map_entry_set_origin_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_ORIGIN_UNRECOGNISED. */
+static inline bigip_net_routing_route_map_entry_set_origin
+bigip_net_routing_route_map_entry_set_origin_from(const char *text) {
+    return (bigip_net_routing_route_map_entry_set_origin)bigip_model_word(
+        text, bigip_net_routing_route_map_entry_set_origin_words, 4);
+}
+
+/** The words of `type` of `net/routing/route-map/entries/set/metric`. */
+typedef enum bigip_net_routing_route_map_entry_set_metric_type {
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_METRIC_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_METRIC_TYPE_EXTERNAL, /**< `external` */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_METRIC_TYPE_INTERNAL, /**< `internal` */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_METRIC_TYPE_NONE,     /**< `none` */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_METRIC_TYPE_TYPE_1,   /**< `type-1` */
+    BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_METRIC_TYPE_TYPE_2,   /**< `type-2` */
+} bigip_net_routing_route_map_entry_set_metric_type;
+
+static const char *const bigip_net_routing_route_map_entry_set_metric_type_words[] = {
+    "external", "internal", "none", "type-1", "type-2"};
+
+/** The word of a value, or NULL for BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_METRIC_TYPE_UNRECOGNISED.
+ */
+static inline const char *bigip_net_routing_route_map_entry_set_metric_type_text(
+    bigip_net_routing_route_map_entry_set_metric_type value) {
+    return (int)value > 0 && (int)value <= 5
+               ? bigip_net_routing_route_map_entry_set_metric_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_METRIC_TYPE_UNRECOGNISED. */
+static inline bigip_net_routing_route_map_entry_set_metric_type
+bigip_net_routing_route_map_entry_set_metric_type_from(const char *text) {
+    return (bigip_net_routing_route_map_entry_set_metric_type)bigip_model_word(
+        text, bigip_net_routing_route_map_entry_set_metric_type_words, 5);
+}
+
 /** The words of `address-source` of `net/self`. */
 typedef enum bigip_net_self_address_source {
     BIGIP_NET_SELF_ADDRESS_SOURCE_UNRECOGNISED = 0, /**< A word that this version does not know. */
@@ -2729,6 +2871,92 @@ static inline bigip_got bigip_net_address_list_get_fqdns(bigip_net_address_list 
                                                          bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "fqdns", value, error);
 }
+/** address-lists. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_net_address_list_get_address_lists(bigip_net_address_list object, const char *name,
+                                         bigip_net_address_list_address_list *block,
+                                         bigip_error **error) {
+    return bigip_model_block(object.object, "address-lists", "net/address-list/address-lists", name,
+                             &block->object, error);
+}
+/** address-lists. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_net_address_list_next_address_lists(bigip_net_address_list object, size_t *cursor,
+                                          bigip_net_address_list_address_list *block,
+                                          bigip_error **error) {
+    return bigip_model_next_block(object.object, "address-lists", "net/address-list/address-lists",
+                                  cursor, &block->object, error);
+}
+/** addresses. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_address_list_get_addresses(bigip_net_address_list object,
+                                                             const char *name,
+                                                             bigip_net_address_list_address *block,
+                                                             bigip_error **error) {
+    return bigip_model_block(object.object, "addresses", "net/address-list/addresses", name,
+                             &block->object, error);
+}
+/** addresses. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_address_list_next_addresses(bigip_net_address_list object,
+                                                              size_t *cursor,
+                                                              bigip_net_address_list_address *block,
+                                                              bigip_error **error) {
+    return bigip_model_next_block(object.object, "addresses", "net/address-list/addresses", cursor,
+                                  &block->object, error);
+}
+/** geo. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_address_list_get_geo(bigip_net_address_list object,
+                                                       const char *name,
+                                                       bigip_net_address_list_geo *block,
+                                                       bigip_error **error) {
+    return bigip_model_block(object.object, "geo", "net/address-list/geo", name, &block->object,
+                             error);
+}
+/** geo. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_address_list_next_geo(bigip_net_address_list object,
+                                                        size_t *cursor,
+                                                        bigip_net_address_list_geo *block,
+                                                        bigip_error **error) {
+    return bigip_model_next_block(object.object, "geo", "net/address-list/geo", cursor,
+                                  &block->object, error);
+}
+
+// net/address-list/address-lists
+
+/** The kind `net/address-list/address-lists`. */
+#define BIGIP_NET_ADDRESS_LIST_ADDRESS_LIST_KIND "net/address-list/address-lists"
+/** The access to `net/address-list/address-lists`: `read`. */
+#define BIGIP_NET_ADDRESS_LIST_ADDRESS_LIST_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/address-list/address-lists`. */
+static inline bool
+bigip_net_address_list_address_list_of(bigip_object any,
+                                       bigip_net_address_list_address_list *object) {
+    return bigip_model_of(any, "net/address-list/address-lists", &object->object);
+}
+
+// net/address-list/addresses
+
+/** The kind `net/address-list/addresses`. */
+#define BIGIP_NET_ADDRESS_LIST_ADDRESS_KIND "net/address-list/addresses"
+/** The access to `net/address-list/addresses`: `read`. */
+#define BIGIP_NET_ADDRESS_LIST_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/address-list/addresses`. */
+static inline bool bigip_net_address_list_address_of(bigip_object any,
+                                                     bigip_net_address_list_address *object) {
+    return bigip_model_of(any, "net/address-list/addresses", &object->object);
+}
+
+// net/address-list/geo
+
+/** The kind `net/address-list/geo`. */
+#define BIGIP_NET_ADDRESS_LIST_GEO_KIND "net/address-list/geo"
+/** The access to `net/address-list/geo`: `read`. */
+#define BIGIP_NET_ADDRESS_LIST_GEO_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/address-list/geo`. */
+static inline bool bigip_net_address_list_geo_of(bigip_object any,
+                                                 bigip_net_address_list_geo *object) {
+    return bigip_model_of(any, "net/address-list/geo", &object->object);
+}
 
 // net/arp
 
@@ -2905,6 +3133,90 @@ static inline bigip_got bigip_net_bwc_policy_get_traffic_priority_map(bigip_net_
                                                                       const char **value,
                                                                       bigip_error **error) {
     return bigip_model_text(object.object, "traffic-priority-map", value, error);
+}
+/** categories. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_bwc_policy_get_categories(bigip_net_bwc_policy object,
+                                                            const char *name,
+                                                            bigip_net_bwc_policy_category *block,
+                                                            bigip_error **error) {
+    return bigip_model_block(object.object, "categories", "net/bwc/policy/categories", name,
+                             &block->object, error);
+}
+/** categories. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_net_bwc_policy_next_categories(bigip_net_bwc_policy object,
+                                                             size_t *cursor,
+                                                             bigip_net_bwc_policy_category *block,
+                                                             bigip_error **error) {
+    return bigip_model_next_block(object.object, "categories", "net/bwc/policy/categories", cursor,
+                                  &block->object, error);
+}
+
+// net/bwc/policy/categories
+
+/** The kind `net/bwc/policy/categories`. */
+#define BIGIP_NET_BWC_POLICY_CATEGORY_KIND "net/bwc/policy/categories"
+/** The access to `net/bwc/policy/categories`: `read`. */
+#define BIGIP_NET_BWC_POLICY_CATEGORY_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/bwc/policy/categories`. */
+static inline bool bigip_net_bwc_policy_category_of(bigip_object any,
+                                                    bigip_net_bwc_policy_category *object) {
+    return bigip_model_of(any, "net/bwc/policy/categories", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_net_bwc_policy_category_get_app_service(bigip_net_bwc_policy_category object,
+                                              bigip_sys_application_service *target,
+                                              bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_bwc_policy_category_get_app_service_name(bigip_net_bwc_policy_category object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got
+bigip_net_bwc_policy_category_get_description(bigip_net_bwc_policy_category object,
+                                              const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** ip-tos. Default: `255`. */
+static inline bigip_got
+bigip_net_bwc_policy_category_get_ip_tos(bigip_net_bwc_policy_category object,
+                                         bigip_number_or_word *value, bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "ip-tos", value, error);
+}
+/** link-qos. Default: `255`. */
+static inline bigip_got
+bigip_net_bwc_policy_category_get_link_qos(bigip_net_bwc_policy_category object,
+                                           bigip_number_or_word *value, bigip_error **error) {
+    return bigip_model_integer_or_word(object.object, "link-qos", value, error);
+}
+/** max-cat-rate. */
+static inline bigip_got
+bigip_net_bwc_policy_category_get_max_cat_rate(bigip_net_bwc_policy_category object, int64_t *value,
+                                               bigip_error **error) {
+    return bigip_model_integer(object.object, "max-cat-rate", value, error);
+}
+/** max-cat-rate-percentage. */
+static inline bigip_got
+bigip_net_bwc_policy_category_get_max_cat_rate_percentage(bigip_net_bwc_policy_category object,
+                                                          int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "max-cat-rate-percentage", value, error);
+}
+/** traffic-priority-map. */
+static inline bigip_got
+bigip_net_bwc_policy_category_get_traffic_priority_map(bigip_net_bwc_policy_category object,
+                                                       bigip_net_bwc_priority_group *target,
+                                                       bigip_error **error) {
+    return bigip_model_link(object.object, "traffic-priority-map", &target->object, error);
+}
+/** The full path that `traffic-priority-map` gives. */
+static inline bigip_got bigip_net_bwc_policy_category_get_traffic_priority_map_name(
+    bigip_net_bwc_policy_category object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "traffic-priority-map", value, error);
 }
 
 // net/bwc/priority-group
@@ -3104,6 +3416,40 @@ static inline bigip_got bigip_net_bwc_traffic_group_get_dynamic(bigip_net_bwc_tr
                                                                 bigip_error **error) {
     return bigip_model_text(object.object, "dynamic", value, error);
 }
+/** priority-classes. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_bwc_traffic_group_get_priority_classes(
+    bigip_net_bwc_traffic_group object, const char *name,
+    bigip_net_bwc_traffic_group_priority_class *block, bigip_error **error) {
+    return bigip_model_block(object.object, "priority-classes",
+                             "net/bwc/traffic-group/priority-classes", name, &block->object, error);
+}
+/** priority-classes. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_net_bwc_traffic_group_next_priority_classes(
+    bigip_net_bwc_traffic_group object, size_t *cursor,
+    bigip_net_bwc_traffic_group_priority_class *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "priority-classes",
+                                  "net/bwc/traffic-group/priority-classes", cursor, &block->object,
+                                  error);
+}
+
+// net/bwc/traffic-group/priority-classes
+
+/** The kind `net/bwc/traffic-group/priority-classes`. */
+#define BIGIP_NET_BWC_TRAFFIC_GROUP_PRIORITY_CLASS_KIND "net/bwc/traffic-group/priority-classes"
+/** The access to `net/bwc/traffic-group/priority-classes`: `read`. */
+#define BIGIP_NET_BWC_TRAFFIC_GROUP_PRIORITY_CLASS_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/bwc/traffic-group/priority-classes`. */
+static inline bool
+bigip_net_bwc_traffic_group_priority_class_of(bigip_object any,
+                                              bigip_net_bwc_traffic_group_priority_class *object) {
+    return bigip_model_of(any, "net/bwc/traffic-group/priority-classes", &object->object);
+}
+/** weight-percentage. */
+static inline bigip_got bigip_net_bwc_traffic_group_priority_class_get_weight_percentage(
+    bigip_net_bwc_traffic_group_priority_class object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "weight-percentage", value, error);
+}
 
 // net/clone-stats
 
@@ -3191,6 +3537,30 @@ static inline bigip_got bigip_net_cmetrics_get_ssthresh(bigip_net_cmetrics objec
 static inline bigip_got bigip_net_cmetrics_get_tmm(bigip_net_cmetrics object, int64_t *value,
                                                    bigip_error **error) {
     return bigip_model_integer(object.object, "tmm", value, error);
+}
+/** api-raw-values. */
+static inline bigip_got bigip_net_cmetrics_get_api_raw_values(
+    bigip_net_cmetrics object, bigip_net_cmetrics_api_raw_values *block, bigip_error **error) {
+    return bigip_model_block(object.object, "api-raw-values", "net/cmetrics/api-raw-values", NULL,
+                             &block->object, error);
+}
+
+// net/cmetrics/api-raw-values
+
+/** The kind `net/cmetrics/api-raw-values`. */
+#define BIGIP_NET_CMETRICS_API_RAW_VALUES_KIND "net/cmetrics/api-raw-values"
+/** The access to `net/cmetrics/api-raw-values`: `read`. */
+#define BIGIP_NET_CMETRICS_API_RAW_VALUES_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/cmetrics/api-raw-values`. */
+static inline bool bigip_net_cmetrics_api_raw_values_of(bigip_object any,
+                                                        bigip_net_cmetrics_api_raw_values *object) {
+    return bigip_model_of(any, "net/cmetrics/api-raw-values", &object->object);
+}
+/** api-anonymous. */
+static inline bigip_got
+bigip_net_cmetrics_api_raw_values_get_api_anonymous(bigip_net_cmetrics_api_raw_values object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "api-anonymous", value, error);
 }
 
 // net/cos/global-settings
@@ -3693,6 +4063,66 @@ bigip_net_dns_resolver_get_qname_minimisation(bigip_net_dns_resolver object,
         *value = bigip_net_dns_resolver_qname_minimisation_from(text);
     return got;
 }
+/** forward-zones. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_net_dns_resolver_get_forward_zones(bigip_net_dns_resolver object, const char *name,
+                                         bigip_net_dns_resolver_forward_zone *block,
+                                         bigip_error **error) {
+    return bigip_model_block(object.object, "forward-zones", "net/dns-resolver/forward-zones", name,
+                             &block->object, error);
+}
+/** forward-zones. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_net_dns_resolver_next_forward_zones(bigip_net_dns_resolver object, size_t *cursor,
+                                          bigip_net_dns_resolver_forward_zone *block,
+                                          bigip_error **error) {
+    return bigip_model_next_block(object.object, "forward-zones", "net/dns-resolver/forward-zones",
+                                  cursor, &block->object, error);
+}
+
+// net/dns-resolver/forward-zones
+
+/** The kind `net/dns-resolver/forward-zones`. */
+#define BIGIP_NET_DNS_RESOLVER_FORWARD_ZONE_KIND "net/dns-resolver/forward-zones"
+/** The access to `net/dns-resolver/forward-zones`: `read`. */
+#define BIGIP_NET_DNS_RESOLVER_FORWARD_ZONE_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/dns-resolver/forward-zones`. */
+static inline bool
+bigip_net_dns_resolver_forward_zone_of(bigip_object any,
+                                       bigip_net_dns_resolver_forward_zone *object) {
+    return bigip_model_of(any, "net/dns-resolver/forward-zones", &object->object);
+}
+/** nameservers. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_dns_resolver_forward_zone_get_nameservers(
+    bigip_net_dns_resolver_forward_zone object, const char *name,
+    bigip_net_dns_resolver_forward_zone_nameserver *block, bigip_error **error) {
+    return bigip_model_block(object.object, "nameservers",
+                             "net/dns-resolver/forward-zones/nameservers", name, &block->object,
+                             error);
+}
+/** nameservers. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_net_dns_resolver_forward_zone_next_nameservers(
+    bigip_net_dns_resolver_forward_zone object, size_t *cursor,
+    bigip_net_dns_resolver_forward_zone_nameserver *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "nameservers",
+                                  "net/dns-resolver/forward-zones/nameservers", cursor,
+                                  &block->object, error);
+}
+
+// net/dns-resolver/forward-zones/nameservers
+
+/** The kind `net/dns-resolver/forward-zones/nameservers`. */
+#define BIGIP_NET_DNS_RESOLVER_FORWARD_ZONE_NAMESERVER_KIND                                        \
+    "net/dns-resolver/forward-zones/nameservers"
+/** The access to `net/dns-resolver/forward-zones/nameservers`: `read`. */
+#define BIGIP_NET_DNS_RESOLVER_FORWARD_ZONE_NAMESERVER_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/dns-resolver/forward-zones/nameservers`. */
+static inline bool bigip_net_dns_resolver_forward_zone_nameserver_of(
+    bigip_object any, bigip_net_dns_resolver_forward_zone_nameserver *object) {
+    return bigip_model_of(any, "net/dns-resolver/forward-zones/nameservers", &object->object);
+}
 
 // net/dns-validating-resolver
 
@@ -4139,6 +4569,73 @@ static inline bigip_got bigip_net_fdb_vlan_get_tm_partition_name(bigip_net_fdb_v
                                                                  bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
+/** records. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_fdb_vlan_get_records(bigip_net_fdb_vlan object, const char *name,
+                                                       bigip_net_fdb_vlan_record *block,
+                                                       bigip_error **error) {
+    return bigip_model_block(object.object, "records", "net/fdb/vlan/records", name, &block->object,
+                             error);
+}
+/** records. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_fdb_vlan_next_records(bigip_net_fdb_vlan object, size_t *cursor,
+                                                        bigip_net_fdb_vlan_record *block,
+                                                        bigip_error **error) {
+    return bigip_model_next_block(object.object, "records", "net/fdb/vlan/records", cursor,
+                                  &block->object, error);
+}
+
+// net/fdb/vlan/records
+
+/** The kind `net/fdb/vlan/records`. */
+#define BIGIP_NET_FDB_VLAN_RECORD_KIND "net/fdb/vlan/records"
+/** The access to `net/fdb/vlan/records`: `read`. */
+#define BIGIP_NET_FDB_VLAN_RECORD_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/fdb/vlan/records`. */
+static inline bool bigip_net_fdb_vlan_record_of(bigip_object any,
+                                                bigip_net_fdb_vlan_record *object) {
+    return bigip_model_of(any, "net/fdb/vlan/records", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_fdb_vlan_record_get_app_service(
+    bigip_net_fdb_vlan_record object, bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_fdb_vlan_record_get_app_service_name(bigip_net_fdb_vlan_record object, const char **value,
+                                               bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_fdb_vlan_record_get_description(bigip_net_fdb_vlan_record object,
+                                                                  const char **value,
+                                                                  bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** interface. */
+static inline bigip_got bigip_net_fdb_vlan_record_get_interface(bigip_net_fdb_vlan_record object,
+                                                                bigip_net_interface *target,
+                                                                bigip_error **error) {
+    return bigip_model_link(object.object, "interface", &target->object, error);
+}
+/** The full path that `interface` gives. */
+static inline bigip_got
+bigip_net_fdb_vlan_record_get_interface_name(bigip_net_fdb_vlan_record object, const char **value,
+                                             bigip_error **error) {
+    return bigip_model_link_name(object.object, "interface", value, error);
+}
+/** trunk. */
+static inline bigip_got bigip_net_fdb_vlan_record_get_trunk(bigip_net_fdb_vlan_record object,
+                                                            bigip_net_trunk *target,
+                                                            bigip_error **error) {
+    return bigip_model_link(object.object, "trunk", &target->object, error);
+}
+/** The full path that `trunk` gives. */
+static inline bigip_got bigip_net_fdb_vlan_record_get_trunk_name(bigip_net_fdb_vlan_record object,
+                                                                 const char **value,
+                                                                 bigip_error **error) {
+    return bigip_model_link_name(object.object, "trunk", value, error);
+}
 
 // net/ike-evt-stat
 
@@ -4513,6 +5010,13 @@ static inline bigip_got bigip_net_interface_get_span_mode(bigip_net_interface ob
                                                           bigip_error **error) {
     return bigip_model_flag(object.object, "span-mode", value, error);
 }
+/** sflow. */
+static inline bigip_got bigip_net_interface_get_sflow(bigip_net_interface object,
+                                                      bigip_net_interface_sflow *block,
+                                                      bigip_error **error) {
+    return bigip_model_block(object.object, "sflow", "net/interface/sflow", NULL, &block->object,
+                             error);
+}
 
 // net/interface-cos
 
@@ -4562,6 +5066,30 @@ static inline bigip_got bigip_net_interface_ddm_next(const bigip_view *view, siz
                                                      bigip_net_interface_ddm *object,
                                                      bigip_error **error) {
     return bigip_model_next(view, "net/interface-ddm", cursor, &object->object, error);
+}
+
+// net/interface/sflow
+
+/** The kind `net/interface/sflow`. */
+#define BIGIP_NET_INTERFACE_SFLOW_KIND "net/interface/sflow"
+/** The access to `net/interface/sflow`: `read`. */
+#define BIGIP_NET_INTERFACE_SFLOW_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/interface/sflow`. */
+static inline bool bigip_net_interface_sflow_of(bigip_object any,
+                                                bigip_net_interface_sflow *object) {
+    return bigip_model_of(any, "net/interface/sflow", &object->object);
+}
+/** poll-interval. Default: `0`. */
+static inline bigip_got
+bigip_net_interface_sflow_get_poll_interval(bigip_net_interface_sflow object, int64_t *value,
+                                            bigip_error **error) {
+    return bigip_model_integer(object.object, "poll-interval", value, error);
+}
+/** poll-interval-global. Default: `yes`. */
+static inline bigip_got
+bigip_net_interface_sflow_get_poll_interval_global(bigip_net_interface_sflow object, bool *value,
+                                                   bigip_error **error) {
+    return bigip_model_flag(object.object, "poll-interval-global", value, error);
 }
 
 // net/ipsec-stat
@@ -5371,6 +5899,32 @@ bigip_net_ipsec_ike_sa_get_traffic_selector_name(bigip_net_ipsec_ike_sa object, 
                                                  bigip_error **error) {
     return bigip_model_link_name(object.object, "traffic-selector", value, error);
 }
+/** api-raw-values. */
+static inline bigip_got
+bigip_net_ipsec_ike_sa_get_api_raw_values(bigip_net_ipsec_ike_sa object,
+                                          bigip_net_ipsec_ike_sa_api_raw_values *block,
+                                          bigip_error **error) {
+    return bigip_model_block(object.object, "api-raw-values", "net/ipsec/ike-sa/api-raw-values",
+                             NULL, &block->object, error);
+}
+
+// net/ipsec/ike-sa/api-raw-values
+
+/** The kind `net/ipsec/ike-sa/api-raw-values`. */
+#define BIGIP_NET_IPSEC_IKE_SA_API_RAW_VALUES_KIND "net/ipsec/ike-sa/api-raw-values"
+/** The access to `net/ipsec/ike-sa/api-raw-values`: `read`. */
+#define BIGIP_NET_IPSEC_IKE_SA_API_RAW_VALUES_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/ipsec/ike-sa/api-raw-values`. */
+static inline bool
+bigip_net_ipsec_ike_sa_api_raw_values_of(bigip_object any,
+                                         bigip_net_ipsec_ike_sa_api_raw_values *object) {
+    return bigip_model_of(any, "net/ipsec/ike-sa/api-raw-values", &object->object);
+}
+/** api-anonymous. */
+static inline bigip_got bigip_net_ipsec_ike_sa_api_raw_values_get_api_anonymous(
+    bigip_net_ipsec_ike_sa_api_raw_values object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "api-anonymous", value, error);
+}
 
 // net/ipsec/ipsec-policy
 
@@ -5640,6 +6194,32 @@ static inline bigip_got
 bigip_net_ipsec_ipsec_sa_get_traffic_selector_name(bigip_net_ipsec_ipsec_sa object,
                                                    const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "traffic-selector", value, error);
+}
+/** api-raw-values. */
+static inline bigip_got
+bigip_net_ipsec_ipsec_sa_get_api_raw_values(bigip_net_ipsec_ipsec_sa object,
+                                            bigip_net_ipsec_ipsec_sa_api_raw_values *block,
+                                            bigip_error **error) {
+    return bigip_model_block(object.object, "api-raw-values", "net/ipsec/ipsec-sa/api-raw-values",
+                             NULL, &block->object, error);
+}
+
+// net/ipsec/ipsec-sa/api-raw-values
+
+/** The kind `net/ipsec/ipsec-sa/api-raw-values`. */
+#define BIGIP_NET_IPSEC_IPSEC_SA_API_RAW_VALUES_KIND "net/ipsec/ipsec-sa/api-raw-values"
+/** The access to `net/ipsec/ipsec-sa/api-raw-values`: `read`. */
+#define BIGIP_NET_IPSEC_IPSEC_SA_API_RAW_VALUES_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/ipsec/ipsec-sa/api-raw-values`. */
+static inline bool
+bigip_net_ipsec_ipsec_sa_api_raw_values_of(bigip_object any,
+                                           bigip_net_ipsec_ipsec_sa_api_raw_values *object) {
+    return bigip_model_of(any, "net/ipsec/ipsec-sa/api-raw-values", &object->object);
+}
+/** api-anonymous. */
+static inline bigip_got bigip_net_ipsec_ipsec_sa_api_raw_values_get_api_anonymous(
+    bigip_net_ipsec_ipsec_sa_api_raw_values object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "api-anonymous", value, error);
 }
 
 // net/ipsec/manual-security-association
@@ -6563,6 +7143,60 @@ static inline bigip_got bigip_net_port_list_get_description(bigip_net_port_list 
                                                             const char **value,
                                                             bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
+}
+/** port-lists. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_port_list_get_port_lists(bigip_net_port_list object,
+                                                           const char *name,
+                                                           bigip_net_port_list_port_list *block,
+                                                           bigip_error **error) {
+    return bigip_model_block(object.object, "port-lists", "net/port-list/port-lists", name,
+                             &block->object, error);
+}
+/** port-lists. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_net_port_list_next_port_lists(bigip_net_port_list object,
+                                                            size_t *cursor,
+                                                            bigip_net_port_list_port_list *block,
+                                                            bigip_error **error) {
+    return bigip_model_next_block(object.object, "port-lists", "net/port-list/port-lists", cursor,
+                                  &block->object, error);
+}
+/** ports. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_port_list_get_ports(bigip_net_port_list object, const char *name,
+                                                      bigip_net_port_list_port *block,
+                                                      bigip_error **error) {
+    return bigip_model_block(object.object, "ports", "net/port-list/ports", name, &block->object,
+                             error);
+}
+/** ports. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_port_list_next_ports(bigip_net_port_list object, size_t *cursor,
+                                                       bigip_net_port_list_port *block,
+                                                       bigip_error **error) {
+    return bigip_model_next_block(object.object, "ports", "net/port-list/ports", cursor,
+                                  &block->object, error);
+}
+
+// net/port-list/port-lists
+
+/** The kind `net/port-list/port-lists`. */
+#define BIGIP_NET_PORT_LIST_PORT_LIST_KIND "net/port-list/port-lists"
+/** The access to `net/port-list/port-lists`: `read`. */
+#define BIGIP_NET_PORT_LIST_PORT_LIST_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/port-list/port-lists`. */
+static inline bool bigip_net_port_list_port_list_of(bigip_object any,
+                                                    bigip_net_port_list_port_list *object) {
+    return bigip_model_of(any, "net/port-list/port-lists", &object->object);
+}
+
+// net/port-list/ports
+
+/** The kind `net/port-list/ports`. */
+#define BIGIP_NET_PORT_LIST_PORT_KIND "net/port-list/ports"
+/** The access to `net/port-list/ports`: `read`. */
+#define BIGIP_NET_PORT_LIST_PORT_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/port-list/ports`. */
+static inline bool bigip_net_port_list_port_of(bigip_object any, bigip_net_port_list_port *object) {
+    return bigip_model_of(any, "net/port-list/ports", &object->object);
 }
 
 // net/port-mirror
@@ -7574,6 +8208,697 @@ bigip_net_route_domain_fw_active_get_virtual_server(bigip_net_route_domain_fw_ac
                                                     const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "virtual-server", value, error);
 }
+/** destination. */
+static inline bigip_got bigip_net_route_domain_fw_active_get_destination(
+    bigip_net_route_domain_fw_active object, bigip_net_route_domain_fw_active_destination *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "destination", "net/route-domain/fw-active/destination",
+                             NULL, &block->object, error);
+}
+/** source. */
+static inline bigip_got
+bigip_net_route_domain_fw_active_get_source(bigip_net_route_domain_fw_active object,
+                                            bigip_net_route_domain_fw_active_source *block,
+                                            bigip_error **error) {
+    return bigip_model_block(object.object, "source", "net/route-domain/fw-active/source", NULL,
+                             &block->object, error);
+}
+/** icmp. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_net_route_domain_fw_active_get_icmp(bigip_net_route_domain_fw_active object, const char *name,
+                                          bigip_net_route_domain_fw_active_icmp *block,
+                                          bigip_error **error) {
+    return bigip_model_block(object.object, "icmp", "net/route-domain/fw-active/icmp", name,
+                             &block->object, error);
+}
+/** icmp. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_net_route_domain_fw_active_next_icmp(bigip_net_route_domain_fw_active object, size_t *cursor,
+                                           bigip_net_route_domain_fw_active_icmp *block,
+                                           bigip_error **error) {
+    return bigip_model_next_block(object.object, "icmp", "net/route-domain/fw-active/icmp", cursor,
+                                  &block->object, error);
+}
+
+// net/route-domain/fw-active/destination
+
+/** The kind `net/route-domain/fw-active/destination`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_DESTINATION_KIND "net/route-domain/fw-active/destination"
+/** The access to `net/route-domain/fw-active/destination`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_DESTINATION_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/route-domain/fw-active/destination`. */
+static inline bool bigip_net_route_domain_fw_active_destination_of(
+    bigip_object any, bigip_net_route_domain_fw_active_destination *object) {
+    return bigip_model_of(any, "net/route-domain/fw-active/destination", &object->object);
+}
+/** address-lists. It gives the links, with the name of each target. bigip_links_count() counts
+ * them. */
+static inline bigip_got bigip_net_route_domain_fw_active_destination_get_address_lists(
+    bigip_net_route_domain_fw_active_destination object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "address-lists", NULL, value, error);
+}
+/** The next target of `address-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_route_domain_fw_active_destination_next_address_lists(
+    bigip_net_route_domain_fw_active_destination object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "address-lists", NULL, kind, cursor, target, error);
+}
+/** port-lists. It gives the links, with the name of each target. bigip_links_count() counts them.
+ */
+static inline bigip_got bigip_net_route_domain_fw_active_destination_get_port_lists(
+    bigip_net_route_domain_fw_active_destination object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "port-lists", NULL, value, error);
+}
+/** The next target of `port-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_route_domain_fw_active_destination_next_port_lists(
+    bigip_net_route_domain_fw_active_destination object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "port-lists", NULL, kind, cursor, target, error);
+}
+/** addresses. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_active_destination_get_addresses(
+    bigip_net_route_domain_fw_active_destination object, const char *name,
+    bigip_net_route_domain_fw_active_destination_address *block, bigip_error **error) {
+    return bigip_model_block(object.object, "addresses",
+                             "net/route-domain/fw-active/destination/addresses", name,
+                             &block->object, error);
+}
+/** addresses. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_active_destination_next_addresses(
+    bigip_net_route_domain_fw_active_destination object, size_t *cursor,
+    bigip_net_route_domain_fw_active_destination_address *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "addresses",
+                                  "net/route-domain/fw-active/destination/addresses", cursor,
+                                  &block->object, error);
+}
+/** fqdns. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_active_destination_get_fqdns(
+    bigip_net_route_domain_fw_active_destination object, const char *name,
+    bigip_net_route_domain_fw_active_destination_fqdns *block, bigip_error **error) {
+    return bigip_model_block(object.object, "fqdns", "net/route-domain/fw-active/destination/fqdns",
+                             name, &block->object, error);
+}
+/** fqdns. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_active_destination_next_fqdns(
+    bigip_net_route_domain_fw_active_destination object, size_t *cursor,
+    bigip_net_route_domain_fw_active_destination_fqdns *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "fqdns",
+                                  "net/route-domain/fw-active/destination/fqdns", cursor,
+                                  &block->object, error);
+}
+/** geo. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_active_destination_get_geo(
+    bigip_net_route_domain_fw_active_destination object, const char *name,
+    bigip_net_route_domain_fw_active_destination_geo *block, bigip_error **error) {
+    return bigip_model_block(object.object, "geo", "net/route-domain/fw-active/destination/geo",
+                             name, &block->object, error);
+}
+/** geo. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_active_destination_next_geo(
+    bigip_net_route_domain_fw_active_destination object, size_t *cursor,
+    bigip_net_route_domain_fw_active_destination_geo *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "geo",
+                                  "net/route-domain/fw-active/destination/geo", cursor,
+                                  &block->object, error);
+}
+/** ports. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_active_destination_get_ports(
+    bigip_net_route_domain_fw_active_destination object, const char *name,
+    bigip_net_route_domain_fw_active_destination_port *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ports", "net/route-domain/fw-active/destination/ports",
+                             name, &block->object, error);
+}
+/** ports. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_active_destination_next_ports(
+    bigip_net_route_domain_fw_active_destination object, size_t *cursor,
+    bigip_net_route_domain_fw_active_destination_port *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "ports",
+                                  "net/route-domain/fw-active/destination/ports", cursor,
+                                  &block->object, error);
+}
+
+// net/route-domain/fw-active/destination/addresses
+
+/** The kind `net/route-domain/fw-active/destination/addresses`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_DESTINATION_ADDRESS_KIND                                  \
+    "net/route-domain/fw-active/destination/addresses"
+/** The access to `net/route-domain/fw-active/destination/addresses`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_DESTINATION_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-active/destination/addresses`. */
+static inline bool bigip_net_route_domain_fw_active_destination_address_of(
+    bigip_object any, bigip_net_route_domain_fw_active_destination_address *object) {
+    return bigip_model_of(any, "net/route-domain/fw-active/destination/addresses", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_route_domain_fw_active_destination_address_get_app_service(
+    bigip_net_route_domain_fw_active_destination_address object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_route_domain_fw_active_destination_address_get_app_service_name(
+    bigip_net_route_domain_fw_active_destination_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_route_domain_fw_active_destination_address_get_description(
+    bigip_net_route_domain_fw_active_destination_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-active/destination/fqdns
+
+/** The kind `net/route-domain/fw-active/destination/fqdns`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_DESTINATION_FQDNS_KIND                                    \
+    "net/route-domain/fw-active/destination/fqdns"
+/** The access to `net/route-domain/fw-active/destination/fqdns`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_DESTINATION_FQDNS_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/route-domain/fw-active/destination/fqdns`.
+ */
+static inline bool bigip_net_route_domain_fw_active_destination_fqdns_of(
+    bigip_object any, bigip_net_route_domain_fw_active_destination_fqdns *object) {
+    return bigip_model_of(any, "net/route-domain/fw-active/destination/fqdns", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_route_domain_fw_active_destination_fqdns_get_app_service(
+    bigip_net_route_domain_fw_active_destination_fqdns object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_route_domain_fw_active_destination_fqdns_get_app_service_name(
+    bigip_net_route_domain_fw_active_destination_fqdns object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_route_domain_fw_active_destination_fqdns_get_description(
+    bigip_net_route_domain_fw_active_destination_fqdns object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-active/destination/geo
+
+/** The kind `net/route-domain/fw-active/destination/geo`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_DESTINATION_GEO_KIND                                      \
+    "net/route-domain/fw-active/destination/geo"
+/** The access to `net/route-domain/fw-active/destination/geo`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_DESTINATION_GEO_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/route-domain/fw-active/destination/geo`. */
+static inline bool bigip_net_route_domain_fw_active_destination_geo_of(
+    bigip_object any, bigip_net_route_domain_fw_active_destination_geo *object) {
+    return bigip_model_of(any, "net/route-domain/fw-active/destination/geo", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_route_domain_fw_active_destination_geo_get_app_service(
+    bigip_net_route_domain_fw_active_destination_geo object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_route_domain_fw_active_destination_geo_get_app_service_name(
+    bigip_net_route_domain_fw_active_destination_geo object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_route_domain_fw_active_destination_geo_get_description(
+    bigip_net_route_domain_fw_active_destination_geo object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-active/destination/ports
+
+/** The kind `net/route-domain/fw-active/destination/ports`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_DESTINATION_PORT_KIND                                     \
+    "net/route-domain/fw-active/destination/ports"
+/** The access to `net/route-domain/fw-active/destination/ports`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_DESTINATION_PORT_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/route-domain/fw-active/destination/ports`.
+ */
+static inline bool bigip_net_route_domain_fw_active_destination_port_of(
+    bigip_object any, bigip_net_route_domain_fw_active_destination_port *object) {
+    return bigip_model_of(any, "net/route-domain/fw-active/destination/ports", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_route_domain_fw_active_destination_port_get_app_service(
+    bigip_net_route_domain_fw_active_destination_port object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_route_domain_fw_active_destination_port_get_app_service_name(
+    bigip_net_route_domain_fw_active_destination_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_route_domain_fw_active_destination_port_get_description(
+    bigip_net_route_domain_fw_active_destination_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-active/icmp
+
+/** The kind `net/route-domain/fw-active/icmp`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_ICMP_KIND "net/route-domain/fw-active/icmp"
+/** The access to `net/route-domain/fw-active/icmp`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_ICMP_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/route-domain/fw-active/icmp`. */
+static inline bool
+bigip_net_route_domain_fw_active_icmp_of(bigip_object any,
+                                         bigip_net_route_domain_fw_active_icmp *object) {
+    return bigip_model_of(any, "net/route-domain/fw-active/icmp", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_net_route_domain_fw_active_icmp_get_app_service(bigip_net_route_domain_fw_active_icmp object,
+                                                      bigip_sys_application_service *target,
+                                                      bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_route_domain_fw_active_icmp_get_app_service_name(
+    bigip_net_route_domain_fw_active_icmp object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got
+bigip_net_route_domain_fw_active_icmp_get_description(bigip_net_route_domain_fw_active_icmp object,
+                                                      const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-active/source
+
+/** The kind `net/route-domain/fw-active/source`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_SOURCE_KIND "net/route-domain/fw-active/source"
+/** The access to `net/route-domain/fw-active/source`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_SOURCE_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/route-domain/fw-active/source`. */
+static inline bool
+bigip_net_route_domain_fw_active_source_of(bigip_object any,
+                                           bigip_net_route_domain_fw_active_source *object) {
+    return bigip_model_of(any, "net/route-domain/fw-active/source", &object->object);
+}
+/** address-lists. It gives the links, with the name of each target. bigip_links_count() counts
+ * them. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_get_address_lists(
+    bigip_net_route_domain_fw_active_source object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "address-lists", NULL, value, error);
+}
+/** The next target of `address-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_next_address_lists(
+    bigip_net_route_domain_fw_active_source object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "address-lists", NULL, kind, cursor, target, error);
+}
+/** port-lists. It gives the links, with the name of each target. bigip_links_count() counts them.
+ */
+static inline bigip_got bigip_net_route_domain_fw_active_source_get_port_lists(
+    bigip_net_route_domain_fw_active_source object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "port-lists", NULL, value, error);
+}
+/** The next target of `port-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_next_port_lists(
+    bigip_net_route_domain_fw_active_source object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "port-lists", NULL, kind, cursor, target, error);
+}
+/** vlans. It gives the links, with the name of each target. bigip_links_count() counts them. */
+static inline bigip_got
+bigip_net_route_domain_fw_active_source_get_vlans(bigip_net_route_domain_fw_active_source object,
+                                                  const bigip_links **value, bigip_error **error) {
+    return bigip_model_links(object.object, "vlans", NULL, value, error);
+}
+/** The next target of `vlans`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ * Give a kind to get only its objects, or NULL. */
+static inline bigip_got
+bigip_net_route_domain_fw_active_source_next_vlans(bigip_net_route_domain_fw_active_source object,
+                                                   const char *kind, size_t *cursor,
+                                                   bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "vlans", NULL, kind, cursor, target, error);
+}
+/** addresses. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_get_addresses(
+    bigip_net_route_domain_fw_active_source object, const char *name,
+    bigip_net_route_domain_fw_active_source_address *block, bigip_error **error) {
+    return bigip_model_block(object.object, "addresses",
+                             "net/route-domain/fw-active/source/addresses", name, &block->object,
+                             error);
+}
+/** addresses. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_next_addresses(
+    bigip_net_route_domain_fw_active_source object, size_t *cursor,
+    bigip_net_route_domain_fw_active_source_address *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "addresses",
+                                  "net/route-domain/fw-active/source/addresses", cursor,
+                                  &block->object, error);
+}
+/** fqdns. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_get_fqdns(
+    bigip_net_route_domain_fw_active_source object, const char *name,
+    bigip_net_route_domain_fw_active_source_fqdns *block, bigip_error **error) {
+    return bigip_model_block(object.object, "fqdns", "net/route-domain/fw-active/source/fqdns",
+                             name, &block->object, error);
+}
+/** fqdns. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_next_fqdns(
+    bigip_net_route_domain_fw_active_source object, size_t *cursor,
+    bigip_net_route_domain_fw_active_source_fqdns *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "fqdns", "net/route-domain/fw-active/source/fqdns",
+                                  cursor, &block->object, error);
+}
+/** geo. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_get_geo(
+    bigip_net_route_domain_fw_active_source object, const char *name,
+    bigip_net_route_domain_fw_active_source_geo *block, bigip_error **error) {
+    return bigip_model_block(object.object, "geo", "net/route-domain/fw-active/source/geo", name,
+                             &block->object, error);
+}
+/** geo. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_next_geo(
+    bigip_net_route_domain_fw_active_source object, size_t *cursor,
+    bigip_net_route_domain_fw_active_source_geo *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "geo", "net/route-domain/fw-active/source/geo",
+                                  cursor, &block->object, error);
+}
+/** ports. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_get_ports(
+    bigip_net_route_domain_fw_active_source object, const char *name,
+    bigip_net_route_domain_fw_active_source_port *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ports", "net/route-domain/fw-active/source/ports",
+                             name, &block->object, error);
+}
+/** ports. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_next_ports(
+    bigip_net_route_domain_fw_active_source object, size_t *cursor,
+    bigip_net_route_domain_fw_active_source_port *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "ports", "net/route-domain/fw-active/source/ports",
+                                  cursor, &block->object, error);
+}
+/** identity. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_get_identity(
+    bigip_net_route_domain_fw_active_source object,
+    bigip_net_route_domain_fw_active_source_identity *block, bigip_error **error) {
+    return bigip_model_block(object.object, "identity",
+                             "net/route-domain/fw-active/source/identity", NULL, &block->object,
+                             error);
+}
+
+// net/route-domain/fw-active/source/addresses
+
+/** The kind `net/route-domain/fw-active/source/addresses`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_SOURCE_ADDRESS_KIND                                       \
+    "net/route-domain/fw-active/source/addresses"
+/** The access to `net/route-domain/fw-active/source/addresses`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_SOURCE_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/route-domain/fw-active/source/addresses`.
+ */
+static inline bool bigip_net_route_domain_fw_active_source_address_of(
+    bigip_object any, bigip_net_route_domain_fw_active_source_address *object) {
+    return bigip_model_of(any, "net/route-domain/fw-active/source/addresses", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_address_get_app_service(
+    bigip_net_route_domain_fw_active_source_address object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_address_get_app_service_name(
+    bigip_net_route_domain_fw_active_source_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_address_get_description(
+    bigip_net_route_domain_fw_active_source_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-active/source/fqdns
+
+/** The kind `net/route-domain/fw-active/source/fqdns`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_SOURCE_FQDNS_KIND "net/route-domain/fw-active/source/fqdns"
+/** The access to `net/route-domain/fw-active/source/fqdns`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_SOURCE_FQDNS_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/route-domain/fw-active/source/fqdns`. */
+static inline bool bigip_net_route_domain_fw_active_source_fqdns_of(
+    bigip_object any, bigip_net_route_domain_fw_active_source_fqdns *object) {
+    return bigip_model_of(any, "net/route-domain/fw-active/source/fqdns", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_fqdns_get_app_service(
+    bigip_net_route_domain_fw_active_source_fqdns object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_fqdns_get_app_service_name(
+    bigip_net_route_domain_fw_active_source_fqdns object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_fqdns_get_description(
+    bigip_net_route_domain_fw_active_source_fqdns object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-active/source/geo
+
+/** The kind `net/route-domain/fw-active/source/geo`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_SOURCE_GEO_KIND "net/route-domain/fw-active/source/geo"
+/** The access to `net/route-domain/fw-active/source/geo`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_SOURCE_GEO_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/route-domain/fw-active/source/geo`. */
+static inline bool bigip_net_route_domain_fw_active_source_geo_of(
+    bigip_object any, bigip_net_route_domain_fw_active_source_geo *object) {
+    return bigip_model_of(any, "net/route-domain/fw-active/source/geo", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_geo_get_app_service(
+    bigip_net_route_domain_fw_active_source_geo object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_geo_get_app_service_name(
+    bigip_net_route_domain_fw_active_source_geo object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_geo_get_description(
+    bigip_net_route_domain_fw_active_source_geo object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-active/source/identity
+
+/** The kind `net/route-domain/fw-active/source/identity`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_SOURCE_IDENTITY_KIND                                      \
+    "net/route-domain/fw-active/source/identity"
+/** The access to `net/route-domain/fw-active/source/identity`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_SOURCE_IDENTITY_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/route-domain/fw-active/source/identity`. */
+static inline bool bigip_net_route_domain_fw_active_source_identity_of(
+    bigip_object any, bigip_net_route_domain_fw_active_source_identity *object) {
+    return bigip_model_of(any, "net/route-domain/fw-active/source/identity", &object->object);
+}
+/** subscriber-groups. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_identity_get_subscriber_groups(
+    bigip_net_route_domain_fw_active_source_identity object, const char *name,
+    bigip_net_route_domain_fw_active_source_identity_subscriber_group *block, bigip_error **error) {
+    return bigip_model_block(object.object, "subscriber-groups",
+                             "net/route-domain/fw-active/source/identity/subscriber-groups", name,
+                             &block->object, error);
+}
+/** subscriber-groups. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_identity_next_subscriber_groups(
+    bigip_net_route_domain_fw_active_source_identity object, size_t *cursor,
+    bigip_net_route_domain_fw_active_source_identity_subscriber_group *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "subscriber-groups",
+                                  "net/route-domain/fw-active/source/identity/subscriber-groups",
+                                  cursor, &block->object, error);
+}
+/** subscribers. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_identity_get_subscribers(
+    bigip_net_route_domain_fw_active_source_identity object, const char *name,
+    bigip_net_route_domain_fw_active_source_identity_subscriber *block, bigip_error **error) {
+    return bigip_model_block(object.object, "subscribers",
+                             "net/route-domain/fw-active/source/identity/subscribers", name,
+                             &block->object, error);
+}
+/** subscribers. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_net_route_domain_fw_active_source_identity_next_subscribers(
+    bigip_net_route_domain_fw_active_source_identity object, size_t *cursor,
+    bigip_net_route_domain_fw_active_source_identity_subscriber *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "subscribers",
+                                  "net/route-domain/fw-active/source/identity/subscribers", cursor,
+                                  &block->object, error);
+}
+/** user-groups. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_identity_get_user_groups(
+    bigip_net_route_domain_fw_active_source_identity object, const char *name,
+    bigip_net_route_domain_fw_active_source_identity_user_group *block, bigip_error **error) {
+    return bigip_model_block(object.object, "user-groups",
+                             "net/route-domain/fw-active/source/identity/user-groups", name,
+                             &block->object, error);
+}
+/** user-groups. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_net_route_domain_fw_active_source_identity_next_user_groups(
+    bigip_net_route_domain_fw_active_source_identity object, size_t *cursor,
+    bigip_net_route_domain_fw_active_source_identity_user_group *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "user-groups",
+                                  "net/route-domain/fw-active/source/identity/user-groups", cursor,
+                                  &block->object, error);
+}
+/** users. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_identity_get_users(
+    bigip_net_route_domain_fw_active_source_identity object, const char *name,
+    bigip_net_route_domain_fw_active_source_identity_user *block, bigip_error **error) {
+    return bigip_model_block(object.object, "users",
+                             "net/route-domain/fw-active/source/identity/users", name,
+                             &block->object, error);
+}
+/** users. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_identity_next_users(
+    bigip_net_route_domain_fw_active_source_identity object, size_t *cursor,
+    bigip_net_route_domain_fw_active_source_identity_user *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "users",
+                                  "net/route-domain/fw-active/source/identity/users", cursor,
+                                  &block->object, error);
+}
+
+// net/route-domain/fw-active/source/identity/subscriber-groups
+
+/** The kind `net/route-domain/fw-active/source/identity/subscriber-groups`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_SOURCE_IDENTITY_SUBSCRIBER_GROUP_KIND                     \
+    "net/route-domain/fw-active/source/identity/subscriber-groups"
+/** The access to `net/route-domain/fw-active/source/identity/subscriber-groups`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_SOURCE_IDENTITY_SUBSCRIBER_GROUP_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-active/source/identity/subscriber-groups`. */
+static inline bool bigip_net_route_domain_fw_active_source_identity_subscriber_group_of(
+    bigip_object any, bigip_net_route_domain_fw_active_source_identity_subscriber_group *object) {
+    return bigip_model_of(any, "net/route-domain/fw-active/source/identity/subscriber-groups",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_net_route_domain_fw_active_source_identity_subscriber_group_get_description(
+    bigip_net_route_domain_fw_active_source_identity_subscriber_group object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-active/source/identity/subscribers
+
+/** The kind `net/route-domain/fw-active/source/identity/subscribers`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_SOURCE_IDENTITY_SUBSCRIBER_KIND                           \
+    "net/route-domain/fw-active/source/identity/subscribers"
+/** The access to `net/route-domain/fw-active/source/identity/subscribers`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_SOURCE_IDENTITY_SUBSCRIBER_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-active/source/identity/subscribers`. */
+static inline bool bigip_net_route_domain_fw_active_source_identity_subscriber_of(
+    bigip_object any, bigip_net_route_domain_fw_active_source_identity_subscriber *object) {
+    return bigip_model_of(any, "net/route-domain/fw-active/source/identity/subscribers",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_identity_subscriber_get_description(
+    bigip_net_route_domain_fw_active_source_identity_subscriber object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-active/source/identity/user-groups
+
+/** The kind `net/route-domain/fw-active/source/identity/user-groups`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_SOURCE_IDENTITY_USER_GROUP_KIND                           \
+    "net/route-domain/fw-active/source/identity/user-groups"
+/** The access to `net/route-domain/fw-active/source/identity/user-groups`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_SOURCE_IDENTITY_USER_GROUP_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-active/source/identity/user-groups`. */
+static inline bool bigip_net_route_domain_fw_active_source_identity_user_group_of(
+    bigip_object any, bigip_net_route_domain_fw_active_source_identity_user_group *object) {
+    return bigip_model_of(any, "net/route-domain/fw-active/source/identity/user-groups",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_identity_user_group_get_description(
+    bigip_net_route_domain_fw_active_source_identity_user_group object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-active/source/identity/users
+
+/** The kind `net/route-domain/fw-active/source/identity/users`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_SOURCE_IDENTITY_USER_KIND                                 \
+    "net/route-domain/fw-active/source/identity/users"
+/** The access to `net/route-domain/fw-active/source/identity/users`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_SOURCE_IDENTITY_USER_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-active/source/identity/users`. */
+static inline bool bigip_net_route_domain_fw_active_source_identity_user_of(
+    bigip_object any, bigip_net_route_domain_fw_active_source_identity_user *object) {
+    return bigip_model_of(any, "net/route-domain/fw-active/source/identity/users", &object->object);
+}
+/** description. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_identity_user_get_description(
+    bigip_net_route_domain_fw_active_source_identity_user object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-active/source/ports
+
+/** The kind `net/route-domain/fw-active/source/ports`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_SOURCE_PORT_KIND "net/route-domain/fw-active/source/ports"
+/** The access to `net/route-domain/fw-active/source/ports`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ACTIVE_SOURCE_PORT_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/route-domain/fw-active/source/ports`. */
+static inline bool bigip_net_route_domain_fw_active_source_port_of(
+    bigip_object any, bigip_net_route_domain_fw_active_source_port *object) {
+    return bigip_model_of(any, "net/route-domain/fw-active/source/ports", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_port_get_app_service(
+    bigip_net_route_domain_fw_active_source_port object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_port_get_app_service_name(
+    bigip_net_route_domain_fw_active_source_port object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_route_domain_fw_active_source_port_get_description(
+    bigip_net_route_domain_fw_active_source_port object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
 
 // net/route-domain/fw-enforced-policy-rules
 
@@ -7676,6 +9001,791 @@ static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_get_virtu
     bigip_error **error) {
     return bigip_model_text(object.object, "virtual-server", value, error);
 }
+/** destination. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_get_destination(
+    bigip_net_route_domain_fw_enforced_policy_rule object,
+    bigip_net_route_domain_fw_enforced_policy_rule_destination *block, bigip_error **error) {
+    return bigip_model_block(object.object, "destination",
+                             "net/route-domain/fw-enforced-policy-rules/destination", NULL,
+                             &block->object, error);
+}
+/** source. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_get_source(
+    bigip_net_route_domain_fw_enforced_policy_rule object,
+    bigip_net_route_domain_fw_enforced_policy_rule_source *block, bigip_error **error) {
+    return bigip_model_block(object.object, "source",
+                             "net/route-domain/fw-enforced-policy-rules/source", NULL,
+                             &block->object, error);
+}
+/** icmp. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_get_icmp(
+    bigip_net_route_domain_fw_enforced_policy_rule object, const char *name,
+    bigip_net_route_domain_fw_enforced_policy_rule_icmp *block, bigip_error **error) {
+    return bigip_model_block(object.object, "icmp",
+                             "net/route-domain/fw-enforced-policy-rules/icmp", name, &block->object,
+                             error);
+}
+/** icmp. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_next_icmp(
+    bigip_net_route_domain_fw_enforced_policy_rule object, size_t *cursor,
+    bigip_net_route_domain_fw_enforced_policy_rule_icmp *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "icmp",
+                                  "net/route-domain/fw-enforced-policy-rules/icmp", cursor,
+                                  &block->object, error);
+}
+
+// net/route-domain/fw-enforced-policy-rules/destination
+
+/** The kind `net/route-domain/fw-enforced-policy-rules/destination`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_DESTINATION_KIND                            \
+    "net/route-domain/fw-enforced-policy-rules/destination"
+/** The access to `net/route-domain/fw-enforced-policy-rules/destination`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_DESTINATION_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-enforced-policy-rules/destination`. */
+static inline bool bigip_net_route_domain_fw_enforced_policy_rule_destination_of(
+    bigip_object any, bigip_net_route_domain_fw_enforced_policy_rule_destination *object) {
+    return bigip_model_of(any, "net/route-domain/fw-enforced-policy-rules/destination",
+                          &object->object);
+}
+/** address-lists. It gives the links, with the name of each target. bigip_links_count() counts
+ * them. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_destination_get_address_lists(
+    bigip_net_route_domain_fw_enforced_policy_rule_destination object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "address-lists", NULL, value, error);
+}
+/** The next target of `address-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_destination_next_address_lists(
+    bigip_net_route_domain_fw_enforced_policy_rule_destination object, const char *kind,
+    size_t *cursor, bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "address-lists", NULL, kind, cursor, target, error);
+}
+/** port-lists. It gives the links, with the name of each target. bigip_links_count() counts them.
+ */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_destination_get_port_lists(
+    bigip_net_route_domain_fw_enforced_policy_rule_destination object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "port-lists", NULL, value, error);
+}
+/** The next target of `port-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_destination_next_port_lists(
+    bigip_net_route_domain_fw_enforced_policy_rule_destination object, const char *kind,
+    size_t *cursor, bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "port-lists", NULL, kind, cursor, target, error);
+}
+/** addresses. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_destination_get_addresses(
+    bigip_net_route_domain_fw_enforced_policy_rule_destination object, const char *name,
+    bigip_net_route_domain_fw_enforced_policy_rule_destination_address *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "addresses",
+                             "net/route-domain/fw-enforced-policy-rules/destination/addresses",
+                             name, &block->object, error);
+}
+/** addresses. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_destination_next_addresses(
+    bigip_net_route_domain_fw_enforced_policy_rule_destination object, size_t *cursor,
+    bigip_net_route_domain_fw_enforced_policy_rule_destination_address *block,
+    bigip_error **error) {
+    return bigip_model_next_block(object.object, "addresses",
+                                  "net/route-domain/fw-enforced-policy-rules/destination/addresses",
+                                  cursor, &block->object, error);
+}
+/** fqdns. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_destination_get_fqdns(
+    bigip_net_route_domain_fw_enforced_policy_rule_destination object, const char *name,
+    bigip_net_route_domain_fw_enforced_policy_rule_destination_fqdns *block, bigip_error **error) {
+    return bigip_model_block(object.object, "fqdns",
+                             "net/route-domain/fw-enforced-policy-rules/destination/fqdns", name,
+                             &block->object, error);
+}
+/** fqdns. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_destination_next_fqdns(
+    bigip_net_route_domain_fw_enforced_policy_rule_destination object, size_t *cursor,
+    bigip_net_route_domain_fw_enforced_policy_rule_destination_fqdns *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "fqdns",
+                                  "net/route-domain/fw-enforced-policy-rules/destination/fqdns",
+                                  cursor, &block->object, error);
+}
+/** geo. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_destination_get_geo(
+    bigip_net_route_domain_fw_enforced_policy_rule_destination object, const char *name,
+    bigip_net_route_domain_fw_enforced_policy_rule_destination_geo *block, bigip_error **error) {
+    return bigip_model_block(object.object, "geo",
+                             "net/route-domain/fw-enforced-policy-rules/destination/geo", name,
+                             &block->object, error);
+}
+/** geo. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_destination_next_geo(
+    bigip_net_route_domain_fw_enforced_policy_rule_destination object, size_t *cursor,
+    bigip_net_route_domain_fw_enforced_policy_rule_destination_geo *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "geo",
+                                  "net/route-domain/fw-enforced-policy-rules/destination/geo",
+                                  cursor, &block->object, error);
+}
+/** ports. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_destination_get_ports(
+    bigip_net_route_domain_fw_enforced_policy_rule_destination object, const char *name,
+    bigip_net_route_domain_fw_enforced_policy_rule_destination_port *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ports",
+                             "net/route-domain/fw-enforced-policy-rules/destination/ports", name,
+                             &block->object, error);
+}
+/** ports. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_destination_next_ports(
+    bigip_net_route_domain_fw_enforced_policy_rule_destination object, size_t *cursor,
+    bigip_net_route_domain_fw_enforced_policy_rule_destination_port *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "ports",
+                                  "net/route-domain/fw-enforced-policy-rules/destination/ports",
+                                  cursor, &block->object, error);
+}
+
+// net/route-domain/fw-enforced-policy-rules/destination/addresses
+
+/** The kind `net/route-domain/fw-enforced-policy-rules/destination/addresses`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_DESTINATION_ADDRESS_KIND                    \
+    "net/route-domain/fw-enforced-policy-rules/destination/addresses"
+/** The access to `net/route-domain/fw-enforced-policy-rules/destination/addresses`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_DESTINATION_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-enforced-policy-rules/destination/addresses`. */
+static inline bool bigip_net_route_domain_fw_enforced_policy_rule_destination_address_of(
+    bigip_object any, bigip_net_route_domain_fw_enforced_policy_rule_destination_address *object) {
+    return bigip_model_of(any, "net/route-domain/fw-enforced-policy-rules/destination/addresses",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_destination_address_get_app_service(
+    bigip_net_route_domain_fw_enforced_policy_rule_destination_address object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_destination_address_get_app_service_name(
+    bigip_net_route_domain_fw_enforced_policy_rule_destination_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_destination_address_get_description(
+    bigip_net_route_domain_fw_enforced_policy_rule_destination_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-enforced-policy-rules/destination/fqdns
+
+/** The kind `net/route-domain/fw-enforced-policy-rules/destination/fqdns`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_DESTINATION_FQDNS_KIND                      \
+    "net/route-domain/fw-enforced-policy-rules/destination/fqdns"
+/** The access to `net/route-domain/fw-enforced-policy-rules/destination/fqdns`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_DESTINATION_FQDNS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-enforced-policy-rules/destination/fqdns`. */
+static inline bool bigip_net_route_domain_fw_enforced_policy_rule_destination_fqdns_of(
+    bigip_object any, bigip_net_route_domain_fw_enforced_policy_rule_destination_fqdns *object) {
+    return bigip_model_of(any, "net/route-domain/fw-enforced-policy-rules/destination/fqdns",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_destination_fqdns_get_app_service(
+    bigip_net_route_domain_fw_enforced_policy_rule_destination_fqdns object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_destination_fqdns_get_app_service_name(
+    bigip_net_route_domain_fw_enforced_policy_rule_destination_fqdns object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_destination_fqdns_get_description(
+    bigip_net_route_domain_fw_enforced_policy_rule_destination_fqdns object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-enforced-policy-rules/destination/geo
+
+/** The kind `net/route-domain/fw-enforced-policy-rules/destination/geo`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_DESTINATION_GEO_KIND                        \
+    "net/route-domain/fw-enforced-policy-rules/destination/geo"
+/** The access to `net/route-domain/fw-enforced-policy-rules/destination/geo`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_DESTINATION_GEO_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-enforced-policy-rules/destination/geo`. */
+static inline bool bigip_net_route_domain_fw_enforced_policy_rule_destination_geo_of(
+    bigip_object any, bigip_net_route_domain_fw_enforced_policy_rule_destination_geo *object) {
+    return bigip_model_of(any, "net/route-domain/fw-enforced-policy-rules/destination/geo",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_destination_geo_get_app_service(
+    bigip_net_route_domain_fw_enforced_policy_rule_destination_geo object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_destination_geo_get_app_service_name(
+    bigip_net_route_domain_fw_enforced_policy_rule_destination_geo object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_destination_geo_get_description(
+    bigip_net_route_domain_fw_enforced_policy_rule_destination_geo object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-enforced-policy-rules/destination/ports
+
+/** The kind `net/route-domain/fw-enforced-policy-rules/destination/ports`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_DESTINATION_PORT_KIND                       \
+    "net/route-domain/fw-enforced-policy-rules/destination/ports"
+/** The access to `net/route-domain/fw-enforced-policy-rules/destination/ports`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_DESTINATION_PORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-enforced-policy-rules/destination/ports`. */
+static inline bool bigip_net_route_domain_fw_enforced_policy_rule_destination_port_of(
+    bigip_object any, bigip_net_route_domain_fw_enforced_policy_rule_destination_port *object) {
+    return bigip_model_of(any, "net/route-domain/fw-enforced-policy-rules/destination/ports",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_destination_port_get_app_service(
+    bigip_net_route_domain_fw_enforced_policy_rule_destination_port object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_destination_port_get_app_service_name(
+    bigip_net_route_domain_fw_enforced_policy_rule_destination_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_destination_port_get_description(
+    bigip_net_route_domain_fw_enforced_policy_rule_destination_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-enforced-policy-rules/icmp
+
+/** The kind `net/route-domain/fw-enforced-policy-rules/icmp`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_ICMP_KIND                                   \
+    "net/route-domain/fw-enforced-policy-rules/icmp"
+/** The access to `net/route-domain/fw-enforced-policy-rules/icmp`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_ICMP_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-enforced-policy-rules/icmp`. */
+static inline bool bigip_net_route_domain_fw_enforced_policy_rule_icmp_of(
+    bigip_object any, bigip_net_route_domain_fw_enforced_policy_rule_icmp *object) {
+    return bigip_model_of(any, "net/route-domain/fw-enforced-policy-rules/icmp", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_icmp_get_app_service(
+    bigip_net_route_domain_fw_enforced_policy_rule_icmp object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_icmp_get_app_service_name(
+    bigip_net_route_domain_fw_enforced_policy_rule_icmp object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_icmp_get_description(
+    bigip_net_route_domain_fw_enforced_policy_rule_icmp object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-enforced-policy-rules/source
+
+/** The kind `net/route-domain/fw-enforced-policy-rules/source`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_SOURCE_KIND                                 \
+    "net/route-domain/fw-enforced-policy-rules/source"
+/** The access to `net/route-domain/fw-enforced-policy-rules/source`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_SOURCE_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-enforced-policy-rules/source`. */
+static inline bool bigip_net_route_domain_fw_enforced_policy_rule_source_of(
+    bigip_object any, bigip_net_route_domain_fw_enforced_policy_rule_source *object) {
+    return bigip_model_of(any, "net/route-domain/fw-enforced-policy-rules/source", &object->object);
+}
+/** address-lists. It gives the links, with the name of each target. bigip_links_count() counts
+ * them. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_source_get_address_lists(
+    bigip_net_route_domain_fw_enforced_policy_rule_source object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "address-lists", NULL, value, error);
+}
+/** The next target of `address-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_source_next_address_lists(
+    bigip_net_route_domain_fw_enforced_policy_rule_source object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "address-lists", NULL, kind, cursor, target, error);
+}
+/** port-lists. It gives the links, with the name of each target. bigip_links_count() counts them.
+ */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_source_get_port_lists(
+    bigip_net_route_domain_fw_enforced_policy_rule_source object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "port-lists", NULL, value, error);
+}
+/** The next target of `port-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_source_next_port_lists(
+    bigip_net_route_domain_fw_enforced_policy_rule_source object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "port-lists", NULL, kind, cursor, target, error);
+}
+/** vlans. It gives the links, with the name of each target. bigip_links_count() counts them. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_source_get_vlans(
+    bigip_net_route_domain_fw_enforced_policy_rule_source object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "vlans", NULL, value, error);
+}
+/** The next target of `vlans`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ * Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_source_next_vlans(
+    bigip_net_route_domain_fw_enforced_policy_rule_source object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "vlans", NULL, kind, cursor, target, error);
+}
+/** addresses. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_source_get_addresses(
+    bigip_net_route_domain_fw_enforced_policy_rule_source object, const char *name,
+    bigip_net_route_domain_fw_enforced_policy_rule_source_address *block, bigip_error **error) {
+    return bigip_model_block(object.object, "addresses",
+                             "net/route-domain/fw-enforced-policy-rules/source/addresses", name,
+                             &block->object, error);
+}
+/** addresses. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_source_next_addresses(
+    bigip_net_route_domain_fw_enforced_policy_rule_source object, size_t *cursor,
+    bigip_net_route_domain_fw_enforced_policy_rule_source_address *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "addresses",
+                                  "net/route-domain/fw-enforced-policy-rules/source/addresses",
+                                  cursor, &block->object, error);
+}
+/** fqdns. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_source_get_fqdns(
+    bigip_net_route_domain_fw_enforced_policy_rule_source object, const char *name,
+    bigip_net_route_domain_fw_enforced_policy_rule_source_fqdns *block, bigip_error **error) {
+    return bigip_model_block(object.object, "fqdns",
+                             "net/route-domain/fw-enforced-policy-rules/source/fqdns", name,
+                             &block->object, error);
+}
+/** fqdns. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_source_next_fqdns(
+    bigip_net_route_domain_fw_enforced_policy_rule_source object, size_t *cursor,
+    bigip_net_route_domain_fw_enforced_policy_rule_source_fqdns *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "fqdns",
+                                  "net/route-domain/fw-enforced-policy-rules/source/fqdns", cursor,
+                                  &block->object, error);
+}
+/** geo. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_source_get_geo(
+    bigip_net_route_domain_fw_enforced_policy_rule_source object, const char *name,
+    bigip_net_route_domain_fw_enforced_policy_rule_source_geo *block, bigip_error **error) {
+    return bigip_model_block(object.object, "geo",
+                             "net/route-domain/fw-enforced-policy-rules/source/geo", name,
+                             &block->object, error);
+}
+/** geo. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_source_next_geo(
+    bigip_net_route_domain_fw_enforced_policy_rule_source object, size_t *cursor,
+    bigip_net_route_domain_fw_enforced_policy_rule_source_geo *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "geo",
+                                  "net/route-domain/fw-enforced-policy-rules/source/geo", cursor,
+                                  &block->object, error);
+}
+/** ports. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_source_get_ports(
+    bigip_net_route_domain_fw_enforced_policy_rule_source object, const char *name,
+    bigip_net_route_domain_fw_enforced_policy_rule_source_port *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ports",
+                             "net/route-domain/fw-enforced-policy-rules/source/ports", name,
+                             &block->object, error);
+}
+/** ports. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_source_next_ports(
+    bigip_net_route_domain_fw_enforced_policy_rule_source object, size_t *cursor,
+    bigip_net_route_domain_fw_enforced_policy_rule_source_port *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "ports",
+                                  "net/route-domain/fw-enforced-policy-rules/source/ports", cursor,
+                                  &block->object, error);
+}
+/** identity. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_source_get_identity(
+    bigip_net_route_domain_fw_enforced_policy_rule_source object,
+    bigip_net_route_domain_fw_enforced_policy_rule_source_identity *block, bigip_error **error) {
+    return bigip_model_block(object.object, "identity",
+                             "net/route-domain/fw-enforced-policy-rules/source/identity", NULL,
+                             &block->object, error);
+}
+
+// net/route-domain/fw-enforced-policy-rules/source/addresses
+
+/** The kind `net/route-domain/fw-enforced-policy-rules/source/addresses`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_SOURCE_ADDRESS_KIND                         \
+    "net/route-domain/fw-enforced-policy-rules/source/addresses"
+/** The access to `net/route-domain/fw-enforced-policy-rules/source/addresses`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_SOURCE_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-enforced-policy-rules/source/addresses`. */
+static inline bool bigip_net_route_domain_fw_enforced_policy_rule_source_address_of(
+    bigip_object any, bigip_net_route_domain_fw_enforced_policy_rule_source_address *object) {
+    return bigip_model_of(any, "net/route-domain/fw-enforced-policy-rules/source/addresses",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_source_address_get_app_service(
+    bigip_net_route_domain_fw_enforced_policy_rule_source_address object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_source_address_get_app_service_name(
+    bigip_net_route_domain_fw_enforced_policy_rule_source_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_source_address_get_description(
+    bigip_net_route_domain_fw_enforced_policy_rule_source_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-enforced-policy-rules/source/fqdns
+
+/** The kind `net/route-domain/fw-enforced-policy-rules/source/fqdns`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_SOURCE_FQDNS_KIND                           \
+    "net/route-domain/fw-enforced-policy-rules/source/fqdns"
+/** The access to `net/route-domain/fw-enforced-policy-rules/source/fqdns`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_SOURCE_FQDNS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-enforced-policy-rules/source/fqdns`. */
+static inline bool bigip_net_route_domain_fw_enforced_policy_rule_source_fqdns_of(
+    bigip_object any, bigip_net_route_domain_fw_enforced_policy_rule_source_fqdns *object) {
+    return bigip_model_of(any, "net/route-domain/fw-enforced-policy-rules/source/fqdns",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_source_fqdns_get_app_service(
+    bigip_net_route_domain_fw_enforced_policy_rule_source_fqdns object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_source_fqdns_get_app_service_name(
+    bigip_net_route_domain_fw_enforced_policy_rule_source_fqdns object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_source_fqdns_get_description(
+    bigip_net_route_domain_fw_enforced_policy_rule_source_fqdns object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-enforced-policy-rules/source/geo
+
+/** The kind `net/route-domain/fw-enforced-policy-rules/source/geo`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_SOURCE_GEO_KIND                             \
+    "net/route-domain/fw-enforced-policy-rules/source/geo"
+/** The access to `net/route-domain/fw-enforced-policy-rules/source/geo`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_SOURCE_GEO_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-enforced-policy-rules/source/geo`. */
+static inline bool bigip_net_route_domain_fw_enforced_policy_rule_source_geo_of(
+    bigip_object any, bigip_net_route_domain_fw_enforced_policy_rule_source_geo *object) {
+    return bigip_model_of(any, "net/route-domain/fw-enforced-policy-rules/source/geo",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_source_geo_get_app_service(
+    bigip_net_route_domain_fw_enforced_policy_rule_source_geo object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_source_geo_get_app_service_name(
+    bigip_net_route_domain_fw_enforced_policy_rule_source_geo object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_source_geo_get_description(
+    bigip_net_route_domain_fw_enforced_policy_rule_source_geo object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-enforced-policy-rules/source/identity
+
+/** The kind `net/route-domain/fw-enforced-policy-rules/source/identity`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_KIND                        \
+    "net/route-domain/fw-enforced-policy-rules/source/identity"
+/** The access to `net/route-domain/fw-enforced-policy-rules/source/identity`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-enforced-policy-rules/source/identity`. */
+static inline bool bigip_net_route_domain_fw_enforced_policy_rule_source_identity_of(
+    bigip_object any, bigip_net_route_domain_fw_enforced_policy_rule_source_identity *object) {
+    return bigip_model_of(any, "net/route-domain/fw-enforced-policy-rules/source/identity",
+                          &object->object);
+}
+/** subscriber-groups. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_source_identity_get_subscriber_groups(
+    bigip_net_route_domain_fw_enforced_policy_rule_source_identity object, const char *name,
+    bigip_net_route_domain_fw_enforced_policy_rule_source_identity_subscriber_group *block,
+    bigip_error **error) {
+    return bigip_model_block(
+        object.object, "subscriber-groups",
+        "net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups", name,
+        &block->object, error);
+}
+/** subscriber-groups. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_source_identity_next_subscriber_groups(
+    bigip_net_route_domain_fw_enforced_policy_rule_source_identity object, size_t *cursor,
+    bigip_net_route_domain_fw_enforced_policy_rule_source_identity_subscriber_group *block,
+    bigip_error **error) {
+    return bigip_model_next_block(
+        object.object, "subscriber-groups",
+        "net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups", cursor,
+        &block->object, error);
+}
+/** subscribers. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_source_identity_get_subscribers(
+    bigip_net_route_domain_fw_enforced_policy_rule_source_identity object, const char *name,
+    bigip_net_route_domain_fw_enforced_policy_rule_source_identity_subscriber *block,
+    bigip_error **error) {
+    return bigip_model_block(
+        object.object, "subscribers",
+        "net/route-domain/fw-enforced-policy-rules/source/identity/subscribers", name,
+        &block->object, error);
+}
+/** subscribers. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_source_identity_next_subscribers(
+    bigip_net_route_domain_fw_enforced_policy_rule_source_identity object, size_t *cursor,
+    bigip_net_route_domain_fw_enforced_policy_rule_source_identity_subscriber *block,
+    bigip_error **error) {
+    return bigip_model_next_block(
+        object.object, "subscribers",
+        "net/route-domain/fw-enforced-policy-rules/source/identity/subscribers", cursor,
+        &block->object, error);
+}
+/** user-groups. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_source_identity_get_user_groups(
+    bigip_net_route_domain_fw_enforced_policy_rule_source_identity object, const char *name,
+    bigip_net_route_domain_fw_enforced_policy_rule_source_identity_user_group *block,
+    bigip_error **error) {
+    return bigip_model_block(
+        object.object, "user-groups",
+        "net/route-domain/fw-enforced-policy-rules/source/identity/user-groups", name,
+        &block->object, error);
+}
+/** user-groups. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_source_identity_next_user_groups(
+    bigip_net_route_domain_fw_enforced_policy_rule_source_identity object, size_t *cursor,
+    bigip_net_route_domain_fw_enforced_policy_rule_source_identity_user_group *block,
+    bigip_error **error) {
+    return bigip_model_next_block(
+        object.object, "user-groups",
+        "net/route-domain/fw-enforced-policy-rules/source/identity/user-groups", cursor,
+        &block->object, error);
+}
+/** users. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_source_identity_get_users(
+    bigip_net_route_domain_fw_enforced_policy_rule_source_identity object, const char *name,
+    bigip_net_route_domain_fw_enforced_policy_rule_source_identity_user *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "users",
+                             "net/route-domain/fw-enforced-policy-rules/source/identity/users",
+                             name, &block->object, error);
+}
+/** users. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_source_identity_next_users(
+    bigip_net_route_domain_fw_enforced_policy_rule_source_identity object, size_t *cursor,
+    bigip_net_route_domain_fw_enforced_policy_rule_source_identity_user *block,
+    bigip_error **error) {
+    return bigip_model_next_block(object.object, "users",
+                                  "net/route-domain/fw-enforced-policy-rules/source/identity/users",
+                                  cursor, &block->object, error);
+}
+
+// net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups
+
+/** The kind `net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_SUBSCRIBER_GROUP_KIND       \
+    "net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups"
+/** The access to `net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups`:
+ * `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_SUBSCRIBER_GROUP_ACCESS     \
+    "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups`. */
+static inline bool
+bigip_net_route_domain_fw_enforced_policy_rule_source_identity_subscriber_group_of(
+    bigip_object any,
+    bigip_net_route_domain_fw_enforced_policy_rule_source_identity_subscriber_group *object) {
+    return bigip_model_of(
+        any, "net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups",
+        &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_source_identity_subscriber_group_get_description(
+    bigip_net_route_domain_fw_enforced_policy_rule_source_identity_subscriber_group object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-enforced-policy-rules/source/identity/subscribers
+
+/** The kind `net/route-domain/fw-enforced-policy-rules/source/identity/subscribers`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_SUBSCRIBER_KIND             \
+    "net/route-domain/fw-enforced-policy-rules/source/identity/subscribers"
+/** The access to `net/route-domain/fw-enforced-policy-rules/source/identity/subscribers`: `read`.
+ */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_SUBSCRIBER_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-enforced-policy-rules/source/identity/subscribers`. */
+static inline bool bigip_net_route_domain_fw_enforced_policy_rule_source_identity_subscriber_of(
+    bigip_object any,
+    bigip_net_route_domain_fw_enforced_policy_rule_source_identity_subscriber *object) {
+    return bigip_model_of(any,
+                          "net/route-domain/fw-enforced-policy-rules/source/identity/subscribers",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_source_identity_subscriber_get_description(
+    bigip_net_route_domain_fw_enforced_policy_rule_source_identity_subscriber object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-enforced-policy-rules/source/identity/user-groups
+
+/** The kind `net/route-domain/fw-enforced-policy-rules/source/identity/user-groups`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_USER_GROUP_KIND             \
+    "net/route-domain/fw-enforced-policy-rules/source/identity/user-groups"
+/** The access to `net/route-domain/fw-enforced-policy-rules/source/identity/user-groups`: `read`.
+ */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_USER_GROUP_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-enforced-policy-rules/source/identity/user-groups`. */
+static inline bool bigip_net_route_domain_fw_enforced_policy_rule_source_identity_user_group_of(
+    bigip_object any,
+    bigip_net_route_domain_fw_enforced_policy_rule_source_identity_user_group *object) {
+    return bigip_model_of(any,
+                          "net/route-domain/fw-enforced-policy-rules/source/identity/user-groups",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_source_identity_user_group_get_description(
+    bigip_net_route_domain_fw_enforced_policy_rule_source_identity_user_group object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-enforced-policy-rules/source/identity/users
+
+/** The kind `net/route-domain/fw-enforced-policy-rules/source/identity/users`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_USER_KIND                   \
+    "net/route-domain/fw-enforced-policy-rules/source/identity/users"
+/** The access to `net/route-domain/fw-enforced-policy-rules/source/identity/users`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_USER_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-enforced-policy-rules/source/identity/users`. */
+static inline bool bigip_net_route_domain_fw_enforced_policy_rule_source_identity_user_of(
+    bigip_object any, bigip_net_route_domain_fw_enforced_policy_rule_source_identity_user *object) {
+    return bigip_model_of(any, "net/route-domain/fw-enforced-policy-rules/source/identity/users",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_source_identity_user_get_description(
+    bigip_net_route_domain_fw_enforced_policy_rule_source_identity_user object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-enforced-policy-rules/source/ports
+
+/** The kind `net/route-domain/fw-enforced-policy-rules/source/ports`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_SOURCE_PORT_KIND                            \
+    "net/route-domain/fw-enforced-policy-rules/source/ports"
+/** The access to `net/route-domain/fw-enforced-policy-rules/source/ports`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_ENFORCED_POLICY_RULE_SOURCE_PORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-enforced-policy-rules/source/ports`. */
+static inline bool bigip_net_route_domain_fw_enforced_policy_rule_source_port_of(
+    bigip_object any, bigip_net_route_domain_fw_enforced_policy_rule_source_port *object) {
+    return bigip_model_of(any, "net/route-domain/fw-enforced-policy-rules/source/ports",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_source_port_get_app_service(
+    bigip_net_route_domain_fw_enforced_policy_rule_source_port object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_route_domain_fw_enforced_policy_rule_source_port_get_app_service_name(
+    bigip_net_route_domain_fw_enforced_policy_rule_source_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_route_domain_fw_enforced_policy_rule_source_port_get_description(
+    bigip_net_route_domain_fw_enforced_policy_rule_source_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
 
 // net/route-domain/fw-staged-policy-rules
 
@@ -7764,6 +9874,776 @@ static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_get_virtual
     bigip_net_route_domain_fw_staged_policy_rule object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "virtual-server", value, error);
 }
+/** destination. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_get_destination(
+    bigip_net_route_domain_fw_staged_policy_rule object,
+    bigip_net_route_domain_fw_staged_policy_rule_destination *block, bigip_error **error) {
+    return bigip_model_block(object.object, "destination",
+                             "net/route-domain/fw-staged-policy-rules/destination", NULL,
+                             &block->object, error);
+}
+/** source. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_get_source(
+    bigip_net_route_domain_fw_staged_policy_rule object,
+    bigip_net_route_domain_fw_staged_policy_rule_source *block, bigip_error **error) {
+    return bigip_model_block(object.object, "source",
+                             "net/route-domain/fw-staged-policy-rules/source", NULL, &block->object,
+                             error);
+}
+/** icmp. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_get_icmp(
+    bigip_net_route_domain_fw_staged_policy_rule object, const char *name,
+    bigip_net_route_domain_fw_staged_policy_rule_icmp *block, bigip_error **error) {
+    return bigip_model_block(object.object, "icmp", "net/route-domain/fw-staged-policy-rules/icmp",
+                             name, &block->object, error);
+}
+/** icmp. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_next_icmp(
+    bigip_net_route_domain_fw_staged_policy_rule object, size_t *cursor,
+    bigip_net_route_domain_fw_staged_policy_rule_icmp *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "icmp",
+                                  "net/route-domain/fw-staged-policy-rules/icmp", cursor,
+                                  &block->object, error);
+}
+
+// net/route-domain/fw-staged-policy-rules/destination
+
+/** The kind `net/route-domain/fw-staged-policy-rules/destination`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_DESTINATION_KIND                              \
+    "net/route-domain/fw-staged-policy-rules/destination"
+/** The access to `net/route-domain/fw-staged-policy-rules/destination`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_DESTINATION_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-staged-policy-rules/destination`. */
+static inline bool bigip_net_route_domain_fw_staged_policy_rule_destination_of(
+    bigip_object any, bigip_net_route_domain_fw_staged_policy_rule_destination *object) {
+    return bigip_model_of(any, "net/route-domain/fw-staged-policy-rules/destination",
+                          &object->object);
+}
+/** address-lists. It gives the links, with the name of each target. bigip_links_count() counts
+ * them. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_destination_get_address_lists(
+    bigip_net_route_domain_fw_staged_policy_rule_destination object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "address-lists", NULL, value, error);
+}
+/** The next target of `address-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_destination_next_address_lists(
+    bigip_net_route_domain_fw_staged_policy_rule_destination object, const char *kind,
+    size_t *cursor, bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "address-lists", NULL, kind, cursor, target, error);
+}
+/** port-lists. It gives the links, with the name of each target. bigip_links_count() counts them.
+ */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_destination_get_port_lists(
+    bigip_net_route_domain_fw_staged_policy_rule_destination object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "port-lists", NULL, value, error);
+}
+/** The next target of `port-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_destination_next_port_lists(
+    bigip_net_route_domain_fw_staged_policy_rule_destination object, const char *kind,
+    size_t *cursor, bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "port-lists", NULL, kind, cursor, target, error);
+}
+/** addresses. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_destination_get_addresses(
+    bigip_net_route_domain_fw_staged_policy_rule_destination object, const char *name,
+    bigip_net_route_domain_fw_staged_policy_rule_destination_address *block, bigip_error **error) {
+    return bigip_model_block(object.object, "addresses",
+                             "net/route-domain/fw-staged-policy-rules/destination/addresses", name,
+                             &block->object, error);
+}
+/** addresses. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_destination_next_addresses(
+    bigip_net_route_domain_fw_staged_policy_rule_destination object, size_t *cursor,
+    bigip_net_route_domain_fw_staged_policy_rule_destination_address *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "addresses",
+                                  "net/route-domain/fw-staged-policy-rules/destination/addresses",
+                                  cursor, &block->object, error);
+}
+/** fqdns. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_destination_get_fqdns(
+    bigip_net_route_domain_fw_staged_policy_rule_destination object, const char *name,
+    bigip_net_route_domain_fw_staged_policy_rule_destination_fqdns *block, bigip_error **error) {
+    return bigip_model_block(object.object, "fqdns",
+                             "net/route-domain/fw-staged-policy-rules/destination/fqdns", name,
+                             &block->object, error);
+}
+/** fqdns. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_destination_next_fqdns(
+    bigip_net_route_domain_fw_staged_policy_rule_destination object, size_t *cursor,
+    bigip_net_route_domain_fw_staged_policy_rule_destination_fqdns *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "fqdns",
+                                  "net/route-domain/fw-staged-policy-rules/destination/fqdns",
+                                  cursor, &block->object, error);
+}
+/** geo. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_destination_get_geo(
+    bigip_net_route_domain_fw_staged_policy_rule_destination object, const char *name,
+    bigip_net_route_domain_fw_staged_policy_rule_destination_geo *block, bigip_error **error) {
+    return bigip_model_block(object.object, "geo",
+                             "net/route-domain/fw-staged-policy-rules/destination/geo", name,
+                             &block->object, error);
+}
+/** geo. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_destination_next_geo(
+    bigip_net_route_domain_fw_staged_policy_rule_destination object, size_t *cursor,
+    bigip_net_route_domain_fw_staged_policy_rule_destination_geo *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "geo",
+                                  "net/route-domain/fw-staged-policy-rules/destination/geo", cursor,
+                                  &block->object, error);
+}
+/** ports. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_destination_get_ports(
+    bigip_net_route_domain_fw_staged_policy_rule_destination object, const char *name,
+    bigip_net_route_domain_fw_staged_policy_rule_destination_port *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ports",
+                             "net/route-domain/fw-staged-policy-rules/destination/ports", name,
+                             &block->object, error);
+}
+/** ports. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_destination_next_ports(
+    bigip_net_route_domain_fw_staged_policy_rule_destination object, size_t *cursor,
+    bigip_net_route_domain_fw_staged_policy_rule_destination_port *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "ports",
+                                  "net/route-domain/fw-staged-policy-rules/destination/ports",
+                                  cursor, &block->object, error);
+}
+
+// net/route-domain/fw-staged-policy-rules/destination/addresses
+
+/** The kind `net/route-domain/fw-staged-policy-rules/destination/addresses`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_DESTINATION_ADDRESS_KIND                      \
+    "net/route-domain/fw-staged-policy-rules/destination/addresses"
+/** The access to `net/route-domain/fw-staged-policy-rules/destination/addresses`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_DESTINATION_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-staged-policy-rules/destination/addresses`. */
+static inline bool bigip_net_route_domain_fw_staged_policy_rule_destination_address_of(
+    bigip_object any, bigip_net_route_domain_fw_staged_policy_rule_destination_address *object) {
+    return bigip_model_of(any, "net/route-domain/fw-staged-policy-rules/destination/addresses",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_net_route_domain_fw_staged_policy_rule_destination_address_get_app_service(
+    bigip_net_route_domain_fw_staged_policy_rule_destination_address object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_route_domain_fw_staged_policy_rule_destination_address_get_app_service_name(
+    bigip_net_route_domain_fw_staged_policy_rule_destination_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got
+bigip_net_route_domain_fw_staged_policy_rule_destination_address_get_description(
+    bigip_net_route_domain_fw_staged_policy_rule_destination_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-staged-policy-rules/destination/fqdns
+
+/** The kind `net/route-domain/fw-staged-policy-rules/destination/fqdns`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_DESTINATION_FQDNS_KIND                        \
+    "net/route-domain/fw-staged-policy-rules/destination/fqdns"
+/** The access to `net/route-domain/fw-staged-policy-rules/destination/fqdns`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_DESTINATION_FQDNS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-staged-policy-rules/destination/fqdns`. */
+static inline bool bigip_net_route_domain_fw_staged_policy_rule_destination_fqdns_of(
+    bigip_object any, bigip_net_route_domain_fw_staged_policy_rule_destination_fqdns *object) {
+    return bigip_model_of(any, "net/route-domain/fw-staged-policy-rules/destination/fqdns",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_net_route_domain_fw_staged_policy_rule_destination_fqdns_get_app_service(
+    bigip_net_route_domain_fw_staged_policy_rule_destination_fqdns object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_route_domain_fw_staged_policy_rule_destination_fqdns_get_app_service_name(
+    bigip_net_route_domain_fw_staged_policy_rule_destination_fqdns object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got
+bigip_net_route_domain_fw_staged_policy_rule_destination_fqdns_get_description(
+    bigip_net_route_domain_fw_staged_policy_rule_destination_fqdns object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-staged-policy-rules/destination/geo
+
+/** The kind `net/route-domain/fw-staged-policy-rules/destination/geo`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_DESTINATION_GEO_KIND                          \
+    "net/route-domain/fw-staged-policy-rules/destination/geo"
+/** The access to `net/route-domain/fw-staged-policy-rules/destination/geo`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_DESTINATION_GEO_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-staged-policy-rules/destination/geo`. */
+static inline bool bigip_net_route_domain_fw_staged_policy_rule_destination_geo_of(
+    bigip_object any, bigip_net_route_domain_fw_staged_policy_rule_destination_geo *object) {
+    return bigip_model_of(any, "net/route-domain/fw-staged-policy-rules/destination/geo",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_net_route_domain_fw_staged_policy_rule_destination_geo_get_app_service(
+    bigip_net_route_domain_fw_staged_policy_rule_destination_geo object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_route_domain_fw_staged_policy_rule_destination_geo_get_app_service_name(
+    bigip_net_route_domain_fw_staged_policy_rule_destination_geo object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got
+bigip_net_route_domain_fw_staged_policy_rule_destination_geo_get_description(
+    bigip_net_route_domain_fw_staged_policy_rule_destination_geo object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-staged-policy-rules/destination/ports
+
+/** The kind `net/route-domain/fw-staged-policy-rules/destination/ports`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_DESTINATION_PORT_KIND                         \
+    "net/route-domain/fw-staged-policy-rules/destination/ports"
+/** The access to `net/route-domain/fw-staged-policy-rules/destination/ports`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_DESTINATION_PORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-staged-policy-rules/destination/ports`. */
+static inline bool bigip_net_route_domain_fw_staged_policy_rule_destination_port_of(
+    bigip_object any, bigip_net_route_domain_fw_staged_policy_rule_destination_port *object) {
+    return bigip_model_of(any, "net/route-domain/fw-staged-policy-rules/destination/ports",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_net_route_domain_fw_staged_policy_rule_destination_port_get_app_service(
+    bigip_net_route_domain_fw_staged_policy_rule_destination_port object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_route_domain_fw_staged_policy_rule_destination_port_get_app_service_name(
+    bigip_net_route_domain_fw_staged_policy_rule_destination_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got
+bigip_net_route_domain_fw_staged_policy_rule_destination_port_get_description(
+    bigip_net_route_domain_fw_staged_policy_rule_destination_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-staged-policy-rules/icmp
+
+/** The kind `net/route-domain/fw-staged-policy-rules/icmp`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_ICMP_KIND                                     \
+    "net/route-domain/fw-staged-policy-rules/icmp"
+/** The access to `net/route-domain/fw-staged-policy-rules/icmp`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_ICMP_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/route-domain/fw-staged-policy-rules/icmp`.
+ */
+static inline bool bigip_net_route_domain_fw_staged_policy_rule_icmp_of(
+    bigip_object any, bigip_net_route_domain_fw_staged_policy_rule_icmp *object) {
+    return bigip_model_of(any, "net/route-domain/fw-staged-policy-rules/icmp", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_icmp_get_app_service(
+    bigip_net_route_domain_fw_staged_policy_rule_icmp object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_icmp_get_app_service_name(
+    bigip_net_route_domain_fw_staged_policy_rule_icmp object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_icmp_get_description(
+    bigip_net_route_domain_fw_staged_policy_rule_icmp object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-staged-policy-rules/source
+
+/** The kind `net/route-domain/fw-staged-policy-rules/source`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_SOURCE_KIND                                   \
+    "net/route-domain/fw-staged-policy-rules/source"
+/** The access to `net/route-domain/fw-staged-policy-rules/source`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_SOURCE_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-staged-policy-rules/source`. */
+static inline bool bigip_net_route_domain_fw_staged_policy_rule_source_of(
+    bigip_object any, bigip_net_route_domain_fw_staged_policy_rule_source *object) {
+    return bigip_model_of(any, "net/route-domain/fw-staged-policy-rules/source", &object->object);
+}
+/** address-lists. It gives the links, with the name of each target. bigip_links_count() counts
+ * them. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_source_get_address_lists(
+    bigip_net_route_domain_fw_staged_policy_rule_source object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "address-lists", NULL, value, error);
+}
+/** The next target of `address-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_source_next_address_lists(
+    bigip_net_route_domain_fw_staged_policy_rule_source object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "address-lists", NULL, kind, cursor, target, error);
+}
+/** port-lists. It gives the links, with the name of each target. bigip_links_count() counts them.
+ */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_source_get_port_lists(
+    bigip_net_route_domain_fw_staged_policy_rule_source object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "port-lists", NULL, value, error);
+}
+/** The next target of `port-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_source_next_port_lists(
+    bigip_net_route_domain_fw_staged_policy_rule_source object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "port-lists", NULL, kind, cursor, target, error);
+}
+/** vlans. It gives the links, with the name of each target. bigip_links_count() counts them. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_source_get_vlans(
+    bigip_net_route_domain_fw_staged_policy_rule_source object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "vlans", NULL, value, error);
+}
+/** The next target of `vlans`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ * Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_source_next_vlans(
+    bigip_net_route_domain_fw_staged_policy_rule_source object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "vlans", NULL, kind, cursor, target, error);
+}
+/** addresses. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_source_get_addresses(
+    bigip_net_route_domain_fw_staged_policy_rule_source object, const char *name,
+    bigip_net_route_domain_fw_staged_policy_rule_source_address *block, bigip_error **error) {
+    return bigip_model_block(object.object, "addresses",
+                             "net/route-domain/fw-staged-policy-rules/source/addresses", name,
+                             &block->object, error);
+}
+/** addresses. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_source_next_addresses(
+    bigip_net_route_domain_fw_staged_policy_rule_source object, size_t *cursor,
+    bigip_net_route_domain_fw_staged_policy_rule_source_address *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "addresses",
+                                  "net/route-domain/fw-staged-policy-rules/source/addresses",
+                                  cursor, &block->object, error);
+}
+/** fqdns. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_source_get_fqdns(
+    bigip_net_route_domain_fw_staged_policy_rule_source object, const char *name,
+    bigip_net_route_domain_fw_staged_policy_rule_source_fqdns *block, bigip_error **error) {
+    return bigip_model_block(object.object, "fqdns",
+                             "net/route-domain/fw-staged-policy-rules/source/fqdns", name,
+                             &block->object, error);
+}
+/** fqdns. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_source_next_fqdns(
+    bigip_net_route_domain_fw_staged_policy_rule_source object, size_t *cursor,
+    bigip_net_route_domain_fw_staged_policy_rule_source_fqdns *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "fqdns",
+                                  "net/route-domain/fw-staged-policy-rules/source/fqdns", cursor,
+                                  &block->object, error);
+}
+/** geo. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_source_get_geo(
+    bigip_net_route_domain_fw_staged_policy_rule_source object, const char *name,
+    bigip_net_route_domain_fw_staged_policy_rule_source_geo *block, bigip_error **error) {
+    return bigip_model_block(object.object, "geo",
+                             "net/route-domain/fw-staged-policy-rules/source/geo", name,
+                             &block->object, error);
+}
+/** geo. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_source_next_geo(
+    bigip_net_route_domain_fw_staged_policy_rule_source object, size_t *cursor,
+    bigip_net_route_domain_fw_staged_policy_rule_source_geo *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "geo",
+                                  "net/route-domain/fw-staged-policy-rules/source/geo", cursor,
+                                  &block->object, error);
+}
+/** ports. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_source_get_ports(
+    bigip_net_route_domain_fw_staged_policy_rule_source object, const char *name,
+    bigip_net_route_domain_fw_staged_policy_rule_source_port *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ports",
+                             "net/route-domain/fw-staged-policy-rules/source/ports", name,
+                             &block->object, error);
+}
+/** ports. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_source_next_ports(
+    bigip_net_route_domain_fw_staged_policy_rule_source object, size_t *cursor,
+    bigip_net_route_domain_fw_staged_policy_rule_source_port *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "ports",
+                                  "net/route-domain/fw-staged-policy-rules/source/ports", cursor,
+                                  &block->object, error);
+}
+/** identity. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_source_get_identity(
+    bigip_net_route_domain_fw_staged_policy_rule_source object,
+    bigip_net_route_domain_fw_staged_policy_rule_source_identity *block, bigip_error **error) {
+    return bigip_model_block(object.object, "identity",
+                             "net/route-domain/fw-staged-policy-rules/source/identity", NULL,
+                             &block->object, error);
+}
+
+// net/route-domain/fw-staged-policy-rules/source/addresses
+
+/** The kind `net/route-domain/fw-staged-policy-rules/source/addresses`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_SOURCE_ADDRESS_KIND                           \
+    "net/route-domain/fw-staged-policy-rules/source/addresses"
+/** The access to `net/route-domain/fw-staged-policy-rules/source/addresses`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_SOURCE_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-staged-policy-rules/source/addresses`. */
+static inline bool bigip_net_route_domain_fw_staged_policy_rule_source_address_of(
+    bigip_object any, bigip_net_route_domain_fw_staged_policy_rule_source_address *object) {
+    return bigip_model_of(any, "net/route-domain/fw-staged-policy-rules/source/addresses",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_source_address_get_app_service(
+    bigip_net_route_domain_fw_staged_policy_rule_source_address object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_route_domain_fw_staged_policy_rule_source_address_get_app_service_name(
+    bigip_net_route_domain_fw_staged_policy_rule_source_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_source_address_get_description(
+    bigip_net_route_domain_fw_staged_policy_rule_source_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-staged-policy-rules/source/fqdns
+
+/** The kind `net/route-domain/fw-staged-policy-rules/source/fqdns`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_SOURCE_FQDNS_KIND                             \
+    "net/route-domain/fw-staged-policy-rules/source/fqdns"
+/** The access to `net/route-domain/fw-staged-policy-rules/source/fqdns`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_SOURCE_FQDNS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-staged-policy-rules/source/fqdns`. */
+static inline bool bigip_net_route_domain_fw_staged_policy_rule_source_fqdns_of(
+    bigip_object any, bigip_net_route_domain_fw_staged_policy_rule_source_fqdns *object) {
+    return bigip_model_of(any, "net/route-domain/fw-staged-policy-rules/source/fqdns",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_source_fqdns_get_app_service(
+    bigip_net_route_domain_fw_staged_policy_rule_source_fqdns object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_route_domain_fw_staged_policy_rule_source_fqdns_get_app_service_name(
+    bigip_net_route_domain_fw_staged_policy_rule_source_fqdns object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_source_fqdns_get_description(
+    bigip_net_route_domain_fw_staged_policy_rule_source_fqdns object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-staged-policy-rules/source/geo
+
+/** The kind `net/route-domain/fw-staged-policy-rules/source/geo`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_SOURCE_GEO_KIND                               \
+    "net/route-domain/fw-staged-policy-rules/source/geo"
+/** The access to `net/route-domain/fw-staged-policy-rules/source/geo`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_SOURCE_GEO_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-staged-policy-rules/source/geo`. */
+static inline bool bigip_net_route_domain_fw_staged_policy_rule_source_geo_of(
+    bigip_object any, bigip_net_route_domain_fw_staged_policy_rule_source_geo *object) {
+    return bigip_model_of(any, "net/route-domain/fw-staged-policy-rules/source/geo",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_source_geo_get_app_service(
+    bigip_net_route_domain_fw_staged_policy_rule_source_geo object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_route_domain_fw_staged_policy_rule_source_geo_get_app_service_name(
+    bigip_net_route_domain_fw_staged_policy_rule_source_geo object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_source_geo_get_description(
+    bigip_net_route_domain_fw_staged_policy_rule_source_geo object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-staged-policy-rules/source/identity
+
+/** The kind `net/route-domain/fw-staged-policy-rules/source/identity`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_KIND                          \
+    "net/route-domain/fw-staged-policy-rules/source/identity"
+/** The access to `net/route-domain/fw-staged-policy-rules/source/identity`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-staged-policy-rules/source/identity`. */
+static inline bool bigip_net_route_domain_fw_staged_policy_rule_source_identity_of(
+    bigip_object any, bigip_net_route_domain_fw_staged_policy_rule_source_identity *object) {
+    return bigip_model_of(any, "net/route-domain/fw-staged-policy-rules/source/identity",
+                          &object->object);
+}
+/** subscriber-groups. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_net_route_domain_fw_staged_policy_rule_source_identity_get_subscriber_groups(
+    bigip_net_route_domain_fw_staged_policy_rule_source_identity object, const char *name,
+    bigip_net_route_domain_fw_staged_policy_rule_source_identity_subscriber_group *block,
+    bigip_error **error) {
+    return bigip_model_block(
+        object.object, "subscriber-groups",
+        "net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups", name,
+        &block->object, error);
+}
+/** subscriber-groups. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_net_route_domain_fw_staged_policy_rule_source_identity_next_subscriber_groups(
+    bigip_net_route_domain_fw_staged_policy_rule_source_identity object, size_t *cursor,
+    bigip_net_route_domain_fw_staged_policy_rule_source_identity_subscriber_group *block,
+    bigip_error **error) {
+    return bigip_model_next_block(
+        object.object, "subscriber-groups",
+        "net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups", cursor,
+        &block->object, error);
+}
+/** subscribers. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_net_route_domain_fw_staged_policy_rule_source_identity_get_subscribers(
+    bigip_net_route_domain_fw_staged_policy_rule_source_identity object, const char *name,
+    bigip_net_route_domain_fw_staged_policy_rule_source_identity_subscriber *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "subscribers",
+                             "net/route-domain/fw-staged-policy-rules/source/identity/subscribers",
+                             name, &block->object, error);
+}
+/** subscribers. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_net_route_domain_fw_staged_policy_rule_source_identity_next_subscribers(
+    bigip_net_route_domain_fw_staged_policy_rule_source_identity object, size_t *cursor,
+    bigip_net_route_domain_fw_staged_policy_rule_source_identity_subscriber *block,
+    bigip_error **error) {
+    return bigip_model_next_block(
+        object.object, "subscribers",
+        "net/route-domain/fw-staged-policy-rules/source/identity/subscribers", cursor,
+        &block->object, error);
+}
+/** user-groups. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_net_route_domain_fw_staged_policy_rule_source_identity_get_user_groups(
+    bigip_net_route_domain_fw_staged_policy_rule_source_identity object, const char *name,
+    bigip_net_route_domain_fw_staged_policy_rule_source_identity_user_group *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "user-groups",
+                             "net/route-domain/fw-staged-policy-rules/source/identity/user-groups",
+                             name, &block->object, error);
+}
+/** user-groups. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_net_route_domain_fw_staged_policy_rule_source_identity_next_user_groups(
+    bigip_net_route_domain_fw_staged_policy_rule_source_identity object, size_t *cursor,
+    bigip_net_route_domain_fw_staged_policy_rule_source_identity_user_group *block,
+    bigip_error **error) {
+    return bigip_model_next_block(
+        object.object, "user-groups",
+        "net/route-domain/fw-staged-policy-rules/source/identity/user-groups", cursor,
+        &block->object, error);
+}
+/** users. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_source_identity_get_users(
+    bigip_net_route_domain_fw_staged_policy_rule_source_identity object, const char *name,
+    bigip_net_route_domain_fw_staged_policy_rule_source_identity_user *block, bigip_error **error) {
+    return bigip_model_block(object.object, "users",
+                             "net/route-domain/fw-staged-policy-rules/source/identity/users", name,
+                             &block->object, error);
+}
+/** users. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_source_identity_next_users(
+    bigip_net_route_domain_fw_staged_policy_rule_source_identity object, size_t *cursor,
+    bigip_net_route_domain_fw_staged_policy_rule_source_identity_user *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "users",
+                                  "net/route-domain/fw-staged-policy-rules/source/identity/users",
+                                  cursor, &block->object, error);
+}
+
+// net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups
+
+/** The kind `net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_SUBSCRIBER_GROUP_KIND         \
+    "net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups"
+/** The access to `net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups`:
+ * `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_SUBSCRIBER_GROUP_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups`. */
+static inline bool bigip_net_route_domain_fw_staged_policy_rule_source_identity_subscriber_group_of(
+    bigip_object any,
+    bigip_net_route_domain_fw_staged_policy_rule_source_identity_subscriber_group *object) {
+    return bigip_model_of(
+        any, "net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups",
+        &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_net_route_domain_fw_staged_policy_rule_source_identity_subscriber_group_get_description(
+    bigip_net_route_domain_fw_staged_policy_rule_source_identity_subscriber_group object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-staged-policy-rules/source/identity/subscribers
+
+/** The kind `net/route-domain/fw-staged-policy-rules/source/identity/subscribers`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_SUBSCRIBER_KIND               \
+    "net/route-domain/fw-staged-policy-rules/source/identity/subscribers"
+/** The access to `net/route-domain/fw-staged-policy-rules/source/identity/subscribers`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_SUBSCRIBER_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-staged-policy-rules/source/identity/subscribers`. */
+static inline bool bigip_net_route_domain_fw_staged_policy_rule_source_identity_subscriber_of(
+    bigip_object any,
+    bigip_net_route_domain_fw_staged_policy_rule_source_identity_subscriber *object) {
+    return bigip_model_of(any,
+                          "net/route-domain/fw-staged-policy-rules/source/identity/subscribers",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_net_route_domain_fw_staged_policy_rule_source_identity_subscriber_get_description(
+    bigip_net_route_domain_fw_staged_policy_rule_source_identity_subscriber object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-staged-policy-rules/source/identity/user-groups
+
+/** The kind `net/route-domain/fw-staged-policy-rules/source/identity/user-groups`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_USER_GROUP_KIND               \
+    "net/route-domain/fw-staged-policy-rules/source/identity/user-groups"
+/** The access to `net/route-domain/fw-staged-policy-rules/source/identity/user-groups`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_USER_GROUP_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-staged-policy-rules/source/identity/user-groups`. */
+static inline bool bigip_net_route_domain_fw_staged_policy_rule_source_identity_user_group_of(
+    bigip_object any,
+    bigip_net_route_domain_fw_staged_policy_rule_source_identity_user_group *object) {
+    return bigip_model_of(any,
+                          "net/route-domain/fw-staged-policy-rules/source/identity/user-groups",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_net_route_domain_fw_staged_policy_rule_source_identity_user_group_get_description(
+    bigip_net_route_domain_fw_staged_policy_rule_source_identity_user_group object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-staged-policy-rules/source/identity/users
+
+/** The kind `net/route-domain/fw-staged-policy-rules/source/identity/users`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_USER_KIND                     \
+    "net/route-domain/fw-staged-policy-rules/source/identity/users"
+/** The access to `net/route-domain/fw-staged-policy-rules/source/identity/users`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_USER_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-staged-policy-rules/source/identity/users`. */
+static inline bool bigip_net_route_domain_fw_staged_policy_rule_source_identity_user_of(
+    bigip_object any, bigip_net_route_domain_fw_staged_policy_rule_source_identity_user *object) {
+    return bigip_model_of(any, "net/route-domain/fw-staged-policy-rules/source/identity/users",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_net_route_domain_fw_staged_policy_rule_source_identity_user_get_description(
+    bigip_net_route_domain_fw_staged_policy_rule_source_identity_user object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/fw-staged-policy-rules/source/ports
+
+/** The kind `net/route-domain/fw-staged-policy-rules/source/ports`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_SOURCE_PORT_KIND                              \
+    "net/route-domain/fw-staged-policy-rules/source/ports"
+/** The access to `net/route-domain/fw-staged-policy-rules/source/ports`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_FW_STAGED_POLICY_RULE_SOURCE_PORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/fw-staged-policy-rules/source/ports`. */
+static inline bool bigip_net_route_domain_fw_staged_policy_rule_source_port_of(
+    bigip_object any, bigip_net_route_domain_fw_staged_policy_rule_source_port *object) {
+    return bigip_model_of(any, "net/route-domain/fw-staged-policy-rules/source/ports",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_source_port_get_app_service(
+    bigip_net_route_domain_fw_staged_policy_rule_source_port object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_route_domain_fw_staged_policy_rule_source_port_get_app_service_name(
+    bigip_net_route_domain_fw_staged_policy_rule_source_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_route_domain_fw_staged_policy_rule_source_port_get_description(
+    bigip_net_route_domain_fw_staged_policy_rule_source_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
 
 // net/route-domain/security-nat-rules
 
@@ -7818,6 +10698,351 @@ static inline bigip_got
 bigip_net_route_domain_security_nat_rule_get_status(bigip_net_route_domain_security_nat_rule object,
                                                     const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "status", value, error);
+}
+/** destination. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_get_destination(
+    bigip_net_route_domain_security_nat_rule object,
+    bigip_net_route_domain_security_nat_rule_destination *block, bigip_error **error) {
+    return bigip_model_block(object.object, "destination",
+                             "net/route-domain/security-nat-rules/destination", NULL,
+                             &block->object, error);
+}
+/** source. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_get_source(
+    bigip_net_route_domain_security_nat_rule object,
+    bigip_net_route_domain_security_nat_rule_source *block, bigip_error **error) {
+    return bigip_model_block(object.object, "source", "net/route-domain/security-nat-rules/source",
+                             NULL, &block->object, error);
+}
+/** translation. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_get_translation(
+    bigip_net_route_domain_security_nat_rule object,
+    bigip_net_route_domain_security_nat_rule_translation *block, bigip_error **error) {
+    return bigip_model_block(object.object, "translation",
+                             "net/route-domain/security-nat-rules/translation", NULL,
+                             &block->object, error);
+}
+
+// net/route-domain/security-nat-rules/destination
+
+/** The kind `net/route-domain/security-nat-rules/destination`. */
+#define BIGIP_NET_ROUTE_DOMAIN_SECURITY_NAT_RULE_DESTINATION_KIND                                  \
+    "net/route-domain/security-nat-rules/destination"
+/** The access to `net/route-domain/security-nat-rules/destination`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_SECURITY_NAT_RULE_DESTINATION_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/security-nat-rules/destination`. */
+static inline bool bigip_net_route_domain_security_nat_rule_destination_of(
+    bigip_object any, bigip_net_route_domain_security_nat_rule_destination *object) {
+    return bigip_model_of(any, "net/route-domain/security-nat-rules/destination", &object->object);
+}
+/** address-lists. It gives the links, with the name of each target. bigip_links_count() counts
+ * them. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_destination_get_address_lists(
+    bigip_net_route_domain_security_nat_rule_destination object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "address-lists", NULL, value, error);
+}
+/** The next target of `address-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_destination_next_address_lists(
+    bigip_net_route_domain_security_nat_rule_destination object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "address-lists", NULL, kind, cursor, target, error);
+}
+/** port-lists. It gives the links, with the name of each target. bigip_links_count() counts them.
+ */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_destination_get_port_lists(
+    bigip_net_route_domain_security_nat_rule_destination object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "port-lists", NULL, value, error);
+}
+/** The next target of `port-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_destination_next_port_lists(
+    bigip_net_route_domain_security_nat_rule_destination object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "port-lists", NULL, kind, cursor, target, error);
+}
+/** addresses. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_destination_get_addresses(
+    bigip_net_route_domain_security_nat_rule_destination object, const char *name,
+    bigip_net_route_domain_security_nat_rule_destination_address *block, bigip_error **error) {
+    return bigip_model_block(object.object, "addresses",
+                             "net/route-domain/security-nat-rules/destination/addresses", name,
+                             &block->object, error);
+}
+/** addresses. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_destination_next_addresses(
+    bigip_net_route_domain_security_nat_rule_destination object, size_t *cursor,
+    bigip_net_route_domain_security_nat_rule_destination_address *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "addresses",
+                                  "net/route-domain/security-nat-rules/destination/addresses",
+                                  cursor, &block->object, error);
+}
+/** ports. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_destination_get_ports(
+    bigip_net_route_domain_security_nat_rule_destination object, const char *name,
+    bigip_net_route_domain_security_nat_rule_destination_port *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ports",
+                             "net/route-domain/security-nat-rules/destination/ports", name,
+                             &block->object, error);
+}
+/** ports. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_destination_next_ports(
+    bigip_net_route_domain_security_nat_rule_destination object, size_t *cursor,
+    bigip_net_route_domain_security_nat_rule_destination_port *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "ports",
+                                  "net/route-domain/security-nat-rules/destination/ports", cursor,
+                                  &block->object, error);
+}
+
+// net/route-domain/security-nat-rules/destination/addresses
+
+/** The kind `net/route-domain/security-nat-rules/destination/addresses`. */
+#define BIGIP_NET_ROUTE_DOMAIN_SECURITY_NAT_RULE_DESTINATION_ADDRESS_KIND                          \
+    "net/route-domain/security-nat-rules/destination/addresses"
+/** The access to `net/route-domain/security-nat-rules/destination/addresses`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_SECURITY_NAT_RULE_DESTINATION_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/security-nat-rules/destination/addresses`. */
+static inline bool bigip_net_route_domain_security_nat_rule_destination_address_of(
+    bigip_object any, bigip_net_route_domain_security_nat_rule_destination_address *object) {
+    return bigip_model_of(any, "net/route-domain/security-nat-rules/destination/addresses",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_net_route_domain_security_nat_rule_destination_address_get_app_service(
+    bigip_net_route_domain_security_nat_rule_destination_address object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_route_domain_security_nat_rule_destination_address_get_app_service_name(
+    bigip_net_route_domain_security_nat_rule_destination_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got
+bigip_net_route_domain_security_nat_rule_destination_address_get_description(
+    bigip_net_route_domain_security_nat_rule_destination_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/security-nat-rules/destination/ports
+
+/** The kind `net/route-domain/security-nat-rules/destination/ports`. */
+#define BIGIP_NET_ROUTE_DOMAIN_SECURITY_NAT_RULE_DESTINATION_PORT_KIND                             \
+    "net/route-domain/security-nat-rules/destination/ports"
+/** The access to `net/route-domain/security-nat-rules/destination/ports`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_SECURITY_NAT_RULE_DESTINATION_PORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/security-nat-rules/destination/ports`. */
+static inline bool bigip_net_route_domain_security_nat_rule_destination_port_of(
+    bigip_object any, bigip_net_route_domain_security_nat_rule_destination_port *object) {
+    return bigip_model_of(any, "net/route-domain/security-nat-rules/destination/ports",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_destination_port_get_app_service(
+    bigip_net_route_domain_security_nat_rule_destination_port object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_route_domain_security_nat_rule_destination_port_get_app_service_name(
+    bigip_net_route_domain_security_nat_rule_destination_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_destination_port_get_description(
+    bigip_net_route_domain_security_nat_rule_destination_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/security-nat-rules/source
+
+/** The kind `net/route-domain/security-nat-rules/source`. */
+#define BIGIP_NET_ROUTE_DOMAIN_SECURITY_NAT_RULE_SOURCE_KIND                                       \
+    "net/route-domain/security-nat-rules/source"
+/** The access to `net/route-domain/security-nat-rules/source`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_SECURITY_NAT_RULE_SOURCE_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/route-domain/security-nat-rules/source`. */
+static inline bool bigip_net_route_domain_security_nat_rule_source_of(
+    bigip_object any, bigip_net_route_domain_security_nat_rule_source *object) {
+    return bigip_model_of(any, "net/route-domain/security-nat-rules/source", &object->object);
+}
+/** address-lists. It gives the links, with the name of each target. bigip_links_count() counts
+ * them. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_source_get_address_lists(
+    bigip_net_route_domain_security_nat_rule_source object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "address-lists", NULL, value, error);
+}
+/** The next target of `address-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_source_next_address_lists(
+    bigip_net_route_domain_security_nat_rule_source object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "address-lists", NULL, kind, cursor, target, error);
+}
+/** port-lists. It gives the links, with the name of each target. bigip_links_count() counts them.
+ */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_source_get_port_lists(
+    bigip_net_route_domain_security_nat_rule_source object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "port-lists", NULL, value, error);
+}
+/** The next target of `port-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_source_next_port_lists(
+    bigip_net_route_domain_security_nat_rule_source object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "port-lists", NULL, kind, cursor, target, error);
+}
+/** vlans. It gives the links, with the name of each target. bigip_links_count() counts them. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_source_get_vlans(
+    bigip_net_route_domain_security_nat_rule_source object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "vlans", NULL, value, error);
+}
+/** The next target of `vlans`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ * Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_source_next_vlans(
+    bigip_net_route_domain_security_nat_rule_source object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "vlans", NULL, kind, cursor, target, error);
+}
+/** addresses. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_source_get_addresses(
+    bigip_net_route_domain_security_nat_rule_source object, const char *name,
+    bigip_net_route_domain_security_nat_rule_source_address *block, bigip_error **error) {
+    return bigip_model_block(object.object, "addresses",
+                             "net/route-domain/security-nat-rules/source/addresses", name,
+                             &block->object, error);
+}
+/** addresses. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_source_next_addresses(
+    bigip_net_route_domain_security_nat_rule_source object, size_t *cursor,
+    bigip_net_route_domain_security_nat_rule_source_address *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "addresses",
+                                  "net/route-domain/security-nat-rules/source/addresses", cursor,
+                                  &block->object, error);
+}
+/** ports. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_source_get_ports(
+    bigip_net_route_domain_security_nat_rule_source object, const char *name,
+    bigip_net_route_domain_security_nat_rule_source_port *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ports",
+                             "net/route-domain/security-nat-rules/source/ports", name,
+                             &block->object, error);
+}
+/** ports. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_source_next_ports(
+    bigip_net_route_domain_security_nat_rule_source object, size_t *cursor,
+    bigip_net_route_domain_security_nat_rule_source_port *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "ports",
+                                  "net/route-domain/security-nat-rules/source/ports", cursor,
+                                  &block->object, error);
+}
+
+// net/route-domain/security-nat-rules/source/addresses
+
+/** The kind `net/route-domain/security-nat-rules/source/addresses`. */
+#define BIGIP_NET_ROUTE_DOMAIN_SECURITY_NAT_RULE_SOURCE_ADDRESS_KIND                               \
+    "net/route-domain/security-nat-rules/source/addresses"
+/** The access to `net/route-domain/security-nat-rules/source/addresses`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_SECURITY_NAT_RULE_SOURCE_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/security-nat-rules/source/addresses`. */
+static inline bool bigip_net_route_domain_security_nat_rule_source_address_of(
+    bigip_object any, bigip_net_route_domain_security_nat_rule_source_address *object) {
+    return bigip_model_of(any, "net/route-domain/security-nat-rules/source/addresses",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_source_address_get_app_service(
+    bigip_net_route_domain_security_nat_rule_source_address object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_route_domain_security_nat_rule_source_address_get_app_service_name(
+    bigip_net_route_domain_security_nat_rule_source_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_source_address_get_description(
+    bigip_net_route_domain_security_nat_rule_source_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/security-nat-rules/source/ports
+
+/** The kind `net/route-domain/security-nat-rules/source/ports`. */
+#define BIGIP_NET_ROUTE_DOMAIN_SECURITY_NAT_RULE_SOURCE_PORT_KIND                                  \
+    "net/route-domain/security-nat-rules/source/ports"
+/** The access to `net/route-domain/security-nat-rules/source/ports`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_SECURITY_NAT_RULE_SOURCE_PORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/security-nat-rules/source/ports`. */
+static inline bool bigip_net_route_domain_security_nat_rule_source_port_of(
+    bigip_object any, bigip_net_route_domain_security_nat_rule_source_port *object) {
+    return bigip_model_of(any, "net/route-domain/security-nat-rules/source/ports", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_source_port_get_app_service(
+    bigip_net_route_domain_security_nat_rule_source_port object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_source_port_get_app_service_name(
+    bigip_net_route_domain_security_nat_rule_source_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_source_port_get_description(
+    bigip_net_route_domain_security_nat_rule_source_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/route-domain/security-nat-rules/translation
+
+/** The kind `net/route-domain/security-nat-rules/translation`. */
+#define BIGIP_NET_ROUTE_DOMAIN_SECURITY_NAT_RULE_TRANSLATION_KIND                                  \
+    "net/route-domain/security-nat-rules/translation"
+/** The access to `net/route-domain/security-nat-rules/translation`: `read`. */
+#define BIGIP_NET_ROUTE_DOMAIN_SECURITY_NAT_RULE_TRANSLATION_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/route-domain/security-nat-rules/translation`. */
+static inline bool bigip_net_route_domain_security_nat_rule_translation_of(
+    bigip_object any, bigip_net_route_domain_security_nat_rule_translation *object) {
+    return bigip_model_of(any, "net/route-domain/security-nat-rules/translation", &object->object);
+}
+/** destination. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_translation_get_destination(
+    bigip_net_route_domain_security_nat_rule_translation object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "destination", value, error);
+}
+/** source. */
+static inline bigip_got bigip_net_route_domain_security_nat_rule_translation_get_source(
+    bigip_net_route_domain_security_nat_rule_translation object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "source", value, error);
 }
 
 // net/router-advertisement
@@ -8666,6 +11891,376 @@ static inline bigip_got bigip_net_routing_bgp_get_view(bigip_net_routing_bgp obj
                                                        bigip_error **error) {
     return bigip_model_flag(object.object, "view", value, error);
 }
+/** address-family. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_net_routing_bgp_get_address_family(bigip_net_routing_bgp object, const char *name,
+                                         bigip_net_routing_bgp_address_family *block,
+                                         bigip_error **error) {
+    return bigip_model_block(object.object, "address-family", "net/routing/bgp/address-family",
+                             name, &block->object, error);
+}
+/** address-family. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_net_routing_bgp_next_address_family(bigip_net_routing_bgp object, size_t *cursor,
+                                          bigip_net_routing_bgp_address_family *block,
+                                          bigip_error **error) {
+    return bigip_model_next_block(object.object, "address-family", "net/routing/bgp/address-family",
+                                  cursor, &block->object, error);
+}
+/** bestpath. */
+static inline bigip_got bigip_net_routing_bgp_get_bestpath(bigip_net_routing_bgp object,
+                                                           bigip_net_routing_bgp_bestpath *block,
+                                                           bigip_error **error) {
+    return bigip_model_block(object.object, "bestpath", "net/routing/bgp/bestpath", NULL,
+                             &block->object, error);
+}
+/** confederation. */
+static inline bigip_got bigip_net_routing_bgp_get_confederation(
+    bigip_net_routing_bgp object, bigip_net_routing_bgp_confederation *block, bigip_error **error) {
+    return bigip_model_block(object.object, "confederation", "net/routing/bgp/confederation", NULL,
+                             &block->object, error);
+}
+/** dampening. */
+static inline bigip_got bigip_net_routing_bgp_get_dampening(bigip_net_routing_bgp object,
+                                                            bigip_net_routing_bgp_dampening *block,
+                                                            bigip_error **error) {
+    return bigip_model_block(object.object, "dampening", "net/routing/bgp/dampening", NULL,
+                             &block->object, error);
+}
+/** graceful-restart. */
+static inline bigip_got
+bigip_net_routing_bgp_get_graceful_restart(bigip_net_routing_bgp object,
+                                           bigip_net_routing_bgp_graceful_restart *block,
+                                           bigip_error **error) {
+    return bigip_model_block(object.object, "graceful-restart", "net/routing/bgp/graceful-restart",
+                             NULL, &block->object, error);
+}
+/** graceful-shutdown. */
+static inline bigip_got
+bigip_net_routing_bgp_get_graceful_shutdown(bigip_net_routing_bgp object,
+                                            bigip_net_routing_bgp_graceful_shutdown *block,
+                                            bigip_error **error) {
+    return bigip_model_block(object.object, "graceful-shutdown",
+                             "net/routing/bgp/graceful-shutdown", NULL, &block->object, error);
+}
+
+// net/routing/bgp/address-family
+
+/** The kind `net/routing/bgp/address-family`. */
+#define BIGIP_NET_ROUTING_BGP_ADDRESS_FAMILY_KIND "net/routing/bgp/address-family"
+/** The access to `net/routing/bgp/address-family`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_ADDRESS_FAMILY_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/bgp/address-family`. */
+static inline bool
+bigip_net_routing_bgp_address_family_of(bigip_object any,
+                                        bigip_net_routing_bgp_address_family *object) {
+    return bigip_model_of(any, "net/routing/bgp/address-family", &object->object);
+}
+/** auto-summary. */
+static inline bigip_got
+bigip_net_routing_bgp_address_family_get_auto_summary(bigip_net_routing_bgp_address_family object,
+                                                      bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "auto-summary", value, error);
+}
+/** network-synchronization. */
+static inline bigip_got bigip_net_routing_bgp_address_family_get_network_synchronization(
+    bigip_net_routing_bgp_address_family object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "network-synchronization", value, error);
+}
+/** aggregate-address. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_routing_bgp_address_family_get_aggregate_address(
+    bigip_net_routing_bgp_address_family object, const char *name,
+    bigip_net_routing_bgp_address_family_aggregate_address *block, bigip_error **error) {
+    return bigip_model_block(object.object, "aggregate-address",
+                             "net/routing/bgp/address-family/aggregate-address", name,
+                             &block->object, error);
+}
+/** aggregate-address. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_net_routing_bgp_address_family_next_aggregate_address(
+    bigip_net_routing_bgp_address_family object, size_t *cursor,
+    bigip_net_routing_bgp_address_family_aggregate_address *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "aggregate-address",
+                                  "net/routing/bgp/address-family/aggregate-address", cursor,
+                                  &block->object, error);
+}
+/** distance. */
+static inline bigip_got bigip_net_routing_bgp_address_family_get_distance(
+    bigip_net_routing_bgp_address_family object,
+    bigip_net_routing_bgp_address_family_distance *block, bigip_error **error) {
+    return bigip_model_block(object.object, "distance", "net/routing/bgp/address-family/distance",
+                             NULL, &block->object, error);
+}
+/** redistribute. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_routing_bgp_address_family_get_redistribute(
+    bigip_net_routing_bgp_address_family object, const char *name,
+    bigip_net_routing_bgp_address_family_redistribute *block, bigip_error **error) {
+    return bigip_model_block(object.object, "redistribute",
+                             "net/routing/bgp/address-family/redistribute", name, &block->object,
+                             error);
+}
+/** redistribute. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_net_routing_bgp_address_family_next_redistribute(
+    bigip_net_routing_bgp_address_family object, size_t *cursor,
+    bigip_net_routing_bgp_address_family_redistribute *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "redistribute",
+                                  "net/routing/bgp/address-family/redistribute", cursor,
+                                  &block->object, error);
+}
+
+// net/routing/bgp/address-family/aggregate-address
+
+/** The kind `net/routing/bgp/address-family/aggregate-address`. */
+#define BIGIP_NET_ROUTING_BGP_ADDRESS_FAMILY_AGGREGATE_ADDRESS_KIND                                \
+    "net/routing/bgp/address-family/aggregate-address"
+/** The access to `net/routing/bgp/address-family/aggregate-address`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_ADDRESS_FAMILY_AGGREGATE_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/bgp/address-family/aggregate-address`. */
+static inline bool bigip_net_routing_bgp_address_family_aggregate_address_of(
+    bigip_object any, bigip_net_routing_bgp_address_family_aggregate_address *object) {
+    return bigip_model_of(any, "net/routing/bgp/address-family/aggregate-address", &object->object);
+}
+/** as-set. */
+static inline bigip_got bigip_net_routing_bgp_address_family_aggregate_address_get_as_set(
+    bigip_net_routing_bgp_address_family_aggregate_address object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "as-set", value, error);
+}
+/** summary-only. */
+static inline bigip_got bigip_net_routing_bgp_address_family_aggregate_address_get_summary_only(
+    bigip_net_routing_bgp_address_family_aggregate_address object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "summary-only", value, error);
+}
+
+// net/routing/bgp/address-family/distance
+
+/** The kind `net/routing/bgp/address-family/distance`. */
+#define BIGIP_NET_ROUTING_BGP_ADDRESS_FAMILY_DISTANCE_KIND "net/routing/bgp/address-family/distance"
+/** The access to `net/routing/bgp/address-family/distance`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_ADDRESS_FAMILY_DISTANCE_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/bgp/address-family/distance`. */
+static inline bool bigip_net_routing_bgp_address_family_distance_of(
+    bigip_object any, bigip_net_routing_bgp_address_family_distance *object) {
+    return bigip_model_of(any, "net/routing/bgp/address-family/distance", &object->object);
+}
+/** external. */
+static inline bigip_got bigip_net_routing_bgp_address_family_distance_get_external(
+    bigip_net_routing_bgp_address_family_distance object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "external", value, error);
+}
+/** internal. */
+static inline bigip_got bigip_net_routing_bgp_address_family_distance_get_internal(
+    bigip_net_routing_bgp_address_family_distance object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "internal", value, error);
+}
+/** local. */
+static inline bigip_got bigip_net_routing_bgp_address_family_distance_get_local(
+    bigip_net_routing_bgp_address_family_distance object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "local", value, error);
+}
+
+// net/routing/bgp/address-family/redistribute
+
+/** The kind `net/routing/bgp/address-family/redistribute`. */
+#define BIGIP_NET_ROUTING_BGP_ADDRESS_FAMILY_REDISTRIBUTE_KIND                                     \
+    "net/routing/bgp/address-family/redistribute"
+/** The access to `net/routing/bgp/address-family/redistribute`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_ADDRESS_FAMILY_REDISTRIBUTE_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/bgp/address-family/redistribute`.
+ */
+static inline bool bigip_net_routing_bgp_address_family_redistribute_of(
+    bigip_object any, bigip_net_routing_bgp_address_family_redistribute *object) {
+    return bigip_model_of(any, "net/routing/bgp/address-family/redistribute", &object->object);
+}
+/** route-map. */
+static inline bigip_got bigip_net_routing_bgp_address_family_redistribute_get_route_map(
+    bigip_net_routing_bgp_address_family_redistribute object, bigip_net_routing_route_map *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "route-map", &target->object, error);
+}
+/** The full path that `route-map` gives. */
+static inline bigip_got bigip_net_routing_bgp_address_family_redistribute_get_route_map_name(
+    bigip_net_routing_bgp_address_family_redistribute object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "route-map", value, error);
+}
+
+// net/routing/bgp/bestpath
+
+/** The kind `net/routing/bgp/bestpath`. */
+#define BIGIP_NET_ROUTING_BGP_BESTPATH_KIND "net/routing/bgp/bestpath"
+/** The access to `net/routing/bgp/bestpath`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_BESTPATH_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/bgp/bestpath`. */
+static inline bool bigip_net_routing_bgp_bestpath_of(bigip_object any,
+                                                     bigip_net_routing_bgp_bestpath *object) {
+    return bigip_model_of(any, "net/routing/bgp/bestpath", &object->object);
+}
+/** as-path-ignore. */
+static inline bigip_got
+bigip_net_routing_bgp_bestpath_get_as_path_ignore(bigip_net_routing_bgp_bestpath object,
+                                                  bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "as-path-ignore", value, error);
+}
+/** compare-confed-aspath. */
+static inline bigip_got
+bigip_net_routing_bgp_bestpath_get_compare_confed_aspath(bigip_net_routing_bgp_bestpath object,
+                                                         bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "compare-confed-aspath", value, error);
+}
+/** compare-originator-id. */
+static inline bigip_got
+bigip_net_routing_bgp_bestpath_get_compare_originator_id(bigip_net_routing_bgp_bestpath object,
+                                                         bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "compare-originator-id", value, error);
+}
+/** compare-routerid. */
+static inline bigip_got
+bigip_net_routing_bgp_bestpath_get_compare_routerid(bigip_net_routing_bgp_bestpath object,
+                                                    bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "compare-routerid", value, error);
+}
+/** tie-break-on-age. */
+static inline bigip_got
+bigip_net_routing_bgp_bestpath_get_tie_break_on_age(bigip_net_routing_bgp_bestpath object,
+                                                    bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "tie-break-on-age", value, error);
+}
+/** med. */
+static inline bigip_got
+bigip_net_routing_bgp_bestpath_get_med(bigip_net_routing_bgp_bestpath object,
+                                       bigip_net_routing_bgp_bestpath_med *block,
+                                       bigip_error **error) {
+    return bigip_model_block(object.object, "med", "net/routing/bgp/bestpath/med", NULL,
+                             &block->object, error);
+}
+
+// net/routing/bgp/bestpath/med
+
+/** The kind `net/routing/bgp/bestpath/med`. */
+#define BIGIP_NET_ROUTING_BGP_BESTPATH_MED_KIND "net/routing/bgp/bestpath/med"
+/** The access to `net/routing/bgp/bestpath/med`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_BESTPATH_MED_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/bgp/bestpath/med`. */
+static inline bool
+bigip_net_routing_bgp_bestpath_med_of(bigip_object any,
+                                      bigip_net_routing_bgp_bestpath_med *object) {
+    return bigip_model_of(any, "net/routing/bgp/bestpath/med", &object->object);
+}
+/** confed. */
+static inline bigip_got
+bigip_net_routing_bgp_bestpath_med_get_confed(bigip_net_routing_bgp_bestpath_med object,
+                                              bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "confed", value, error);
+}
+/** missing-as-worst. */
+static inline bigip_got
+bigip_net_routing_bgp_bestpath_med_get_missing_as_worst(bigip_net_routing_bgp_bestpath_med object,
+                                                        bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "missing-as-worst", value, error);
+}
+/** remove-recv-med. */
+static inline bigip_got
+bigip_net_routing_bgp_bestpath_med_get_remove_recv_med(bigip_net_routing_bgp_bestpath_med object,
+                                                       bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "remove-recv-med", value, error);
+}
+/** remove-send-med. */
+static inline bigip_got
+bigip_net_routing_bgp_bestpath_med_get_remove_send_med(bigip_net_routing_bgp_bestpath_med object,
+                                                       bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "remove-send-med", value, error);
+}
+
+// net/routing/bgp/confederation
+
+/** The kind `net/routing/bgp/confederation`. */
+#define BIGIP_NET_ROUTING_BGP_CONFEDERATION_KIND "net/routing/bgp/confederation"
+/** The access to `net/routing/bgp/confederation`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_CONFEDERATION_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/bgp/confederation`. */
+static inline bool
+bigip_net_routing_bgp_confederation_of(bigip_object any,
+                                       bigip_net_routing_bgp_confederation *object) {
+    return bigip_model_of(any, "net/routing/bgp/confederation", &object->object);
+}
+/** identifier. */
+static inline bigip_got
+bigip_net_routing_bgp_confederation_get_identifier(bigip_net_routing_bgp_confederation object,
+                                                   int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "identifier", value, error);
+}
+/** peers. */
+static inline bigip_got
+bigip_net_routing_bgp_confederation_get_peers(bigip_net_routing_bgp_confederation object,
+                                              bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "peers", value, error);
+}
+
+// net/routing/bgp/dampening
+
+/** The kind `net/routing/bgp/dampening`. */
+#define BIGIP_NET_ROUTING_BGP_DAMPENING_KIND "net/routing/bgp/dampening"
+/** The access to `net/routing/bgp/dampening`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_DAMPENING_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/bgp/dampening`. */
+static inline bool bigip_net_routing_bgp_dampening_of(bigip_object any,
+                                                      bigip_net_routing_bgp_dampening *object) {
+    return bigip_model_of(any, "net/routing/bgp/dampening", &object->object);
+}
+/** reachability-half-life. */
+static inline bigip_got
+bigip_net_routing_bgp_dampening_get_reachability_half_life(bigip_net_routing_bgp_dampening object,
+                                                           int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "reachability-half-life", value, error);
+}
+/** reuse. */
+static inline bigip_got
+bigip_net_routing_bgp_dampening_get_reuse(bigip_net_routing_bgp_dampening object, int64_t *value,
+                                          bigip_error **error) {
+    return bigip_model_integer(object.object, "reuse", value, error);
+}
+/** route-map. */
+static inline bigip_got
+bigip_net_routing_bgp_dampening_get_route_map(bigip_net_routing_bgp_dampening object,
+                                              bigip_net_routing_route_map *target,
+                                              bigip_error **error) {
+    return bigip_model_link(object.object, "route-map", &target->object, error);
+}
+/** The full path that `route-map` gives. */
+static inline bigip_got
+bigip_net_routing_bgp_dampening_get_route_map_name(bigip_net_routing_bgp_dampening object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "route-map", value, error);
+}
+/** state. */
+static inline bigip_got
+bigip_net_routing_bgp_dampening_get_state(bigip_net_routing_bgp_dampening object, bool *value,
+                                          bigip_error **error) {
+    return bigip_model_flag(object.object, "state", value, error);
+}
+/** suppress. */
+static inline bigip_got
+bigip_net_routing_bgp_dampening_get_suppress(bigip_net_routing_bgp_dampening object, int64_t *value,
+                                             bigip_error **error) {
+    return bigip_model_integer(object.object, "suppress", value, error);
+}
+/** suppress-max. */
+static inline bigip_got
+bigip_net_routing_bgp_dampening_get_suppress_max(bigip_net_routing_bgp_dampening object,
+                                                 int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "suppress-max", value, error);
+}
+/** unreachability-half-life. */
+static inline bigip_got
+bigip_net_routing_bgp_dampening_get_unreachability_half_life(bigip_net_routing_bgp_dampening object,
+                                                             int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "unreachability-half-life", value, error);
+}
 
 // net/routing/bgp/distance
 
@@ -8696,6 +12291,64 @@ static inline bigip_got
 bigip_net_routing_bgp_distance_get_distance(bigip_net_routing_bgp_distance object, int64_t *value,
                                             bigip_error **error) {
     return bigip_model_integer(object.object, "distance", value, error);
+}
+
+// net/routing/bgp/graceful-restart
+
+/** The kind `net/routing/bgp/graceful-restart`. */
+#define BIGIP_NET_ROUTING_BGP_GRACEFUL_RESTART_KIND "net/routing/bgp/graceful-restart"
+/** The access to `net/routing/bgp/graceful-restart`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_GRACEFUL_RESTART_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/bgp/graceful-restart`. */
+static inline bool
+bigip_net_routing_bgp_graceful_restart_of(bigip_object any,
+                                          bigip_net_routing_bgp_graceful_restart *object) {
+    return bigip_model_of(any, "net/routing/bgp/graceful-restart", &object->object);
+}
+/** graceful-reset. */
+static inline bigip_got bigip_net_routing_bgp_graceful_restart_get_graceful_reset(
+    bigip_net_routing_bgp_graceful_restart object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "graceful-reset", value, error);
+}
+/** restart-time. */
+static inline bigip_got bigip_net_routing_bgp_graceful_restart_get_restart_time(
+    bigip_net_routing_bgp_graceful_restart object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "restart-time", value, error);
+}
+/** stalepath-time. */
+static inline bigip_got bigip_net_routing_bgp_graceful_restart_get_stalepath_time(
+    bigip_net_routing_bgp_graceful_restart object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "stalepath-time", value, error);
+}
+
+// net/routing/bgp/graceful-shutdown
+
+/** The kind `net/routing/bgp/graceful-shutdown`. */
+#define BIGIP_NET_ROUTING_BGP_GRACEFUL_SHUTDOWN_KIND "net/routing/bgp/graceful-shutdown"
+/** The access to `net/routing/bgp/graceful-shutdown`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_GRACEFUL_SHUTDOWN_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/bgp/graceful-shutdown`. */
+static inline bool
+bigip_net_routing_bgp_graceful_shutdown_of(bigip_object any,
+                                           bigip_net_routing_bgp_graceful_shutdown *object) {
+    return bigip_model_of(any, "net/routing/bgp/graceful-shutdown", &object->object);
+}
+/** capable. */
+static inline bigip_got
+bigip_net_routing_bgp_graceful_shutdown_get_capable(bigip_net_routing_bgp_graceful_shutdown object,
+                                                    bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "capable", value, error);
+}
+/** local-preference. */
+static inline bigip_got bigip_net_routing_bgp_graceful_shutdown_get_local_preference(
+    bigip_net_routing_bgp_graceful_shutdown object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "local-preference", value, error);
+}
+/** mode. */
+static inline bigip_got
+bigip_net_routing_bgp_graceful_shutdown_get_mode(bigip_net_routing_bgp_graceful_shutdown object,
+                                                 bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "mode", value, error);
 }
 
 // net/routing/bgp/neighbor
@@ -8840,6 +12493,555 @@ static inline bigip_got
 bigip_net_routing_bgp_neighbor_get_vlan_name(bigip_net_routing_bgp_neighbor object,
                                              const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "vlan", value, error);
+}
+/** address-family. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_get_address_family(
+    bigip_net_routing_bgp_neighbor object, const char *name,
+    bigip_net_routing_bgp_neighbor_address_family *block, bigip_error **error) {
+    return bigip_model_block(object.object, "address-family",
+                             "net/routing/bgp/neighbor/address-family", name, &block->object,
+                             error);
+}
+/** address-family. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_next_address_family(
+    bigip_net_routing_bgp_neighbor object, size_t *cursor,
+    bigip_net_routing_bgp_neighbor_address_family *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "address-family",
+                                  "net/routing/bgp/neighbor/address-family", cursor, &block->object,
+                                  error);
+}
+/** capability. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_get_capability(bigip_net_routing_bgp_neighbor object,
+                                              bigip_net_routing_bgp_neighbor_capability *block,
+                                              bigip_error **error) {
+    return bigip_model_block(object.object, "capability", "net/routing/bgp/neighbor/capability",
+                             NULL, &block->object, error);
+}
+/** capability-negotiate. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_get_capability_negotiate(
+    bigip_net_routing_bgp_neighbor object,
+    bigip_net_routing_bgp_neighbor_capability_negotiate *block, bigip_error **error) {
+    return bigip_model_block(object.object, "capability-negotiate",
+                             "net/routing/bgp/neighbor/capability-negotiate", NULL, &block->object,
+                             error);
+}
+/** graceful-shutdown. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_get_graceful_shutdown(
+    bigip_net_routing_bgp_neighbor object, bigip_net_routing_bgp_neighbor_graceful_shutdown *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "graceful-shutdown",
+                             "net/routing/bgp/neighbor/graceful-shutdown", NULL, &block->object,
+                             error);
+}
+
+// net/routing/bgp/neighbor/address-family
+
+/** The kind `net/routing/bgp/neighbor/address-family`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_KIND "net/routing/bgp/neighbor/address-family"
+/** The access to `net/routing/bgp/neighbor/address-family`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/bgp/neighbor/address-family`. */
+static inline bool bigip_net_routing_bgp_neighbor_address_family_of(
+    bigip_object any, bigip_net_routing_bgp_neighbor_address_family *object) {
+    return bigip_model_of(any, "net/routing/bgp/neighbor/address-family", &object->object);
+}
+/** activate. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_activate(
+    bigip_net_routing_bgp_neighbor_address_family object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "activate", value, error);
+}
+/** allow-as-in. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_allow_as_in(
+    bigip_net_routing_bgp_neighbor_address_family object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "allow-as-in", value, error);
+}
+/** as-override. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_as_override(
+    bigip_net_routing_bgp_neighbor_address_family object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "as-override", value, error);
+}
+/** next-hop-self. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_next_hop_self(
+    bigip_net_routing_bgp_neighbor_address_family object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "next-hop-self", value, error);
+}
+/** remove-private-as. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_remove_private_as(
+    bigip_net_routing_bgp_neighbor_address_family object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "remove-private-as", value, error);
+}
+/** route-reflector-client. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_route_reflector_client(
+    bigip_net_routing_bgp_neighbor_address_family object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "route-reflector-client", value, error);
+}
+/** route-server-client. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_route_server_client(
+    bigip_net_routing_bgp_neighbor_address_family object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "route-server-client", value, error);
+}
+/** soft-reconfiguration-inbound. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_address_family_get_soft_reconfiguration_inbound(
+    bigip_net_routing_bgp_neighbor_address_family object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "soft-reconfiguration-inbound", value, error);
+}
+/** unsuppress-map. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_unsuppress_map(
+    bigip_net_routing_bgp_neighbor_address_family object, bigip_net_routing_route_map *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "unsuppress-map", &target->object, error);
+}
+/** The full path that `unsuppress-map` gives. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_unsuppress_map_name(
+    bigip_net_routing_bgp_neighbor_address_family object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "unsuppress-map", value, error);
+}
+/** weight. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_weight(
+    bigip_net_routing_bgp_neighbor_address_family object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "weight", value, error);
+}
+/** attribute-unchanged. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_attribute_unchanged(
+    bigip_net_routing_bgp_neighbor_address_family object,
+    bigip_net_routing_bgp_neighbor_address_family_attribute_unchanged *block, bigip_error **error) {
+    return bigip_model_block(object.object, "attribute-unchanged",
+                             "net/routing/bgp/neighbor/address-family/attribute-unchanged", NULL,
+                             &block->object, error);
+}
+/** capability. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_capability(
+    bigip_net_routing_bgp_neighbor_address_family object,
+    bigip_net_routing_bgp_neighbor_address_family_capability *block, bigip_error **error) {
+    return bigip_model_block(object.object, "capability",
+                             "net/routing/bgp/neighbor/address-family/capability", NULL,
+                             &block->object, error);
+}
+/** default-originate. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_default_originate(
+    bigip_net_routing_bgp_neighbor_address_family object,
+    bigip_net_routing_bgp_neighbor_address_family_default_originate *block, bigip_error **error) {
+    return bigip_model_block(object.object, "default-originate",
+                             "net/routing/bgp/neighbor/address-family/default-originate", NULL,
+                             &block->object, error);
+}
+/** distribute-list. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_distribute_list(
+    bigip_net_routing_bgp_neighbor_address_family object,
+    bigip_net_routing_bgp_neighbor_address_family_distribute_list *block, bigip_error **error) {
+    return bigip_model_block(object.object, "distribute-list",
+                             "net/routing/bgp/neighbor/address-family/distribute-list", NULL,
+                             &block->object, error);
+}
+/** filter-list. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_filter_list(
+    bigip_net_routing_bgp_neighbor_address_family object,
+    bigip_net_routing_bgp_neighbor_address_family_filter_list *block, bigip_error **error) {
+    return bigip_model_block(object.object, "filter-list",
+                             "net/routing/bgp/neighbor/address-family/filter-list", NULL,
+                             &block->object, error);
+}
+/** maximum-prefix. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_maximum_prefix(
+    bigip_net_routing_bgp_neighbor_address_family object,
+    bigip_net_routing_bgp_neighbor_address_family_maximum_prefix *block, bigip_error **error) {
+    return bigip_model_block(object.object, "maximum-prefix",
+                             "net/routing/bgp/neighbor/address-family/maximum-prefix", NULL,
+                             &block->object, error);
+}
+/** prefix-list. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_prefix_list(
+    bigip_net_routing_bgp_neighbor_address_family object,
+    bigip_net_routing_bgp_neighbor_address_family_prefix_list *block, bigip_error **error) {
+    return bigip_model_block(object.object, "prefix-list",
+                             "net/routing/bgp/neighbor/address-family/prefix-list", NULL,
+                             &block->object, error);
+}
+/** route-map. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_get_route_map(
+    bigip_net_routing_bgp_neighbor_address_family object,
+    bigip_net_routing_bgp_neighbor_address_family_route_map *block, bigip_error **error) {
+    return bigip_model_block(object.object, "route-map",
+                             "net/routing/bgp/neighbor/address-family/route-map", NULL,
+                             &block->object, error);
+}
+
+// net/routing/bgp/neighbor/address-family/attribute-unchanged
+
+/** The kind `net/routing/bgp/neighbor/address-family/attribute-unchanged`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_ATTRIBUTE_UNCHANGED_KIND                     \
+    "net/routing/bgp/neighbor/address-family/attribute-unchanged"
+/** The access to `net/routing/bgp/neighbor/address-family/attribute-unchanged`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_ATTRIBUTE_UNCHANGED_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/bgp/neighbor/address-family/attribute-unchanged`. */
+static inline bool bigip_net_routing_bgp_neighbor_address_family_attribute_unchanged_of(
+    bigip_object any, bigip_net_routing_bgp_neighbor_address_family_attribute_unchanged *object) {
+    return bigip_model_of(any, "net/routing/bgp/neighbor/address-family/attribute-unchanged",
+                          &object->object);
+}
+/** as-path. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_address_family_attribute_unchanged_get_as_path(
+    bigip_net_routing_bgp_neighbor_address_family_attribute_unchanged object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "as-path", value, error);
+}
+/** med. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_attribute_unchanged_get_med(
+    bigip_net_routing_bgp_neighbor_address_family_attribute_unchanged object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "med", value, error);
+}
+/** next-hop. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_address_family_attribute_unchanged_get_next_hop(
+    bigip_net_routing_bgp_neighbor_address_family_attribute_unchanged object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "next-hop", value, error);
+}
+
+// net/routing/bgp/neighbor/address-family/capability
+
+/** The kind `net/routing/bgp/neighbor/address-family/capability`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_CAPABILITY_KIND                              \
+    "net/routing/bgp/neighbor/address-family/capability"
+/** The access to `net/routing/bgp/neighbor/address-family/capability`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_CAPABILITY_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/bgp/neighbor/address-family/capability`. */
+static inline bool bigip_net_routing_bgp_neighbor_address_family_capability_of(
+    bigip_object any, bigip_net_routing_bgp_neighbor_address_family_capability *object) {
+    return bigip_model_of(any, "net/routing/bgp/neighbor/address-family/capability",
+                          &object->object);
+}
+/** graceful-restart. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_address_family_capability_get_graceful_restart(
+    bigip_net_routing_bgp_neighbor_address_family_capability object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "graceful-restart", value, error);
+}
+/** orf. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_capability_get_orf(
+    bigip_net_routing_bgp_neighbor_address_family_capability object,
+    bigip_net_routing_bgp_neighbor_address_family_capability_orf *block, bigip_error **error) {
+    return bigip_model_block(object.object, "orf",
+                             "net/routing/bgp/neighbor/address-family/capability/orf", NULL,
+                             &block->object, error);
+}
+
+// net/routing/bgp/neighbor/address-family/capability/orf
+
+/** The kind `net/routing/bgp/neighbor/address-family/capability/orf`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_CAPABILITY_ORF_KIND                          \
+    "net/routing/bgp/neighbor/address-family/capability/orf"
+/** The access to `net/routing/bgp/neighbor/address-family/capability/orf`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_CAPABILITY_ORF_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/bgp/neighbor/address-family/capability/orf`. */
+static inline bool bigip_net_routing_bgp_neighbor_address_family_capability_orf_of(
+    bigip_object any, bigip_net_routing_bgp_neighbor_address_family_capability_orf *object) {
+    return bigip_model_of(any, "net/routing/bgp/neighbor/address-family/capability/orf",
+                          &object->object);
+}
+/** prefix-list. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_address_family_capability_orf_get_prefix_list(
+    bigip_net_routing_bgp_neighbor_address_family_capability_orf object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "prefix-list", value, error);
+}
+
+// net/routing/bgp/neighbor/address-family/default-originate
+
+/** The kind `net/routing/bgp/neighbor/address-family/default-originate`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_DEFAULT_ORIGINATE_KIND                       \
+    "net/routing/bgp/neighbor/address-family/default-originate"
+/** The access to `net/routing/bgp/neighbor/address-family/default-originate`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_DEFAULT_ORIGINATE_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/bgp/neighbor/address-family/default-originate`. */
+static inline bool bigip_net_routing_bgp_neighbor_address_family_default_originate_of(
+    bigip_object any, bigip_net_routing_bgp_neighbor_address_family_default_originate *object) {
+    return bigip_model_of(any, "net/routing/bgp/neighbor/address-family/default-originate",
+                          &object->object);
+}
+/** route-map. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_address_family_default_originate_get_route_map(
+    bigip_net_routing_bgp_neighbor_address_family_default_originate object,
+    bigip_net_routing_route_map *target, bigip_error **error) {
+    return bigip_model_link(object.object, "route-map", &target->object, error);
+}
+/** The full path that `route-map` gives. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_address_family_default_originate_get_route_map_name(
+    bigip_net_routing_bgp_neighbor_address_family_default_originate object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "route-map", value, error);
+}
+/** state. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_default_originate_get_state(
+    bigip_net_routing_bgp_neighbor_address_family_default_originate object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "state", value, error);
+}
+
+// net/routing/bgp/neighbor/address-family/distribute-list
+
+/** The kind `net/routing/bgp/neighbor/address-family/distribute-list`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_DISTRIBUTE_LIST_KIND                         \
+    "net/routing/bgp/neighbor/address-family/distribute-list"
+/** The access to `net/routing/bgp/neighbor/address-family/distribute-list`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_DISTRIBUTE_LIST_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/bgp/neighbor/address-family/distribute-list`. */
+static inline bool bigip_net_routing_bgp_neighbor_address_family_distribute_list_of(
+    bigip_object any, bigip_net_routing_bgp_neighbor_address_family_distribute_list *object) {
+    return bigip_model_of(any, "net/routing/bgp/neighbor/address-family/distribute-list",
+                          &object->object);
+}
+/** in. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_distribute_list_get_in(
+    bigip_net_routing_bgp_neighbor_address_family_distribute_list object,
+    bigip_net_routing_access_list *target, bigip_error **error) {
+    return bigip_model_link(object.object, "in", &target->object, error);
+}
+/** The full path that `in` gives. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_distribute_list_get_in_name(
+    bigip_net_routing_bgp_neighbor_address_family_distribute_list object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "in", value, error);
+}
+/** out. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_distribute_list_get_out(
+    bigip_net_routing_bgp_neighbor_address_family_distribute_list object,
+    bigip_net_routing_access_list *target, bigip_error **error) {
+    return bigip_model_link(object.object, "out", &target->object, error);
+}
+/** The full path that `out` gives. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_distribute_list_get_out_name(
+    bigip_net_routing_bgp_neighbor_address_family_distribute_list object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "out", value, error);
+}
+
+// net/routing/bgp/neighbor/address-family/filter-list
+
+/** The kind `net/routing/bgp/neighbor/address-family/filter-list`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_FILTER_LIST_KIND                             \
+    "net/routing/bgp/neighbor/address-family/filter-list"
+/** The access to `net/routing/bgp/neighbor/address-family/filter-list`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_FILTER_LIST_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/bgp/neighbor/address-family/filter-list`. */
+static inline bool bigip_net_routing_bgp_neighbor_address_family_filter_list_of(
+    bigip_object any, bigip_net_routing_bgp_neighbor_address_family_filter_list *object) {
+    return bigip_model_of(any, "net/routing/bgp/neighbor/address-family/filter-list",
+                          &object->object);
+}
+/** in. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_filter_list_get_in(
+    bigip_net_routing_bgp_neighbor_address_family_filter_list object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "in", value, error);
+}
+/** out. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_filter_list_get_out(
+    bigip_net_routing_bgp_neighbor_address_family_filter_list object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "out", value, error);
+}
+
+// net/routing/bgp/neighbor/address-family/maximum-prefix
+
+/** The kind `net/routing/bgp/neighbor/address-family/maximum-prefix`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_MAXIMUM_PREFIX_KIND                          \
+    "net/routing/bgp/neighbor/address-family/maximum-prefix"
+/** The access to `net/routing/bgp/neighbor/address-family/maximum-prefix`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_MAXIMUM_PREFIX_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/bgp/neighbor/address-family/maximum-prefix`. */
+static inline bool bigip_net_routing_bgp_neighbor_address_family_maximum_prefix_of(
+    bigip_object any, bigip_net_routing_bgp_neighbor_address_family_maximum_prefix *object) {
+    return bigip_model_of(any, "net/routing/bgp/neighbor/address-family/maximum-prefix",
+                          &object->object);
+}
+/** threshold. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_maximum_prefix_get_threshold(
+    bigip_net_routing_bgp_neighbor_address_family_maximum_prefix object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "threshold", value, error);
+}
+/** value. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_maximum_prefix_get_value(
+    bigip_net_routing_bgp_neighbor_address_family_maximum_prefix object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "value", value, error);
+}
+/** warning-only. */
+static inline bigip_got
+bigip_net_routing_bgp_neighbor_address_family_maximum_prefix_get_warning_only(
+    bigip_net_routing_bgp_neighbor_address_family_maximum_prefix object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "warning-only", value, error);
+}
+
+// net/routing/bgp/neighbor/address-family/prefix-list
+
+/** The kind `net/routing/bgp/neighbor/address-family/prefix-list`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_PREFIX_LIST_KIND                             \
+    "net/routing/bgp/neighbor/address-family/prefix-list"
+/** The access to `net/routing/bgp/neighbor/address-family/prefix-list`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_PREFIX_LIST_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/bgp/neighbor/address-family/prefix-list`. */
+static inline bool bigip_net_routing_bgp_neighbor_address_family_prefix_list_of(
+    bigip_object any, bigip_net_routing_bgp_neighbor_address_family_prefix_list *object) {
+    return bigip_model_of(any, "net/routing/bgp/neighbor/address-family/prefix-list",
+                          &object->object);
+}
+/** in. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_prefix_list_get_in(
+    bigip_net_routing_bgp_neighbor_address_family_prefix_list object,
+    bigip_net_routing_prefix_list *target, bigip_error **error) {
+    return bigip_model_link(object.object, "in", &target->object, error);
+}
+/** The full path that `in` gives. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_prefix_list_get_in_name(
+    bigip_net_routing_bgp_neighbor_address_family_prefix_list object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "in", value, error);
+}
+/** out. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_prefix_list_get_out(
+    bigip_net_routing_bgp_neighbor_address_family_prefix_list object,
+    bigip_net_routing_prefix_list *target, bigip_error **error) {
+    return bigip_model_link(object.object, "out", &target->object, error);
+}
+/** The full path that `out` gives. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_prefix_list_get_out_name(
+    bigip_net_routing_bgp_neighbor_address_family_prefix_list object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "out", value, error);
+}
+
+// net/routing/bgp/neighbor/address-family/route-map
+
+/** The kind `net/routing/bgp/neighbor/address-family/route-map`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_ROUTE_MAP_KIND                               \
+    "net/routing/bgp/neighbor/address-family/route-map"
+/** The access to `net/routing/bgp/neighbor/address-family/route-map`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_ADDRESS_FAMILY_ROUTE_MAP_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/bgp/neighbor/address-family/route-map`. */
+static inline bool bigip_net_routing_bgp_neighbor_address_family_route_map_of(
+    bigip_object any, bigip_net_routing_bgp_neighbor_address_family_route_map *object) {
+    return bigip_model_of(any, "net/routing/bgp/neighbor/address-family/route-map",
+                          &object->object);
+}
+/** in. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_route_map_get_in(
+    bigip_net_routing_bgp_neighbor_address_family_route_map object,
+    bigip_net_routing_route_map *target, bigip_error **error) {
+    return bigip_model_link(object.object, "in", &target->object, error);
+}
+/** The full path that `in` gives. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_route_map_get_in_name(
+    bigip_net_routing_bgp_neighbor_address_family_route_map object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "in", value, error);
+}
+/** out. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_route_map_get_out(
+    bigip_net_routing_bgp_neighbor_address_family_route_map object,
+    bigip_net_routing_route_map *target, bigip_error **error) {
+    return bigip_model_link(object.object, "out", &target->object, error);
+}
+/** The full path that `out` gives. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_address_family_route_map_get_out_name(
+    bigip_net_routing_bgp_neighbor_address_family_route_map object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "out", value, error);
+}
+
+// net/routing/bgp/neighbor/capability
+
+/** The kind `net/routing/bgp/neighbor/capability`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_CAPABILITY_KIND "net/routing/bgp/neighbor/capability"
+/** The access to `net/routing/bgp/neighbor/capability`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_CAPABILITY_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/bgp/neighbor/capability`. */
+static inline bool
+bigip_net_routing_bgp_neighbor_capability_of(bigip_object any,
+                                             bigip_net_routing_bgp_neighbor_capability *object) {
+    return bigip_model_of(any, "net/routing/bgp/neighbor/capability", &object->object);
+}
+/** dynamic. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_capability_get_dynamic(
+    bigip_net_routing_bgp_neighbor_capability object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "dynamic", value, error);
+}
+/** route-refresh. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_capability_get_route_refresh(
+    bigip_net_routing_bgp_neighbor_capability object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "route-refresh", value, error);
+}
+
+// net/routing/bgp/neighbor/capability-negotiate
+
+/** The kind `net/routing/bgp/neighbor/capability-negotiate`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_CAPABILITY_NEGOTIATE_KIND                                   \
+    "net/routing/bgp/neighbor/capability-negotiate"
+/** The access to `net/routing/bgp/neighbor/capability-negotiate`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_CAPABILITY_NEGOTIATE_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/bgp/neighbor/capability-negotiate`.
+ */
+static inline bool bigip_net_routing_bgp_neighbor_capability_negotiate_of(
+    bigip_object any, bigip_net_routing_bgp_neighbor_capability_negotiate *object) {
+    return bigip_model_of(any, "net/routing/bgp/neighbor/capability-negotiate", &object->object);
+}
+/** override. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_capability_negotiate_get_override(
+    bigip_net_routing_bgp_neighbor_capability_negotiate object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "override", value, error);
+}
+/** state. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_capability_negotiate_get_state(
+    bigip_net_routing_bgp_neighbor_capability_negotiate object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "state", value, error);
+}
+/** strict-match. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_capability_negotiate_get_strict_match(
+    bigip_net_routing_bgp_neighbor_capability_negotiate object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "strict-match", value, error);
+}
+
+// net/routing/bgp/neighbor/graceful-shutdown
+
+/** The kind `net/routing/bgp/neighbor/graceful-shutdown`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_GRACEFUL_SHUTDOWN_KIND                                      \
+    "net/routing/bgp/neighbor/graceful-shutdown"
+/** The access to `net/routing/bgp/neighbor/graceful-shutdown`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_NEIGHBOR_GRACEFUL_SHUTDOWN_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/bgp/neighbor/graceful-shutdown`. */
+static inline bool bigip_net_routing_bgp_neighbor_graceful_shutdown_of(
+    bigip_object any, bigip_net_routing_bgp_neighbor_graceful_shutdown *object) {
+    return bigip_model_of(any, "net/routing/bgp/neighbor/graceful-shutdown", &object->object);
+}
+/** mode. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_graceful_shutdown_get_mode(
+    bigip_net_routing_bgp_neighbor_graceful_shutdown object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "mode", value, error);
+}
+/** timer. */
+static inline bigip_got bigip_net_routing_bgp_neighbor_graceful_shutdown_get_timer(
+    bigip_net_routing_bgp_neighbor_graceful_shutdown object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "timer", value, error);
 }
 
 // net/routing/bgp/network
@@ -9006,6 +13208,566 @@ static inline bigip_got
 bigip_net_routing_bgp_peer_group_get_version(bigip_net_routing_bgp_peer_group object,
                                              int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "version", value, error);
+}
+/** address-family. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_get_address_family(
+    bigip_net_routing_bgp_peer_group object, const char *name,
+    bigip_net_routing_bgp_peer_group_address_family *block, bigip_error **error) {
+    return bigip_model_block(object.object, "address-family",
+                             "net/routing/bgp/peer-group/address-family", name, &block->object,
+                             error);
+}
+/** address-family. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_next_address_family(
+    bigip_net_routing_bgp_peer_group object, size_t *cursor,
+    bigip_net_routing_bgp_peer_group_address_family *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "address-family",
+                                  "net/routing/bgp/peer-group/address-family", cursor,
+                                  &block->object, error);
+}
+/** capability. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_get_capability(bigip_net_routing_bgp_peer_group object,
+                                                bigip_net_routing_bgp_peer_group_capability *block,
+                                                bigip_error **error) {
+    return bigip_model_block(object.object, "capability", "net/routing/bgp/peer-group/capability",
+                             NULL, &block->object, error);
+}
+/** capability-negotiate. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_get_capability_negotiate(
+    bigip_net_routing_bgp_peer_group object,
+    bigip_net_routing_bgp_peer_group_capability_negotiate *block, bigip_error **error) {
+    return bigip_model_block(object.object, "capability-negotiate",
+                             "net/routing/bgp/peer-group/capability-negotiate", NULL,
+                             &block->object, error);
+}
+/** graceful-shutdown. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_get_graceful_shutdown(
+    bigip_net_routing_bgp_peer_group object,
+    bigip_net_routing_bgp_peer_group_graceful_shutdown *block, bigip_error **error) {
+    return bigip_model_block(object.object, "graceful-shutdown",
+                             "net/routing/bgp/peer-group/graceful-shutdown", NULL, &block->object,
+                             error);
+}
+
+// net/routing/bgp/peer-group/address-family
+
+/** The kind `net/routing/bgp/peer-group/address-family`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_KIND                                       \
+    "net/routing/bgp/peer-group/address-family"
+/** The access to `net/routing/bgp/peer-group/address-family`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/bgp/peer-group/address-family`. */
+static inline bool bigip_net_routing_bgp_peer_group_address_family_of(
+    bigip_object any, bigip_net_routing_bgp_peer_group_address_family *object) {
+    return bigip_model_of(any, "net/routing/bgp/peer-group/address-family", &object->object);
+}
+/** activate. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_activate(
+    bigip_net_routing_bgp_peer_group_address_family object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "activate", value, error);
+}
+/** allow-as-in. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_allow_as_in(
+    bigip_net_routing_bgp_peer_group_address_family object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "allow-as-in", value, error);
+}
+/** as-override. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_as_override(
+    bigip_net_routing_bgp_peer_group_address_family object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "as-override", value, error);
+}
+/** next-hop-self. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_next_hop_self(
+    bigip_net_routing_bgp_peer_group_address_family object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "next-hop-self", value, error);
+}
+/** remove-private-as. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_remove_private_as(
+    bigip_net_routing_bgp_peer_group_address_family object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "remove-private-as", value, error);
+}
+/** route-reflector-client. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_route_reflector_client(
+    bigip_net_routing_bgp_peer_group_address_family object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "route-reflector-client", value, error);
+}
+/** route-server-client. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_route_server_client(
+    bigip_net_routing_bgp_peer_group_address_family object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "route-server-client", value, error);
+}
+/** soft-reconfiguration-inbound. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_address_family_get_soft_reconfiguration_inbound(
+    bigip_net_routing_bgp_peer_group_address_family object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "soft-reconfiguration-inbound", value, error);
+}
+/** unsuppress-map. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_unsuppress_map(
+    bigip_net_routing_bgp_peer_group_address_family object, bigip_net_routing_route_map *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "unsuppress-map", &target->object, error);
+}
+/** The full path that `unsuppress-map` gives. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_unsuppress_map_name(
+    bigip_net_routing_bgp_peer_group_address_family object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "unsuppress-map", value, error);
+}
+/** weight. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_weight(
+    bigip_net_routing_bgp_peer_group_address_family object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "weight", value, error);
+}
+/** attribute-unchanged. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_attribute_unchanged(
+    bigip_net_routing_bgp_peer_group_address_family object,
+    bigip_net_routing_bgp_peer_group_address_family_attribute_unchanged *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "attribute-unchanged",
+                             "net/routing/bgp/peer-group/address-family/attribute-unchanged", NULL,
+                             &block->object, error);
+}
+/** capability. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_capability(
+    bigip_net_routing_bgp_peer_group_address_family object,
+    bigip_net_routing_bgp_peer_group_address_family_capability *block, bigip_error **error) {
+    return bigip_model_block(object.object, "capability",
+                             "net/routing/bgp/peer-group/address-family/capability", NULL,
+                             &block->object, error);
+}
+/** default-originate. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_default_originate(
+    bigip_net_routing_bgp_peer_group_address_family object,
+    bigip_net_routing_bgp_peer_group_address_family_default_originate *block, bigip_error **error) {
+    return bigip_model_block(object.object, "default-originate",
+                             "net/routing/bgp/peer-group/address-family/default-originate", NULL,
+                             &block->object, error);
+}
+/** distribute-list. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_distribute_list(
+    bigip_net_routing_bgp_peer_group_address_family object,
+    bigip_net_routing_bgp_peer_group_address_family_distribute_list *block, bigip_error **error) {
+    return bigip_model_block(object.object, "distribute-list",
+                             "net/routing/bgp/peer-group/address-family/distribute-list", NULL,
+                             &block->object, error);
+}
+/** filter-list. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_filter_list(
+    bigip_net_routing_bgp_peer_group_address_family object,
+    bigip_net_routing_bgp_peer_group_address_family_filter_list *block, bigip_error **error) {
+    return bigip_model_block(object.object, "filter-list",
+                             "net/routing/bgp/peer-group/address-family/filter-list", NULL,
+                             &block->object, error);
+}
+/** maximum-prefix. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_maximum_prefix(
+    bigip_net_routing_bgp_peer_group_address_family object,
+    bigip_net_routing_bgp_peer_group_address_family_maximum_prefix *block, bigip_error **error) {
+    return bigip_model_block(object.object, "maximum-prefix",
+                             "net/routing/bgp/peer-group/address-family/maximum-prefix", NULL,
+                             &block->object, error);
+}
+/** prefix-list. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_prefix_list(
+    bigip_net_routing_bgp_peer_group_address_family object,
+    bigip_net_routing_bgp_peer_group_address_family_prefix_list *block, bigip_error **error) {
+    return bigip_model_block(object.object, "prefix-list",
+                             "net/routing/bgp/peer-group/address-family/prefix-list", NULL,
+                             &block->object, error);
+}
+/** route-map. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_get_route_map(
+    bigip_net_routing_bgp_peer_group_address_family object,
+    bigip_net_routing_bgp_peer_group_address_family_route_map *block, bigip_error **error) {
+    return bigip_model_block(object.object, "route-map",
+                             "net/routing/bgp/peer-group/address-family/route-map", NULL,
+                             &block->object, error);
+}
+
+// net/routing/bgp/peer-group/address-family/attribute-unchanged
+
+/** The kind `net/routing/bgp/peer-group/address-family/attribute-unchanged`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_ATTRIBUTE_UNCHANGED_KIND                   \
+    "net/routing/bgp/peer-group/address-family/attribute-unchanged"
+/** The access to `net/routing/bgp/peer-group/address-family/attribute-unchanged`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_ATTRIBUTE_UNCHANGED_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/bgp/peer-group/address-family/attribute-unchanged`. */
+static inline bool bigip_net_routing_bgp_peer_group_address_family_attribute_unchanged_of(
+    bigip_object any, bigip_net_routing_bgp_peer_group_address_family_attribute_unchanged *object) {
+    return bigip_model_of(any, "net/routing/bgp/peer-group/address-family/attribute-unchanged",
+                          &object->object);
+}
+/** as-path. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_address_family_attribute_unchanged_get_as_path(
+    bigip_net_routing_bgp_peer_group_address_family_attribute_unchanged object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "as-path", value, error);
+}
+/** med. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_attribute_unchanged_get_med(
+    bigip_net_routing_bgp_peer_group_address_family_attribute_unchanged object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "med", value, error);
+}
+/** next-hop. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_address_family_attribute_unchanged_get_next_hop(
+    bigip_net_routing_bgp_peer_group_address_family_attribute_unchanged object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "next-hop", value, error);
+}
+
+// net/routing/bgp/peer-group/address-family/capability
+
+/** The kind `net/routing/bgp/peer-group/address-family/capability`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_CAPABILITY_KIND                            \
+    "net/routing/bgp/peer-group/address-family/capability"
+/** The access to `net/routing/bgp/peer-group/address-family/capability`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_CAPABILITY_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/bgp/peer-group/address-family/capability`. */
+static inline bool bigip_net_routing_bgp_peer_group_address_family_capability_of(
+    bigip_object any, bigip_net_routing_bgp_peer_group_address_family_capability *object) {
+    return bigip_model_of(any, "net/routing/bgp/peer-group/address-family/capability",
+                          &object->object);
+}
+/** graceful-restart. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_address_family_capability_get_graceful_restart(
+    bigip_net_routing_bgp_peer_group_address_family_capability object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "graceful-restart", value, error);
+}
+/** orf. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_capability_get_orf(
+    bigip_net_routing_bgp_peer_group_address_family_capability object,
+    bigip_net_routing_bgp_peer_group_address_family_capability_orf *block, bigip_error **error) {
+    return bigip_model_block(object.object, "orf",
+                             "net/routing/bgp/peer-group/address-family/capability/orf", NULL,
+                             &block->object, error);
+}
+
+// net/routing/bgp/peer-group/address-family/capability/orf
+
+/** The kind `net/routing/bgp/peer-group/address-family/capability/orf`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_CAPABILITY_ORF_KIND                        \
+    "net/routing/bgp/peer-group/address-family/capability/orf"
+/** The access to `net/routing/bgp/peer-group/address-family/capability/orf`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_CAPABILITY_ORF_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/bgp/peer-group/address-family/capability/orf`. */
+static inline bool bigip_net_routing_bgp_peer_group_address_family_capability_orf_of(
+    bigip_object any, bigip_net_routing_bgp_peer_group_address_family_capability_orf *object) {
+    return bigip_model_of(any, "net/routing/bgp/peer-group/address-family/capability/orf",
+                          &object->object);
+}
+/** prefix-list. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_address_family_capability_orf_get_prefix_list(
+    bigip_net_routing_bgp_peer_group_address_family_capability_orf object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "prefix-list", value, error);
+}
+
+// net/routing/bgp/peer-group/address-family/default-originate
+
+/** The kind `net/routing/bgp/peer-group/address-family/default-originate`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_DEFAULT_ORIGINATE_KIND                     \
+    "net/routing/bgp/peer-group/address-family/default-originate"
+/** The access to `net/routing/bgp/peer-group/address-family/default-originate`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_DEFAULT_ORIGINATE_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/bgp/peer-group/address-family/default-originate`. */
+static inline bool bigip_net_routing_bgp_peer_group_address_family_default_originate_of(
+    bigip_object any, bigip_net_routing_bgp_peer_group_address_family_default_originate *object) {
+    return bigip_model_of(any, "net/routing/bgp/peer-group/address-family/default-originate",
+                          &object->object);
+}
+/** route-map. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_address_family_default_originate_get_route_map(
+    bigip_net_routing_bgp_peer_group_address_family_default_originate object,
+    bigip_net_routing_route_map *target, bigip_error **error) {
+    return bigip_model_link(object.object, "route-map", &target->object, error);
+}
+/** The full path that `route-map` gives. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_address_family_default_originate_get_route_map_name(
+    bigip_net_routing_bgp_peer_group_address_family_default_originate object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "route-map", value, error);
+}
+/** state. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_default_originate_get_state(
+    bigip_net_routing_bgp_peer_group_address_family_default_originate object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "state", value, error);
+}
+
+// net/routing/bgp/peer-group/address-family/distribute-list
+
+/** The kind `net/routing/bgp/peer-group/address-family/distribute-list`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_DISTRIBUTE_LIST_KIND                       \
+    "net/routing/bgp/peer-group/address-family/distribute-list"
+/** The access to `net/routing/bgp/peer-group/address-family/distribute-list`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_DISTRIBUTE_LIST_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/bgp/peer-group/address-family/distribute-list`. */
+static inline bool bigip_net_routing_bgp_peer_group_address_family_distribute_list_of(
+    bigip_object any, bigip_net_routing_bgp_peer_group_address_family_distribute_list *object) {
+    return bigip_model_of(any, "net/routing/bgp/peer-group/address-family/distribute-list",
+                          &object->object);
+}
+/** in. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_distribute_list_get_in(
+    bigip_net_routing_bgp_peer_group_address_family_distribute_list object,
+    bigip_net_routing_access_list *target, bigip_error **error) {
+    return bigip_model_link(object.object, "in", &target->object, error);
+}
+/** The full path that `in` gives. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_distribute_list_get_in_name(
+    bigip_net_routing_bgp_peer_group_address_family_distribute_list object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "in", value, error);
+}
+/** out. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_distribute_list_get_out(
+    bigip_net_routing_bgp_peer_group_address_family_distribute_list object,
+    bigip_net_routing_access_list *target, bigip_error **error) {
+    return bigip_model_link(object.object, "out", &target->object, error);
+}
+/** The full path that `out` gives. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_address_family_distribute_list_get_out_name(
+    bigip_net_routing_bgp_peer_group_address_family_distribute_list object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "out", value, error);
+}
+
+// net/routing/bgp/peer-group/address-family/filter-list
+
+/** The kind `net/routing/bgp/peer-group/address-family/filter-list`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_FILTER_LIST_KIND                           \
+    "net/routing/bgp/peer-group/address-family/filter-list"
+/** The access to `net/routing/bgp/peer-group/address-family/filter-list`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_FILTER_LIST_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/bgp/peer-group/address-family/filter-list`. */
+static inline bool bigip_net_routing_bgp_peer_group_address_family_filter_list_of(
+    bigip_object any, bigip_net_routing_bgp_peer_group_address_family_filter_list *object) {
+    return bigip_model_of(any, "net/routing/bgp/peer-group/address-family/filter-list",
+                          &object->object);
+}
+/** in. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_filter_list_get_in(
+    bigip_net_routing_bgp_peer_group_address_family_filter_list object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "in", value, error);
+}
+/** out. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_filter_list_get_out(
+    bigip_net_routing_bgp_peer_group_address_family_filter_list object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "out", value, error);
+}
+
+// net/routing/bgp/peer-group/address-family/maximum-prefix
+
+/** The kind `net/routing/bgp/peer-group/address-family/maximum-prefix`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_MAXIMUM_PREFIX_KIND                        \
+    "net/routing/bgp/peer-group/address-family/maximum-prefix"
+/** The access to `net/routing/bgp/peer-group/address-family/maximum-prefix`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_MAXIMUM_PREFIX_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/bgp/peer-group/address-family/maximum-prefix`. */
+static inline bool bigip_net_routing_bgp_peer_group_address_family_maximum_prefix_of(
+    bigip_object any, bigip_net_routing_bgp_peer_group_address_family_maximum_prefix *object) {
+    return bigip_model_of(any, "net/routing/bgp/peer-group/address-family/maximum-prefix",
+                          &object->object);
+}
+/** threshold. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_address_family_maximum_prefix_get_threshold(
+    bigip_net_routing_bgp_peer_group_address_family_maximum_prefix object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "threshold", value, error);
+}
+/** value. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_maximum_prefix_get_value(
+    bigip_net_routing_bgp_peer_group_address_family_maximum_prefix object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "value", value, error);
+}
+/** warning-only. */
+static inline bigip_got
+bigip_net_routing_bgp_peer_group_address_family_maximum_prefix_get_warning_only(
+    bigip_net_routing_bgp_peer_group_address_family_maximum_prefix object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "warning-only", value, error);
+}
+
+// net/routing/bgp/peer-group/address-family/prefix-list
+
+/** The kind `net/routing/bgp/peer-group/address-family/prefix-list`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_PREFIX_LIST_KIND                           \
+    "net/routing/bgp/peer-group/address-family/prefix-list"
+/** The access to `net/routing/bgp/peer-group/address-family/prefix-list`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_PREFIX_LIST_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/bgp/peer-group/address-family/prefix-list`. */
+static inline bool bigip_net_routing_bgp_peer_group_address_family_prefix_list_of(
+    bigip_object any, bigip_net_routing_bgp_peer_group_address_family_prefix_list *object) {
+    return bigip_model_of(any, "net/routing/bgp/peer-group/address-family/prefix-list",
+                          &object->object);
+}
+/** in. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_prefix_list_get_in(
+    bigip_net_routing_bgp_peer_group_address_family_prefix_list object,
+    bigip_net_routing_prefix_list *target, bigip_error **error) {
+    return bigip_model_link(object.object, "in", &target->object, error);
+}
+/** The full path that `in` gives. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_prefix_list_get_in_name(
+    bigip_net_routing_bgp_peer_group_address_family_prefix_list object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "in", value, error);
+}
+/** out. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_prefix_list_get_out(
+    bigip_net_routing_bgp_peer_group_address_family_prefix_list object,
+    bigip_net_routing_prefix_list *target, bigip_error **error) {
+    return bigip_model_link(object.object, "out", &target->object, error);
+}
+/** The full path that `out` gives. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_prefix_list_get_out_name(
+    bigip_net_routing_bgp_peer_group_address_family_prefix_list object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "out", value, error);
+}
+
+// net/routing/bgp/peer-group/address-family/route-map
+
+/** The kind `net/routing/bgp/peer-group/address-family/route-map`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_ROUTE_MAP_KIND                             \
+    "net/routing/bgp/peer-group/address-family/route-map"
+/** The access to `net/routing/bgp/peer-group/address-family/route-map`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_ADDRESS_FAMILY_ROUTE_MAP_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/bgp/peer-group/address-family/route-map`. */
+static inline bool bigip_net_routing_bgp_peer_group_address_family_route_map_of(
+    bigip_object any, bigip_net_routing_bgp_peer_group_address_family_route_map *object) {
+    return bigip_model_of(any, "net/routing/bgp/peer-group/address-family/route-map",
+                          &object->object);
+}
+/** in. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_route_map_get_in(
+    bigip_net_routing_bgp_peer_group_address_family_route_map object,
+    bigip_net_routing_route_map *target, bigip_error **error) {
+    return bigip_model_link(object.object, "in", &target->object, error);
+}
+/** The full path that `in` gives. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_route_map_get_in_name(
+    bigip_net_routing_bgp_peer_group_address_family_route_map object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "in", value, error);
+}
+/** out. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_route_map_get_out(
+    bigip_net_routing_bgp_peer_group_address_family_route_map object,
+    bigip_net_routing_route_map *target, bigip_error **error) {
+    return bigip_model_link(object.object, "out", &target->object, error);
+}
+/** The full path that `out` gives. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_address_family_route_map_get_out_name(
+    bigip_net_routing_bgp_peer_group_address_family_route_map object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "out", value, error);
+}
+
+// net/routing/bgp/peer-group/capability
+
+/** The kind `net/routing/bgp/peer-group/capability`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_CAPABILITY_KIND "net/routing/bgp/peer-group/capability"
+/** The access to `net/routing/bgp/peer-group/capability`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_CAPABILITY_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/bgp/peer-group/capability`. */
+static inline bool bigip_net_routing_bgp_peer_group_capability_of(
+    bigip_object any, bigip_net_routing_bgp_peer_group_capability *object) {
+    return bigip_model_of(any, "net/routing/bgp/peer-group/capability", &object->object);
+}
+/** dynamic. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_capability_get_dynamic(
+    bigip_net_routing_bgp_peer_group_capability object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "dynamic", value, error);
+}
+/** route-refresh. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_capability_get_route_refresh(
+    bigip_net_routing_bgp_peer_group_capability object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "route-refresh", value, error);
+}
+
+// net/routing/bgp/peer-group/capability-negotiate
+
+/** The kind `net/routing/bgp/peer-group/capability-negotiate`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_CAPABILITY_NEGOTIATE_KIND                                 \
+    "net/routing/bgp/peer-group/capability-negotiate"
+/** The access to `net/routing/bgp/peer-group/capability-negotiate`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_CAPABILITY_NEGOTIATE_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/bgp/peer-group/capability-negotiate`. */
+static inline bool bigip_net_routing_bgp_peer_group_capability_negotiate_of(
+    bigip_object any, bigip_net_routing_bgp_peer_group_capability_negotiate *object) {
+    return bigip_model_of(any, "net/routing/bgp/peer-group/capability-negotiate", &object->object);
+}
+/** override. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_capability_negotiate_get_override(
+    bigip_net_routing_bgp_peer_group_capability_negotiate object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "override", value, error);
+}
+/** state. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_capability_negotiate_get_state(
+    bigip_net_routing_bgp_peer_group_capability_negotiate object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "state", value, error);
+}
+/** strict-match. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_capability_negotiate_get_strict_match(
+    bigip_net_routing_bgp_peer_group_capability_negotiate object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "strict-match", value, error);
+}
+
+// net/routing/bgp/peer-group/graceful-shutdown
+
+/** The kind `net/routing/bgp/peer-group/graceful-shutdown`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_GRACEFUL_SHUTDOWN_KIND                                    \
+    "net/routing/bgp/peer-group/graceful-shutdown"
+/** The access to `net/routing/bgp/peer-group/graceful-shutdown`: `read`. */
+#define BIGIP_NET_ROUTING_BGP_PEER_GROUP_GRACEFUL_SHUTDOWN_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/bgp/peer-group/graceful-shutdown`.
+ */
+static inline bool bigip_net_routing_bgp_peer_group_graceful_shutdown_of(
+    bigip_object any, bigip_net_routing_bgp_peer_group_graceful_shutdown *object) {
+    return bigip_model_of(any, "net/routing/bgp/peer-group/graceful-shutdown", &object->object);
+}
+/** mode. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_graceful_shutdown_get_mode(
+    bigip_net_routing_bgp_peer_group_graceful_shutdown object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "mode", value, error);
+}
+/** timer. */
+static inline bigip_got bigip_net_routing_bgp_peer_group_graceful_shutdown_get_timer(
+    bigip_net_routing_bgp_peer_group_graceful_shutdown object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "timer", value, error);
 }
 
 // net/routing/community-list
@@ -9510,6 +14272,102 @@ bigip_net_routing_profile_bgp_get_router_id(bigip_net_routing_profile_bgp object
                                             const bigip_endpoint **value, bigip_error **error) {
     return bigip_model_address(object.object, "router-id", value, error);
 }
+/** max-paths. */
+static inline bigip_got
+bigip_net_routing_profile_bgp_get_max_paths(bigip_net_routing_profile_bgp object,
+                                            bigip_net_routing_profile_bgp_max_paths *block,
+                                            bigip_error **error) {
+    return bigip_model_block(object.object, "max-paths", "net/routing/profile/bgp/max-paths", NULL,
+                             &block->object, error);
+}
+/** nexthop-trigger. */
+static inline bigip_got bigip_net_routing_profile_bgp_get_nexthop_trigger(
+    bigip_net_routing_profile_bgp object, bigip_net_routing_profile_bgp_nexthop_trigger *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "nexthop-trigger",
+                             "net/routing/profile/bgp/nexthop-trigger", NULL, &block->object,
+                             error);
+}
+/** rfc1771. */
+static inline bigip_got
+bigip_net_routing_profile_bgp_get_rfc1771(bigip_net_routing_profile_bgp object,
+                                          bigip_net_routing_profile_bgp_rfc1771 *block,
+                                          bigip_error **error) {
+    return bigip_model_block(object.object, "rfc1771", "net/routing/profile/bgp/rfc1771", NULL,
+                             &block->object, error);
+}
+
+// net/routing/profile/bgp/max-paths
+
+/** The kind `net/routing/profile/bgp/max-paths`. */
+#define BIGIP_NET_ROUTING_PROFILE_BGP_MAX_PATHS_KIND "net/routing/profile/bgp/max-paths"
+/** The access to `net/routing/profile/bgp/max-paths`: `read`. */
+#define BIGIP_NET_ROUTING_PROFILE_BGP_MAX_PATHS_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/profile/bgp/max-paths`. */
+static inline bool
+bigip_net_routing_profile_bgp_max_paths_of(bigip_object any,
+                                           bigip_net_routing_profile_bgp_max_paths *object) {
+    return bigip_model_of(any, "net/routing/profile/bgp/max-paths", &object->object);
+}
+/** ebgp. */
+static inline bigip_got
+bigip_net_routing_profile_bgp_max_paths_get_ebgp(bigip_net_routing_profile_bgp_max_paths object,
+                                                 int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "ebgp", value, error);
+}
+/** ibgp. */
+static inline bigip_got
+bigip_net_routing_profile_bgp_max_paths_get_ibgp(bigip_net_routing_profile_bgp_max_paths object,
+                                                 int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "ibgp", value, error);
+}
+
+// net/routing/profile/bgp/nexthop-trigger
+
+/** The kind `net/routing/profile/bgp/nexthop-trigger`. */
+#define BIGIP_NET_ROUTING_PROFILE_BGP_NEXTHOP_TRIGGER_KIND "net/routing/profile/bgp/nexthop-trigger"
+/** The access to `net/routing/profile/bgp/nexthop-trigger`: `read`. */
+#define BIGIP_NET_ROUTING_PROFILE_BGP_NEXTHOP_TRIGGER_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/profile/bgp/nexthop-trigger`. */
+static inline bool bigip_net_routing_profile_bgp_nexthop_trigger_of(
+    bigip_object any, bigip_net_routing_profile_bgp_nexthop_trigger *object) {
+    return bigip_model_of(any, "net/routing/profile/bgp/nexthop-trigger", &object->object);
+}
+/** delay. */
+static inline bigip_got bigip_net_routing_profile_bgp_nexthop_trigger_get_delay(
+    bigip_net_routing_profile_bgp_nexthop_trigger object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "delay", value, error);
+}
+/** state. */
+static inline bigip_got bigip_net_routing_profile_bgp_nexthop_trigger_get_state(
+    bigip_net_routing_profile_bgp_nexthop_trigger object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "state", value, error);
+}
+
+// net/routing/profile/bgp/rfc1771
+
+/** The kind `net/routing/profile/bgp/rfc1771`. */
+#define BIGIP_NET_ROUTING_PROFILE_BGP_RFC1771_KIND "net/routing/profile/bgp/rfc1771"
+/** The access to `net/routing/profile/bgp/rfc1771`: `read`. */
+#define BIGIP_NET_ROUTING_PROFILE_BGP_RFC1771_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/profile/bgp/rfc1771`. */
+static inline bool
+bigip_net_routing_profile_bgp_rfc1771_of(bigip_object any,
+                                         bigip_net_routing_profile_bgp_rfc1771 *object) {
+    return bigip_model_of(any, "net/routing/profile/bgp/rfc1771", &object->object);
+}
+/** path-select. */
+static inline bigip_got
+bigip_net_routing_profile_bgp_rfc1771_get_path_select(bigip_net_routing_profile_bgp_rfc1771 object,
+                                                      bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "path-select", value, error);
+}
+/** strict. */
+static inline bigip_got
+bigip_net_routing_profile_bgp_rfc1771_get_strict(bigip_net_routing_profile_bgp_rfc1771 object,
+                                                 bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "strict", value, error);
+}
 
 // net/routing/route-map
 
@@ -9601,6 +14459,852 @@ static inline bigip_got
 bigip_net_routing_route_map_entry_get_action(bigip_net_routing_route_map_entry object,
                                              const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "action", value, error);
+}
+/** match. */
+static inline bigip_got
+bigip_net_routing_route_map_entry_get_match(bigip_net_routing_route_map_entry object,
+                                            bigip_net_routing_route_map_entry_match *block,
+                                            bigip_error **error) {
+    return bigip_model_block(object.object, "match", "net/routing/route-map/entries/match", NULL,
+                             &block->object, error);
+}
+/** set. */
+static inline bigip_got
+bigip_net_routing_route_map_entry_get_set(bigip_net_routing_route_map_entry object,
+                                          bigip_net_routing_route_map_entry_set *block,
+                                          bigip_error **error) {
+    return bigip_model_block(object.object, "set", "net/routing/route-map/entries/set", NULL,
+                             &block->object, error);
+}
+
+// net/routing/route-map/entries/match
+
+/** The kind `net/routing/route-map/entries/match`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_KIND "net/routing/route-map/entries/match"
+/** The access to `net/routing/route-map/entries/match`: `read`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/route-map/entries/match`. */
+static inline bool
+bigip_net_routing_route_map_entry_match_of(bigip_object any,
+                                           bigip_net_routing_route_map_entry_match *object) {
+    return bigip_model_of(any, "net/routing/route-map/entries/match", &object->object);
+}
+/** as-path. */
+static inline bigip_got
+bigip_net_routing_route_map_entry_match_get_as_path(bigip_net_routing_route_map_entry_match object,
+                                                    bigip_net_routing_as_path *target,
+                                                    bigip_error **error) {
+    return bigip_model_link(object.object, "as-path", &target->object, error);
+}
+/** The full path that `as-path` gives. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_get_as_path_name(
+    bigip_net_routing_route_map_entry_match object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "as-path", value, error);
+}
+/** metric. */
+static inline bigip_got
+bigip_net_routing_route_map_entry_match_get_metric(bigip_net_routing_route_map_entry_match object,
+                                                   int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "metric", value, error);
+}
+/** The word of `origin`, also one that this version does not know. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_get_origin_text(
+    bigip_net_routing_route_map_entry_match object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "origin", value, error);
+}
+/** origin. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_get_origin(
+    bigip_net_routing_route_map_entry_match object,
+    bigip_net_routing_route_map_entry_match_origin *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_net_routing_route_map_entry_match_get_origin_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_routing_route_map_entry_match_origin_from(text);
+    return got;
+}
+/** The word of `route-type`, also one that this version does not know. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_get_route_type_text(
+    bigip_net_routing_route_map_entry_match object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "route-type", value, error);
+}
+/** route-type. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_get_route_type(
+    bigip_net_routing_route_map_entry_match object,
+    bigip_net_routing_route_map_entry_match_route_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_net_routing_route_map_entry_match_get_route_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_routing_route_map_entry_match_route_type_from(text);
+    return got;
+}
+/** tag. */
+static inline bigip_got
+bigip_net_routing_route_map_entry_match_get_tag(bigip_net_routing_route_map_entry_match object,
+                                                int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "tag", value, error);
+}
+/** vlan. */
+static inline bigip_got
+bigip_net_routing_route_map_entry_match_get_vlan(bigip_net_routing_route_map_entry_match object,
+                                                 bigip_object *target, bigip_error **error) {
+    return bigip_model_link(object.object, "vlan", target, error);
+}
+/** The full path that `vlan` gives. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_get_vlan_name(
+    bigip_net_routing_route_map_entry_match object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "vlan", value, error);
+}
+/** community. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_get_community(
+    bigip_net_routing_route_map_entry_match object,
+    bigip_net_routing_route_map_entry_match_community *block, bigip_error **error) {
+    return bigip_model_block(object.object, "community",
+                             "net/routing/route-map/entries/match/community", NULL, &block->object,
+                             error);
+}
+/** extcommunity. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_get_extcommunity(
+    bigip_net_routing_route_map_entry_match object,
+    bigip_net_routing_route_map_entry_match_extcommunity *block, bigip_error **error) {
+    return bigip_model_block(object.object, "extcommunity",
+                             "net/routing/route-map/entries/match/extcommunity", NULL,
+                             &block->object, error);
+}
+/** ipv4. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_get_ipv4(
+    bigip_net_routing_route_map_entry_match object,
+    bigip_net_routing_route_map_entry_match_ipv4 *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ipv4", "net/routing/route-map/entries/match/ipv4",
+                             NULL, &block->object, error);
+}
+/** ipv6. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_get_ipv6(
+    bigip_net_routing_route_map_entry_match object,
+    bigip_net_routing_route_map_entry_match_ipv6 *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ipv6", "net/routing/route-map/entries/match/ipv6",
+                             NULL, &block->object, error);
+}
+
+// net/routing/route-map/entries/match/community
+
+/** The kind `net/routing/route-map/entries/match/community`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_COMMUNITY_KIND                                     \
+    "net/routing/route-map/entries/match/community"
+/** The access to `net/routing/route-map/entries/match/community`: `read`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_COMMUNITY_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/route-map/entries/match/community`.
+ */
+static inline bool bigip_net_routing_route_map_entry_match_community_of(
+    bigip_object any, bigip_net_routing_route_map_entry_match_community *object) {
+    return bigip_model_of(any, "net/routing/route-map/entries/match/community", &object->object);
+}
+/** exact-match. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_community_get_exact_match(
+    bigip_net_routing_route_map_entry_match_community object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "exact-match", value, error);
+}
+/** list. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_community_get_list(
+    bigip_net_routing_route_map_entry_match_community object,
+    bigip_net_routing_community_list *target, bigip_error **error) {
+    return bigip_model_link(object.object, "list", &target->object, error);
+}
+/** The full path that `list` gives. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_community_get_list_name(
+    bigip_net_routing_route_map_entry_match_community object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "list", value, error);
+}
+
+// net/routing/route-map/entries/match/extcommunity
+
+/** The kind `net/routing/route-map/entries/match/extcommunity`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_EXTCOMMUNITY_KIND                                  \
+    "net/routing/route-map/entries/match/extcommunity"
+/** The access to `net/routing/route-map/entries/match/extcommunity`: `read`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_EXTCOMMUNITY_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/route-map/entries/match/extcommunity`. */
+static inline bool bigip_net_routing_route_map_entry_match_extcommunity_of(
+    bigip_object any, bigip_net_routing_route_map_entry_match_extcommunity *object) {
+    return bigip_model_of(any, "net/routing/route-map/entries/match/extcommunity", &object->object);
+}
+/** exact-match. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_extcommunity_get_exact_match(
+    bigip_net_routing_route_map_entry_match_extcommunity object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "exact-match", value, error);
+}
+/** list. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_extcommunity_get_list(
+    bigip_net_routing_route_map_entry_match_extcommunity object,
+    bigip_net_routing_extcommunity_list *target, bigip_error **error) {
+    return bigip_model_link(object.object, "list", &target->object, error);
+}
+/** The full path that `list` gives. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_extcommunity_get_list_name(
+    bigip_net_routing_route_map_entry_match_extcommunity object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "list", value, error);
+}
+
+// net/routing/route-map/entries/match/ipv4
+
+/** The kind `net/routing/route-map/entries/match/ipv4`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_IPV4_KIND "net/routing/route-map/entries/match/ipv4"
+/** The access to `net/routing/route-map/entries/match/ipv4`: `read`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_IPV4_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/route-map/entries/match/ipv4`. */
+static inline bool bigip_net_routing_route_map_entry_match_ipv4_of(
+    bigip_object any, bigip_net_routing_route_map_entry_match_ipv4 *object) {
+    return bigip_model_of(any, "net/routing/route-map/entries/match/ipv4", &object->object);
+}
+/** address. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_ipv4_get_address(
+    bigip_net_routing_route_map_entry_match_ipv4 object,
+    bigip_net_routing_route_map_entry_match_ipv4_address *block, bigip_error **error) {
+    return bigip_model_block(object.object, "address",
+                             "net/routing/route-map/entries/match/ipv4/address", NULL,
+                             &block->object, error);
+}
+/** next-hop. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_ipv4_get_next_hop(
+    bigip_net_routing_route_map_entry_match_ipv4 object,
+    bigip_net_routing_route_map_entry_match_ipv4_next_hop *block, bigip_error **error) {
+    return bigip_model_block(object.object, "next-hop",
+                             "net/routing/route-map/entries/match/ipv4/next-hop", NULL,
+                             &block->object, error);
+}
+/** peer. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_ipv4_get_peer(
+    bigip_net_routing_route_map_entry_match_ipv4 object,
+    bigip_net_routing_route_map_entry_match_ipv4_peer *block, bigip_error **error) {
+    return bigip_model_block(object.object, "peer", "net/routing/route-map/entries/match/ipv4/peer",
+                             NULL, &block->object, error);
+}
+
+// net/routing/route-map/entries/match/ipv4/address
+
+/** The kind `net/routing/route-map/entries/match/ipv4/address`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_IPV4_ADDRESS_KIND                                  \
+    "net/routing/route-map/entries/match/ipv4/address"
+/** The access to `net/routing/route-map/entries/match/ipv4/address`: `read`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_IPV4_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/route-map/entries/match/ipv4/address`. */
+static inline bool bigip_net_routing_route_map_entry_match_ipv4_address_of(
+    bigip_object any, bigip_net_routing_route_map_entry_match_ipv4_address *object) {
+    return bigip_model_of(any, "net/routing/route-map/entries/match/ipv4/address", &object->object);
+}
+/** access-list. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_ipv4_address_get_access_list(
+    bigip_net_routing_route_map_entry_match_ipv4_address object,
+    bigip_net_routing_access_list *target, bigip_error **error) {
+    return bigip_model_link(object.object, "access-list", &target->object, error);
+}
+/** The full path that `access-list` gives. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_ipv4_address_get_access_list_name(
+    bigip_net_routing_route_map_entry_match_ipv4_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "access-list", value, error);
+}
+/** prefix-list. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_ipv4_address_get_prefix_list(
+    bigip_net_routing_route_map_entry_match_ipv4_address object,
+    bigip_net_routing_prefix_list *target, bigip_error **error) {
+    return bigip_model_link(object.object, "prefix-list", &target->object, error);
+}
+/** The full path that `prefix-list` gives. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_ipv4_address_get_prefix_list_name(
+    bigip_net_routing_route_map_entry_match_ipv4_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "prefix-list", value, error);
+}
+
+// net/routing/route-map/entries/match/ipv4/next-hop
+
+/** The kind `net/routing/route-map/entries/match/ipv4/next-hop`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_IPV4_NEXT_HOP_KIND                                 \
+    "net/routing/route-map/entries/match/ipv4/next-hop"
+/** The access to `net/routing/route-map/entries/match/ipv4/next-hop`: `read`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_IPV4_NEXT_HOP_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/route-map/entries/match/ipv4/next-hop`. */
+static inline bool bigip_net_routing_route_map_entry_match_ipv4_next_hop_of(
+    bigip_object any, bigip_net_routing_route_map_entry_match_ipv4_next_hop *object) {
+    return bigip_model_of(any, "net/routing/route-map/entries/match/ipv4/next-hop",
+                          &object->object);
+}
+/** access-list. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_ipv4_next_hop_get_access_list(
+    bigip_net_routing_route_map_entry_match_ipv4_next_hop object,
+    bigip_net_routing_access_list *target, bigip_error **error) {
+    return bigip_model_link(object.object, "access-list", &target->object, error);
+}
+/** The full path that `access-list` gives. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_ipv4_next_hop_get_access_list_name(
+    bigip_net_routing_route_map_entry_match_ipv4_next_hop object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "access-list", value, error);
+}
+/** prefix-list. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_ipv4_next_hop_get_prefix_list(
+    bigip_net_routing_route_map_entry_match_ipv4_next_hop object,
+    bigip_net_routing_prefix_list *target, bigip_error **error) {
+    return bigip_model_link(object.object, "prefix-list", &target->object, error);
+}
+/** The full path that `prefix-list` gives. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_ipv4_next_hop_get_prefix_list_name(
+    bigip_net_routing_route_map_entry_match_ipv4_next_hop object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "prefix-list", value, error);
+}
+
+// net/routing/route-map/entries/match/ipv4/peer
+
+/** The kind `net/routing/route-map/entries/match/ipv4/peer`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_IPV4_PEER_KIND                                     \
+    "net/routing/route-map/entries/match/ipv4/peer"
+/** The access to `net/routing/route-map/entries/match/ipv4/peer`: `read`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_IPV4_PEER_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/route-map/entries/match/ipv4/peer`.
+ */
+static inline bool bigip_net_routing_route_map_entry_match_ipv4_peer_of(
+    bigip_object any, bigip_net_routing_route_map_entry_match_ipv4_peer *object) {
+    return bigip_model_of(any, "net/routing/route-map/entries/match/ipv4/peer", &object->object);
+}
+/** access-list. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_ipv4_peer_get_access_list(
+    bigip_net_routing_route_map_entry_match_ipv4_peer object, bigip_net_routing_access_list *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "access-list", &target->object, error);
+}
+/** The full path that `access-list` gives. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_ipv4_peer_get_access_list_name(
+    bigip_net_routing_route_map_entry_match_ipv4_peer object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "access-list", value, error);
+}
+
+// net/routing/route-map/entries/match/ipv6
+
+/** The kind `net/routing/route-map/entries/match/ipv6`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_IPV6_KIND "net/routing/route-map/entries/match/ipv6"
+/** The access to `net/routing/route-map/entries/match/ipv6`: `read`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_IPV6_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/route-map/entries/match/ipv6`. */
+static inline bool bigip_net_routing_route_map_entry_match_ipv6_of(
+    bigip_object any, bigip_net_routing_route_map_entry_match_ipv6 *object) {
+    return bigip_model_of(any, "net/routing/route-map/entries/match/ipv6", &object->object);
+}
+/** address. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_ipv6_get_address(
+    bigip_net_routing_route_map_entry_match_ipv6 object,
+    bigip_net_routing_route_map_entry_match_ipv6_address *block, bigip_error **error) {
+    return bigip_model_block(object.object, "address",
+                             "net/routing/route-map/entries/match/ipv6/address", NULL,
+                             &block->object, error);
+}
+/** next-hop. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_ipv6_get_next_hop(
+    bigip_net_routing_route_map_entry_match_ipv6 object,
+    bigip_net_routing_route_map_entry_match_ipv6_next_hop *block, bigip_error **error) {
+    return bigip_model_block(object.object, "next-hop",
+                             "net/routing/route-map/entries/match/ipv6/next-hop", NULL,
+                             &block->object, error);
+}
+/** peer. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_ipv6_get_peer(
+    bigip_net_routing_route_map_entry_match_ipv6 object,
+    bigip_net_routing_route_map_entry_match_ipv6_peer *block, bigip_error **error) {
+    return bigip_model_block(object.object, "peer", "net/routing/route-map/entries/match/ipv6/peer",
+                             NULL, &block->object, error);
+}
+
+// net/routing/route-map/entries/match/ipv6/address
+
+/** The kind `net/routing/route-map/entries/match/ipv6/address`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_IPV6_ADDRESS_KIND                                  \
+    "net/routing/route-map/entries/match/ipv6/address"
+/** The access to `net/routing/route-map/entries/match/ipv6/address`: `read`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_IPV6_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/route-map/entries/match/ipv6/address`. */
+static inline bool bigip_net_routing_route_map_entry_match_ipv6_address_of(
+    bigip_object any, bigip_net_routing_route_map_entry_match_ipv6_address *object) {
+    return bigip_model_of(any, "net/routing/route-map/entries/match/ipv6/address", &object->object);
+}
+/** access-list. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_ipv6_address_get_access_list(
+    bigip_net_routing_route_map_entry_match_ipv6_address object,
+    bigip_net_routing_access_list *target, bigip_error **error) {
+    return bigip_model_link(object.object, "access-list", &target->object, error);
+}
+/** The full path that `access-list` gives. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_ipv6_address_get_access_list_name(
+    bigip_net_routing_route_map_entry_match_ipv6_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "access-list", value, error);
+}
+/** prefix-list. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_ipv6_address_get_prefix_list(
+    bigip_net_routing_route_map_entry_match_ipv6_address object,
+    bigip_net_routing_prefix_list *target, bigip_error **error) {
+    return bigip_model_link(object.object, "prefix-list", &target->object, error);
+}
+/** The full path that `prefix-list` gives. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_ipv6_address_get_prefix_list_name(
+    bigip_net_routing_route_map_entry_match_ipv6_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "prefix-list", value, error);
+}
+
+// net/routing/route-map/entries/match/ipv6/next-hop
+
+/** The kind `net/routing/route-map/entries/match/ipv6/next-hop`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_IPV6_NEXT_HOP_KIND                                 \
+    "net/routing/route-map/entries/match/ipv6/next-hop"
+/** The access to `net/routing/route-map/entries/match/ipv6/next-hop`: `read`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_IPV6_NEXT_HOP_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/route-map/entries/match/ipv6/next-hop`. */
+static inline bool bigip_net_routing_route_map_entry_match_ipv6_next_hop_of(
+    bigip_object any, bigip_net_routing_route_map_entry_match_ipv6_next_hop *object) {
+    return bigip_model_of(any, "net/routing/route-map/entries/match/ipv6/next-hop",
+                          &object->object);
+}
+/** access-list. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_ipv6_next_hop_get_access_list(
+    bigip_net_routing_route_map_entry_match_ipv6_next_hop object,
+    bigip_net_routing_access_list *target, bigip_error **error) {
+    return bigip_model_link(object.object, "access-list", &target->object, error);
+}
+/** The full path that `access-list` gives. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_ipv6_next_hop_get_access_list_name(
+    bigip_net_routing_route_map_entry_match_ipv6_next_hop object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "access-list", value, error);
+}
+/** prefix-list. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_ipv6_next_hop_get_prefix_list(
+    bigip_net_routing_route_map_entry_match_ipv6_next_hop object,
+    bigip_net_routing_prefix_list *target, bigip_error **error) {
+    return bigip_model_link(object.object, "prefix-list", &target->object, error);
+}
+/** The full path that `prefix-list` gives. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_ipv6_next_hop_get_prefix_list_name(
+    bigip_net_routing_route_map_entry_match_ipv6_next_hop object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "prefix-list", value, error);
+}
+
+// net/routing/route-map/entries/match/ipv6/peer
+
+/** The kind `net/routing/route-map/entries/match/ipv6/peer`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_IPV6_PEER_KIND                                     \
+    "net/routing/route-map/entries/match/ipv6/peer"
+/** The access to `net/routing/route-map/entries/match/ipv6/peer`: `read`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_MATCH_IPV6_PEER_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/route-map/entries/match/ipv6/peer`.
+ */
+static inline bool bigip_net_routing_route_map_entry_match_ipv6_peer_of(
+    bigip_object any, bigip_net_routing_route_map_entry_match_ipv6_peer *object) {
+    return bigip_model_of(any, "net/routing/route-map/entries/match/ipv6/peer", &object->object);
+}
+/** access-list. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_ipv6_peer_get_access_list(
+    bigip_net_routing_route_map_entry_match_ipv6_peer object, bigip_net_routing_access_list *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "access-list", &target->object, error);
+}
+/** The full path that `access-list` gives. */
+static inline bigip_got bigip_net_routing_route_map_entry_match_ipv6_peer_get_access_list_name(
+    bigip_net_routing_route_map_entry_match_ipv6_peer object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "access-list", value, error);
+}
+
+// net/routing/route-map/entries/set
+
+/** The kind `net/routing/route-map/entries/set`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_KIND "net/routing/route-map/entries/set"
+/** The access to `net/routing/route-map/entries/set`: `read`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/route-map/entries/set`. */
+static inline bool
+bigip_net_routing_route_map_entry_set_of(bigip_object any,
+                                         bigip_net_routing_route_map_entry_set *object) {
+    return bigip_model_of(any, "net/routing/route-map/entries/set", &object->object);
+}
+/** as-path-prepend. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_get_as_path_prepend(
+    bigip_net_routing_route_map_entry_set object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "as-path-prepend", value, error);
+}
+/** atomic-aggregate. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_get_atomic_aggregate(
+    bigip_net_routing_route_map_entry_set object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "atomic-aggregate", value, error);
+}
+/** The word of `level`, also one that this version does not know. */
+static inline bigip_got
+bigip_net_routing_route_map_entry_set_get_level_text(bigip_net_routing_route_map_entry_set object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "level", value, error);
+}
+/** level. */
+static inline bigip_got
+bigip_net_routing_route_map_entry_set_get_level(bigip_net_routing_route_map_entry_set object,
+                                                bigip_net_routing_route_map_entry_set_level *value,
+                                                bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_net_routing_route_map_entry_set_get_level_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_routing_route_map_entry_set_level_from(text);
+    return got;
+}
+/** local-preference. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_get_local_preference(
+    bigip_net_routing_route_map_entry_set object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "local-preference", value, error);
+}
+/** The word of `origin`, also one that this version does not know. */
+static inline bigip_got
+bigip_net_routing_route_map_entry_set_get_origin_text(bigip_net_routing_route_map_entry_set object,
+                                                      const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "origin", value, error);
+}
+/** origin. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_get_origin(
+    bigip_net_routing_route_map_entry_set object,
+    bigip_net_routing_route_map_entry_set_origin *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_net_routing_route_map_entry_set_get_origin_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_routing_route_map_entry_set_origin_from(text);
+    return got;
+}
+/** originator-id. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_get_originator_id(
+    bigip_net_routing_route_map_entry_set object, const bigip_endpoint **value,
+    bigip_error **error) {
+    return bigip_model_address(object.object, "originator-id", value, error);
+}
+/** tag. */
+static inline bigip_got
+bigip_net_routing_route_map_entry_set_get_tag(bigip_net_routing_route_map_entry_set object,
+                                              int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "tag", value, error);
+}
+/** weight. */
+static inline bigip_got
+bigip_net_routing_route_map_entry_set_get_weight(bigip_net_routing_route_map_entry_set object,
+                                                 int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "weight", value, error);
+}
+/** aggregator. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_get_aggregator(
+    bigip_net_routing_route_map_entry_set object,
+    bigip_net_routing_route_map_entry_set_aggregator *block, bigip_error **error) {
+    return bigip_model_block(object.object, "aggregator",
+                             "net/routing/route-map/entries/set/aggregator", NULL, &block->object,
+                             error);
+}
+/** community. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_get_community(
+    bigip_net_routing_route_map_entry_set object,
+    bigip_net_routing_route_map_entry_set_community *block, bigip_error **error) {
+    return bigip_model_block(object.object, "community",
+                             "net/routing/route-map/entries/set/community", NULL, &block->object,
+                             error);
+}
+/** dampening. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_get_dampening(
+    bigip_net_routing_route_map_entry_set object,
+    bigip_net_routing_route_map_entry_set_dampening *block, bigip_error **error) {
+    return bigip_model_block(object.object, "dampening",
+                             "net/routing/route-map/entries/set/dampening", NULL, &block->object,
+                             error);
+}
+/** extcommunity. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_get_extcommunity(
+    bigip_net_routing_route_map_entry_set object,
+    bigip_net_routing_route_map_entry_set_extcommunity *block, bigip_error **error) {
+    return bigip_model_block(object.object, "extcommunity",
+                             "net/routing/route-map/entries/set/extcommunity", NULL, &block->object,
+                             error);
+}
+/** ip. */
+static inline bigip_got
+bigip_net_routing_route_map_entry_set_get_ip(bigip_net_routing_route_map_entry_set object,
+                                             bigip_net_routing_route_map_entry_set_ip *block,
+                                             bigip_error **error) {
+    return bigip_model_block(object.object, "ip", "net/routing/route-map/entries/set/ip", NULL,
+                             &block->object, error);
+}
+/** ipv6. */
+static inline bigip_got
+bigip_net_routing_route_map_entry_set_get_ipv6(bigip_net_routing_route_map_entry_set object,
+                                               bigip_net_routing_route_map_entry_set_ipv6 *block,
+                                               bigip_error **error) {
+    return bigip_model_block(object.object, "ipv6", "net/routing/route-map/entries/set/ipv6", NULL,
+                             &block->object, error);
+}
+/** metric. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_get_metric(
+    bigip_net_routing_route_map_entry_set object,
+    bigip_net_routing_route_map_entry_set_metric *block, bigip_error **error) {
+    return bigip_model_block(object.object, "metric", "net/routing/route-map/entries/set/metric",
+                             NULL, &block->object, error);
+}
+
+// net/routing/route-map/entries/set/aggregator
+
+/** The kind `net/routing/route-map/entries/set/aggregator`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_AGGREGATOR_KIND                                      \
+    "net/routing/route-map/entries/set/aggregator"
+/** The access to `net/routing/route-map/entries/set/aggregator`: `read`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_AGGREGATOR_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/route-map/entries/set/aggregator`.
+ */
+static inline bool bigip_net_routing_route_map_entry_set_aggregator_of(
+    bigip_object any, bigip_net_routing_route_map_entry_set_aggregator *object) {
+    return bigip_model_of(any, "net/routing/route-map/entries/set/aggregator", &object->object);
+}
+/** address. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_aggregator_get_address(
+    bigip_net_routing_route_map_entry_set_aggregator object, const bigip_endpoint **value,
+    bigip_error **error) {
+    return bigip_model_address(object.object, "address", value, error);
+}
+/** as. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_aggregator_get_as(
+    bigip_net_routing_route_map_entry_set_aggregator object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "as", value, error);
+}
+
+// net/routing/route-map/entries/set/community
+
+/** The kind `net/routing/route-map/entries/set/community`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_COMMUNITY_KIND                                       \
+    "net/routing/route-map/entries/set/community"
+/** The access to `net/routing/route-map/entries/set/community`: `read`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_COMMUNITY_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/route-map/entries/set/community`.
+ */
+static inline bool bigip_net_routing_route_map_entry_set_community_of(
+    bigip_object any, bigip_net_routing_route_map_entry_set_community *object) {
+    return bigip_model_of(any, "net/routing/route-map/entries/set/community", &object->object);
+}
+/** additive. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_community_get_additive(
+    bigip_net_routing_route_map_entry_set_community object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "additive", value, error);
+}
+/** exact-set. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_community_get_exact_set(
+    bigip_net_routing_route_map_entry_set_community object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "exact-set", value, error);
+}
+/** value. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_community_get_value(
+    bigip_net_routing_route_map_entry_set_community object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
+}
+
+// net/routing/route-map/entries/set/dampening
+
+/** The kind `net/routing/route-map/entries/set/dampening`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_DAMPENING_KIND                                       \
+    "net/routing/route-map/entries/set/dampening"
+/** The access to `net/routing/route-map/entries/set/dampening`: `read`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_DAMPENING_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/route-map/entries/set/dampening`.
+ */
+static inline bool bigip_net_routing_route_map_entry_set_dampening_of(
+    bigip_object any, bigip_net_routing_route_map_entry_set_dampening *object) {
+    return bigip_model_of(any, "net/routing/route-map/entries/set/dampening", &object->object);
+}
+/** reachability-half-life. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_dampening_get_reachability_half_life(
+    bigip_net_routing_route_map_entry_set_dampening object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "reachability-half-life", value, error);
+}
+/** reuse. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_dampening_get_reuse(
+    bigip_net_routing_route_map_entry_set_dampening object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "reuse", value, error);
+}
+/** suppress. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_dampening_get_suppress(
+    bigip_net_routing_route_map_entry_set_dampening object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "suppress", value, error);
+}
+/** suppress-max. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_dampening_get_suppress_max(
+    bigip_net_routing_route_map_entry_set_dampening object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "suppress-max", value, error);
+}
+/** unreachability-half-life. */
+static inline bigip_got
+bigip_net_routing_route_map_entry_set_dampening_get_unreachability_half_life(
+    bigip_net_routing_route_map_entry_set_dampening object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "unreachability-half-life", value, error);
+}
+
+// net/routing/route-map/entries/set/extcommunity
+
+/** The kind `net/routing/route-map/entries/set/extcommunity`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_EXTCOMMUNITY_KIND                                    \
+    "net/routing/route-map/entries/set/extcommunity"
+/** The access to `net/routing/route-map/entries/set/extcommunity`: `read`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_EXTCOMMUNITY_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/route-map/entries/set/extcommunity`. */
+static inline bool bigip_net_routing_route_map_entry_set_extcommunity_of(
+    bigip_object any, bigip_net_routing_route_map_entry_set_extcommunity *object) {
+    return bigip_model_of(any, "net/routing/route-map/entries/set/extcommunity", &object->object);
+}
+/** rt. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_extcommunity_get_rt(
+    bigip_net_routing_route_map_entry_set_extcommunity object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "rt", value, error);
+}
+/** soo. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_extcommunity_get_soo(
+    bigip_net_routing_route_map_entry_set_extcommunity object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "soo", value, error);
+}
+
+// net/routing/route-map/entries/set/ip
+
+/** The kind `net/routing/route-map/entries/set/ip`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_IP_KIND "net/routing/route-map/entries/set/ip"
+/** The access to `net/routing/route-map/entries/set/ip`: `read`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_IP_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/route-map/entries/set/ip`. */
+static inline bool
+bigip_net_routing_route_map_entry_set_ip_of(bigip_object any,
+                                            bigip_net_routing_route_map_entry_set_ip *object) {
+    return bigip_model_of(any, "net/routing/route-map/entries/set/ip", &object->object);
+}
+/** next-hop. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_ip_get_next_hop(
+    bigip_net_routing_route_map_entry_set_ip object,
+    bigip_net_routing_route_map_entry_set_ip_next_hop *block, bigip_error **error) {
+    return bigip_model_block(object.object, "next-hop",
+                             "net/routing/route-map/entries/set/ip/next-hop", NULL, &block->object,
+                             error);
+}
+
+// net/routing/route-map/entries/set/ip/next-hop
+
+/** The kind `net/routing/route-map/entries/set/ip/next-hop`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_IP_NEXT_HOP_KIND                                     \
+    "net/routing/route-map/entries/set/ip/next-hop"
+/** The access to `net/routing/route-map/entries/set/ip/next-hop`: `read`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_IP_NEXT_HOP_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/route-map/entries/set/ip/next-hop`.
+ */
+static inline bool bigip_net_routing_route_map_entry_set_ip_next_hop_of(
+    bigip_object any, bigip_net_routing_route_map_entry_set_ip_next_hop *object) {
+    return bigip_model_of(any, "net/routing/route-map/entries/set/ip/next-hop", &object->object);
+}
+/** address. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_ip_next_hop_get_address(
+    bigip_net_routing_route_map_entry_set_ip_next_hop object, const bigip_endpoint **value,
+    bigip_error **error) {
+    return bigip_model_address(object.object, "address", value, error);
+}
+
+// net/routing/route-map/entries/set/ipv6
+
+/** The kind `net/routing/route-map/entries/set/ipv6`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_IPV6_KIND "net/routing/route-map/entries/set/ipv6"
+/** The access to `net/routing/route-map/entries/set/ipv6`: `read`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_IPV6_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/route-map/entries/set/ipv6`. */
+static inline bool
+bigip_net_routing_route_map_entry_set_ipv6_of(bigip_object any,
+                                              bigip_net_routing_route_map_entry_set_ipv6 *object) {
+    return bigip_model_of(any, "net/routing/route-map/entries/set/ipv6", &object->object);
+}
+/** next-hop. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_ipv6_get_next_hop(
+    bigip_net_routing_route_map_entry_set_ipv6 object,
+    bigip_net_routing_route_map_entry_set_ipv6_next_hop *block, bigip_error **error) {
+    return bigip_model_block(object.object, "next-hop",
+                             "net/routing/route-map/entries/set/ipv6/next-hop", NULL,
+                             &block->object, error);
+}
+
+// net/routing/route-map/entries/set/ipv6/next-hop
+
+/** The kind `net/routing/route-map/entries/set/ipv6/next-hop`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_IPV6_NEXT_HOP_KIND                                   \
+    "net/routing/route-map/entries/set/ipv6/next-hop"
+/** The access to `net/routing/route-map/entries/set/ipv6/next-hop`: `read`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_IPV6_NEXT_HOP_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/routing/route-map/entries/set/ipv6/next-hop`. */
+static inline bool bigip_net_routing_route_map_entry_set_ipv6_next_hop_of(
+    bigip_object any, bigip_net_routing_route_map_entry_set_ipv6_next_hop *object) {
+    return bigip_model_of(any, "net/routing/route-map/entries/set/ipv6/next-hop", &object->object);
+}
+/** address. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_ipv6_next_hop_get_address(
+    bigip_net_routing_route_map_entry_set_ipv6_next_hop object, const bigip_endpoint **value,
+    bigip_error **error) {
+    return bigip_model_address(object.object, "address", value, error);
+}
+/** local. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_ipv6_next_hop_get_local(
+    bigip_net_routing_route_map_entry_set_ipv6_next_hop object, const bigip_endpoint **value,
+    bigip_error **error) {
+    return bigip_model_address(object.object, "local", value, error);
+}
+
+// net/routing/route-map/entries/set/metric
+
+/** The kind `net/routing/route-map/entries/set/metric`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_METRIC_KIND "net/routing/route-map/entries/set/metric"
+/** The access to `net/routing/route-map/entries/set/metric`: `read`. */
+#define BIGIP_NET_ROUTING_ROUTE_MAP_ENTRY_SET_METRIC_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/routing/route-map/entries/set/metric`. */
+static inline bool bigip_net_routing_route_map_entry_set_metric_of(
+    bigip_object any, bigip_net_routing_route_map_entry_set_metric *object) {
+    return bigip_model_of(any, "net/routing/route-map/entries/set/metric", &object->object);
+}
+/** The word of `type`, also one that this version does not know. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_metric_get_type_text(
+    bigip_net_routing_route_map_entry_set_metric object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
+}
+/** type. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_metric_get_type(
+    bigip_net_routing_route_map_entry_set_metric object,
+    bigip_net_routing_route_map_entry_set_metric_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_net_routing_route_map_entry_set_metric_get_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_net_routing_route_map_entry_set_metric_type_from(text);
+    return got;
+}
+/** value. */
+static inline bigip_got bigip_net_routing_route_map_entry_set_metric_get_value(
+    bigip_net_routing_route_map_entry_set_metric object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // net/rst-cause
@@ -9929,6 +15633,688 @@ static inline bigip_got bigip_net_self_fw_active_get_virtual_server(bigip_net_se
                                                                     bigip_error **error) {
     return bigip_model_text(object.object, "virtual-server", value, error);
 }
+/** destination. */
+static inline bigip_got
+bigip_net_self_fw_active_get_destination(bigip_net_self_fw_active object,
+                                         bigip_net_self_fw_active_destination *block,
+                                         bigip_error **error) {
+    return bigip_model_block(object.object, "destination", "net/self/fw-active/destination", NULL,
+                             &block->object, error);
+}
+/** source. */
+static inline bigip_got bigip_net_self_fw_active_get_source(bigip_net_self_fw_active object,
+                                                            bigip_net_self_fw_active_source *block,
+                                                            bigip_error **error) {
+    return bigip_model_block(object.object, "source", "net/self/fw-active/source", NULL,
+                             &block->object, error);
+}
+/** icmp. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_active_get_icmp(bigip_net_self_fw_active object,
+                                                          const char *name,
+                                                          bigip_net_self_fw_active_icmp *block,
+                                                          bigip_error **error) {
+    return bigip_model_block(object.object, "icmp", "net/self/fw-active/icmp", name, &block->object,
+                             error);
+}
+/** icmp. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_active_next_icmp(bigip_net_self_fw_active object,
+                                                           size_t *cursor,
+                                                           bigip_net_self_fw_active_icmp *block,
+                                                           bigip_error **error) {
+    return bigip_model_next_block(object.object, "icmp", "net/self/fw-active/icmp", cursor,
+                                  &block->object, error);
+}
+
+// net/self/fw-active/destination
+
+/** The kind `net/self/fw-active/destination`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_DESTINATION_KIND "net/self/fw-active/destination"
+/** The access to `net/self/fw-active/destination`: `read`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_DESTINATION_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/self/fw-active/destination`. */
+static inline bool
+bigip_net_self_fw_active_destination_of(bigip_object any,
+                                        bigip_net_self_fw_active_destination *object) {
+    return bigip_model_of(any, "net/self/fw-active/destination", &object->object);
+}
+/** address-lists. It gives the links, with the name of each target. bigip_links_count() counts
+ * them. */
+static inline bigip_got bigip_net_self_fw_active_destination_get_address_lists(
+    bigip_net_self_fw_active_destination object, const bigip_links **value, bigip_error **error) {
+    return bigip_model_links(object.object, "address-lists", NULL, value, error);
+}
+/** The next target of `address-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got
+bigip_net_self_fw_active_destination_next_address_lists(bigip_net_self_fw_active_destination object,
+                                                        const char *kind, size_t *cursor,
+                                                        bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "address-lists", NULL, kind, cursor, target, error);
+}
+/** port-lists. It gives the links, with the name of each target. bigip_links_count() counts them.
+ */
+static inline bigip_got bigip_net_self_fw_active_destination_get_port_lists(
+    bigip_net_self_fw_active_destination object, const bigip_links **value, bigip_error **error) {
+    return bigip_model_links(object.object, "port-lists", NULL, value, error);
+}
+/** The next target of `port-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got
+bigip_net_self_fw_active_destination_next_port_lists(bigip_net_self_fw_active_destination object,
+                                                     const char *kind, size_t *cursor,
+                                                     bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "port-lists", NULL, kind, cursor, target, error);
+}
+/** addresses. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_active_destination_get_addresses(
+    bigip_net_self_fw_active_destination object, const char *name,
+    bigip_net_self_fw_active_destination_address *block, bigip_error **error) {
+    return bigip_model_block(object.object, "addresses", "net/self/fw-active/destination/addresses",
+                             name, &block->object, error);
+}
+/** addresses. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_active_destination_next_addresses(
+    bigip_net_self_fw_active_destination object, size_t *cursor,
+    bigip_net_self_fw_active_destination_address *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "addresses",
+                                  "net/self/fw-active/destination/addresses", cursor,
+                                  &block->object, error);
+}
+/** fqdns. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_active_destination_get_fqdns(
+    bigip_net_self_fw_active_destination object, const char *name,
+    bigip_net_self_fw_active_destination_fqdns *block, bigip_error **error) {
+    return bigip_model_block(object.object, "fqdns", "net/self/fw-active/destination/fqdns", name,
+                             &block->object, error);
+}
+/** fqdns. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_active_destination_next_fqdns(
+    bigip_net_self_fw_active_destination object, size_t *cursor,
+    bigip_net_self_fw_active_destination_fqdns *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "fqdns", "net/self/fw-active/destination/fqdns",
+                                  cursor, &block->object, error);
+}
+/** geo. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_active_destination_get_geo(
+    bigip_net_self_fw_active_destination object, const char *name,
+    bigip_net_self_fw_active_destination_geo *block, bigip_error **error) {
+    return bigip_model_block(object.object, "geo", "net/self/fw-active/destination/geo", name,
+                             &block->object, error);
+}
+/** geo. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_active_destination_next_geo(
+    bigip_net_self_fw_active_destination object, size_t *cursor,
+    bigip_net_self_fw_active_destination_geo *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "geo", "net/self/fw-active/destination/geo",
+                                  cursor, &block->object, error);
+}
+/** ports. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_active_destination_get_ports(
+    bigip_net_self_fw_active_destination object, const char *name,
+    bigip_net_self_fw_active_destination_port *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ports", "net/self/fw-active/destination/ports", name,
+                             &block->object, error);
+}
+/** ports. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_active_destination_next_ports(
+    bigip_net_self_fw_active_destination object, size_t *cursor,
+    bigip_net_self_fw_active_destination_port *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "ports", "net/self/fw-active/destination/ports",
+                                  cursor, &block->object, error);
+}
+
+// net/self/fw-active/destination/addresses
+
+/** The kind `net/self/fw-active/destination/addresses`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_DESTINATION_ADDRESS_KIND "net/self/fw-active/destination/addresses"
+/** The access to `net/self/fw-active/destination/addresses`: `read`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_DESTINATION_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/self/fw-active/destination/addresses`. */
+static inline bool bigip_net_self_fw_active_destination_address_of(
+    bigip_object any, bigip_net_self_fw_active_destination_address *object) {
+    return bigip_model_of(any, "net/self/fw-active/destination/addresses", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_self_fw_active_destination_address_get_app_service(
+    bigip_net_self_fw_active_destination_address object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_self_fw_active_destination_address_get_app_service_name(
+    bigip_net_self_fw_active_destination_address object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_active_destination_address_get_description(
+    bigip_net_self_fw_active_destination_address object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-active/destination/fqdns
+
+/** The kind `net/self/fw-active/destination/fqdns`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_DESTINATION_FQDNS_KIND "net/self/fw-active/destination/fqdns"
+/** The access to `net/self/fw-active/destination/fqdns`: `read`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_DESTINATION_FQDNS_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/self/fw-active/destination/fqdns`. */
+static inline bool
+bigip_net_self_fw_active_destination_fqdns_of(bigip_object any,
+                                              bigip_net_self_fw_active_destination_fqdns *object) {
+    return bigip_model_of(any, "net/self/fw-active/destination/fqdns", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_self_fw_active_destination_fqdns_get_app_service(
+    bigip_net_self_fw_active_destination_fqdns object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_self_fw_active_destination_fqdns_get_app_service_name(
+    bigip_net_self_fw_active_destination_fqdns object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_active_destination_fqdns_get_description(
+    bigip_net_self_fw_active_destination_fqdns object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-active/destination/geo
+
+/** The kind `net/self/fw-active/destination/geo`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_DESTINATION_GEO_KIND "net/self/fw-active/destination/geo"
+/** The access to `net/self/fw-active/destination/geo`: `read`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_DESTINATION_GEO_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/self/fw-active/destination/geo`. */
+static inline bool
+bigip_net_self_fw_active_destination_geo_of(bigip_object any,
+                                            bigip_net_self_fw_active_destination_geo *object) {
+    return bigip_model_of(any, "net/self/fw-active/destination/geo", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_self_fw_active_destination_geo_get_app_service(
+    bigip_net_self_fw_active_destination_geo object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_self_fw_active_destination_geo_get_app_service_name(
+    bigip_net_self_fw_active_destination_geo object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_active_destination_geo_get_description(
+    bigip_net_self_fw_active_destination_geo object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-active/destination/ports
+
+/** The kind `net/self/fw-active/destination/ports`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_DESTINATION_PORT_KIND "net/self/fw-active/destination/ports"
+/** The access to `net/self/fw-active/destination/ports`: `read`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_DESTINATION_PORT_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/self/fw-active/destination/ports`. */
+static inline bool
+bigip_net_self_fw_active_destination_port_of(bigip_object any,
+                                             bigip_net_self_fw_active_destination_port *object) {
+    return bigip_model_of(any, "net/self/fw-active/destination/ports", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_self_fw_active_destination_port_get_app_service(
+    bigip_net_self_fw_active_destination_port object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_self_fw_active_destination_port_get_app_service_name(
+    bigip_net_self_fw_active_destination_port object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_active_destination_port_get_description(
+    bigip_net_self_fw_active_destination_port object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-active/icmp
+
+/** The kind `net/self/fw-active/icmp`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_ICMP_KIND "net/self/fw-active/icmp"
+/** The access to `net/self/fw-active/icmp`: `read`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_ICMP_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/self/fw-active/icmp`. */
+static inline bool bigip_net_self_fw_active_icmp_of(bigip_object any,
+                                                    bigip_net_self_fw_active_icmp *object) {
+    return bigip_model_of(any, "net/self/fw-active/icmp", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_net_self_fw_active_icmp_get_app_service(bigip_net_self_fw_active_icmp object,
+                                              bigip_sys_application_service *target,
+                                              bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_self_fw_active_icmp_get_app_service_name(bigip_net_self_fw_active_icmp object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got
+bigip_net_self_fw_active_icmp_get_description(bigip_net_self_fw_active_icmp object,
+                                              const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-active/source
+
+/** The kind `net/self/fw-active/source`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_SOURCE_KIND "net/self/fw-active/source"
+/** The access to `net/self/fw-active/source`: `read`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_SOURCE_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/self/fw-active/source`. */
+static inline bool bigip_net_self_fw_active_source_of(bigip_object any,
+                                                      bigip_net_self_fw_active_source *object) {
+    return bigip_model_of(any, "net/self/fw-active/source", &object->object);
+}
+/** address-lists. It gives the links, with the name of each target. bigip_links_count() counts
+ * them. */
+static inline bigip_got
+bigip_net_self_fw_active_source_get_address_lists(bigip_net_self_fw_active_source object,
+                                                  const bigip_links **value, bigip_error **error) {
+    return bigip_model_links(object.object, "address-lists", NULL, value, error);
+}
+/** The next target of `address-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got
+bigip_net_self_fw_active_source_next_address_lists(bigip_net_self_fw_active_source object,
+                                                   const char *kind, size_t *cursor,
+                                                   bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "address-lists", NULL, kind, cursor, target, error);
+}
+/** port-lists. It gives the links, with the name of each target. bigip_links_count() counts them.
+ */
+static inline bigip_got
+bigip_net_self_fw_active_source_get_port_lists(bigip_net_self_fw_active_source object,
+                                               const bigip_links **value, bigip_error **error) {
+    return bigip_model_links(object.object, "port-lists", NULL, value, error);
+}
+/** The next target of `port-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got
+bigip_net_self_fw_active_source_next_port_lists(bigip_net_self_fw_active_source object,
+                                                const char *kind, size_t *cursor,
+                                                bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "port-lists", NULL, kind, cursor, target, error);
+}
+/** vlans. It gives the links, with the name of each target. bigip_links_count() counts them. */
+static inline bigip_got
+bigip_net_self_fw_active_source_get_vlans(bigip_net_self_fw_active_source object,
+                                          const bigip_links **value, bigip_error **error) {
+    return bigip_model_links(object.object, "vlans", NULL, value, error);
+}
+/** The next target of `vlans`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ * Give a kind to get only its objects, or NULL. */
+static inline bigip_got
+bigip_net_self_fw_active_source_next_vlans(bigip_net_self_fw_active_source object, const char *kind,
+                                           size_t *cursor, bigip_object *target,
+                                           bigip_error **error) {
+    return bigip_model_next_link(object.object, "vlans", NULL, kind, cursor, target, error);
+}
+/** addresses. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_active_source_get_addresses(
+    bigip_net_self_fw_active_source object, const char *name,
+    bigip_net_self_fw_active_source_address *block, bigip_error **error) {
+    return bigip_model_block(object.object, "addresses", "net/self/fw-active/source/addresses",
+                             name, &block->object, error);
+}
+/** addresses. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_active_source_next_addresses(
+    bigip_net_self_fw_active_source object, size_t *cursor,
+    bigip_net_self_fw_active_source_address *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "addresses", "net/self/fw-active/source/addresses",
+                                  cursor, &block->object, error);
+}
+/** fqdns. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_net_self_fw_active_source_get_fqdns(bigip_net_self_fw_active_source object, const char *name,
+                                          bigip_net_self_fw_active_source_fqdns *block,
+                                          bigip_error **error) {
+    return bigip_model_block(object.object, "fqdns", "net/self/fw-active/source/fqdns", name,
+                             &block->object, error);
+}
+/** fqdns. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_net_self_fw_active_source_next_fqdns(bigip_net_self_fw_active_source object, size_t *cursor,
+                                           bigip_net_self_fw_active_source_fqdns *block,
+                                           bigip_error **error) {
+    return bigip_model_next_block(object.object, "fqdns", "net/self/fw-active/source/fqdns", cursor,
+                                  &block->object, error);
+}
+/** geo. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_net_self_fw_active_source_get_geo(bigip_net_self_fw_active_source object, const char *name,
+                                        bigip_net_self_fw_active_source_geo *block,
+                                        bigip_error **error) {
+    return bigip_model_block(object.object, "geo", "net/self/fw-active/source/geo", name,
+                             &block->object, error);
+}
+/** geo. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_net_self_fw_active_source_next_geo(bigip_net_self_fw_active_source object, size_t *cursor,
+                                         bigip_net_self_fw_active_source_geo *block,
+                                         bigip_error **error) {
+    return bigip_model_next_block(object.object, "geo", "net/self/fw-active/source/geo", cursor,
+                                  &block->object, error);
+}
+/** ports. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_net_self_fw_active_source_get_ports(bigip_net_self_fw_active_source object, const char *name,
+                                          bigip_net_self_fw_active_source_port *block,
+                                          bigip_error **error) {
+    return bigip_model_block(object.object, "ports", "net/self/fw-active/source/ports", name,
+                             &block->object, error);
+}
+/** ports. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_net_self_fw_active_source_next_ports(bigip_net_self_fw_active_source object, size_t *cursor,
+                                           bigip_net_self_fw_active_source_port *block,
+                                           bigip_error **error) {
+    return bigip_model_next_block(object.object, "ports", "net/self/fw-active/source/ports", cursor,
+                                  &block->object, error);
+}
+/** identity. */
+static inline bigip_got
+bigip_net_self_fw_active_source_get_identity(bigip_net_self_fw_active_source object,
+                                             bigip_net_self_fw_active_source_identity *block,
+                                             bigip_error **error) {
+    return bigip_model_block(object.object, "identity", "net/self/fw-active/source/identity", NULL,
+                             &block->object, error);
+}
+
+// net/self/fw-active/source/addresses
+
+/** The kind `net/self/fw-active/source/addresses`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_SOURCE_ADDRESS_KIND "net/self/fw-active/source/addresses"
+/** The access to `net/self/fw-active/source/addresses`: `read`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_SOURCE_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/self/fw-active/source/addresses`. */
+static inline bool
+bigip_net_self_fw_active_source_address_of(bigip_object any,
+                                           bigip_net_self_fw_active_source_address *object) {
+    return bigip_model_of(any, "net/self/fw-active/source/addresses", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_self_fw_active_source_address_get_app_service(
+    bigip_net_self_fw_active_source_address object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_self_fw_active_source_address_get_app_service_name(
+    bigip_net_self_fw_active_source_address object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_active_source_address_get_description(
+    bigip_net_self_fw_active_source_address object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-active/source/fqdns
+
+/** The kind `net/self/fw-active/source/fqdns`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_SOURCE_FQDNS_KIND "net/self/fw-active/source/fqdns"
+/** The access to `net/self/fw-active/source/fqdns`: `read`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_SOURCE_FQDNS_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/self/fw-active/source/fqdns`. */
+static inline bool
+bigip_net_self_fw_active_source_fqdns_of(bigip_object any,
+                                         bigip_net_self_fw_active_source_fqdns *object) {
+    return bigip_model_of(any, "net/self/fw-active/source/fqdns", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_net_self_fw_active_source_fqdns_get_app_service(bigip_net_self_fw_active_source_fqdns object,
+                                                      bigip_sys_application_service *target,
+                                                      bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_self_fw_active_source_fqdns_get_app_service_name(
+    bigip_net_self_fw_active_source_fqdns object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got
+bigip_net_self_fw_active_source_fqdns_get_description(bigip_net_self_fw_active_source_fqdns object,
+                                                      const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-active/source/geo
+
+/** The kind `net/self/fw-active/source/geo`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_SOURCE_GEO_KIND "net/self/fw-active/source/geo"
+/** The access to `net/self/fw-active/source/geo`: `read`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_SOURCE_GEO_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/self/fw-active/source/geo`. */
+static inline bool
+bigip_net_self_fw_active_source_geo_of(bigip_object any,
+                                       bigip_net_self_fw_active_source_geo *object) {
+    return bigip_model_of(any, "net/self/fw-active/source/geo", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_net_self_fw_active_source_geo_get_app_service(bigip_net_self_fw_active_source_geo object,
+                                                    bigip_sys_application_service *target,
+                                                    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_self_fw_active_source_geo_get_app_service_name(bigip_net_self_fw_active_source_geo object,
+                                                         const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got
+bigip_net_self_fw_active_source_geo_get_description(bigip_net_self_fw_active_source_geo object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-active/source/identity
+
+/** The kind `net/self/fw-active/source/identity`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_SOURCE_IDENTITY_KIND "net/self/fw-active/source/identity"
+/** The access to `net/self/fw-active/source/identity`: `read`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_SOURCE_IDENTITY_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/self/fw-active/source/identity`. */
+static inline bool
+bigip_net_self_fw_active_source_identity_of(bigip_object any,
+                                            bigip_net_self_fw_active_source_identity *object) {
+    return bigip_model_of(any, "net/self/fw-active/source/identity", &object->object);
+}
+/** subscriber-groups. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_active_source_identity_get_subscriber_groups(
+    bigip_net_self_fw_active_source_identity object, const char *name,
+    bigip_net_self_fw_active_source_identity_subscriber_group *block, bigip_error **error) {
+    return bigip_model_block(object.object, "subscriber-groups",
+                             "net/self/fw-active/source/identity/subscriber-groups", name,
+                             &block->object, error);
+}
+/** subscriber-groups. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_net_self_fw_active_source_identity_next_subscriber_groups(
+    bigip_net_self_fw_active_source_identity object, size_t *cursor,
+    bigip_net_self_fw_active_source_identity_subscriber_group *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "subscriber-groups",
+                                  "net/self/fw-active/source/identity/subscriber-groups", cursor,
+                                  &block->object, error);
+}
+/** subscribers. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_active_source_identity_get_subscribers(
+    bigip_net_self_fw_active_source_identity object, const char *name,
+    bigip_net_self_fw_active_source_identity_subscriber *block, bigip_error **error) {
+    return bigip_model_block(object.object, "subscribers",
+                             "net/self/fw-active/source/identity/subscribers", name, &block->object,
+                             error);
+}
+/** subscribers. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_net_self_fw_active_source_identity_next_subscribers(
+    bigip_net_self_fw_active_source_identity object, size_t *cursor,
+    bigip_net_self_fw_active_source_identity_subscriber *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "subscribers",
+                                  "net/self/fw-active/source/identity/subscribers", cursor,
+                                  &block->object, error);
+}
+/** user-groups. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_active_source_identity_get_user_groups(
+    bigip_net_self_fw_active_source_identity object, const char *name,
+    bigip_net_self_fw_active_source_identity_user_group *block, bigip_error **error) {
+    return bigip_model_block(object.object, "user-groups",
+                             "net/self/fw-active/source/identity/user-groups", name, &block->object,
+                             error);
+}
+/** user-groups. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_net_self_fw_active_source_identity_next_user_groups(
+    bigip_net_self_fw_active_source_identity object, size_t *cursor,
+    bigip_net_self_fw_active_source_identity_user_group *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "user-groups",
+                                  "net/self/fw-active/source/identity/user-groups", cursor,
+                                  &block->object, error);
+}
+/** users. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_active_source_identity_get_users(
+    bigip_net_self_fw_active_source_identity object, const char *name,
+    bigip_net_self_fw_active_source_identity_user *block, bigip_error **error) {
+    return bigip_model_block(object.object, "users", "net/self/fw-active/source/identity/users",
+                             name, &block->object, error);
+}
+/** users. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_active_source_identity_next_users(
+    bigip_net_self_fw_active_source_identity object, size_t *cursor,
+    bigip_net_self_fw_active_source_identity_user *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "users",
+                                  "net/self/fw-active/source/identity/users", cursor,
+                                  &block->object, error);
+}
+
+// net/self/fw-active/source/identity/subscriber-groups
+
+/** The kind `net/self/fw-active/source/identity/subscriber-groups`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_SOURCE_IDENTITY_SUBSCRIBER_GROUP_KIND                             \
+    "net/self/fw-active/source/identity/subscriber-groups"
+/** The access to `net/self/fw-active/source/identity/subscriber-groups`: `read`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_SOURCE_IDENTITY_SUBSCRIBER_GROUP_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/self/fw-active/source/identity/subscriber-groups`. */
+static inline bool bigip_net_self_fw_active_source_identity_subscriber_group_of(
+    bigip_object any, bigip_net_self_fw_active_source_identity_subscriber_group *object) {
+    return bigip_model_of(any, "net/self/fw-active/source/identity/subscriber-groups",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_active_source_identity_subscriber_group_get_description(
+    bigip_net_self_fw_active_source_identity_subscriber_group object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-active/source/identity/subscribers
+
+/** The kind `net/self/fw-active/source/identity/subscribers`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_SOURCE_IDENTITY_SUBSCRIBER_KIND                                   \
+    "net/self/fw-active/source/identity/subscribers"
+/** The access to `net/self/fw-active/source/identity/subscribers`: `read`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_SOURCE_IDENTITY_SUBSCRIBER_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/self/fw-active/source/identity/subscribers`. */
+static inline bool bigip_net_self_fw_active_source_identity_subscriber_of(
+    bigip_object any, bigip_net_self_fw_active_source_identity_subscriber *object) {
+    return bigip_model_of(any, "net/self/fw-active/source/identity/subscribers", &object->object);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_active_source_identity_subscriber_get_description(
+    bigip_net_self_fw_active_source_identity_subscriber object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-active/source/identity/user-groups
+
+/** The kind `net/self/fw-active/source/identity/user-groups`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_SOURCE_IDENTITY_USER_GROUP_KIND                                   \
+    "net/self/fw-active/source/identity/user-groups"
+/** The access to `net/self/fw-active/source/identity/user-groups`: `read`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_SOURCE_IDENTITY_USER_GROUP_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/self/fw-active/source/identity/user-groups`. */
+static inline bool bigip_net_self_fw_active_source_identity_user_group_of(
+    bigip_object any, bigip_net_self_fw_active_source_identity_user_group *object) {
+    return bigip_model_of(any, "net/self/fw-active/source/identity/user-groups", &object->object);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_active_source_identity_user_group_get_description(
+    bigip_net_self_fw_active_source_identity_user_group object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-active/source/identity/users
+
+/** The kind `net/self/fw-active/source/identity/users`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_SOURCE_IDENTITY_USER_KIND                                         \
+    "net/self/fw-active/source/identity/users"
+/** The access to `net/self/fw-active/source/identity/users`: `read`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_SOURCE_IDENTITY_USER_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/self/fw-active/source/identity/users`. */
+static inline bool bigip_net_self_fw_active_source_identity_user_of(
+    bigip_object any, bigip_net_self_fw_active_source_identity_user *object) {
+    return bigip_model_of(any, "net/self/fw-active/source/identity/users", &object->object);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_active_source_identity_user_get_description(
+    bigip_net_self_fw_active_source_identity_user object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-active/source/ports
+
+/** The kind `net/self/fw-active/source/ports`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_SOURCE_PORT_KIND "net/self/fw-active/source/ports"
+/** The access to `net/self/fw-active/source/ports`: `read`. */
+#define BIGIP_NET_SELF_FW_ACTIVE_SOURCE_PORT_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/self/fw-active/source/ports`. */
+static inline bool
+bigip_net_self_fw_active_source_port_of(bigip_object any,
+                                        bigip_net_self_fw_active_source_port *object) {
+    return bigip_model_of(any, "net/self/fw-active/source/ports", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_net_self_fw_active_source_port_get_app_service(bigip_net_self_fw_active_source_port object,
+                                                     bigip_sys_application_service *target,
+                                                     bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_self_fw_active_source_port_get_app_service_name(
+    bigip_net_self_fw_active_source_port object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got
+bigip_net_self_fw_active_source_port_get_description(bigip_net_self_fw_active_source_port object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
 
 // net/self/fw-enforced-policy-rules
 
@@ -10023,6 +16409,734 @@ bigip_net_self_fw_enforced_policy_rule_get_status(bigip_net_self_fw_enforced_pol
 static inline bigip_got bigip_net_self_fw_enforced_policy_rule_get_virtual_server(
     bigip_net_self_fw_enforced_policy_rule object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "virtual-server", value, error);
+}
+/** destination. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_get_destination(
+    bigip_net_self_fw_enforced_policy_rule object,
+    bigip_net_self_fw_enforced_policy_rule_destination *block, bigip_error **error) {
+    return bigip_model_block(object.object, "destination",
+                             "net/self/fw-enforced-policy-rules/destination", NULL, &block->object,
+                             error);
+}
+/** source. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_get_source(
+    bigip_net_self_fw_enforced_policy_rule object,
+    bigip_net_self_fw_enforced_policy_rule_source *block, bigip_error **error) {
+    return bigip_model_block(object.object, "source", "net/self/fw-enforced-policy-rules/source",
+                             NULL, &block->object, error);
+}
+/** icmp. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_get_icmp(
+    bigip_net_self_fw_enforced_policy_rule object, const char *name,
+    bigip_net_self_fw_enforced_policy_rule_icmp *block, bigip_error **error) {
+    return bigip_model_block(object.object, "icmp", "net/self/fw-enforced-policy-rules/icmp", name,
+                             &block->object, error);
+}
+/** icmp. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_next_icmp(
+    bigip_net_self_fw_enforced_policy_rule object, size_t *cursor,
+    bigip_net_self_fw_enforced_policy_rule_icmp *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "icmp", "net/self/fw-enforced-policy-rules/icmp",
+                                  cursor, &block->object, error);
+}
+
+// net/self/fw-enforced-policy-rules/destination
+
+/** The kind `net/self/fw-enforced-policy-rules/destination`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_DESTINATION_KIND                                    \
+    "net/self/fw-enforced-policy-rules/destination"
+/** The access to `net/self/fw-enforced-policy-rules/destination`: `read`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_DESTINATION_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/self/fw-enforced-policy-rules/destination`.
+ */
+static inline bool bigip_net_self_fw_enforced_policy_rule_destination_of(
+    bigip_object any, bigip_net_self_fw_enforced_policy_rule_destination *object) {
+    return bigip_model_of(any, "net/self/fw-enforced-policy-rules/destination", &object->object);
+}
+/** address-lists. It gives the links, with the name of each target. bigip_links_count() counts
+ * them. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_destination_get_address_lists(
+    bigip_net_self_fw_enforced_policy_rule_destination object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "address-lists", NULL, value, error);
+}
+/** The next target of `address-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_destination_next_address_lists(
+    bigip_net_self_fw_enforced_policy_rule_destination object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "address-lists", NULL, kind, cursor, target, error);
+}
+/** port-lists. It gives the links, with the name of each target. bigip_links_count() counts them.
+ */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_destination_get_port_lists(
+    bigip_net_self_fw_enforced_policy_rule_destination object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "port-lists", NULL, value, error);
+}
+/** The next target of `port-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_destination_next_port_lists(
+    bigip_net_self_fw_enforced_policy_rule_destination object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "port-lists", NULL, kind, cursor, target, error);
+}
+/** addresses. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_destination_get_addresses(
+    bigip_net_self_fw_enforced_policy_rule_destination object, const char *name,
+    bigip_net_self_fw_enforced_policy_rule_destination_address *block, bigip_error **error) {
+    return bigip_model_block(object.object, "addresses",
+                             "net/self/fw-enforced-policy-rules/destination/addresses", name,
+                             &block->object, error);
+}
+/** addresses. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_destination_next_addresses(
+    bigip_net_self_fw_enforced_policy_rule_destination object, size_t *cursor,
+    bigip_net_self_fw_enforced_policy_rule_destination_address *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "addresses",
+                                  "net/self/fw-enforced-policy-rules/destination/addresses", cursor,
+                                  &block->object, error);
+}
+/** fqdns. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_destination_get_fqdns(
+    bigip_net_self_fw_enforced_policy_rule_destination object, const char *name,
+    bigip_net_self_fw_enforced_policy_rule_destination_fqdns *block, bigip_error **error) {
+    return bigip_model_block(object.object, "fqdns",
+                             "net/self/fw-enforced-policy-rules/destination/fqdns", name,
+                             &block->object, error);
+}
+/** fqdns. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_destination_next_fqdns(
+    bigip_net_self_fw_enforced_policy_rule_destination object, size_t *cursor,
+    bigip_net_self_fw_enforced_policy_rule_destination_fqdns *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "fqdns",
+                                  "net/self/fw-enforced-policy-rules/destination/fqdns", cursor,
+                                  &block->object, error);
+}
+/** geo. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_destination_get_geo(
+    bigip_net_self_fw_enforced_policy_rule_destination object, const char *name,
+    bigip_net_self_fw_enforced_policy_rule_destination_geo *block, bigip_error **error) {
+    return bigip_model_block(object.object, "geo",
+                             "net/self/fw-enforced-policy-rules/destination/geo", name,
+                             &block->object, error);
+}
+/** geo. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_destination_next_geo(
+    bigip_net_self_fw_enforced_policy_rule_destination object, size_t *cursor,
+    bigip_net_self_fw_enforced_policy_rule_destination_geo *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "geo",
+                                  "net/self/fw-enforced-policy-rules/destination/geo", cursor,
+                                  &block->object, error);
+}
+/** ports. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_destination_get_ports(
+    bigip_net_self_fw_enforced_policy_rule_destination object, const char *name,
+    bigip_net_self_fw_enforced_policy_rule_destination_port *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ports",
+                             "net/self/fw-enforced-policy-rules/destination/ports", name,
+                             &block->object, error);
+}
+/** ports. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_destination_next_ports(
+    bigip_net_self_fw_enforced_policy_rule_destination object, size_t *cursor,
+    bigip_net_self_fw_enforced_policy_rule_destination_port *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "ports",
+                                  "net/self/fw-enforced-policy-rules/destination/ports", cursor,
+                                  &block->object, error);
+}
+
+// net/self/fw-enforced-policy-rules/destination/addresses
+
+/** The kind `net/self/fw-enforced-policy-rules/destination/addresses`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_DESTINATION_ADDRESS_KIND                            \
+    "net/self/fw-enforced-policy-rules/destination/addresses"
+/** The access to `net/self/fw-enforced-policy-rules/destination/addresses`: `read`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_DESTINATION_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/self/fw-enforced-policy-rules/destination/addresses`. */
+static inline bool bigip_net_self_fw_enforced_policy_rule_destination_address_of(
+    bigip_object any, bigip_net_self_fw_enforced_policy_rule_destination_address *object) {
+    return bigip_model_of(any, "net/self/fw-enforced-policy-rules/destination/addresses",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_destination_address_get_app_service(
+    bigip_net_self_fw_enforced_policy_rule_destination_address object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_self_fw_enforced_policy_rule_destination_address_get_app_service_name(
+    bigip_net_self_fw_enforced_policy_rule_destination_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_destination_address_get_description(
+    bigip_net_self_fw_enforced_policy_rule_destination_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-enforced-policy-rules/destination/fqdns
+
+/** The kind `net/self/fw-enforced-policy-rules/destination/fqdns`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_DESTINATION_FQDNS_KIND                              \
+    "net/self/fw-enforced-policy-rules/destination/fqdns"
+/** The access to `net/self/fw-enforced-policy-rules/destination/fqdns`: `read`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_DESTINATION_FQDNS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/self/fw-enforced-policy-rules/destination/fqdns`. */
+static inline bool bigip_net_self_fw_enforced_policy_rule_destination_fqdns_of(
+    bigip_object any, bigip_net_self_fw_enforced_policy_rule_destination_fqdns *object) {
+    return bigip_model_of(any, "net/self/fw-enforced-policy-rules/destination/fqdns",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_destination_fqdns_get_app_service(
+    bigip_net_self_fw_enforced_policy_rule_destination_fqdns object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_self_fw_enforced_policy_rule_destination_fqdns_get_app_service_name(
+    bigip_net_self_fw_enforced_policy_rule_destination_fqdns object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_destination_fqdns_get_description(
+    bigip_net_self_fw_enforced_policy_rule_destination_fqdns object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-enforced-policy-rules/destination/geo
+
+/** The kind `net/self/fw-enforced-policy-rules/destination/geo`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_DESTINATION_GEO_KIND                                \
+    "net/self/fw-enforced-policy-rules/destination/geo"
+/** The access to `net/self/fw-enforced-policy-rules/destination/geo`: `read`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_DESTINATION_GEO_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/self/fw-enforced-policy-rules/destination/geo`. */
+static inline bool bigip_net_self_fw_enforced_policy_rule_destination_geo_of(
+    bigip_object any, bigip_net_self_fw_enforced_policy_rule_destination_geo *object) {
+    return bigip_model_of(any, "net/self/fw-enforced-policy-rules/destination/geo",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_destination_geo_get_app_service(
+    bigip_net_self_fw_enforced_policy_rule_destination_geo object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_destination_geo_get_app_service_name(
+    bigip_net_self_fw_enforced_policy_rule_destination_geo object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_destination_geo_get_description(
+    bigip_net_self_fw_enforced_policy_rule_destination_geo object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-enforced-policy-rules/destination/ports
+
+/** The kind `net/self/fw-enforced-policy-rules/destination/ports`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_DESTINATION_PORT_KIND                               \
+    "net/self/fw-enforced-policy-rules/destination/ports"
+/** The access to `net/self/fw-enforced-policy-rules/destination/ports`: `read`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_DESTINATION_PORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/self/fw-enforced-policy-rules/destination/ports`. */
+static inline bool bigip_net_self_fw_enforced_policy_rule_destination_port_of(
+    bigip_object any, bigip_net_self_fw_enforced_policy_rule_destination_port *object) {
+    return bigip_model_of(any, "net/self/fw-enforced-policy-rules/destination/ports",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_destination_port_get_app_service(
+    bigip_net_self_fw_enforced_policy_rule_destination_port object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_self_fw_enforced_policy_rule_destination_port_get_app_service_name(
+    bigip_net_self_fw_enforced_policy_rule_destination_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_destination_port_get_description(
+    bigip_net_self_fw_enforced_policy_rule_destination_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-enforced-policy-rules/icmp
+
+/** The kind `net/self/fw-enforced-policy-rules/icmp`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_ICMP_KIND "net/self/fw-enforced-policy-rules/icmp"
+/** The access to `net/self/fw-enforced-policy-rules/icmp`: `read`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_ICMP_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/self/fw-enforced-policy-rules/icmp`. */
+static inline bool bigip_net_self_fw_enforced_policy_rule_icmp_of(
+    bigip_object any, bigip_net_self_fw_enforced_policy_rule_icmp *object) {
+    return bigip_model_of(any, "net/self/fw-enforced-policy-rules/icmp", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_icmp_get_app_service(
+    bigip_net_self_fw_enforced_policy_rule_icmp object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_icmp_get_app_service_name(
+    bigip_net_self_fw_enforced_policy_rule_icmp object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_icmp_get_description(
+    bigip_net_self_fw_enforced_policy_rule_icmp object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-enforced-policy-rules/source
+
+/** The kind `net/self/fw-enforced-policy-rules/source`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_SOURCE_KIND                                         \
+    "net/self/fw-enforced-policy-rules/source"
+/** The access to `net/self/fw-enforced-policy-rules/source`: `read`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_SOURCE_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/self/fw-enforced-policy-rules/source`. */
+static inline bool bigip_net_self_fw_enforced_policy_rule_source_of(
+    bigip_object any, bigip_net_self_fw_enforced_policy_rule_source *object) {
+    return bigip_model_of(any, "net/self/fw-enforced-policy-rules/source", &object->object);
+}
+/** address-lists. It gives the links, with the name of each target. bigip_links_count() counts
+ * them. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_get_address_lists(
+    bigip_net_self_fw_enforced_policy_rule_source object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "address-lists", NULL, value, error);
+}
+/** The next target of `address-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_next_address_lists(
+    bigip_net_self_fw_enforced_policy_rule_source object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "address-lists", NULL, kind, cursor, target, error);
+}
+/** port-lists. It gives the links, with the name of each target. bigip_links_count() counts them.
+ */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_get_port_lists(
+    bigip_net_self_fw_enforced_policy_rule_source object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "port-lists", NULL, value, error);
+}
+/** The next target of `port-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_next_port_lists(
+    bigip_net_self_fw_enforced_policy_rule_source object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "port-lists", NULL, kind, cursor, target, error);
+}
+/** vlans. It gives the links, with the name of each target. bigip_links_count() counts them. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_get_vlans(
+    bigip_net_self_fw_enforced_policy_rule_source object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "vlans", NULL, value, error);
+}
+/** The next target of `vlans`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ * Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_next_vlans(
+    bigip_net_self_fw_enforced_policy_rule_source object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "vlans", NULL, kind, cursor, target, error);
+}
+/** addresses. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_get_addresses(
+    bigip_net_self_fw_enforced_policy_rule_source object, const char *name,
+    bigip_net_self_fw_enforced_policy_rule_source_address *block, bigip_error **error) {
+    return bigip_model_block(object.object, "addresses",
+                             "net/self/fw-enforced-policy-rules/source/addresses", name,
+                             &block->object, error);
+}
+/** addresses. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_next_addresses(
+    bigip_net_self_fw_enforced_policy_rule_source object, size_t *cursor,
+    bigip_net_self_fw_enforced_policy_rule_source_address *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "addresses",
+                                  "net/self/fw-enforced-policy-rules/source/addresses", cursor,
+                                  &block->object, error);
+}
+/** fqdns. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_get_fqdns(
+    bigip_net_self_fw_enforced_policy_rule_source object, const char *name,
+    bigip_net_self_fw_enforced_policy_rule_source_fqdns *block, bigip_error **error) {
+    return bigip_model_block(object.object, "fqdns",
+                             "net/self/fw-enforced-policy-rules/source/fqdns", name, &block->object,
+                             error);
+}
+/** fqdns. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_next_fqdns(
+    bigip_net_self_fw_enforced_policy_rule_source object, size_t *cursor,
+    bigip_net_self_fw_enforced_policy_rule_source_fqdns *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "fqdns",
+                                  "net/self/fw-enforced-policy-rules/source/fqdns", cursor,
+                                  &block->object, error);
+}
+/** geo. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_get_geo(
+    bigip_net_self_fw_enforced_policy_rule_source object, const char *name,
+    bigip_net_self_fw_enforced_policy_rule_source_geo *block, bigip_error **error) {
+    return bigip_model_block(object.object, "geo", "net/self/fw-enforced-policy-rules/source/geo",
+                             name, &block->object, error);
+}
+/** geo. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_next_geo(
+    bigip_net_self_fw_enforced_policy_rule_source object, size_t *cursor,
+    bigip_net_self_fw_enforced_policy_rule_source_geo *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "geo",
+                                  "net/self/fw-enforced-policy-rules/source/geo", cursor,
+                                  &block->object, error);
+}
+/** ports. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_get_ports(
+    bigip_net_self_fw_enforced_policy_rule_source object, const char *name,
+    bigip_net_self_fw_enforced_policy_rule_source_port *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ports",
+                             "net/self/fw-enforced-policy-rules/source/ports", name, &block->object,
+                             error);
+}
+/** ports. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_next_ports(
+    bigip_net_self_fw_enforced_policy_rule_source object, size_t *cursor,
+    bigip_net_self_fw_enforced_policy_rule_source_port *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "ports",
+                                  "net/self/fw-enforced-policy-rules/source/ports", cursor,
+                                  &block->object, error);
+}
+/** identity. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_get_identity(
+    bigip_net_self_fw_enforced_policy_rule_source object,
+    bigip_net_self_fw_enforced_policy_rule_source_identity *block, bigip_error **error) {
+    return bigip_model_block(object.object, "identity",
+                             "net/self/fw-enforced-policy-rules/source/identity", NULL,
+                             &block->object, error);
+}
+
+// net/self/fw-enforced-policy-rules/source/addresses
+
+/** The kind `net/self/fw-enforced-policy-rules/source/addresses`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_SOURCE_ADDRESS_KIND                                 \
+    "net/self/fw-enforced-policy-rules/source/addresses"
+/** The access to `net/self/fw-enforced-policy-rules/source/addresses`: `read`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_SOURCE_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/self/fw-enforced-policy-rules/source/addresses`. */
+static inline bool bigip_net_self_fw_enforced_policy_rule_source_address_of(
+    bigip_object any, bigip_net_self_fw_enforced_policy_rule_source_address *object) {
+    return bigip_model_of(any, "net/self/fw-enforced-policy-rules/source/addresses",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_address_get_app_service(
+    bigip_net_self_fw_enforced_policy_rule_source_address object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_address_get_app_service_name(
+    bigip_net_self_fw_enforced_policy_rule_source_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_address_get_description(
+    bigip_net_self_fw_enforced_policy_rule_source_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-enforced-policy-rules/source/fqdns
+
+/** The kind `net/self/fw-enforced-policy-rules/source/fqdns`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_SOURCE_FQDNS_KIND                                   \
+    "net/self/fw-enforced-policy-rules/source/fqdns"
+/** The access to `net/self/fw-enforced-policy-rules/source/fqdns`: `read`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_SOURCE_FQDNS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/self/fw-enforced-policy-rules/source/fqdns`. */
+static inline bool bigip_net_self_fw_enforced_policy_rule_source_fqdns_of(
+    bigip_object any, bigip_net_self_fw_enforced_policy_rule_source_fqdns *object) {
+    return bigip_model_of(any, "net/self/fw-enforced-policy-rules/source/fqdns", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_fqdns_get_app_service(
+    bigip_net_self_fw_enforced_policy_rule_source_fqdns object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_fqdns_get_app_service_name(
+    bigip_net_self_fw_enforced_policy_rule_source_fqdns object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_fqdns_get_description(
+    bigip_net_self_fw_enforced_policy_rule_source_fqdns object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-enforced-policy-rules/source/geo
+
+/** The kind `net/self/fw-enforced-policy-rules/source/geo`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_SOURCE_GEO_KIND                                     \
+    "net/self/fw-enforced-policy-rules/source/geo"
+/** The access to `net/self/fw-enforced-policy-rules/source/geo`: `read`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_SOURCE_GEO_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/self/fw-enforced-policy-rules/source/geo`.
+ */
+static inline bool bigip_net_self_fw_enforced_policy_rule_source_geo_of(
+    bigip_object any, bigip_net_self_fw_enforced_policy_rule_source_geo *object) {
+    return bigip_model_of(any, "net/self/fw-enforced-policy-rules/source/geo", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_geo_get_app_service(
+    bigip_net_self_fw_enforced_policy_rule_source_geo object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_geo_get_app_service_name(
+    bigip_net_self_fw_enforced_policy_rule_source_geo object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_geo_get_description(
+    bigip_net_self_fw_enforced_policy_rule_source_geo object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-enforced-policy-rules/source/identity
+
+/** The kind `net/self/fw-enforced-policy-rules/source/identity`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_KIND                                \
+    "net/self/fw-enforced-policy-rules/source/identity"
+/** The access to `net/self/fw-enforced-policy-rules/source/identity`: `read`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/self/fw-enforced-policy-rules/source/identity`. */
+static inline bool bigip_net_self_fw_enforced_policy_rule_source_identity_of(
+    bigip_object any, bigip_net_self_fw_enforced_policy_rule_source_identity *object) {
+    return bigip_model_of(any, "net/self/fw-enforced-policy-rules/source/identity",
+                          &object->object);
+}
+/** subscriber-groups. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_net_self_fw_enforced_policy_rule_source_identity_get_subscriber_groups(
+    bigip_net_self_fw_enforced_policy_rule_source_identity object, const char *name,
+    bigip_net_self_fw_enforced_policy_rule_source_identity_subscriber_group *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "subscriber-groups",
+                             "net/self/fw-enforced-policy-rules/source/identity/subscriber-groups",
+                             name, &block->object, error);
+}
+/** subscriber-groups. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_net_self_fw_enforced_policy_rule_source_identity_next_subscriber_groups(
+    bigip_net_self_fw_enforced_policy_rule_source_identity object, size_t *cursor,
+    bigip_net_self_fw_enforced_policy_rule_source_identity_subscriber_group *block,
+    bigip_error **error) {
+    return bigip_model_next_block(
+        object.object, "subscriber-groups",
+        "net/self/fw-enforced-policy-rules/source/identity/subscriber-groups", cursor,
+        &block->object, error);
+}
+/** subscribers. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_identity_get_subscribers(
+    bigip_net_self_fw_enforced_policy_rule_source_identity object, const char *name,
+    bigip_net_self_fw_enforced_policy_rule_source_identity_subscriber *block, bigip_error **error) {
+    return bigip_model_block(object.object, "subscribers",
+                             "net/self/fw-enforced-policy-rules/source/identity/subscribers", name,
+                             &block->object, error);
+}
+/** subscribers. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_identity_next_subscribers(
+    bigip_net_self_fw_enforced_policy_rule_source_identity object, size_t *cursor,
+    bigip_net_self_fw_enforced_policy_rule_source_identity_subscriber *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "subscribers",
+                                  "net/self/fw-enforced-policy-rules/source/identity/subscribers",
+                                  cursor, &block->object, error);
+}
+/** user-groups. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_identity_get_user_groups(
+    bigip_net_self_fw_enforced_policy_rule_source_identity object, const char *name,
+    bigip_net_self_fw_enforced_policy_rule_source_identity_user_group *block, bigip_error **error) {
+    return bigip_model_block(object.object, "user-groups",
+                             "net/self/fw-enforced-policy-rules/source/identity/user-groups", name,
+                             &block->object, error);
+}
+/** user-groups. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_identity_next_user_groups(
+    bigip_net_self_fw_enforced_policy_rule_source_identity object, size_t *cursor,
+    bigip_net_self_fw_enforced_policy_rule_source_identity_user_group *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "user-groups",
+                                  "net/self/fw-enforced-policy-rules/source/identity/user-groups",
+                                  cursor, &block->object, error);
+}
+/** users. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_identity_get_users(
+    bigip_net_self_fw_enforced_policy_rule_source_identity object, const char *name,
+    bigip_net_self_fw_enforced_policy_rule_source_identity_user *block, bigip_error **error) {
+    return bigip_model_block(object.object, "users",
+                             "net/self/fw-enforced-policy-rules/source/identity/users", name,
+                             &block->object, error);
+}
+/** users. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_identity_next_users(
+    bigip_net_self_fw_enforced_policy_rule_source_identity object, size_t *cursor,
+    bigip_net_self_fw_enforced_policy_rule_source_identity_user *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "users",
+                                  "net/self/fw-enforced-policy-rules/source/identity/users", cursor,
+                                  &block->object, error);
+}
+
+// net/self/fw-enforced-policy-rules/source/identity/subscriber-groups
+
+/** The kind `net/self/fw-enforced-policy-rules/source/identity/subscriber-groups`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_SUBSCRIBER_GROUP_KIND               \
+    "net/self/fw-enforced-policy-rules/source/identity/subscriber-groups"
+/** The access to `net/self/fw-enforced-policy-rules/source/identity/subscriber-groups`: `read`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_SUBSCRIBER_GROUP_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/self/fw-enforced-policy-rules/source/identity/subscriber-groups`. */
+static inline bool bigip_net_self_fw_enforced_policy_rule_source_identity_subscriber_group_of(
+    bigip_object any,
+    bigip_net_self_fw_enforced_policy_rule_source_identity_subscriber_group *object) {
+    return bigip_model_of(any,
+                          "net/self/fw-enforced-policy-rules/source/identity/subscriber-groups",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_net_self_fw_enforced_policy_rule_source_identity_subscriber_group_get_description(
+    bigip_net_self_fw_enforced_policy_rule_source_identity_subscriber_group object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-enforced-policy-rules/source/identity/subscribers
+
+/** The kind `net/self/fw-enforced-policy-rules/source/identity/subscribers`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_SUBSCRIBER_KIND                     \
+    "net/self/fw-enforced-policy-rules/source/identity/subscribers"
+/** The access to `net/self/fw-enforced-policy-rules/source/identity/subscribers`: `read`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_SUBSCRIBER_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/self/fw-enforced-policy-rules/source/identity/subscribers`. */
+static inline bool bigip_net_self_fw_enforced_policy_rule_source_identity_subscriber_of(
+    bigip_object any, bigip_net_self_fw_enforced_policy_rule_source_identity_subscriber *object) {
+    return bigip_model_of(any, "net/self/fw-enforced-policy-rules/source/identity/subscribers",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_net_self_fw_enforced_policy_rule_source_identity_subscriber_get_description(
+    bigip_net_self_fw_enforced_policy_rule_source_identity_subscriber object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-enforced-policy-rules/source/identity/user-groups
+
+/** The kind `net/self/fw-enforced-policy-rules/source/identity/user-groups`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_USER_GROUP_KIND                     \
+    "net/self/fw-enforced-policy-rules/source/identity/user-groups"
+/** The access to `net/self/fw-enforced-policy-rules/source/identity/user-groups`: `read`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_USER_GROUP_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/self/fw-enforced-policy-rules/source/identity/user-groups`. */
+static inline bool bigip_net_self_fw_enforced_policy_rule_source_identity_user_group_of(
+    bigip_object any, bigip_net_self_fw_enforced_policy_rule_source_identity_user_group *object) {
+    return bigip_model_of(any, "net/self/fw-enforced-policy-rules/source/identity/user-groups",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_net_self_fw_enforced_policy_rule_source_identity_user_group_get_description(
+    bigip_net_self_fw_enforced_policy_rule_source_identity_user_group object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-enforced-policy-rules/source/identity/users
+
+/** The kind `net/self/fw-enforced-policy-rules/source/identity/users`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_USER_KIND                           \
+    "net/self/fw-enforced-policy-rules/source/identity/users"
+/** The access to `net/self/fw-enforced-policy-rules/source/identity/users`: `read`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_USER_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/self/fw-enforced-policy-rules/source/identity/users`. */
+static inline bool bigip_net_self_fw_enforced_policy_rule_source_identity_user_of(
+    bigip_object any, bigip_net_self_fw_enforced_policy_rule_source_identity_user *object) {
+    return bigip_model_of(any, "net/self/fw-enforced-policy-rules/source/identity/users",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_identity_user_get_description(
+    bigip_net_self_fw_enforced_policy_rule_source_identity_user object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-enforced-policy-rules/source/ports
+
+/** The kind `net/self/fw-enforced-policy-rules/source/ports`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_SOURCE_PORT_KIND                                    \
+    "net/self/fw-enforced-policy-rules/source/ports"
+/** The access to `net/self/fw-enforced-policy-rules/source/ports`: `read`. */
+#define BIGIP_NET_SELF_FW_ENFORCED_POLICY_RULE_SOURCE_PORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/self/fw-enforced-policy-rules/source/ports`. */
+static inline bool bigip_net_self_fw_enforced_policy_rule_source_port_of(
+    bigip_object any, bigip_net_self_fw_enforced_policy_rule_source_port *object) {
+    return bigip_model_of(any, "net/self/fw-enforced-policy-rules/source/ports", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_port_get_app_service(
+    bigip_net_self_fw_enforced_policy_rule_source_port object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_port_get_app_service_name(
+    bigip_net_self_fw_enforced_policy_rule_source_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_enforced_policy_rule_source_port_get_description(
+    bigip_net_self_fw_enforced_policy_rule_source_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 
 // net/self/fw-staged-policy-rules
@@ -10125,6 +17239,724 @@ static inline bigip_got
 bigip_net_self_fw_staged_policy_rule_get_virtual_server(bigip_net_self_fw_staged_policy_rule object,
                                                         const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "virtual-server", value, error);
+}
+/** destination. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_get_destination(
+    bigip_net_self_fw_staged_policy_rule object,
+    bigip_net_self_fw_staged_policy_rule_destination *block, bigip_error **error) {
+    return bigip_model_block(object.object, "destination",
+                             "net/self/fw-staged-policy-rules/destination", NULL, &block->object,
+                             error);
+}
+/** source. */
+static inline bigip_got
+bigip_net_self_fw_staged_policy_rule_get_source(bigip_net_self_fw_staged_policy_rule object,
+                                                bigip_net_self_fw_staged_policy_rule_source *block,
+                                                bigip_error **error) {
+    return bigip_model_block(object.object, "source", "net/self/fw-staged-policy-rules/source",
+                             NULL, &block->object, error);
+}
+/** icmp. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_get_icmp(
+    bigip_net_self_fw_staged_policy_rule object, const char *name,
+    bigip_net_self_fw_staged_policy_rule_icmp *block, bigip_error **error) {
+    return bigip_model_block(object.object, "icmp", "net/self/fw-staged-policy-rules/icmp", name,
+                             &block->object, error);
+}
+/** icmp. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_next_icmp(
+    bigip_net_self_fw_staged_policy_rule object, size_t *cursor,
+    bigip_net_self_fw_staged_policy_rule_icmp *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "icmp", "net/self/fw-staged-policy-rules/icmp",
+                                  cursor, &block->object, error);
+}
+
+// net/self/fw-staged-policy-rules/destination
+
+/** The kind `net/self/fw-staged-policy-rules/destination`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_DESTINATION_KIND                                      \
+    "net/self/fw-staged-policy-rules/destination"
+/** The access to `net/self/fw-staged-policy-rules/destination`: `read`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_DESTINATION_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/self/fw-staged-policy-rules/destination`.
+ */
+static inline bool bigip_net_self_fw_staged_policy_rule_destination_of(
+    bigip_object any, bigip_net_self_fw_staged_policy_rule_destination *object) {
+    return bigip_model_of(any, "net/self/fw-staged-policy-rules/destination", &object->object);
+}
+/** address-lists. It gives the links, with the name of each target. bigip_links_count() counts
+ * them. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_destination_get_address_lists(
+    bigip_net_self_fw_staged_policy_rule_destination object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "address-lists", NULL, value, error);
+}
+/** The next target of `address-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_destination_next_address_lists(
+    bigip_net_self_fw_staged_policy_rule_destination object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "address-lists", NULL, kind, cursor, target, error);
+}
+/** port-lists. It gives the links, with the name of each target. bigip_links_count() counts them.
+ */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_destination_get_port_lists(
+    bigip_net_self_fw_staged_policy_rule_destination object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "port-lists", NULL, value, error);
+}
+/** The next target of `port-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_destination_next_port_lists(
+    bigip_net_self_fw_staged_policy_rule_destination object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "port-lists", NULL, kind, cursor, target, error);
+}
+/** addresses. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_destination_get_addresses(
+    bigip_net_self_fw_staged_policy_rule_destination object, const char *name,
+    bigip_net_self_fw_staged_policy_rule_destination_address *block, bigip_error **error) {
+    return bigip_model_block(object.object, "addresses",
+                             "net/self/fw-staged-policy-rules/destination/addresses", name,
+                             &block->object, error);
+}
+/** addresses. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_destination_next_addresses(
+    bigip_net_self_fw_staged_policy_rule_destination object, size_t *cursor,
+    bigip_net_self_fw_staged_policy_rule_destination_address *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "addresses",
+                                  "net/self/fw-staged-policy-rules/destination/addresses", cursor,
+                                  &block->object, error);
+}
+/** fqdns. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_destination_get_fqdns(
+    bigip_net_self_fw_staged_policy_rule_destination object, const char *name,
+    bigip_net_self_fw_staged_policy_rule_destination_fqdns *block, bigip_error **error) {
+    return bigip_model_block(object.object, "fqdns",
+                             "net/self/fw-staged-policy-rules/destination/fqdns", name,
+                             &block->object, error);
+}
+/** fqdns. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_destination_next_fqdns(
+    bigip_net_self_fw_staged_policy_rule_destination object, size_t *cursor,
+    bigip_net_self_fw_staged_policy_rule_destination_fqdns *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "fqdns",
+                                  "net/self/fw-staged-policy-rules/destination/fqdns", cursor,
+                                  &block->object, error);
+}
+/** geo. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_destination_get_geo(
+    bigip_net_self_fw_staged_policy_rule_destination object, const char *name,
+    bigip_net_self_fw_staged_policy_rule_destination_geo *block, bigip_error **error) {
+    return bigip_model_block(object.object, "geo",
+                             "net/self/fw-staged-policy-rules/destination/geo", name,
+                             &block->object, error);
+}
+/** geo. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_destination_next_geo(
+    bigip_net_self_fw_staged_policy_rule_destination object, size_t *cursor,
+    bigip_net_self_fw_staged_policy_rule_destination_geo *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "geo",
+                                  "net/self/fw-staged-policy-rules/destination/geo", cursor,
+                                  &block->object, error);
+}
+/** ports. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_destination_get_ports(
+    bigip_net_self_fw_staged_policy_rule_destination object, const char *name,
+    bigip_net_self_fw_staged_policy_rule_destination_port *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ports",
+                             "net/self/fw-staged-policy-rules/destination/ports", name,
+                             &block->object, error);
+}
+/** ports. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_destination_next_ports(
+    bigip_net_self_fw_staged_policy_rule_destination object, size_t *cursor,
+    bigip_net_self_fw_staged_policy_rule_destination_port *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "ports",
+                                  "net/self/fw-staged-policy-rules/destination/ports", cursor,
+                                  &block->object, error);
+}
+
+// net/self/fw-staged-policy-rules/destination/addresses
+
+/** The kind `net/self/fw-staged-policy-rules/destination/addresses`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_DESTINATION_ADDRESS_KIND                              \
+    "net/self/fw-staged-policy-rules/destination/addresses"
+/** The access to `net/self/fw-staged-policy-rules/destination/addresses`: `read`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_DESTINATION_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/self/fw-staged-policy-rules/destination/addresses`. */
+static inline bool bigip_net_self_fw_staged_policy_rule_destination_address_of(
+    bigip_object any, bigip_net_self_fw_staged_policy_rule_destination_address *object) {
+    return bigip_model_of(any, "net/self/fw-staged-policy-rules/destination/addresses",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_destination_address_get_app_service(
+    bigip_net_self_fw_staged_policy_rule_destination_address object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_net_self_fw_staged_policy_rule_destination_address_get_app_service_name(
+    bigip_net_self_fw_staged_policy_rule_destination_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_destination_address_get_description(
+    bigip_net_self_fw_staged_policy_rule_destination_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-staged-policy-rules/destination/fqdns
+
+/** The kind `net/self/fw-staged-policy-rules/destination/fqdns`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_DESTINATION_FQDNS_KIND                                \
+    "net/self/fw-staged-policy-rules/destination/fqdns"
+/** The access to `net/self/fw-staged-policy-rules/destination/fqdns`: `read`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_DESTINATION_FQDNS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/self/fw-staged-policy-rules/destination/fqdns`. */
+static inline bool bigip_net_self_fw_staged_policy_rule_destination_fqdns_of(
+    bigip_object any, bigip_net_self_fw_staged_policy_rule_destination_fqdns *object) {
+    return bigip_model_of(any, "net/self/fw-staged-policy-rules/destination/fqdns",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_destination_fqdns_get_app_service(
+    bigip_net_self_fw_staged_policy_rule_destination_fqdns object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_destination_fqdns_get_app_service_name(
+    bigip_net_self_fw_staged_policy_rule_destination_fqdns object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_destination_fqdns_get_description(
+    bigip_net_self_fw_staged_policy_rule_destination_fqdns object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-staged-policy-rules/destination/geo
+
+/** The kind `net/self/fw-staged-policy-rules/destination/geo`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_DESTINATION_GEO_KIND                                  \
+    "net/self/fw-staged-policy-rules/destination/geo"
+/** The access to `net/self/fw-staged-policy-rules/destination/geo`: `read`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_DESTINATION_GEO_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/self/fw-staged-policy-rules/destination/geo`. */
+static inline bool bigip_net_self_fw_staged_policy_rule_destination_geo_of(
+    bigip_object any, bigip_net_self_fw_staged_policy_rule_destination_geo *object) {
+    return bigip_model_of(any, "net/self/fw-staged-policy-rules/destination/geo", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_destination_geo_get_app_service(
+    bigip_net_self_fw_staged_policy_rule_destination_geo object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_destination_geo_get_app_service_name(
+    bigip_net_self_fw_staged_policy_rule_destination_geo object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_destination_geo_get_description(
+    bigip_net_self_fw_staged_policy_rule_destination_geo object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-staged-policy-rules/destination/ports
+
+/** The kind `net/self/fw-staged-policy-rules/destination/ports`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_DESTINATION_PORT_KIND                                 \
+    "net/self/fw-staged-policy-rules/destination/ports"
+/** The access to `net/self/fw-staged-policy-rules/destination/ports`: `read`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_DESTINATION_PORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/self/fw-staged-policy-rules/destination/ports`. */
+static inline bool bigip_net_self_fw_staged_policy_rule_destination_port_of(
+    bigip_object any, bigip_net_self_fw_staged_policy_rule_destination_port *object) {
+    return bigip_model_of(any, "net/self/fw-staged-policy-rules/destination/ports",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_destination_port_get_app_service(
+    bigip_net_self_fw_staged_policy_rule_destination_port object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_destination_port_get_app_service_name(
+    bigip_net_self_fw_staged_policy_rule_destination_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_destination_port_get_description(
+    bigip_net_self_fw_staged_policy_rule_destination_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-staged-policy-rules/icmp
+
+/** The kind `net/self/fw-staged-policy-rules/icmp`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_ICMP_KIND "net/self/fw-staged-policy-rules/icmp"
+/** The access to `net/self/fw-staged-policy-rules/icmp`: `read`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_ICMP_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/self/fw-staged-policy-rules/icmp`. */
+static inline bool
+bigip_net_self_fw_staged_policy_rule_icmp_of(bigip_object any,
+                                             bigip_net_self_fw_staged_policy_rule_icmp *object) {
+    return bigip_model_of(any, "net/self/fw-staged-policy-rules/icmp", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_icmp_get_app_service(
+    bigip_net_self_fw_staged_policy_rule_icmp object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_icmp_get_app_service_name(
+    bigip_net_self_fw_staged_policy_rule_icmp object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_icmp_get_description(
+    bigip_net_self_fw_staged_policy_rule_icmp object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-staged-policy-rules/source
+
+/** The kind `net/self/fw-staged-policy-rules/source`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_SOURCE_KIND "net/self/fw-staged-policy-rules/source"
+/** The access to `net/self/fw-staged-policy-rules/source`: `read`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_SOURCE_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/self/fw-staged-policy-rules/source`. */
+static inline bool bigip_net_self_fw_staged_policy_rule_source_of(
+    bigip_object any, bigip_net_self_fw_staged_policy_rule_source *object) {
+    return bigip_model_of(any, "net/self/fw-staged-policy-rules/source", &object->object);
+}
+/** address-lists. It gives the links, with the name of each target. bigip_links_count() counts
+ * them. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_get_address_lists(
+    bigip_net_self_fw_staged_policy_rule_source object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "address-lists", NULL, value, error);
+}
+/** The next target of `address-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_next_address_lists(
+    bigip_net_self_fw_staged_policy_rule_source object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "address-lists", NULL, kind, cursor, target, error);
+}
+/** port-lists. It gives the links, with the name of each target. bigip_links_count() counts them.
+ */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_get_port_lists(
+    bigip_net_self_fw_staged_policy_rule_source object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "port-lists", NULL, value, error);
+}
+/** The next target of `port-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_next_port_lists(
+    bigip_net_self_fw_staged_policy_rule_source object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "port-lists", NULL, kind, cursor, target, error);
+}
+/** vlans. It gives the links, with the name of each target. bigip_links_count() counts them. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_get_vlans(
+    bigip_net_self_fw_staged_policy_rule_source object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "vlans", NULL, value, error);
+}
+/** The next target of `vlans`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ * Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_next_vlans(
+    bigip_net_self_fw_staged_policy_rule_source object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "vlans", NULL, kind, cursor, target, error);
+}
+/** addresses. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_get_addresses(
+    bigip_net_self_fw_staged_policy_rule_source object, const char *name,
+    bigip_net_self_fw_staged_policy_rule_source_address *block, bigip_error **error) {
+    return bigip_model_block(object.object, "addresses",
+                             "net/self/fw-staged-policy-rules/source/addresses", name,
+                             &block->object, error);
+}
+/** addresses. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_next_addresses(
+    bigip_net_self_fw_staged_policy_rule_source object, size_t *cursor,
+    bigip_net_self_fw_staged_policy_rule_source_address *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "addresses",
+                                  "net/self/fw-staged-policy-rules/source/addresses", cursor,
+                                  &block->object, error);
+}
+/** fqdns. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_get_fqdns(
+    bigip_net_self_fw_staged_policy_rule_source object, const char *name,
+    bigip_net_self_fw_staged_policy_rule_source_fqdns *block, bigip_error **error) {
+    return bigip_model_block(object.object, "fqdns", "net/self/fw-staged-policy-rules/source/fqdns",
+                             name, &block->object, error);
+}
+/** fqdns. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_next_fqdns(
+    bigip_net_self_fw_staged_policy_rule_source object, size_t *cursor,
+    bigip_net_self_fw_staged_policy_rule_source_fqdns *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "fqdns",
+                                  "net/self/fw-staged-policy-rules/source/fqdns", cursor,
+                                  &block->object, error);
+}
+/** geo. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_get_geo(
+    bigip_net_self_fw_staged_policy_rule_source object, const char *name,
+    bigip_net_self_fw_staged_policy_rule_source_geo *block, bigip_error **error) {
+    return bigip_model_block(object.object, "geo", "net/self/fw-staged-policy-rules/source/geo",
+                             name, &block->object, error);
+}
+/** geo. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_next_geo(
+    bigip_net_self_fw_staged_policy_rule_source object, size_t *cursor,
+    bigip_net_self_fw_staged_policy_rule_source_geo *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "geo",
+                                  "net/self/fw-staged-policy-rules/source/geo", cursor,
+                                  &block->object, error);
+}
+/** ports. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_get_ports(
+    bigip_net_self_fw_staged_policy_rule_source object, const char *name,
+    bigip_net_self_fw_staged_policy_rule_source_port *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ports", "net/self/fw-staged-policy-rules/source/ports",
+                             name, &block->object, error);
+}
+/** ports. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_next_ports(
+    bigip_net_self_fw_staged_policy_rule_source object, size_t *cursor,
+    bigip_net_self_fw_staged_policy_rule_source_port *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "ports",
+                                  "net/self/fw-staged-policy-rules/source/ports", cursor,
+                                  &block->object, error);
+}
+/** identity. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_get_identity(
+    bigip_net_self_fw_staged_policy_rule_source object,
+    bigip_net_self_fw_staged_policy_rule_source_identity *block, bigip_error **error) {
+    return bigip_model_block(object.object, "identity",
+                             "net/self/fw-staged-policy-rules/source/identity", NULL,
+                             &block->object, error);
+}
+
+// net/self/fw-staged-policy-rules/source/addresses
+
+/** The kind `net/self/fw-staged-policy-rules/source/addresses`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_SOURCE_ADDRESS_KIND                                   \
+    "net/self/fw-staged-policy-rules/source/addresses"
+/** The access to `net/self/fw-staged-policy-rules/source/addresses`: `read`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_SOURCE_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/self/fw-staged-policy-rules/source/addresses`. */
+static inline bool bigip_net_self_fw_staged_policy_rule_source_address_of(
+    bigip_object any, bigip_net_self_fw_staged_policy_rule_source_address *object) {
+    return bigip_model_of(any, "net/self/fw-staged-policy-rules/source/addresses", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_address_get_app_service(
+    bigip_net_self_fw_staged_policy_rule_source_address object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_address_get_app_service_name(
+    bigip_net_self_fw_staged_policy_rule_source_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_address_get_description(
+    bigip_net_self_fw_staged_policy_rule_source_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-staged-policy-rules/source/fqdns
+
+/** The kind `net/self/fw-staged-policy-rules/source/fqdns`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_SOURCE_FQDNS_KIND                                     \
+    "net/self/fw-staged-policy-rules/source/fqdns"
+/** The access to `net/self/fw-staged-policy-rules/source/fqdns`: `read`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_SOURCE_FQDNS_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/self/fw-staged-policy-rules/source/fqdns`.
+ */
+static inline bool bigip_net_self_fw_staged_policy_rule_source_fqdns_of(
+    bigip_object any, bigip_net_self_fw_staged_policy_rule_source_fqdns *object) {
+    return bigip_model_of(any, "net/self/fw-staged-policy-rules/source/fqdns", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_fqdns_get_app_service(
+    bigip_net_self_fw_staged_policy_rule_source_fqdns object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_fqdns_get_app_service_name(
+    bigip_net_self_fw_staged_policy_rule_source_fqdns object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_fqdns_get_description(
+    bigip_net_self_fw_staged_policy_rule_source_fqdns object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-staged-policy-rules/source/geo
+
+/** The kind `net/self/fw-staged-policy-rules/source/geo`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_SOURCE_GEO_KIND                                       \
+    "net/self/fw-staged-policy-rules/source/geo"
+/** The access to `net/self/fw-staged-policy-rules/source/geo`: `read`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_SOURCE_GEO_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/self/fw-staged-policy-rules/source/geo`. */
+static inline bool bigip_net_self_fw_staged_policy_rule_source_geo_of(
+    bigip_object any, bigip_net_self_fw_staged_policy_rule_source_geo *object) {
+    return bigip_model_of(any, "net/self/fw-staged-policy-rules/source/geo", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_geo_get_app_service(
+    bigip_net_self_fw_staged_policy_rule_source_geo object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_geo_get_app_service_name(
+    bigip_net_self_fw_staged_policy_rule_source_geo object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_geo_get_description(
+    bigip_net_self_fw_staged_policy_rule_source_geo object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-staged-policy-rules/source/identity
+
+/** The kind `net/self/fw-staged-policy-rules/source/identity`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_KIND                                  \
+    "net/self/fw-staged-policy-rules/source/identity"
+/** The access to `net/self/fw-staged-policy-rules/source/identity`: `read`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/self/fw-staged-policy-rules/source/identity`. */
+static inline bool bigip_net_self_fw_staged_policy_rule_source_identity_of(
+    bigip_object any, bigip_net_self_fw_staged_policy_rule_source_identity *object) {
+    return bigip_model_of(any, "net/self/fw-staged-policy-rules/source/identity", &object->object);
+}
+/** subscriber-groups. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_identity_get_subscriber_groups(
+    bigip_net_self_fw_staged_policy_rule_source_identity object, const char *name,
+    bigip_net_self_fw_staged_policy_rule_source_identity_subscriber_group *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "subscriber-groups",
+                             "net/self/fw-staged-policy-rules/source/identity/subscriber-groups",
+                             name, &block->object, error);
+}
+/** subscriber-groups. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_identity_next_subscriber_groups(
+    bigip_net_self_fw_staged_policy_rule_source_identity object, size_t *cursor,
+    bigip_net_self_fw_staged_policy_rule_source_identity_subscriber_group *block,
+    bigip_error **error) {
+    return bigip_model_next_block(
+        object.object, "subscriber-groups",
+        "net/self/fw-staged-policy-rules/source/identity/subscriber-groups", cursor, &block->object,
+        error);
+}
+/** subscribers. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_identity_get_subscribers(
+    bigip_net_self_fw_staged_policy_rule_source_identity object, const char *name,
+    bigip_net_self_fw_staged_policy_rule_source_identity_subscriber *block, bigip_error **error) {
+    return bigip_model_block(object.object, "subscribers",
+                             "net/self/fw-staged-policy-rules/source/identity/subscribers", name,
+                             &block->object, error);
+}
+/** subscribers. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_identity_next_subscribers(
+    bigip_net_self_fw_staged_policy_rule_source_identity object, size_t *cursor,
+    bigip_net_self_fw_staged_policy_rule_source_identity_subscriber *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "subscribers",
+                                  "net/self/fw-staged-policy-rules/source/identity/subscribers",
+                                  cursor, &block->object, error);
+}
+/** user-groups. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_identity_get_user_groups(
+    bigip_net_self_fw_staged_policy_rule_source_identity object, const char *name,
+    bigip_net_self_fw_staged_policy_rule_source_identity_user_group *block, bigip_error **error) {
+    return bigip_model_block(object.object, "user-groups",
+                             "net/self/fw-staged-policy-rules/source/identity/user-groups", name,
+                             &block->object, error);
+}
+/** user-groups. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_identity_next_user_groups(
+    bigip_net_self_fw_staged_policy_rule_source_identity object, size_t *cursor,
+    bigip_net_self_fw_staged_policy_rule_source_identity_user_group *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "user-groups",
+                                  "net/self/fw-staged-policy-rules/source/identity/user-groups",
+                                  cursor, &block->object, error);
+}
+/** users. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_identity_get_users(
+    bigip_net_self_fw_staged_policy_rule_source_identity object, const char *name,
+    bigip_net_self_fw_staged_policy_rule_source_identity_user *block, bigip_error **error) {
+    return bigip_model_block(object.object, "users",
+                             "net/self/fw-staged-policy-rules/source/identity/users", name,
+                             &block->object, error);
+}
+/** users. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_identity_next_users(
+    bigip_net_self_fw_staged_policy_rule_source_identity object, size_t *cursor,
+    bigip_net_self_fw_staged_policy_rule_source_identity_user *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "users",
+                                  "net/self/fw-staged-policy-rules/source/identity/users", cursor,
+                                  &block->object, error);
+}
+
+// net/self/fw-staged-policy-rules/source/identity/subscriber-groups
+
+/** The kind `net/self/fw-staged-policy-rules/source/identity/subscriber-groups`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_SUBSCRIBER_GROUP_KIND                 \
+    "net/self/fw-staged-policy-rules/source/identity/subscriber-groups"
+/** The access to `net/self/fw-staged-policy-rules/source/identity/subscriber-groups`: `read`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_SUBSCRIBER_GROUP_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/self/fw-staged-policy-rules/source/identity/subscriber-groups`. */
+static inline bool bigip_net_self_fw_staged_policy_rule_source_identity_subscriber_group_of(
+    bigip_object any,
+    bigip_net_self_fw_staged_policy_rule_source_identity_subscriber_group *object) {
+    return bigip_model_of(any, "net/self/fw-staged-policy-rules/source/identity/subscriber-groups",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_net_self_fw_staged_policy_rule_source_identity_subscriber_group_get_description(
+    bigip_net_self_fw_staged_policy_rule_source_identity_subscriber_group object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-staged-policy-rules/source/identity/subscribers
+
+/** The kind `net/self/fw-staged-policy-rules/source/identity/subscribers`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_SUBSCRIBER_KIND                       \
+    "net/self/fw-staged-policy-rules/source/identity/subscribers"
+/** The access to `net/self/fw-staged-policy-rules/source/identity/subscribers`: `read`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_SUBSCRIBER_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/self/fw-staged-policy-rules/source/identity/subscribers`. */
+static inline bool bigip_net_self_fw_staged_policy_rule_source_identity_subscriber_of(
+    bigip_object any, bigip_net_self_fw_staged_policy_rule_source_identity_subscriber *object) {
+    return bigip_model_of(any, "net/self/fw-staged-policy-rules/source/identity/subscribers",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_net_self_fw_staged_policy_rule_source_identity_subscriber_get_description(
+    bigip_net_self_fw_staged_policy_rule_source_identity_subscriber object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-staged-policy-rules/source/identity/user-groups
+
+/** The kind `net/self/fw-staged-policy-rules/source/identity/user-groups`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_USER_GROUP_KIND                       \
+    "net/self/fw-staged-policy-rules/source/identity/user-groups"
+/** The access to `net/self/fw-staged-policy-rules/source/identity/user-groups`: `read`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_USER_GROUP_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/self/fw-staged-policy-rules/source/identity/user-groups`. */
+static inline bool bigip_net_self_fw_staged_policy_rule_source_identity_user_group_of(
+    bigip_object any, bigip_net_self_fw_staged_policy_rule_source_identity_user_group *object) {
+    return bigip_model_of(any, "net/self/fw-staged-policy-rules/source/identity/user-groups",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_net_self_fw_staged_policy_rule_source_identity_user_group_get_description(
+    bigip_net_self_fw_staged_policy_rule_source_identity_user_group object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-staged-policy-rules/source/identity/users
+
+/** The kind `net/self/fw-staged-policy-rules/source/identity/users`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_USER_KIND                             \
+    "net/self/fw-staged-policy-rules/source/identity/users"
+/** The access to `net/self/fw-staged-policy-rules/source/identity/users`: `read`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_USER_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `net/self/fw-staged-policy-rules/source/identity/users`. */
+static inline bool bigip_net_self_fw_staged_policy_rule_source_identity_user_of(
+    bigip_object any, bigip_net_self_fw_staged_policy_rule_source_identity_user *object) {
+    return bigip_model_of(any, "net/self/fw-staged-policy-rules/source/identity/users",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_identity_user_get_description(
+    bigip_net_self_fw_staged_policy_rule_source_identity_user object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// net/self/fw-staged-policy-rules/source/ports
+
+/** The kind `net/self/fw-staged-policy-rules/source/ports`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_SOURCE_PORT_KIND                                      \
+    "net/self/fw-staged-policy-rules/source/ports"
+/** The access to `net/self/fw-staged-policy-rules/source/ports`: `read`. */
+#define BIGIP_NET_SELF_FW_STAGED_POLICY_RULE_SOURCE_PORT_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/self/fw-staged-policy-rules/source/ports`.
+ */
+static inline bool bigip_net_self_fw_staged_policy_rule_source_port_of(
+    bigip_object any, bigip_net_self_fw_staged_policy_rule_source_port *object) {
+    return bigip_model_of(any, "net/self/fw-staged-policy-rules/source/ports", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_port_get_app_service(
+    bigip_net_self_fw_staged_policy_rule_source_port object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_port_get_app_service_name(
+    bigip_net_self_fw_staged_policy_rule_source_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_net_self_fw_staged_policy_rule_source_port_get_description(
+    bigip_net_self_fw_staged_policy_rule_source_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 
 // net/service-policy
@@ -10621,6 +18453,33 @@ static inline bigip_got bigip_net_stp_next_vlans(bigip_net_stp object, size_t *c
     return bigip_model_next_link(object.object, "vlans", NULL, NULL, cursor, &target->object,
                                  error);
 }
+/** interfaces. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_stp_get_interfaces(bigip_net_stp object, const char *name,
+                                                     bigip_net_stp_interface *block,
+                                                     bigip_error **error) {
+    return bigip_model_block(object.object, "interfaces", "net/stp/interfaces", name,
+                             &block->object, error);
+}
+/** interfaces. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_net_stp_next_interfaces(bigip_net_stp object, size_t *cursor,
+                                                      bigip_net_stp_interface *block,
+                                                      bigip_error **error) {
+    return bigip_model_next_block(object.object, "interfaces", "net/stp/interfaces", cursor,
+                                  &block->object, error);
+}
+/** trunks. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_stp_get_trunks(bigip_net_stp object, const char *name,
+                                                 bigip_net_stp_trunk *block, bigip_error **error) {
+    return bigip_model_block(object.object, "trunks", "net/stp/trunks", name, &block->object,
+                             error);
+}
+/** trunks. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_stp_next_trunks(bigip_net_stp object, size_t *cursor,
+                                                  bigip_net_stp_trunk *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "trunks", "net/stp/trunks", cursor, &block->object,
+                                  error);
+}
 
 // net/stp-globals
 
@@ -10707,6 +18566,95 @@ static inline bigip_got bigip_net_stp_globals_get_transmit_hold(bigip_net_stp_gl
     return bigip_model_integer(object.object, "transmit-hold", value, error);
 }
 
+// net/stp/interfaces
+
+/** The kind `net/stp/interfaces`. */
+#define BIGIP_NET_STP_INTERFACE_KIND "net/stp/interfaces"
+/** The access to `net/stp/interfaces`: `read`. */
+#define BIGIP_NET_STP_INTERFACE_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/stp/interfaces`. */
+static inline bool bigip_net_stp_interface_of(bigip_object any, bigip_net_stp_interface *object) {
+    return bigip_model_of(any, "net/stp/interfaces", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_stp_interface_get_app_service(
+    bigip_net_stp_interface object, bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_stp_interface_get_app_service_name(bigip_net_stp_interface object,
+                                                                     const char **value,
+                                                                     bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** external-path-cost. Default: `0`. */
+static inline bigip_got
+bigip_net_stp_interface_get_external_path_cost(bigip_net_stp_interface object, int64_t *value,
+                                               bigip_error **error) {
+    return bigip_model_integer(object.object, "external-path-cost", value, error);
+}
+/** internal-path-cost. Default: `0`. */
+static inline bigip_got
+bigip_net_stp_interface_get_internal_path_cost(bigip_net_stp_interface object, int64_t *value,
+                                               bigip_error **error) {
+    return bigip_model_integer(object.object, "internal-path-cost", value, error);
+}
+/** priority. Default: `128`. */
+static inline bigip_got bigip_net_stp_interface_get_priority(bigip_net_stp_interface object,
+                                                             int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "priority", value, error);
+}
+/** type. Default: `interface`. */
+static inline bigip_got bigip_net_stp_interface_get_type(bigip_net_stp_interface object,
+                                                         const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
+}
+
+// net/stp/trunks
+
+/** The kind `net/stp/trunks`. */
+#define BIGIP_NET_STP_TRUNK_KIND "net/stp/trunks"
+/** The access to `net/stp/trunks`: `read`. */
+#define BIGIP_NET_STP_TRUNK_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/stp/trunks`. */
+static inline bool bigip_net_stp_trunk_of(bigip_object any, bigip_net_stp_trunk *object) {
+    return bigip_model_of(any, "net/stp/trunks", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_net_stp_trunk_get_app_service(bigip_net_stp_trunk object,
+                                                            bigip_sys_application_service *target,
+                                                            bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_net_stp_trunk_get_app_service_name(bigip_net_stp_trunk object,
+                                                                 const char **value,
+                                                                 bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** external-path-cost. Default: `0`. */
+static inline bigip_got bigip_net_stp_trunk_get_external_path_cost(bigip_net_stp_trunk object,
+                                                                   int64_t *value,
+                                                                   bigip_error **error) {
+    return bigip_model_integer(object.object, "external-path-cost", value, error);
+}
+/** internal-path-cost. Default: `0`. */
+static inline bigip_got bigip_net_stp_trunk_get_internal_path_cost(bigip_net_stp_trunk object,
+                                                                   int64_t *value,
+                                                                   bigip_error **error) {
+    return bigip_model_integer(object.object, "internal-path-cost", value, error);
+}
+/** priority. Default: `128`. */
+static inline bigip_got bigip_net_stp_trunk_get_priority(bigip_net_stp_trunk object, int64_t *value,
+                                                         bigip_error **error) {
+    return bigip_model_integer(object.object, "priority", value, error);
+}
+/** type. Default: `interface`. */
+static inline bigip_got bigip_net_stp_trunk_get_type(bigip_net_stp_trunk object, const char **value,
+                                                     bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
+}
+
 // net/timer-policy
 
 /** The kind `net/timer-policy`. */
@@ -10760,6 +18708,86 @@ static inline bigip_got bigip_net_timer_policy_get_tm_partition_name(bigip_net_t
                                                                      const char **value,
                                                                      bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
+}
+/** rules. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_timer_policy_get_rules(bigip_net_timer_policy object,
+                                                         const char *name,
+                                                         bigip_net_timer_policy_rule *block,
+                                                         bigip_error **error) {
+    return bigip_model_block(object.object, "rules", "net/timer-policy/rules", name, &block->object,
+                             error);
+}
+/** rules. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_net_timer_policy_next_rules(bigip_net_timer_policy object,
+                                                          size_t *cursor,
+                                                          bigip_net_timer_policy_rule *block,
+                                                          bigip_error **error) {
+    return bigip_model_next_block(object.object, "rules", "net/timer-policy/rules", cursor,
+                                  &block->object, error);
+}
+
+// net/timer-policy/rules
+
+/** The kind `net/timer-policy/rules`. */
+#define BIGIP_NET_TIMER_POLICY_RULE_KIND "net/timer-policy/rules"
+/** The access to `net/timer-policy/rules`: `read`. */
+#define BIGIP_NET_TIMER_POLICY_RULE_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/timer-policy/rules`. */
+static inline bool bigip_net_timer_policy_rule_of(bigip_object any,
+                                                  bigip_net_timer_policy_rule *object) {
+    return bigip_model_of(any, "net/timer-policy/rules", &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_net_timer_policy_rule_get_description(bigip_net_timer_policy_rule object, const char **value,
+                                            bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** ip-protocol. Default: `0`. */
+static inline bigip_got
+bigip_net_timer_policy_rule_get_ip_protocol(bigip_net_timer_policy_rule object, const char **value,
+                                            bigip_error **error) {
+    return bigip_model_text(object.object, "ip-protocol", value, error);
+}
+/** destination-ports. */
+static inline bigip_got
+bigip_net_timer_policy_rule_get_destination_ports(bigip_net_timer_policy_rule object,
+                                                  bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "destination-ports", value, error);
+}
+/** timers. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_net_timer_policy_rule_get_timers(bigip_net_timer_policy_rule object, const char *name,
+                                       bigip_net_timer_policy_rule_timer *block,
+                                       bigip_error **error) {
+    return bigip_model_block(object.object, "timers", "net/timer-policy/rules/timers", name,
+                             &block->object, error);
+}
+/** timers. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_net_timer_policy_rule_next_timers(bigip_net_timer_policy_rule object, size_t *cursor,
+                                        bigip_net_timer_policy_rule_timer *block,
+                                        bigip_error **error) {
+    return bigip_model_next_block(object.object, "timers", "net/timer-policy/rules/timers", cursor,
+                                  &block->object, error);
+}
+
+// net/timer-policy/rules/timers
+
+/** The kind `net/timer-policy/rules/timers`. */
+#define BIGIP_NET_TIMER_POLICY_RULE_TIMER_KIND "net/timer-policy/rules/timers"
+/** The access to `net/timer-policy/rules/timers`: `read`. */
+#define BIGIP_NET_TIMER_POLICY_RULE_TIMER_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/timer-policy/rules/timers`. */
+static inline bool bigip_net_timer_policy_rule_timer_of(bigip_object any,
+                                                        bigip_net_timer_policy_rule_timer *object) {
+    return bigip_model_of(any, "net/timer-policy/rules/timers", &object->object);
+}
+/** value. */
+static inline bigip_got
+bigip_net_timer_policy_rule_timer_get_value(bigip_net_timer_policy_rule_timer object,
+                                            const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // net/trunk
@@ -12840,6 +20868,11 @@ static inline bigip_got bigip_net_vlan_get_nti(bigip_net_vlan object, int64_t *v
                                                bigip_error **error) {
     return bigip_model_integer(object.object, "nti", value, error);
 }
+/** sflow. */
+static inline bigip_got bigip_net_vlan_get_sflow(bigip_net_vlan object, bigip_net_vlan_sflow *block,
+                                                 bigip_error **error) {
+    return bigip_model_block(object.object, "sflow", "net/vlan/sflow", NULL, &block->object, error);
+}
 
 // net/vlan-allowed
 
@@ -13081,6 +21114,41 @@ static inline bigip_got bigip_net_vlan_interface_get_tagged(bigip_net_vlan_inter
 static inline bigip_got bigip_net_vlan_interface_get_untagged(bigip_net_vlan_interface object,
                                                               bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "untagged", value, error);
+}
+
+// net/vlan/sflow
+
+/** The kind `net/vlan/sflow`. */
+#define BIGIP_NET_VLAN_SFLOW_KIND "net/vlan/sflow"
+/** The access to `net/vlan/sflow`: `read`. */
+#define BIGIP_NET_VLAN_SFLOW_ACCESS "read"
+/** True, and the struct, if an object has the kind `net/vlan/sflow`. */
+static inline bool bigip_net_vlan_sflow_of(bigip_object any, bigip_net_vlan_sflow *object) {
+    return bigip_model_of(any, "net/vlan/sflow", &object->object);
+}
+/** poll-interval. Default: `0`. */
+static inline bigip_got bigip_net_vlan_sflow_get_poll_interval(bigip_net_vlan_sflow object,
+                                                               int64_t *value,
+                                                               bigip_error **error) {
+    return bigip_model_integer(object.object, "poll-interval", value, error);
+}
+/** poll-interval-global. Default: `yes`. */
+static inline bigip_got bigip_net_vlan_sflow_get_poll_interval_global(bigip_net_vlan_sflow object,
+                                                                      bool *value,
+                                                                      bigip_error **error) {
+    return bigip_model_flag(object.object, "poll-interval-global", value, error);
+}
+/** sampling-rate. Default: `0`. */
+static inline bigip_got bigip_net_vlan_sflow_get_sampling_rate(bigip_net_vlan_sflow object,
+                                                               int64_t *value,
+                                                               bigip_error **error) {
+    return bigip_model_integer(object.object, "sampling-rate", value, error);
+}
+/** sampling-rate-global. Default: `yes`. */
+static inline bigip_got bigip_net_vlan_sflow_get_sampling_rate_global(bigip_net_vlan_sflow object,
+                                                                      bool *value,
+                                                                      bigip_error **error) {
+    return bigip_model_flag(object.object, "sampling-rate-global", value, error);
 }
 
 // net/wccp

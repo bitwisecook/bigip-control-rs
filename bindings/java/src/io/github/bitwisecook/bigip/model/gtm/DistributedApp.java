@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -149,6 +150,28 @@ public final class DistributedApp extends TypedObject implements Named<Distribut
      */
     public OptionalLong ttlPersistence() {
         return readInteger("ttl-persistence");
+    }
+
+    /**
+     * disabled-contexts.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, DistributedAppDisabledContext> disabledContexts() {
+        return readParts("disabled-contexts", DistributedAppDisabledContext.class);
+    }
+
+    /**
+     * wideips.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, DistributedAppWideip> wideips() {
+        return readParts("wideips", DistributedAppWideip.class);
     }
 
     /** The words of <code>dependency-level</code>. */

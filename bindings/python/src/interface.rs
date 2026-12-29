@@ -56,7 +56,9 @@ pub(crate) fn interface_module<'py>(py: Python<'py>, module: &str) -> PyResult<B
     for kind in &found.kinds {
         let fields = PyList::empty(py);
         for field in &kind.fields {
-            let part = matches!(field.shape(), Shape::Parts | Shape::Attachments)
+            let part = field
+                .shape()
+                .is_nested()
                 .then(|| field.to.first().and_then(|id| interface.kind(id)));
             if matches!(part, Some(None)) {
                 continue;

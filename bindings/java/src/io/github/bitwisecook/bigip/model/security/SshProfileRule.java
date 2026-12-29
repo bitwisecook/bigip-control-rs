@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -104,5 +105,16 @@ public final class SshProfileRule extends TypedObject implements Named<SshProfil
      */
     public Optional<Boolean> log() {
         return readFlag("log");
+    }
+
+    /**
+     * actions.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, SshProfileRuleAction> actions() {
+        return readParts("actions", SshProfileRuleAction.class);
     }
 }

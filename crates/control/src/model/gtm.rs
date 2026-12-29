@@ -123,6 +123,14 @@ impl<'v> Datacenter<'v> {
     pub fn prober_preference(&self) -> Result<Option<DatacenterProberPreference>, Error> {
         self.0.word("prober-preference")
     }
+
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<BTreeMap<&'v str, DatacenterMetadata<'v>>, Error> {
+        self.0.block_map("metadata")
+    }
 }
 
 words! {
@@ -142,6 +150,49 @@ words! {
         InsideDatacenter = "inside-datacenter",
         OutsideDatacenter = "outside-datacenter",
         Pool = "pool",
+    }
+}
+
+read_kind! {
+    /// gtm/datacenter/metadata.
+    ///
+    /// Kind `gtm/datacenter/metadata`. Access: read.
+    DatacenterMetadata, "gtm/datacenter/metadata", Read
+}
+
+impl<'v> DatacenterMetadata<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// persist. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
     }
 }
 
@@ -236,6 +287,24 @@ impl<'v> DistributedApp<'v> {
     pub fn ttl_persistence(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ttl-persistence")
     }
+
+    /// disabled-contexts.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn disabled_contexts(
+        &self,
+    ) -> Result<BTreeMap<&'v str, DistributedAppDisabledContext<'v>>, Error> {
+        self.0.block_map("disabled-contexts")
+    }
+
+    /// wideips.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn wideips(&self) -> Result<BTreeMap<&'v str, DistributedAppWideip<'v>>, Error> {
+        self.0.block_map("wideips")
+    }
 }
 
 words! {
@@ -246,6 +315,60 @@ words! {
         None = "none",
         Server = "server",
         Wideip = "wideip",
+    }
+}
+
+read_kind! {
+    /// gtm/distributed-app/disabled-contexts.
+    ///
+    /// Kind `gtm/distributed-app/disabled-contexts`. Access: read.
+    DistributedAppDisabledContext, "gtm/distributed-app/disabled-contexts", Read
+}
+
+impl<'v> DistributedAppDisabledContext<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+}
+
+read_kind! {
+    /// gtm/distributed-app/wideips.
+    ///
+    /// Kind `gtm/distributed-app/wideips`. Access: read.
+    DistributedAppWideip, "gtm/distributed-app/wideips", Read
+}
+
+impl<'v> DistributedAppWideip<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
     }
 }
 
@@ -1135,6 +1258,14 @@ impl<'v> LinkObject<'v> {
     pub fn of(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("of")
     }
+
+    /// router-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn router_addresses(&self) -> Result<BTreeMap<&'v str, LinkRouterAddress<'v>>, Error> {
+        self.0.block_map("router-addresses")
+    }
 }
 
 words! {
@@ -1142,6 +1273,57 @@ words! {
     LinkWeighting {
         Price = "price",
         Ratio = "ratio",
+    }
+}
+
+read_kind! {
+    /// gtm/link/router-addresses.
+    ///
+    /// Kind `gtm/link/router-addresses`. Access: read.
+    LinkRouterAddress, "gtm/link/router-addresses", Read
+}
+
+impl<'v> LinkRouterAddress<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// device-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn device_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-name")
+    }
+
+    /// translation.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn translation(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("translation")
     }
 }
 
@@ -1376,6 +1558,24 @@ impl<'v> Listener<'v> {
     pub fn vlans(&self) -> Result<Links<'v, Any<'v>>, Error> {
         self.0.links("vlans")
     }
+
+    /// source-address-translation.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source_address_translation(
+        &self,
+    ) -> Result<Option<ListenerSourceAddressTranslation<'v>>, Error> {
+        self.0.block("source-address-translation")
+    }
+
+    /// persist.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<BTreeMap<&'v str, ListenerPersist<'v>>, Error> {
+        self.0.block_map("persist")
+    }
 }
 
 words! {
@@ -1585,6 +1785,16 @@ impl<'v> ListenerDohProxy<'v> {
     pub fn vlans(&self) -> Result<Links<'v, Any<'v>>, Error> {
         self.0.links("vlans")
     }
+
+    /// source-address-translation.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source_address_translation(
+        &self,
+    ) -> Result<Option<ListenerDohProxySourceAddressTranslation<'v>>, Error> {
+        self.0.block("source-address-translation")
+    }
 }
 
 words! {
@@ -1627,6 +1837,50 @@ words! {
         All = "all",
         Clientside = "clientside",
         Serverside = "serverside",
+    }
+}
+
+read_kind! {
+    /// gtm/listener-doh-proxy/source-address-translation.
+    ///
+    /// Kind `gtm/listener-doh-proxy/source-address-translation`. Access: read.
+    ListenerDohProxySourceAddressTranslation, "gtm/listener-doh-proxy/source-address-translation", Read
+}
+
+impl<'v> ListenerDohProxySourceAddressTranslation<'v> {
+    /// pool.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-ltm")]
+    pub fn pool(&self) -> Result<Option<super::ltm::Snatpool<'v>>, Error> {
+        self.0.link("pool")
+    }
+
+    /// The full path of the target of [`pool`](Self::pool), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn pool_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("pool")
+    }
+
+    /// type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<ListenerDohProxySourceAddressTranslationType>, Error> {
+        self.0.word("type")
+    }
+}
+
+words! {
+    /// The words of `type` of `gtm/listener-doh-proxy/source-address-translation`.
+    ListenerDohProxySourceAddressTranslationType {
+        Automap = "automap",
+        Snat = "snat",
+        None = "none",
     }
 }
 
@@ -1811,6 +2065,16 @@ impl<'v> ListenerDohServer<'v> {
     pub fn vlans(&self) -> Result<Links<'v, Any<'v>>, Error> {
         self.0.links("vlans")
     }
+
+    /// source-address-translation.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source_address_translation(
+        &self,
+    ) -> Result<Option<ListenerDohServerSourceAddressTranslation<'v>>, Error> {
+        self.0.block("source-address-translation")
+    }
 }
 
 words! {
@@ -1857,6 +2121,67 @@ words! {
 }
 
 read_kind! {
+    /// gtm/listener-doh-server/source-address-translation.
+    ///
+    /// Kind `gtm/listener-doh-server/source-address-translation`. Access: read.
+    ListenerDohServerSourceAddressTranslation, "gtm/listener-doh-server/source-address-translation", Read
+}
+
+impl<'v> ListenerDohServerSourceAddressTranslation<'v> {
+    /// pool.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-ltm")]
+    pub fn pool(&self) -> Result<Option<super::ltm::Snatpool<'v>>, Error> {
+        self.0.link("pool")
+    }
+
+    /// The full path of the target of [`pool`](Self::pool), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn pool_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("pool")
+    }
+
+    /// type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<ListenerDohServerSourceAddressTranslationType>, Error> {
+        self.0.word("type")
+    }
+}
+
+words! {
+    /// The words of `type` of `gtm/listener-doh-server/source-address-translation`.
+    ListenerDohServerSourceAddressTranslationType {
+        Automap = "automap",
+        Snat = "snat",
+        None = "none",
+    }
+}
+
+read_kind! {
+    /// gtm/listener/persist.
+    ///
+    /// Kind `gtm/listener/persist`. Access: read.
+    ListenerPersist, "gtm/listener/persist", Read
+}
+
+impl ListenerPersist<'_> {
+    /// default. Default: `no`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn default(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("default")
+    }
+}
+
+read_kind! {
     /// gtm/listener/profiles.
     ///
     /// Kind `gtm/listener/profiles`. Access: read.
@@ -1879,6 +2204,50 @@ words! {
         All = "all",
         Clientside = "clientside",
         Serverside = "serverside",
+    }
+}
+
+read_kind! {
+    /// gtm/listener/source-address-translation.
+    ///
+    /// Kind `gtm/listener/source-address-translation`. Access: read.
+    ListenerSourceAddressTranslation, "gtm/listener/source-address-translation", Read
+}
+
+impl<'v> ListenerSourceAddressTranslation<'v> {
+    /// pool.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-ltm")]
+    pub fn pool(&self) -> Result<Option<super::ltm::Snatpool<'v>>, Error> {
+        self.0.link("pool")
+    }
+
+    /// The full path of the target of [`pool`](Self::pool), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn pool_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("pool")
+    }
+
+    /// type. Default: `none`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<ListenerSourceAddressTranslationType>, Error> {
+        self.0.word("type")
+    }
+}
+
+words! {
+    /// The words of `type` of `gtm/listener/source-address-translation`.
+    ListenerSourceAddressTranslationType {
+        Automap = "automap",
+        Snat = "snat",
+        None = "none",
     }
 }
 
@@ -7434,6 +7803,14 @@ impl<'v> PoolA<'v> {
     pub fn require(&self) -> Result<Option<i64>, Error> {
         self.0.integer("require")
     }
+
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<BTreeMap<&'v str, PoolAMetadata<'v>>, Error> {
+        self.0.block_map("metadata")
+    }
 }
 
 words! {
@@ -7557,6 +7934,49 @@ impl<'v> PoolAMember<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn monitor(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("monitor")
+    }
+}
+
+read_kind! {
+    /// gtm/pool/a/metadata.
+    ///
+    /// Kind `gtm/pool/a/metadata`. Access: read.
+    PoolAMetadata, "gtm/pool/a/metadata", Read
+}
+
+impl<'v> PoolAMetadata<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// persist. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
     }
 }
 
@@ -7881,6 +8301,14 @@ impl<'v> PoolAaaa<'v> {
     pub fn require(&self) -> Result<Option<i64>, Error> {
         self.0.integer("require")
     }
+
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<BTreeMap<&'v str, PoolAaaaMetadata<'v>>, Error> {
+        self.0.block_map("metadata")
+    }
 }
 
 words! {
@@ -7996,6 +8424,49 @@ impl<'v> PoolAaaaMember<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn monitor(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("monitor")
+    }
+}
+
+read_kind! {
+    /// gtm/pool/aaaa/metadata.
+    ///
+    /// Kind `gtm/pool/aaaa/metadata`. Access: read.
+    PoolAaaaMetadata, "gtm/pool/aaaa/metadata", Read
+}
+
+impl<'v> PoolAaaaMetadata<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// persist. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
     }
 }
 
@@ -8216,6 +8687,14 @@ impl<'v> PoolCname<'v> {
     pub fn ratio(&self) -> Result<Option<bool>, Error> {
         self.0.flag("ratio")
     }
+
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<BTreeMap<&'v str, PoolCnameMetadata<'v>>, Error> {
+        self.0.block_map("metadata")
+    }
 }
 
 words! {
@@ -8320,6 +8799,49 @@ impl<'v> PoolCnameMember<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// gtm/pool/cname/metadata.
+    ///
+    /// Kind `gtm/pool/cname/metadata`. Access: read.
+    PoolCnameMetadata, "gtm/pool/cname/metadata", Read
+}
+
+impl<'v> PoolCnameMetadata<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// persist. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
     }
 }
 
@@ -8506,6 +9028,14 @@ impl<'v> PoolHttps<'v> {
     pub fn members(&self) -> BTreeMap<&'v str, PoolHttpsMember<'v>> {
         self.0.parts()
     }
+
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<BTreeMap<&'v str, PoolHttpsMetadata<'v>>, Error> {
+        self.0.block_map("metadata")
+    }
 }
 
 words! {
@@ -8621,6 +9151,49 @@ impl<'v> PoolHttpsMember<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// gtm/pool/https/metadata.
+    ///
+    /// Kind `gtm/pool/https/metadata`. Access: read.
+    PoolHttpsMetadata, "gtm/pool/https/metadata", Read
+}
+
+impl<'v> PoolHttpsMetadata<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// persist.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
     }
 }
 
@@ -8849,6 +9422,14 @@ impl<'v> PoolMx<'v> {
     pub fn ratio(&self) -> Result<Option<bool>, Error> {
         self.0.flag("ratio")
     }
+
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<BTreeMap<&'v str, PoolMxMetadata<'v>>, Error> {
+        self.0.block_map("metadata")
+    }
 }
 
 words! {
@@ -8953,6 +9534,49 @@ impl<'v> PoolMxMember<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// gtm/pool/mx/metadata.
+    ///
+    /// Kind `gtm/pool/mx/metadata`. Access: read.
+    PoolMxMetadata, "gtm/pool/mx/metadata", Read
+}
+
+impl<'v> PoolMxMetadata<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// persist. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
     }
 }
 
@@ -9181,6 +9805,14 @@ impl<'v> PoolNaptr<'v> {
     pub fn ratio(&self) -> Result<Option<bool>, Error> {
         self.0.flag("ratio")
     }
+
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<BTreeMap<&'v str, PoolNaptrMetadata<'v>>, Error> {
+        self.0.block_map("metadata")
+    }
 }
 
 words! {
@@ -9285,6 +9917,49 @@ impl<'v> PoolNaptrMember<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// gtm/pool/naptr/metadata.
+    ///
+    /// Kind `gtm/pool/naptr/metadata`. Access: read.
+    PoolNaptrMetadata, "gtm/pool/naptr/metadata", Read
+}
+
+impl<'v> PoolNaptrMetadata<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// persist. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
     }
 }
 
@@ -9513,6 +10188,14 @@ impl<'v> PoolSrv<'v> {
     pub fn ratio(&self) -> Result<Option<bool>, Error> {
         self.0.flag("ratio")
     }
+
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<BTreeMap<&'v str, PoolSrvMetadata<'v>>, Error> {
+        self.0.block_map("metadata")
+    }
 }
 
 words! {
@@ -9617,6 +10300,49 @@ impl<'v> PoolSrvMember<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// gtm/pool/srv/metadata.
+    ///
+    /// Kind `gtm/pool/srv/metadata`. Access: read.
+    PoolSrvMetadata, "gtm/pool/srv/metadata", Read
+}
+
+impl<'v> PoolSrvMetadata<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// persist. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
     }
 }
 
@@ -9803,6 +10529,14 @@ impl<'v> PoolSvcb<'v> {
     pub fn members(&self) -> BTreeMap<&'v str, PoolSvcbMember<'v>> {
         self.0.parts()
     }
+
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<BTreeMap<&'v str, PoolSvcbMetadata<'v>>, Error> {
+        self.0.block_map("metadata")
+    }
 }
 
 words! {
@@ -9918,6 +10652,49 @@ impl<'v> PoolSvcbMember<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// gtm/pool/svcb/metadata.
+    ///
+    /// Kind `gtm/pool/svcb/metadata`. Access: read.
+    PoolSvcbMetadata, "gtm/pool/svcb/metadata", Read
+}
+
+impl<'v> PoolSvcbMetadata<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// persist.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
     }
 }
 
@@ -10193,6 +10970,14 @@ impl<'v> Region<'v> {
     pub fn state(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("state")
     }
+
+    /// region-members.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn region_members(&self) -> Result<Option<RegionRegionMembers<'v>>, Error> {
+        self.0.block("region-members")
+    }
 }
 
 words! {
@@ -10230,6 +11015,33 @@ words! {
         Isp = "isp",
         Pool = "pool",
         Subnet = "subnet",
+    }
+}
+
+read_kind! {
+    /// gtm/region/region-members.
+    ///
+    /// Kind `gtm/region/region-members`. Access: read.
+    RegionRegionMembers, "gtm/region/region-members", Read
+}
+
+impl<'v> RegionRegionMembers<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
     }
 }
 
@@ -10299,6 +11111,14 @@ impl<'v> Rule<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn when(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("when")
+    }
+
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<BTreeMap<&'v str, RuleMetadata<'v>>, Error> {
+        self.0.block_map("metadata")
     }
 }
 
@@ -10377,6 +11197,49 @@ impl RuleEdit<'_> {
     pub fn clear_when(&mut self) -> &mut Self {
         self.0.clear("when");
         self
+    }
+}
+
+read_kind! {
+    /// gtm/rule/metadata.
+    ///
+    /// Kind `gtm/rule/metadata`. Access: read.
+    RuleMetadata, "gtm/rule/metadata", Read
+}
+
+impl<'v> RuleMetadata<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// persist. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
     }
 }
 
@@ -10683,6 +11546,22 @@ impl<'v> Server<'v> {
     pub fn require(&self) -> Result<Option<i64>, Error> {
         self.0.integer("require")
     }
+
+    /// addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn addresses(&self) -> Result<Option<ServerAddresses<'v>>, Error> {
+        self.0.block("addresses")
+    }
+
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<BTreeMap<&'v str, ServerMetadata<'v>>, Error> {
+        self.0.block_map("metadata")
+    }
 }
 
 words! {
@@ -10725,6 +11604,65 @@ words! {
 }
 
 read_kind! {
+    /// gtm/server/addresses.
+    ///
+    /// Kind `gtm/server/addresses`. Access: read.
+    ServerAddresses, "gtm/server/addresses", Read
+}
+
+impl<'v> ServerAddresses<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// device-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn device_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-name")
+    }
+
+    /// explicit-link-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn explicit_link_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("explicit-link-name")
+    }
+
+    /// translation.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn translation(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("translation")
+    }
+}
+
+read_kind! {
     /// gtm/server/devices.
     ///
     /// Kind `gtm/server/devices`. Access: read.
@@ -10746,6 +11684,49 @@ impl<'v> ServerDevice<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// gtm/server/metadata.
+    ///
+    /// Kind `gtm/server/metadata`. Access: read.
+    ServerMetadata, "gtm/server/metadata", Read
+}
+
+impl<'v> ServerMetadata<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// persist. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
     }
 }
 
@@ -10904,6 +11885,14 @@ impl<'v> ServerVirtualServer<'v> {
         self.0.integer("translation-port")
     }
 
+    /// depends-on.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn depends_on(&self) -> Result<BTreeMap<&'v str, ServerVirtualServerDependsOn<'v>>, Error> {
+        self.0.block_map("depends-on")
+    }
+
     /// from.
     ///
     /// # Errors
@@ -10934,6 +11923,33 @@ impl<'v> ServerVirtualServer<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn require(&self) -> Result<Option<i64>, Error> {
         self.0.integer("require")
+    }
+}
+
+read_kind! {
+    /// gtm/server/virtual-servers/depends-on.
+    ///
+    /// Kind `gtm/server/virtual-servers/depends-on`. Access: read.
+    ServerVirtualServerDependsOn, "gtm/server/virtual-servers/depends-on", Read
+}
+
+impl<'v> ServerVirtualServerDependsOn<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
     }
 }
 
@@ -11191,6 +12207,22 @@ impl<'v> WideipA<'v> {
         self.0.flag("topology-prefer-edns0-client-subnet")
     }
 
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<BTreeMap<&'v str, WideipAMetadata<'v>>, Error> {
+        self.0.block_map("metadata")
+    }
+
+    /// pools-cname.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn pools_cname(&self) -> Result<BTreeMap<&'v str, WideipAPoolsCname<'v>>, Error> {
+        self.0.block_map("pools-cname")
+    }
+
     /// pools.
     #[must_use]
     pub fn pools(&self) -> BTreeMap<&'v str, WideipAPool<'v>> {
@@ -11221,6 +12253,49 @@ words! {
 }
 
 read_kind! {
+    /// gtm/wideip/a/metadata.
+    ///
+    /// Kind `gtm/wideip/a/metadata`. Access: read.
+    WideipAMetadata, "gtm/wideip/a/metadata", Read
+}
+
+impl<'v> WideipAMetadata<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// persist. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
+    }
+}
+
+read_kind! {
     /// gtm/wideip/a/pools.
     ///
     /// Kind `gtm/wideip/a/pools`. Access: read.
@@ -11242,6 +12317,57 @@ impl WideipAPool<'_> {
     /// The source does not give it, or the load did not read it.
     pub fn ratio(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ratio")
+    }
+}
+
+read_kind! {
+    /// gtm/wideip/a/pools-cname.
+    ///
+    /// Kind `gtm/wideip/a/pools-cname`. Access: read.
+    WideipAPoolsCname, "gtm/wideip/a/pools-cname", Read
+}
+
+impl<'v> WideipAPoolsCname<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// order.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("order")
+    }
+
+    /// ratio. Default: `1`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
+
+    /// type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("type")
     }
 }
 
@@ -11441,6 +12567,22 @@ impl<'v> WideipAaaa<'v> {
         self.0.flag("topology-prefer-edns0-client-subnet")
     }
 
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<BTreeMap<&'v str, WideipAaaaMetadata<'v>>, Error> {
+        self.0.block_map("metadata")
+    }
+
+    /// pools-cname.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn pools_cname(&self) -> Result<BTreeMap<&'v str, WideipAaaaPoolsCname<'v>>, Error> {
+        self.0.block_map("pools-cname")
+    }
+
     /// pools.
     #[must_use]
     pub fn pools(&self) -> BTreeMap<&'v str, WideipAaaaPool<'v>> {
@@ -11471,6 +12613,49 @@ words! {
 }
 
 read_kind! {
+    /// gtm/wideip/aaaa/metadata.
+    ///
+    /// Kind `gtm/wideip/aaaa/metadata`. Access: read.
+    WideipAaaaMetadata, "gtm/wideip/aaaa/metadata", Read
+}
+
+impl<'v> WideipAaaaMetadata<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// persist. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
+    }
+}
+
+read_kind! {
     /// gtm/wideip/aaaa/pools.
     ///
     /// Kind `gtm/wideip/aaaa/pools`. Access: read.
@@ -11492,6 +12677,57 @@ impl WideipAaaaPool<'_> {
     /// The source does not give it, or the load did not read it.
     pub fn ratio(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ratio")
+    }
+}
+
+read_kind! {
+    /// gtm/wideip/aaaa/pools-cname.
+    ///
+    /// Kind `gtm/wideip/aaaa/pools-cname`. Access: read.
+    WideipAaaaPoolsCname, "gtm/wideip/aaaa/pools-cname", Read
+}
+
+impl<'v> WideipAaaaPoolsCname<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// order.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("order")
+    }
+
+    /// ratio. Default: `1`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
+
+    /// type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("type")
     }
 }
 
@@ -11691,6 +12927,14 @@ impl<'v> WideipCname<'v> {
         self.0.flag("topology-prefer-edns0-client-subnet")
     }
 
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<BTreeMap<&'v str, WideipCnameMetadata<'v>>, Error> {
+        self.0.block_map("metadata")
+    }
+
     /// pools.
     #[must_use]
     pub fn pools(&self) -> BTreeMap<&'v str, WideipCnamePool<'v>> {
@@ -11717,6 +12961,49 @@ words! {
         Ratio = "ratio",
         RoundRobin = "round-robin",
         Topology = "topology",
+    }
+}
+
+read_kind! {
+    /// gtm/wideip/cname/metadata.
+    ///
+    /// Kind `gtm/wideip/cname/metadata`. Access: read.
+    WideipCnameMetadata, "gtm/wideip/cname/metadata", Read
+}
+
+impl<'v> WideipCnameMetadata<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// persist. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
     }
 }
 
@@ -11893,6 +13180,14 @@ impl<'v> WideipHttps<'v> {
         self.0.integer("ttl-persistence")
     }
 
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<BTreeMap<&'v str, WideipHttpsMetadata<'v>>, Error> {
+        self.0.block_map("metadata")
+    }
+
     /// pools.
     #[must_use]
     pub fn pools(&self) -> BTreeMap<&'v str, WideipHttpsPool<'v>> {
@@ -11930,6 +13225,31 @@ words! {
         Ratio = "ratio",
         RoundRobin = "round-robin",
         Topology = "topology",
+    }
+}
+
+read_kind! {
+    /// gtm/wideip/https/metadata.
+    ///
+    /// Kind `gtm/wideip/https/metadata`. Access: read.
+    WideipHttpsMetadata, "gtm/wideip/https/metadata", Read
+}
+
+impl<'v> WideipHttpsMetadata<'v> {
+    /// persist.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
     }
 }
 
@@ -12154,6 +13474,22 @@ impl<'v> WideipMx<'v> {
         self.0.flag("topology-prefer-edns0-client-subnet")
     }
 
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<BTreeMap<&'v str, WideipMxMetadata<'v>>, Error> {
+        self.0.block_map("metadata")
+    }
+
+    /// pools-cname.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn pools_cname(&self) -> Result<BTreeMap<&'v str, WideipMxPoolsCname<'v>>, Error> {
+        self.0.block_map("pools-cname")
+    }
+
     /// pools.
     #[must_use]
     pub fn pools(&self) -> BTreeMap<&'v str, WideipMxPool<'v>> {
@@ -12184,6 +13520,49 @@ words! {
 }
 
 read_kind! {
+    /// gtm/wideip/mx/metadata.
+    ///
+    /// Kind `gtm/wideip/mx/metadata`. Access: read.
+    WideipMxMetadata, "gtm/wideip/mx/metadata", Read
+}
+
+impl<'v> WideipMxMetadata<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// persist. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
+    }
+}
+
+read_kind! {
     /// gtm/wideip/mx/pools.
     ///
     /// Kind `gtm/wideip/mx/pools`. Access: read.
@@ -12205,6 +13584,57 @@ impl WideipMxPool<'_> {
     /// The source does not give it, or the load did not read it.
     pub fn ratio(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ratio")
+    }
+}
+
+read_kind! {
+    /// gtm/wideip/mx/pools-cname.
+    ///
+    /// Kind `gtm/wideip/mx/pools-cname`. Access: read.
+    WideipMxPoolsCname, "gtm/wideip/mx/pools-cname", Read
+}
+
+impl<'v> WideipMxPoolsCname<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// order.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("order")
+    }
+
+    /// ratio. Default: `1`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
+
+    /// type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("type")
     }
 }
 
@@ -12404,6 +13834,22 @@ impl<'v> WideipNaptr<'v> {
         self.0.flag("topology-prefer-edns0-client-subnet")
     }
 
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<BTreeMap<&'v str, WideipNaptrMetadata<'v>>, Error> {
+        self.0.block_map("metadata")
+    }
+
+    /// pools-cname.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn pools_cname(&self) -> Result<BTreeMap<&'v str, WideipNaptrPoolsCname<'v>>, Error> {
+        self.0.block_map("pools-cname")
+    }
+
     /// pools.
     #[must_use]
     pub fn pools(&self) -> BTreeMap<&'v str, WideipNaptrPool<'v>> {
@@ -12434,6 +13880,49 @@ words! {
 }
 
 read_kind! {
+    /// gtm/wideip/naptr/metadata.
+    ///
+    /// Kind `gtm/wideip/naptr/metadata`. Access: read.
+    WideipNaptrMetadata, "gtm/wideip/naptr/metadata", Read
+}
+
+impl<'v> WideipNaptrMetadata<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// persist. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
+    }
+}
+
+read_kind! {
     /// gtm/wideip/naptr/pools.
     ///
     /// Kind `gtm/wideip/naptr/pools`. Access: read.
@@ -12455,6 +13944,57 @@ impl WideipNaptrPool<'_> {
     /// The source does not give it, or the load did not read it.
     pub fn ratio(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ratio")
+    }
+}
+
+read_kind! {
+    /// gtm/wideip/naptr/pools-cname.
+    ///
+    /// Kind `gtm/wideip/naptr/pools-cname`. Access: read.
+    WideipNaptrPoolsCname, "gtm/wideip/naptr/pools-cname", Read
+}
+
+impl<'v> WideipNaptrPoolsCname<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// order.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("order")
+    }
+
+    /// ratio. Default: `1`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
+
+    /// type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("type")
     }
 }
 
@@ -12654,6 +14194,22 @@ impl<'v> WideipSrv<'v> {
         self.0.flag("topology-prefer-edns0-client-subnet")
     }
 
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<BTreeMap<&'v str, WideipSrvMetadata<'v>>, Error> {
+        self.0.block_map("metadata")
+    }
+
+    /// pools-cname.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn pools_cname(&self) -> Result<BTreeMap<&'v str, WideipSrvPoolsCname<'v>>, Error> {
+        self.0.block_map("pools-cname")
+    }
+
     /// pools.
     #[must_use]
     pub fn pools(&self) -> BTreeMap<&'v str, WideipSrvPool<'v>> {
@@ -12684,6 +14240,49 @@ words! {
 }
 
 read_kind! {
+    /// gtm/wideip/srv/metadata.
+    ///
+    /// Kind `gtm/wideip/srv/metadata`. Access: read.
+    WideipSrvMetadata, "gtm/wideip/srv/metadata", Read
+}
+
+impl<'v> WideipSrvMetadata<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// persist. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
+    }
+}
+
+read_kind! {
     /// gtm/wideip/srv/pools.
     ///
     /// Kind `gtm/wideip/srv/pools`. Access: read.
@@ -12705,6 +14304,57 @@ impl WideipSrvPool<'_> {
     /// The source does not give it, or the load did not read it.
     pub fn ratio(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ratio")
+    }
+}
+
+read_kind! {
+    /// gtm/wideip/srv/pools-cname.
+    ///
+    /// Kind `gtm/wideip/srv/pools-cname`. Access: read.
+    WideipSrvPoolsCname, "gtm/wideip/srv/pools-cname", Read
+}
+
+impl<'v> WideipSrvPoolsCname<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// order.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("order")
+    }
+
+    /// ratio. Default: `1`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ratio(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ratio")
+    }
+
+    /// type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("type")
     }
 }
 
@@ -12856,6 +14506,14 @@ impl<'v> WideipSvcb<'v> {
         self.0.integer("ttl-persistence")
     }
 
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<BTreeMap<&'v str, WideipSvcbMetadata<'v>>, Error> {
+        self.0.block_map("metadata")
+    }
+
     /// pools.
     #[must_use]
     pub fn pools(&self) -> BTreeMap<&'v str, WideipSvcbPool<'v>> {
@@ -12893,6 +14551,31 @@ words! {
         Ratio = "ratio",
         RoundRobin = "round-robin",
         Topology = "topology",
+    }
+}
+
+read_kind! {
+    /// gtm/wideip/svcb/metadata.
+    ///
+    /// Kind `gtm/wideip/svcb/metadata`. Access: read.
+    WideipSvcbMetadata, "gtm/wideip/svcb/metadata", Read
+}
+
+impl<'v> WideipSvcbMetadata<'v> {
+    /// persist.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
     }
 }
 

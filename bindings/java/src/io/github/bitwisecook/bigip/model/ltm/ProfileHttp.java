@@ -373,6 +373,50 @@ public final class ProfileHttp extends TypedObject implements Named<ProfileHttp>
         return readText("oneconnect-status-reuse");
     }
 
+    /**
+     * enforcement.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileHttpEnforcement> enforcement() {
+        return readBlock("enforcement", ProfileHttpEnforcement.class);
+    }
+
+    /**
+     * explicit-proxy.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileHttpExplicitProxy> explicitProxy() {
+        return readBlock("explicit-proxy", ProfileHttpExplicitProxy.class);
+    }
+
+    /**
+     * hsts.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileHttpHsts> hsts() {
+        return readBlock("hsts", ProfileHttpHsts.class);
+    }
+
+    /**
+     * sflow.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileHttpSflow> sflow() {
+        return readBlock("sflow", ProfileHttpSflow.class);
+    }
+
     /** The words of <code>proxy-type</code>. */
     public enum ProxyType implements Word {
         /** <code>reverse</code>. */

@@ -340,6 +340,17 @@ public final class PoolSrv extends TypedObject implements Named<PoolSrv> {
         return readFlag("ratio");
     }
 
+    /**
+     * metadata.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PoolSrvMetadata> metadata() {
+        return readParts("metadata", PoolSrvMetadata.class);
+    }
+
     /** The words of <code>alternate-mode</code>. */
     public enum AlternateMode implements Word {
         /** <code>drop-packet</code>. */

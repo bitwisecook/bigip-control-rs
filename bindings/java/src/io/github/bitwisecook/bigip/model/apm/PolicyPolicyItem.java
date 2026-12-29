@@ -16,6 +16,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -157,12 +158,12 @@ public final class PolicyPolicyItem extends TypedObject implements Named<PolicyP
     /**
      * rules.
      *
-     * @return the value, or empty when it is not set
+     * @return each block, in the order of the device
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> rules() {
-        return readText("rules");
+    public List<PolicyPolicyItemRule> rules() {
+        return readBlocks("rules", PolicyPolicyItemRule.class);
     }
 
     /** The words of <code>item-type</code>. */

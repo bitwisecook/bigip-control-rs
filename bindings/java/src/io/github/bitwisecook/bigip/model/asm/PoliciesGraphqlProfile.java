@@ -158,4 +158,26 @@ public final class PoliciesGraphqlProfile extends TypedObject
     public Optional<List<String>> signatureOverrides() {
         return readList("signature-overrides", text -> text);
     }
+
+    /**
+     * defense-attributes.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<PoliciesGraphqlProfileDefenseAttributes> defenseAttributes() {
+        return readBlock("defense-attributes", PoliciesGraphqlProfileDefenseAttributes.class);
+    }
+
+    /**
+     * response-enforcement.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<PoliciesGraphqlProfileResponseEnforcement> responseEnforcement() {
+        return readBlock("response-enforcement", PoliciesGraphqlProfileResponseEnforcement.class);
+    }
 }

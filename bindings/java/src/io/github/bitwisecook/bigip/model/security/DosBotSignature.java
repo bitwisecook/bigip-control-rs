@@ -163,6 +163,28 @@ public final class DosBotSignature extends TypedObject implements Named<DosBotSi
         return readText("user-defined");
     }
 
+    /**
+     * url.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<DosBotSignatureUrl> url() {
+        return readBlock("url", DosBotSignatureUrl.class);
+    }
+
+    /**
+     * user-agent.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<DosBotSignatureUserAgent> userAgent() {
+        return readBlock("user-agent", DosBotSignatureUserAgent.class);
+    }
+
     /** The words of <code>risk</code>. */
     public enum Risk implements Word {
         /** <code>medium</code>. */

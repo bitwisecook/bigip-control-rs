@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -159,6 +160,17 @@ public final class Datacenter extends TypedObject implements Named<Datacenter> {
      */
     public Optional<ProberPreference> proberPreference() {
         return readWord("prober-preference", ProberPreference.values());
+    }
+
+    /**
+     * metadata.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, DatacenterMetadata> metadata() {
+        return readParts("metadata", DatacenterMetadata.class);
     }
 
     /** The words of <code>prober-fallback</code>. */

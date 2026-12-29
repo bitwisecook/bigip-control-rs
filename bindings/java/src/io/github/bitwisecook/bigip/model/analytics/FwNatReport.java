@@ -14,6 +14,7 @@ import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -125,6 +126,28 @@ public final class FwNatReport extends TypedObject implements Named<FwNatReport>
      */
     public Optional<String> viewBy() {
         return readText("view-by");
+    }
+
+    /**
+     * drilldown.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, FwNatReportDrilldown> drilldown() {
+        return readParts("drilldown", FwNatReportDrilldown.class);
+    }
+
+    /**
+     * order-by.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, FwNatReportOrderBy> orderBy() {
+        return readParts("order-by", FwNatReportOrderBy.class);
     }
 
     /** The words of <code>format</code>. */

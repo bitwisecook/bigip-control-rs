@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -171,5 +172,16 @@ public final class AaaSamlIdpAutomation extends TypedObject implements Named<Aaa
      */
     public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
         return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
+    }
+
+    /**
+     * connection-properties.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, AaaSamlIdpAutomationConnectionProperty> connectionProperties() {
+        return readParts("connection-properties", AaaSamlIdpAutomationConnectionProperty.class);
     }
 }

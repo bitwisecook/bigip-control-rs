@@ -43,7 +43,7 @@ fn interface_json(
     interface: &bigip_control_generator::Interface,
     module: &bigip_control_generator::Module,
 ) -> Json {
-    use bigip_control_generator::{Form, constant_name, module_name};
+    use bigip_control_generator::{constant_name, module_name};
     let kinds: Vec<Json> = module
         .kinds
         .iter()
@@ -52,7 +52,7 @@ fn interface_json(
                 .fields
                 .iter()
                 .filter_map(|field| {
-                    let part = if field.form == Form::Parts {
+                    let part = if field.form.is_nested() {
                         let part = field.to.first().and_then(|id| interface.kind(id))?;
                         serde_json::json!({
                             "kind": &*part.id,

@@ -235,6 +235,17 @@ public final class WideipSvcb extends TypedObject implements Named<WideipSvcb> {
     }
 
     /**
+     * metadata.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, WideipSvcbMetadata> metadata() {
+        return readParts("metadata", WideipSvcbMetadata.class);
+    }
+
+    /**
      * pools.
      *
      * @return each part by its name, in order

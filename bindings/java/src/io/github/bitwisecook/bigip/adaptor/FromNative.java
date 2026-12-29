@@ -68,6 +68,13 @@ final class FromNative {
             var part = (Object[]) item;
             pieces.put(text(part[0]), observation(part[1], others));
         }
+        var blocks = new LinkedHashMap<String, List<Observation>>();
+        for (var item : (Object[]) parts[7]) {
+            var field = (Object[]) item;
+            var list = new ArrayList<Observation>();
+            for (var block : (Object[]) field[1]) list.add(observation(block, others));
+            blocks.put(text(field[0]), list);
+        }
         var sources = new LinkedHashMap<String, String>();
         for (var item : (Object[]) parts[6]) {
             var pair = (Object[]) item;
@@ -77,7 +84,7 @@ final class FromNative {
         return new Observation(key, text(parts[1]),
             presence > 0 ? Presence.PRESENT : presence == 0 ? Presence.ABSENT : Presence.UNKNOWN,
             parts[3] == null ? OptionalLong.empty() : OptionalLong.of(number(parts[3])), fields, pieces,
-            sources, others.getOrDefault(key, Map.of()));
+            blocks, sources, others.getOrDefault(key, Map.of()));
     }
 
     static View view(Object tree) {

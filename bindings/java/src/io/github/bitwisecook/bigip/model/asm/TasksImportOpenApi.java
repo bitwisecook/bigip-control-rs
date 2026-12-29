@@ -250,6 +250,17 @@ public final class TasksImportOpenApi extends TypedObject implements Named<Tasks
         return readText("username");
     }
 
+    /**
+     * result.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<TasksImportOpenApiResult> result() {
+        return readBlock("result", TasksImportOpenApiResult.class);
+    }
+
     /** The words of <code>status</code>. */
     public enum Status implements Word {
         /** <code>NEW</code>. */

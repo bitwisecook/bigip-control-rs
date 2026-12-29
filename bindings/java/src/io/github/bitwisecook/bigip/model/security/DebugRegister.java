@@ -68,4 +68,26 @@ public final class DebugRegister extends TypedObject implements Named<DebugRegis
     public Optional<String> protocol() {
         return readText("protocol");
     }
+
+    /**
+     * destination.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<DebugRegisterDestination> destination() {
+        return readBlock("destination", DebugRegisterDestination.class);
+    }
+
+    /**
+     * source.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<DebugRegisterSource> source() {
+        return readBlock("source", DebugRegisterSource.class);
+    }
 }

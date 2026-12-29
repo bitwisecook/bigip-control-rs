@@ -329,6 +329,17 @@ public final class PoolCname extends TypedObject implements Named<PoolCname> {
         return readFlag("ratio");
     }
 
+    /**
+     * metadata.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PoolCnameMetadata> metadata() {
+        return readParts("metadata", PoolCnameMetadata.class);
+    }
+
     /** The words of <code>alternate-mode</code>. */
     public enum AlternateMode implements Word {
         /** <code>drop-packet</code>. */

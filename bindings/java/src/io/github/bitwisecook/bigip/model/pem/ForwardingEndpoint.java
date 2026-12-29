@@ -183,6 +183,17 @@ public final class ForwardingEndpoint extends TypedObject implements Named<Forwa
         return readFlag("translate-service");
     }
 
+    /**
+     * persistence.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ForwardingEndpointPersistence> persistence() {
+        return readBlock("persistence", ForwardingEndpointPersistence.class);
+    }
+
     /** The words of <code>source-port</code>. */
     public enum SourcePort implements Word {
         /** <code>change</code>. */

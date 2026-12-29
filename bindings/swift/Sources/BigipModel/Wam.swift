@@ -14,19 +14,30 @@ public enum Wam {
     static let kinds: [any BigipModel.TypedObject.Type] = [
         Wam.self,
         AdPolicy.self,
+        AdPolicyAd.self,
         Application.self,
+        ApplicationHost.self,
         DomainList.self,
         ObjectType.self,
+        ObjectTypeExtension.self,
+        ObjectTypeMimeType.self,
         Policy.self,
         PolicyNodes.self,
         PolicyNodesInvalidations.self,
         PolicyNodesInvalidationsCacheContent.self,
+        PolicyNodesInvalidationsCacheContentValue.self,
         PolicyNodesInvalidationsRequest.self,
+        PolicyNodesInvalidationsRequestValues.self,
         PolicyNodesMatching.self,
+        PolicyNodesMatchingValue.self,
         PolicyNodesProxy.self,
         PolicyNodesProxyOverride.self,
+        PolicyNodesProxyOverrideValues.self,
+        PolicyNodesProxyValues.self,
         PolicyNodesSubstitutions.self,
+        PolicyNodesValue.self,
         PolicyNodesVariation.self,
+        PolicyNodesVariationValue.self,
         ResourceConcatSet.self,
         ResourceDomainList.self,
         ResourceUrl.self,
@@ -96,6 +107,11 @@ extension Wam {
             get throws(BigipErrors.BigipError) { try _link("tm-partition") }
         }
 
+        /// ads.
+        public var ads: BigipModel.Parts<BigipModel.Wam.AdPolicyAd> {
+            get throws(BigipErrors.BigipError) { try _parts("ads") }
+        }
+
         /// The words of `ad-insertion-order`.
         public enum AdInsertionOrder: BigipModel.Word {
             /// `random`
@@ -124,6 +140,42 @@ extension Wam {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// wam/ad-policy/ads.
+    ///
+    /// Kind `wam/ad-policy/ads`. Access: read.
+    public struct AdPolicyAd: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "wam/ad-policy/ads"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// preroll. Default: `no`.
+        public var preroll: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("preroll") }
+        }
+
+        /// url.
+        public var url: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("url") }
         }
     }
 
@@ -275,6 +327,11 @@ extension Wam {
         /// send-metadata. Default: `always`.
         public var sendMetadata: SendMetadata? {
             get throws(BigipErrors.BigipError) { try _word("send-metadata") }
+        }
+
+        /// hosts.
+        public var hosts: BigipModel.Parts<BigipModel.Wam.ApplicationHost> {
+            get throws(BigipErrors.BigipError) { try _parts("hosts") }
         }
 
         /// The words of `info-header`.
@@ -472,6 +529,52 @@ extension Wam {
         }
     }
 
+    /// wam/application/hosts.
+    ///
+    /// Kind `wam/application/hosts`. Access: read.
+    public struct ApplicationHost: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "wam/application/hosts"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// code.
+        public var code: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("code") }
+        }
+
+        /// subdomain-number-of-http.
+        public var subdomainNumberOfHttp: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("subdomain-number-of-http") }
+        }
+
+        /// subdomain-number-of-https.
+        public var subdomainNumberOfHttps: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("subdomain-number-of-https") }
+        }
+
+        /// subdomain-prefix. Default: `wa`.
+        public var subdomainPrefix: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("subdomain-prefix") }
+        }
+    }
+
     /// wam/domain/list.
     ///
     /// Kind `wam/domain/list`. Access: read.
@@ -573,6 +676,16 @@ extension Wam {
             get throws(BigipErrors.BigipError) { try _flag("symmetric-compression") }
         }
 
+        /// extensions.
+        public var extensions: BigipModel.Parts<BigipModel.Wam.ObjectTypeExtension> {
+            get throws(BigipErrors.BigipError) { try _parts("extensions") }
+        }
+
+        /// mime-types.
+        public var mimeTypes: BigipModel.Parts<BigipModel.Wam.ObjectTypeMimeType> {
+            get throws(BigipErrors.BigipError) { try _parts("mime-types") }
+        }
+
         /// The words of `compression`.
         public enum Compression: BigipModel.Word {
             /// `disabled`
@@ -601,6 +714,58 @@ extension Wam {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// wam/object-type/extensions.
+    ///
+    /// Kind `wam/object-type/extensions`. Access: read.
+    public struct ObjectTypeExtension: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "wam/object-type/extensions"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+    }
+
+    /// wam/object-type/mime-types.
+    ///
+    /// Kind `wam/object-type/mime-types`. Access: read.
+    public struct ObjectTypeMimeType: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "wam/object-type/mime-types"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
     }
 
@@ -1198,6 +1363,11 @@ extension Wam {
         /// webp-quality.
         public var webpQuality: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("webp-quality") }
+        }
+
+        /// values.
+        public var values: BigipModel.Parts<BigipModel.Wam.PolicyNodesValue> {
+            get throws(BigipErrors.BigipError) { try _parts("values") }
         }
 
         /// The words of `arg-direction`.
@@ -2532,6 +2702,11 @@ extension Wam {
             get throws(BigipErrors.BigipError) { try _flag("value-case-sensitive") }
         }
 
+        /// values.
+        public var values: BigipModel.Parts<BigipModel.Wam.PolicyNodesInvalidationsCacheContentValue> {
+            get throws(BigipErrors.BigipError) { try _parts("values") }
+        }
+
         /// The words of `arg-direction`.
         public enum ArgDirection: BigipModel.Word {
             /// `left-to-right`
@@ -2593,6 +2768,47 @@ extension Wam {
         }
     }
 
+    /// wam/policy/nodes/invalidations/cache-content/values.
+    ///
+    /// Kind `wam/policy/nodes/invalidations/cache-content/values`. Access: read.
+    public struct PolicyNodesInvalidationsCacheContentValue: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "wam/policy/nodes/invalidations/cache-content/values"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// can-be-empty. Default: `no`.
+        public var canBeEmpty: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("can-be-empty") }
+        }
+
+        /// can-be-missing. Default: `no`.
+        public var canBeMissing: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("can-be-missing") }
+        }
+
+        /// invert-match. Default: `no`.
+        public var invertMatch: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("invert-match") }
+        }
+    }
+
     /// wam/policy/nodes/invalidations/request.
     ///
     /// Kind `wam/policy/nodes/invalidations/request`. Access: read.
@@ -2646,6 +2862,52 @@ extension Wam {
         /// value-case-sensitive. Default: `no`.
         public var valueCaseSensitive: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("value-case-sensitive") }
+        }
+
+        /// values.
+        public var values: BigipModel.Wam.PolicyNodesInvalidationsRequestValues? {
+            get throws(BigipErrors.BigipError) { try _blocks("values").first }
+        }
+    }
+
+    /// wam/policy/nodes/invalidations/request/values.
+    ///
+    /// Kind `wam/policy/nodes/invalidations/request/values`. Access: read.
+    public struct PolicyNodesInvalidationsRequestValues: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "wam/policy/nodes/invalidations/request/values"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// can-be-empty. Default: `no`.
+        public var canBeEmpty: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("can-be-empty") }
+        }
+
+        /// can-be-missing. Default: `no`.
+        public var canBeMissing: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("can-be-missing") }
+        }
+
+        /// invert-match. Default: `no`.
+        public var invertMatch: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("invert-match") }
         }
     }
 
@@ -2704,6 +2966,11 @@ extension Wam {
             get throws(BigipErrors.BigipError) { try _flag("value-case-sensitive") }
         }
 
+        /// values.
+        public var values: BigipModel.Parts<BigipModel.Wam.PolicyNodesMatchingValue> {
+            get throws(BigipErrors.BigipError) { try _parts("values") }
+        }
+
         /// The words of `arg-direction`.
         public enum ArgDirection: BigipModel.Word {
             /// `left-to-right`
@@ -2732,6 +2999,47 @@ extension Wam {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// wam/policy/nodes/matching/values.
+    ///
+    /// Kind `wam/policy/nodes/matching/values`. Access: read.
+    public struct PolicyNodesMatchingValue: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "wam/policy/nodes/matching/values"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// can-be-empty. Default: `no`.
+        public var canBeEmpty: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("can-be-empty") }
+        }
+
+        /// can-be-missing. Default: `no`.
+        public var canBeMissing: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("can-be-missing") }
+        }
+
+        /// invert-match. Default: `no`.
+        public var invertMatch: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("invert-match") }
         }
     }
 
@@ -2789,6 +3097,11 @@ extension Wam {
         public var valueCaseSensitive: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("value-case-sensitive") }
         }
+
+        /// values.
+        public var values: BigipModel.Wam.PolicyNodesProxyValues? {
+            get throws(BigipErrors.BigipError) { try _blocks("values").first }
+        }
     }
 
     /// wam/policy/nodes/proxy-override.
@@ -2844,6 +3157,93 @@ extension Wam {
         /// value-case-sensitive. Default: `no`.
         public var valueCaseSensitive: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("value-case-sensitive") }
+        }
+
+        /// values.
+        public var values: BigipModel.Wam.PolicyNodesProxyOverrideValues? {
+            get throws(BigipErrors.BigipError) { try _blocks("values").first }
+        }
+    }
+
+    /// wam/policy/nodes/proxy-override/values.
+    ///
+    /// Kind `wam/policy/nodes/proxy-override/values`. Access: read.
+    public struct PolicyNodesProxyOverrideValues: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "wam/policy/nodes/proxy-override/values"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// can-be-empty. Default: `no`.
+        public var canBeEmpty: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("can-be-empty") }
+        }
+
+        /// can-be-missing. Default: `no`.
+        public var canBeMissing: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("can-be-missing") }
+        }
+
+        /// invert-match. Default: `no`.
+        public var invertMatch: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("invert-match") }
+        }
+    }
+
+    /// wam/policy/nodes/proxy/values.
+    ///
+    /// Kind `wam/policy/nodes/proxy/values`. Access: read.
+    public struct PolicyNodesProxyValues: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "wam/policy/nodes/proxy/values"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// can-be-empty. Default: `no`.
+        public var canBeEmpty: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("can-be-empty") }
+        }
+
+        /// can-be-missing. Default: `no`.
+        public var canBeMissing: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("can-be-missing") }
+        }
+
+        /// invert-match. Default: `no`.
+        public var invertMatch: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("invert-match") }
         }
     }
 
@@ -3104,6 +3504,47 @@ extension Wam {
         }
     }
 
+    /// wam/policy/nodes/values.
+    ///
+    /// Kind `wam/policy/nodes/values`. Access: read.
+    public struct PolicyNodesValue: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "wam/policy/nodes/values"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// can-be-empty.
+        public var canBeEmpty: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("can-be-empty") }
+        }
+
+        /// can-be-missing.
+        public var canBeMissing: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("can-be-missing") }
+        }
+
+        /// invert-match.
+        public var invertMatch: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("invert-match") }
+        }
+    }
+
     /// wam/policy/nodes/variation.
     ///
     /// Kind `wam/policy/nodes/variation`. Access: read.
@@ -3169,6 +3610,11 @@ extension Wam {
             get throws(BigipErrors.BigipError) { try _flag("value-case-sensitive") }
         }
 
+        /// values.
+        public var values: BigipModel.Parts<BigipModel.Wam.PolicyNodesVariationValue> {
+            get throws(BigipErrors.BigipError) { try _parts("values") }
+        }
+
         /// The words of `arg-direction`.
         public enum ArgDirection: BigipModel.Word {
             /// `left-to-right`
@@ -3190,6 +3636,87 @@ extension Wam {
                 switch self {
                 case .leftToRight: "left-to-right"
                 case .rightToLeft: "right-to-left"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// wam/policy/nodes/variation/values.
+    ///
+    /// Kind `wam/policy/nodes/variation/values`. Access: read.
+    public struct PolicyNodesVariationValue: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "wam/policy/nodes/variation/values"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// cache-as.
+        public var cacheAs: CacheAs? {
+            get throws(BigipErrors.BigipError) { try _word("cache-as") }
+        }
+
+        /// can-be-empty. Default: `no`.
+        public var canBeEmpty: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("can-be-empty") }
+        }
+
+        /// can-be-missing. Default: `no`.
+        public var canBeMissing: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("can-be-missing") }
+        }
+
+        /// match-all. Default: `no`.
+        public var matchAll: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("match-all") }
+        }
+
+        /// invert-match.
+        public var invertMatch: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("invert-match") }
+        }
+
+        /// The words of `cache-as`.
+        public enum CacheAs: BigipModel.Word {
+            /// `same`
+            case same
+            /// `different`
+            case different
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "same": self = .same
+                case "different": self = .different
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .same: "same"
+                case .different: "different"
                 case .unrecognised(let text): text
                 }
             }

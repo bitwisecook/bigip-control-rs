@@ -239,6 +239,17 @@ public final class ProfileDiameterEndpoint extends TypedObject
         return readText("sd-session-id-prefix");
     }
 
+    /**
+     * fatal-grace-time.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileDiameterEndpointFatalGraceTime> fatalGraceTime() {
+        return readBlock("fatal-grace-time", ProfileDiameterEndpointFatalGraceTime.class);
+    }
+
     /** The words of <code>supported-apps</code>. */
     public enum SupportedApps implements Word {
         /** <code>Gx</code>. */

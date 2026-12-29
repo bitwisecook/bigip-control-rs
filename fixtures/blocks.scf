@@ -1,0 +1,73 @@
+#TMSH-VERSION: 21.1.0
+
+net dns-resolver /Common/names {
+    forward-zones {
+        example.com {
+            nameservers {
+                192.0.2.53:53 { }
+                192.0.2.54:53 { }
+            }
+        }
+        example.net {
+            nameservers {
+                198.51.100.53:53 { }
+            }
+        }
+    }
+    route-domain /Common/0
+}
+net tunnels tunnel /Common/clients {
+    profile /Common/tcp-forward
+}
+ltm profile http /Common/proxy {
+    defaults-from /Common/http-explicit
+    explicit-proxy {
+        default-connect-handling deny
+        dns-resolver /Common/names
+        enabled yes
+        host-names { proxy.example.com proxy.example.net }
+        tunnel-name /Common/clients
+    }
+    proxy-type explicit
+}
+ltm profile http /Common/plain {
+    defaults-from /Common/http
+    proxy-type reverse
+}
+apm policy policy-item /Common/start {
+    caption Start
+    item-type entry
+    rules {
+        {
+            caption Successful
+            expression "expr { 1 }"
+            next-item /Common/allow
+        }
+        {
+            caption fallback
+            next-item /Common/deny
+        }
+    }
+}
+apm policy policy-item /Common/allow {
+    caption Allow
+    item-type ending
+}
+apm policy policy-item /Common/deny {
+    caption Deny
+    item-type ending
+}
+sys snmp {
+    disk-monitors {
+        root {
+            minspace 2000
+            path /
+        }
+    }
+    process-monitors {
+        bigd {
+            max-processes 1
+            process bigd
+        }
+    }
+}

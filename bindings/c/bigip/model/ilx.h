@@ -261,6 +261,57 @@ static inline bigip_got bigip_ilx_plugin_next_extensions(bigip_ilx_plugin object
     return bigip_model_next_part(object.object, "extensions", "ilx/plugin/extensions", cursor,
                                  &part->object, error);
 }
+/** directories. */
+static inline bigip_got bigip_ilx_plugin_get_directories(bigip_ilx_plugin object,
+                                                         bigip_ilx_plugin_directories *block,
+                                                         bigip_error **error) {
+    return bigip_model_block(object.object, "directories", "ilx/plugin/directories", NULL,
+                             &block->object, error);
+}
+/** files. */
+static inline bigip_got bigip_ilx_plugin_get_files(bigip_ilx_plugin object,
+                                                   bigip_ilx_plugin_files *block,
+                                                   bigip_error **error) {
+    return bigip_model_block(object.object, "files", "ilx/plugin/files", NULL, &block->object,
+                             error);
+}
+
+// ilx/plugin/directories
+
+/** The kind `ilx/plugin/directories`. */
+#define BIGIP_ILX_PLUGIN_DIRECTORIES_KIND "ilx/plugin/directories"
+/** The access to `ilx/plugin/directories`: `read`. */
+#define BIGIP_ILX_PLUGIN_DIRECTORIES_ACCESS "read"
+/** True, and the struct, if an object has the kind `ilx/plugin/directories`. */
+static inline bool bigip_ilx_plugin_directories_of(bigip_object any,
+                                                   bigip_ilx_plugin_directories *object) {
+    return bigip_model_of(any, "ilx/plugin/directories", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_ilx_plugin_directories_get_app_service(bigip_ilx_plugin_directories object,
+                                             bigip_sys_application_service *target,
+                                             bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_ilx_plugin_directories_get_app_service_name(bigip_ilx_plugin_directories object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** directory-names. The device sets it. */
+static inline bigip_got
+bigip_ilx_plugin_directories_get_directory_names(bigip_ilx_plugin_directories object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "directory-names", value, error);
+}
+/** file-names. The device sets it. */
+static inline bigip_got
+bigip_ilx_plugin_directories_get_file_names(bigip_ilx_plugin_directories object, const char **value,
+                                            bigip_error **error) {
+    return bigip_model_text(object.object, "file-names", value, error);
+}
 
 // ilx/plugin/extensions
 
@@ -406,6 +457,41 @@ bigip_ilx_plugin_extension_get_log_publisher_name(bigip_ilx_plugin_extension obj
     return bigip_model_link_name(object.object, "log-publisher", value, error);
 }
 
+// ilx/plugin/files
+
+/** The kind `ilx/plugin/files`. */
+#define BIGIP_ILX_PLUGIN_FILES_KIND "ilx/plugin/files"
+/** The access to `ilx/plugin/files`: `read`. */
+#define BIGIP_ILX_PLUGIN_FILES_ACCESS "read"
+/** True, and the struct, if an object has the kind `ilx/plugin/files`. */
+static inline bool bigip_ilx_plugin_files_of(bigip_object any, bigip_ilx_plugin_files *object) {
+    return bigip_model_of(any, "ilx/plugin/files", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_ilx_plugin_files_get_app_service(bigip_ilx_plugin_files object,
+                                       bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ilx_plugin_files_get_app_service_name(bigip_ilx_plugin_files object,
+                                                                    const char **value,
+                                                                    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** directory-names. The device sets it. */
+static inline bigip_got bigip_ilx_plugin_files_get_directory_names(bigip_ilx_plugin_files object,
+                                                                   const char **value,
+                                                                   bigip_error **error) {
+    return bigip_model_text(object.object, "directory-names", value, error);
+}
+/** file-names. The device sets it. */
+static inline bigip_got bigip_ilx_plugin_files_get_file_names(bigip_ilx_plugin_files object,
+                                                              const char **value,
+                                                              bigip_error **error) {
+    return bigip_model_text(object.object, "file-names", value, error);
+}
+
 // ilx/workspace
 
 /** The kind `ilx/workspace`. */
@@ -529,6 +615,98 @@ static inline bigip_got bigip_ilx_workspace_get_node_version(bigip_ilx_workspace
 static inline bigip_got bigip_ilx_workspace_get_rule(bigip_ilx_workspace object, const char **value,
                                                      bigip_error **error) {
     return bigip_model_text(object.object, "rule", value, error);
+}
+/** extensions. */
+static inline bigip_got bigip_ilx_workspace_get_extensions(bigip_ilx_workspace object,
+                                                           bigip_ilx_workspace_extensions *block,
+                                                           bigip_error **error) {
+    return bigip_model_block(object.object, "extensions", "ilx/workspace/extensions", NULL,
+                             &block->object, error);
+}
+/** files. */
+static inline bigip_got bigip_ilx_workspace_get_files(bigip_ilx_workspace object,
+                                                      bigip_ilx_workspace_files *block,
+                                                      bigip_error **error) {
+    return bigip_model_block(object.object, "files", "ilx/workspace/files", NULL, &block->object,
+                             error);
+}
+/** rules. */
+static inline bigip_got bigip_ilx_workspace_get_rules(bigip_ilx_workspace object,
+                                                      bigip_ilx_workspace_rules *block,
+                                                      bigip_error **error) {
+    return bigip_model_block(object.object, "rules", "ilx/workspace/rules", NULL, &block->object,
+                             error);
+}
+
+// ilx/workspace/extensions
+
+/** The kind `ilx/workspace/extensions`. */
+#define BIGIP_ILX_WORKSPACE_EXTENSIONS_KIND "ilx/workspace/extensions"
+/** The access to `ilx/workspace/extensions`: `read`. */
+#define BIGIP_ILX_WORKSPACE_EXTENSIONS_ACCESS "read"
+/** True, and the struct, if an object has the kind `ilx/workspace/extensions`. */
+static inline bool bigip_ilx_workspace_extensions_of(bigip_object any,
+                                                     bigip_ilx_workspace_extensions *object) {
+    return bigip_model_of(any, "ilx/workspace/extensions", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_ilx_workspace_extensions_get_app_service(bigip_ilx_workspace_extensions object,
+                                               bigip_sys_application_service *target,
+                                               bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_ilx_workspace_extensions_get_app_service_name(bigip_ilx_workspace_extensions object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+
+// ilx/workspace/files
+
+/** The kind `ilx/workspace/files`. */
+#define BIGIP_ILX_WORKSPACE_FILES_KIND "ilx/workspace/files"
+/** The access to `ilx/workspace/files`: `read`. */
+#define BIGIP_ILX_WORKSPACE_FILES_ACCESS "read"
+/** True, and the struct, if an object has the kind `ilx/workspace/files`. */
+static inline bool bigip_ilx_workspace_files_of(bigip_object any,
+                                                bigip_ilx_workspace_files *object) {
+    return bigip_model_of(any, "ilx/workspace/files", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ilx_workspace_files_get_app_service(
+    bigip_ilx_workspace_files object, bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_ilx_workspace_files_get_app_service_name(bigip_ilx_workspace_files object, const char **value,
+                                               bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+
+// ilx/workspace/rules
+
+/** The kind `ilx/workspace/rules`. */
+#define BIGIP_ILX_WORKSPACE_RULES_KIND "ilx/workspace/rules"
+/** The access to `ilx/workspace/rules`: `read`. */
+#define BIGIP_ILX_WORKSPACE_RULES_ACCESS "read"
+/** True, and the struct, if an object has the kind `ilx/workspace/rules`. */
+static inline bool bigip_ilx_workspace_rules_of(bigip_object any,
+                                                bigip_ilx_workspace_rules *object) {
+    return bigip_model_of(any, "ilx/workspace/rules", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ilx_workspace_rules_get_app_service(
+    bigip_ilx_workspace_rules object, bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_ilx_workspace_rules_get_app_service_name(bigip_ilx_workspace_rules object, const char **value,
+                                               bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
 }
 
 #ifdef __cplusplus

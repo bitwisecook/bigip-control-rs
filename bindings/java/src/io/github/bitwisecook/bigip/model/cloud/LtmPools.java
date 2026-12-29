@@ -104,4 +104,15 @@ public final class LtmPools extends TypedObject implements Named<LtmPools> {
     public Links<LtmPoolMembers> poolMemberReferences() {
         return readLinks("pool-member-references", null, LtmPoolMembers.class);
     }
+
+    /**
+     * stats-context.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LtmPoolsStatsContext> statsContext() {
+        return readBlock("stats-context", LtmPoolsStatsContext.class);
+    }
 }

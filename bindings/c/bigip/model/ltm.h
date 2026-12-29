@@ -18,6 +18,126 @@ extern "C" {
  * each kind that the library can manage. kinds.h has the rules.
  */
 
+/** The words of `action` of `ltm/alg-log-profile/end-control-channel`. */
+typedef enum bigip_ltm_alg_log_profile_end_control_channel_action {
+    BIGIP_LTM_ALG_LOG_PROFILE_END_CONTROL_CHANNEL_ACTION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_ALG_LOG_PROFILE_END_CONTROL_CHANNEL_ACTION_DISABLED,               /**< `disabled` */
+    BIGIP_LTM_ALG_LOG_PROFILE_END_CONTROL_CHANNEL_ACTION_ENABLED,                /**< `enabled` */
+    BIGIP_LTM_ALG_LOG_PROFILE_END_CONTROL_CHANNEL_ACTION_BACKUP_ALLOCATION_ONLY, /**<
+                                                                                    `backup-allocation-only`
+                                                                                  */
+} bigip_ltm_alg_log_profile_end_control_channel_action;
+
+static const char *const bigip_ltm_alg_log_profile_end_control_channel_action_words[] = {
+    "disabled", "enabled", "backup-allocation-only"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_ALG_LOG_PROFILE_END_CONTROL_CHANNEL_ACTION_UNRECOGNISED. */
+static inline const char *bigip_ltm_alg_log_profile_end_control_channel_action_text(
+    bigip_ltm_alg_log_profile_end_control_channel_action value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_ltm_alg_log_profile_end_control_channel_action_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_ALG_LOG_PROFILE_END_CONTROL_CHANNEL_ACTION_UNRECOGNISED. */
+static inline bigip_ltm_alg_log_profile_end_control_channel_action
+bigip_ltm_alg_log_profile_end_control_channel_action_from(const char *text) {
+    return (bigip_ltm_alg_log_profile_end_control_channel_action)bigip_model_word(
+        text, bigip_ltm_alg_log_profile_end_control_channel_action_words, 3);
+}
+
+/** The words of `action` of `ltm/alg-log-profile/end-data-channel`. */
+typedef enum bigip_ltm_alg_log_profile_end_data_channel_action {
+    BIGIP_LTM_ALG_LOG_PROFILE_END_DATA_CHANNEL_ACTION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_ALG_LOG_PROFILE_END_DATA_CHANNEL_ACTION_DISABLED,               /**< `disabled` */
+    BIGIP_LTM_ALG_LOG_PROFILE_END_DATA_CHANNEL_ACTION_ENABLED,                /**< `enabled` */
+    BIGIP_LTM_ALG_LOG_PROFILE_END_DATA_CHANNEL_ACTION_BACKUP_ALLOCATION_ONLY, /**<
+                                                                                 `backup-allocation-only`
+                                                                               */
+} bigip_ltm_alg_log_profile_end_data_channel_action;
+
+static const char *const bigip_ltm_alg_log_profile_end_data_channel_action_words[] = {
+    "disabled", "enabled", "backup-allocation-only"};
+
+/** The word of a value, or NULL for BIGIP_LTM_ALG_LOG_PROFILE_END_DATA_CHANNEL_ACTION_UNRECOGNISED.
+ */
+static inline const char *bigip_ltm_alg_log_profile_end_data_channel_action_text(
+    bigip_ltm_alg_log_profile_end_data_channel_action value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_ltm_alg_log_profile_end_data_channel_action_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_ALG_LOG_PROFILE_END_DATA_CHANNEL_ACTION_UNRECOGNISED. */
+static inline bigip_ltm_alg_log_profile_end_data_channel_action
+bigip_ltm_alg_log_profile_end_data_channel_action_from(const char *text) {
+    return (bigip_ltm_alg_log_profile_end_data_channel_action)bigip_model_word(
+        text, bigip_ltm_alg_log_profile_end_data_channel_action_words, 3);
+}
+
+/** The words of `action` of `ltm/alg-log-profile/start-control-channel`. */
+typedef enum bigip_ltm_alg_log_profile_start_control_channel_action {
+    BIGIP_LTM_ALG_LOG_PROFILE_START_CONTROL_CHANNEL_ACTION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_ALG_LOG_PROFILE_START_CONTROL_CHANNEL_ACTION_DISABLED, /**< `disabled` */
+    BIGIP_LTM_ALG_LOG_PROFILE_START_CONTROL_CHANNEL_ACTION_ENABLED,  /**< `enabled` */
+    BIGIP_LTM_ALG_LOG_PROFILE_START_CONTROL_CHANNEL_ACTION_BACKUP_ALLOCATION_ONLY, /**<
+                                                                                      `backup-allocation-only`
+                                                                                    */
+} bigip_ltm_alg_log_profile_start_control_channel_action;
+
+static const char *const bigip_ltm_alg_log_profile_start_control_channel_action_words[] = {
+    "disabled", "enabled", "backup-allocation-only"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_ALG_LOG_PROFILE_START_CONTROL_CHANNEL_ACTION_UNRECOGNISED. */
+static inline const char *bigip_ltm_alg_log_profile_start_control_channel_action_text(
+    bigip_ltm_alg_log_profile_start_control_channel_action value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_ltm_alg_log_profile_start_control_channel_action_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_ALG_LOG_PROFILE_START_CONTROL_CHANNEL_ACTION_UNRECOGNISED. */
+static inline bigip_ltm_alg_log_profile_start_control_channel_action
+bigip_ltm_alg_log_profile_start_control_channel_action_from(const char *text) {
+    return (bigip_ltm_alg_log_profile_start_control_channel_action)bigip_model_word(
+        text, bigip_ltm_alg_log_profile_start_control_channel_action_words, 3);
+}
+
+/** The words of `action` of `ltm/alg-log-profile/start-data-channel`. */
+typedef enum bigip_ltm_alg_log_profile_start_data_channel_action {
+    BIGIP_LTM_ALG_LOG_PROFILE_START_DATA_CHANNEL_ACTION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_ALG_LOG_PROFILE_START_DATA_CHANNEL_ACTION_DISABLED,               /**< `disabled` */
+    BIGIP_LTM_ALG_LOG_PROFILE_START_DATA_CHANNEL_ACTION_ENABLED,                /**< `enabled` */
+    BIGIP_LTM_ALG_LOG_PROFILE_START_DATA_CHANNEL_ACTION_BACKUP_ALLOCATION_ONLY, /**<
+                                                                                   `backup-allocation-only`
+                                                                                 */
+} bigip_ltm_alg_log_profile_start_data_channel_action;
+
+static const char *const bigip_ltm_alg_log_profile_start_data_channel_action_words[] = {
+    "disabled", "enabled", "backup-allocation-only"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_ALG_LOG_PROFILE_START_DATA_CHANNEL_ACTION_UNRECOGNISED. */
+static inline const char *bigip_ltm_alg_log_profile_start_data_channel_action_text(
+    bigip_ltm_alg_log_profile_start_data_channel_action value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_ltm_alg_log_profile_start_data_channel_action_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_ALG_LOG_PROFILE_START_DATA_CHANNEL_ACTION_UNRECOGNISED. */
+static inline bigip_ltm_alg_log_profile_start_data_channel_action
+bigip_ltm_alg_log_profile_start_data_channel_action_from(const char *text) {
+    return (bigip_ltm_alg_log_profile_start_data_channel_action)bigip_model_word(
+        text, bigip_ltm_alg_log_profile_start_data_channel_action_words, 3);
+}
+
 /** The words of `scope` of `ltm/auth/ldap`. */
 typedef enum bigip_ltm_auth_ldap_scope {
     BIGIP_LTM_AUTH_LDAP_SCOPE_UNRECOGNISED = 0, /**< A word that this version does not know. */
@@ -570,6 +690,40 @@ bigip_ltm_dns_cache_resolver_rrset_rotate_from(const char *text) {
         text, bigip_ltm_dns_cache_resolver_rrset_rotate_words, 2);
 }
 
+/** The words of `action` of `ltm/dns/cache/resolver/response-policy-zones`. */
+typedef enum bigip_ltm_dns_cache_resolver_response_policy_zone_action {
+    BIGIP_LTM_DNS_CACHE_RESOLVER_RESPONSE_POLICY_ZONE_ACTION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_DNS_CACHE_RESOLVER_RESPONSE_POLICY_ZONE_ACTION_DONOTUSE,      /**< `donotuse` */
+    BIGIP_LTM_DNS_CACHE_RESOLVER_RESPONSE_POLICY_ZONE_ACTION_NXDOMAIN,      /**< `nxdomain` */
+    BIGIP_LTM_DNS_CACHE_RESOLVER_RESPONSE_POLICY_ZONE_ACTION_WALLED_GARDEN, /**< `walled-garden` */
+    BIGIP_LTM_DNS_CACHE_RESOLVER_RESPONSE_POLICY_ZONE_ACTION_DISABLED,      /**< `disabled` */
+    BIGIP_LTM_DNS_CACHE_RESOLVER_RESPONSE_POLICY_ZONE_ACTION_DROP,          /**< `drop` */
+    BIGIP_LTM_DNS_CACHE_RESOLVER_RESPONSE_POLICY_ZONE_ACTION_GIVEN,         /**< `given` */
+    BIGIP_LTM_DNS_CACHE_RESOLVER_RESPONSE_POLICY_ZONE_ACTION_NODATA,        /**< `nodata` */
+    BIGIP_LTM_DNS_CACHE_RESOLVER_RESPONSE_POLICY_ZONE_ACTION_PASSTHRU,      /**< `passthru` */
+} bigip_ltm_dns_cache_resolver_response_policy_zone_action;
+
+static const char *const bigip_ltm_dns_cache_resolver_response_policy_zone_action_words[] = {
+    "donotuse", "nxdomain", "walled-garden", "disabled", "drop", "given", "nodata", "passthru"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_DNS_CACHE_RESOLVER_RESPONSE_POLICY_ZONE_ACTION_UNRECOGNISED. */
+static inline const char *bigip_ltm_dns_cache_resolver_response_policy_zone_action_text(
+    bigip_ltm_dns_cache_resolver_response_policy_zone_action value) {
+    return (int)value > 0 && (int)value <= 8
+               ? bigip_ltm_dns_cache_resolver_response_policy_zone_action_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_DNS_CACHE_RESOLVER_RESPONSE_POLICY_ZONE_ACTION_UNRECOGNISED.
+ */
+static inline bigip_ltm_dns_cache_resolver_response_policy_zone_action
+bigip_ltm_dns_cache_resolver_response_policy_zone_action_from(const char *text) {
+    return (bigip_ltm_dns_cache_resolver_response_policy_zone_action)bigip_model_word(
+        text, bigip_ltm_dns_cache_resolver_response_policy_zone_action_words, 8);
+}
+
 /** The words of `rrset-rotate` of `ltm/dns/cache/transparent`. */
 typedef enum bigip_ltm_dns_cache_transparent_rrset_rotate {
     BIGIP_LTM_DNS_CACHE_TRANSPARENT_RRSET_ROTATE_UNRECOGNISED =
@@ -594,6 +748,41 @@ static inline bigip_ltm_dns_cache_transparent_rrset_rotate
 bigip_ltm_dns_cache_transparent_rrset_rotate_from(const char *text) {
     return (bigip_ltm_dns_cache_transparent_rrset_rotate)bigip_model_word(
         text, bigip_ltm_dns_cache_transparent_rrset_rotate_words, 2);
+}
+
+/** The words of `action` of `ltm/dns/cache/transparent/response-policy-zones`. */
+typedef enum bigip_ltm_dns_cache_transparent_response_policy_zone_action {
+    BIGIP_LTM_DNS_CACHE_TRANSPARENT_RESPONSE_POLICY_ZONE_ACTION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_DNS_CACHE_TRANSPARENT_RESPONSE_POLICY_ZONE_ACTION_DONOTUSE,      /**< `donotuse` */
+    BIGIP_LTM_DNS_CACHE_TRANSPARENT_RESPONSE_POLICY_ZONE_ACTION_NXDOMAIN,      /**< `nxdomain` */
+    BIGIP_LTM_DNS_CACHE_TRANSPARENT_RESPONSE_POLICY_ZONE_ACTION_WALLED_GARDEN, /**< `walled-garden`
+                                                                                */
+    BIGIP_LTM_DNS_CACHE_TRANSPARENT_RESPONSE_POLICY_ZONE_ACTION_DISABLED,      /**< `disabled` */
+    BIGIP_LTM_DNS_CACHE_TRANSPARENT_RESPONSE_POLICY_ZONE_ACTION_DROP,          /**< `drop` */
+    BIGIP_LTM_DNS_CACHE_TRANSPARENT_RESPONSE_POLICY_ZONE_ACTION_GIVEN,         /**< `given` */
+    BIGIP_LTM_DNS_CACHE_TRANSPARENT_RESPONSE_POLICY_ZONE_ACTION_NODATA,        /**< `nodata` */
+    BIGIP_LTM_DNS_CACHE_TRANSPARENT_RESPONSE_POLICY_ZONE_ACTION_PASSTHRU,      /**< `passthru` */
+} bigip_ltm_dns_cache_transparent_response_policy_zone_action;
+
+static const char *const bigip_ltm_dns_cache_transparent_response_policy_zone_action_words[] = {
+    "donotuse", "nxdomain", "walled-garden", "disabled", "drop", "given", "nodata", "passthru"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_DNS_CACHE_TRANSPARENT_RESPONSE_POLICY_ZONE_ACTION_UNRECOGNISED. */
+static inline const char *bigip_ltm_dns_cache_transparent_response_policy_zone_action_text(
+    bigip_ltm_dns_cache_transparent_response_policy_zone_action value) {
+    return (int)value > 0 && (int)value <= 8
+               ? bigip_ltm_dns_cache_transparent_response_policy_zone_action_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_DNS_CACHE_TRANSPARENT_RESPONSE_POLICY_ZONE_ACTION_UNRECOGNISED. */
+static inline bigip_ltm_dns_cache_transparent_response_policy_zone_action
+bigip_ltm_dns_cache_transparent_response_policy_zone_action_from(const char *text) {
+    return (bigip_ltm_dns_cache_transparent_response_policy_zone_action)bigip_model_word(
+        text, bigip_ltm_dns_cache_transparent_response_policy_zone_action_words, 8);
 }
 
 /** The words of `rrset-rotate` of `ltm/dns/cache/validating-resolver`. */
@@ -621,6 +810,44 @@ static inline bigip_ltm_dns_cache_validating_resolver_rrset_rotate
 bigip_ltm_dns_cache_validating_resolver_rrset_rotate_from(const char *text) {
     return (bigip_ltm_dns_cache_validating_resolver_rrset_rotate)bigip_model_word(
         text, bigip_ltm_dns_cache_validating_resolver_rrset_rotate_words, 2);
+}
+
+/** The words of `action` of `ltm/dns/cache/validating-resolver/response-policy-zones`. */
+typedef enum bigip_ltm_dns_cache_validating_resolver_response_policy_zone_action {
+    BIGIP_LTM_DNS_CACHE_VALIDATING_RESOLVER_RESPONSE_POLICY_ZONE_ACTION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_DNS_CACHE_VALIDATING_RESOLVER_RESPONSE_POLICY_ZONE_ACTION_DONOTUSE, /**< `donotuse` */
+    BIGIP_LTM_DNS_CACHE_VALIDATING_RESOLVER_RESPONSE_POLICY_ZONE_ACTION_NXDOMAIN, /**< `nxdomain` */
+    BIGIP_LTM_DNS_CACHE_VALIDATING_RESOLVER_RESPONSE_POLICY_ZONE_ACTION_WALLED_GARDEN, /**<
+                                                                                          `walled-garden`
+                                                                                        */
+    BIGIP_LTM_DNS_CACHE_VALIDATING_RESOLVER_RESPONSE_POLICY_ZONE_ACTION_DISABLED, /**< `disabled` */
+    BIGIP_LTM_DNS_CACHE_VALIDATING_RESOLVER_RESPONSE_POLICY_ZONE_ACTION_DROP,     /**< `drop` */
+    BIGIP_LTM_DNS_CACHE_VALIDATING_RESOLVER_RESPONSE_POLICY_ZONE_ACTION_GIVEN,    /**< `given` */
+    BIGIP_LTM_DNS_CACHE_VALIDATING_RESOLVER_RESPONSE_POLICY_ZONE_ACTION_NODATA,   /**< `nodata` */
+    BIGIP_LTM_DNS_CACHE_VALIDATING_RESOLVER_RESPONSE_POLICY_ZONE_ACTION_PASSTHRU, /**< `passthru` */
+} bigip_ltm_dns_cache_validating_resolver_response_policy_zone_action;
+
+static const char *const
+    bigip_ltm_dns_cache_validating_resolver_response_policy_zone_action_words[] = {
+        "donotuse", "nxdomain", "walled-garden", "disabled", "drop", "given", "nodata", "passthru"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_DNS_CACHE_VALIDATING_RESOLVER_RESPONSE_POLICY_ZONE_ACTION_UNRECOGNISED. */
+static inline const char *bigip_ltm_dns_cache_validating_resolver_response_policy_zone_action_text(
+    bigip_ltm_dns_cache_validating_resolver_response_policy_zone_action value) {
+    return (int)value > 0 && (int)value <= 8
+               ? bigip_ltm_dns_cache_validating_resolver_response_policy_zone_action_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_DNS_CACHE_VALIDATING_RESOLVER_RESPONSE_POLICY_ZONE_ACTION_UNRECOGNISED. */
+static inline bigip_ltm_dns_cache_validating_resolver_response_policy_zone_action
+bigip_ltm_dns_cache_validating_resolver_response_policy_zone_action_from(const char *text) {
+    return (bigip_ltm_dns_cache_validating_resolver_response_policy_zone_action)bigip_model_word(
+        text, bigip_ltm_dns_cache_validating_resolver_response_policy_zone_action_words, 8);
 }
 
 /** The words of `algorithm` of `ltm/dns/dnssec/key`. */
@@ -813,6 +1040,65 @@ bigip_ltm_dns_zone_dns_express_notify_action_from(const char *text) {
         text, bigip_ltm_dns_zone_dns_express_notify_action_words, 3);
 }
 
+/** The words of `eviction-type` of `ltm/eviction-policy/slow-flow`. */
+typedef enum bigip_ltm_eviction_policy_slow_flow_eviction_type {
+    BIGIP_LTM_EVICTION_POLICY_SLOW_FLOW_EVICTION_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_EVICTION_POLICY_SLOW_FLOW_EVICTION_TYPE_COUNT,   /**< `count` */
+    BIGIP_LTM_EVICTION_POLICY_SLOW_FLOW_EVICTION_TYPE_PERCENT, /**< `percent` */
+} bigip_ltm_eviction_policy_slow_flow_eviction_type;
+
+static const char *const bigip_ltm_eviction_policy_slow_flow_eviction_type_words[] = {"count",
+                                                                                      "percent"};
+
+/** The word of a value, or NULL for BIGIP_LTM_EVICTION_POLICY_SLOW_FLOW_EVICTION_TYPE_UNRECOGNISED.
+ */
+static inline const char *bigip_ltm_eviction_policy_slow_flow_eviction_type_text(
+    bigip_ltm_eviction_policy_slow_flow_eviction_type value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_ltm_eviction_policy_slow_flow_eviction_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_EVICTION_POLICY_SLOW_FLOW_EVICTION_TYPE_UNRECOGNISED. */
+static inline bigip_ltm_eviction_policy_slow_flow_eviction_type
+bigip_ltm_eviction_policy_slow_flow_eviction_type_from(const char *text) {
+    return (bigip_ltm_eviction_policy_slow_flow_eviction_type)bigip_model_word(
+        text, bigip_ltm_eviction_policy_slow_flow_eviction_type_words, 2);
+}
+
+/** The words of `protocol` of `ltm/eviction-policy/strategies/low-priority-port/ports`. */
+typedef enum bigip_ltm_eviction_policy_strategies_low_priority_port_port_protocol {
+    BIGIP_LTM_EVICTION_POLICY_STRATEGIES_LOW_PRIORITY_PORT_PORT_PROTOCOL_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_EVICTION_POLICY_STRATEGIES_LOW_PRIORITY_PORT_PORT_PROTOCOL_ANY,  /**< `any` */
+    BIGIP_LTM_EVICTION_POLICY_STRATEGIES_LOW_PRIORITY_PORT_PORT_PROTOCOL_SCTP, /**< `sctp` */
+    BIGIP_LTM_EVICTION_POLICY_STRATEGIES_LOW_PRIORITY_PORT_PORT_PROTOCOL_TCP,  /**< `tcp` */
+    BIGIP_LTM_EVICTION_POLICY_STRATEGIES_LOW_PRIORITY_PORT_PORT_PROTOCOL_UDP,  /**< `udp` */
+} bigip_ltm_eviction_policy_strategies_low_priority_port_port_protocol;
+
+static const char *const
+    bigip_ltm_eviction_policy_strategies_low_priority_port_port_protocol_words[] = {"any", "sctp",
+                                                                                    "tcp", "udp"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_EVICTION_POLICY_STRATEGIES_LOW_PRIORITY_PORT_PORT_PROTOCOL_UNRECOGNISED. */
+static inline const char *bigip_ltm_eviction_policy_strategies_low_priority_port_port_protocol_text(
+    bigip_ltm_eviction_policy_strategies_low_priority_port_port_protocol value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_ltm_eviction_policy_strategies_low_priority_port_port_protocol_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_EVICTION_POLICY_STRATEGIES_LOW_PRIORITY_PORT_PORT_PROTOCOL_UNRECOGNISED. */
+static inline bigip_ltm_eviction_policy_strategies_low_priority_port_port_protocol
+bigip_ltm_eviction_policy_strategies_low_priority_port_port_protocol_from(const char *text) {
+    return (bigip_ltm_eviction_policy_strategies_low_priority_port_port_protocol)bigip_model_word(
+        text, bigip_ltm_eviction_policy_strategies_low_priority_port_port_protocol_words, 4);
+}
+
 /** The words of `share-single-mac` of `ltm/global-settings/general`. */
 typedef enum bigip_ltm_global_settings_general_share_single_mac {
     BIGIP_LTM_GLOBAL_SETTINGS_GENERAL_SHARE_SINGLE_MAC_UNRECOGNISED =
@@ -839,6 +1125,126 @@ static inline bigip_ltm_global_settings_general_share_single_mac
 bigip_ltm_global_settings_general_share_single_mac_from(const char *text) {
     return (bigip_ltm_global_settings_general_share_single_mac)bigip_model_word(
         text, bigip_ltm_global_settings_general_share_single_mac_words, 3);
+}
+
+/** The words of `action` of `ltm/lsn-log-profile/end-inbound-session`. */
+typedef enum bigip_ltm_lsn_log_profile_end_inbound_session_action {
+    BIGIP_LTM_LSN_LOG_PROFILE_END_INBOUND_SESSION_ACTION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_LSN_LOG_PROFILE_END_INBOUND_SESSION_ACTION_DISABLED,               /**< `disabled` */
+    BIGIP_LTM_LSN_LOG_PROFILE_END_INBOUND_SESSION_ACTION_ENABLED,                /**< `enabled` */
+    BIGIP_LTM_LSN_LOG_PROFILE_END_INBOUND_SESSION_ACTION_BACKUP_ALLOCATION_ONLY, /**<
+                                                                                    `backup-allocation-only`
+                                                                                  */
+} bigip_ltm_lsn_log_profile_end_inbound_session_action;
+
+static const char *const bigip_ltm_lsn_log_profile_end_inbound_session_action_words[] = {
+    "disabled", "enabled", "backup-allocation-only"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_LSN_LOG_PROFILE_END_INBOUND_SESSION_ACTION_UNRECOGNISED. */
+static inline const char *bigip_ltm_lsn_log_profile_end_inbound_session_action_text(
+    bigip_ltm_lsn_log_profile_end_inbound_session_action value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_ltm_lsn_log_profile_end_inbound_session_action_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_LSN_LOG_PROFILE_END_INBOUND_SESSION_ACTION_UNRECOGNISED. */
+static inline bigip_ltm_lsn_log_profile_end_inbound_session_action
+bigip_ltm_lsn_log_profile_end_inbound_session_action_from(const char *text) {
+    return (bigip_ltm_lsn_log_profile_end_inbound_session_action)bigip_model_word(
+        text, bigip_ltm_lsn_log_profile_end_inbound_session_action_words, 3);
+}
+
+/** The words of `action` of `ltm/lsn-log-profile/end-outbound-session`. */
+typedef enum bigip_ltm_lsn_log_profile_end_outbound_session_action {
+    BIGIP_LTM_LSN_LOG_PROFILE_END_OUTBOUND_SESSION_ACTION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_LSN_LOG_PROFILE_END_OUTBOUND_SESSION_ACTION_DISABLED,               /**< `disabled` */
+    BIGIP_LTM_LSN_LOG_PROFILE_END_OUTBOUND_SESSION_ACTION_ENABLED,                /**< `enabled` */
+    BIGIP_LTM_LSN_LOG_PROFILE_END_OUTBOUND_SESSION_ACTION_BACKUP_ALLOCATION_ONLY, /**<
+                                                                                     `backup-allocation-only`
+                                                                                   */
+} bigip_ltm_lsn_log_profile_end_outbound_session_action;
+
+static const char *const bigip_ltm_lsn_log_profile_end_outbound_session_action_words[] = {
+    "disabled", "enabled", "backup-allocation-only"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_LSN_LOG_PROFILE_END_OUTBOUND_SESSION_ACTION_UNRECOGNISED. */
+static inline const char *bigip_ltm_lsn_log_profile_end_outbound_session_action_text(
+    bigip_ltm_lsn_log_profile_end_outbound_session_action value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_ltm_lsn_log_profile_end_outbound_session_action_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_LSN_LOG_PROFILE_END_OUTBOUND_SESSION_ACTION_UNRECOGNISED. */
+static inline bigip_ltm_lsn_log_profile_end_outbound_session_action
+bigip_ltm_lsn_log_profile_end_outbound_session_action_from(const char *text) {
+    return (bigip_ltm_lsn_log_profile_end_outbound_session_action)bigip_model_word(
+        text, bigip_ltm_lsn_log_profile_end_outbound_session_action_words, 3);
+}
+
+/** The words of `action` of `ltm/lsn-log-profile/start-inbound-session`. */
+typedef enum bigip_ltm_lsn_log_profile_start_inbound_session_action {
+    BIGIP_LTM_LSN_LOG_PROFILE_START_INBOUND_SESSION_ACTION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_LSN_LOG_PROFILE_START_INBOUND_SESSION_ACTION_DISABLED, /**< `disabled` */
+    BIGIP_LTM_LSN_LOG_PROFILE_START_INBOUND_SESSION_ACTION_ENABLED,  /**< `enabled` */
+    BIGIP_LTM_LSN_LOG_PROFILE_START_INBOUND_SESSION_ACTION_BACKUP_ALLOCATION_ONLY, /**<
+                                                                                      `backup-allocation-only`
+                                                                                    */
+} bigip_ltm_lsn_log_profile_start_inbound_session_action;
+
+static const char *const bigip_ltm_lsn_log_profile_start_inbound_session_action_words[] = {
+    "disabled", "enabled", "backup-allocation-only"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_LSN_LOG_PROFILE_START_INBOUND_SESSION_ACTION_UNRECOGNISED. */
+static inline const char *bigip_ltm_lsn_log_profile_start_inbound_session_action_text(
+    bigip_ltm_lsn_log_profile_start_inbound_session_action value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_ltm_lsn_log_profile_start_inbound_session_action_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_LSN_LOG_PROFILE_START_INBOUND_SESSION_ACTION_UNRECOGNISED. */
+static inline bigip_ltm_lsn_log_profile_start_inbound_session_action
+bigip_ltm_lsn_log_profile_start_inbound_session_action_from(const char *text) {
+    return (bigip_ltm_lsn_log_profile_start_inbound_session_action)bigip_model_word(
+        text, bigip_ltm_lsn_log_profile_start_inbound_session_action_words, 3);
+}
+
+/** The words of `action` of `ltm/lsn-log-profile/start-outbound-session`. */
+typedef enum bigip_ltm_lsn_log_profile_start_outbound_session_action {
+    BIGIP_LTM_LSN_LOG_PROFILE_START_OUTBOUND_SESSION_ACTION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_LSN_LOG_PROFILE_START_OUTBOUND_SESSION_ACTION_DISABLED, /**< `disabled` */
+    BIGIP_LTM_LSN_LOG_PROFILE_START_OUTBOUND_SESSION_ACTION_ENABLED,  /**< `enabled` */
+    BIGIP_LTM_LSN_LOG_PROFILE_START_OUTBOUND_SESSION_ACTION_BACKUP_ALLOCATION_ONLY, /**<
+                                                                                       `backup-allocation-only`
+                                                                                     */
+} bigip_ltm_lsn_log_profile_start_outbound_session_action;
+
+static const char *const bigip_ltm_lsn_log_profile_start_outbound_session_action_words[] = {
+    "disabled", "enabled", "backup-allocation-only"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_LSN_LOG_PROFILE_START_OUTBOUND_SESSION_ACTION_UNRECOGNISED. */
+static inline const char *bigip_ltm_lsn_log_profile_start_outbound_session_action_text(
+    bigip_ltm_lsn_log_profile_start_outbound_session_action value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_ltm_lsn_log_profile_start_outbound_session_action_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_LSN_LOG_PROFILE_START_OUTBOUND_SESSION_ACTION_UNRECOGNISED. */
+static inline bigip_ltm_lsn_log_profile_start_outbound_session_action
+bigip_ltm_lsn_log_profile_start_outbound_session_action_from(const char *text) {
+    return (bigip_ltm_lsn_log_profile_start_outbound_session_action)bigip_model_word(
+        text, bigip_ltm_lsn_log_profile_start_outbound_session_action_words, 3);
 }
 
 /** The words of `inbound-connections` of `ltm/lsn-pool`. */
@@ -886,6 +1292,31 @@ static inline const char *bigip_ltm_lsn_pool_mode_text(bigip_ltm_lsn_pool_mode v
 /** The value of a word, or BIGIP_LTM_LSN_POOL_MODE_UNRECOGNISED. */
 static inline bigip_ltm_lsn_pool_mode bigip_ltm_lsn_pool_mode_from(const char *text) {
     return (bigip_ltm_lsn_pool_mode)bigip_model_word(text, bigip_ltm_lsn_pool_mode_words, 3);
+}
+
+/** The words of `mode` of `ltm/lsn-pool/persistence`. */
+typedef enum bigip_ltm_lsn_pool_persistence_mode {
+    BIGIP_LTM_LSN_POOL_PERSISTENCE_MODE_UNRECOGNISED =
+        0,                                    /**< A word that this version does not know. */
+    BIGIP_LTM_LSN_POOL_PERSISTENCE_MODE_NONE, /**< `none` */
+    BIGIP_LTM_LSN_POOL_PERSISTENCE_MODE_ADDRESS_PORT, /**< `address-port` */
+} bigip_ltm_lsn_pool_persistence_mode;
+
+static const char *const bigip_ltm_lsn_pool_persistence_mode_words[] = {"none", "address-port"};
+
+/** The word of a value, or NULL for BIGIP_LTM_LSN_POOL_PERSISTENCE_MODE_UNRECOGNISED. */
+static inline const char *
+bigip_ltm_lsn_pool_persistence_mode_text(bigip_ltm_lsn_pool_persistence_mode value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_ltm_lsn_pool_persistence_mode_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_LSN_POOL_PERSISTENCE_MODE_UNRECOGNISED. */
+static inline bigip_ltm_lsn_pool_persistence_mode
+bigip_ltm_lsn_pool_persistence_mode_from(const char *text) {
+    return (bigip_ltm_lsn_pool_persistence_mode)bigip_model_word(
+        text, bigip_ltm_lsn_pool_persistence_mode_words, 2);
 }
 
 /** The words of `connection-mode` of `ltm/message-routing/diameter/peer`. */
@@ -1173,6 +1604,49 @@ bigip_ltm_message_routing_diameter_transport_config_profile_context_from(const c
         text, bigip_ltm_message_routing_diameter_transport_config_profile_context_words, 3);
 }
 
+/** The words of `type` of
+ * `ltm/message-routing/diameter/transport-config/source-address-translation`. */
+typedef enum bigip_ltm_message_routing_diameter_transport_config_source_address_translation_type {
+    BIGIP_LTM_MESSAGE_ROUTING_DIAMETER_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_MESSAGE_ROUTING_DIAMETER_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_TYPE_AUTOMAP, /**< `automap` */
+    BIGIP_LTM_MESSAGE_ROUTING_DIAMETER_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_TYPE_SNAT, /**<
+                                                                                                 `snat`
+                                                                                               */
+    BIGIP_LTM_MESSAGE_ROUTING_DIAMETER_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_TYPE_NONE, /**<
+                                                                                                 `none`
+                                                                                               */
+} bigip_ltm_message_routing_diameter_transport_config_source_address_translation_type;
+
+static const char *const
+    bigip_ltm_message_routing_diameter_transport_config_source_address_translation_type_words[] = {
+        "automap", "snat", "none"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_MESSAGE_ROUTING_DIAMETER_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_TYPE_UNRECOGNISED.
+ */
+static inline const char *
+bigip_ltm_message_routing_diameter_transport_config_source_address_translation_type_text(
+    bigip_ltm_message_routing_diameter_transport_config_source_address_translation_type value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_ltm_message_routing_diameter_transport_config_source_address_translation_type_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_MESSAGE_ROUTING_DIAMETER_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_TYPE_UNRECOGNISED.
+ */
+static inline bigip_ltm_message_routing_diameter_transport_config_source_address_translation_type
+bigip_ltm_message_routing_diameter_transport_config_source_address_translation_type_from(
+    const char *text) {
+    return (bigip_ltm_message_routing_diameter_transport_config_source_address_translation_type)
+        bigip_model_word(
+            text,
+            bigip_ltm_message_routing_diameter_transport_config_source_address_translation_type_words,
+            3);
+}
+
 /** The words of `connection-mode` of `ltm/message-routing/generic/peer`. */
 typedef enum bigip_ltm_message_routing_generic_peer_connection_mode {
     BIGIP_LTM_MESSAGE_ROUTING_GENERIC_PEER_CONNECTION_MODE_UNRECOGNISED =
@@ -1315,6 +1789,50 @@ bigip_ltm_message_routing_generic_transport_config_profile_context_from(const ch
         text, bigip_ltm_message_routing_generic_transport_config_profile_context_words, 3);
 }
 
+/** The words of `type` of
+ * `ltm/message-routing/generic/transport-config/source-address-translation`. */
+typedef enum bigip_ltm_message_routing_generic_transport_config_source_address_translation_type {
+    BIGIP_LTM_MESSAGE_ROUTING_GENERIC_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_MESSAGE_ROUTING_GENERIC_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_TYPE_AUTOMAP, /**<
+                                                                                                   `automap` */
+    BIGIP_LTM_MESSAGE_ROUTING_GENERIC_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_TYPE_SNAT,    /**<
+                                                                                                   `snat`
+                                                                                                 */
+    BIGIP_LTM_MESSAGE_ROUTING_GENERIC_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_TYPE_NONE,    /**<
+                                                                                                   `none`
+                                                                                                 */
+} bigip_ltm_message_routing_generic_transport_config_source_address_translation_type;
+
+static const char *const
+    bigip_ltm_message_routing_generic_transport_config_source_address_translation_type_words[] = {
+        "automap", "snat", "none"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_MESSAGE_ROUTING_GENERIC_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_TYPE_UNRECOGNISED.
+ */
+static inline const char *
+bigip_ltm_message_routing_generic_transport_config_source_address_translation_type_text(
+    bigip_ltm_message_routing_generic_transport_config_source_address_translation_type value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_ltm_message_routing_generic_transport_config_source_address_translation_type_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_MESSAGE_ROUTING_GENERIC_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_TYPE_UNRECOGNISED.
+ */
+static inline bigip_ltm_message_routing_generic_transport_config_source_address_translation_type
+bigip_ltm_message_routing_generic_transport_config_source_address_translation_type_from(
+    const char *text) {
+    return (bigip_ltm_message_routing_generic_transport_config_source_address_translation_type)
+        bigip_model_word(
+            text,
+            bigip_ltm_message_routing_generic_transport_config_source_address_translation_type_words,
+            3);
+}
+
 /** The words of `source-port-mode` of `ltm/message-routing/mqtt/transport-config`. */
 typedef enum bigip_ltm_message_routing_mqtt_transport_config_source_port_mode {
     BIGIP_LTM_MESSAGE_ROUTING_MQTT_TRANSPORT_CONFIG_SOURCE_PORT_MODE_UNRECOGNISED =
@@ -1375,6 +1893,49 @@ static inline bigip_ltm_message_routing_mqtt_transport_config_profile_context
 bigip_ltm_message_routing_mqtt_transport_config_profile_context_from(const char *text) {
     return (bigip_ltm_message_routing_mqtt_transport_config_profile_context)bigip_model_word(
         text, bigip_ltm_message_routing_mqtt_transport_config_profile_context_words, 3);
+}
+
+/** The words of `type` of `ltm/message-routing/mqtt/transport-config/source-address-translation`.
+ */
+typedef enum bigip_ltm_message_routing_mqtt_transport_config_source_address_translation_type {
+    BIGIP_LTM_MESSAGE_ROUTING_MQTT_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_MESSAGE_ROUTING_MQTT_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_TYPE_AUTOMAP, /**<
+                                                                                                `automap`
+                                                                                              */
+    BIGIP_LTM_MESSAGE_ROUTING_MQTT_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_TYPE_SNAT,    /**<
+                                                                                                `snat`
+                                                                                              */
+    BIGIP_LTM_MESSAGE_ROUTING_MQTT_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_TYPE_NONE,    /**<
+                                                                                                `none`
+                                                                                              */
+} bigip_ltm_message_routing_mqtt_transport_config_source_address_translation_type;
+
+static const char *const
+    bigip_ltm_message_routing_mqtt_transport_config_source_address_translation_type_words[] = {
+        "automap", "snat", "none"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_MESSAGE_ROUTING_MQTT_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_TYPE_UNRECOGNISED. */
+static inline const char *
+bigip_ltm_message_routing_mqtt_transport_config_source_address_translation_type_text(
+    bigip_ltm_message_routing_mqtt_transport_config_source_address_translation_type value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_ltm_message_routing_mqtt_transport_config_source_address_translation_type_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_MESSAGE_ROUTING_MQTT_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_TYPE_UNRECOGNISED. */
+static inline bigip_ltm_message_routing_mqtt_transport_config_source_address_translation_type
+bigip_ltm_message_routing_mqtt_transport_config_source_address_translation_type_from(
+    const char *text) {
+    return (bigip_ltm_message_routing_mqtt_transport_config_source_address_translation_type)
+        bigip_model_word(
+            text,
+            bigip_ltm_message_routing_mqtt_transport_config_source_address_translation_type_words,
+            3);
 }
 
 /** The words of `connection-mode` of `ltm/message-routing/sip/peer`. */
@@ -1543,6 +2104,71 @@ bigip_ltm_message_routing_sip_profile_session_record_route_mode_from(const char 
         text, bigip_ltm_message_routing_sip_profile_session_record_route_mode_words, 2);
 }
 
+/** The words of `persist-key` of `ltm/message-routing/sip/profile/session/persistence`. */
+typedef enum bigip_ltm_message_routing_sip_profile_session_persistence_persist_key {
+    BIGIP_LTM_MESSAGE_ROUTING_SIP_PROFILE_SESSION_PERSISTENCE_PERSIST_KEY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_MESSAGE_ROUTING_SIP_PROFILE_SESSION_PERSISTENCE_PERSIST_KEY_CALL_ID, /**< `Call-ID` */
+    BIGIP_LTM_MESSAGE_ROUTING_SIP_PROFILE_SESSION_PERSISTENCE_PERSIST_KEY_CUSTOM,  /**< `Custom` */
+    BIGIP_LTM_MESSAGE_ROUTING_SIP_PROFILE_SESSION_PERSISTENCE_PERSIST_KEY_SRC_ADDR, /**< `Src-Addr`
+                                                                                     */
+} bigip_ltm_message_routing_sip_profile_session_persistence_persist_key;
+
+static const char *const
+    bigip_ltm_message_routing_sip_profile_session_persistence_persist_key_words[] = {
+        "Call-ID", "Custom", "Src-Addr"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_MESSAGE_ROUTING_SIP_PROFILE_SESSION_PERSISTENCE_PERSIST_KEY_UNRECOGNISED. */
+static inline const char *
+bigip_ltm_message_routing_sip_profile_session_persistence_persist_key_text(
+    bigip_ltm_message_routing_sip_profile_session_persistence_persist_key value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_ltm_message_routing_sip_profile_session_persistence_persist_key_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_MESSAGE_ROUTING_SIP_PROFILE_SESSION_PERSISTENCE_PERSIST_KEY_UNRECOGNISED. */
+static inline bigip_ltm_message_routing_sip_profile_session_persistence_persist_key
+bigip_ltm_message_routing_sip_profile_session_persistence_persist_key_from(const char *text) {
+    return (bigip_ltm_message_routing_sip_profile_session_persistence_persist_key)bigip_model_word(
+        text, bigip_ltm_message_routing_sip_profile_session_persistence_persist_key_words, 3);
+}
+
+/** The words of `persist-type` of `ltm/message-routing/sip/profile/session/persistence`. */
+typedef enum bigip_ltm_message_routing_sip_profile_session_persistence_persist_type {
+    BIGIP_LTM_MESSAGE_ROUTING_SIP_PROFILE_SESSION_PERSISTENCE_PERSIST_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_MESSAGE_ROUTING_SIP_PROFILE_SESSION_PERSISTENCE_PERSIST_TYPE_SESSION, /**< `session`
+                                                                                     */
+    BIGIP_LTM_MESSAGE_ROUTING_SIP_PROFILE_SESSION_PERSISTENCE_PERSIST_TYPE_NONE,    /**< `none` */
+} bigip_ltm_message_routing_sip_profile_session_persistence_persist_type;
+
+static const char *const
+    bigip_ltm_message_routing_sip_profile_session_persistence_persist_type_words[] = {"session",
+                                                                                      "none"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_MESSAGE_ROUTING_SIP_PROFILE_SESSION_PERSISTENCE_PERSIST_TYPE_UNRECOGNISED. */
+static inline const char *
+bigip_ltm_message_routing_sip_profile_session_persistence_persist_type_text(
+    bigip_ltm_message_routing_sip_profile_session_persistence_persist_type value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_ltm_message_routing_sip_profile_session_persistence_persist_type_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_MESSAGE_ROUTING_SIP_PROFILE_SESSION_PERSISTENCE_PERSIST_TYPE_UNRECOGNISED. */
+static inline bigip_ltm_message_routing_sip_profile_session_persistence_persist_type
+bigip_ltm_message_routing_sip_profile_session_persistence_persist_type_from(const char *text) {
+    return (bigip_ltm_message_routing_sip_profile_session_persistence_persist_type)bigip_model_word(
+        text, bigip_ltm_message_routing_sip_profile_session_persistence_persist_type_words, 2);
+}
+
 /** The words of `peer-selection-mode` of `ltm/message-routing/sip/route`. */
 typedef enum bigip_ltm_message_routing_sip_route_peer_selection_mode {
     BIGIP_LTM_MESSAGE_ROUTING_SIP_ROUTE_PEER_SELECTION_MODE_UNRECOGNISED =
@@ -1630,6 +2256,46 @@ static inline bigip_ltm_message_routing_sip_transport_config_profile_context
 bigip_ltm_message_routing_sip_transport_config_profile_context_from(const char *text) {
     return (bigip_ltm_message_routing_sip_transport_config_profile_context)bigip_model_word(
         text, bigip_ltm_message_routing_sip_transport_config_profile_context_words, 3);
+}
+
+/** The words of `type` of `ltm/message-routing/sip/transport-config/source-address-translation`. */
+typedef enum bigip_ltm_message_routing_sip_transport_config_source_address_translation_type {
+    BIGIP_LTM_MESSAGE_ROUTING_SIP_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_MESSAGE_ROUTING_SIP_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_TYPE_AUTOMAP, /**<
+                                                                                               `automap`
+                                                                                             */
+    BIGIP_LTM_MESSAGE_ROUTING_SIP_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_TYPE_SNAT, /**< `snat`
+                                                                                          */
+    BIGIP_LTM_MESSAGE_ROUTING_SIP_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_TYPE_NONE, /**< `none`
+                                                                                          */
+} bigip_ltm_message_routing_sip_transport_config_source_address_translation_type;
+
+static const char *const
+    bigip_ltm_message_routing_sip_transport_config_source_address_translation_type_words[] = {
+        "automap", "snat", "none"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_MESSAGE_ROUTING_SIP_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_TYPE_UNRECOGNISED. */
+static inline const char *
+bigip_ltm_message_routing_sip_transport_config_source_address_translation_type_text(
+    bigip_ltm_message_routing_sip_transport_config_source_address_translation_type value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_ltm_message_routing_sip_transport_config_source_address_translation_type_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_MESSAGE_ROUTING_SIP_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_TYPE_UNRECOGNISED. */
+static inline bigip_ltm_message_routing_sip_transport_config_source_address_translation_type
+bigip_ltm_message_routing_sip_transport_config_source_address_translation_type_from(
+    const char *text) {
+    return (bigip_ltm_message_routing_sip_transport_config_source_address_translation_type)
+        bigip_model_word(
+            text,
+            bigip_ltm_message_routing_sip_transport_config_source_address_translation_type_words,
+            3);
 }
 
 /** The words of `adaptive-divergence-type` of `ltm/monitor/arp`. */
@@ -3736,6 +4402,81 @@ bigip_ltm_profile_dhcpv4_ttl_dec_value_from(const char *text) {
         text, bigip_ltm_profile_dhcpv4_ttl_dec_value_words, 4);
 }
 
+/** The words of `format` of `ltm/profile/dhcpv4/authentication/user-name`. */
+typedef enum bigip_ltm_profile_dhcpv4_authentication_user_name_format {
+    BIGIP_LTM_PROFILE_DHCPV4_AUTHENTICATION_USER_NAME_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_DHCPV4_AUTHENTICATION_USER_NAME_FORMAT_MAC_ADDRESS, /**< `mac-address` */
+    BIGIP_LTM_PROFILE_DHCPV4_AUTHENTICATION_USER_NAME_FORMAT_MAC_AND_RELAY_OPTION, /**<
+                                                                                      `mac-and-relay-option`
+                                                                                    */
+    BIGIP_LTM_PROFILE_DHCPV4_AUTHENTICATION_USER_NAME_FORMAT_RELAY_OPTION, /**< `relay-option` */
+    BIGIP_LTM_PROFILE_DHCPV4_AUTHENTICATION_USER_NAME_FORMAT_TCL_SNIPPET,  /**< `tcl-snippet` */
+} bigip_ltm_profile_dhcpv4_authentication_user_name_format;
+
+static const char *const bigip_ltm_profile_dhcpv4_authentication_user_name_format_words[] = {
+    "mac-address", "mac-and-relay-option", "relay-option", "tcl-snippet"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_DHCPV4_AUTHENTICATION_USER_NAME_FORMAT_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_dhcpv4_authentication_user_name_format_text(
+    bigip_ltm_profile_dhcpv4_authentication_user_name_format value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_ltm_profile_dhcpv4_authentication_user_name_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_PROFILE_DHCPV4_AUTHENTICATION_USER_NAME_FORMAT_UNRECOGNISED.
+ */
+static inline bigip_ltm_profile_dhcpv4_authentication_user_name_format
+bigip_ltm_profile_dhcpv4_authentication_user_name_format_from(const char *text) {
+    return (bigip_ltm_profile_dhcpv4_authentication_user_name_format)bigip_model_word(
+        text, bigip_ltm_profile_dhcpv4_authentication_user_name_format_words, 4);
+}
+
+/** The words of `format` of `ltm/profile/dhcpv4/subscriber-discovery/subscriber-id`. */
+typedef enum bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id_format {
+    BIGIP_LTM_PROFILE_DHCPV4_SUBSCRIBER_DISCOVERY_SUBSCRIBER_ID_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_DHCPV4_SUBSCRIBER_DISCOVERY_SUBSCRIBER_ID_FORMAT_MAC_ADDRESS,          /**<
+                                                                                                `mac-address`
+                                                                                              */
+    BIGIP_LTM_PROFILE_DHCPV4_SUBSCRIBER_DISCOVERY_SUBSCRIBER_ID_FORMAT_MAC_AND_RELAY_ID,     /**<
+                                                                                                `mac-and-relay-id`
+                                                                                              */
+    BIGIP_LTM_PROFILE_DHCPV4_SUBSCRIBER_DISCOVERY_SUBSCRIBER_ID_FORMAT_TCL_SNIPPET,          /**<
+                                                                                                `tcl-snippet`
+                                                                                              */
+    BIGIP_LTM_PROFILE_DHCPV4_SUBSCRIBER_DISCOVERY_SUBSCRIBER_ID_FORMAT_MAC_AND_RELAY_OPTION, /**<
+                                                                                                `mac-and-relay-option`
+                                                                                              */
+    BIGIP_LTM_PROFILE_DHCPV4_SUBSCRIBER_DISCOVERY_SUBSCRIBER_ID_FORMAT_RELAY_OPTION,         /**<
+                                                                                                `relay-option`
+                                                                                              */
+} bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id_format;
+
+static const char *const
+    bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id_format_words[] = {
+        "mac-address", "mac-and-relay-id", "tcl-snippet", "mac-and-relay-option", "relay-option"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_DHCPV4_SUBSCRIBER_DISCOVERY_SUBSCRIBER_ID_FORMAT_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id_format_text(
+    bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id_format value) {
+    return (int)value > 0 && (int)value <= 5
+               ? bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id_format_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_DHCPV4_SUBSCRIBER_DISCOVERY_SUBSCRIBER_ID_FORMAT_UNRECOGNISED. */
+static inline bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id_format
+bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id_format_from(const char *text) {
+    return (bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id_format)bigip_model_word(
+        text, bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id_format_words, 5);
+}
+
 /** The words of `mode` of `ltm/profile/dhcpv6`. */
 typedef enum bigip_ltm_profile_dhcpv6_mode {
     BIGIP_LTM_PROFILE_DHCPV6_MODE_UNRECOGNISED = 0, /**< A word that this version does not know. */
@@ -3755,6 +4496,108 @@ static inline const char *bigip_ltm_profile_dhcpv6_mode_text(bigip_ltm_profile_d
 static inline bigip_ltm_profile_dhcpv6_mode bigip_ltm_profile_dhcpv6_mode_from(const char *text) {
     return (bigip_ltm_profile_dhcpv6_mode)bigip_model_word(text,
                                                            bigip_ltm_profile_dhcpv6_mode_words, 2);
+}
+
+/** The words of `format` of `ltm/profile/dhcpv6/authentication/user-name`. */
+typedef enum bigip_ltm_profile_dhcpv6_authentication_user_name_format {
+    BIGIP_LTM_PROFILE_DHCPV6_AUTHENTICATION_USER_NAME_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_DHCPV6_AUTHENTICATION_USER_NAME_FORMAT_MAC_ADDRESS,      /**< `mac-address` */
+    BIGIP_LTM_PROFILE_DHCPV6_AUTHENTICATION_USER_NAME_FORMAT_OPTION37,         /**< `option37` */
+    BIGIP_LTM_PROFILE_DHCPV6_AUTHENTICATION_USER_NAME_FORMAT_MAC_AND_OPTION37, /**<
+                                                                                  `mac-and-option37`
+                                                                                */
+    BIGIP_LTM_PROFILE_DHCPV6_AUTHENTICATION_USER_NAME_FORMAT_OPTION38,         /**< `option38` */
+    BIGIP_LTM_PROFILE_DHCPV6_AUTHENTICATION_USER_NAME_FORMAT_MAC_AND_OPTION38, /**<
+                                                                                  `mac-and-option38`
+                                                                                */
+    BIGIP_LTM_PROFILE_DHCPV6_AUTHENTICATION_USER_NAME_FORMAT_OPTION37_AND_OPTION38,         /**<
+                                                                                               `option37-and-option38`
+                                                                                             */
+    BIGIP_LTM_PROFILE_DHCPV6_AUTHENTICATION_USER_NAME_FORMAT_MAC_AND_OPTION37_AND_OPTION38, /**<
+                                                                                               `mac-and-option37-and-option38`
+                                                                                             */
+    BIGIP_LTM_PROFILE_DHCPV6_AUTHENTICATION_USER_NAME_FORMAT_TCL_SNIPPET, /**< `tcl-snippet` */
+} bigip_ltm_profile_dhcpv6_authentication_user_name_format;
+
+static const char *const bigip_ltm_profile_dhcpv6_authentication_user_name_format_words[] = {
+    "mac-address",
+    "option37",
+    "mac-and-option37",
+    "option38",
+    "mac-and-option38",
+    "option37-and-option38",
+    "mac-and-option37-and-option38",
+    "tcl-snippet"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_DHCPV6_AUTHENTICATION_USER_NAME_FORMAT_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_dhcpv6_authentication_user_name_format_text(
+    bigip_ltm_profile_dhcpv6_authentication_user_name_format value) {
+    return (int)value > 0 && (int)value <= 8
+               ? bigip_ltm_profile_dhcpv6_authentication_user_name_format_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_PROFILE_DHCPV6_AUTHENTICATION_USER_NAME_FORMAT_UNRECOGNISED.
+ */
+static inline bigip_ltm_profile_dhcpv6_authentication_user_name_format
+bigip_ltm_profile_dhcpv6_authentication_user_name_format_from(const char *text) {
+    return (bigip_ltm_profile_dhcpv6_authentication_user_name_format)bigip_model_word(
+        text, bigip_ltm_profile_dhcpv6_authentication_user_name_format_words, 8);
+}
+
+/** The words of `format` of `ltm/profile/dhcpv6/subscriber-discovery/subscriber-id`. */
+typedef enum bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id_format {
+    BIGIP_LTM_PROFILE_DHCPV6_SUBSCRIBER_DISCOVERY_SUBSCRIBER_ID_FORMAT_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_DHCPV6_SUBSCRIBER_DISCOVERY_SUBSCRIBER_ID_FORMAT_MAC_ADDRESS, /**<
+                                                                                       `mac-address`
+                                                                                     */
+    BIGIP_LTM_PROFILE_DHCPV6_SUBSCRIBER_DISCOVERY_SUBSCRIBER_ID_FORMAT_OPTION37, /**< `option37` */
+    BIGIP_LTM_PROFILE_DHCPV6_SUBSCRIBER_DISCOVERY_SUBSCRIBER_ID_FORMAT_MAC_AND_OPTION37, /**<
+                                                                                            `mac-and-option37`
+                                                                                          */
+    BIGIP_LTM_PROFILE_DHCPV6_SUBSCRIBER_DISCOVERY_SUBSCRIBER_ID_FORMAT_OPTION38, /**< `option38` */
+    BIGIP_LTM_PROFILE_DHCPV6_SUBSCRIBER_DISCOVERY_SUBSCRIBER_ID_FORMAT_MAC_AND_OPTION38,      /**<
+                                                                                                 `mac-and-option38`
+                                                                                               */
+    BIGIP_LTM_PROFILE_DHCPV6_SUBSCRIBER_DISCOVERY_SUBSCRIBER_ID_FORMAT_OPTION37_AND_OPTION38, /**<
+                                                                                                 `option37-and-option38`
+                                                                                               */
+    BIGIP_LTM_PROFILE_DHCPV6_SUBSCRIBER_DISCOVERY_SUBSCRIBER_ID_FORMAT_MAC_AND_OPTION37_AND_OPTION38, /**< `mac-and-option37-and-option38` */
+    BIGIP_LTM_PROFILE_DHCPV6_SUBSCRIBER_DISCOVERY_SUBSCRIBER_ID_FORMAT_TCL_SNIPPET, /**<
+                                                                                       `tcl-snippet`
+                                                                                     */
+} bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id_format;
+
+static const char *const
+    bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id_format_words[] = {
+        "mac-address",
+        "option37",
+        "mac-and-option37",
+        "option38",
+        "mac-and-option38",
+        "option37-and-option38",
+        "mac-and-option37-and-option38",
+        "tcl-snippet"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_DHCPV6_SUBSCRIBER_DISCOVERY_SUBSCRIBER_ID_FORMAT_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id_format_text(
+    bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id_format value) {
+    return (int)value > 0 && (int)value <= 8
+               ? bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id_format_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_DHCPV6_SUBSCRIBER_DISCOVERY_SUBSCRIBER_ID_FORMAT_UNRECOGNISED. */
+static inline bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id_format
+bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id_format_from(const char *text) {
+    return (bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id_format)bigip_model_word(
+        text, bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id_format_words, 8);
 }
 
 /** The words of `dns64` of `ltm/profile/dns`. */
@@ -4551,6 +5394,90 @@ typedef struct bigip_ltm_profile_http_compression_edit {
     bigip_edit edit; /**< Where the changes go. */
 } bigip_ltm_profile_http_compression_edit;
 
+/** The words of `pipeline` of `ltm/profile/http/enforcement`. */
+typedef enum bigip_ltm_profile_http_enforcement_pipeline {
+    BIGIP_LTM_PROFILE_HTTP_ENFORCEMENT_PIPELINE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_HTTP_ENFORCEMENT_PIPELINE_ALLOW,        /**< `allow` */
+    BIGIP_LTM_PROFILE_HTTP_ENFORCEMENT_PIPELINE_PASS_THROUGH, /**< `pass-through` */
+    BIGIP_LTM_PROFILE_HTTP_ENFORCEMENT_PIPELINE_REJECT,       /**< `reject` */
+} bigip_ltm_profile_http_enforcement_pipeline;
+
+static const char *const bigip_ltm_profile_http_enforcement_pipeline_words[] = {
+    "allow", "pass-through", "reject"};
+
+/** The word of a value, or NULL for BIGIP_LTM_PROFILE_HTTP_ENFORCEMENT_PIPELINE_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_http_enforcement_pipeline_text(
+    bigip_ltm_profile_http_enforcement_pipeline value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_ltm_profile_http_enforcement_pipeline_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_PROFILE_HTTP_ENFORCEMENT_PIPELINE_UNRECOGNISED. */
+static inline bigip_ltm_profile_http_enforcement_pipeline
+bigip_ltm_profile_http_enforcement_pipeline_from(const char *text) {
+    return (bigip_ltm_profile_http_enforcement_pipeline)bigip_model_word(
+        text, bigip_ltm_profile_http_enforcement_pipeline_words, 3);
+}
+
+/** The words of `unknown-method` of `ltm/profile/http/enforcement`. */
+typedef enum bigip_ltm_profile_http_enforcement_unknown_method {
+    BIGIP_LTM_PROFILE_HTTP_ENFORCEMENT_UNKNOWN_METHOD_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_HTTP_ENFORCEMENT_UNKNOWN_METHOD_ALLOW,        /**< `allow` */
+    BIGIP_LTM_PROFILE_HTTP_ENFORCEMENT_UNKNOWN_METHOD_PASS_THROUGH, /**< `pass-through` */
+    BIGIP_LTM_PROFILE_HTTP_ENFORCEMENT_UNKNOWN_METHOD_REJECT,       /**< `reject` */
+} bigip_ltm_profile_http_enforcement_unknown_method;
+
+static const char *const bigip_ltm_profile_http_enforcement_unknown_method_words[] = {
+    "allow", "pass-through", "reject"};
+
+/** The word of a value, or NULL for BIGIP_LTM_PROFILE_HTTP_ENFORCEMENT_UNKNOWN_METHOD_UNRECOGNISED.
+ */
+static inline const char *bigip_ltm_profile_http_enforcement_unknown_method_text(
+    bigip_ltm_profile_http_enforcement_unknown_method value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_ltm_profile_http_enforcement_unknown_method_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_PROFILE_HTTP_ENFORCEMENT_UNKNOWN_METHOD_UNRECOGNISED. */
+static inline bigip_ltm_profile_http_enforcement_unknown_method
+bigip_ltm_profile_http_enforcement_unknown_method_from(const char *text) {
+    return (bigip_ltm_profile_http_enforcement_unknown_method)bigip_model_word(
+        text, bigip_ltm_profile_http_enforcement_unknown_method_words, 3);
+}
+
+/** The words of `default-connect-handling` of `ltm/profile/http/explicit-proxy`. */
+typedef enum bigip_ltm_profile_http_explicit_proxy_default_connect_handling {
+    BIGIP_LTM_PROFILE_HTTP_EXPLICIT_PROXY_DEFAULT_CONNECT_HANDLING_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_HTTP_EXPLICIT_PROXY_DEFAULT_CONNECT_HANDLING_DENY,  /**< `deny` */
+    BIGIP_LTM_PROFILE_HTTP_EXPLICIT_PROXY_DEFAULT_CONNECT_HANDLING_ALLOW, /**< `allow` */
+} bigip_ltm_profile_http_explicit_proxy_default_connect_handling;
+
+static const char *const bigip_ltm_profile_http_explicit_proxy_default_connect_handling_words[] = {
+    "deny", "allow"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_HTTP_EXPLICIT_PROXY_DEFAULT_CONNECT_HANDLING_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_http_explicit_proxy_default_connect_handling_text(
+    bigip_ltm_profile_http_explicit_proxy_default_connect_handling value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_ltm_profile_http_explicit_proxy_default_connect_handling_words[(int)value -
+                                                                                      1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_HTTP_EXPLICIT_PROXY_DEFAULT_CONNECT_HANDLING_UNRECOGNISED. */
+static inline bigip_ltm_profile_http_explicit_proxy_default_connect_handling
+bigip_ltm_profile_http_explicit_proxy_default_connect_handling_from(const char *text) {
+    return (bigip_ltm_profile_http_explicit_proxy_default_connect_handling)bigip_model_word(
+        text, bigip_ltm_profile_http_explicit_proxy_default_connect_handling_words, 2);
+}
+
 /** The words of `activation-modes` of `ltm/profile/http2`. */
 typedef enum bigip_ltm_profile_http2_activation_modes {
     BIGIP_LTM_PROFILE_HTTP2_ACTIVATION_MODES_UNRECOGNISED =
@@ -4779,6 +5706,1270 @@ static inline bigip_ltm_profile_mr_ratelimit_action_priority_4
 bigip_ltm_profile_mr_ratelimit_action_priority_4_from(const char *text) {
     return (bigip_ltm_profile_mr_ratelimit_action_priority_4)bigip_model_word(
         text, bigip_ltm_profile_mr_ratelimit_action_priority_4_words, 10);
+}
+
+/** The words of `priority-1` of `ltm/profile/mr-ratelimit/action-egress/limit-100`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_1 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_1_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_1_NONE,      /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_1_DELAY_25,  /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_1_DELAY_50,  /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_1_DELAY_100, /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_1_RETURN_25, /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_1_RETURN_50, /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_1_RETURN_100, /**< `return-100`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_1_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_1_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_1_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_1;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_1_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_1_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_1_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_1 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_1_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_1_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_1
+bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_1_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_1)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_1_words, 10);
+}
+
+/** The words of `priority-2` of `ltm/profile/mr-ratelimit/action-egress/limit-100`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_2 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_2_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_2_NONE,      /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_2_DELAY_25,  /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_2_DELAY_50,  /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_2_DELAY_100, /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_2_RETURN_25, /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_2_RETURN_50, /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_2_RETURN_100, /**< `return-100`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_2_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_2_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_2_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_2;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_2_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_2_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_2_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_2 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_2_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_2_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_2
+bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_2_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_2)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_2_words, 10);
+}
+
+/** The words of `priority-3` of `ltm/profile/mr-ratelimit/action-egress/limit-100`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_3 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_3_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_3_NONE,      /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_3_DELAY_25,  /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_3_DELAY_50,  /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_3_DELAY_100, /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_3_RETURN_25, /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_3_RETURN_50, /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_3_RETURN_100, /**< `return-100`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_3_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_3_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_3_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_3;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_3_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_3_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_3_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_3 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_3_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_3_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_3
+bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_3_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_3)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_3_words, 10);
+}
+
+/** The words of `priority-4` of `ltm/profile/mr-ratelimit/action-egress/limit-100`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_4 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_4_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_4_NONE,      /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_4_DELAY_25,  /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_4_DELAY_50,  /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_4_DELAY_100, /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_4_RETURN_25, /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_4_RETURN_50, /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_4_RETURN_100, /**< `return-100`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_4_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_4_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_4_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_4;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_4_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_4_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_4_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_4 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_4_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_PRIORITY_4_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_4
+bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_4_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_4)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_4_words, 10);
+}
+
+/** The words of `priority-1` of `ltm/profile/mr-ratelimit/action-egress/limit-50`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_1 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_1_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_1_NONE,       /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_1_DELAY_25,   /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_1_DELAY_50,   /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_1_DELAY_100,  /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_1_RETURN_25,  /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_1_RETURN_50,  /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_1_RETURN_100, /**< `return-100`
+                                                                                  */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_1_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_1_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_1_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_1;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_1_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_1_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_1_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_1 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_1_words[(int)value -
+                                                                                        1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_1_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_1
+bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_1_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_1)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_1_words, 10);
+}
+
+/** The words of `priority-2` of `ltm/profile/mr-ratelimit/action-egress/limit-50`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_2 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_2_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_2_NONE,       /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_2_DELAY_25,   /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_2_DELAY_50,   /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_2_DELAY_100,  /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_2_RETURN_25,  /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_2_RETURN_50,  /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_2_RETURN_100, /**< `return-100`
+                                                                                  */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_2_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_2_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_2_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_2;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_2_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_2_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_2_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_2 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_2_words[(int)value -
+                                                                                        1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_2_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_2
+bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_2_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_2)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_2_words, 10);
+}
+
+/** The words of `priority-3` of `ltm/profile/mr-ratelimit/action-egress/limit-50`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_3 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_3_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_3_NONE,       /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_3_DELAY_25,   /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_3_DELAY_50,   /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_3_DELAY_100,  /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_3_RETURN_25,  /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_3_RETURN_50,  /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_3_RETURN_100, /**< `return-100`
+                                                                                  */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_3_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_3_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_3_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_3;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_3_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_3_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_3_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_3 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_3_words[(int)value -
+                                                                                        1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_3_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_3
+bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_3_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_3)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_3_words, 10);
+}
+
+/** The words of `priority-4` of `ltm/profile/mr-ratelimit/action-egress/limit-50`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_4 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_4_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_4_NONE,       /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_4_DELAY_25,   /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_4_DELAY_50,   /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_4_DELAY_100,  /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_4_RETURN_25,  /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_4_RETURN_50,  /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_4_RETURN_100, /**< `return-100`
+                                                                                  */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_4_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_4_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_4_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_4;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_4_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_4_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_4_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_4 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_4_words[(int)value -
+                                                                                        1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_PRIORITY_4_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_4
+bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_4_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_4)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_4_words, 10);
+}
+
+/** The words of `priority-1` of `ltm/profile/mr-ratelimit/action-egress/limit-75`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_1 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_1_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_1_NONE,       /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_1_DELAY_25,   /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_1_DELAY_50,   /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_1_DELAY_100,  /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_1_RETURN_25,  /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_1_RETURN_50,  /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_1_RETURN_100, /**< `return-100`
+                                                                                  */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_1_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_1_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_1_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_1;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_1_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_1_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_1_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_1 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_1_words[(int)value -
+                                                                                        1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_1_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_1
+bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_1_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_1)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_1_words, 10);
+}
+
+/** The words of `priority-2` of `ltm/profile/mr-ratelimit/action-egress/limit-75`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_2 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_2_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_2_NONE,       /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_2_DELAY_25,   /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_2_DELAY_50,   /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_2_DELAY_100,  /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_2_RETURN_25,  /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_2_RETURN_50,  /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_2_RETURN_100, /**< `return-100`
+                                                                                  */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_2_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_2_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_2_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_2;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_2_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_2_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_2_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_2 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_2_words[(int)value -
+                                                                                        1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_2_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_2
+bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_2_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_2)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_2_words, 10);
+}
+
+/** The words of `priority-3` of `ltm/profile/mr-ratelimit/action-egress/limit-75`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_3 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_3_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_3_NONE,       /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_3_DELAY_25,   /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_3_DELAY_50,   /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_3_DELAY_100,  /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_3_RETURN_25,  /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_3_RETURN_50,  /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_3_RETURN_100, /**< `return-100`
+                                                                                  */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_3_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_3_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_3_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_3;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_3_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_3_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_3_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_3 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_3_words[(int)value -
+                                                                                        1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_3_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_3
+bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_3_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_3)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_3_words, 10);
+}
+
+/** The words of `priority-4` of `ltm/profile/mr-ratelimit/action-egress/limit-75`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_4 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_4_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_4_NONE,       /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_4_DELAY_25,   /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_4_DELAY_50,   /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_4_DELAY_100,  /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_4_RETURN_25,  /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_4_RETURN_50,  /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_4_RETURN_100, /**< `return-100`
+                                                                                  */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_4_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_4_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_4_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_4;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_4_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_4_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_4_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_4 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_4_words[(int)value -
+                                                                                        1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_PRIORITY_4_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_4
+bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_4_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_4)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_4_words, 10);
+}
+
+/** The words of `priority-1` of `ltm/profile/mr-ratelimit/action-egress/limit-90`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_1 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_1_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_1_NONE,       /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_1_DELAY_25,   /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_1_DELAY_50,   /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_1_DELAY_100,  /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_1_RETURN_25,  /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_1_RETURN_50,  /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_1_RETURN_100, /**< `return-100`
+                                                                                  */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_1_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_1_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_1_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_1;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_1_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_1_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_1_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_1 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_1_words[(int)value -
+                                                                                        1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_1_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_1
+bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_1_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_1)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_1_words, 10);
+}
+
+/** The words of `priority-2` of `ltm/profile/mr-ratelimit/action-egress/limit-90`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_2 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_2_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_2_NONE,       /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_2_DELAY_25,   /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_2_DELAY_50,   /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_2_DELAY_100,  /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_2_RETURN_25,  /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_2_RETURN_50,  /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_2_RETURN_100, /**< `return-100`
+                                                                                  */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_2_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_2_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_2_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_2;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_2_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_2_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_2_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_2 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_2_words[(int)value -
+                                                                                        1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_2_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_2
+bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_2_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_2)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_2_words, 10);
+}
+
+/** The words of `priority-3` of `ltm/profile/mr-ratelimit/action-egress/limit-90`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_3 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_3_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_3_NONE,       /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_3_DELAY_25,   /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_3_DELAY_50,   /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_3_DELAY_100,  /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_3_RETURN_25,  /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_3_RETURN_50,  /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_3_RETURN_100, /**< `return-100`
+                                                                                  */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_3_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_3_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_3_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_3;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_3_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_3_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_3_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_3 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_3_words[(int)value -
+                                                                                        1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_3_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_3
+bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_3_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_3)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_3_words, 10);
+}
+
+/** The words of `priority-4` of `ltm/profile/mr-ratelimit/action-egress/limit-90`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_4 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_4_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_4_NONE,       /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_4_DELAY_25,   /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_4_DELAY_50,   /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_4_DELAY_100,  /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_4_RETURN_25,  /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_4_RETURN_50,  /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_4_RETURN_100, /**< `return-100`
+                                                                                  */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_4_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_4_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_4_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_4;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_4_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_4_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_4_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_4 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_4_words[(int)value -
+                                                                                        1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_PRIORITY_4_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_4
+bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_4_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_4)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_4_words, 10);
+}
+
+/** The words of `priority-1` of `ltm/profile/mr-ratelimit/action-ingress/limit-100`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_1 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_1_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_1_NONE,      /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_1_DELAY_25,  /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_1_DELAY_50,  /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_1_DELAY_100, /**< `delay-100`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_1_RETURN_25, /**< `return-25`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_1_RETURN_50, /**< `return-50`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_1_RETURN_100, /**< `return-100`
+                                                                                    */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_1_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_1_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_1_DROP_100, /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_1;
+
+static const char *const
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_1_words[] = {
+        "none",      "delay-25",   "delay-50", "delay-100", "return-25",
+        "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_1_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_1_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_1 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_1_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_1_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_1
+bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_1_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_1)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_1_words, 10);
+}
+
+/** The words of `priority-2` of `ltm/profile/mr-ratelimit/action-ingress/limit-100`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_2 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_2_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_2_NONE,      /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_2_DELAY_25,  /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_2_DELAY_50,  /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_2_DELAY_100, /**< `delay-100`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_2_RETURN_25, /**< `return-25`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_2_RETURN_50, /**< `return-50`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_2_RETURN_100, /**< `return-100`
+                                                                                    */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_2_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_2_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_2_DROP_100, /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_2;
+
+static const char *const
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_2_words[] = {
+        "none",      "delay-25",   "delay-50", "delay-100", "return-25",
+        "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_2_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_2_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_2 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_2_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_2_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_2
+bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_2_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_2)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_2_words, 10);
+}
+
+/** The words of `priority-3` of `ltm/profile/mr-ratelimit/action-ingress/limit-100`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_3 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_3_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_3_NONE,      /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_3_DELAY_25,  /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_3_DELAY_50,  /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_3_DELAY_100, /**< `delay-100`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_3_RETURN_25, /**< `return-25`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_3_RETURN_50, /**< `return-50`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_3_RETURN_100, /**< `return-100`
+                                                                                    */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_3_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_3_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_3_DROP_100, /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_3;
+
+static const char *const
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_3_words[] = {
+        "none",      "delay-25",   "delay-50", "delay-100", "return-25",
+        "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_3_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_3_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_3 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_3_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_3_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_3
+bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_3_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_3)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_3_words, 10);
+}
+
+/** The words of `priority-4` of `ltm/profile/mr-ratelimit/action-ingress/limit-100`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_4 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_4_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_4_NONE,      /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_4_DELAY_25,  /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_4_DELAY_50,  /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_4_DELAY_100, /**< `delay-100`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_4_RETURN_25, /**< `return-25`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_4_RETURN_50, /**< `return-50`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_4_RETURN_100, /**< `return-100`
+                                                                                    */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_4_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_4_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_4_DROP_100, /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_4;
+
+static const char *const
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_4_words[] = {
+        "none",      "delay-25",   "delay-50", "delay-100", "return-25",
+        "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_4_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_4_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_4 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_4_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_PRIORITY_4_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_4
+bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_4_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_4)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_4_words, 10);
+}
+
+/** The words of `priority-1` of `ltm/profile/mr-ratelimit/action-ingress/limit-50`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_1 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_1_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_1_NONE,      /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_1_DELAY_25,  /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_1_DELAY_50,  /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_1_DELAY_100, /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_1_RETURN_25, /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_1_RETURN_50, /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_1_RETURN_100, /**< `return-100`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_1_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_1_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_1_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_1;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_1_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_1_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_1_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_1 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_1_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_1_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_1
+bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_1_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_1)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_1_words, 10);
+}
+
+/** The words of `priority-2` of `ltm/profile/mr-ratelimit/action-ingress/limit-50`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_2 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_2_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_2_NONE,      /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_2_DELAY_25,  /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_2_DELAY_50,  /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_2_DELAY_100, /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_2_RETURN_25, /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_2_RETURN_50, /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_2_RETURN_100, /**< `return-100`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_2_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_2_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_2_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_2;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_2_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_2_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_2_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_2 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_2_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_2_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_2
+bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_2_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_2)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_2_words, 10);
+}
+
+/** The words of `priority-3` of `ltm/profile/mr-ratelimit/action-ingress/limit-50`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_3 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_3_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_3_NONE,      /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_3_DELAY_25,  /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_3_DELAY_50,  /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_3_DELAY_100, /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_3_RETURN_25, /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_3_RETURN_50, /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_3_RETURN_100, /**< `return-100`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_3_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_3_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_3_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_3;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_3_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_3_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_3_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_3 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_3_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_3_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_3
+bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_3_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_3)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_3_words, 10);
+}
+
+/** The words of `priority-4` of `ltm/profile/mr-ratelimit/action-ingress/limit-50`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_4 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_4_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_4_NONE,      /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_4_DELAY_25,  /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_4_DELAY_50,  /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_4_DELAY_100, /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_4_RETURN_25, /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_4_RETURN_50, /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_4_RETURN_100, /**< `return-100`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_4_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_4_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_4_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_4;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_4_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_4_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_4_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_4 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_4_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_PRIORITY_4_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_4
+bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_4_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_4)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_4_words, 10);
+}
+
+/** The words of `priority-1` of `ltm/profile/mr-ratelimit/action-ingress/limit-75`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_1 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_1_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_1_NONE,      /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_1_DELAY_25,  /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_1_DELAY_50,  /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_1_DELAY_100, /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_1_RETURN_25, /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_1_RETURN_50, /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_1_RETURN_100, /**< `return-100`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_1_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_1_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_1_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_1;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_1_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_1_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_1_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_1 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_1_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_1_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_1
+bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_1_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_1)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_1_words, 10);
+}
+
+/** The words of `priority-2` of `ltm/profile/mr-ratelimit/action-ingress/limit-75`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_2 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_2_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_2_NONE,      /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_2_DELAY_25,  /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_2_DELAY_50,  /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_2_DELAY_100, /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_2_RETURN_25, /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_2_RETURN_50, /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_2_RETURN_100, /**< `return-100`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_2_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_2_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_2_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_2;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_2_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_2_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_2_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_2 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_2_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_2_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_2
+bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_2_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_2)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_2_words, 10);
+}
+
+/** The words of `priority-3` of `ltm/profile/mr-ratelimit/action-ingress/limit-75`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_3 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_3_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_3_NONE,      /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_3_DELAY_25,  /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_3_DELAY_50,  /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_3_DELAY_100, /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_3_RETURN_25, /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_3_RETURN_50, /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_3_RETURN_100, /**< `return-100`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_3_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_3_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_3_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_3;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_3_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_3_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_3_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_3 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_3_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_3_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_3
+bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_3_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_3)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_3_words, 10);
+}
+
+/** The words of `priority-4` of `ltm/profile/mr-ratelimit/action-ingress/limit-75`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_4 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_4_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_4_NONE,      /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_4_DELAY_25,  /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_4_DELAY_50,  /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_4_DELAY_100, /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_4_RETURN_25, /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_4_RETURN_50, /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_4_RETURN_100, /**< `return-100`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_4_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_4_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_4_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_4;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_4_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_4_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_4_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_4 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_4_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_PRIORITY_4_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_4
+bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_4_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_4)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_4_words, 10);
+}
+
+/** The words of `priority-1` of `ltm/profile/mr-ratelimit/action-ingress/limit-90`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_1 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_1_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_1_NONE,      /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_1_DELAY_25,  /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_1_DELAY_50,  /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_1_DELAY_100, /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_1_RETURN_25, /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_1_RETURN_50, /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_1_RETURN_100, /**< `return-100`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_1_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_1_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_1_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_1;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_1_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_1_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_1_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_1 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_1_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_1_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_1
+bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_1_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_1)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_1_words, 10);
+}
+
+/** The words of `priority-2` of `ltm/profile/mr-ratelimit/action-ingress/limit-90`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_2 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_2_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_2_NONE,      /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_2_DELAY_25,  /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_2_DELAY_50,  /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_2_DELAY_100, /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_2_RETURN_25, /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_2_RETURN_50, /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_2_RETURN_100, /**< `return-100`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_2_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_2_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_2_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_2;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_2_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_2_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_2_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_2 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_2_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_2_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_2
+bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_2_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_2)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_2_words, 10);
+}
+
+/** The words of `priority-3` of `ltm/profile/mr-ratelimit/action-ingress/limit-90`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_3 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_3_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_3_NONE,      /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_3_DELAY_25,  /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_3_DELAY_50,  /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_3_DELAY_100, /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_3_RETURN_25, /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_3_RETURN_50, /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_3_RETURN_100, /**< `return-100`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_3_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_3_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_3_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_3;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_3_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_3_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_3_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_3 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_3_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_3_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_3
+bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_3_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_3)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_3_words, 10);
+}
+
+/** The words of `priority-4` of `ltm/profile/mr-ratelimit/action-ingress/limit-90`. */
+typedef enum bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_4 {
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_4_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_4_NONE,      /**< `none` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_4_DELAY_25,  /**< `delay-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_4_DELAY_50,  /**< `delay-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_4_DELAY_100, /**< `delay-100` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_4_RETURN_25, /**< `return-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_4_RETURN_50, /**< `return-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_4_RETURN_100, /**< `return-100`
+                                                                                   */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_4_DROP_25,    /**< `drop-25` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_4_DROP_50,    /**< `drop-50` */
+    BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_4_DROP_100,   /**< `drop-100` */
+} bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_4;
+
+static const char *const bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_4_words[] =
+    {"none",      "delay-25",   "delay-50", "delay-100", "return-25",
+     "return-50", "return-100", "drop-25",  "drop-50",   "drop-100"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_4_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_4_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_4 value) {
+    return (int)value > 0 && (int)value <= 10
+               ? bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_4_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_PRIORITY_4_UNRECOGNISED. */
+static inline bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_4
+bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_4_from(const char *text) {
+    return (bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_4)bigip_model_word(
+        text, bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_4_words, 10);
 }
 
 /** The words of `netflow-version` of `ltm/profile/netflow`. */
@@ -6036,6 +8227,134 @@ bigip_ltm_profile_tdr_filter_traffic_direction_from(const char *text) {
         text, bigip_ltm_profile_tdr_filter_traffic_direction_words, 3);
 }
 
+/** The words of `cmp-operator` of `ltm/profile/tdr/filters/condition-pattern-1`. */
+typedef enum bigip_ltm_profile_tdr_filter_condition_pattern_1_cmp_operator {
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_1_CMP_OPERATOR_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_1_CMP_OPERATOR_CONTAINS,    /**< `contains` */
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_1_CMP_OPERATOR_ENDS_WITH,   /**< `ends-with` */
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_1_CMP_OPERATOR_EQUAL,       /**< `equal` */
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_1_CMP_OPERATOR_NONE,        /**< `none` */
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_1_CMP_OPERATOR_NOT_EQUAL,   /**< `not-equal` */
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_1_CMP_OPERATOR_STARTS_WITH, /**< `starts-with` */
+} bigip_ltm_profile_tdr_filter_condition_pattern_1_cmp_operator;
+
+static const char *const bigip_ltm_profile_tdr_filter_condition_pattern_1_cmp_operator_words[] = {
+    "contains", "ends-with", "equal", "none", "not-equal", "starts-with"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_1_CMP_OPERATOR_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_tdr_filter_condition_pattern_1_cmp_operator_text(
+    bigip_ltm_profile_tdr_filter_condition_pattern_1_cmp_operator value) {
+    return (int)value > 0 && (int)value <= 6
+               ? bigip_ltm_profile_tdr_filter_condition_pattern_1_cmp_operator_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_1_CMP_OPERATOR_UNRECOGNISED. */
+static inline bigip_ltm_profile_tdr_filter_condition_pattern_1_cmp_operator
+bigip_ltm_profile_tdr_filter_condition_pattern_1_cmp_operator_from(const char *text) {
+    return (bigip_ltm_profile_tdr_filter_condition_pattern_1_cmp_operator)bigip_model_word(
+        text, bigip_ltm_profile_tdr_filter_condition_pattern_1_cmp_operator_words, 6);
+}
+
+/** The words of `cmp-operator` of `ltm/profile/tdr/filters/condition-pattern-2`. */
+typedef enum bigip_ltm_profile_tdr_filter_condition_pattern_2_cmp_operator {
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_2_CMP_OPERATOR_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_2_CMP_OPERATOR_CONTAINS,    /**< `contains` */
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_2_CMP_OPERATOR_ENDS_WITH,   /**< `ends-with` */
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_2_CMP_OPERATOR_EQUAL,       /**< `equal` */
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_2_CMP_OPERATOR_NONE,        /**< `none` */
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_2_CMP_OPERATOR_NOT_EQUAL,   /**< `not-equal` */
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_2_CMP_OPERATOR_STARTS_WITH, /**< `starts-with` */
+} bigip_ltm_profile_tdr_filter_condition_pattern_2_cmp_operator;
+
+static const char *const bigip_ltm_profile_tdr_filter_condition_pattern_2_cmp_operator_words[] = {
+    "contains", "ends-with", "equal", "none", "not-equal", "starts-with"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_2_CMP_OPERATOR_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_tdr_filter_condition_pattern_2_cmp_operator_text(
+    bigip_ltm_profile_tdr_filter_condition_pattern_2_cmp_operator value) {
+    return (int)value > 0 && (int)value <= 6
+               ? bigip_ltm_profile_tdr_filter_condition_pattern_2_cmp_operator_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_2_CMP_OPERATOR_UNRECOGNISED. */
+static inline bigip_ltm_profile_tdr_filter_condition_pattern_2_cmp_operator
+bigip_ltm_profile_tdr_filter_condition_pattern_2_cmp_operator_from(const char *text) {
+    return (bigip_ltm_profile_tdr_filter_condition_pattern_2_cmp_operator)bigip_model_word(
+        text, bigip_ltm_profile_tdr_filter_condition_pattern_2_cmp_operator_words, 6);
+}
+
+/** The words of `cmp-operator` of `ltm/profile/tdr/filters/condition-pattern-3`. */
+typedef enum bigip_ltm_profile_tdr_filter_condition_pattern_3_cmp_operator {
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_3_CMP_OPERATOR_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_3_CMP_OPERATOR_CONTAINS,    /**< `contains` */
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_3_CMP_OPERATOR_ENDS_WITH,   /**< `ends-with` */
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_3_CMP_OPERATOR_EQUAL,       /**< `equal` */
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_3_CMP_OPERATOR_NONE,        /**< `none` */
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_3_CMP_OPERATOR_NOT_EQUAL,   /**< `not-equal` */
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_3_CMP_OPERATOR_STARTS_WITH, /**< `starts-with` */
+} bigip_ltm_profile_tdr_filter_condition_pattern_3_cmp_operator;
+
+static const char *const bigip_ltm_profile_tdr_filter_condition_pattern_3_cmp_operator_words[] = {
+    "contains", "ends-with", "equal", "none", "not-equal", "starts-with"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_3_CMP_OPERATOR_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_tdr_filter_condition_pattern_3_cmp_operator_text(
+    bigip_ltm_profile_tdr_filter_condition_pattern_3_cmp_operator value) {
+    return (int)value > 0 && (int)value <= 6
+               ? bigip_ltm_profile_tdr_filter_condition_pattern_3_cmp_operator_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_3_CMP_OPERATOR_UNRECOGNISED. */
+static inline bigip_ltm_profile_tdr_filter_condition_pattern_3_cmp_operator
+bigip_ltm_profile_tdr_filter_condition_pattern_3_cmp_operator_from(const char *text) {
+    return (bigip_ltm_profile_tdr_filter_condition_pattern_3_cmp_operator)bigip_model_word(
+        text, bigip_ltm_profile_tdr_filter_condition_pattern_3_cmp_operator_words, 6);
+}
+
+/** The words of `cmp-operator` of `ltm/profile/tdr/filters/condition-pattern-4`. */
+typedef enum bigip_ltm_profile_tdr_filter_condition_pattern_4_cmp_operator {
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_4_CMP_OPERATOR_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_4_CMP_OPERATOR_CONTAINS,    /**< `contains` */
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_4_CMP_OPERATOR_ENDS_WITH,   /**< `ends-with` */
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_4_CMP_OPERATOR_EQUAL,       /**< `equal` */
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_4_CMP_OPERATOR_NONE,        /**< `none` */
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_4_CMP_OPERATOR_NOT_EQUAL,   /**< `not-equal` */
+    BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_4_CMP_OPERATOR_STARTS_WITH, /**< `starts-with` */
+} bigip_ltm_profile_tdr_filter_condition_pattern_4_cmp_operator;
+
+static const char *const bigip_ltm_profile_tdr_filter_condition_pattern_4_cmp_operator_words[] = {
+    "contains", "ends-with", "equal", "none", "not-equal", "starts-with"};
+
+/** The word of a value, or NULL for
+ * BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_4_CMP_OPERATOR_UNRECOGNISED. */
+static inline const char *bigip_ltm_profile_tdr_filter_condition_pattern_4_cmp_operator_text(
+    bigip_ltm_profile_tdr_filter_condition_pattern_4_cmp_operator value) {
+    return (int)value > 0 && (int)value <= 6
+               ? bigip_ltm_profile_tdr_filter_condition_pattern_4_cmp_operator_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_4_CMP_OPERATOR_UNRECOGNISED. */
+static inline bigip_ltm_profile_tdr_filter_condition_pattern_4_cmp_operator
+bigip_ltm_profile_tdr_filter_condition_pattern_4_cmp_operator_from(const char *text) {
+    return (bigip_ltm_profile_tdr_filter_condition_pattern_4_cmp_operator)bigip_model_word(
+        text, bigip_ltm_profile_tdr_filter_condition_pattern_4_cmp_operator_words, 6);
+}
+
 /** The words of `ip-df-mode` of `ltm/profile/udp`. */
 typedef enum bigip_ltm_profile_udp_ip_df_mode {
     BIGIP_LTM_PROFILE_UDP_IP_DF_MODE_UNRECOGNISED =
@@ -6537,6 +8856,32 @@ bigip_ltm_virtual_address_server_scope_from(const char *text) {
         text, bigip_ltm_virtual_address_server_scope_words, 3);
 }
 
+/** The words of `context` of `ltm/virtual/clone-pools`. */
+typedef enum bigip_ltm_virtual_clone_pool_context {
+    BIGIP_LTM_VIRTUAL_CLONE_POOL_CONTEXT_UNRECOGNISED =
+        0,                                           /**< A word that this version does not know. */
+    BIGIP_LTM_VIRTUAL_CLONE_POOL_CONTEXT_CLIENTSIDE, /**< `clientside` */
+    BIGIP_LTM_VIRTUAL_CLONE_POOL_CONTEXT_SERVERSIDE, /**< `serverside` */
+} bigip_ltm_virtual_clone_pool_context;
+
+static const char *const bigip_ltm_virtual_clone_pool_context_words[] = {"clientside",
+                                                                         "serverside"};
+
+/** The word of a value, or NULL for BIGIP_LTM_VIRTUAL_CLONE_POOL_CONTEXT_UNRECOGNISED. */
+static inline const char *
+bigip_ltm_virtual_clone_pool_context_text(bigip_ltm_virtual_clone_pool_context value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_ltm_virtual_clone_pool_context_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_VIRTUAL_CLONE_POOL_CONTEXT_UNRECOGNISED. */
+static inline bigip_ltm_virtual_clone_pool_context
+bigip_ltm_virtual_clone_pool_context_from(const char *text) {
+    return (bigip_ltm_virtual_clone_pool_context)bigip_model_word(
+        text, bigip_ltm_virtual_clone_pool_context_words, 2);
+}
+
 /** The changes to one `ltm/virtual/policies` in a transaction. */
 typedef struct bigip_ltm_virtual_policy_edit {
     bigip_edit edit; /**< Where the changes go. */
@@ -6573,6 +8918,35 @@ bigip_ltm_virtual_profile_context_from(const char *text) {
 typedef struct bigip_ltm_virtual_profile_edit {
     bigip_edit edit; /**< Where the changes go. */
 } bigip_ltm_virtual_profile_edit;
+
+/** The words of `type` of `ltm/virtual/source-address-translation`. */
+typedef enum bigip_ltm_virtual_source_address_translation_type {
+    BIGIP_LTM_VIRTUAL_SOURCE_ADDRESS_TRANSLATION_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_LTM_VIRTUAL_SOURCE_ADDRESS_TRANSLATION_TYPE_AUTOMAP, /**< `automap` */
+    BIGIP_LTM_VIRTUAL_SOURCE_ADDRESS_TRANSLATION_TYPE_LSN,     /**< `lsn` */
+    BIGIP_LTM_VIRTUAL_SOURCE_ADDRESS_TRANSLATION_TYPE_SNAT,    /**< `snat` */
+    BIGIP_LTM_VIRTUAL_SOURCE_ADDRESS_TRANSLATION_TYPE_NONE,    /**< `none` */
+} bigip_ltm_virtual_source_address_translation_type;
+
+static const char *const bigip_ltm_virtual_source_address_translation_type_words[] = {
+    "automap", "lsn", "snat", "none"};
+
+/** The word of a value, or NULL for BIGIP_LTM_VIRTUAL_SOURCE_ADDRESS_TRANSLATION_TYPE_UNRECOGNISED.
+ */
+static inline const char *bigip_ltm_virtual_source_address_translation_type_text(
+    bigip_ltm_virtual_source_address_translation_type value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_ltm_virtual_source_address_translation_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_LTM_VIRTUAL_SOURCE_ADDRESS_TRANSLATION_TYPE_UNRECOGNISED. */
+static inline bigip_ltm_virtual_source_address_translation_type
+bigip_ltm_virtual_source_address_translation_type_from(const char *text) {
+    return (bigip_ltm_virtual_source_address_translation_type)bigip_model_word(
+        text, bigip_ltm_virtual_source_address_translation_type_words, 4);
+}
 
 // ltm
 
@@ -6666,6 +9040,198 @@ static inline bigip_got
 bigip_ltm_alg_log_profile_get_tm_partition_name(bigip_ltm_alg_log_profile object,
                                                 const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
+}
+/** end-control-channel. */
+static inline bigip_got bigip_ltm_alg_log_profile_get_end_control_channel(
+    bigip_ltm_alg_log_profile object, bigip_ltm_alg_log_profile_end_control_channel *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "end-control-channel",
+                             "ltm/alg-log-profile/end-control-channel", NULL, &block->object,
+                             error);
+}
+/** end-data-channel. */
+static inline bigip_got
+bigip_ltm_alg_log_profile_get_end_data_channel(bigip_ltm_alg_log_profile object,
+                                               bigip_ltm_alg_log_profile_end_data_channel *block,
+                                               bigip_error **error) {
+    return bigip_model_block(object.object, "end-data-channel",
+                             "ltm/alg-log-profile/end-data-channel", NULL, &block->object, error);
+}
+/** inbound-transaction. */
+static inline bigip_got bigip_ltm_alg_log_profile_get_inbound_transaction(
+    bigip_ltm_alg_log_profile object, bigip_ltm_alg_log_profile_inbound_transaction *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "inbound-transaction",
+                             "ltm/alg-log-profile/inbound-transaction", NULL, &block->object,
+                             error);
+}
+/** start-control-channel. */
+static inline bigip_got bigip_ltm_alg_log_profile_get_start_control_channel(
+    bigip_ltm_alg_log_profile object, bigip_ltm_alg_log_profile_start_control_channel *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "start-control-channel",
+                             "ltm/alg-log-profile/start-control-channel", NULL, &block->object,
+                             error);
+}
+/** start-data-channel. */
+static inline bigip_got bigip_ltm_alg_log_profile_get_start_data_channel(
+    bigip_ltm_alg_log_profile object, bigip_ltm_alg_log_profile_start_data_channel *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "start-data-channel",
+                             "ltm/alg-log-profile/start-data-channel", NULL, &block->object, error);
+}
+
+// ltm/alg-log-profile/end-control-channel
+
+/** The kind `ltm/alg-log-profile/end-control-channel`. */
+#define BIGIP_LTM_ALG_LOG_PROFILE_END_CONTROL_CHANNEL_KIND "ltm/alg-log-profile/end-control-channel"
+/** The access to `ltm/alg-log-profile/end-control-channel`: `read`. */
+#define BIGIP_LTM_ALG_LOG_PROFILE_END_CONTROL_CHANNEL_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/alg-log-profile/end-control-channel`. */
+static inline bool bigip_ltm_alg_log_profile_end_control_channel_of(
+    bigip_object any, bigip_ltm_alg_log_profile_end_control_channel *object) {
+    return bigip_model_of(any, "ltm/alg-log-profile/end-control-channel", &object->object);
+}
+/** The word of `action`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_alg_log_profile_end_control_channel_get_action_text(
+    bigip_ltm_alg_log_profile_end_control_channel object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "action", value, error);
+}
+/** action. Default: `disabled`. */
+static inline bigip_got bigip_ltm_alg_log_profile_end_control_channel_get_action(
+    bigip_ltm_alg_log_profile_end_control_channel object,
+    bigip_ltm_alg_log_profile_end_control_channel_action *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_alg_log_profile_end_control_channel_get_action_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_alg_log_profile_end_control_channel_action_from(text);
+    return got;
+}
+/** elements. */
+static inline bigip_got bigip_ltm_alg_log_profile_end_control_channel_get_elements(
+    bigip_ltm_alg_log_profile_end_control_channel object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "elements", value, error);
+}
+
+// ltm/alg-log-profile/end-data-channel
+
+/** The kind `ltm/alg-log-profile/end-data-channel`. */
+#define BIGIP_LTM_ALG_LOG_PROFILE_END_DATA_CHANNEL_KIND "ltm/alg-log-profile/end-data-channel"
+/** The access to `ltm/alg-log-profile/end-data-channel`: `read`. */
+#define BIGIP_LTM_ALG_LOG_PROFILE_END_DATA_CHANNEL_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/alg-log-profile/end-data-channel`. */
+static inline bool
+bigip_ltm_alg_log_profile_end_data_channel_of(bigip_object any,
+                                              bigip_ltm_alg_log_profile_end_data_channel *object) {
+    return bigip_model_of(any, "ltm/alg-log-profile/end-data-channel", &object->object);
+}
+/** The word of `action`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_alg_log_profile_end_data_channel_get_action_text(
+    bigip_ltm_alg_log_profile_end_data_channel object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "action", value, error);
+}
+/** action. Default: `disabled`. */
+static inline bigip_got bigip_ltm_alg_log_profile_end_data_channel_get_action(
+    bigip_ltm_alg_log_profile_end_data_channel object,
+    bigip_ltm_alg_log_profile_end_data_channel_action *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_alg_log_profile_end_data_channel_get_action_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_alg_log_profile_end_data_channel_action_from(text);
+    return got;
+}
+/** elements. */
+static inline bigip_got bigip_ltm_alg_log_profile_end_data_channel_get_elements(
+    bigip_ltm_alg_log_profile_end_data_channel object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "elements", value, error);
+}
+
+// ltm/alg-log-profile/inbound-transaction
+
+/** The kind `ltm/alg-log-profile/inbound-transaction`. */
+#define BIGIP_LTM_ALG_LOG_PROFILE_INBOUND_TRANSACTION_KIND "ltm/alg-log-profile/inbound-transaction"
+/** The access to `ltm/alg-log-profile/inbound-transaction`: `read`. */
+#define BIGIP_LTM_ALG_LOG_PROFILE_INBOUND_TRANSACTION_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/alg-log-profile/inbound-transaction`. */
+static inline bool bigip_ltm_alg_log_profile_inbound_transaction_of(
+    bigip_object any, bigip_ltm_alg_log_profile_inbound_transaction *object) {
+    return bigip_model_of(any, "ltm/alg-log-profile/inbound-transaction", &object->object);
+}
+/** action. Default: `disabled`. */
+static inline bigip_got bigip_ltm_alg_log_profile_inbound_transaction_get_action(
+    bigip_ltm_alg_log_profile_inbound_transaction object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "action", value, error);
+}
+
+// ltm/alg-log-profile/start-control-channel
+
+/** The kind `ltm/alg-log-profile/start-control-channel`. */
+#define BIGIP_LTM_ALG_LOG_PROFILE_START_CONTROL_CHANNEL_KIND                                       \
+    "ltm/alg-log-profile/start-control-channel"
+/** The access to `ltm/alg-log-profile/start-control-channel`: `read`. */
+#define BIGIP_LTM_ALG_LOG_PROFILE_START_CONTROL_CHANNEL_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/alg-log-profile/start-control-channel`. */
+static inline bool bigip_ltm_alg_log_profile_start_control_channel_of(
+    bigip_object any, bigip_ltm_alg_log_profile_start_control_channel *object) {
+    return bigip_model_of(any, "ltm/alg-log-profile/start-control-channel", &object->object);
+}
+/** The word of `action`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_alg_log_profile_start_control_channel_get_action_text(
+    bigip_ltm_alg_log_profile_start_control_channel object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "action", value, error);
+}
+/** action. Default: `disabled`. */
+static inline bigip_got bigip_ltm_alg_log_profile_start_control_channel_get_action(
+    bigip_ltm_alg_log_profile_start_control_channel object,
+    bigip_ltm_alg_log_profile_start_control_channel_action *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_alg_log_profile_start_control_channel_get_action_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_alg_log_profile_start_control_channel_action_from(text);
+    return got;
+}
+/** elements. */
+static inline bigip_got bigip_ltm_alg_log_profile_start_control_channel_get_elements(
+    bigip_ltm_alg_log_profile_start_control_channel object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "elements", value, error);
+}
+
+// ltm/alg-log-profile/start-data-channel
+
+/** The kind `ltm/alg-log-profile/start-data-channel`. */
+#define BIGIP_LTM_ALG_LOG_PROFILE_START_DATA_CHANNEL_KIND "ltm/alg-log-profile/start-data-channel"
+/** The access to `ltm/alg-log-profile/start-data-channel`: `read`. */
+#define BIGIP_LTM_ALG_LOG_PROFILE_START_DATA_CHANNEL_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/alg-log-profile/start-data-channel`. */
+static inline bool bigip_ltm_alg_log_profile_start_data_channel_of(
+    bigip_object any, bigip_ltm_alg_log_profile_start_data_channel *object) {
+    return bigip_model_of(any, "ltm/alg-log-profile/start-data-channel", &object->object);
+}
+/** The word of `action`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_alg_log_profile_start_data_channel_get_action_text(
+    bigip_ltm_alg_log_profile_start_data_channel object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "action", value, error);
+}
+/** action. Default: `disabled`. */
+static inline bigip_got bigip_ltm_alg_log_profile_start_data_channel_get_action(
+    bigip_ltm_alg_log_profile_start_data_channel object,
+    bigip_ltm_alg_log_profile_start_data_channel_action *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_alg_log_profile_start_data_channel_get_action_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_alg_log_profile_start_data_channel_action_from(text);
+    return got;
+}
+/** elements. */
+static inline bigip_got bigip_ltm_alg_log_profile_start_data_channel_get_elements(
+    bigip_ltm_alg_log_profile_start_data_channel object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "elements", value, error);
 }
 
 // ltm/auth/crldp-server
@@ -9950,6 +12516,14 @@ bigip_ltm_data_group_external_get_type(bigip_ltm_data_group_external object,
         *value = bigip_ltm_data_group_external_type_from(text);
     return got;
 }
+/** records. */
+static inline bigip_got
+bigip_ltm_data_group_external_get_records(bigip_ltm_data_group_external object,
+                                          bigip_ltm_data_group_external_records *block,
+                                          bigip_error **error) {
+    return bigip_model_block(object.object, "records", "ltm/data-group/external/records", NULL,
+                             &block->object, error);
+}
 
 /** True, and the edit, if the key has the kind `ltm/data-group/external`. The edit borrows the
  * transaction and the key. */
@@ -10019,6 +12593,37 @@ static inline bigip_result
 bigip_ltm_data_group_external_clear_type(bigip_ltm_data_group_external_edit edit,
                                          bigip_error **error) {
     return bigip_model_clear(&edit.edit, "type", error);
+}
+
+// ltm/data-group/external/records
+
+/** The kind `ltm/data-group/external/records`. */
+#define BIGIP_LTM_DATA_GROUP_EXTERNAL_RECORDS_KIND "ltm/data-group/external/records"
+/** The access to `ltm/data-group/external/records`: `read`. */
+#define BIGIP_LTM_DATA_GROUP_EXTERNAL_RECORDS_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/data-group/external/records`. */
+static inline bool
+bigip_ltm_data_group_external_records_of(bigip_object any,
+                                         bigip_ltm_data_group_external_records *object) {
+    return bigip_model_of(any, "ltm/data-group/external/records", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_ltm_data_group_external_records_get_app_service(bigip_ltm_data_group_external_records object,
+                                                      bigip_sys_application_service *target,
+                                                      bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_data_group_external_records_get_app_service_name(
+    bigip_ltm_data_group_external_records object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** data. */
+static inline bigip_got
+bigip_ltm_data_group_external_records_get_data(bigip_ltm_data_group_external_records object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "data", value, error);
 }
 
 // ltm/data-group/internal
@@ -10796,6 +13401,112 @@ bigip_ltm_dns_cache_resolver_get_qname_minimisation(bigip_ltm_dns_cache_resolver
                                                     bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "qname-minimisation", value, error);
 }
+/** forward-zones. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_dns_cache_resolver_get_forward_zones(
+    bigip_ltm_dns_cache_resolver object, const char *name,
+    bigip_ltm_dns_cache_resolver_forward_zone *block, bigip_error **error) {
+    return bigip_model_block(object.object, "forward-zones", "ltm/dns/cache/resolver/forward-zones",
+                             name, &block->object, error);
+}
+/** forward-zones. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_ltm_dns_cache_resolver_next_forward_zones(bigip_ltm_dns_cache_resolver object, size_t *cursor,
+                                                bigip_ltm_dns_cache_resolver_forward_zone *block,
+                                                bigip_error **error) {
+    return bigip_model_next_block(object.object, "forward-zones",
+                                  "ltm/dns/cache/resolver/forward-zones", cursor, &block->object,
+                                  error);
+}
+/** response-policy-zones. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_dns_cache_resolver_get_response_policy_zones(
+    bigip_ltm_dns_cache_resolver object, const char *name,
+    bigip_ltm_dns_cache_resolver_response_policy_zone *block, bigip_error **error) {
+    return bigip_model_block(object.object, "response-policy-zones",
+                             "ltm/dns/cache/resolver/response-policy-zones", name, &block->object,
+                             error);
+}
+/** response-policy-zones. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_ltm_dns_cache_resolver_next_response_policy_zones(
+    bigip_ltm_dns_cache_resolver object, size_t *cursor,
+    bigip_ltm_dns_cache_resolver_response_policy_zone *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "response-policy-zones",
+                                  "ltm/dns/cache/resolver/response-policy-zones", cursor,
+                                  &block->object, error);
+}
+
+// ltm/dns/cache/resolver/forward-zones
+
+/** The kind `ltm/dns/cache/resolver/forward-zones`. */
+#define BIGIP_LTM_DNS_CACHE_RESOLVER_FORWARD_ZONE_KIND "ltm/dns/cache/resolver/forward-zones"
+/** The access to `ltm/dns/cache/resolver/forward-zones`: `read`. */
+#define BIGIP_LTM_DNS_CACHE_RESOLVER_FORWARD_ZONE_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/dns/cache/resolver/forward-zones`. */
+static inline bool
+bigip_ltm_dns_cache_resolver_forward_zone_of(bigip_object any,
+                                             bigip_ltm_dns_cache_resolver_forward_zone *object) {
+    return bigip_model_of(any, "ltm/dns/cache/resolver/forward-zones", &object->object);
+}
+/** nameservers. */
+static inline bigip_got bigip_ltm_dns_cache_resolver_forward_zone_get_nameservers(
+    bigip_ltm_dns_cache_resolver_forward_zone object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "nameservers", value, error);
+}
+
+// ltm/dns/cache/resolver/response-policy-zones
+
+/** The kind `ltm/dns/cache/resolver/response-policy-zones`. */
+#define BIGIP_LTM_DNS_CACHE_RESOLVER_RESPONSE_POLICY_ZONE_KIND                                     \
+    "ltm/dns/cache/resolver/response-policy-zones"
+/** The access to `ltm/dns/cache/resolver/response-policy-zones`: `read`. */
+#define BIGIP_LTM_DNS_CACHE_RESOLVER_RESPONSE_POLICY_ZONE_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/dns/cache/resolver/response-policy-zones`.
+ */
+static inline bool bigip_ltm_dns_cache_resolver_response_policy_zone_of(
+    bigip_object any, bigip_ltm_dns_cache_resolver_response_policy_zone *object) {
+    return bigip_model_of(any, "ltm/dns/cache/resolver/response-policy-zones", &object->object);
+}
+/** The word of `action`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_dns_cache_resolver_response_policy_zone_get_action_text(
+    bigip_ltm_dns_cache_resolver_response_policy_zone object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "action", value, error);
+}
+/** action. Default: `donotuse`. */
+static inline bigip_got bigip_ltm_dns_cache_resolver_response_policy_zone_get_action(
+    bigip_ltm_dns_cache_resolver_response_policy_zone object,
+    bigip_ltm_dns_cache_resolver_response_policy_zone_action *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_dns_cache_resolver_response_policy_zone_get_action_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_dns_cache_resolver_response_policy_zone_action_from(text);
+    return got;
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_dns_cache_resolver_response_policy_zone_get_app_service(
+    bigip_ltm_dns_cache_resolver_response_policy_zone object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_dns_cache_resolver_response_policy_zone_get_app_service_name(
+    bigip_ltm_dns_cache_resolver_response_policy_zone object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** logs-and-stats-only. Default: `no`. */
+static inline bigip_got bigip_ltm_dns_cache_resolver_response_policy_zone_get_logs_and_stats_only(
+    bigip_ltm_dns_cache_resolver_response_policy_zone object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "logs-and-stats-only", value, error);
+}
+/** walled-garden. */
+static inline bigip_got bigip_ltm_dns_cache_resolver_response_policy_zone_get_walled_garden(
+    bigip_ltm_dns_cache_resolver_response_policy_zone object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "walled-garden", value, error);
+}
 
 // ltm/dns/cache/transparent
 
@@ -10904,6 +13615,78 @@ static inline bigip_got
 bigip_ltm_dns_cache_transparent_get_description(bigip_ltm_dns_cache_transparent object,
                                                 const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "description", value, error);
+}
+/** response-policy-zones. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_dns_cache_transparent_get_response_policy_zones(
+    bigip_ltm_dns_cache_transparent object, const char *name,
+    bigip_ltm_dns_cache_transparent_response_policy_zone *block, bigip_error **error) {
+    return bigip_model_block(object.object, "response-policy-zones",
+                             "ltm/dns/cache/transparent/response-policy-zones", name,
+                             &block->object, error);
+}
+/** response-policy-zones. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_ltm_dns_cache_transparent_next_response_policy_zones(
+    bigip_ltm_dns_cache_transparent object, size_t *cursor,
+    bigip_ltm_dns_cache_transparent_response_policy_zone *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "response-policy-zones",
+                                  "ltm/dns/cache/transparent/response-policy-zones", cursor,
+                                  &block->object, error);
+}
+
+// ltm/dns/cache/transparent/response-policy-zones
+
+/** The kind `ltm/dns/cache/transparent/response-policy-zones`. */
+#define BIGIP_LTM_DNS_CACHE_TRANSPARENT_RESPONSE_POLICY_ZONE_KIND                                  \
+    "ltm/dns/cache/transparent/response-policy-zones"
+/** The access to `ltm/dns/cache/transparent/response-policy-zones`: `read`. */
+#define BIGIP_LTM_DNS_CACHE_TRANSPARENT_RESPONSE_POLICY_ZONE_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/dns/cache/transparent/response-policy-zones`. */
+static inline bool bigip_ltm_dns_cache_transparent_response_policy_zone_of(
+    bigip_object any, bigip_ltm_dns_cache_transparent_response_policy_zone *object) {
+    return bigip_model_of(any, "ltm/dns/cache/transparent/response-policy-zones", &object->object);
+}
+/** The word of `action`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_dns_cache_transparent_response_policy_zone_get_action_text(
+    bigip_ltm_dns_cache_transparent_response_policy_zone object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "action", value, error);
+}
+/** action. Default: `donotuse`. */
+static inline bigip_got bigip_ltm_dns_cache_transparent_response_policy_zone_get_action(
+    bigip_ltm_dns_cache_transparent_response_policy_zone object,
+    bigip_ltm_dns_cache_transparent_response_policy_zone_action *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_dns_cache_transparent_response_policy_zone_get_action_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_dns_cache_transparent_response_policy_zone_action_from(text);
+    return got;
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_dns_cache_transparent_response_policy_zone_get_app_service(
+    bigip_ltm_dns_cache_transparent_response_policy_zone object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_dns_cache_transparent_response_policy_zone_get_app_service_name(
+    bigip_ltm_dns_cache_transparent_response_policy_zone object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** logs-and-stats-only. Default: `no`. */
+static inline bigip_got
+bigip_ltm_dns_cache_transparent_response_policy_zone_get_logs_and_stats_only(
+    bigip_ltm_dns_cache_transparent_response_policy_zone object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "logs-and-stats-only", value, error);
+}
+/** walled-garden. */
+static inline bigip_got bigip_ltm_dns_cache_transparent_response_policy_zone_get_walled_garden(
+    bigip_ltm_dns_cache_transparent_response_policy_zone object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "walled-garden", value, error);
 }
 
 // ltm/dns/cache/validating-resolver
@@ -11136,6 +13919,123 @@ bigip_ltm_dns_cache_validating_resolver_get_prefetch(bigip_ltm_dns_cache_validat
 static inline bigip_got bigip_ltm_dns_cache_validating_resolver_get_qname_minimisation(
     bigip_ltm_dns_cache_validating_resolver object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "qname-minimisation", value, error);
+}
+/** forward-zones. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_dns_cache_validating_resolver_get_forward_zones(
+    bigip_ltm_dns_cache_validating_resolver object, const char *name,
+    bigip_ltm_dns_cache_validating_resolver_forward_zone *block, bigip_error **error) {
+    return bigip_model_block(object.object, "forward-zones",
+                             "ltm/dns/cache/validating-resolver/forward-zones", name,
+                             &block->object, error);
+}
+/** forward-zones. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_ltm_dns_cache_validating_resolver_next_forward_zones(
+    bigip_ltm_dns_cache_validating_resolver object, size_t *cursor,
+    bigip_ltm_dns_cache_validating_resolver_forward_zone *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "forward-zones",
+                                  "ltm/dns/cache/validating-resolver/forward-zones", cursor,
+                                  &block->object, error);
+}
+/** response-policy-zones. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_dns_cache_validating_resolver_get_response_policy_zones(
+    bigip_ltm_dns_cache_validating_resolver object, const char *name,
+    bigip_ltm_dns_cache_validating_resolver_response_policy_zone *block, bigip_error **error) {
+    return bigip_model_block(object.object, "response-policy-zones",
+                             "ltm/dns/cache/validating-resolver/response-policy-zones", name,
+                             &block->object, error);
+}
+/** response-policy-zones. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_ltm_dns_cache_validating_resolver_next_response_policy_zones(
+    bigip_ltm_dns_cache_validating_resolver object, size_t *cursor,
+    bigip_ltm_dns_cache_validating_resolver_response_policy_zone *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "response-policy-zones",
+                                  "ltm/dns/cache/validating-resolver/response-policy-zones", cursor,
+                                  &block->object, error);
+}
+
+// ltm/dns/cache/validating-resolver/forward-zones
+
+/** The kind `ltm/dns/cache/validating-resolver/forward-zones`. */
+#define BIGIP_LTM_DNS_CACHE_VALIDATING_RESOLVER_FORWARD_ZONE_KIND                                  \
+    "ltm/dns/cache/validating-resolver/forward-zones"
+/** The access to `ltm/dns/cache/validating-resolver/forward-zones`: `read`. */
+#define BIGIP_LTM_DNS_CACHE_VALIDATING_RESOLVER_FORWARD_ZONE_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/dns/cache/validating-resolver/forward-zones`. */
+static inline bool bigip_ltm_dns_cache_validating_resolver_forward_zone_of(
+    bigip_object any, bigip_ltm_dns_cache_validating_resolver_forward_zone *object) {
+    return bigip_model_of(any, "ltm/dns/cache/validating-resolver/forward-zones", &object->object);
+}
+/** nameservers. */
+static inline bigip_got bigip_ltm_dns_cache_validating_resolver_forward_zone_get_nameservers(
+    bigip_ltm_dns_cache_validating_resolver_forward_zone object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "nameservers", value, error);
+}
+
+// ltm/dns/cache/validating-resolver/response-policy-zones
+
+/** The kind `ltm/dns/cache/validating-resolver/response-policy-zones`. */
+#define BIGIP_LTM_DNS_CACHE_VALIDATING_RESOLVER_RESPONSE_POLICY_ZONE_KIND                          \
+    "ltm/dns/cache/validating-resolver/response-policy-zones"
+/** The access to `ltm/dns/cache/validating-resolver/response-policy-zones`: `read`. */
+#define BIGIP_LTM_DNS_CACHE_VALIDATING_RESOLVER_RESPONSE_POLICY_ZONE_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/dns/cache/validating-resolver/response-policy-zones`. */
+static inline bool bigip_ltm_dns_cache_validating_resolver_response_policy_zone_of(
+    bigip_object any, bigip_ltm_dns_cache_validating_resolver_response_policy_zone *object) {
+    return bigip_model_of(any, "ltm/dns/cache/validating-resolver/response-policy-zones",
+                          &object->object);
+}
+/** The word of `action`, also one that this version does not know. */
+static inline bigip_got
+bigip_ltm_dns_cache_validating_resolver_response_policy_zone_get_action_text(
+    bigip_ltm_dns_cache_validating_resolver_response_policy_zone object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "action", value, error);
+}
+/** action. Default: `donotuse`. */
+static inline bigip_got bigip_ltm_dns_cache_validating_resolver_response_policy_zone_get_action(
+    bigip_ltm_dns_cache_validating_resolver_response_policy_zone object,
+    bigip_ltm_dns_cache_validating_resolver_response_policy_zone_action *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_dns_cache_validating_resolver_response_policy_zone_get_action_text(object, &text,
+                                                                                     error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_dns_cache_validating_resolver_response_policy_zone_action_from(text);
+    return got;
+}
+/** app-service. */
+static inline bigip_got
+bigip_ltm_dns_cache_validating_resolver_response_policy_zone_get_app_service(
+    bigip_ltm_dns_cache_validating_resolver_response_policy_zone object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_ltm_dns_cache_validating_resolver_response_policy_zone_get_app_service_name(
+    bigip_ltm_dns_cache_validating_resolver_response_policy_zone object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** logs-and-stats-only. Default: `no`. */
+static inline bigip_got
+bigip_ltm_dns_cache_validating_resolver_response_policy_zone_get_logs_and_stats_only(
+    bigip_ltm_dns_cache_validating_resolver_response_policy_zone object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "logs-and-stats-only", value, error);
+}
+/** walled-garden. */
+static inline bigip_got
+bigip_ltm_dns_cache_validating_resolver_response_policy_zone_get_walled_garden(
+    bigip_ltm_dns_cache_validating_resolver_response_policy_zone object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "walled-garden", value, error);
 }
 
 // ltm/dns/dns-express-db
@@ -12005,6 +14905,456 @@ bigip_ltm_eviction_policy_get_tm_partition_name(bigip_ltm_eviction_policy object
                                                 const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
+/** slow-flow. */
+static inline bigip_got
+bigip_ltm_eviction_policy_get_slow_flow(bigip_ltm_eviction_policy object,
+                                        bigip_ltm_eviction_policy_slow_flow *block,
+                                        bigip_error **error) {
+    return bigip_model_block(object.object, "slow-flow", "ltm/eviction-policy/slow-flow", NULL,
+                             &block->object, error);
+}
+/** strategies. */
+static inline bigip_got
+bigip_ltm_eviction_policy_get_strategies(bigip_ltm_eviction_policy object,
+                                         bigip_ltm_eviction_policy_strategies *block,
+                                         bigip_error **error) {
+    return bigip_model_block(object.object, "strategies", "ltm/eviction-policy/strategies", NULL,
+                             &block->object, error);
+}
+
+// ltm/eviction-policy/slow-flow
+
+/** The kind `ltm/eviction-policy/slow-flow`. */
+#define BIGIP_LTM_EVICTION_POLICY_SLOW_FLOW_KIND "ltm/eviction-policy/slow-flow"
+/** The access to `ltm/eviction-policy/slow-flow`: `read`. */
+#define BIGIP_LTM_EVICTION_POLICY_SLOW_FLOW_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/eviction-policy/slow-flow`. */
+static inline bool
+bigip_ltm_eviction_policy_slow_flow_of(bigip_object any,
+                                       bigip_ltm_eviction_policy_slow_flow *object) {
+    return bigip_model_of(any, "ltm/eviction-policy/slow-flow", &object->object);
+}
+/** enabled. Default: `false`. */
+static inline bigip_got
+bigip_ltm_eviction_policy_slow_flow_get_enabled(bigip_ltm_eviction_policy_slow_flow object,
+                                                bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enabled", value, error);
+}
+/** The word of `eviction-type`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_eviction_policy_slow_flow_get_eviction_type_text(
+    bigip_ltm_eviction_policy_slow_flow object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "eviction-type", value, error);
+}
+/** eviction-type. Default: `percent`. */
+static inline bigip_got bigip_ltm_eviction_policy_slow_flow_get_eviction_type(
+    bigip_ltm_eviction_policy_slow_flow object,
+    bigip_ltm_eviction_policy_slow_flow_eviction_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_eviction_policy_slow_flow_get_eviction_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_eviction_policy_slow_flow_eviction_type_from(text);
+    return got;
+}
+/** grace-period. Default: `10`. */
+static inline bigip_got
+bigip_ltm_eviction_policy_slow_flow_get_grace_period(bigip_ltm_eviction_policy_slow_flow object,
+                                                     int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "grace-period", value, error);
+}
+/** maximum. Default: `100`. */
+static inline bigip_got
+bigip_ltm_eviction_policy_slow_flow_get_maximum(bigip_ltm_eviction_policy_slow_flow object,
+                                                int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "maximum", value, error);
+}
+/** threshold-bps. Default: `32`. */
+static inline bigip_got
+bigip_ltm_eviction_policy_slow_flow_get_threshold_bps(bigip_ltm_eviction_policy_slow_flow object,
+                                                      int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "threshold-bps", value, error);
+}
+/** throttling. Default: `disabled`. */
+static inline bigip_got
+bigip_ltm_eviction_policy_slow_flow_get_throttling(bigip_ltm_eviction_policy_slow_flow object,
+                                                   bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "throttling", value, error);
+}
+
+// ltm/eviction-policy/strategies
+
+/** The kind `ltm/eviction-policy/strategies`. */
+#define BIGIP_LTM_EVICTION_POLICY_STRATEGIES_KIND "ltm/eviction-policy/strategies"
+/** The access to `ltm/eviction-policy/strategies`: `read`. */
+#define BIGIP_LTM_EVICTION_POLICY_STRATEGIES_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/eviction-policy/strategies`. */
+static inline bool
+bigip_ltm_eviction_policy_strategies_of(bigip_object any,
+                                        bigip_ltm_eviction_policy_strategies *object) {
+    return bigip_model_of(any, "ltm/eviction-policy/strategies", &object->object);
+}
+/** bias-bytes. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_get_bias_bytes(
+    bigip_ltm_eviction_policy_strategies object,
+    bigip_ltm_eviction_policy_strategies_bias_bytes *block, bigip_error **error) {
+    return bigip_model_block(object.object, "bias-bytes",
+                             "ltm/eviction-policy/strategies/bias-bytes", NULL, &block->object,
+                             error);
+}
+/** bias-fast. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_get_bias_fast(
+    bigip_ltm_eviction_policy_strategies object,
+    bigip_ltm_eviction_policy_strategies_bias_fast *block, bigip_error **error) {
+    return bigip_model_block(object.object, "bias-fast", "ltm/eviction-policy/strategies/bias-fast",
+                             NULL, &block->object, error);
+}
+/** bias-idle. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_get_bias_idle(
+    bigip_ltm_eviction_policy_strategies object,
+    bigip_ltm_eviction_policy_strategies_bias_idle *block, bigip_error **error) {
+    return bigip_model_block(object.object, "bias-idle", "ltm/eviction-policy/strategies/bias-idle",
+                             NULL, &block->object, error);
+}
+/** bias-oldest. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_get_bias_oldest(
+    bigip_ltm_eviction_policy_strategies object,
+    bigip_ltm_eviction_policy_strategies_bias_oldest *block, bigip_error **error) {
+    return bigip_model_block(object.object, "bias-oldest",
+                             "ltm/eviction-policy/strategies/bias-oldest", NULL, &block->object,
+                             error);
+}
+/** bias-slow. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_get_bias_slow(
+    bigip_ltm_eviction_policy_strategies object,
+    bigip_ltm_eviction_policy_strategies_bias_slow *block, bigip_error **error) {
+    return bigip_model_block(object.object, "bias-slow", "ltm/eviction-policy/strategies/bias-slow",
+                             NULL, &block->object, error);
+}
+/** low-priority-geographies. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_get_low_priority_geographies(
+    bigip_ltm_eviction_policy_strategies object,
+    bigip_ltm_eviction_policy_strategies_low_priority_geographies *block, bigip_error **error) {
+    return bigip_model_block(object.object, "low-priority-geographies",
+                             "ltm/eviction-policy/strategies/low-priority-geographies", NULL,
+                             &block->object, error);
+}
+/** low-priority-port. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_get_low_priority_port(
+    bigip_ltm_eviction_policy_strategies object,
+    bigip_ltm_eviction_policy_strategies_low_priority_port *block, bigip_error **error) {
+    return bigip_model_block(object.object, "low-priority-port",
+                             "ltm/eviction-policy/strategies/low-priority-port", NULL,
+                             &block->object, error);
+}
+/** low-priority-route-domain. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_get_low_priority_route_domain(
+    bigip_ltm_eviction_policy_strategies object,
+    bigip_ltm_eviction_policy_strategies_low_priority_route_domain *block, bigip_error **error) {
+    return bigip_model_block(object.object, "low-priority-route-domain",
+                             "ltm/eviction-policy/strategies/low-priority-route-domain", NULL,
+                             &block->object, error);
+}
+/** low-priority-virtual-server. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_get_low_priority_virtual_server(
+    bigip_ltm_eviction_policy_strategies object,
+    bigip_ltm_eviction_policy_strategies_low_priority_virtual_server *block, bigip_error **error) {
+    return bigip_model_block(object.object, "low-priority-virtual-server",
+                             "ltm/eviction-policy/strategies/low-priority-virtual-server", NULL,
+                             &block->object, error);
+}
+
+// ltm/eviction-policy/strategies/bias-bytes
+
+/** The kind `ltm/eviction-policy/strategies/bias-bytes`. */
+#define BIGIP_LTM_EVICTION_POLICY_STRATEGIES_BIAS_BYTES_KIND                                       \
+    "ltm/eviction-policy/strategies/bias-bytes"
+/** The access to `ltm/eviction-policy/strategies/bias-bytes`: `read`. */
+#define BIGIP_LTM_EVICTION_POLICY_STRATEGIES_BIAS_BYTES_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/eviction-policy/strategies/bias-bytes`. */
+static inline bool bigip_ltm_eviction_policy_strategies_bias_bytes_of(
+    bigip_object any, bigip_ltm_eviction_policy_strategies_bias_bytes *object) {
+    return bigip_model_of(any, "ltm/eviction-policy/strategies/bias-bytes", &object->object);
+}
+/** delay. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_bias_bytes_get_delay(
+    bigip_ltm_eviction_policy_strategies_bias_bytes object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "delay", value, error);
+}
+/** enabled. Default: `false`. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_bias_bytes_get_enabled(
+    bigip_ltm_eviction_policy_strategies_bias_bytes object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enabled", value, error);
+}
+
+// ltm/eviction-policy/strategies/bias-fast
+
+/** The kind `ltm/eviction-policy/strategies/bias-fast`. */
+#define BIGIP_LTM_EVICTION_POLICY_STRATEGIES_BIAS_FAST_KIND                                        \
+    "ltm/eviction-policy/strategies/bias-fast"
+/** The access to `ltm/eviction-policy/strategies/bias-fast`: `read`. */
+#define BIGIP_LTM_EVICTION_POLICY_STRATEGIES_BIAS_FAST_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/eviction-policy/strategies/bias-fast`. */
+static inline bool bigip_ltm_eviction_policy_strategies_bias_fast_of(
+    bigip_object any, bigip_ltm_eviction_policy_strategies_bias_fast *object) {
+    return bigip_model_of(any, "ltm/eviction-policy/strategies/bias-fast", &object->object);
+}
+/** delay. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_bias_fast_get_delay(
+    bigip_ltm_eviction_policy_strategies_bias_fast object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "delay", value, error);
+}
+/** enabled. Default: `false`. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_bias_fast_get_enabled(
+    bigip_ltm_eviction_policy_strategies_bias_fast object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enabled", value, error);
+}
+
+// ltm/eviction-policy/strategies/bias-idle
+
+/** The kind `ltm/eviction-policy/strategies/bias-idle`. */
+#define BIGIP_LTM_EVICTION_POLICY_STRATEGIES_BIAS_IDLE_KIND                                        \
+    "ltm/eviction-policy/strategies/bias-idle"
+/** The access to `ltm/eviction-policy/strategies/bias-idle`: `read`. */
+#define BIGIP_LTM_EVICTION_POLICY_STRATEGIES_BIAS_IDLE_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/eviction-policy/strategies/bias-idle`. */
+static inline bool bigip_ltm_eviction_policy_strategies_bias_idle_of(
+    bigip_object any, bigip_ltm_eviction_policy_strategies_bias_idle *object) {
+    return bigip_model_of(any, "ltm/eviction-policy/strategies/bias-idle", &object->object);
+}
+/** enabled. Default: `false`. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_bias_idle_get_enabled(
+    bigip_ltm_eviction_policy_strategies_bias_idle object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enabled", value, error);
+}
+
+// ltm/eviction-policy/strategies/bias-oldest
+
+/** The kind `ltm/eviction-policy/strategies/bias-oldest`. */
+#define BIGIP_LTM_EVICTION_POLICY_STRATEGIES_BIAS_OLDEST_KIND                                      \
+    "ltm/eviction-policy/strategies/bias-oldest"
+/** The access to `ltm/eviction-policy/strategies/bias-oldest`: `read`. */
+#define BIGIP_LTM_EVICTION_POLICY_STRATEGIES_BIAS_OLDEST_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/eviction-policy/strategies/bias-oldest`. */
+static inline bool bigip_ltm_eviction_policy_strategies_bias_oldest_of(
+    bigip_object any, bigip_ltm_eviction_policy_strategies_bias_oldest *object) {
+    return bigip_model_of(any, "ltm/eviction-policy/strategies/bias-oldest", &object->object);
+}
+/** enabled. Default: `false`. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_bias_oldest_get_enabled(
+    bigip_ltm_eviction_policy_strategies_bias_oldest object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enabled", value, error);
+}
+
+// ltm/eviction-policy/strategies/bias-slow
+
+/** The kind `ltm/eviction-policy/strategies/bias-slow`. */
+#define BIGIP_LTM_EVICTION_POLICY_STRATEGIES_BIAS_SLOW_KIND                                        \
+    "ltm/eviction-policy/strategies/bias-slow"
+/** The access to `ltm/eviction-policy/strategies/bias-slow`: `read`. */
+#define BIGIP_LTM_EVICTION_POLICY_STRATEGIES_BIAS_SLOW_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/eviction-policy/strategies/bias-slow`. */
+static inline bool bigip_ltm_eviction_policy_strategies_bias_slow_of(
+    bigip_object any, bigip_ltm_eviction_policy_strategies_bias_slow *object) {
+    return bigip_model_of(any, "ltm/eviction-policy/strategies/bias-slow", &object->object);
+}
+/** delay. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_bias_slow_get_delay(
+    bigip_ltm_eviction_policy_strategies_bias_slow object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "delay", value, error);
+}
+/** enabled. Default: `false`. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_bias_slow_get_enabled(
+    bigip_ltm_eviction_policy_strategies_bias_slow object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enabled", value, error);
+}
+
+// ltm/eviction-policy/strategies/low-priority-geographies
+
+/** The kind `ltm/eviction-policy/strategies/low-priority-geographies`. */
+#define BIGIP_LTM_EVICTION_POLICY_STRATEGIES_LOW_PRIORITY_GEOGRAPHIES_KIND                         \
+    "ltm/eviction-policy/strategies/low-priority-geographies"
+/** The access to `ltm/eviction-policy/strategies/low-priority-geographies`: `read`. */
+#define BIGIP_LTM_EVICTION_POLICY_STRATEGIES_LOW_PRIORITY_GEOGRAPHIES_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/eviction-policy/strategies/low-priority-geographies`. */
+static inline bool bigip_ltm_eviction_policy_strategies_low_priority_geographies_of(
+    bigip_object any, bigip_ltm_eviction_policy_strategies_low_priority_geographies *object) {
+    return bigip_model_of(any, "ltm/eviction-policy/strategies/low-priority-geographies",
+                          &object->object);
+}
+/** countries. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_low_priority_geographies_get_countries(
+    bigip_ltm_eviction_policy_strategies_low_priority_geographies object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "countries", value, error);
+}
+/** enabled. Default: `false`. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_low_priority_geographies_get_enabled(
+    bigip_ltm_eviction_policy_strategies_low_priority_geographies object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "enabled", value, error);
+}
+
+// ltm/eviction-policy/strategies/low-priority-port
+
+/** The kind `ltm/eviction-policy/strategies/low-priority-port`. */
+#define BIGIP_LTM_EVICTION_POLICY_STRATEGIES_LOW_PRIORITY_PORT_KIND                                \
+    "ltm/eviction-policy/strategies/low-priority-port"
+/** The access to `ltm/eviction-policy/strategies/low-priority-port`: `read`. */
+#define BIGIP_LTM_EVICTION_POLICY_STRATEGIES_LOW_PRIORITY_PORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/eviction-policy/strategies/low-priority-port`. */
+static inline bool bigip_ltm_eviction_policy_strategies_low_priority_port_of(
+    bigip_object any, bigip_ltm_eviction_policy_strategies_low_priority_port *object) {
+    return bigip_model_of(any, "ltm/eviction-policy/strategies/low-priority-port", &object->object);
+}
+/** enabled. Default: `false`. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_low_priority_port_get_enabled(
+    bigip_ltm_eviction_policy_strategies_low_priority_port object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "enabled", value, error);
+}
+/** ports. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_low_priority_port_get_ports(
+    bigip_ltm_eviction_policy_strategies_low_priority_port object, const char *name,
+    bigip_ltm_eviction_policy_strategies_low_priority_port_port *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ports",
+                             "ltm/eviction-policy/strategies/low-priority-port/ports", name,
+                             &block->object, error);
+}
+/** ports. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_low_priority_port_next_ports(
+    bigip_ltm_eviction_policy_strategies_low_priority_port object, size_t *cursor,
+    bigip_ltm_eviction_policy_strategies_low_priority_port_port *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "ports",
+                                  "ltm/eviction-policy/strategies/low-priority-port/ports", cursor,
+                                  &block->object, error);
+}
+
+// ltm/eviction-policy/strategies/low-priority-port/ports
+
+/** The kind `ltm/eviction-policy/strategies/low-priority-port/ports`. */
+#define BIGIP_LTM_EVICTION_POLICY_STRATEGIES_LOW_PRIORITY_PORT_PORT_KIND                           \
+    "ltm/eviction-policy/strategies/low-priority-port/ports"
+/** The access to `ltm/eviction-policy/strategies/low-priority-port/ports`: `read`. */
+#define BIGIP_LTM_EVICTION_POLICY_STRATEGIES_LOW_PRIORITY_PORT_PORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/eviction-policy/strategies/low-priority-port/ports`. */
+static inline bool bigip_ltm_eviction_policy_strategies_low_priority_port_port_of(
+    bigip_object any, bigip_ltm_eviction_policy_strategies_low_priority_port_port *object) {
+    return bigip_model_of(any, "ltm/eviction-policy/strategies/low-priority-port/ports",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_low_priority_port_port_get_app_service(
+    bigip_ltm_eviction_policy_strategies_low_priority_port_port object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_ltm_eviction_policy_strategies_low_priority_port_port_get_app_service_name(
+    bigip_ltm_eviction_policy_strategies_low_priority_port_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** port-number. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_low_priority_port_port_get_port_number(
+    bigip_ltm_eviction_policy_strategies_low_priority_port_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "port-number", value, error);
+}
+/** The word of `protocol`, also one that this version does not know. */
+static inline bigip_got
+bigip_ltm_eviction_policy_strategies_low_priority_port_port_get_protocol_text(
+    bigip_ltm_eviction_policy_strategies_low_priority_port_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "protocol", value, error);
+}
+/** protocol. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_low_priority_port_port_get_protocol(
+    bigip_ltm_eviction_policy_strategies_low_priority_port_port object,
+    bigip_ltm_eviction_policy_strategies_low_priority_port_port_protocol *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_eviction_policy_strategies_low_priority_port_port_get_protocol_text(object, &text,
+                                                                                      error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_eviction_policy_strategies_low_priority_port_port_protocol_from(text);
+    return got;
+}
+
+// ltm/eviction-policy/strategies/low-priority-route-domain
+
+/** The kind `ltm/eviction-policy/strategies/low-priority-route-domain`. */
+#define BIGIP_LTM_EVICTION_POLICY_STRATEGIES_LOW_PRIORITY_ROUTE_DOMAIN_KIND                        \
+    "ltm/eviction-policy/strategies/low-priority-route-domain"
+/** The access to `ltm/eviction-policy/strategies/low-priority-route-domain`: `read`. */
+#define BIGIP_LTM_EVICTION_POLICY_STRATEGIES_LOW_PRIORITY_ROUTE_DOMAIN_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/eviction-policy/strategies/low-priority-route-domain`. */
+static inline bool bigip_ltm_eviction_policy_strategies_low_priority_route_domain_of(
+    bigip_object any, bigip_ltm_eviction_policy_strategies_low_priority_route_domain *object) {
+    return bigip_model_of(any, "ltm/eviction-policy/strategies/low-priority-route-domain",
+                          &object->object);
+}
+/** enabled. Default: `false`. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_low_priority_route_domain_get_enabled(
+    bigip_ltm_eviction_policy_strategies_low_priority_route_domain object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "enabled", value, error);
+}
+/** names. It gives the links, with the name of each target. bigip_links_count() counts them. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_low_priority_route_domain_get_names(
+    bigip_ltm_eviction_policy_strategies_low_priority_route_domain object,
+    const bigip_links **value, bigip_error **error) {
+    return bigip_model_links(object.object, "names", NULL, value, error);
+}
+/** The next target of `names`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_low_priority_route_domain_next_names(
+    bigip_ltm_eviction_policy_strategies_low_priority_route_domain object, size_t *cursor,
+    bigip_net_route_domain *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "names", NULL, NULL, cursor, &target->object,
+                                 error);
+}
+
+// ltm/eviction-policy/strategies/low-priority-virtual-server
+
+/** The kind `ltm/eviction-policy/strategies/low-priority-virtual-server`. */
+#define BIGIP_LTM_EVICTION_POLICY_STRATEGIES_LOW_PRIORITY_VIRTUAL_SERVER_KIND                      \
+    "ltm/eviction-policy/strategies/low-priority-virtual-server"
+/** The access to `ltm/eviction-policy/strategies/low-priority-virtual-server`: `read`. */
+#define BIGIP_LTM_EVICTION_POLICY_STRATEGIES_LOW_PRIORITY_VIRTUAL_SERVER_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/eviction-policy/strategies/low-priority-virtual-server`. */
+static inline bool bigip_ltm_eviction_policy_strategies_low_priority_virtual_server_of(
+    bigip_object any, bigip_ltm_eviction_policy_strategies_low_priority_virtual_server *object) {
+    return bigip_model_of(any, "ltm/eviction-policy/strategies/low-priority-virtual-server",
+                          &object->object);
+}
+/** enabled. Default: `false`. */
+static inline bigip_got
+bigip_ltm_eviction_policy_strategies_low_priority_virtual_server_get_enabled(
+    bigip_ltm_eviction_policy_strategies_low_priority_virtual_server object, bool *value,
+    bigip_error **error) {
+    return bigip_model_flag(object.object, "enabled", value, error);
+}
+/** names. It gives the links, with the name of each target. bigip_links_count() counts them. */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_low_priority_virtual_server_get_names(
+    bigip_ltm_eviction_policy_strategies_low_priority_virtual_server object,
+    const bigip_links **value, bigip_error **error) {
+    return bigip_model_links(object.object, "names", NULL, value, error);
+}
+/** The next target of `names`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_ltm_eviction_policy_strategies_low_priority_virtual_server_next_names(
+    bigip_ltm_eviction_policy_strategies_low_priority_virtual_server object, size_t *cursor,
+    bigip_ltm_virtual *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "names", NULL, NULL, cursor, &target->object,
+                                 error);
+}
 
 // ltm/global-settings/connection
 
@@ -12476,6 +15826,68 @@ static inline bigip_got bigip_ltm_html_rule_tag_append_html_get_tm_partition_nam
     bigip_ltm_html_rule_tag_append_html object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
+/** action. */
+static inline bigip_got
+bigip_ltm_html_rule_tag_append_html_get_action(bigip_ltm_html_rule_tag_append_html object,
+                                               bigip_ltm_html_rule_tag_append_html_action *block,
+                                               bigip_error **error) {
+    return bigip_model_block(object.object, "action", "ltm/html-rule/tag-append-html/action", NULL,
+                             &block->object, error);
+}
+/** match. */
+static inline bigip_got
+bigip_ltm_html_rule_tag_append_html_get_match(bigip_ltm_html_rule_tag_append_html object,
+                                              bigip_ltm_html_rule_tag_append_html_match *block,
+                                              bigip_error **error) {
+    return bigip_model_block(object.object, "match", "ltm/html-rule/tag-append-html/match", NULL,
+                             &block->object, error);
+}
+
+// ltm/html-rule/tag-append-html/action
+
+/** The kind `ltm/html-rule/tag-append-html/action`. */
+#define BIGIP_LTM_HTML_RULE_TAG_APPEND_HTML_ACTION_KIND "ltm/html-rule/tag-append-html/action"
+/** The access to `ltm/html-rule/tag-append-html/action`: `read`. */
+#define BIGIP_LTM_HTML_RULE_TAG_APPEND_HTML_ACTION_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/html-rule/tag-append-html/action`. */
+static inline bool
+bigip_ltm_html_rule_tag_append_html_action_of(bigip_object any,
+                                              bigip_ltm_html_rule_tag_append_html_action *object) {
+    return bigip_model_of(any, "ltm/html-rule/tag-append-html/action", &object->object);
+}
+/** text. */
+static inline bigip_got bigip_ltm_html_rule_tag_append_html_action_get_text(
+    bigip_ltm_html_rule_tag_append_html_action object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "text", value, error);
+}
+
+// ltm/html-rule/tag-append-html/match
+
+/** The kind `ltm/html-rule/tag-append-html/match`. */
+#define BIGIP_LTM_HTML_RULE_TAG_APPEND_HTML_MATCH_KIND "ltm/html-rule/tag-append-html/match"
+/** The access to `ltm/html-rule/tag-append-html/match`: `read`. */
+#define BIGIP_LTM_HTML_RULE_TAG_APPEND_HTML_MATCH_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/html-rule/tag-append-html/match`. */
+static inline bool
+bigip_ltm_html_rule_tag_append_html_match_of(bigip_object any,
+                                             bigip_ltm_html_rule_tag_append_html_match *object) {
+    return bigip_model_of(any, "ltm/html-rule/tag-append-html/match", &object->object);
+}
+/** attribute-name. */
+static inline bigip_got bigip_ltm_html_rule_tag_append_html_match_get_attribute_name(
+    bigip_ltm_html_rule_tag_append_html_match object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "attribute-name", value, error);
+}
+/** attribute-value. */
+static inline bigip_got bigip_ltm_html_rule_tag_append_html_match_get_attribute_value(
+    bigip_ltm_html_rule_tag_append_html_match object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "attribute-value", value, error);
+}
+/** tag-name. */
+static inline bigip_got bigip_ltm_html_rule_tag_append_html_match_get_tag_name(
+    bigip_ltm_html_rule_tag_append_html_match object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "tag-name", value, error);
+}
 
 // ltm/html-rule/tag-prepend-html
 
@@ -12535,6 +15947,67 @@ static inline bigip_got bigip_ltm_html_rule_tag_prepend_html_get_tm_partition_na
     bigip_ltm_html_rule_tag_prepend_html object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
+/** action. */
+static inline bigip_got
+bigip_ltm_html_rule_tag_prepend_html_get_action(bigip_ltm_html_rule_tag_prepend_html object,
+                                                bigip_ltm_html_rule_tag_prepend_html_action *block,
+                                                bigip_error **error) {
+    return bigip_model_block(object.object, "action", "ltm/html-rule/tag-prepend-html/action", NULL,
+                             &block->object, error);
+}
+/** match. */
+static inline bigip_got
+bigip_ltm_html_rule_tag_prepend_html_get_match(bigip_ltm_html_rule_tag_prepend_html object,
+                                               bigip_ltm_html_rule_tag_prepend_html_match *block,
+                                               bigip_error **error) {
+    return bigip_model_block(object.object, "match", "ltm/html-rule/tag-prepend-html/match", NULL,
+                             &block->object, error);
+}
+
+// ltm/html-rule/tag-prepend-html/action
+
+/** The kind `ltm/html-rule/tag-prepend-html/action`. */
+#define BIGIP_LTM_HTML_RULE_TAG_PREPEND_HTML_ACTION_KIND "ltm/html-rule/tag-prepend-html/action"
+/** The access to `ltm/html-rule/tag-prepend-html/action`: `read`. */
+#define BIGIP_LTM_HTML_RULE_TAG_PREPEND_HTML_ACTION_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/html-rule/tag-prepend-html/action`. */
+static inline bool bigip_ltm_html_rule_tag_prepend_html_action_of(
+    bigip_object any, bigip_ltm_html_rule_tag_prepend_html_action *object) {
+    return bigip_model_of(any, "ltm/html-rule/tag-prepend-html/action", &object->object);
+}
+/** text. */
+static inline bigip_got bigip_ltm_html_rule_tag_prepend_html_action_get_text(
+    bigip_ltm_html_rule_tag_prepend_html_action object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "text", value, error);
+}
+
+// ltm/html-rule/tag-prepend-html/match
+
+/** The kind `ltm/html-rule/tag-prepend-html/match`. */
+#define BIGIP_LTM_HTML_RULE_TAG_PREPEND_HTML_MATCH_KIND "ltm/html-rule/tag-prepend-html/match"
+/** The access to `ltm/html-rule/tag-prepend-html/match`: `read`. */
+#define BIGIP_LTM_HTML_RULE_TAG_PREPEND_HTML_MATCH_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/html-rule/tag-prepend-html/match`. */
+static inline bool
+bigip_ltm_html_rule_tag_prepend_html_match_of(bigip_object any,
+                                              bigip_ltm_html_rule_tag_prepend_html_match *object) {
+    return bigip_model_of(any, "ltm/html-rule/tag-prepend-html/match", &object->object);
+}
+/** attribute-name. */
+static inline bigip_got bigip_ltm_html_rule_tag_prepend_html_match_get_attribute_name(
+    bigip_ltm_html_rule_tag_prepend_html_match object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "attribute-name", value, error);
+}
+/** attribute-value. */
+static inline bigip_got bigip_ltm_html_rule_tag_prepend_html_match_get_attribute_value(
+    bigip_ltm_html_rule_tag_prepend_html_match object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "attribute-value", value, error);
+}
+/** tag-name. */
+static inline bigip_got bigip_ltm_html_rule_tag_prepend_html_match_get_tag_name(
+    bigip_ltm_html_rule_tag_prepend_html_match object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "tag-name", value, error);
+}
 
 // ltm/html-rule/tag-raise-event
 
@@ -12592,6 +16065,42 @@ static inline bigip_got bigip_ltm_html_rule_tag_raise_event_get_tm_partition(
 static inline bigip_got bigip_ltm_html_rule_tag_raise_event_get_tm_partition_name(
     bigip_ltm_html_rule_tag_raise_event object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
+}
+/** match. */
+static inline bigip_got
+bigip_ltm_html_rule_tag_raise_event_get_match(bigip_ltm_html_rule_tag_raise_event object,
+                                              bigip_ltm_html_rule_tag_raise_event_match *block,
+                                              bigip_error **error) {
+    return bigip_model_block(object.object, "match", "ltm/html-rule/tag-raise-event/match", NULL,
+                             &block->object, error);
+}
+
+// ltm/html-rule/tag-raise-event/match
+
+/** The kind `ltm/html-rule/tag-raise-event/match`. */
+#define BIGIP_LTM_HTML_RULE_TAG_RAISE_EVENT_MATCH_KIND "ltm/html-rule/tag-raise-event/match"
+/** The access to `ltm/html-rule/tag-raise-event/match`: `read`. */
+#define BIGIP_LTM_HTML_RULE_TAG_RAISE_EVENT_MATCH_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/html-rule/tag-raise-event/match`. */
+static inline bool
+bigip_ltm_html_rule_tag_raise_event_match_of(bigip_object any,
+                                             bigip_ltm_html_rule_tag_raise_event_match *object) {
+    return bigip_model_of(any, "ltm/html-rule/tag-raise-event/match", &object->object);
+}
+/** attribute-name. */
+static inline bigip_got bigip_ltm_html_rule_tag_raise_event_match_get_attribute_name(
+    bigip_ltm_html_rule_tag_raise_event_match object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "attribute-name", value, error);
+}
+/** attribute-value. */
+static inline bigip_got bigip_ltm_html_rule_tag_raise_event_match_get_attribute_value(
+    bigip_ltm_html_rule_tag_raise_event_match object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "attribute-value", value, error);
+}
+/** tag-name. */
+static inline bigip_got bigip_ltm_html_rule_tag_raise_event_match_get_tag_name(
+    bigip_ltm_html_rule_tag_raise_event_match object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "tag-name", value, error);
 }
 
 // ltm/html-rule/tag-remove
@@ -12651,6 +16160,14 @@ bigip_ltm_html_rule_tag_remove_get_tm_partition_name(bigip_ltm_html_rule_tag_rem
                                                      const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
+/** match. */
+static inline bigip_got
+bigip_ltm_html_rule_tag_remove_get_match(bigip_ltm_html_rule_tag_remove object,
+                                         bigip_ltm_html_rule_tag_remove_match *block,
+                                         bigip_error **error) {
+    return bigip_model_block(object.object, "match", "ltm/html-rule/tag-remove/match", NULL,
+                             &block->object, error);
+}
 
 // ltm/html-rule/tag-remove-attribute
 
@@ -12708,6 +16225,100 @@ static inline bigip_got bigip_ltm_html_rule_tag_remove_attribute_get_tm_partitio
 static inline bigip_got bigip_ltm_html_rule_tag_remove_attribute_get_tm_partition_name(
     bigip_ltm_html_rule_tag_remove_attribute object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
+}
+/** action. */
+static inline bigip_got bigip_ltm_html_rule_tag_remove_attribute_get_action(
+    bigip_ltm_html_rule_tag_remove_attribute object,
+    bigip_ltm_html_rule_tag_remove_attribute_action *block, bigip_error **error) {
+    return bigip_model_block(object.object, "action", "ltm/html-rule/tag-remove-attribute/action",
+                             NULL, &block->object, error);
+}
+/** match. */
+static inline bigip_got bigip_ltm_html_rule_tag_remove_attribute_get_match(
+    bigip_ltm_html_rule_tag_remove_attribute object,
+    bigip_ltm_html_rule_tag_remove_attribute_match *block, bigip_error **error) {
+    return bigip_model_block(object.object, "match", "ltm/html-rule/tag-remove-attribute/match",
+                             NULL, &block->object, error);
+}
+
+// ltm/html-rule/tag-remove-attribute/action
+
+/** The kind `ltm/html-rule/tag-remove-attribute/action`. */
+#define BIGIP_LTM_HTML_RULE_TAG_REMOVE_ATTRIBUTE_ACTION_KIND                                       \
+    "ltm/html-rule/tag-remove-attribute/action"
+/** The access to `ltm/html-rule/tag-remove-attribute/action`: `read`. */
+#define BIGIP_LTM_HTML_RULE_TAG_REMOVE_ATTRIBUTE_ACTION_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/html-rule/tag-remove-attribute/action`. */
+static inline bool bigip_ltm_html_rule_tag_remove_attribute_action_of(
+    bigip_object any, bigip_ltm_html_rule_tag_remove_attribute_action *object) {
+    return bigip_model_of(any, "ltm/html-rule/tag-remove-attribute/action", &object->object);
+}
+/** attribute-name. */
+static inline bigip_got bigip_ltm_html_rule_tag_remove_attribute_action_get_attribute_name(
+    bigip_ltm_html_rule_tag_remove_attribute_action object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "attribute-name", value, error);
+}
+
+// ltm/html-rule/tag-remove-attribute/match
+
+/** The kind `ltm/html-rule/tag-remove-attribute/match`. */
+#define BIGIP_LTM_HTML_RULE_TAG_REMOVE_ATTRIBUTE_MATCH_KIND                                        \
+    "ltm/html-rule/tag-remove-attribute/match"
+/** The access to `ltm/html-rule/tag-remove-attribute/match`: `read`. */
+#define BIGIP_LTM_HTML_RULE_TAG_REMOVE_ATTRIBUTE_MATCH_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/html-rule/tag-remove-attribute/match`. */
+static inline bool bigip_ltm_html_rule_tag_remove_attribute_match_of(
+    bigip_object any, bigip_ltm_html_rule_tag_remove_attribute_match *object) {
+    return bigip_model_of(any, "ltm/html-rule/tag-remove-attribute/match", &object->object);
+}
+/** attribute-name. */
+static inline bigip_got bigip_ltm_html_rule_tag_remove_attribute_match_get_attribute_name(
+    bigip_ltm_html_rule_tag_remove_attribute_match object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "attribute-name", value, error);
+}
+/** attribute-value. */
+static inline bigip_got bigip_ltm_html_rule_tag_remove_attribute_match_get_attribute_value(
+    bigip_ltm_html_rule_tag_remove_attribute_match object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "attribute-value", value, error);
+}
+/** tag-name. */
+static inline bigip_got bigip_ltm_html_rule_tag_remove_attribute_match_get_tag_name(
+    bigip_ltm_html_rule_tag_remove_attribute_match object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "tag-name", value, error);
+}
+
+// ltm/html-rule/tag-remove/match
+
+/** The kind `ltm/html-rule/tag-remove/match`. */
+#define BIGIP_LTM_HTML_RULE_TAG_REMOVE_MATCH_KIND "ltm/html-rule/tag-remove/match"
+/** The access to `ltm/html-rule/tag-remove/match`: `read`. */
+#define BIGIP_LTM_HTML_RULE_TAG_REMOVE_MATCH_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/html-rule/tag-remove/match`. */
+static inline bool
+bigip_ltm_html_rule_tag_remove_match_of(bigip_object any,
+                                        bigip_ltm_html_rule_tag_remove_match *object) {
+    return bigip_model_of(any, "ltm/html-rule/tag-remove/match", &object->object);
+}
+/** attribute-name. */
+static inline bigip_got
+bigip_ltm_html_rule_tag_remove_match_get_attribute_name(bigip_ltm_html_rule_tag_remove_match object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "attribute-name", value, error);
+}
+/** attribute-value. */
+static inline bigip_got bigip_ltm_html_rule_tag_remove_match_get_attribute_value(
+    bigip_ltm_html_rule_tag_remove_match object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "attribute-value", value, error);
+}
+/** tag-name. */
+static inline bigip_got
+bigip_ltm_html_rule_tag_remove_match_get_tag_name(bigip_ltm_html_rule_tag_remove_match object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "tag-name", value, error);
 }
 
 // ltm/ifile
@@ -12947,6 +16558,220 @@ bigip_ltm_lsn_log_profile_get_subscriber_id(bigip_ltm_lsn_log_profile object, bo
                                             bigip_error **error) {
     return bigip_model_flag(object.object, "subscriber-id", value, error);
 }
+/** end-inbound-session. */
+static inline bigip_got bigip_ltm_lsn_log_profile_get_end_inbound_session(
+    bigip_ltm_lsn_log_profile object, bigip_ltm_lsn_log_profile_end_inbound_session *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "end-inbound-session",
+                             "ltm/lsn-log-profile/end-inbound-session", NULL, &block->object,
+                             error);
+}
+/** end-outbound-session. */
+static inline bigip_got bigip_ltm_lsn_log_profile_get_end_outbound_session(
+    bigip_ltm_lsn_log_profile object, bigip_ltm_lsn_log_profile_end_outbound_session *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "end-outbound-session",
+                             "ltm/lsn-log-profile/end-outbound-session", NULL, &block->object,
+                             error);
+}
+/** errors. */
+static inline bigip_got
+bigip_ltm_lsn_log_profile_get_errors(bigip_ltm_lsn_log_profile object,
+                                     bigip_ltm_lsn_log_profile_errors *block, bigip_error **error) {
+    return bigip_model_block(object.object, "errors", "ltm/lsn-log-profile/errors", NULL,
+                             &block->object, error);
+}
+/** quota-exceeded. */
+static inline bigip_got
+bigip_ltm_lsn_log_profile_get_quota_exceeded(bigip_ltm_lsn_log_profile object,
+                                             bigip_ltm_lsn_log_profile_quota_exceeded *block,
+                                             bigip_error **error) {
+    return bigip_model_block(object.object, "quota-exceeded", "ltm/lsn-log-profile/quota-exceeded",
+                             NULL, &block->object, error);
+}
+/** start-inbound-session. */
+static inline bigip_got bigip_ltm_lsn_log_profile_get_start_inbound_session(
+    bigip_ltm_lsn_log_profile object, bigip_ltm_lsn_log_profile_start_inbound_session *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "start-inbound-session",
+                             "ltm/lsn-log-profile/start-inbound-session", NULL, &block->object,
+                             error);
+}
+/** start-outbound-session. */
+static inline bigip_got bigip_ltm_lsn_log_profile_get_start_outbound_session(
+    bigip_ltm_lsn_log_profile object, bigip_ltm_lsn_log_profile_start_outbound_session *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "start-outbound-session",
+                             "ltm/lsn-log-profile/start-outbound-session", NULL, &block->object,
+                             error);
+}
+
+// ltm/lsn-log-profile/end-inbound-session
+
+/** The kind `ltm/lsn-log-profile/end-inbound-session`. */
+#define BIGIP_LTM_LSN_LOG_PROFILE_END_INBOUND_SESSION_KIND "ltm/lsn-log-profile/end-inbound-session"
+/** The access to `ltm/lsn-log-profile/end-inbound-session`: `read`. */
+#define BIGIP_LTM_LSN_LOG_PROFILE_END_INBOUND_SESSION_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/lsn-log-profile/end-inbound-session`. */
+static inline bool bigip_ltm_lsn_log_profile_end_inbound_session_of(
+    bigip_object any, bigip_ltm_lsn_log_profile_end_inbound_session *object) {
+    return bigip_model_of(any, "ltm/lsn-log-profile/end-inbound-session", &object->object);
+}
+/** The word of `action`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_lsn_log_profile_end_inbound_session_get_action_text(
+    bigip_ltm_lsn_log_profile_end_inbound_session object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "action", value, error);
+}
+/** action. Default: `disabled`. */
+static inline bigip_got bigip_ltm_lsn_log_profile_end_inbound_session_get_action(
+    bigip_ltm_lsn_log_profile_end_inbound_session object,
+    bigip_ltm_lsn_log_profile_end_inbound_session_action *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_lsn_log_profile_end_inbound_session_get_action_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_lsn_log_profile_end_inbound_session_action_from(text);
+    return got;
+}
+
+// ltm/lsn-log-profile/end-outbound-session
+
+/** The kind `ltm/lsn-log-profile/end-outbound-session`. */
+#define BIGIP_LTM_LSN_LOG_PROFILE_END_OUTBOUND_SESSION_KIND                                        \
+    "ltm/lsn-log-profile/end-outbound-session"
+/** The access to `ltm/lsn-log-profile/end-outbound-session`: `read`. */
+#define BIGIP_LTM_LSN_LOG_PROFILE_END_OUTBOUND_SESSION_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/lsn-log-profile/end-outbound-session`. */
+static inline bool bigip_ltm_lsn_log_profile_end_outbound_session_of(
+    bigip_object any, bigip_ltm_lsn_log_profile_end_outbound_session *object) {
+    return bigip_model_of(any, "ltm/lsn-log-profile/end-outbound-session", &object->object);
+}
+/** The word of `action`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_lsn_log_profile_end_outbound_session_get_action_text(
+    bigip_ltm_lsn_log_profile_end_outbound_session object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "action", value, error);
+}
+/** action. Default: `disabled`. */
+static inline bigip_got bigip_ltm_lsn_log_profile_end_outbound_session_get_action(
+    bigip_ltm_lsn_log_profile_end_outbound_session object,
+    bigip_ltm_lsn_log_profile_end_outbound_session_action *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_lsn_log_profile_end_outbound_session_get_action_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_lsn_log_profile_end_outbound_session_action_from(text);
+    return got;
+}
+/** elements. */
+static inline bigip_got bigip_ltm_lsn_log_profile_end_outbound_session_get_elements(
+    bigip_ltm_lsn_log_profile_end_outbound_session object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "elements", value, error);
+}
+
+// ltm/lsn-log-profile/errors
+
+/** The kind `ltm/lsn-log-profile/errors`. */
+#define BIGIP_LTM_LSN_LOG_PROFILE_ERRORS_KIND "ltm/lsn-log-profile/errors"
+/** The access to `ltm/lsn-log-profile/errors`: `read`. */
+#define BIGIP_LTM_LSN_LOG_PROFILE_ERRORS_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/lsn-log-profile/errors`. */
+static inline bool bigip_ltm_lsn_log_profile_errors_of(bigip_object any,
+                                                       bigip_ltm_lsn_log_profile_errors *object) {
+    return bigip_model_of(any, "ltm/lsn-log-profile/errors", &object->object);
+}
+/** action. Default: `disabled`. */
+static inline bigip_got
+bigip_ltm_lsn_log_profile_errors_get_action(bigip_ltm_lsn_log_profile_errors object, bool *value,
+                                            bigip_error **error) {
+    return bigip_model_flag(object.object, "action", value, error);
+}
+
+// ltm/lsn-log-profile/quota-exceeded
+
+/** The kind `ltm/lsn-log-profile/quota-exceeded`. */
+#define BIGIP_LTM_LSN_LOG_PROFILE_QUOTA_EXCEEDED_KIND "ltm/lsn-log-profile/quota-exceeded"
+/** The access to `ltm/lsn-log-profile/quota-exceeded`: `read`. */
+#define BIGIP_LTM_LSN_LOG_PROFILE_QUOTA_EXCEEDED_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/lsn-log-profile/quota-exceeded`. */
+static inline bool
+bigip_ltm_lsn_log_profile_quota_exceeded_of(bigip_object any,
+                                            bigip_ltm_lsn_log_profile_quota_exceeded *object) {
+    return bigip_model_of(any, "ltm/lsn-log-profile/quota-exceeded", &object->object);
+}
+/** action. Default: `disabled`. */
+static inline bigip_got
+bigip_ltm_lsn_log_profile_quota_exceeded_get_action(bigip_ltm_lsn_log_profile_quota_exceeded object,
+                                                    bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "action", value, error);
+}
+
+// ltm/lsn-log-profile/start-inbound-session
+
+/** The kind `ltm/lsn-log-profile/start-inbound-session`. */
+#define BIGIP_LTM_LSN_LOG_PROFILE_START_INBOUND_SESSION_KIND                                       \
+    "ltm/lsn-log-profile/start-inbound-session"
+/** The access to `ltm/lsn-log-profile/start-inbound-session`: `read`. */
+#define BIGIP_LTM_LSN_LOG_PROFILE_START_INBOUND_SESSION_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/lsn-log-profile/start-inbound-session`. */
+static inline bool bigip_ltm_lsn_log_profile_start_inbound_session_of(
+    bigip_object any, bigip_ltm_lsn_log_profile_start_inbound_session *object) {
+    return bigip_model_of(any, "ltm/lsn-log-profile/start-inbound-session", &object->object);
+}
+/** The word of `action`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_lsn_log_profile_start_inbound_session_get_action_text(
+    bigip_ltm_lsn_log_profile_start_inbound_session object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "action", value, error);
+}
+/** action. Default: `disabled`. */
+static inline bigip_got bigip_ltm_lsn_log_profile_start_inbound_session_get_action(
+    bigip_ltm_lsn_log_profile_start_inbound_session object,
+    bigip_ltm_lsn_log_profile_start_inbound_session_action *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_lsn_log_profile_start_inbound_session_get_action_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_lsn_log_profile_start_inbound_session_action_from(text);
+    return got;
+}
+
+// ltm/lsn-log-profile/start-outbound-session
+
+/** The kind `ltm/lsn-log-profile/start-outbound-session`. */
+#define BIGIP_LTM_LSN_LOG_PROFILE_START_OUTBOUND_SESSION_KIND                                      \
+    "ltm/lsn-log-profile/start-outbound-session"
+/** The access to `ltm/lsn-log-profile/start-outbound-session`: `read`. */
+#define BIGIP_LTM_LSN_LOG_PROFILE_START_OUTBOUND_SESSION_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/lsn-log-profile/start-outbound-session`. */
+static inline bool bigip_ltm_lsn_log_profile_start_outbound_session_of(
+    bigip_object any, bigip_ltm_lsn_log_profile_start_outbound_session *object) {
+    return bigip_model_of(any, "ltm/lsn-log-profile/start-outbound-session", &object->object);
+}
+/** The word of `action`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_lsn_log_profile_start_outbound_session_get_action_text(
+    bigip_ltm_lsn_log_profile_start_outbound_session object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "action", value, error);
+}
+/** action. Default: `disabled`. */
+static inline bigip_got bigip_ltm_lsn_log_profile_start_outbound_session_get_action(
+    bigip_ltm_lsn_log_profile_start_outbound_session object,
+    bigip_ltm_lsn_log_profile_start_outbound_session_action *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_lsn_log_profile_start_outbound_session_get_action_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_lsn_log_profile_start_outbound_session_action_from(text);
+    return got;
+}
+/** elements. */
+static inline bigip_got bigip_ltm_lsn_log_profile_start_outbound_session_get_elements(
+    bigip_ltm_lsn_log_profile_start_outbound_session object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "elements", value, error);
+}
 
 // ltm/lsn-pool
 
@@ -13125,6 +16950,147 @@ static inline bigip_got bigip_ltm_lsn_pool_get_backup_members(bigip_ltm_lsn_pool
 static inline bigip_got bigip_ltm_lsn_pool_get_members(bigip_ltm_lsn_pool object,
                                                        bigip_networks *value, bigip_error **error) {
     return bigip_model_networks(object.object, "members", value, error);
+}
+/** pcp. */
+static inline bigip_got bigip_ltm_lsn_pool_get_pcp(bigip_ltm_lsn_pool object,
+                                                   bigip_ltm_lsn_pool_pcp *block,
+                                                   bigip_error **error) {
+    return bigip_model_block(object.object, "pcp", "ltm/lsn-pool/pcp", NULL, &block->object, error);
+}
+/** persistence. */
+static inline bigip_got bigip_ltm_lsn_pool_get_persistence(bigip_ltm_lsn_pool object,
+                                                           bigip_ltm_lsn_pool_persistence *block,
+                                                           bigip_error **error) {
+    return bigip_model_block(object.object, "persistence", "ltm/lsn-pool/persistence", NULL,
+                             &block->object, error);
+}
+/** port-block-allocation. */
+static inline bigip_got
+bigip_ltm_lsn_pool_get_port_block_allocation(bigip_ltm_lsn_pool object,
+                                             bigip_ltm_lsn_pool_port_block_allocation *block,
+                                             bigip_error **error) {
+    return bigip_model_block(object.object, "port-block-allocation",
+                             "ltm/lsn-pool/port-block-allocation", NULL, &block->object, error);
+}
+
+// ltm/lsn-pool/pcp
+
+/** The kind `ltm/lsn-pool/pcp`. */
+#define BIGIP_LTM_LSN_POOL_PCP_KIND "ltm/lsn-pool/pcp"
+/** The access to `ltm/lsn-pool/pcp`: `read`. */
+#define BIGIP_LTM_LSN_POOL_PCP_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/lsn-pool/pcp`. */
+static inline bool bigip_ltm_lsn_pool_pcp_of(bigip_object any, bigip_ltm_lsn_pool_pcp *object) {
+    return bigip_model_of(any, "ltm/lsn-pool/pcp", &object->object);
+}
+/** dslite. */
+static inline bigip_got bigip_ltm_lsn_pool_pcp_get_dslite(bigip_ltm_lsn_pool_pcp object,
+                                                          bigip_net_tunnels_tunnel *target,
+                                                          bigip_error **error) {
+    return bigip_model_link(object.object, "dslite", &target->object, error);
+}
+/** The full path that `dslite` gives. */
+static inline bigip_got bigip_ltm_lsn_pool_pcp_get_dslite_name(bigip_ltm_lsn_pool_pcp object,
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_link_name(object.object, "dslite", value, error);
+}
+/** profile. */
+static inline bigip_got bigip_ltm_lsn_pool_pcp_get_profile(bigip_ltm_lsn_pool_pcp object,
+                                                           bigip_ltm_profile_pcp *target,
+                                                           bigip_error **error) {
+    return bigip_model_link(object.object, "profile", &target->object, error);
+}
+/** The full path that `profile` gives. */
+static inline bigip_got bigip_ltm_lsn_pool_pcp_get_profile_name(bigip_ltm_lsn_pool_pcp object,
+                                                                const char **value,
+                                                                bigip_error **error) {
+    return bigip_model_link_name(object.object, "profile", value, error);
+}
+/** selfip. */
+static inline bigip_got bigip_ltm_lsn_pool_pcp_get_selfip(bigip_ltm_lsn_pool_pcp object,
+                                                          bigip_net_self *target,
+                                                          bigip_error **error) {
+    return bigip_model_link(object.object, "selfip", &target->object, error);
+}
+/** The full path that `selfip` gives. */
+static inline bigip_got bigip_ltm_lsn_pool_pcp_get_selfip_name(bigip_ltm_lsn_pool_pcp object,
+                                                               const char **value,
+                                                               bigip_error **error) {
+    return bigip_model_link_name(object.object, "selfip", value, error);
+}
+
+// ltm/lsn-pool/persistence
+
+/** The kind `ltm/lsn-pool/persistence`. */
+#define BIGIP_LTM_LSN_POOL_PERSISTENCE_KIND "ltm/lsn-pool/persistence"
+/** The access to `ltm/lsn-pool/persistence`: `read`. */
+#define BIGIP_LTM_LSN_POOL_PERSISTENCE_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/lsn-pool/persistence`. */
+static inline bool bigip_ltm_lsn_pool_persistence_of(bigip_object any,
+                                                     bigip_ltm_lsn_pool_persistence *object) {
+    return bigip_model_of(any, "ltm/lsn-pool/persistence", &object->object);
+}
+/** The word of `mode`, also one that this version does not know. */
+static inline bigip_got
+bigip_ltm_lsn_pool_persistence_get_mode_text(bigip_ltm_lsn_pool_persistence object,
+                                             const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "mode", value, error);
+}
+/** mode. Default: `none`. */
+static inline bigip_got
+bigip_ltm_lsn_pool_persistence_get_mode(bigip_ltm_lsn_pool_persistence object,
+                                        bigip_ltm_lsn_pool_persistence_mode *value,
+                                        bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_lsn_pool_persistence_get_mode_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_lsn_pool_persistence_mode_from(text);
+    return got;
+}
+/** timeout. Default: `300`. */
+static inline bigip_got
+bigip_ltm_lsn_pool_persistence_get_timeout(bigip_ltm_lsn_pool_persistence object, int64_t *value,
+                                           bigip_error **error) {
+    return bigip_model_integer(object.object, "timeout", value, error);
+}
+
+// ltm/lsn-pool/port-block-allocation
+
+/** The kind `ltm/lsn-pool/port-block-allocation`. */
+#define BIGIP_LTM_LSN_POOL_PORT_BLOCK_ALLOCATION_KIND "ltm/lsn-pool/port-block-allocation"
+/** The access to `ltm/lsn-pool/port-block-allocation`: `read`. */
+#define BIGIP_LTM_LSN_POOL_PORT_BLOCK_ALLOCATION_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/lsn-pool/port-block-allocation`. */
+static inline bool
+bigip_ltm_lsn_pool_port_block_allocation_of(bigip_object any,
+                                            bigip_ltm_lsn_pool_port_block_allocation *object) {
+    return bigip_model_of(any, "ltm/lsn-pool/port-block-allocation", &object->object);
+}
+/** block-idle-timeout. Default: `3600`. */
+static inline bigip_got bigip_ltm_lsn_pool_port_block_allocation_get_block_idle_timeout(
+    bigip_ltm_lsn_pool_port_block_allocation object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "block-idle-timeout", value, error);
+}
+/** block-lifetime. Default: `0`. */
+static inline bigip_got bigip_ltm_lsn_pool_port_block_allocation_get_block_lifetime(
+    bigip_ltm_lsn_pool_port_block_allocation object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "block-lifetime", value, error);
+}
+/** block-size. Default: `64`. */
+static inline bigip_got bigip_ltm_lsn_pool_port_block_allocation_get_block_size(
+    bigip_ltm_lsn_pool_port_block_allocation object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "block-size", value, error);
+}
+/** client-block-limit. Default: `1`. */
+static inline bigip_got bigip_ltm_lsn_pool_port_block_allocation_get_client_block_limit(
+    bigip_ltm_lsn_pool_port_block_allocation object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "client-block-limit", value, error);
+}
+/** zombie-timeout. Default: `0`. */
+static inline bigip_got bigip_ltm_lsn_pool_port_block_allocation_get_zombie_timeout(
+    bigip_ltm_lsn_pool_port_block_allocation object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "zombie-timeout", value, error);
 }
 
 // ltm/message-routing/diameter/peer
@@ -14097,6 +18063,17 @@ static inline bigip_got bigip_ltm_message_routing_diameter_transport_config_get_
         *value = bigip_ltm_message_routing_diameter_transport_config_source_port_mode_from(text);
     return got;
 }
+/** source-address-translation. */
+static inline bigip_got
+bigip_ltm_message_routing_diameter_transport_config_get_source_address_translation(
+    bigip_ltm_message_routing_diameter_transport_config object,
+    bigip_ltm_message_routing_diameter_transport_config_source_address_translation *block,
+    bigip_error **error) {
+    return bigip_model_block(
+        object.object, "source-address-translation",
+        "ltm/message-routing/diameter/transport-config/source-address-translation", NULL,
+        &block->object, error);
+}
 
 // ltm/message-routing/diameter/transport-config/profiles
 
@@ -14130,6 +18107,62 @@ static inline bigip_got bigip_ltm_message_routing_diameter_transport_config_prof
                                                                                      error);
     if (got == BIGIP_GOT_VALUE)
         *value = bigip_ltm_message_routing_diameter_transport_config_profile_context_from(text);
+    return got;
+}
+
+// ltm/message-routing/diameter/transport-config/source-address-translation
+
+/** The kind `ltm/message-routing/diameter/transport-config/source-address-translation`. */
+#define BIGIP_LTM_MESSAGE_ROUTING_DIAMETER_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_KIND        \
+    "ltm/message-routing/diameter/transport-config/source-address-translation"
+/** The access to `ltm/message-routing/diameter/transport-config/source-address-translation`:
+ * `read`. */
+#define BIGIP_LTM_MESSAGE_ROUTING_DIAMETER_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/message-routing/diameter/transport-config/source-address-translation`. */
+static inline bool
+bigip_ltm_message_routing_diameter_transport_config_source_address_translation_of(
+    bigip_object any,
+    bigip_ltm_message_routing_diameter_transport_config_source_address_translation *object) {
+    return bigip_model_of(
+        any, "ltm/message-routing/diameter/transport-config/source-address-translation",
+        &object->object);
+}
+/** pool. */
+static inline bigip_got
+bigip_ltm_message_routing_diameter_transport_config_source_address_translation_get_pool(
+    bigip_ltm_message_routing_diameter_transport_config_source_address_translation object,
+    bigip_ltm_snatpool *target, bigip_error **error) {
+    return bigip_model_link(object.object, "pool", &target->object, error);
+}
+/** The full path that `pool` gives. */
+static inline bigip_got
+bigip_ltm_message_routing_diameter_transport_config_source_address_translation_get_pool_name(
+    bigip_ltm_message_routing_diameter_transport_config_source_address_translation object,
+    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "pool", value, error);
+}
+/** The word of `type`, also one that this version does not know. */
+static inline bigip_got
+bigip_ltm_message_routing_diameter_transport_config_source_address_translation_get_type_text(
+    bigip_ltm_message_routing_diameter_transport_config_source_address_translation object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
+}
+/** type. */
+static inline bigip_got
+bigip_ltm_message_routing_diameter_transport_config_source_address_translation_get_type(
+    bigip_ltm_message_routing_diameter_transport_config_source_address_translation object,
+    bigip_ltm_message_routing_diameter_transport_config_source_address_translation_type *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_message_routing_diameter_transport_config_source_address_translation_get_type_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value =
+            bigip_ltm_message_routing_diameter_transport_config_source_address_translation_type_from(
+                text);
     return got;
 }
 
@@ -14727,6 +18760,17 @@ static inline bigip_got bigip_ltm_message_routing_generic_transport_config_get_s
         *value = bigip_ltm_message_routing_generic_transport_config_source_port_mode_from(text);
     return got;
 }
+/** source-address-translation. */
+static inline bigip_got
+bigip_ltm_message_routing_generic_transport_config_get_source_address_translation(
+    bigip_ltm_message_routing_generic_transport_config object,
+    bigip_ltm_message_routing_generic_transport_config_source_address_translation *block,
+    bigip_error **error) {
+    return bigip_model_block(
+        object.object, "source-address-translation",
+        "ltm/message-routing/generic/transport-config/source-address-translation", NULL,
+        &block->object, error);
+}
 
 // ltm/message-routing/generic/transport-config/profiles
 
@@ -14759,6 +18803,61 @@ static inline bigip_got bigip_ltm_message_routing_generic_transport_config_profi
                                                                                     error);
     if (got == BIGIP_GOT_VALUE)
         *value = bigip_ltm_message_routing_generic_transport_config_profile_context_from(text);
+    return got;
+}
+
+// ltm/message-routing/generic/transport-config/source-address-translation
+
+/** The kind `ltm/message-routing/generic/transport-config/source-address-translation`. */
+#define BIGIP_LTM_MESSAGE_ROUTING_GENERIC_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_KIND         \
+    "ltm/message-routing/generic/transport-config/source-address-translation"
+/** The access to `ltm/message-routing/generic/transport-config/source-address-translation`: `read`.
+ */
+#define BIGIP_LTM_MESSAGE_ROUTING_GENERIC_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/message-routing/generic/transport-config/source-address-translation`. */
+static inline bool bigip_ltm_message_routing_generic_transport_config_source_address_translation_of(
+    bigip_object any,
+    bigip_ltm_message_routing_generic_transport_config_source_address_translation *object) {
+    return bigip_model_of(any,
+                          "ltm/message-routing/generic/transport-config/source-address-translation",
+                          &object->object);
+}
+/** pool. */
+static inline bigip_got
+bigip_ltm_message_routing_generic_transport_config_source_address_translation_get_pool(
+    bigip_ltm_message_routing_generic_transport_config_source_address_translation object,
+    bigip_ltm_snatpool *target, bigip_error **error) {
+    return bigip_model_link(object.object, "pool", &target->object, error);
+}
+/** The full path that `pool` gives. */
+static inline bigip_got
+bigip_ltm_message_routing_generic_transport_config_source_address_translation_get_pool_name(
+    bigip_ltm_message_routing_generic_transport_config_source_address_translation object,
+    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "pool", value, error);
+}
+/** The word of `type`, also one that this version does not know. */
+static inline bigip_got
+bigip_ltm_message_routing_generic_transport_config_source_address_translation_get_type_text(
+    bigip_ltm_message_routing_generic_transport_config_source_address_translation object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
+}
+/** type. */
+static inline bigip_got
+bigip_ltm_message_routing_generic_transport_config_source_address_translation_get_type(
+    bigip_ltm_message_routing_generic_transport_config_source_address_translation object,
+    bigip_ltm_message_routing_generic_transport_config_source_address_translation_type *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_message_routing_generic_transport_config_source_address_translation_get_type_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value =
+            bigip_ltm_message_routing_generic_transport_config_source_address_translation_type_from(
+                text);
     return got;
 }
 
@@ -15263,6 +19362,16 @@ static inline bigip_got bigip_ltm_message_routing_mqtt_transport_config_get_sour
         *value = bigip_ltm_message_routing_mqtt_transport_config_source_port_mode_from(text);
     return got;
 }
+/** source-address-translation. */
+static inline bigip_got
+bigip_ltm_message_routing_mqtt_transport_config_get_source_address_translation(
+    bigip_ltm_message_routing_mqtt_transport_config object,
+    bigip_ltm_message_routing_mqtt_transport_config_source_address_translation *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "source-address-translation",
+                             "ltm/message-routing/mqtt/transport-config/source-address-translation",
+                             NULL, &block->object, error);
+}
 
 // ltm/message-routing/mqtt/transport-config/profiles
 
@@ -15293,6 +19402,60 @@ static inline bigip_got bigip_ltm_message_routing_mqtt_transport_config_profile_
         object, &text, error);
     if (got == BIGIP_GOT_VALUE)
         *value = bigip_ltm_message_routing_mqtt_transport_config_profile_context_from(text);
+    return got;
+}
+
+// ltm/message-routing/mqtt/transport-config/source-address-translation
+
+/** The kind `ltm/message-routing/mqtt/transport-config/source-address-translation`. */
+#define BIGIP_LTM_MESSAGE_ROUTING_MQTT_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_KIND            \
+    "ltm/message-routing/mqtt/transport-config/source-address-translation"
+/** The access to `ltm/message-routing/mqtt/transport-config/source-address-translation`: `read`. */
+#define BIGIP_LTM_MESSAGE_ROUTING_MQTT_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/message-routing/mqtt/transport-config/source-address-translation`. */
+static inline bool bigip_ltm_message_routing_mqtt_transport_config_source_address_translation_of(
+    bigip_object any,
+    bigip_ltm_message_routing_mqtt_transport_config_source_address_translation *object) {
+    return bigip_model_of(any,
+                          "ltm/message-routing/mqtt/transport-config/source-address-translation",
+                          &object->object);
+}
+/** pool. */
+static inline bigip_got
+bigip_ltm_message_routing_mqtt_transport_config_source_address_translation_get_pool(
+    bigip_ltm_message_routing_mqtt_transport_config_source_address_translation object,
+    bigip_ltm_snatpool *target, bigip_error **error) {
+    return bigip_model_link(object.object, "pool", &target->object, error);
+}
+/** The full path that `pool` gives. */
+static inline bigip_got
+bigip_ltm_message_routing_mqtt_transport_config_source_address_translation_get_pool_name(
+    bigip_ltm_message_routing_mqtt_transport_config_source_address_translation object,
+    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "pool", value, error);
+}
+/** The word of `type`, also one that this version does not know. */
+static inline bigip_got
+bigip_ltm_message_routing_mqtt_transport_config_source_address_translation_get_type_text(
+    bigip_ltm_message_routing_mqtt_transport_config_source_address_translation object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
+}
+/** type. */
+static inline bigip_got
+bigip_ltm_message_routing_mqtt_transport_config_source_address_translation_get_type(
+    bigip_ltm_message_routing_mqtt_transport_config_source_address_translation object,
+    bigip_ltm_message_routing_mqtt_transport_config_source_address_translation_type *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_message_routing_mqtt_transport_config_source_address_translation_get_type_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value =
+            bigip_ltm_message_routing_mqtt_transport_config_source_address_translation_type_from(
+                text);
     return got;
 }
 
@@ -15673,6 +19836,79 @@ static inline bigip_got bigip_ltm_message_routing_sip_profile_router_get_use_loc
     bigip_ltm_message_routing_sip_profile_router object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "use-local-connection", value, error);
 }
+/** media-proxy. */
+static inline bigip_got bigip_ltm_message_routing_sip_profile_router_get_media_proxy(
+    bigip_ltm_message_routing_sip_profile_router object,
+    bigip_ltm_message_routing_sip_profile_router_media_proxy *block, bigip_error **error) {
+    return bigip_model_block(object.object, "media-proxy",
+                             "ltm/message-routing/sip/profile/router/media-proxy", NULL,
+                             &block->object, error);
+}
+/** session. */
+static inline bigip_got bigip_ltm_message_routing_sip_profile_router_get_session(
+    bigip_ltm_message_routing_sip_profile_router object,
+    bigip_ltm_message_routing_sip_profile_router_session *block, bigip_error **error) {
+    return bigip_model_block(object.object, "session",
+                             "ltm/message-routing/sip/profile/router/session", NULL, &block->object,
+                             error);
+}
+
+// ltm/message-routing/sip/profile/router/media-proxy
+
+/** The kind `ltm/message-routing/sip/profile/router/media-proxy`. */
+#define BIGIP_LTM_MESSAGE_ROUTING_SIP_PROFILE_ROUTER_MEDIA_PROXY_KIND                              \
+    "ltm/message-routing/sip/profile/router/media-proxy"
+/** The access to `ltm/message-routing/sip/profile/router/media-proxy`: `read`. */
+#define BIGIP_LTM_MESSAGE_ROUTING_SIP_PROFILE_ROUTER_MEDIA_PROXY_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/message-routing/sip/profile/router/media-proxy`. */
+static inline bool bigip_ltm_message_routing_sip_profile_router_media_proxy_of(
+    bigip_object any, bigip_ltm_message_routing_sip_profile_router_media_proxy *object) {
+    return bigip_model_of(any, "ltm/message-routing/sip/profile/router/media-proxy",
+                          &object->object);
+}
+/** max-media-sessions. */
+static inline bigip_got
+bigip_ltm_message_routing_sip_profile_router_media_proxy_get_max_media_sessions(
+    bigip_ltm_message_routing_sip_profile_router_media_proxy object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "max-media-sessions", value, error);
+}
+/** media-inactivity-timeout. */
+static inline bigip_got
+bigip_ltm_message_routing_sip_profile_router_media_proxy_get_media_inactivity_timeout(
+    bigip_ltm_message_routing_sip_profile_router_media_proxy object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "media-inactivity-timeout", value, error);
+}
+
+// ltm/message-routing/sip/profile/router/session
+
+/** The kind `ltm/message-routing/sip/profile/router/session`. */
+#define BIGIP_LTM_MESSAGE_ROUTING_SIP_PROFILE_ROUTER_SESSION_KIND                                  \
+    "ltm/message-routing/sip/profile/router/session"
+/** The access to `ltm/message-routing/sip/profile/router/session`: `read`. */
+#define BIGIP_LTM_MESSAGE_ROUTING_SIP_PROFILE_ROUTER_SESSION_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/message-routing/sip/profile/router/session`. */
+static inline bool bigip_ltm_message_routing_sip_profile_router_session_of(
+    bigip_object any, bigip_ltm_message_routing_sip_profile_router_session *object) {
+    return bigip_model_of(any, "ltm/message-routing/sip/profile/router/session", &object->object);
+}
+/** max-session-timeout. */
+static inline bigip_got
+bigip_ltm_message_routing_sip_profile_router_session_get_max_session_timeout(
+    bigip_ltm_message_routing_sip_profile_router_session object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "max-session-timeout", value, error);
+}
+/** transaction-timeout. */
+static inline bigip_got
+bigip_ltm_message_routing_sip_profile_router_session_get_transaction_timeout(
+    bigip_ltm_message_routing_sip_profile_router_session object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "transaction-timeout", value, error);
+}
 
 // ltm/message-routing/sip/profile/session
 
@@ -15863,6 +20099,76 @@ static inline bigip_got bigip_ltm_message_routing_sip_profile_session_get_record
 static inline bigip_got bigip_ltm_message_routing_sip_profile_session_get_service_port(
     bigip_ltm_message_routing_sip_profile_session object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "service-port", value, error);
+}
+/** persistence. */
+static inline bigip_got bigip_ltm_message_routing_sip_profile_session_get_persistence(
+    bigip_ltm_message_routing_sip_profile_session object,
+    bigip_ltm_message_routing_sip_profile_session_persistence *block, bigip_error **error) {
+    return bigip_model_block(object.object, "persistence",
+                             "ltm/message-routing/sip/profile/session/persistence", NULL,
+                             &block->object, error);
+}
+
+// ltm/message-routing/sip/profile/session/persistence
+
+/** The kind `ltm/message-routing/sip/profile/session/persistence`. */
+#define BIGIP_LTM_MESSAGE_ROUTING_SIP_PROFILE_SESSION_PERSISTENCE_KIND                             \
+    "ltm/message-routing/sip/profile/session/persistence"
+/** The access to `ltm/message-routing/sip/profile/session/persistence`: `read`. */
+#define BIGIP_LTM_MESSAGE_ROUTING_SIP_PROFILE_SESSION_PERSISTENCE_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/message-routing/sip/profile/session/persistence`. */
+static inline bool bigip_ltm_message_routing_sip_profile_session_persistence_of(
+    bigip_object any, bigip_ltm_message_routing_sip_profile_session_persistence *object) {
+    return bigip_model_of(any, "ltm/message-routing/sip/profile/session/persistence",
+                          &object->object);
+}
+/** The word of `persist-key`, also one that this version does not know. */
+static inline bigip_got
+bigip_ltm_message_routing_sip_profile_session_persistence_get_persist_key_text(
+    bigip_ltm_message_routing_sip_profile_session_persistence object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "persist-key", value, error);
+}
+/** persist-key. */
+static inline bigip_got bigip_ltm_message_routing_sip_profile_session_persistence_get_persist_key(
+    bigip_ltm_message_routing_sip_profile_session_persistence object,
+    bigip_ltm_message_routing_sip_profile_session_persistence_persist_key *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_message_routing_sip_profile_session_persistence_get_persist_key_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_message_routing_sip_profile_session_persistence_persist_key_from(text);
+    return got;
+}
+/** persist-timeout. */
+static inline bigip_got
+bigip_ltm_message_routing_sip_profile_session_persistence_get_persist_timeout(
+    bigip_ltm_message_routing_sip_profile_session_persistence object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "persist-timeout", value, error);
+}
+/** The word of `persist-type`, also one that this version does not know. */
+static inline bigip_got
+bigip_ltm_message_routing_sip_profile_session_persistence_get_persist_type_text(
+    bigip_ltm_message_routing_sip_profile_session_persistence object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "persist-type", value, error);
+}
+/** persist-type. */
+static inline bigip_got bigip_ltm_message_routing_sip_profile_session_persistence_get_persist_type(
+    bigip_ltm_message_routing_sip_profile_session_persistence object,
+    bigip_ltm_message_routing_sip_profile_session_persistence_persist_type *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_message_routing_sip_profile_session_persistence_get_persist_type_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_message_routing_sip_profile_session_persistence_persist_type_from(text);
+    return got;
 }
 
 // ltm/message-routing/sip/route
@@ -16062,6 +20368,16 @@ static inline bigip_got bigip_ltm_message_routing_sip_transport_config_get_sourc
         *value = bigip_ltm_message_routing_sip_transport_config_source_port_mode_from(text);
     return got;
 }
+/** source-address-translation. */
+static inline bigip_got
+bigip_ltm_message_routing_sip_transport_config_get_source_address_translation(
+    bigip_ltm_message_routing_sip_transport_config object,
+    bigip_ltm_message_routing_sip_transport_config_source_address_translation *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "source-address-translation",
+                             "ltm/message-routing/sip/transport-config/source-address-translation",
+                             NULL, &block->object, error);
+}
 
 // ltm/message-routing/sip/transport-config/profiles
 
@@ -16092,6 +20408,60 @@ static inline bigip_got bigip_ltm_message_routing_sip_transport_config_profile_g
         object, &text, error);
     if (got == BIGIP_GOT_VALUE)
         *value = bigip_ltm_message_routing_sip_transport_config_profile_context_from(text);
+    return got;
+}
+
+// ltm/message-routing/sip/transport-config/source-address-translation
+
+/** The kind `ltm/message-routing/sip/transport-config/source-address-translation`. */
+#define BIGIP_LTM_MESSAGE_ROUTING_SIP_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_KIND             \
+    "ltm/message-routing/sip/transport-config/source-address-translation"
+/** The access to `ltm/message-routing/sip/transport-config/source-address-translation`: `read`. */
+#define BIGIP_LTM_MESSAGE_ROUTING_SIP_TRANSPORT_CONFIG_SOURCE_ADDRESS_TRANSLATION_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/message-routing/sip/transport-config/source-address-translation`. */
+static inline bool bigip_ltm_message_routing_sip_transport_config_source_address_translation_of(
+    bigip_object any,
+    bigip_ltm_message_routing_sip_transport_config_source_address_translation *object) {
+    return bigip_model_of(any,
+                          "ltm/message-routing/sip/transport-config/source-address-translation",
+                          &object->object);
+}
+/** pool. */
+static inline bigip_got
+bigip_ltm_message_routing_sip_transport_config_source_address_translation_get_pool(
+    bigip_ltm_message_routing_sip_transport_config_source_address_translation object,
+    bigip_ltm_snatpool *target, bigip_error **error) {
+    return bigip_model_link(object.object, "pool", &target->object, error);
+}
+/** The full path that `pool` gives. */
+static inline bigip_got
+bigip_ltm_message_routing_sip_transport_config_source_address_translation_get_pool_name(
+    bigip_ltm_message_routing_sip_transport_config_source_address_translation object,
+    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "pool", value, error);
+}
+/** The word of `type`, also one that this version does not know. */
+static inline bigip_got
+bigip_ltm_message_routing_sip_transport_config_source_address_translation_get_type_text(
+    bigip_ltm_message_routing_sip_transport_config_source_address_translation object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
+}
+/** type. */
+static inline bigip_got
+bigip_ltm_message_routing_sip_transport_config_source_address_translation_get_type(
+    bigip_ltm_message_routing_sip_transport_config_source_address_translation object,
+    bigip_ltm_message_routing_sip_transport_config_source_address_translation_type *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_message_routing_sip_transport_config_source_address_translation_get_type_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value =
+            bigip_ltm_message_routing_sip_transport_config_source_address_translation_type_from(
+                text);
     return got;
 }
 
@@ -22571,6 +26941,20 @@ static inline bigip_got bigip_ltm_node_get_tm_partition_name(bigip_ltm_node obje
                                                              bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
+/** metadata. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_node_get_metadata(bigip_ltm_node object, const char *name,
+                                                    bigip_ltm_node_metadata *block,
+                                                    bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "ltm/node/metadata", name, &block->object,
+                             error);
+}
+/** metadata. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_node_next_metadata(bigip_ltm_node object, size_t *cursor,
+                                                     bigip_ltm_node_metadata *block,
+                                                     bigip_error **error) {
+    return bigip_model_next_block(object.object, "metadata", "ltm/node/metadata", cursor,
+                                  &block->object, error);
+}
 /** fqdn. Default: `none`. Only a replacement of the object changes it. */
 static inline bigip_got bigip_ltm_node_get_fqdn(bigip_ltm_node object, const char **value,
                                                 bigip_error **error) {
@@ -22797,6 +27181,38 @@ bigip_ltm_node_set_fqdn_interval(bigip_ltm_node_edit edit, const char *value, bi
 static inline bigip_result bigip_ltm_node_clear_fqdn_interval(bigip_ltm_node_edit edit,
                                                               bigip_error **error) {
     return bigip_model_clear(&edit.edit, "fqdn-interval", error);
+}
+
+// ltm/node/metadata
+
+/** The kind `ltm/node/metadata`. */
+#define BIGIP_LTM_NODE_METADATA_KIND "ltm/node/metadata"
+/** The access to `ltm/node/metadata`: `read`. */
+#define BIGIP_LTM_NODE_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/node/metadata`. */
+static inline bool bigip_ltm_node_metadata_of(bigip_object any, bigip_ltm_node_metadata *object) {
+    return bigip_model_of(any, "ltm/node/metadata", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_node_metadata_get_app_service(
+    bigip_ltm_node_metadata object, bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_node_metadata_get_app_service_name(bigip_ltm_node_metadata object,
+                                                                     const char **value,
+                                                                     bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** persist. Default: `true`. */
+static inline bigip_got bigip_ltm_node_metadata_get_persist(bigip_ltm_node_metadata object,
+                                                            bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got bigip_ltm_node_metadata_get_value(bigip_ltm_node_metadata object,
+                                                          const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // ltm/persistence/cookie
@@ -24402,6 +28818,13 @@ static inline bigip_got bigip_ltm_policy_next_rules(bigip_ltm_policy object, siz
     return bigip_model_next_part(object.object, "rules", "ltm/policy/rules", cursor, &part->object,
                                  error);
 }
+/** references. */
+static inline bigip_got bigip_ltm_policy_get_references(bigip_ltm_policy object,
+                                                        bigip_ltm_policy_references *block,
+                                                        bigip_error **error) {
+    return bigip_model_block(object.object, "references", "ltm/policy/references", NULL,
+                             &block->object, error);
+}
 
 // ltm/policy-strategy
 
@@ -24946,6 +29369,106 @@ static inline bigip_got
 bigip_ltm_policy_strategy_operand_get_websocket(bigip_ltm_policy_strategy_operand object,
                                                 bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "websocket", value, error);
+}
+
+// ltm/policy/references
+
+/** The kind `ltm/policy/references`. */
+#define BIGIP_LTM_POLICY_REFERENCES_KIND "ltm/policy/references"
+/** The access to `ltm/policy/references`: `read`. */
+#define BIGIP_LTM_POLICY_REFERENCES_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/policy/references`. */
+static inline bool bigip_ltm_policy_references_of(bigip_object any,
+                                                  bigip_ltm_policy_references *object) {
+    return bigip_model_of(any, "ltm/policy/references", &object->object);
+}
+/** ce-profiles. */
+static inline bigip_got
+bigip_ltm_policy_references_get_ce_profiles(bigip_ltm_policy_references object,
+                                            bigip_ltm_policy_references_ce_profiles *block,
+                                            bigip_error **error) {
+    return bigip_model_block(object.object, "ce-profiles", "ltm/policy/references/ce-profiles",
+                             NULL, &block->object, error);
+}
+/** virtual-servers. */
+static inline bigip_got
+bigip_ltm_policy_references_get_virtual_servers(bigip_ltm_policy_references object,
+                                                bigip_ltm_policy_references_virtual_servers *block,
+                                                bigip_error **error) {
+    return bigip_model_block(object.object, "virtual-servers",
+                             "ltm/policy/references/virtual-servers", NULL, &block->object, error);
+}
+
+// ltm/policy/references/ce-profiles
+
+/** The kind `ltm/policy/references/ce-profiles`. */
+#define BIGIP_LTM_POLICY_REFERENCES_CE_PROFILES_KIND "ltm/policy/references/ce-profiles"
+/** The access to `ltm/policy/references/ce-profiles`: `read`. */
+#define BIGIP_LTM_POLICY_REFERENCES_CE_PROFILES_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/policy/references/ce-profiles`. */
+static inline bool
+bigip_ltm_policy_references_ce_profiles_of(bigip_object any,
+                                           bigip_ltm_policy_references_ce_profiles *object) {
+    return bigip_model_of(any, "ltm/policy/references/ce-profiles", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_policy_references_ce_profiles_get_app_service(
+    bigip_ltm_policy_references_ce_profiles object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_policy_references_ce_profiles_get_app_service_name(
+    bigip_ltm_policy_references_ce_profiles object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** unsupported-controls. */
+static inline bigip_got bigip_ltm_policy_references_ce_profiles_get_unsupported_controls(
+    bigip_ltm_policy_references_ce_profiles object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "unsupported-controls", value, error);
+}
+/** unsupported-requires. */
+static inline bigip_got bigip_ltm_policy_references_ce_profiles_get_unsupported_requires(
+    bigip_ltm_policy_references_ce_profiles object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "unsupported-requires", value, error);
+}
+
+// ltm/policy/references/virtual-servers
+
+/** The kind `ltm/policy/references/virtual-servers`. */
+#define BIGIP_LTM_POLICY_REFERENCES_VIRTUAL_SERVERS_KIND "ltm/policy/references/virtual-servers"
+/** The access to `ltm/policy/references/virtual-servers`: `read`. */
+#define BIGIP_LTM_POLICY_REFERENCES_VIRTUAL_SERVERS_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/policy/references/virtual-servers`. */
+static inline bool bigip_ltm_policy_references_virtual_servers_of(
+    bigip_object any, bigip_ltm_policy_references_virtual_servers *object) {
+    return bigip_model_of(any, "ltm/policy/references/virtual-servers", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_policy_references_virtual_servers_get_app_service(
+    bigip_ltm_policy_references_virtual_servers object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_policy_references_virtual_servers_get_app_service_name(
+    bigip_ltm_policy_references_virtual_servers object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** missing-controls. */
+static inline bigip_got bigip_ltm_policy_references_virtual_servers_get_missing_controls(
+    bigip_ltm_policy_references_virtual_servers object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "missing-controls", value, error);
+}
+/** missing-requires. */
+static inline bigip_got bigip_ltm_policy_references_virtual_servers_get_missing_requires(
+    bigip_ltm_policy_references_virtual_servers object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "missing-requires", value, error);
+}
+/** redundant-controls. */
+static inline bigip_got bigip_ltm_policy_references_virtual_servers_get_redundant_controls(
+    bigip_ltm_policy_references_virtual_servers object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "redundant-controls", value, error);
 }
 
 // ltm/policy/rules
@@ -26633,6 +31156,20 @@ static inline bigip_got bigip_ltm_pool_next_profiles(bigip_ltm_pool object, cons
                                                      bigip_error **error) {
     return bigip_model_next_link(object.object, "profiles", NULL, kind, cursor, target, error);
 }
+/** metadata. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_pool_get_metadata(bigip_ltm_pool object, const char *name,
+                                                    bigip_ltm_pool_metadata *block,
+                                                    bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "ltm/pool/metadata", name, &block->object,
+                             error);
+}
+/** metadata. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_pool_next_metadata(bigip_ltm_pool object, size_t *cursor,
+                                                     bigip_ltm_pool_metadata *block,
+                                                     bigip_error **error) {
+    return bigip_model_next_block(object.object, "metadata", "ltm/pool/metadata", cursor,
+                                  &block->object, error);
+}
 
 /** True, and the edit, if the key has the kind `ltm/pool`. The edit borrows the transaction and the
  * key. */
@@ -27095,6 +31632,22 @@ static inline bigip_got bigip_ltm_pool_member_get_delay_timeout(bigip_ltm_pool_m
                                                                 bigip_error **error) {
     return bigip_model_integer(object.object, "delay-timeout", value, error);
 }
+/** metadata. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_pool_member_get_metadata(bigip_ltm_pool_member object,
+                                                           const char *name,
+                                                           bigip_ltm_pool_member_metadata *block,
+                                                           bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "ltm/pool/members/metadata", name,
+                             &block->object, error);
+}
+/** metadata. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_pool_member_next_metadata(bigip_ltm_pool_member object,
+                                                            size_t *cursor,
+                                                            bigip_ltm_pool_member_metadata *block,
+                                                            bigip_error **error) {
+    return bigip_model_next_block(object.object, "metadata", "ltm/pool/members/metadata", cursor,
+                                  &block->object, error);
+}
 /** fqdn. Default: `none`. Only a replacement of the object changes it. */
 static inline bigip_got bigip_ltm_pool_member_get_fqdn(bigip_ltm_pool_member object,
                                                        const char **value, bigip_error **error) {
@@ -27338,6 +31891,75 @@ static inline bigip_result
 bigip_ltm_pool_member_clear_fqdn_autopopulate(bigip_ltm_pool_member_edit edit,
                                               bigip_error **error) {
     return bigip_model_clear(&edit.edit, "fqdn-autopopulate", error);
+}
+
+// ltm/pool/members/metadata
+
+/** The kind `ltm/pool/members/metadata`. */
+#define BIGIP_LTM_POOL_MEMBER_METADATA_KIND "ltm/pool/members/metadata"
+/** The access to `ltm/pool/members/metadata`: `read`. */
+#define BIGIP_LTM_POOL_MEMBER_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/pool/members/metadata`. */
+static inline bool bigip_ltm_pool_member_metadata_of(bigip_object any,
+                                                     bigip_ltm_pool_member_metadata *object) {
+    return bigip_model_of(any, "ltm/pool/members/metadata", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_ltm_pool_member_metadata_get_app_service(bigip_ltm_pool_member_metadata object,
+                                               bigip_sys_application_service *target,
+                                               bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_ltm_pool_member_metadata_get_app_service_name(bigip_ltm_pool_member_metadata object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** persist. Default: `true`. */
+static inline bigip_got
+bigip_ltm_pool_member_metadata_get_persist(bigip_ltm_pool_member_metadata object,
+                                           const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got
+bigip_ltm_pool_member_metadata_get_value(bigip_ltm_pool_member_metadata object, const char **value,
+                                         bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
+}
+
+// ltm/pool/metadata
+
+/** The kind `ltm/pool/metadata`. */
+#define BIGIP_LTM_POOL_METADATA_KIND "ltm/pool/metadata"
+/** The access to `ltm/pool/metadata`: `read`. */
+#define BIGIP_LTM_POOL_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/pool/metadata`. */
+static inline bool bigip_ltm_pool_metadata_of(bigip_object any, bigip_ltm_pool_metadata *object) {
+    return bigip_model_of(any, "ltm/pool/metadata", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_pool_metadata_get_app_service(
+    bigip_ltm_pool_metadata object, bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_pool_metadata_get_app_service_name(bigip_ltm_pool_metadata object,
+                                                                     const char **value,
+                                                                     bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** persist. Default: `true`. */
+static inline bigip_got bigip_ltm_pool_metadata_get_persist(bigip_ltm_pool_metadata object,
+                                                            bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got bigip_ltm_pool_metadata_get_value(bigip_ltm_pool_metadata object,
+                                                          const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // ltm/profile/aimcp
@@ -27708,6 +32330,24 @@ bigip_ltm_profile_analytics_get_urls_for_stat_collection(bigip_ltm_profile_analy
                                                          bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "urls-for-stat-collection", value, error);
 }
+/** subnet-masks. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_ltm_profile_analytics_get_subnet_masks(bigip_ltm_profile_analytics object, const char *name,
+                                             bigip_ltm_profile_analytics_subnet_mask *block,
+                                             bigip_error **error) {
+    return bigip_model_block(object.object, "subnet-masks", "ltm/profile/analytics/subnet-masks",
+                             name, &block->object, error);
+}
+/** subnet-masks. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got
+bigip_ltm_profile_analytics_next_subnet_masks(bigip_ltm_profile_analytics object, size_t *cursor,
+                                              bigip_ltm_profile_analytics_subnet_mask *block,
+                                              bigip_error **error) {
+    return bigip_model_next_block(object.object, "subnet-masks",
+                                  "ltm/profile/analytics/subnet-masks", cursor, &block->object,
+                                  error);
+}
 
 // ltm/profile/analytics/alerts
 
@@ -27794,6 +32434,36 @@ static inline bigip_got bigip_ltm_profile_analytics_alert_get_threshold_relation
     if (got == BIGIP_GOT_VALUE)
         *value = bigip_ltm_profile_analytics_alert_threshold_relation_from(text);
     return got;
+}
+
+// ltm/profile/analytics/subnet-masks
+
+/** The kind `ltm/profile/analytics/subnet-masks`. */
+#define BIGIP_LTM_PROFILE_ANALYTICS_SUBNET_MASK_KIND "ltm/profile/analytics/subnet-masks"
+/** The access to `ltm/profile/analytics/subnet-masks`: `read`. */
+#define BIGIP_LTM_PROFILE_ANALYTICS_SUBNET_MASK_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/analytics/subnet-masks`. */
+static inline bool
+bigip_ltm_profile_analytics_subnet_mask_of(bigip_object any,
+                                           bigip_ltm_profile_analytics_subnet_mask *object) {
+    return bigip_model_of(any, "ltm/profile/analytics/subnet-masks", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_profile_analytics_subnet_mask_get_app_service(
+    bigip_ltm_profile_analytics_subnet_mask object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_profile_analytics_subnet_mask_get_app_service_name(
+    bigip_ltm_profile_analytics_subnet_mask object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** subnet. */
+static inline bigip_got
+bigip_ltm_profile_analytics_subnet_mask_get_subnet(bigip_ltm_profile_analytics_subnet_mask object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "subnet", value, error);
 }
 
 // ltm/profile/analytics/traffic-capture
@@ -27973,6 +32643,124 @@ static inline bigip_got bigip_ltm_profile_analytics_traffic_capture_get_url_filt
 static inline bigip_got bigip_ltm_profile_analytics_traffic_capture_get_virtual_servers(
     bigip_ltm_profile_analytics_traffic_capture object, bigip_texts *value, bigip_error **error) {
     return bigip_model_texts(object.object, "virtual-servers", value, error);
+}
+/** methods. */
+static inline bigip_got bigip_ltm_profile_analytics_traffic_capture_get_methods(
+    bigip_ltm_profile_analytics_traffic_capture object,
+    bigip_ltm_profile_analytics_traffic_capture_methods *block, bigip_error **error) {
+    return bigip_model_block(object.object, "methods",
+                             "ltm/profile/analytics/traffic-capture/methods", NULL, &block->object,
+                             error);
+}
+/** response-codes. */
+static inline bigip_got bigip_ltm_profile_analytics_traffic_capture_get_response_codes(
+    bigip_ltm_profile_analytics_traffic_capture object,
+    bigip_ltm_profile_analytics_traffic_capture_response_codes *block, bigip_error **error) {
+    return bigip_model_block(object.object, "response-codes",
+                             "ltm/profile/analytics/traffic-capture/response-codes", NULL,
+                             &block->object, error);
+}
+/** url-path-prefixes. */
+static inline bigip_got bigip_ltm_profile_analytics_traffic_capture_get_url_path_prefixes(
+    bigip_ltm_profile_analytics_traffic_capture object,
+    bigip_ltm_profile_analytics_traffic_capture_url_path_prefixes *block, bigip_error **error) {
+    return bigip_model_block(object.object, "url-path-prefixes",
+                             "ltm/profile/analytics/traffic-capture/url-path-prefixes", NULL,
+                             &block->object, error);
+}
+/** user-agent-substrings. */
+static inline bigip_got bigip_ltm_profile_analytics_traffic_capture_get_user_agent_substrings(
+    bigip_ltm_profile_analytics_traffic_capture object,
+    bigip_ltm_profile_analytics_traffic_capture_user_agent_substrings *block, bigip_error **error) {
+    return bigip_model_block(object.object, "user-agent-substrings",
+                             "ltm/profile/analytics/traffic-capture/user-agent-substrings", NULL,
+                             &block->object, error);
+}
+
+// ltm/profile/analytics/traffic-capture/methods
+
+/** The kind `ltm/profile/analytics/traffic-capture/methods`. */
+#define BIGIP_LTM_PROFILE_ANALYTICS_TRAFFIC_CAPTURE_METHODS_KIND                                   \
+    "ltm/profile/analytics/traffic-capture/methods"
+/** The access to `ltm/profile/analytics/traffic-capture/methods`: `read`. */
+#define BIGIP_LTM_PROFILE_ANALYTICS_TRAFFIC_CAPTURE_METHODS_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/analytics/traffic-capture/methods`.
+ */
+static inline bool bigip_ltm_profile_analytics_traffic_capture_methods_of(
+    bigip_object any, bigip_ltm_profile_analytics_traffic_capture_methods *object) {
+    return bigip_model_of(any, "ltm/profile/analytics/traffic-capture/methods", &object->object);
+}
+/** method. */
+static inline bigip_got bigip_ltm_profile_analytics_traffic_capture_methods_get_method(
+    bigip_ltm_profile_analytics_traffic_capture_methods object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "method", value, error);
+}
+
+// ltm/profile/analytics/traffic-capture/response-codes
+
+/** The kind `ltm/profile/analytics/traffic-capture/response-codes`. */
+#define BIGIP_LTM_PROFILE_ANALYTICS_TRAFFIC_CAPTURE_RESPONSE_CODES_KIND                            \
+    "ltm/profile/analytics/traffic-capture/response-codes"
+/** The access to `ltm/profile/analytics/traffic-capture/response-codes`: `read`. */
+#define BIGIP_LTM_PROFILE_ANALYTICS_TRAFFIC_CAPTURE_RESPONSE_CODES_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/profile/analytics/traffic-capture/response-codes`. */
+static inline bool bigip_ltm_profile_analytics_traffic_capture_response_codes_of(
+    bigip_object any, bigip_ltm_profile_analytics_traffic_capture_response_codes *object) {
+    return bigip_model_of(any, "ltm/profile/analytics/traffic-capture/response-codes",
+                          &object->object);
+}
+/** response-code. */
+static inline bigip_got
+bigip_ltm_profile_analytics_traffic_capture_response_codes_get_response_code(
+    bigip_ltm_profile_analytics_traffic_capture_response_codes object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "response-code", value, error);
+}
+
+// ltm/profile/analytics/traffic-capture/url-path-prefixes
+
+/** The kind `ltm/profile/analytics/traffic-capture/url-path-prefixes`. */
+#define BIGIP_LTM_PROFILE_ANALYTICS_TRAFFIC_CAPTURE_URL_PATH_PREFIXES_KIND                         \
+    "ltm/profile/analytics/traffic-capture/url-path-prefixes"
+/** The access to `ltm/profile/analytics/traffic-capture/url-path-prefixes`: `read`. */
+#define BIGIP_LTM_PROFILE_ANALYTICS_TRAFFIC_CAPTURE_URL_PATH_PREFIXES_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/profile/analytics/traffic-capture/url-path-prefixes`. */
+static inline bool bigip_ltm_profile_analytics_traffic_capture_url_path_prefixes_of(
+    bigip_object any, bigip_ltm_profile_analytics_traffic_capture_url_path_prefixes *object) {
+    return bigip_model_of(any, "ltm/profile/analytics/traffic-capture/url-path-prefixes",
+                          &object->object);
+}
+/** url-path-prefix. */
+static inline bigip_got
+bigip_ltm_profile_analytics_traffic_capture_url_path_prefixes_get_url_path_prefix(
+    bigip_ltm_profile_analytics_traffic_capture_url_path_prefixes object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "url-path-prefix", value, error);
+}
+
+// ltm/profile/analytics/traffic-capture/user-agent-substrings
+
+/** The kind `ltm/profile/analytics/traffic-capture/user-agent-substrings`. */
+#define BIGIP_LTM_PROFILE_ANALYTICS_TRAFFIC_CAPTURE_USER_AGENT_SUBSTRINGS_KIND                     \
+    "ltm/profile/analytics/traffic-capture/user-agent-substrings"
+/** The access to `ltm/profile/analytics/traffic-capture/user-agent-substrings`: `read`. */
+#define BIGIP_LTM_PROFILE_ANALYTICS_TRAFFIC_CAPTURE_USER_AGENT_SUBSTRINGS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/profile/analytics/traffic-capture/user-agent-substrings`. */
+static inline bool bigip_ltm_profile_analytics_traffic_capture_user_agent_substrings_of(
+    bigip_object any, bigip_ltm_profile_analytics_traffic_capture_user_agent_substrings *object) {
+    return bigip_model_of(any, "ltm/profile/analytics/traffic-capture/user-agent-substrings",
+                          &object->object);
+}
+/** user-agent-substring. */
+static inline bigip_got
+bigip_ltm_profile_analytics_traffic_capture_user_agent_substrings_get_user_agent_substring(
+    bigip_ltm_profile_analytics_traffic_capture_user_agent_substrings object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "user-agent-substring", value, error);
 }
 
 // ltm/profile/certificate-authority
@@ -30492,6 +35280,334 @@ bigip_ltm_profile_dhcpv4_get_lease_query_only(bigip_ltm_profile_dhcpv4 object, b
                                               bigip_error **error) {
     return bigip_model_flag(object.object, "lease-query-only", value, error);
 }
+/** authentication. */
+static inline bigip_got
+bigip_ltm_profile_dhcpv4_get_authentication(bigip_ltm_profile_dhcpv4 object,
+                                            bigip_ltm_profile_dhcpv4_authentication *block,
+                                            bigip_error **error) {
+    return bigip_model_block(object.object, "authentication", "ltm/profile/dhcpv4/authentication",
+                             NULL, &block->object, error);
+}
+/** relay-agent-id. */
+static inline bigip_got
+bigip_ltm_profile_dhcpv4_get_relay_agent_id(bigip_ltm_profile_dhcpv4 object,
+                                            bigip_ltm_profile_dhcpv4_relay_agent_id *block,
+                                            bigip_error **error) {
+    return bigip_model_block(object.object, "relay-agent-id", "ltm/profile/dhcpv4/relay-agent-id",
+                             NULL, &block->object, error);
+}
+/** subscriber-discovery. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_get_subscriber_discovery(
+    bigip_ltm_profile_dhcpv4 object, bigip_ltm_profile_dhcpv4_subscriber_discovery *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "subscriber-discovery",
+                             "ltm/profile/dhcpv4/subscriber-discovery", NULL, &block->object,
+                             error);
+}
+
+// ltm/profile/dhcpv4/authentication
+
+/** The kind `ltm/profile/dhcpv4/authentication`. */
+#define BIGIP_LTM_PROFILE_DHCPV4_AUTHENTICATION_KIND "ltm/profile/dhcpv4/authentication"
+/** The access to `ltm/profile/dhcpv4/authentication`: `read`. */
+#define BIGIP_LTM_PROFILE_DHCPV4_AUTHENTICATION_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/dhcpv4/authentication`. */
+static inline bool
+bigip_ltm_profile_dhcpv4_authentication_of(bigip_object any,
+                                           bigip_ltm_profile_dhcpv4_authentication *object) {
+    return bigip_model_of(any, "ltm/profile/dhcpv4/authentication", &object->object);
+}
+/** enabled. Default: `false`. */
+static inline bigip_got
+bigip_ltm_profile_dhcpv4_authentication_get_enabled(bigip_ltm_profile_dhcpv4_authentication object,
+                                                    bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enabled", value, error);
+}
+/** virtual. */
+static inline bigip_got
+bigip_ltm_profile_dhcpv4_authentication_get_virtual(bigip_ltm_profile_dhcpv4_authentication object,
+                                                    bigip_ltm_virtual *target,
+                                                    bigip_error **error) {
+    return bigip_model_link(object.object, "virtual", &target->object, error);
+}
+/** The full path that `virtual` gives. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_authentication_get_virtual_name(
+    bigip_ltm_profile_dhcpv4_authentication object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "virtual", value, error);
+}
+/** user-name. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_authentication_get_user_name(
+    bigip_ltm_profile_dhcpv4_authentication object,
+    bigip_ltm_profile_dhcpv4_authentication_user_name *block, bigip_error **error) {
+    return bigip_model_block(object.object, "user-name",
+                             "ltm/profile/dhcpv4/authentication/user-name", NULL, &block->object,
+                             error);
+}
+
+// ltm/profile/dhcpv4/authentication/user-name
+
+/** The kind `ltm/profile/dhcpv4/authentication/user-name`. */
+#define BIGIP_LTM_PROFILE_DHCPV4_AUTHENTICATION_USER_NAME_KIND                                     \
+    "ltm/profile/dhcpv4/authentication/user-name"
+/** The access to `ltm/profile/dhcpv4/authentication/user-name`: `read`. */
+#define BIGIP_LTM_PROFILE_DHCPV4_AUTHENTICATION_USER_NAME_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/dhcpv4/authentication/user-name`.
+ */
+static inline bool bigip_ltm_profile_dhcpv4_authentication_user_name_of(
+    bigip_object any, bigip_ltm_profile_dhcpv4_authentication_user_name *object) {
+    return bigip_model_of(any, "ltm/profile/dhcpv4/authentication/user-name", &object->object);
+}
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_authentication_user_name_get_format_text(
+    bigip_ltm_profile_dhcpv4_authentication_user_name object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `mac-address`. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_authentication_user_name_get_format(
+    bigip_ltm_profile_dhcpv4_authentication_user_name object,
+    bigip_ltm_profile_dhcpv4_authentication_user_name_format *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_dhcpv4_authentication_user_name_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_dhcpv4_authentication_user_name_format_from(text);
+    return got;
+}
+/** separator1. Default: `@`. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_authentication_user_name_get_separator1(
+    bigip_ltm_profile_dhcpv4_authentication_user_name object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "separator1", value, error);
+}
+/** separator2. Default: `@`. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_authentication_user_name_get_separator2(
+    bigip_ltm_profile_dhcpv4_authentication_user_name object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "separator2", value, error);
+}
+/** suboption-id1. Default: `1`. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_authentication_user_name_get_suboption_id1(
+    bigip_ltm_profile_dhcpv4_authentication_user_name object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "suboption-id1", value, error);
+}
+/** suboption-id2. Default: `2`. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_authentication_user_name_get_suboption_id2(
+    bigip_ltm_profile_dhcpv4_authentication_user_name object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "suboption-id2", value, error);
+}
+/** tcl. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_authentication_user_name_get_tcl(
+    bigip_ltm_profile_dhcpv4_authentication_user_name object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "tcl", value, error);
+}
+
+// ltm/profile/dhcpv4/relay-agent-id
+
+/** The kind `ltm/profile/dhcpv4/relay-agent-id`. */
+#define BIGIP_LTM_PROFILE_DHCPV4_RELAY_AGENT_ID_KIND "ltm/profile/dhcpv4/relay-agent-id"
+/** The access to `ltm/profile/dhcpv4/relay-agent-id`: `read`. */
+#define BIGIP_LTM_PROFILE_DHCPV4_RELAY_AGENT_ID_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/dhcpv4/relay-agent-id`. */
+static inline bool
+bigip_ltm_profile_dhcpv4_relay_agent_id_of(bigip_object any,
+                                           bigip_ltm_profile_dhcpv4_relay_agent_id *object) {
+    return bigip_model_of(any, "ltm/profile/dhcpv4/relay-agent-id", &object->object);
+}
+/** add. Default: `false`. */
+static inline bigip_got
+bigip_ltm_profile_dhcpv4_relay_agent_id_get_add(bigip_ltm_profile_dhcpv4_relay_agent_id object,
+                                                bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "add", value, error);
+}
+/** remove. Default: `false`. */
+static inline bigip_got
+bigip_ltm_profile_dhcpv4_relay_agent_id_get_remove(bigip_ltm_profile_dhcpv4_relay_agent_id object,
+                                                   bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "remove", value, error);
+}
+/** suboptions. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_relay_agent_id_get_suboptions(
+    bigip_ltm_profile_dhcpv4_relay_agent_id object,
+    bigip_ltm_profile_dhcpv4_relay_agent_id_suboptions *block, bigip_error **error) {
+    return bigip_model_block(object.object, "suboptions",
+                             "ltm/profile/dhcpv4/relay-agent-id/suboptions", NULL, &block->object,
+                             error);
+}
+/** suboption. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_relay_agent_id_get_suboption(
+    bigip_ltm_profile_dhcpv4_relay_agent_id object,
+    bigip_ltm_profile_dhcpv4_relay_agent_id_suboption *block, bigip_error **error) {
+    return bigip_model_block(object.object, "suboption",
+                             "ltm/profile/dhcpv4/relay-agent-id/suboption", NULL, &block->object,
+                             error);
+}
+
+// ltm/profile/dhcpv4/relay-agent-id/suboption
+
+/** The kind `ltm/profile/dhcpv4/relay-agent-id/suboption`. */
+#define BIGIP_LTM_PROFILE_DHCPV4_RELAY_AGENT_ID_SUBOPTION_KIND                                     \
+    "ltm/profile/dhcpv4/relay-agent-id/suboption"
+/** The access to `ltm/profile/dhcpv4/relay-agent-id/suboption`: `read`. */
+#define BIGIP_LTM_PROFILE_DHCPV4_RELAY_AGENT_ID_SUBOPTION_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/dhcpv4/relay-agent-id/suboption`.
+ */
+static inline bool bigip_ltm_profile_dhcpv4_relay_agent_id_suboption_of(
+    bigip_object any, bigip_ltm_profile_dhcpv4_relay_agent_id_suboption *object) {
+    return bigip_model_of(any, "ltm/profile/dhcpv4/relay-agent-id/suboption", &object->object);
+}
+/** id1. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_relay_agent_id_suboption_get_id1(
+    bigip_ltm_profile_dhcpv4_relay_agent_id_suboption object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "id1", value, error);
+}
+/** id2. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_relay_agent_id_suboption_get_id2(
+    bigip_ltm_profile_dhcpv4_relay_agent_id_suboption object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "id2", value, error);
+}
+/** value1. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_relay_agent_id_suboption_get_value1(
+    bigip_ltm_profile_dhcpv4_relay_agent_id_suboption object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "value1", value, error);
+}
+/** value2. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_relay_agent_id_suboption_get_value2(
+    bigip_ltm_profile_dhcpv4_relay_agent_id_suboption object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "value2", value, error);
+}
+
+// ltm/profile/dhcpv4/relay-agent-id/suboptions
+
+/** The kind `ltm/profile/dhcpv4/relay-agent-id/suboptions`. */
+#define BIGIP_LTM_PROFILE_DHCPV4_RELAY_AGENT_ID_SUBOPTIONS_KIND                                    \
+    "ltm/profile/dhcpv4/relay-agent-id/suboptions"
+/** The access to `ltm/profile/dhcpv4/relay-agent-id/suboptions`: `read`. */
+#define BIGIP_LTM_PROFILE_DHCPV4_RELAY_AGENT_ID_SUBOPTIONS_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/dhcpv4/relay-agent-id/suboptions`.
+ */
+static inline bool bigip_ltm_profile_dhcpv4_relay_agent_id_suboptions_of(
+    bigip_object any, bigip_ltm_profile_dhcpv4_relay_agent_id_suboptions *object) {
+    return bigip_model_of(any, "ltm/profile/dhcpv4/relay-agent-id/suboptions", &object->object);
+}
+/** id1. Default: `1`. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_relay_agent_id_suboptions_get_id1(
+    bigip_ltm_profile_dhcpv4_relay_agent_id_suboptions object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "id1", value, error);
+}
+/** id2. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_relay_agent_id_suboptions_get_id2(
+    bigip_ltm_profile_dhcpv4_relay_agent_id_suboptions object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "id2", value, error);
+}
+/** value1. Default: `2`. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_relay_agent_id_suboptions_get_value1(
+    bigip_ltm_profile_dhcpv4_relay_agent_id_suboptions object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "value1", value, error);
+}
+/** value2. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_relay_agent_id_suboptions_get_value2(
+    bigip_ltm_profile_dhcpv4_relay_agent_id_suboptions object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "value2", value, error);
+}
+
+// ltm/profile/dhcpv4/subscriber-discovery
+
+/** The kind `ltm/profile/dhcpv4/subscriber-discovery`. */
+#define BIGIP_LTM_PROFILE_DHCPV4_SUBSCRIBER_DISCOVERY_KIND "ltm/profile/dhcpv4/subscriber-discovery"
+/** The access to `ltm/profile/dhcpv4/subscriber-discovery`: `read`. */
+#define BIGIP_LTM_PROFILE_DHCPV4_SUBSCRIBER_DISCOVERY_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/dhcpv4/subscriber-discovery`. */
+static inline bool bigip_ltm_profile_dhcpv4_subscriber_discovery_of(
+    bigip_object any, bigip_ltm_profile_dhcpv4_subscriber_discovery *object) {
+    return bigip_model_of(any, "ltm/profile/dhcpv4/subscriber-discovery", &object->object);
+}
+/** enabled. Default: `false`. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_subscriber_discovery_get_enabled(
+    bigip_ltm_profile_dhcpv4_subscriber_discovery object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enabled", value, error);
+}
+/** subscriber-id. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_subscriber_discovery_get_subscriber_id(
+    bigip_ltm_profile_dhcpv4_subscriber_discovery object,
+    bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id *block, bigip_error **error) {
+    return bigip_model_block(object.object, "subscriber-id",
+                             "ltm/profile/dhcpv4/subscriber-discovery/subscriber-id", NULL,
+                             &block->object, error);
+}
+
+// ltm/profile/dhcpv4/subscriber-discovery/subscriber-id
+
+/** The kind `ltm/profile/dhcpv4/subscriber-discovery/subscriber-id`. */
+#define BIGIP_LTM_PROFILE_DHCPV4_SUBSCRIBER_DISCOVERY_SUBSCRIBER_ID_KIND                           \
+    "ltm/profile/dhcpv4/subscriber-discovery/subscriber-id"
+/** The access to `ltm/profile/dhcpv4/subscriber-discovery/subscriber-id`: `read`. */
+#define BIGIP_LTM_PROFILE_DHCPV4_SUBSCRIBER_DISCOVERY_SUBSCRIBER_ID_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/profile/dhcpv4/subscriber-discovery/subscriber-id`. */
+static inline bool bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id_of(
+    bigip_object any, bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id *object) {
+    return bigip_model_of(any, "ltm/profile/dhcpv4/subscriber-discovery/subscriber-id",
+                          &object->object);
+}
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id_get_format_text(
+    bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `mac-address`. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id_get_format(
+    bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id object,
+    bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id_format *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id_get_format_text(object, &text,
+                                                                                    error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id_format_from(text);
+    return got;
+}
+/** separator1. Default: `@`. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id_get_separator1(
+    bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "separator1", value, error);
+}
+/** separator2. Default: `@`. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id_get_separator2(
+    bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "separator2", value, error);
+}
+/** suboption-id1. Default: `1`. */
+static inline bigip_got
+bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id_get_suboption_id1(
+    bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "suboption-id1", value, error);
+}
+/** suboption-id2. Default: `2`. */
+static inline bigip_got
+bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id_get_suboption_id2(
+    bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "suboption-id2", value, error);
+}
+/** tcl. */
+static inline bigip_got bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id_get_tcl(
+    bigip_ltm_profile_dhcpv4_subscriber_discovery_subscriber_id object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "tcl", value, error);
+}
 
 // ltm/profile/dhcpv6
 
@@ -30603,6 +35719,264 @@ static inline bigip_got
 bigip_ltm_profile_dhcpv6_get_lease_query_only(bigip_ltm_profile_dhcpv6 object, bool *value,
                                               bigip_error **error) {
     return bigip_model_flag(object.object, "lease-query-only", value, error);
+}
+/** authentication. */
+static inline bigip_got
+bigip_ltm_profile_dhcpv6_get_authentication(bigip_ltm_profile_dhcpv6 object,
+                                            bigip_ltm_profile_dhcpv6_authentication *block,
+                                            bigip_error **error) {
+    return bigip_model_block(object.object, "authentication", "ltm/profile/dhcpv6/authentication",
+                             NULL, &block->object, error);
+}
+/** remote-id-option. */
+static inline bigip_got
+bigip_ltm_profile_dhcpv6_get_remote_id_option(bigip_ltm_profile_dhcpv6 object,
+                                              bigip_ltm_profile_dhcpv6_remote_id_option *block,
+                                              bigip_error **error) {
+    return bigip_model_block(object.object, "remote-id-option",
+                             "ltm/profile/dhcpv6/remote-id-option", NULL, &block->object, error);
+}
+/** subscriber-discovery. */
+static inline bigip_got bigip_ltm_profile_dhcpv6_get_subscriber_discovery(
+    bigip_ltm_profile_dhcpv6 object, bigip_ltm_profile_dhcpv6_subscriber_discovery *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "subscriber-discovery",
+                             "ltm/profile/dhcpv6/subscriber-discovery", NULL, &block->object,
+                             error);
+}
+/** subscriber-id-option. */
+static inline bigip_got bigip_ltm_profile_dhcpv6_get_subscriber_id_option(
+    bigip_ltm_profile_dhcpv6 object, bigip_ltm_profile_dhcpv6_subscriber_id_option *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "subscriber-id-option",
+                             "ltm/profile/dhcpv6/subscriber-id-option", NULL, &block->object,
+                             error);
+}
+
+// ltm/profile/dhcpv6/authentication
+
+/** The kind `ltm/profile/dhcpv6/authentication`. */
+#define BIGIP_LTM_PROFILE_DHCPV6_AUTHENTICATION_KIND "ltm/profile/dhcpv6/authentication"
+/** The access to `ltm/profile/dhcpv6/authentication`: `read`. */
+#define BIGIP_LTM_PROFILE_DHCPV6_AUTHENTICATION_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/dhcpv6/authentication`. */
+static inline bool
+bigip_ltm_profile_dhcpv6_authentication_of(bigip_object any,
+                                           bigip_ltm_profile_dhcpv6_authentication *object) {
+    return bigip_model_of(any, "ltm/profile/dhcpv6/authentication", &object->object);
+}
+/** enabled. Default: `false`. */
+static inline bigip_got
+bigip_ltm_profile_dhcpv6_authentication_get_enabled(bigip_ltm_profile_dhcpv6_authentication object,
+                                                    bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enabled", value, error);
+}
+/** virtual. */
+static inline bigip_got
+bigip_ltm_profile_dhcpv6_authentication_get_virtual(bigip_ltm_profile_dhcpv6_authentication object,
+                                                    bigip_ltm_virtual *target,
+                                                    bigip_error **error) {
+    return bigip_model_link(object.object, "virtual", &target->object, error);
+}
+/** The full path that `virtual` gives. */
+static inline bigip_got bigip_ltm_profile_dhcpv6_authentication_get_virtual_name(
+    bigip_ltm_profile_dhcpv6_authentication object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "virtual", value, error);
+}
+/** user-name. */
+static inline bigip_got bigip_ltm_profile_dhcpv6_authentication_get_user_name(
+    bigip_ltm_profile_dhcpv6_authentication object,
+    bigip_ltm_profile_dhcpv6_authentication_user_name *block, bigip_error **error) {
+    return bigip_model_block(object.object, "user-name",
+                             "ltm/profile/dhcpv6/authentication/user-name", NULL, &block->object,
+                             error);
+}
+
+// ltm/profile/dhcpv6/authentication/user-name
+
+/** The kind `ltm/profile/dhcpv6/authentication/user-name`. */
+#define BIGIP_LTM_PROFILE_DHCPV6_AUTHENTICATION_USER_NAME_KIND                                     \
+    "ltm/profile/dhcpv6/authentication/user-name"
+/** The access to `ltm/profile/dhcpv6/authentication/user-name`: `read`. */
+#define BIGIP_LTM_PROFILE_DHCPV6_AUTHENTICATION_USER_NAME_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/dhcpv6/authentication/user-name`.
+ */
+static inline bool bigip_ltm_profile_dhcpv6_authentication_user_name_of(
+    bigip_object any, bigip_ltm_profile_dhcpv6_authentication_user_name *object) {
+    return bigip_model_of(any, "ltm/profile/dhcpv6/authentication/user-name", &object->object);
+}
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_dhcpv6_authentication_user_name_get_format_text(
+    bigip_ltm_profile_dhcpv6_authentication_user_name object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `mac-address`. */
+static inline bigip_got bigip_ltm_profile_dhcpv6_authentication_user_name_get_format(
+    bigip_ltm_profile_dhcpv6_authentication_user_name object,
+    bigip_ltm_profile_dhcpv6_authentication_user_name_format *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_dhcpv6_authentication_user_name_get_format_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_dhcpv6_authentication_user_name_format_from(text);
+    return got;
+}
+/** separator1. Default: `@`. */
+static inline bigip_got bigip_ltm_profile_dhcpv6_authentication_user_name_get_separator1(
+    bigip_ltm_profile_dhcpv6_authentication_user_name object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "separator1", value, error);
+}
+/** separator2. Default: `@`. */
+static inline bigip_got bigip_ltm_profile_dhcpv6_authentication_user_name_get_separator2(
+    bigip_ltm_profile_dhcpv6_authentication_user_name object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "separator2", value, error);
+}
+/** tcl. */
+static inline bigip_got bigip_ltm_profile_dhcpv6_authentication_user_name_get_tcl(
+    bigip_ltm_profile_dhcpv6_authentication_user_name object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "tcl", value, error);
+}
+
+// ltm/profile/dhcpv6/remote-id-option
+
+/** The kind `ltm/profile/dhcpv6/remote-id-option`. */
+#define BIGIP_LTM_PROFILE_DHCPV6_REMOTE_ID_OPTION_KIND "ltm/profile/dhcpv6/remote-id-option"
+/** The access to `ltm/profile/dhcpv6/remote-id-option`: `read`. */
+#define BIGIP_LTM_PROFILE_DHCPV6_REMOTE_ID_OPTION_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/dhcpv6/remote-id-option`. */
+static inline bool
+bigip_ltm_profile_dhcpv6_remote_id_option_of(bigip_object any,
+                                             bigip_ltm_profile_dhcpv6_remote_id_option *object) {
+    return bigip_model_of(any, "ltm/profile/dhcpv6/remote-id-option", &object->object);
+}
+/** add. Default: `false`. */
+static inline bigip_got
+bigip_ltm_profile_dhcpv6_remote_id_option_get_add(bigip_ltm_profile_dhcpv6_remote_id_option object,
+                                                  bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "add", value, error);
+}
+/** enterprise-number. */
+static inline bigip_got bigip_ltm_profile_dhcpv6_remote_id_option_get_enterprise_number(
+    bigip_ltm_profile_dhcpv6_remote_id_option object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "enterprise-number", value, error);
+}
+/** remove. Default: `false`. */
+static inline bigip_got bigip_ltm_profile_dhcpv6_remote_id_option_get_remove(
+    bigip_ltm_profile_dhcpv6_remote_id_option object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "remove", value, error);
+}
+/** value. */
+static inline bigip_got bigip_ltm_profile_dhcpv6_remote_id_option_get_value(
+    bigip_ltm_profile_dhcpv6_remote_id_option object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
+}
+
+// ltm/profile/dhcpv6/subscriber-discovery
+
+/** The kind `ltm/profile/dhcpv6/subscriber-discovery`. */
+#define BIGIP_LTM_PROFILE_DHCPV6_SUBSCRIBER_DISCOVERY_KIND "ltm/profile/dhcpv6/subscriber-discovery"
+/** The access to `ltm/profile/dhcpv6/subscriber-discovery`: `read`. */
+#define BIGIP_LTM_PROFILE_DHCPV6_SUBSCRIBER_DISCOVERY_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/dhcpv6/subscriber-discovery`. */
+static inline bool bigip_ltm_profile_dhcpv6_subscriber_discovery_of(
+    bigip_object any, bigip_ltm_profile_dhcpv6_subscriber_discovery *object) {
+    return bigip_model_of(any, "ltm/profile/dhcpv6/subscriber-discovery", &object->object);
+}
+/** enabled. Default: `false`. */
+static inline bigip_got bigip_ltm_profile_dhcpv6_subscriber_discovery_get_enabled(
+    bigip_ltm_profile_dhcpv6_subscriber_discovery object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enabled", value, error);
+}
+/** subscriber-id. */
+static inline bigip_got bigip_ltm_profile_dhcpv6_subscriber_discovery_get_subscriber_id(
+    bigip_ltm_profile_dhcpv6_subscriber_discovery object,
+    bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id *block, bigip_error **error) {
+    return bigip_model_block(object.object, "subscriber-id",
+                             "ltm/profile/dhcpv6/subscriber-discovery/subscriber-id", NULL,
+                             &block->object, error);
+}
+
+// ltm/profile/dhcpv6/subscriber-discovery/subscriber-id
+
+/** The kind `ltm/profile/dhcpv6/subscriber-discovery/subscriber-id`. */
+#define BIGIP_LTM_PROFILE_DHCPV6_SUBSCRIBER_DISCOVERY_SUBSCRIBER_ID_KIND                           \
+    "ltm/profile/dhcpv6/subscriber-discovery/subscriber-id"
+/** The access to `ltm/profile/dhcpv6/subscriber-discovery/subscriber-id`: `read`. */
+#define BIGIP_LTM_PROFILE_DHCPV6_SUBSCRIBER_DISCOVERY_SUBSCRIBER_ID_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/profile/dhcpv6/subscriber-discovery/subscriber-id`. */
+static inline bool bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id_of(
+    bigip_object any, bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id *object) {
+    return bigip_model_of(any, "ltm/profile/dhcpv6/subscriber-discovery/subscriber-id",
+                          &object->object);
+}
+/** The word of `format`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id_get_format_text(
+    bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "format", value, error);
+}
+/** format. Default: `mac-address`. */
+static inline bigip_got bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id_get_format(
+    bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id object,
+    bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id_format *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id_get_format_text(object, &text,
+                                                                                    error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id_format_from(text);
+    return got;
+}
+/** separator1. Default: `@`. */
+static inline bigip_got bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id_get_separator1(
+    bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "separator1", value, error);
+}
+/** separator2. Default: `@`. */
+static inline bigip_got bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id_get_separator2(
+    bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "separator2", value, error);
+}
+/** tcl. */
+static inline bigip_got bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id_get_tcl(
+    bigip_ltm_profile_dhcpv6_subscriber_discovery_subscriber_id object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "tcl", value, error);
+}
+
+// ltm/profile/dhcpv6/subscriber-id-option
+
+/** The kind `ltm/profile/dhcpv6/subscriber-id-option`. */
+#define BIGIP_LTM_PROFILE_DHCPV6_SUBSCRIBER_ID_OPTION_KIND "ltm/profile/dhcpv6/subscriber-id-option"
+/** The access to `ltm/profile/dhcpv6/subscriber-id-option`: `read`. */
+#define BIGIP_LTM_PROFILE_DHCPV6_SUBSCRIBER_ID_OPTION_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/dhcpv6/subscriber-id-option`. */
+static inline bool bigip_ltm_profile_dhcpv6_subscriber_id_option_of(
+    bigip_object any, bigip_ltm_profile_dhcpv6_subscriber_id_option *object) {
+    return bigip_model_of(any, "ltm/profile/dhcpv6/subscriber-id-option", &object->object);
+}
+/** add. Default: `false`. */
+static inline bigip_got bigip_ltm_profile_dhcpv6_subscriber_id_option_get_add(
+    bigip_ltm_profile_dhcpv6_subscriber_id_option object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "add", value, error);
+}
+/** remove. Default: `false`. */
+static inline bigip_got bigip_ltm_profile_dhcpv6_subscriber_id_option_get_remove(
+    bigip_ltm_profile_dhcpv6_subscriber_id_option object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "remove", value, error);
+}
+/** value. */
+static inline bigip_got bigip_ltm_profile_dhcpv6_subscriber_id_option_get_value(
+    bigip_ltm_profile_dhcpv6_subscriber_id_option object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // ltm/profile/diameter
@@ -33708,6 +39082,34 @@ bigip_ltm_profile_http_get_oneconnect_status_reuse(bigip_ltm_profile_http object
                                                    const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "oneconnect-status-reuse", value, error);
 }
+/** enforcement. */
+static inline bigip_got bigip_ltm_profile_http_get_enforcement(
+    bigip_ltm_profile_http object, bigip_ltm_profile_http_enforcement *block, bigip_error **error) {
+    return bigip_model_block(object.object, "enforcement", "ltm/profile/http/enforcement", NULL,
+                             &block->object, error);
+}
+/** explicit-proxy. */
+static inline bigip_got
+bigip_ltm_profile_http_get_explicit_proxy(bigip_ltm_profile_http object,
+                                          bigip_ltm_profile_http_explicit_proxy *block,
+                                          bigip_error **error) {
+    return bigip_model_block(object.object, "explicit-proxy", "ltm/profile/http/explicit-proxy",
+                             NULL, &block->object, error);
+}
+/** hsts. */
+static inline bigip_got bigip_ltm_profile_http_get_hsts(bigip_ltm_profile_http object,
+                                                        bigip_ltm_profile_http_hsts *block,
+                                                        bigip_error **error) {
+    return bigip_model_block(object.object, "hsts", "ltm/profile/http/hsts", NULL, &block->object,
+                             error);
+}
+/** sflow. */
+static inline bigip_got bigip_ltm_profile_http_get_sflow(bigip_ltm_profile_http object,
+                                                         bigip_ltm_profile_http_sflow *block,
+                                                         bigip_error **error) {
+    return bigip_model_block(object.object, "sflow", "ltm/profile/http/sflow", NULL, &block->object,
+                             error);
+}
 
 /** True, and the edit, if the key has the kind `ltm/profile/http`. The edit borrows the transaction
  * and the key. */
@@ -34584,6 +39986,292 @@ bigip_ltm_profile_http_proxy_connect_get_tm_partition(bigip_ltm_profile_http_pro
 static inline bigip_got bigip_ltm_profile_http_proxy_connect_get_tm_partition_name(
     bigip_ltm_profile_http_proxy_connect object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
+}
+
+// ltm/profile/http/enforcement
+
+/** The kind `ltm/profile/http/enforcement`. */
+#define BIGIP_LTM_PROFILE_HTTP_ENFORCEMENT_KIND "ltm/profile/http/enforcement"
+/** The access to `ltm/profile/http/enforcement`: `read`. */
+#define BIGIP_LTM_PROFILE_HTTP_ENFORCEMENT_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/http/enforcement`. */
+static inline bool
+bigip_ltm_profile_http_enforcement_of(bigip_object any,
+                                      bigip_ltm_profile_http_enforcement *object) {
+    return bigip_model_of(any, "ltm/profile/http/enforcement", &object->object);
+}
+/** excess-client-headers. Default: `reject`. */
+static inline bigip_got bigip_ltm_profile_http_enforcement_get_excess_client_headers(
+    bigip_ltm_profile_http_enforcement object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "excess-client-headers", value, error);
+}
+/** excess-server-headers. Default: `reject`. */
+static inline bigip_got bigip_ltm_profile_http_enforcement_get_excess_server_headers(
+    bigip_ltm_profile_http_enforcement object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "excess-server-headers", value, error);
+}
+/** known-methods. Default: `CONNECT DELETE GET HEAD LOCK OPTIONS POST PROPFIND PUT TRACE UNLOCK`.
+ */
+static inline bigip_got
+bigip_ltm_profile_http_enforcement_get_known_methods(bigip_ltm_profile_http_enforcement object,
+                                                     bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "known-methods", value, error);
+}
+/** max-header-count. Default: `64`. */
+static inline bigip_got
+bigip_ltm_profile_http_enforcement_get_max_header_count(bigip_ltm_profile_http_enforcement object,
+                                                        int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "max-header-count", value, error);
+}
+/** max-header-size. Default: `32768`. */
+static inline bigip_got
+bigip_ltm_profile_http_enforcement_get_max_header_size(bigip_ltm_profile_http_enforcement object,
+                                                       int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "max-header-size", value, error);
+}
+/** max-requests. */
+static inline bigip_got
+bigip_ltm_profile_http_enforcement_get_max_requests(bigip_ltm_profile_http_enforcement object,
+                                                    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "max-requests", value, error);
+}
+/** oversize-client-headers. Default: `reject`. */
+static inline bigip_got bigip_ltm_profile_http_enforcement_get_oversize_client_headers(
+    bigip_ltm_profile_http_enforcement object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "oversize-client-headers", value, error);
+}
+/** oversize-server-headers. Default: `reject`. */
+static inline bigip_got bigip_ltm_profile_http_enforcement_get_oversize_server_headers(
+    bigip_ltm_profile_http_enforcement object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "oversize-server-headers", value, error);
+}
+/** The word of `pipeline`, also one that this version does not know. */
+static inline bigip_got
+bigip_ltm_profile_http_enforcement_get_pipeline_text(bigip_ltm_profile_http_enforcement object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "pipeline", value, error);
+}
+/** pipeline. Default: `allow`. */
+static inline bigip_got
+bigip_ltm_profile_http_enforcement_get_pipeline(bigip_ltm_profile_http_enforcement object,
+                                                bigip_ltm_profile_http_enforcement_pipeline *value,
+                                                bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_http_enforcement_get_pipeline_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_http_enforcement_pipeline_from(text);
+    return got;
+}
+/** truncated-redirects. Default: `disabled`. */
+static inline bigip_got bigip_ltm_profile_http_enforcement_get_truncated_redirects(
+    bigip_ltm_profile_http_enforcement object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "truncated-redirects", value, error);
+}
+/** The word of `unknown-method`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_http_enforcement_get_unknown_method_text(
+    bigip_ltm_profile_http_enforcement object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "unknown-method", value, error);
+}
+/** unknown-method. Default: `allow`. */
+static inline bigip_got bigip_ltm_profile_http_enforcement_get_unknown_method(
+    bigip_ltm_profile_http_enforcement object,
+    bigip_ltm_profile_http_enforcement_unknown_method *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_http_enforcement_get_unknown_method_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_http_enforcement_unknown_method_from(text);
+    return got;
+}
+/** allow-ws-header-name. */
+static inline bigip_got bigip_ltm_profile_http_enforcement_get_allow_ws_header_name(
+    bigip_ltm_profile_http_enforcement object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "allow-ws-header-name", value, error);
+}
+/** rfc-compliance. */
+static inline bigip_got
+bigip_ltm_profile_http_enforcement_get_rfc_compliance(bigip_ltm_profile_http_enforcement object,
+                                                      bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "rfc-compliance", value, error);
+}
+
+// ltm/profile/http/explicit-proxy
+
+/** The kind `ltm/profile/http/explicit-proxy`. */
+#define BIGIP_LTM_PROFILE_HTTP_EXPLICIT_PROXY_KIND "ltm/profile/http/explicit-proxy"
+/** The access to `ltm/profile/http/explicit-proxy`: `read`. */
+#define BIGIP_LTM_PROFILE_HTTP_EXPLICIT_PROXY_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/http/explicit-proxy`. */
+static inline bool
+bigip_ltm_profile_http_explicit_proxy_of(bigip_object any,
+                                         bigip_ltm_profile_http_explicit_proxy *object) {
+    return bigip_model_of(any, "ltm/profile/http/explicit-proxy", &object->object);
+}
+/** bad-request-message. */
+static inline bigip_got bigip_ltm_profile_http_explicit_proxy_get_bad_request_message(
+    bigip_ltm_profile_http_explicit_proxy object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "bad-request-message", value, error);
+}
+/** bad-response-message. */
+static inline bigip_got bigip_ltm_profile_http_explicit_proxy_get_bad_response_message(
+    bigip_ltm_profile_http_explicit_proxy object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "bad-response-message", value, error);
+}
+/** connect-error-message. */
+static inline bigip_got bigip_ltm_profile_http_explicit_proxy_get_connect_error_message(
+    bigip_ltm_profile_http_explicit_proxy object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "connect-error-message", value, error);
+}
+/** The word of `default-connect-handling`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_http_explicit_proxy_get_default_connect_handling_text(
+    bigip_ltm_profile_http_explicit_proxy object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "default-connect-handling", value, error);
+}
+/** default-connect-handling. Default: `deny`. */
+static inline bigip_got bigip_ltm_profile_http_explicit_proxy_get_default_connect_handling(
+    bigip_ltm_profile_http_explicit_proxy object,
+    bigip_ltm_profile_http_explicit_proxy_default_connect_handling *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_profile_http_explicit_proxy_get_default_connect_handling_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_http_explicit_proxy_default_connect_handling_from(text);
+    return got;
+}
+/** dns-error-message. */
+static inline bigip_got bigip_ltm_profile_http_explicit_proxy_get_dns_error_message(
+    bigip_ltm_profile_http_explicit_proxy object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "dns-error-message", value, error);
+}
+/** dns-resolver. */
+static inline bigip_got
+bigip_ltm_profile_http_explicit_proxy_get_dns_resolver(bigip_ltm_profile_http_explicit_proxy object,
+                                                       bigip_net_dns_resolver *target,
+                                                       bigip_error **error) {
+    return bigip_model_link(object.object, "dns-resolver", &target->object, error);
+}
+/** The full path that `dns-resolver` gives. */
+static inline bigip_got bigip_ltm_profile_http_explicit_proxy_get_dns_resolver_name(
+    bigip_ltm_profile_http_explicit_proxy object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "dns-resolver", value, error);
+}
+/** host-names. */
+static inline bigip_got
+bigip_ltm_profile_http_explicit_proxy_get_host_names(bigip_ltm_profile_http_explicit_proxy object,
+                                                     bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "host-names", value, error);
+}
+/** route-domain. */
+static inline bigip_got
+bigip_ltm_profile_http_explicit_proxy_get_route_domain(bigip_ltm_profile_http_explicit_proxy object,
+                                                       bigip_net_route_domain *target,
+                                                       bigip_error **error) {
+    return bigip_model_link(object.object, "route-domain", &target->object, error);
+}
+/** The full path that `route-domain` gives. */
+static inline bigip_got bigip_ltm_profile_http_explicit_proxy_get_route_domain_name(
+    bigip_ltm_profile_http_explicit_proxy object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "route-domain", value, error);
+}
+/** tunnel-name. */
+static inline bigip_got
+bigip_ltm_profile_http_explicit_proxy_get_tunnel_name(bigip_ltm_profile_http_explicit_proxy object,
+                                                      bigip_net_tunnels_tunnel *target,
+                                                      bigip_error **error) {
+    return bigip_model_link(object.object, "tunnel-name", &target->object, error);
+}
+/** The full path that `tunnel-name` gives. */
+static inline bigip_got bigip_ltm_profile_http_explicit_proxy_get_tunnel_name_name(
+    bigip_ltm_profile_http_explicit_proxy object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "tunnel-name", value, error);
+}
+/** enabled. */
+static inline bigip_got
+bigip_ltm_profile_http_explicit_proxy_get_enabled(bigip_ltm_profile_http_explicit_proxy object,
+                                                  bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enabled", value, error);
+}
+/** ipv6. */
+static inline bigip_got
+bigip_ltm_profile_http_explicit_proxy_get_ipv6(bigip_ltm_profile_http_explicit_proxy object,
+                                               bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "ipv6", value, error);
+}
+/** tunnel-on-any-request. */
+static inline bigip_got bigip_ltm_profile_http_explicit_proxy_get_tunnel_on_any_request(
+    bigip_ltm_profile_http_explicit_proxy object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "tunnel-on-any-request", value, error);
+}
+
+// ltm/profile/http/hsts
+
+/** The kind `ltm/profile/http/hsts`. */
+#define BIGIP_LTM_PROFILE_HTTP_HSTS_KIND "ltm/profile/http/hsts"
+/** The access to `ltm/profile/http/hsts`: `read`. */
+#define BIGIP_LTM_PROFILE_HTTP_HSTS_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/http/hsts`. */
+static inline bool bigip_ltm_profile_http_hsts_of(bigip_object any,
+                                                  bigip_ltm_profile_http_hsts *object) {
+    return bigip_model_of(any, "ltm/profile/http/hsts", &object->object);
+}
+/** include-subdomains. Default: `enabled`. */
+static inline bigip_got
+bigip_ltm_profile_http_hsts_get_include_subdomains(bigip_ltm_profile_http_hsts object, bool *value,
+                                                   bigip_error **error) {
+    return bigip_model_flag(object.object, "include-subdomains", value, error);
+}
+/** maximum-age. Default: `16070400`. */
+static inline bigip_got
+bigip_ltm_profile_http_hsts_get_maximum_age(bigip_ltm_profile_http_hsts object, int64_t *value,
+                                            bigip_error **error) {
+    return bigip_model_integer(object.object, "maximum-age", value, error);
+}
+/** mode. Default: `disabled`. */
+static inline bigip_got bigip_ltm_profile_http_hsts_get_mode(bigip_ltm_profile_http_hsts object,
+                                                             bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "mode", value, error);
+}
+/** preload. Default: `disabled`. */
+static inline bigip_got bigip_ltm_profile_http_hsts_get_preload(bigip_ltm_profile_http_hsts object,
+                                                                bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "preload", value, error);
+}
+
+// ltm/profile/http/sflow
+
+/** The kind `ltm/profile/http/sflow`. */
+#define BIGIP_LTM_PROFILE_HTTP_SFLOW_KIND "ltm/profile/http/sflow"
+/** The access to `ltm/profile/http/sflow`: `read`. */
+#define BIGIP_LTM_PROFILE_HTTP_SFLOW_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/http/sflow`. */
+static inline bool bigip_ltm_profile_http_sflow_of(bigip_object any,
+                                                   bigip_ltm_profile_http_sflow *object) {
+    return bigip_model_of(any, "ltm/profile/http/sflow", &object->object);
+}
+/** poll-interval. Default: `0`. */
+static inline bigip_got
+bigip_ltm_profile_http_sflow_get_poll_interval(bigip_ltm_profile_http_sflow object, int64_t *value,
+                                               bigip_error **error) {
+    return bigip_model_integer(object.object, "poll-interval", value, error);
+}
+/** poll-interval-global. Default: `yes`. */
+static inline bigip_got
+bigip_ltm_profile_http_sflow_get_poll_interval_global(bigip_ltm_profile_http_sflow object,
+                                                      bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "poll-interval-global", value, error);
+}
+/** sampling-rate. Default: `0`. */
+static inline bigip_got
+bigip_ltm_profile_http_sflow_get_sampling_rate(bigip_ltm_profile_http_sflow object, int64_t *value,
+                                               bigip_error **error) {
+    return bigip_model_integer(object.object, "sampling-rate", value, error);
+}
+/** sampling-rate-global. Default: `yes`. */
+static inline bigip_got
+bigip_ltm_profile_http_sflow_get_sampling_rate_global(bigip_ltm_profile_http_sflow object,
+                                                      bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "sampling-rate-global", value, error);
 }
 
 // ltm/profile/http2
@@ -36017,6 +41705,21 @@ static inline bigip_got bigip_ltm_profile_mr_ratelimit_get_ingress_msg_rate_thre
     bigip_ltm_profile_mr_ratelimit object, int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "ingress-msg-rate-threshold-per-conn", value, error);
 }
+/** action-egress. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_get_action_egress(
+    bigip_ltm_profile_mr_ratelimit object, bigip_ltm_profile_mr_ratelimit_action_egress *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "action-egress",
+                             "ltm/profile/mr-ratelimit/action-egress", NULL, &block->object, error);
+}
+/** action-ingress. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_get_action_ingress(
+    bigip_ltm_profile_mr_ratelimit object, bigip_ltm_profile_mr_ratelimit_action_ingress *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "action-ingress",
+                             "ltm/profile/mr-ratelimit/action-ingress", NULL, &block->object,
+                             error);
+}
 
 // ltm/profile/mr-ratelimit-action
 
@@ -36126,6 +41829,775 @@ static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_get_priority_4(
         bigip_ltm_profile_mr_ratelimit_action_get_priority_4_text(object, &text, error);
     if (got == BIGIP_GOT_VALUE)
         *value = bigip_ltm_profile_mr_ratelimit_action_priority_4_from(text);
+    return got;
+}
+
+// ltm/profile/mr-ratelimit/action-egress
+
+/** The kind `ltm/profile/mr-ratelimit/action-egress`. */
+#define BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_KIND "ltm/profile/mr-ratelimit/action-egress"
+/** The access to `ltm/profile/mr-ratelimit/action-egress`: `read`. */
+#define BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/mr-ratelimit/action-egress`. */
+static inline bool bigip_ltm_profile_mr_ratelimit_action_egress_of(
+    bigip_object any, bigip_ltm_profile_mr_ratelimit_action_egress *object) {
+    return bigip_model_of(any, "ltm/profile/mr-ratelimit/action-egress", &object->object);
+}
+/** limit-100. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_get_limit_100(
+    bigip_ltm_profile_mr_ratelimit_action_egress object,
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_100 *block, bigip_error **error) {
+    return bigip_model_block(object.object, "limit-100",
+                             "ltm/profile/mr-ratelimit/action-egress/limit-100", NULL,
+                             &block->object, error);
+}
+/** limit-50. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_get_limit_50(
+    bigip_ltm_profile_mr_ratelimit_action_egress object,
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_50 *block, bigip_error **error) {
+    return bigip_model_block(object.object, "limit-50",
+                             "ltm/profile/mr-ratelimit/action-egress/limit-50", NULL,
+                             &block->object, error);
+}
+/** limit-75. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_get_limit_75(
+    bigip_ltm_profile_mr_ratelimit_action_egress object,
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_75 *block, bigip_error **error) {
+    return bigip_model_block(object.object, "limit-75",
+                             "ltm/profile/mr-ratelimit/action-egress/limit-75", NULL,
+                             &block->object, error);
+}
+/** limit-90. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_get_limit_90(
+    bigip_ltm_profile_mr_ratelimit_action_egress object,
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_90 *block, bigip_error **error) {
+    return bigip_model_block(object.object, "limit-90",
+                             "ltm/profile/mr-ratelimit/action-egress/limit-90", NULL,
+                             &block->object, error);
+}
+
+// ltm/profile/mr-ratelimit/action-egress/limit-100
+
+/** The kind `ltm/profile/mr-ratelimit/action-egress/limit-100`. */
+#define BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_KIND                                \
+    "ltm/profile/mr-ratelimit/action-egress/limit-100"
+/** The access to `ltm/profile/mr-ratelimit/action-egress/limit-100`: `read`. */
+#define BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_100_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/profile/mr-ratelimit/action-egress/limit-100`. */
+static inline bool bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_of(
+    bigip_object any, bigip_ltm_profile_mr_ratelimit_action_egress_limit_100 *object) {
+    return bigip_model_of(any, "ltm/profile/mr-ratelimit/action-egress/limit-100", &object->object);
+}
+/** The word of `priority-1`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_get_priority_1_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_100 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-1", value, error);
+}
+/** priority-1. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_get_priority_1(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_100 object,
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_1 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_get_priority_1_text(object, &text,
+                                                                                   error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_1_from(text);
+    return got;
+}
+/** The word of `priority-2`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_get_priority_2_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_100 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-2", value, error);
+}
+/** priority-2. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_get_priority_2(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_100 object,
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_2 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_get_priority_2_text(object, &text,
+                                                                                   error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_2_from(text);
+    return got;
+}
+/** The word of `priority-3`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_get_priority_3_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_100 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-3", value, error);
+}
+/** priority-3. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_get_priority_3(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_100 object,
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_3 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_get_priority_3_text(object, &text,
+                                                                                   error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_3_from(text);
+    return got;
+}
+/** The word of `priority-4`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_get_priority_4_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_100 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-4", value, error);
+}
+/** priority-4. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_get_priority_4(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_100 object,
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_4 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_get_priority_4_text(object, &text,
+                                                                                   error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_egress_limit_100_priority_4_from(text);
+    return got;
+}
+
+// ltm/profile/mr-ratelimit/action-egress/limit-50
+
+/** The kind `ltm/profile/mr-ratelimit/action-egress/limit-50`. */
+#define BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_KIND                                 \
+    "ltm/profile/mr-ratelimit/action-egress/limit-50"
+/** The access to `ltm/profile/mr-ratelimit/action-egress/limit-50`: `read`. */
+#define BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_50_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/profile/mr-ratelimit/action-egress/limit-50`. */
+static inline bool bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_of(
+    bigip_object any, bigip_ltm_profile_mr_ratelimit_action_egress_limit_50 *object) {
+    return bigip_model_of(any, "ltm/profile/mr-ratelimit/action-egress/limit-50", &object->object);
+}
+/** The word of `priority-1`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_get_priority_1_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_50 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-1", value, error);
+}
+/** priority-1. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_get_priority_1(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_50 object,
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_1 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_get_priority_1_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_1_from(text);
+    return got;
+}
+/** The word of `priority-2`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_get_priority_2_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_50 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-2", value, error);
+}
+/** priority-2. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_get_priority_2(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_50 object,
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_2 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_get_priority_2_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_2_from(text);
+    return got;
+}
+/** The word of `priority-3`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_get_priority_3_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_50 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-3", value, error);
+}
+/** priority-3. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_get_priority_3(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_50 object,
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_3 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_get_priority_3_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_3_from(text);
+    return got;
+}
+/** The word of `priority-4`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_get_priority_4_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_50 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-4", value, error);
+}
+/** priority-4. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_get_priority_4(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_50 object,
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_4 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_get_priority_4_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_egress_limit_50_priority_4_from(text);
+    return got;
+}
+
+// ltm/profile/mr-ratelimit/action-egress/limit-75
+
+/** The kind `ltm/profile/mr-ratelimit/action-egress/limit-75`. */
+#define BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_KIND                                 \
+    "ltm/profile/mr-ratelimit/action-egress/limit-75"
+/** The access to `ltm/profile/mr-ratelimit/action-egress/limit-75`: `read`. */
+#define BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_75_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/profile/mr-ratelimit/action-egress/limit-75`. */
+static inline bool bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_of(
+    bigip_object any, bigip_ltm_profile_mr_ratelimit_action_egress_limit_75 *object) {
+    return bigip_model_of(any, "ltm/profile/mr-ratelimit/action-egress/limit-75", &object->object);
+}
+/** The word of `priority-1`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_get_priority_1_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_75 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-1", value, error);
+}
+/** priority-1. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_get_priority_1(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_75 object,
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_1 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_get_priority_1_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_1_from(text);
+    return got;
+}
+/** The word of `priority-2`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_get_priority_2_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_75 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-2", value, error);
+}
+/** priority-2. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_get_priority_2(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_75 object,
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_2 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_get_priority_2_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_2_from(text);
+    return got;
+}
+/** The word of `priority-3`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_get_priority_3_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_75 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-3", value, error);
+}
+/** priority-3. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_get_priority_3(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_75 object,
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_3 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_get_priority_3_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_3_from(text);
+    return got;
+}
+/** The word of `priority-4`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_get_priority_4_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_75 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-4", value, error);
+}
+/** priority-4. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_get_priority_4(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_75 object,
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_4 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_get_priority_4_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_egress_limit_75_priority_4_from(text);
+    return got;
+}
+
+// ltm/profile/mr-ratelimit/action-egress/limit-90
+
+/** The kind `ltm/profile/mr-ratelimit/action-egress/limit-90`. */
+#define BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_KIND                                 \
+    "ltm/profile/mr-ratelimit/action-egress/limit-90"
+/** The access to `ltm/profile/mr-ratelimit/action-egress/limit-90`: `read`. */
+#define BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_EGRESS_LIMIT_90_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/profile/mr-ratelimit/action-egress/limit-90`. */
+static inline bool bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_of(
+    bigip_object any, bigip_ltm_profile_mr_ratelimit_action_egress_limit_90 *object) {
+    return bigip_model_of(any, "ltm/profile/mr-ratelimit/action-egress/limit-90", &object->object);
+}
+/** The word of `priority-1`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_get_priority_1_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_90 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-1", value, error);
+}
+/** priority-1. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_get_priority_1(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_90 object,
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_1 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_get_priority_1_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_1_from(text);
+    return got;
+}
+/** The word of `priority-2`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_get_priority_2_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_90 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-2", value, error);
+}
+/** priority-2. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_get_priority_2(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_90 object,
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_2 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_get_priority_2_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_2_from(text);
+    return got;
+}
+/** The word of `priority-3`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_get_priority_3_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_90 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-3", value, error);
+}
+/** priority-3. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_get_priority_3(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_90 object,
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_3 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_get_priority_3_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_3_from(text);
+    return got;
+}
+/** The word of `priority-4`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_get_priority_4_text(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_90 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-4", value, error);
+}
+/** priority-4. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_get_priority_4(
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_90 object,
+    bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_4 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_get_priority_4_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_egress_limit_90_priority_4_from(text);
+    return got;
+}
+
+// ltm/profile/mr-ratelimit/action-ingress
+
+/** The kind `ltm/profile/mr-ratelimit/action-ingress`. */
+#define BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_KIND "ltm/profile/mr-ratelimit/action-ingress"
+/** The access to `ltm/profile/mr-ratelimit/action-ingress`: `read`. */
+#define BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/mr-ratelimit/action-ingress`. */
+static inline bool bigip_ltm_profile_mr_ratelimit_action_ingress_of(
+    bigip_object any, bigip_ltm_profile_mr_ratelimit_action_ingress *object) {
+    return bigip_model_of(any, "ltm/profile/mr-ratelimit/action-ingress", &object->object);
+}
+/** limit-100. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_get_limit_100(
+    bigip_ltm_profile_mr_ratelimit_action_ingress object,
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100 *block, bigip_error **error) {
+    return bigip_model_block(object.object, "limit-100",
+                             "ltm/profile/mr-ratelimit/action-ingress/limit-100", NULL,
+                             &block->object, error);
+}
+/** limit-50. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_get_limit_50(
+    bigip_ltm_profile_mr_ratelimit_action_ingress object,
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50 *block, bigip_error **error) {
+    return bigip_model_block(object.object, "limit-50",
+                             "ltm/profile/mr-ratelimit/action-ingress/limit-50", NULL,
+                             &block->object, error);
+}
+/** limit-75. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_get_limit_75(
+    bigip_ltm_profile_mr_ratelimit_action_ingress object,
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75 *block, bigip_error **error) {
+    return bigip_model_block(object.object, "limit-75",
+                             "ltm/profile/mr-ratelimit/action-ingress/limit-75", NULL,
+                             &block->object, error);
+}
+/** limit-90. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_get_limit_90(
+    bigip_ltm_profile_mr_ratelimit_action_ingress object,
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90 *block, bigip_error **error) {
+    return bigip_model_block(object.object, "limit-90",
+                             "ltm/profile/mr-ratelimit/action-ingress/limit-90", NULL,
+                             &block->object, error);
+}
+
+// ltm/profile/mr-ratelimit/action-ingress/limit-100
+
+/** The kind `ltm/profile/mr-ratelimit/action-ingress/limit-100`. */
+#define BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_KIND                               \
+    "ltm/profile/mr-ratelimit/action-ingress/limit-100"
+/** The access to `ltm/profile/mr-ratelimit/action-ingress/limit-100`: `read`. */
+#define BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_100_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/profile/mr-ratelimit/action-ingress/limit-100`. */
+static inline bool bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_of(
+    bigip_object any, bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100 *object) {
+    return bigip_model_of(any, "ltm/profile/mr-ratelimit/action-ingress/limit-100",
+                          &object->object);
+}
+/** The word of `priority-1`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_get_priority_1_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-1", value, error);
+}
+/** priority-1. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_get_priority_1(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100 object,
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_1 *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_get_priority_1_text(object, &text,
+                                                                                    error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_1_from(text);
+    return got;
+}
+/** The word of `priority-2`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_get_priority_2_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-2", value, error);
+}
+/** priority-2. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_get_priority_2(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100 object,
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_2 *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_get_priority_2_text(object, &text,
+                                                                                    error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_2_from(text);
+    return got;
+}
+/** The word of `priority-3`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_get_priority_3_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-3", value, error);
+}
+/** priority-3. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_get_priority_3(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100 object,
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_3 *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_get_priority_3_text(object, &text,
+                                                                                    error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_3_from(text);
+    return got;
+}
+/** The word of `priority-4`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_get_priority_4_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-4", value, error);
+}
+/** priority-4. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_get_priority_4(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100 object,
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_4 *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_get_priority_4_text(object, &text,
+                                                                                    error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_ingress_limit_100_priority_4_from(text);
+    return got;
+}
+
+// ltm/profile/mr-ratelimit/action-ingress/limit-50
+
+/** The kind `ltm/profile/mr-ratelimit/action-ingress/limit-50`. */
+#define BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_KIND                                \
+    "ltm/profile/mr-ratelimit/action-ingress/limit-50"
+/** The access to `ltm/profile/mr-ratelimit/action-ingress/limit-50`: `read`. */
+#define BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_50_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/profile/mr-ratelimit/action-ingress/limit-50`. */
+static inline bool bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_of(
+    bigip_object any, bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50 *object) {
+    return bigip_model_of(any, "ltm/profile/mr-ratelimit/action-ingress/limit-50", &object->object);
+}
+/** The word of `priority-1`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_get_priority_1_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-1", value, error);
+}
+/** priority-1. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_get_priority_1(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50 object,
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_1 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_get_priority_1_text(object, &text,
+                                                                                   error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_1_from(text);
+    return got;
+}
+/** The word of `priority-2`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_get_priority_2_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-2", value, error);
+}
+/** priority-2. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_get_priority_2(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50 object,
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_2 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_get_priority_2_text(object, &text,
+                                                                                   error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_2_from(text);
+    return got;
+}
+/** The word of `priority-3`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_get_priority_3_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-3", value, error);
+}
+/** priority-3. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_get_priority_3(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50 object,
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_3 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_get_priority_3_text(object, &text,
+                                                                                   error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_3_from(text);
+    return got;
+}
+/** The word of `priority-4`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_get_priority_4_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-4", value, error);
+}
+/** priority-4. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_get_priority_4(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50 object,
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_4 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_get_priority_4_text(object, &text,
+                                                                                   error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_ingress_limit_50_priority_4_from(text);
+    return got;
+}
+
+// ltm/profile/mr-ratelimit/action-ingress/limit-75
+
+/** The kind `ltm/profile/mr-ratelimit/action-ingress/limit-75`. */
+#define BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_KIND                                \
+    "ltm/profile/mr-ratelimit/action-ingress/limit-75"
+/** The access to `ltm/profile/mr-ratelimit/action-ingress/limit-75`: `read`. */
+#define BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_75_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/profile/mr-ratelimit/action-ingress/limit-75`. */
+static inline bool bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_of(
+    bigip_object any, bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75 *object) {
+    return bigip_model_of(any, "ltm/profile/mr-ratelimit/action-ingress/limit-75", &object->object);
+}
+/** The word of `priority-1`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_get_priority_1_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-1", value, error);
+}
+/** priority-1. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_get_priority_1(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75 object,
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_1 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_get_priority_1_text(object, &text,
+                                                                                   error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_1_from(text);
+    return got;
+}
+/** The word of `priority-2`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_get_priority_2_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-2", value, error);
+}
+/** priority-2. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_get_priority_2(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75 object,
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_2 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_get_priority_2_text(object, &text,
+                                                                                   error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_2_from(text);
+    return got;
+}
+/** The word of `priority-3`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_get_priority_3_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-3", value, error);
+}
+/** priority-3. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_get_priority_3(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75 object,
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_3 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_get_priority_3_text(object, &text,
+                                                                                   error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_3_from(text);
+    return got;
+}
+/** The word of `priority-4`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_get_priority_4_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-4", value, error);
+}
+/** priority-4. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_get_priority_4(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75 object,
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_4 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_get_priority_4_text(object, &text,
+                                                                                   error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_ingress_limit_75_priority_4_from(text);
+    return got;
+}
+
+// ltm/profile/mr-ratelimit/action-ingress/limit-90
+
+/** The kind `ltm/profile/mr-ratelimit/action-ingress/limit-90`. */
+#define BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_KIND                                \
+    "ltm/profile/mr-ratelimit/action-ingress/limit-90"
+/** The access to `ltm/profile/mr-ratelimit/action-ingress/limit-90`: `read`. */
+#define BIGIP_LTM_PROFILE_MR_RATELIMIT_ACTION_INGRESS_LIMIT_90_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/profile/mr-ratelimit/action-ingress/limit-90`. */
+static inline bool bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_of(
+    bigip_object any, bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90 *object) {
+    return bigip_model_of(any, "ltm/profile/mr-ratelimit/action-ingress/limit-90", &object->object);
+}
+/** The word of `priority-1`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_get_priority_1_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-1", value, error);
+}
+/** priority-1. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_get_priority_1(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90 object,
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_1 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_get_priority_1_text(object, &text,
+                                                                                   error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_1_from(text);
+    return got;
+}
+/** The word of `priority-2`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_get_priority_2_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-2", value, error);
+}
+/** priority-2. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_get_priority_2(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90 object,
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_2 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_get_priority_2_text(object, &text,
+                                                                                   error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_2_from(text);
+    return got;
+}
+/** The word of `priority-3`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_get_priority_3_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-3", value, error);
+}
+/** priority-3. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_get_priority_3(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90 object,
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_3 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_get_priority_3_text(object, &text,
+                                                                                   error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_3_from(text);
+    return got;
+}
+/** The word of `priority-4`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_get_priority_4_text(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "priority-4", value, error);
+}
+/** priority-4. */
+static inline bigip_got bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_get_priority_4(
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90 object,
+    bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_4 *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_get_priority_4_text(object, &text,
+                                                                                   error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_mr_ratelimit_action_ingress_limit_90_priority_4_from(text);
     return got;
 }
 
@@ -38264,6 +44736,188 @@ bigip_ltm_profile_rewrite_next_uri_rules(bigip_ltm_profile_rewrite object, size_
     return bigip_model_next_part(object.object, "uri-rules", "ltm/profile/rewrite/uri-rules",
                                  cursor, &part->object, error);
 }
+/** request. */
+static inline bigip_got
+bigip_ltm_profile_rewrite_get_request(bigip_ltm_profile_rewrite object,
+                                      bigip_ltm_profile_rewrite_request *block,
+                                      bigip_error **error) {
+    return bigip_model_block(object.object, "request", "ltm/profile/rewrite/request", NULL,
+                             &block->object, error);
+}
+/** response. */
+static inline bigip_got
+bigip_ltm_profile_rewrite_get_response(bigip_ltm_profile_rewrite object,
+                                       bigip_ltm_profile_rewrite_response *block,
+                                       bigip_error **error) {
+    return bigip_model_block(object.object, "response", "ltm/profile/rewrite/response", NULL,
+                             &block->object, error);
+}
+/** set-cookie-rules. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_ltm_profile_rewrite_get_set_cookie_rules(bigip_ltm_profile_rewrite object, const char *name,
+                                               bigip_ltm_profile_rewrite_set_cookie_rule *block,
+                                               bigip_error **error) {
+    return bigip_model_block(object.object, "set-cookie-rules",
+                             "ltm/profile/rewrite/set-cookie-rules", name, &block->object, error);
+}
+/** set-cookie-rules. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_ltm_profile_rewrite_next_set_cookie_rules(bigip_ltm_profile_rewrite object, size_t *cursor,
+                                                bigip_ltm_profile_rewrite_set_cookie_rule *block,
+                                                bigip_error **error) {
+    return bigip_model_next_block(object.object, "set-cookie-rules",
+                                  "ltm/profile/rewrite/set-cookie-rules", cursor, &block->object,
+                                  error);
+}
+
+// ltm/profile/rewrite/request
+
+/** The kind `ltm/profile/rewrite/request`. */
+#define BIGIP_LTM_PROFILE_REWRITE_REQUEST_KIND "ltm/profile/rewrite/request"
+/** The access to `ltm/profile/rewrite/request`: `read`. */
+#define BIGIP_LTM_PROFILE_REWRITE_REQUEST_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/rewrite/request`. */
+static inline bool bigip_ltm_profile_rewrite_request_of(bigip_object any,
+                                                        bigip_ltm_profile_rewrite_request *object) {
+    return bigip_model_of(any, "ltm/profile/rewrite/request", &object->object);
+}
+/** insert-xforwarded-for. Default: `enabled`. */
+static inline bigip_got bigip_ltm_profile_rewrite_request_get_insert_xforwarded_for(
+    bigip_ltm_profile_rewrite_request object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "insert-xforwarded-for", value, error);
+}
+/** insert-xforwarded-host. Default: `disabled`. */
+static inline bigip_got bigip_ltm_profile_rewrite_request_get_insert_xforwarded_host(
+    bigip_ltm_profile_rewrite_request object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "insert-xforwarded-host", value, error);
+}
+/** insert-xforwarded-proto. Default: `disabled`. */
+static inline bigip_got bigip_ltm_profile_rewrite_request_get_insert_xforwarded_proto(
+    bigip_ltm_profile_rewrite_request object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "insert-xforwarded-proto", value, error);
+}
+/** rewrite-headers. Default: `enabled`. */
+static inline bigip_got
+bigip_ltm_profile_rewrite_request_get_rewrite_headers(bigip_ltm_profile_rewrite_request object,
+                                                      bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "rewrite-headers", value, error);
+}
+
+// ltm/profile/rewrite/response
+
+/** The kind `ltm/profile/rewrite/response`. */
+#define BIGIP_LTM_PROFILE_REWRITE_RESPONSE_KIND "ltm/profile/rewrite/response"
+/** The access to `ltm/profile/rewrite/response`: `read`. */
+#define BIGIP_LTM_PROFILE_REWRITE_RESPONSE_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/rewrite/response`. */
+static inline bool
+bigip_ltm_profile_rewrite_response_of(bigip_object any,
+                                      bigip_ltm_profile_rewrite_response *object) {
+    return bigip_model_of(any, "ltm/profile/rewrite/response", &object->object);
+}
+/** rewrite-content. Default: `enabled`. */
+static inline bigip_got
+bigip_ltm_profile_rewrite_response_get_rewrite_content(bigip_ltm_profile_rewrite_response object,
+                                                       bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "rewrite-content", value, error);
+}
+/** rewrite-headers. Default: `enabled`. */
+static inline bigip_got
+bigip_ltm_profile_rewrite_response_get_rewrite_headers(bigip_ltm_profile_rewrite_response object,
+                                                       bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "rewrite-headers", value, error);
+}
+
+// ltm/profile/rewrite/set-cookie-rules
+
+/** The kind `ltm/profile/rewrite/set-cookie-rules`. */
+#define BIGIP_LTM_PROFILE_REWRITE_SET_COOKIE_RULE_KIND "ltm/profile/rewrite/set-cookie-rules"
+/** The access to `ltm/profile/rewrite/set-cookie-rules`: `read`. */
+#define BIGIP_LTM_PROFILE_REWRITE_SET_COOKIE_RULE_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/rewrite/set-cookie-rules`. */
+static inline bool
+bigip_ltm_profile_rewrite_set_cookie_rule_of(bigip_object any,
+                                             bigip_ltm_profile_rewrite_set_cookie_rule *object) {
+    return bigip_model_of(any, "ltm/profile/rewrite/set-cookie-rules", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_profile_rewrite_set_cookie_rule_get_app_service(
+    bigip_ltm_profile_rewrite_set_cookie_rule object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_profile_rewrite_set_cookie_rule_get_app_service_name(
+    bigip_ltm_profile_rewrite_set_cookie_rule object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** client. */
+static inline bigip_got bigip_ltm_profile_rewrite_set_cookie_rule_get_client(
+    bigip_ltm_profile_rewrite_set_cookie_rule object,
+    bigip_ltm_profile_rewrite_set_cookie_rule_client *block, bigip_error **error) {
+    return bigip_model_block(object.object, "client", "ltm/profile/rewrite/set-cookie-rules/client",
+                             NULL, &block->object, error);
+}
+/** server. */
+static inline bigip_got bigip_ltm_profile_rewrite_set_cookie_rule_get_server(
+    bigip_ltm_profile_rewrite_set_cookie_rule object,
+    bigip_ltm_profile_rewrite_set_cookie_rule_server *block, bigip_error **error) {
+    return bigip_model_block(object.object, "server", "ltm/profile/rewrite/set-cookie-rules/server",
+                             NULL, &block->object, error);
+}
+
+// ltm/profile/rewrite/set-cookie-rules/client
+
+/** The kind `ltm/profile/rewrite/set-cookie-rules/client`. */
+#define BIGIP_LTM_PROFILE_REWRITE_SET_COOKIE_RULE_CLIENT_KIND                                      \
+    "ltm/profile/rewrite/set-cookie-rules/client"
+/** The access to `ltm/profile/rewrite/set-cookie-rules/client`: `read`. */
+#define BIGIP_LTM_PROFILE_REWRITE_SET_COOKIE_RULE_CLIENT_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/rewrite/set-cookie-rules/client`.
+ */
+static inline bool bigip_ltm_profile_rewrite_set_cookie_rule_client_of(
+    bigip_object any, bigip_ltm_profile_rewrite_set_cookie_rule_client *object) {
+    return bigip_model_of(any, "ltm/profile/rewrite/set-cookie-rules/client", &object->object);
+}
+/** domain. */
+static inline bigip_got bigip_ltm_profile_rewrite_set_cookie_rule_client_get_domain(
+    bigip_ltm_profile_rewrite_set_cookie_rule_client object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "domain", value, error);
+}
+/** path. */
+static inline bigip_got bigip_ltm_profile_rewrite_set_cookie_rule_client_get_path(
+    bigip_ltm_profile_rewrite_set_cookie_rule_client object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "path", value, error);
+}
+
+// ltm/profile/rewrite/set-cookie-rules/server
+
+/** The kind `ltm/profile/rewrite/set-cookie-rules/server`. */
+#define BIGIP_LTM_PROFILE_REWRITE_SET_COOKIE_RULE_SERVER_KIND                                      \
+    "ltm/profile/rewrite/set-cookie-rules/server"
+/** The access to `ltm/profile/rewrite/set-cookie-rules/server`: `read`. */
+#define BIGIP_LTM_PROFILE_REWRITE_SET_COOKIE_RULE_SERVER_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/rewrite/set-cookie-rules/server`.
+ */
+static inline bool bigip_ltm_profile_rewrite_set_cookie_rule_server_of(
+    bigip_object any, bigip_ltm_profile_rewrite_set_cookie_rule_server *object) {
+    return bigip_model_of(any, "ltm/profile/rewrite/set-cookie-rules/server", &object->object);
+}
+/** domain. */
+static inline bigip_got bigip_ltm_profile_rewrite_set_cookie_rule_server_get_domain(
+    bigip_ltm_profile_rewrite_set_cookie_rule_server object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "domain", value, error);
+}
+/** path. */
+static inline bigip_got bigip_ltm_profile_rewrite_set_cookie_rule_server_get_path(
+    bigip_ltm_profile_rewrite_set_cookie_rule_server object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "path", value, error);
+}
 
 // ltm/profile/rewrite/uri-rules
 
@@ -38293,6 +44947,94 @@ bigip_ltm_profile_rewrite_uri_rule_get_type(bigip_ltm_profile_rewrite_uri_rule o
     if (got == BIGIP_GOT_VALUE)
         *value = bigip_ltm_profile_rewrite_uri_rule_type_from(text);
     return got;
+}
+/** client. */
+static inline bigip_got
+bigip_ltm_profile_rewrite_uri_rule_get_client(bigip_ltm_profile_rewrite_uri_rule object,
+                                              bigip_ltm_profile_rewrite_uri_rule_client *block,
+                                              bigip_error **error) {
+    return bigip_model_block(object.object, "client", "ltm/profile/rewrite/uri-rules/client", NULL,
+                             &block->object, error);
+}
+/** server. */
+static inline bigip_got
+bigip_ltm_profile_rewrite_uri_rule_get_server(bigip_ltm_profile_rewrite_uri_rule object,
+                                              bigip_ltm_profile_rewrite_uri_rule_server *block,
+                                              bigip_error **error) {
+    return bigip_model_block(object.object, "server", "ltm/profile/rewrite/uri-rules/server", NULL,
+                             &block->object, error);
+}
+
+// ltm/profile/rewrite/uri-rules/client
+
+/** The kind `ltm/profile/rewrite/uri-rules/client`. */
+#define BIGIP_LTM_PROFILE_REWRITE_URI_RULE_CLIENT_KIND "ltm/profile/rewrite/uri-rules/client"
+/** The access to `ltm/profile/rewrite/uri-rules/client`: `read`. */
+#define BIGIP_LTM_PROFILE_REWRITE_URI_RULE_CLIENT_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/rewrite/uri-rules/client`. */
+static inline bool
+bigip_ltm_profile_rewrite_uri_rule_client_of(bigip_object any,
+                                             bigip_ltm_profile_rewrite_uri_rule_client *object) {
+    return bigip_model_of(any, "ltm/profile/rewrite/uri-rules/client", &object->object);
+}
+/** host. */
+static inline bigip_got
+bigip_ltm_profile_rewrite_uri_rule_client_get_host(bigip_ltm_profile_rewrite_uri_rule_client object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "host", value, error);
+}
+/** path. */
+static inline bigip_got
+bigip_ltm_profile_rewrite_uri_rule_client_get_path(bigip_ltm_profile_rewrite_uri_rule_client object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "path", value, error);
+}
+/** port. */
+static inline bigip_got
+bigip_ltm_profile_rewrite_uri_rule_client_get_port(bigip_ltm_profile_rewrite_uri_rule_client object,
+                                                   int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "port", value, error);
+}
+/** scheme. */
+static inline bigip_got bigip_ltm_profile_rewrite_uri_rule_client_get_scheme(
+    bigip_ltm_profile_rewrite_uri_rule_client object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "scheme", value, error);
+}
+
+// ltm/profile/rewrite/uri-rules/server
+
+/** The kind `ltm/profile/rewrite/uri-rules/server`. */
+#define BIGIP_LTM_PROFILE_REWRITE_URI_RULE_SERVER_KIND "ltm/profile/rewrite/uri-rules/server"
+/** The access to `ltm/profile/rewrite/uri-rules/server`: `read`. */
+#define BIGIP_LTM_PROFILE_REWRITE_URI_RULE_SERVER_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/rewrite/uri-rules/server`. */
+static inline bool
+bigip_ltm_profile_rewrite_uri_rule_server_of(bigip_object any,
+                                             bigip_ltm_profile_rewrite_uri_rule_server *object) {
+    return bigip_model_of(any, "ltm/profile/rewrite/uri-rules/server", &object->object);
+}
+/** host. */
+static inline bigip_got
+bigip_ltm_profile_rewrite_uri_rule_server_get_host(bigip_ltm_profile_rewrite_uri_rule_server object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "host", value, error);
+}
+/** path. */
+static inline bigip_got
+bigip_ltm_profile_rewrite_uri_rule_server_get_path(bigip_ltm_profile_rewrite_uri_rule_server object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "path", value, error);
+}
+/** port. */
+static inline bigip_got
+bigip_ltm_profile_rewrite_uri_rule_server_get_port(bigip_ltm_profile_rewrite_uri_rule_server object,
+                                                   int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "port", value, error);
+}
+/** scheme. */
+static inline bigip_got bigip_ltm_profile_rewrite_uri_rule_server_get_scheme(
+    bigip_ltm_profile_rewrite_uri_rule_server object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "scheme", value, error);
 }
 
 // ltm/profile/rtsp
@@ -43530,6 +50272,210 @@ static inline bigip_got bigip_ltm_profile_tdr_filter_get_traffic_direction(
         *value = bigip_ltm_profile_tdr_filter_traffic_direction_from(text);
     return got;
 }
+/** condition-pattern-1. */
+static inline bigip_got bigip_ltm_profile_tdr_filter_get_condition_pattern_1(
+    bigip_ltm_profile_tdr_filter object, bigip_ltm_profile_tdr_filter_condition_pattern_1 *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "condition-pattern-1",
+                             "ltm/profile/tdr/filters/condition-pattern-1", NULL, &block->object,
+                             error);
+}
+/** condition-pattern-2. */
+static inline bigip_got bigip_ltm_profile_tdr_filter_get_condition_pattern_2(
+    bigip_ltm_profile_tdr_filter object, bigip_ltm_profile_tdr_filter_condition_pattern_2 *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "condition-pattern-2",
+                             "ltm/profile/tdr/filters/condition-pattern-2", NULL, &block->object,
+                             error);
+}
+/** condition-pattern-3. */
+static inline bigip_got bigip_ltm_profile_tdr_filter_get_condition_pattern_3(
+    bigip_ltm_profile_tdr_filter object, bigip_ltm_profile_tdr_filter_condition_pattern_3 *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "condition-pattern-3",
+                             "ltm/profile/tdr/filters/condition-pattern-3", NULL, &block->object,
+                             error);
+}
+/** condition-pattern-4. */
+static inline bigip_got bigip_ltm_profile_tdr_filter_get_condition_pattern_4(
+    bigip_ltm_profile_tdr_filter object, bigip_ltm_profile_tdr_filter_condition_pattern_4 *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "condition-pattern-4",
+                             "ltm/profile/tdr/filters/condition-pattern-4", NULL, &block->object,
+                             error);
+}
+
+// ltm/profile/tdr/filters/condition-pattern-1
+
+/** The kind `ltm/profile/tdr/filters/condition-pattern-1`. */
+#define BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_1_KIND                                      \
+    "ltm/profile/tdr/filters/condition-pattern-1"
+/** The access to `ltm/profile/tdr/filters/condition-pattern-1`: `read`. */
+#define BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_1_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/tdr/filters/condition-pattern-1`.
+ */
+static inline bool bigip_ltm_profile_tdr_filter_condition_pattern_1_of(
+    bigip_object any, bigip_ltm_profile_tdr_filter_condition_pattern_1 *object) {
+    return bigip_model_of(any, "ltm/profile/tdr/filters/condition-pattern-1", &object->object);
+}
+/** The word of `cmp-operator`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_tdr_filter_condition_pattern_1_get_cmp_operator_text(
+    bigip_ltm_profile_tdr_filter_condition_pattern_1 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "cmp-operator", value, error);
+}
+/** cmp-operator. */
+static inline bigip_got bigip_ltm_profile_tdr_filter_condition_pattern_1_get_cmp_operator(
+    bigip_ltm_profile_tdr_filter_condition_pattern_1 object,
+    bigip_ltm_profile_tdr_filter_condition_pattern_1_cmp_operator *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_profile_tdr_filter_condition_pattern_1_get_cmp_operator_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_tdr_filter_condition_pattern_1_cmp_operator_from(text);
+    return got;
+}
+/** field-name. */
+static inline bigip_got bigip_ltm_profile_tdr_filter_condition_pattern_1_get_field_name(
+    bigip_ltm_profile_tdr_filter_condition_pattern_1 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "field-name", value, error);
+}
+/** field-value. */
+static inline bigip_got bigip_ltm_profile_tdr_filter_condition_pattern_1_get_field_value(
+    bigip_ltm_profile_tdr_filter_condition_pattern_1 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "field-value", value, error);
+}
+
+// ltm/profile/tdr/filters/condition-pattern-2
+
+/** The kind `ltm/profile/tdr/filters/condition-pattern-2`. */
+#define BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_2_KIND                                      \
+    "ltm/profile/tdr/filters/condition-pattern-2"
+/** The access to `ltm/profile/tdr/filters/condition-pattern-2`: `read`. */
+#define BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_2_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/tdr/filters/condition-pattern-2`.
+ */
+static inline bool bigip_ltm_profile_tdr_filter_condition_pattern_2_of(
+    bigip_object any, bigip_ltm_profile_tdr_filter_condition_pattern_2 *object) {
+    return bigip_model_of(any, "ltm/profile/tdr/filters/condition-pattern-2", &object->object);
+}
+/** The word of `cmp-operator`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_tdr_filter_condition_pattern_2_get_cmp_operator_text(
+    bigip_ltm_profile_tdr_filter_condition_pattern_2 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "cmp-operator", value, error);
+}
+/** cmp-operator. */
+static inline bigip_got bigip_ltm_profile_tdr_filter_condition_pattern_2_get_cmp_operator(
+    bigip_ltm_profile_tdr_filter_condition_pattern_2 object,
+    bigip_ltm_profile_tdr_filter_condition_pattern_2_cmp_operator *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_profile_tdr_filter_condition_pattern_2_get_cmp_operator_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_tdr_filter_condition_pattern_2_cmp_operator_from(text);
+    return got;
+}
+/** field-name. */
+static inline bigip_got bigip_ltm_profile_tdr_filter_condition_pattern_2_get_field_name(
+    bigip_ltm_profile_tdr_filter_condition_pattern_2 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "field-name", value, error);
+}
+/** field-value. */
+static inline bigip_got bigip_ltm_profile_tdr_filter_condition_pattern_2_get_field_value(
+    bigip_ltm_profile_tdr_filter_condition_pattern_2 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "field-value", value, error);
+}
+
+// ltm/profile/tdr/filters/condition-pattern-3
+
+/** The kind `ltm/profile/tdr/filters/condition-pattern-3`. */
+#define BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_3_KIND                                      \
+    "ltm/profile/tdr/filters/condition-pattern-3"
+/** The access to `ltm/profile/tdr/filters/condition-pattern-3`: `read`. */
+#define BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_3_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/tdr/filters/condition-pattern-3`.
+ */
+static inline bool bigip_ltm_profile_tdr_filter_condition_pattern_3_of(
+    bigip_object any, bigip_ltm_profile_tdr_filter_condition_pattern_3 *object) {
+    return bigip_model_of(any, "ltm/profile/tdr/filters/condition-pattern-3", &object->object);
+}
+/** The word of `cmp-operator`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_tdr_filter_condition_pattern_3_get_cmp_operator_text(
+    bigip_ltm_profile_tdr_filter_condition_pattern_3 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "cmp-operator", value, error);
+}
+/** cmp-operator. */
+static inline bigip_got bigip_ltm_profile_tdr_filter_condition_pattern_3_get_cmp_operator(
+    bigip_ltm_profile_tdr_filter_condition_pattern_3 object,
+    bigip_ltm_profile_tdr_filter_condition_pattern_3_cmp_operator *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_profile_tdr_filter_condition_pattern_3_get_cmp_operator_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_tdr_filter_condition_pattern_3_cmp_operator_from(text);
+    return got;
+}
+/** field-name. */
+static inline bigip_got bigip_ltm_profile_tdr_filter_condition_pattern_3_get_field_name(
+    bigip_ltm_profile_tdr_filter_condition_pattern_3 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "field-name", value, error);
+}
+/** field-value. */
+static inline bigip_got bigip_ltm_profile_tdr_filter_condition_pattern_3_get_field_value(
+    bigip_ltm_profile_tdr_filter_condition_pattern_3 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "field-value", value, error);
+}
+
+// ltm/profile/tdr/filters/condition-pattern-4
+
+/** The kind `ltm/profile/tdr/filters/condition-pattern-4`. */
+#define BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_4_KIND                                      \
+    "ltm/profile/tdr/filters/condition-pattern-4"
+/** The access to `ltm/profile/tdr/filters/condition-pattern-4`: `read`. */
+#define BIGIP_LTM_PROFILE_TDR_FILTER_CONDITION_PATTERN_4_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/profile/tdr/filters/condition-pattern-4`.
+ */
+static inline bool bigip_ltm_profile_tdr_filter_condition_pattern_4_of(
+    bigip_object any, bigip_ltm_profile_tdr_filter_condition_pattern_4 *object) {
+    return bigip_model_of(any, "ltm/profile/tdr/filters/condition-pattern-4", &object->object);
+}
+/** The word of `cmp-operator`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_profile_tdr_filter_condition_pattern_4_get_cmp_operator_text(
+    bigip_ltm_profile_tdr_filter_condition_pattern_4 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "cmp-operator", value, error);
+}
+/** cmp-operator. */
+static inline bigip_got bigip_ltm_profile_tdr_filter_condition_pattern_4_get_cmp_operator(
+    bigip_ltm_profile_tdr_filter_condition_pattern_4 object,
+    bigip_ltm_profile_tdr_filter_condition_pattern_4_cmp_operator *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_profile_tdr_filter_condition_pattern_4_get_cmp_operator_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_profile_tdr_filter_condition_pattern_4_cmp_operator_from(text);
+    return got;
+}
+/** field-name. */
+static inline bigip_got bigip_ltm_profile_tdr_filter_condition_pattern_4_get_field_name(
+    bigip_ltm_profile_tdr_filter_condition_pattern_4 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "field-name", value, error);
+}
+/** field-value. */
+static inline bigip_got bigip_ltm_profile_tdr_filter_condition_pattern_4_get_field_value(
+    bigip_ltm_profile_tdr_filter_condition_pattern_4 object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "field-value", value, error);
+}
 
 // ltm/profile/tftp
 
@@ -44884,6 +51830,27 @@ static inline bigip_got bigip_ltm_rule_get_public_cert(bigip_ltm_rule object, co
                                                        bigip_error **error) {
     return bigip_model_text(object.object, "public-cert", value, error);
 }
+/** metadata. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_rule_get_metadata(bigip_ltm_rule object, const char *name,
+                                                    bigip_ltm_rule_metadata *block,
+                                                    bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "ltm/rule/metadata", name, &block->object,
+                             error);
+}
+/** metadata. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_rule_next_metadata(bigip_ltm_rule object, size_t *cursor,
+                                                     bigip_ltm_rule_metadata *block,
+                                                     bigip_error **error) {
+    return bigip_model_next_block(object.object, "metadata", "ltm/rule/metadata", cursor,
+                                  &block->object, error);
+}
+/** api-raw-values. */
+static inline bigip_got bigip_ltm_rule_get_api_raw_values(bigip_ltm_rule object,
+                                                          bigip_ltm_rule_api_raw_values *block,
+                                                          bigip_error **error) {
+    return bigip_model_block(object.object, "api-raw-values", "ltm/rule/api-raw-values", NULL,
+                             &block->object, error);
+}
 
 /** True, and the edit, if the key has the kind `ltm/rule`. The edit borrows the transaction and the
  * key. */
@@ -45080,6 +52047,56 @@ static inline bigip_got bigip_ltm_rule_profiler_get_vs_filter(bigip_ltm_rule_pro
     return bigip_model_texts(object.object, "vs-filter", value, error);
 }
 
+// ltm/rule/api-raw-values
+
+/** The kind `ltm/rule/api-raw-values`. */
+#define BIGIP_LTM_RULE_API_RAW_VALUES_KIND "ltm/rule/api-raw-values"
+/** The access to `ltm/rule/api-raw-values`: `read`. */
+#define BIGIP_LTM_RULE_API_RAW_VALUES_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/rule/api-raw-values`. */
+static inline bool bigip_ltm_rule_api_raw_values_of(bigip_object any,
+                                                    bigip_ltm_rule_api_raw_values *object) {
+    return bigip_model_of(any, "ltm/rule/api-raw-values", &object->object);
+}
+/** verification-status. */
+static inline bigip_got
+bigip_ltm_rule_api_raw_values_get_verification_status(bigip_ltm_rule_api_raw_values object,
+                                                      const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "verification-status", value, error);
+}
+
+// ltm/rule/metadata
+
+/** The kind `ltm/rule/metadata`. */
+#define BIGIP_LTM_RULE_METADATA_KIND "ltm/rule/metadata"
+/** The access to `ltm/rule/metadata`: `read`. */
+#define BIGIP_LTM_RULE_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/rule/metadata`. */
+static inline bool bigip_ltm_rule_metadata_of(bigip_object any, bigip_ltm_rule_metadata *object) {
+    return bigip_model_of(any, "ltm/rule/metadata", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_rule_metadata_get_app_service(
+    bigip_ltm_rule_metadata object, bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_rule_metadata_get_app_service_name(bigip_ltm_rule_metadata object,
+                                                                     const char **value,
+                                                                     bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** persist. Default: `true`. */
+static inline bigip_got bigip_ltm_rule_metadata_get_persist(bigip_ltm_rule_metadata object,
+                                                            bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got bigip_ltm_rule_metadata_get_value(bigip_ltm_rule_metadata object,
+                                                          const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
+}
+
 // ltm/snat
 
 /** The kind `ltm/snat`. */
@@ -45218,6 +52235,34 @@ static inline bigip_got bigip_ltm_snat_next_vlans(bigip_ltm_snat object, const c
                                                   bigip_error **error) {
     return bigip_model_next_link(object.object, "vlans", NULL, kind, cursor, target, error);
 }
+/** metadata. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_snat_get_metadata(bigip_ltm_snat object, const char *name,
+                                                    bigip_ltm_snat_metadata *block,
+                                                    bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "ltm/snat/metadata", name, &block->object,
+                             error);
+}
+/** metadata. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_snat_next_metadata(bigip_ltm_snat object, size_t *cursor,
+                                                     bigip_ltm_snat_metadata *block,
+                                                     bigip_error **error) {
+    return bigip_model_next_block(object.object, "metadata", "ltm/snat/metadata", cursor,
+                                  &block->object, error);
+}
+/** origins. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_snat_get_origins(bigip_ltm_snat object, const char *name,
+                                                   bigip_ltm_snat_origin *block,
+                                                   bigip_error **error) {
+    return bigip_model_block(object.object, "origins", "ltm/snat/origins", name, &block->object,
+                             error);
+}
+/** origins. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_snat_next_origins(bigip_ltm_snat object, size_t *cursor,
+                                                    bigip_ltm_snat_origin *block,
+                                                    bigip_error **error) {
+    return bigip_model_next_block(object.object, "origins", "ltm/snat/origins", cursor,
+                                  &block->object, error);
+}
 
 // ltm/snat-translation
 
@@ -45345,6 +52390,67 @@ bigip_ltm_snat_translation_get_udp_idle_timeout(bigip_ltm_snat_translation objec
 static inline bigip_got bigip_ltm_snat_translation_get_unit(bigip_ltm_snat_translation object,
                                                             int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "unit", value, error);
+}
+
+// ltm/snat/metadata
+
+/** The kind `ltm/snat/metadata`. */
+#define BIGIP_LTM_SNAT_METADATA_KIND "ltm/snat/metadata"
+/** The access to `ltm/snat/metadata`: `read`. */
+#define BIGIP_LTM_SNAT_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/snat/metadata`. */
+static inline bool bigip_ltm_snat_metadata_of(bigip_object any, bigip_ltm_snat_metadata *object) {
+    return bigip_model_of(any, "ltm/snat/metadata", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_snat_metadata_get_app_service(
+    bigip_ltm_snat_metadata object, bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_snat_metadata_get_app_service_name(bigip_ltm_snat_metadata object,
+                                                                     const char **value,
+                                                                     bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** persist. Default: `true`. */
+static inline bigip_got bigip_ltm_snat_metadata_get_persist(bigip_ltm_snat_metadata object,
+                                                            bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got bigip_ltm_snat_metadata_get_value(bigip_ltm_snat_metadata object,
+                                                          const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
+}
+
+// ltm/snat/origins
+
+/** The kind `ltm/snat/origins`. */
+#define BIGIP_LTM_SNAT_ORIGIN_KIND "ltm/snat/origins"
+/** The access to `ltm/snat/origins`: `read`. */
+#define BIGIP_LTM_SNAT_ORIGIN_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/snat/origins`. */
+static inline bool bigip_ltm_snat_origin_of(bigip_object any, bigip_ltm_snat_origin *object) {
+    return bigip_model_of(any, "ltm/snat/origins", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_snat_origin_get_app_service(bigip_ltm_snat_origin object,
+                                                              bigip_sys_application_service *target,
+                                                              bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_snat_origin_get_app_service_name(bigip_ltm_snat_origin object,
+                                                                   const char **value,
+                                                                   bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** listener-syncookie. */
+static inline bigip_got bigip_ltm_snat_origin_get_listener_syncookie(bigip_ltm_snat_origin object,
+                                                                     bool *value,
+                                                                     bigip_error **error) {
+    return bigip_model_flag(object.object, "listener-syncookie", value, error);
 }
 
 // ltm/snatpool
@@ -46912,6 +54018,80 @@ static inline bigip_got bigip_ltm_virtual_get_parent_name(bigip_ltm_virtual obje
                                                           const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "parent-name", value, error);
 }
+/** security-nat-policy. */
+static inline bigip_got bigip_ltm_virtual_get_security_nat_policy(
+    bigip_ltm_virtual object, bigip_ltm_virtual_security_nat_policy *block, bigip_error **error) {
+    return bigip_model_block(object.object, "security-nat-policy",
+                             "ltm/virtual/security-nat-policy", NULL, &block->object, error);
+}
+/** source-address-translation. */
+static inline bigip_got bigip_ltm_virtual_get_source_address_translation(
+    bigip_ltm_virtual object, bigip_ltm_virtual_source_address_translation *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "source-address-translation",
+                             "ltm/virtual/source-address-translation", NULL, &block->object, error);
+}
+/** clone-pools. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_get_clone_pools(bigip_ltm_virtual object,
+                                                          const char *name,
+                                                          bigip_ltm_virtual_clone_pool *block,
+                                                          bigip_error **error) {
+    return bigip_model_block(object.object, "clone-pools", "ltm/virtual/clone-pools", name,
+                             &block->object, error);
+}
+/** clone-pools. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_ltm_virtual_next_clone_pools(bigip_ltm_virtual object, size_t *cursor,
+                                                           bigip_ltm_virtual_clone_pool *block,
+                                                           bigip_error **error) {
+    return bigip_model_next_block(object.object, "clone-pools", "ltm/virtual/clone-pools", cursor,
+                                  &block->object, error);
+}
+/** metadata. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_get_metadata(bigip_ltm_virtual object, const char *name,
+                                                       bigip_ltm_virtual_metadata *block,
+                                                       bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "ltm/virtual/metadata", name,
+                             &block->object, error);
+}
+/** metadata. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_next_metadata(bigip_ltm_virtual object, size_t *cursor,
+                                                        bigip_ltm_virtual_metadata *block,
+                                                        bigip_error **error) {
+    return bigip_model_next_block(object.object, "metadata", "ltm/virtual/metadata", cursor,
+                                  &block->object, error);
+}
+/** persist. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_get_persist(bigip_ltm_virtual object, const char *name,
+                                                      bigip_ltm_virtual_persist *block,
+                                                      bigip_error **error) {
+    return bigip_model_block(object.object, "persist", "ltm/virtual/persist", name, &block->object,
+                             error);
+}
+/** persist. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_next_persist(bigip_ltm_virtual object, size_t *cursor,
+                                                       bigip_ltm_virtual_persist *block,
+                                                       bigip_error **error) {
+    return bigip_model_next_block(object.object, "persist", "ltm/virtual/persist", cursor,
+                                  &block->object, error);
+}
+/** virtual-persist. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_ltm_virtual_get_virtual_persist(bigip_ltm_virtual object, const char *name,
+                                      bigip_ltm_virtual_virtual_persist *block,
+                                      bigip_error **error) {
+    return bigip_model_block(object.object, "virtual-persist", "ltm/virtual/virtual-persist", name,
+                             &block->object, error);
+}
+/** virtual-persist. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_ltm_virtual_next_virtual_persist(bigip_ltm_virtual object, size_t *cursor,
+                                       bigip_ltm_virtual_virtual_persist *block,
+                                       bigip_error **error) {
+    return bigip_model_next_block(object.object, "virtual-persist", "ltm/virtual/virtual-persist",
+                                  cursor, &block->object, error);
+}
 
 /** True, and the edit, if the key has the kind `ltm/virtual`. The edit borrows the transaction and
  * the key. */
@@ -47840,6 +55020,89 @@ static inline bigip_got bigip_ltm_virtual_address_get_unit(bigip_ltm_virtual_add
                                                            int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "unit", value, error);
 }
+/** metadata. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_ltm_virtual_address_get_metadata(bigip_ltm_virtual_address object, const char *name,
+                                       bigip_ltm_virtual_address_metadata *block,
+                                       bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "ltm/virtual-address/metadata", name,
+                             &block->object, error);
+}
+/** metadata. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_ltm_virtual_address_next_metadata(bigip_ltm_virtual_address object, size_t *cursor,
+                                        bigip_ltm_virtual_address_metadata *block,
+                                        bigip_error **error) {
+    return bigip_model_next_block(object.object, "metadata", "ltm/virtual-address/metadata", cursor,
+                                  &block->object, error);
+}
+
+// ltm/virtual-address/metadata
+
+/** The kind `ltm/virtual-address/metadata`. */
+#define BIGIP_LTM_VIRTUAL_ADDRESS_METADATA_KIND "ltm/virtual-address/metadata"
+/** The access to `ltm/virtual-address/metadata`: `read`. */
+#define BIGIP_LTM_VIRTUAL_ADDRESS_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual-address/metadata`. */
+static inline bool
+bigip_ltm_virtual_address_metadata_of(bigip_object any,
+                                      bigip_ltm_virtual_address_metadata *object) {
+    return bigip_model_of(any, "ltm/virtual-address/metadata", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_ltm_virtual_address_metadata_get_app_service(bigip_ltm_virtual_address_metadata object,
+                                                   bigip_sys_application_service *target,
+                                                   bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_ltm_virtual_address_metadata_get_app_service_name(bigip_ltm_virtual_address_metadata object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** persist. Default: `true`. */
+static inline bigip_got
+bigip_ltm_virtual_address_metadata_get_persist(bigip_ltm_virtual_address_metadata object,
+                                               bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got
+bigip_ltm_virtual_address_metadata_get_value(bigip_ltm_virtual_address_metadata object,
+                                             const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
+}
+
+// ltm/virtual/clone-pools
+
+/** The kind `ltm/virtual/clone-pools`. */
+#define BIGIP_LTM_VIRTUAL_CLONE_POOL_KIND "ltm/virtual/clone-pools"
+/** The access to `ltm/virtual/clone-pools`: `read`. */
+#define BIGIP_LTM_VIRTUAL_CLONE_POOL_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/clone-pools`. */
+static inline bool bigip_ltm_virtual_clone_pool_of(bigip_object any,
+                                                   bigip_ltm_virtual_clone_pool *object) {
+    return bigip_model_of(any, "ltm/virtual/clone-pools", &object->object);
+}
+/** The word of `context`, also one that this version does not know. */
+static inline bigip_got
+bigip_ltm_virtual_clone_pool_get_context_text(bigip_ltm_virtual_clone_pool object,
+                                              const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "context", value, error);
+}
+/** context. */
+static inline bigip_got
+bigip_ltm_virtual_clone_pool_get_context(bigip_ltm_virtual_clone_pool object,
+                                         bigip_ltm_virtual_clone_pool_context *value,
+                                         bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_ltm_virtual_clone_pool_get_context_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_virtual_clone_pool_context_from(text);
+    return got;
+}
 
 // ltm/virtual/fw-active
 
@@ -47974,6 +55237,682 @@ bigip_ltm_virtual_fw_active_get_virtual_server_name(bigip_ltm_virtual_fw_active 
                                                     const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "virtual-server", value, error);
 }
+/** destination. */
+static inline bigip_got
+bigip_ltm_virtual_fw_active_get_destination(bigip_ltm_virtual_fw_active object,
+                                            bigip_ltm_virtual_fw_active_destination *block,
+                                            bigip_error **error) {
+    return bigip_model_block(object.object, "destination", "ltm/virtual/fw-active/destination",
+                             NULL, &block->object, error);
+}
+/** source. */
+static inline bigip_got
+bigip_ltm_virtual_fw_active_get_source(bigip_ltm_virtual_fw_active object,
+                                       bigip_ltm_virtual_fw_active_source *block,
+                                       bigip_error **error) {
+    return bigip_model_block(object.object, "source", "ltm/virtual/fw-active/source", NULL,
+                             &block->object, error);
+}
+/** icmp. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_ltm_virtual_fw_active_get_icmp(bigip_ltm_virtual_fw_active object, const char *name,
+                                     bigip_ltm_virtual_fw_active_icmp *block, bigip_error **error) {
+    return bigip_model_block(object.object, "icmp", "ltm/virtual/fw-active/icmp", name,
+                             &block->object, error);
+}
+/** icmp. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_ltm_virtual_fw_active_next_icmp(bigip_ltm_virtual_fw_active object, size_t *cursor,
+                                      bigip_ltm_virtual_fw_active_icmp *block,
+                                      bigip_error **error) {
+    return bigip_model_next_block(object.object, "icmp", "ltm/virtual/fw-active/icmp", cursor,
+                                  &block->object, error);
+}
+
+// ltm/virtual/fw-active/destination
+
+/** The kind `ltm/virtual/fw-active/destination`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_DESTINATION_KIND "ltm/virtual/fw-active/destination"
+/** The access to `ltm/virtual/fw-active/destination`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_DESTINATION_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/fw-active/destination`. */
+static inline bool
+bigip_ltm_virtual_fw_active_destination_of(bigip_object any,
+                                           bigip_ltm_virtual_fw_active_destination *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-active/destination", &object->object);
+}
+/** address-lists. It gives the links, with the name of each target. bigip_links_count() counts
+ * them. */
+static inline bigip_got bigip_ltm_virtual_fw_active_destination_get_address_lists(
+    bigip_ltm_virtual_fw_active_destination object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "address-lists", NULL, value, error);
+}
+/** The next target of `address-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_ltm_virtual_fw_active_destination_next_address_lists(
+    bigip_ltm_virtual_fw_active_destination object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "address-lists", NULL, kind, cursor, target, error);
+}
+/** port-lists. It gives the links, with the name of each target. bigip_links_count() counts them.
+ */
+static inline bigip_got bigip_ltm_virtual_fw_active_destination_get_port_lists(
+    bigip_ltm_virtual_fw_active_destination object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "port-lists", NULL, value, error);
+}
+/** The next target of `port-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_ltm_virtual_fw_active_destination_next_port_lists(
+    bigip_ltm_virtual_fw_active_destination object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "port-lists", NULL, kind, cursor, target, error);
+}
+/** addresses. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_active_destination_get_addresses(
+    bigip_ltm_virtual_fw_active_destination object, const char *name,
+    bigip_ltm_virtual_fw_active_destination_address *block, bigip_error **error) {
+    return bigip_model_block(object.object, "addresses",
+                             "ltm/virtual/fw-active/destination/addresses", name, &block->object,
+                             error);
+}
+/** addresses. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_active_destination_next_addresses(
+    bigip_ltm_virtual_fw_active_destination object, size_t *cursor,
+    bigip_ltm_virtual_fw_active_destination_address *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "addresses",
+                                  "ltm/virtual/fw-active/destination/addresses", cursor,
+                                  &block->object, error);
+}
+/** fqdns. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_active_destination_get_fqdns(
+    bigip_ltm_virtual_fw_active_destination object, const char *name,
+    bigip_ltm_virtual_fw_active_destination_fqdns *block, bigip_error **error) {
+    return bigip_model_block(object.object, "fqdns", "ltm/virtual/fw-active/destination/fqdns",
+                             name, &block->object, error);
+}
+/** fqdns. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_active_destination_next_fqdns(
+    bigip_ltm_virtual_fw_active_destination object, size_t *cursor,
+    bigip_ltm_virtual_fw_active_destination_fqdns *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "fqdns", "ltm/virtual/fw-active/destination/fqdns",
+                                  cursor, &block->object, error);
+}
+/** geo. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_active_destination_get_geo(
+    bigip_ltm_virtual_fw_active_destination object, const char *name,
+    bigip_ltm_virtual_fw_active_destination_geo *block, bigip_error **error) {
+    return bigip_model_block(object.object, "geo", "ltm/virtual/fw-active/destination/geo", name,
+                             &block->object, error);
+}
+/** geo. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_active_destination_next_geo(
+    bigip_ltm_virtual_fw_active_destination object, size_t *cursor,
+    bigip_ltm_virtual_fw_active_destination_geo *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "geo", "ltm/virtual/fw-active/destination/geo",
+                                  cursor, &block->object, error);
+}
+/** ports. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_active_destination_get_ports(
+    bigip_ltm_virtual_fw_active_destination object, const char *name,
+    bigip_ltm_virtual_fw_active_destination_port *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ports", "ltm/virtual/fw-active/destination/ports",
+                             name, &block->object, error);
+}
+/** ports. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_active_destination_next_ports(
+    bigip_ltm_virtual_fw_active_destination object, size_t *cursor,
+    bigip_ltm_virtual_fw_active_destination_port *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "ports", "ltm/virtual/fw-active/destination/ports",
+                                  cursor, &block->object, error);
+}
+
+// ltm/virtual/fw-active/destination/addresses
+
+/** The kind `ltm/virtual/fw-active/destination/addresses`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_DESTINATION_ADDRESS_KIND                                       \
+    "ltm/virtual/fw-active/destination/addresses"
+/** The access to `ltm/virtual/fw-active/destination/addresses`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_DESTINATION_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/fw-active/destination/addresses`.
+ */
+static inline bool bigip_ltm_virtual_fw_active_destination_address_of(
+    bigip_object any, bigip_ltm_virtual_fw_active_destination_address *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-active/destination/addresses", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_fw_active_destination_address_get_app_service(
+    bigip_ltm_virtual_fw_active_destination_address object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_virtual_fw_active_destination_address_get_app_service_name(
+    bigip_ltm_virtual_fw_active_destination_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_active_destination_address_get_description(
+    bigip_ltm_virtual_fw_active_destination_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-active/destination/fqdns
+
+/** The kind `ltm/virtual/fw-active/destination/fqdns`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_DESTINATION_FQDNS_KIND "ltm/virtual/fw-active/destination/fqdns"
+/** The access to `ltm/virtual/fw-active/destination/fqdns`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_DESTINATION_FQDNS_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/fw-active/destination/fqdns`. */
+static inline bool bigip_ltm_virtual_fw_active_destination_fqdns_of(
+    bigip_object any, bigip_ltm_virtual_fw_active_destination_fqdns *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-active/destination/fqdns", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_fw_active_destination_fqdns_get_app_service(
+    bigip_ltm_virtual_fw_active_destination_fqdns object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_virtual_fw_active_destination_fqdns_get_app_service_name(
+    bigip_ltm_virtual_fw_active_destination_fqdns object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_active_destination_fqdns_get_description(
+    bigip_ltm_virtual_fw_active_destination_fqdns object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-active/destination/geo
+
+/** The kind `ltm/virtual/fw-active/destination/geo`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_DESTINATION_GEO_KIND "ltm/virtual/fw-active/destination/geo"
+/** The access to `ltm/virtual/fw-active/destination/geo`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_DESTINATION_GEO_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/fw-active/destination/geo`. */
+static inline bool bigip_ltm_virtual_fw_active_destination_geo_of(
+    bigip_object any, bigip_ltm_virtual_fw_active_destination_geo *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-active/destination/geo", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_fw_active_destination_geo_get_app_service(
+    bigip_ltm_virtual_fw_active_destination_geo object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_virtual_fw_active_destination_geo_get_app_service_name(
+    bigip_ltm_virtual_fw_active_destination_geo object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_active_destination_geo_get_description(
+    bigip_ltm_virtual_fw_active_destination_geo object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-active/destination/ports
+
+/** The kind `ltm/virtual/fw-active/destination/ports`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_DESTINATION_PORT_KIND "ltm/virtual/fw-active/destination/ports"
+/** The access to `ltm/virtual/fw-active/destination/ports`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_DESTINATION_PORT_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/fw-active/destination/ports`. */
+static inline bool bigip_ltm_virtual_fw_active_destination_port_of(
+    bigip_object any, bigip_ltm_virtual_fw_active_destination_port *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-active/destination/ports", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_fw_active_destination_port_get_app_service(
+    bigip_ltm_virtual_fw_active_destination_port object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_virtual_fw_active_destination_port_get_app_service_name(
+    bigip_ltm_virtual_fw_active_destination_port object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_active_destination_port_get_description(
+    bigip_ltm_virtual_fw_active_destination_port object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-active/icmp
+
+/** The kind `ltm/virtual/fw-active/icmp`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_ICMP_KIND "ltm/virtual/fw-active/icmp"
+/** The access to `ltm/virtual/fw-active/icmp`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_ICMP_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/fw-active/icmp`. */
+static inline bool bigip_ltm_virtual_fw_active_icmp_of(bigip_object any,
+                                                       bigip_ltm_virtual_fw_active_icmp *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-active/icmp", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_ltm_virtual_fw_active_icmp_get_app_service(bigip_ltm_virtual_fw_active_icmp object,
+                                                 bigip_sys_application_service *target,
+                                                 bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_ltm_virtual_fw_active_icmp_get_app_service_name(bigip_ltm_virtual_fw_active_icmp object,
+                                                      const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got
+bigip_ltm_virtual_fw_active_icmp_get_description(bigip_ltm_virtual_fw_active_icmp object,
+                                                 const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-active/source
+
+/** The kind `ltm/virtual/fw-active/source`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_SOURCE_KIND "ltm/virtual/fw-active/source"
+/** The access to `ltm/virtual/fw-active/source`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_SOURCE_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/fw-active/source`. */
+static inline bool
+bigip_ltm_virtual_fw_active_source_of(bigip_object any,
+                                      bigip_ltm_virtual_fw_active_source *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-active/source", &object->object);
+}
+/** address-lists. It gives the links, with the name of each target. bigip_links_count() counts
+ * them. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_get_address_lists(
+    bigip_ltm_virtual_fw_active_source object, const bigip_links **value, bigip_error **error) {
+    return bigip_model_links(object.object, "address-lists", NULL, value, error);
+}
+/** The next target of `address-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got
+bigip_ltm_virtual_fw_active_source_next_address_lists(bigip_ltm_virtual_fw_active_source object,
+                                                      const char *kind, size_t *cursor,
+                                                      bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "address-lists", NULL, kind, cursor, target, error);
+}
+/** port-lists. It gives the links, with the name of each target. bigip_links_count() counts them.
+ */
+static inline bigip_got
+bigip_ltm_virtual_fw_active_source_get_port_lists(bigip_ltm_virtual_fw_active_source object,
+                                                  const bigip_links **value, bigip_error **error) {
+    return bigip_model_links(object.object, "port-lists", NULL, value, error);
+}
+/** The next target of `port-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got
+bigip_ltm_virtual_fw_active_source_next_port_lists(bigip_ltm_virtual_fw_active_source object,
+                                                   const char *kind, size_t *cursor,
+                                                   bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "port-lists", NULL, kind, cursor, target, error);
+}
+/** vlans. It gives the links, with the name of each target. bigip_links_count() counts them. */
+static inline bigip_got
+bigip_ltm_virtual_fw_active_source_get_vlans(bigip_ltm_virtual_fw_active_source object,
+                                             const bigip_links **value, bigip_error **error) {
+    return bigip_model_links(object.object, "vlans", NULL, value, error);
+}
+/** The next target of `vlans`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ * Give a kind to get only its objects, or NULL. */
+static inline bigip_got
+bigip_ltm_virtual_fw_active_source_next_vlans(bigip_ltm_virtual_fw_active_source object,
+                                              const char *kind, size_t *cursor,
+                                              bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "vlans", NULL, kind, cursor, target, error);
+}
+/** addresses. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_get_addresses(
+    bigip_ltm_virtual_fw_active_source object, const char *name,
+    bigip_ltm_virtual_fw_active_source_address *block, bigip_error **error) {
+    return bigip_model_block(object.object, "addresses", "ltm/virtual/fw-active/source/addresses",
+                             name, &block->object, error);
+}
+/** addresses. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_next_addresses(
+    bigip_ltm_virtual_fw_active_source object, size_t *cursor,
+    bigip_ltm_virtual_fw_active_source_address *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "addresses",
+                                  "ltm/virtual/fw-active/source/addresses", cursor, &block->object,
+                                  error);
+}
+/** fqdns. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_get_fqdns(
+    bigip_ltm_virtual_fw_active_source object, const char *name,
+    bigip_ltm_virtual_fw_active_source_fqdns *block, bigip_error **error) {
+    return bigip_model_block(object.object, "fqdns", "ltm/virtual/fw-active/source/fqdns", name,
+                             &block->object, error);
+}
+/** fqdns. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_next_fqdns(
+    bigip_ltm_virtual_fw_active_source object, size_t *cursor,
+    bigip_ltm_virtual_fw_active_source_fqdns *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "fqdns", "ltm/virtual/fw-active/source/fqdns",
+                                  cursor, &block->object, error);
+}
+/** geo. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_get_geo(
+    bigip_ltm_virtual_fw_active_source object, const char *name,
+    bigip_ltm_virtual_fw_active_source_geo *block, bigip_error **error) {
+    return bigip_model_block(object.object, "geo", "ltm/virtual/fw-active/source/geo", name,
+                             &block->object, error);
+}
+/** geo. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_next_geo(
+    bigip_ltm_virtual_fw_active_source object, size_t *cursor,
+    bigip_ltm_virtual_fw_active_source_geo *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "geo", "ltm/virtual/fw-active/source/geo", cursor,
+                                  &block->object, error);
+}
+/** ports. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_get_ports(
+    bigip_ltm_virtual_fw_active_source object, const char *name,
+    bigip_ltm_virtual_fw_active_source_port *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ports", "ltm/virtual/fw-active/source/ports", name,
+                             &block->object, error);
+}
+/** ports. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_next_ports(
+    bigip_ltm_virtual_fw_active_source object, size_t *cursor,
+    bigip_ltm_virtual_fw_active_source_port *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "ports", "ltm/virtual/fw-active/source/ports",
+                                  cursor, &block->object, error);
+}
+/** identity. */
+static inline bigip_got
+bigip_ltm_virtual_fw_active_source_get_identity(bigip_ltm_virtual_fw_active_source object,
+                                                bigip_ltm_virtual_fw_active_source_identity *block,
+                                                bigip_error **error) {
+    return bigip_model_block(object.object, "identity", "ltm/virtual/fw-active/source/identity",
+                             NULL, &block->object, error);
+}
+
+// ltm/virtual/fw-active/source/addresses
+
+/** The kind `ltm/virtual/fw-active/source/addresses`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_SOURCE_ADDRESS_KIND "ltm/virtual/fw-active/source/addresses"
+/** The access to `ltm/virtual/fw-active/source/addresses`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_SOURCE_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/fw-active/source/addresses`. */
+static inline bool
+bigip_ltm_virtual_fw_active_source_address_of(bigip_object any,
+                                              bigip_ltm_virtual_fw_active_source_address *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-active/source/addresses", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_address_get_app_service(
+    bigip_ltm_virtual_fw_active_source_address object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_address_get_app_service_name(
+    bigip_ltm_virtual_fw_active_source_address object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_address_get_description(
+    bigip_ltm_virtual_fw_active_source_address object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-active/source/fqdns
+
+/** The kind `ltm/virtual/fw-active/source/fqdns`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_SOURCE_FQDNS_KIND "ltm/virtual/fw-active/source/fqdns"
+/** The access to `ltm/virtual/fw-active/source/fqdns`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_SOURCE_FQDNS_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/fw-active/source/fqdns`. */
+static inline bool
+bigip_ltm_virtual_fw_active_source_fqdns_of(bigip_object any,
+                                            bigip_ltm_virtual_fw_active_source_fqdns *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-active/source/fqdns", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_fqdns_get_app_service(
+    bigip_ltm_virtual_fw_active_source_fqdns object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_fqdns_get_app_service_name(
+    bigip_ltm_virtual_fw_active_source_fqdns object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_fqdns_get_description(
+    bigip_ltm_virtual_fw_active_source_fqdns object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-active/source/geo
+
+/** The kind `ltm/virtual/fw-active/source/geo`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_SOURCE_GEO_KIND "ltm/virtual/fw-active/source/geo"
+/** The access to `ltm/virtual/fw-active/source/geo`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_SOURCE_GEO_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/fw-active/source/geo`. */
+static inline bool
+bigip_ltm_virtual_fw_active_source_geo_of(bigip_object any,
+                                          bigip_ltm_virtual_fw_active_source_geo *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-active/source/geo", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_geo_get_app_service(
+    bigip_ltm_virtual_fw_active_source_geo object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_geo_get_app_service_name(
+    bigip_ltm_virtual_fw_active_source_geo object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_geo_get_description(
+    bigip_ltm_virtual_fw_active_source_geo object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-active/source/identity
+
+/** The kind `ltm/virtual/fw-active/source/identity`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_SOURCE_IDENTITY_KIND "ltm/virtual/fw-active/source/identity"
+/** The access to `ltm/virtual/fw-active/source/identity`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_SOURCE_IDENTITY_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/fw-active/source/identity`. */
+static inline bool bigip_ltm_virtual_fw_active_source_identity_of(
+    bigip_object any, bigip_ltm_virtual_fw_active_source_identity *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-active/source/identity", &object->object);
+}
+/** subscriber-groups. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_identity_get_subscriber_groups(
+    bigip_ltm_virtual_fw_active_source_identity object, const char *name,
+    bigip_ltm_virtual_fw_active_source_identity_subscriber_group *block, bigip_error **error) {
+    return bigip_model_block(object.object, "subscriber-groups",
+                             "ltm/virtual/fw-active/source/identity/subscriber-groups", name,
+                             &block->object, error);
+}
+/** subscriber-groups. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_identity_next_subscriber_groups(
+    bigip_ltm_virtual_fw_active_source_identity object, size_t *cursor,
+    bigip_ltm_virtual_fw_active_source_identity_subscriber_group *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "subscriber-groups",
+                                  "ltm/virtual/fw-active/source/identity/subscriber-groups", cursor,
+                                  &block->object, error);
+}
+/** subscribers. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_identity_get_subscribers(
+    bigip_ltm_virtual_fw_active_source_identity object, const char *name,
+    bigip_ltm_virtual_fw_active_source_identity_subscriber *block, bigip_error **error) {
+    return bigip_model_block(object.object, "subscribers",
+                             "ltm/virtual/fw-active/source/identity/subscribers", name,
+                             &block->object, error);
+}
+/** subscribers. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_identity_next_subscribers(
+    bigip_ltm_virtual_fw_active_source_identity object, size_t *cursor,
+    bigip_ltm_virtual_fw_active_source_identity_subscriber *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "subscribers",
+                                  "ltm/virtual/fw-active/source/identity/subscribers", cursor,
+                                  &block->object, error);
+}
+/** user-groups. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_identity_get_user_groups(
+    bigip_ltm_virtual_fw_active_source_identity object, const char *name,
+    bigip_ltm_virtual_fw_active_source_identity_user_group *block, bigip_error **error) {
+    return bigip_model_block(object.object, "user-groups",
+                             "ltm/virtual/fw-active/source/identity/user-groups", name,
+                             &block->object, error);
+}
+/** user-groups. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_identity_next_user_groups(
+    bigip_ltm_virtual_fw_active_source_identity object, size_t *cursor,
+    bigip_ltm_virtual_fw_active_source_identity_user_group *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "user-groups",
+                                  "ltm/virtual/fw-active/source/identity/user-groups", cursor,
+                                  &block->object, error);
+}
+/** users. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_identity_get_users(
+    bigip_ltm_virtual_fw_active_source_identity object, const char *name,
+    bigip_ltm_virtual_fw_active_source_identity_user *block, bigip_error **error) {
+    return bigip_model_block(object.object, "users", "ltm/virtual/fw-active/source/identity/users",
+                             name, &block->object, error);
+}
+/** users. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_identity_next_users(
+    bigip_ltm_virtual_fw_active_source_identity object, size_t *cursor,
+    bigip_ltm_virtual_fw_active_source_identity_user *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "users",
+                                  "ltm/virtual/fw-active/source/identity/users", cursor,
+                                  &block->object, error);
+}
+
+// ltm/virtual/fw-active/source/identity/subscriber-groups
+
+/** The kind `ltm/virtual/fw-active/source/identity/subscriber-groups`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_SOURCE_IDENTITY_SUBSCRIBER_GROUP_KIND                          \
+    "ltm/virtual/fw-active/source/identity/subscriber-groups"
+/** The access to `ltm/virtual/fw-active/source/identity/subscriber-groups`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_SOURCE_IDENTITY_SUBSCRIBER_GROUP_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-active/source/identity/subscriber-groups`. */
+static inline bool bigip_ltm_virtual_fw_active_source_identity_subscriber_group_of(
+    bigip_object any, bigip_ltm_virtual_fw_active_source_identity_subscriber_group *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-active/source/identity/subscriber-groups",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_ltm_virtual_fw_active_source_identity_subscriber_group_get_description(
+    bigip_ltm_virtual_fw_active_source_identity_subscriber_group object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-active/source/identity/subscribers
+
+/** The kind `ltm/virtual/fw-active/source/identity/subscribers`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_SOURCE_IDENTITY_SUBSCRIBER_KIND                                \
+    "ltm/virtual/fw-active/source/identity/subscribers"
+/** The access to `ltm/virtual/fw-active/source/identity/subscribers`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_SOURCE_IDENTITY_SUBSCRIBER_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-active/source/identity/subscribers`. */
+static inline bool bigip_ltm_virtual_fw_active_source_identity_subscriber_of(
+    bigip_object any, bigip_ltm_virtual_fw_active_source_identity_subscriber *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-active/source/identity/subscribers",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_identity_subscriber_get_description(
+    bigip_ltm_virtual_fw_active_source_identity_subscriber object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-active/source/identity/user-groups
+
+/** The kind `ltm/virtual/fw-active/source/identity/user-groups`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_SOURCE_IDENTITY_USER_GROUP_KIND                                \
+    "ltm/virtual/fw-active/source/identity/user-groups"
+/** The access to `ltm/virtual/fw-active/source/identity/user-groups`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_SOURCE_IDENTITY_USER_GROUP_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-active/source/identity/user-groups`. */
+static inline bool bigip_ltm_virtual_fw_active_source_identity_user_group_of(
+    bigip_object any, bigip_ltm_virtual_fw_active_source_identity_user_group *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-active/source/identity/user-groups",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_identity_user_group_get_description(
+    bigip_ltm_virtual_fw_active_source_identity_user_group object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-active/source/identity/users
+
+/** The kind `ltm/virtual/fw-active/source/identity/users`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_SOURCE_IDENTITY_USER_KIND                                      \
+    "ltm/virtual/fw-active/source/identity/users"
+/** The access to `ltm/virtual/fw-active/source/identity/users`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_SOURCE_IDENTITY_USER_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/fw-active/source/identity/users`.
+ */
+static inline bool bigip_ltm_virtual_fw_active_source_identity_user_of(
+    bigip_object any, bigip_ltm_virtual_fw_active_source_identity_user *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-active/source/identity/users", &object->object);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_identity_user_get_description(
+    bigip_ltm_virtual_fw_active_source_identity_user object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-active/source/ports
+
+/** The kind `ltm/virtual/fw-active/source/ports`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_SOURCE_PORT_KIND "ltm/virtual/fw-active/source/ports"
+/** The access to `ltm/virtual/fw-active/source/ports`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ACTIVE_SOURCE_PORT_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/fw-active/source/ports`. */
+static inline bool
+bigip_ltm_virtual_fw_active_source_port_of(bigip_object any,
+                                           bigip_ltm_virtual_fw_active_source_port *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-active/source/ports", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_port_get_app_service(
+    bigip_ltm_virtual_fw_active_source_port object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_port_get_app_service_name(
+    bigip_ltm_virtual_fw_active_source_port object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_active_source_port_get_description(
+    bigip_ltm_virtual_fw_active_source_port object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
 
 // ltm/virtual/fw-enforced-policy-rules
 
@@ -48092,6 +56031,757 @@ static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_get_virtual_se
 static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_get_virtual_server_name(
     bigip_ltm_virtual_fw_enforced_policy_rule object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "virtual-server", value, error);
+}
+/** destination. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_get_destination(
+    bigip_ltm_virtual_fw_enforced_policy_rule object,
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination *block, bigip_error **error) {
+    return bigip_model_block(object.object, "destination",
+                             "ltm/virtual/fw-enforced-policy-rules/destination", NULL,
+                             &block->object, error);
+}
+/** source. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_get_source(
+    bigip_ltm_virtual_fw_enforced_policy_rule object,
+    bigip_ltm_virtual_fw_enforced_policy_rule_source *block, bigip_error **error) {
+    return bigip_model_block(object.object, "source", "ltm/virtual/fw-enforced-policy-rules/source",
+                             NULL, &block->object, error);
+}
+/** icmp. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_get_icmp(
+    bigip_ltm_virtual_fw_enforced_policy_rule object, const char *name,
+    bigip_ltm_virtual_fw_enforced_policy_rule_icmp *block, bigip_error **error) {
+    return bigip_model_block(object.object, "icmp", "ltm/virtual/fw-enforced-policy-rules/icmp",
+                             name, &block->object, error);
+}
+/** icmp. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_next_icmp(
+    bigip_ltm_virtual_fw_enforced_policy_rule object, size_t *cursor,
+    bigip_ltm_virtual_fw_enforced_policy_rule_icmp *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "icmp",
+                                  "ltm/virtual/fw-enforced-policy-rules/icmp", cursor,
+                                  &block->object, error);
+}
+
+// ltm/virtual/fw-enforced-policy-rules/destination
+
+/** The kind `ltm/virtual/fw-enforced-policy-rules/destination`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_DESTINATION_KIND                                 \
+    "ltm/virtual/fw-enforced-policy-rules/destination"
+/** The access to `ltm/virtual/fw-enforced-policy-rules/destination`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_DESTINATION_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-enforced-policy-rules/destination`. */
+static inline bool bigip_ltm_virtual_fw_enforced_policy_rule_destination_of(
+    bigip_object any, bigip_ltm_virtual_fw_enforced_policy_rule_destination *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-enforced-policy-rules/destination", &object->object);
+}
+/** address-lists. It gives the links, with the name of each target. bigip_links_count() counts
+ * them. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_destination_get_address_lists(
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "address-lists", NULL, value, error);
+}
+/** The next target of `address-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_destination_next_address_lists(
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "address-lists", NULL, kind, cursor, target, error);
+}
+/** port-lists. It gives the links, with the name of each target. bigip_links_count() counts them.
+ */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_destination_get_port_lists(
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "port-lists", NULL, value, error);
+}
+/** The next target of `port-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_destination_next_port_lists(
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "port-lists", NULL, kind, cursor, target, error);
+}
+/** addresses. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_destination_get_addresses(
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination object, const char *name,
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination_address *block, bigip_error **error) {
+    return bigip_model_block(object.object, "addresses",
+                             "ltm/virtual/fw-enforced-policy-rules/destination/addresses", name,
+                             &block->object, error);
+}
+/** addresses. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_destination_next_addresses(
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination object, size_t *cursor,
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination_address *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "addresses",
+                                  "ltm/virtual/fw-enforced-policy-rules/destination/addresses",
+                                  cursor, &block->object, error);
+}
+/** fqdns. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_destination_get_fqdns(
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination object, const char *name,
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination_fqdns *block, bigip_error **error) {
+    return bigip_model_block(object.object, "fqdns",
+                             "ltm/virtual/fw-enforced-policy-rules/destination/fqdns", name,
+                             &block->object, error);
+}
+/** fqdns. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_destination_next_fqdns(
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination object, size_t *cursor,
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination_fqdns *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "fqdns",
+                                  "ltm/virtual/fw-enforced-policy-rules/destination/fqdns", cursor,
+                                  &block->object, error);
+}
+/** geo. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_destination_get_geo(
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination object, const char *name,
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination_geo *block, bigip_error **error) {
+    return bigip_model_block(object.object, "geo",
+                             "ltm/virtual/fw-enforced-policy-rules/destination/geo", name,
+                             &block->object, error);
+}
+/** geo. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_destination_next_geo(
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination object, size_t *cursor,
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination_geo *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "geo",
+                                  "ltm/virtual/fw-enforced-policy-rules/destination/geo", cursor,
+                                  &block->object, error);
+}
+/** ports. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_destination_get_ports(
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination object, const char *name,
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination_port *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ports",
+                             "ltm/virtual/fw-enforced-policy-rules/destination/ports", name,
+                             &block->object, error);
+}
+/** ports. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_destination_next_ports(
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination object, size_t *cursor,
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination_port *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "ports",
+                                  "ltm/virtual/fw-enforced-policy-rules/destination/ports", cursor,
+                                  &block->object, error);
+}
+
+// ltm/virtual/fw-enforced-policy-rules/destination/addresses
+
+/** The kind `ltm/virtual/fw-enforced-policy-rules/destination/addresses`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_DESTINATION_ADDRESS_KIND                         \
+    "ltm/virtual/fw-enforced-policy-rules/destination/addresses"
+/** The access to `ltm/virtual/fw-enforced-policy-rules/destination/addresses`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_DESTINATION_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-enforced-policy-rules/destination/addresses`. */
+static inline bool bigip_ltm_virtual_fw_enforced_policy_rule_destination_address_of(
+    bigip_object any, bigip_ltm_virtual_fw_enforced_policy_rule_destination_address *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-enforced-policy-rules/destination/addresses",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_ltm_virtual_fw_enforced_policy_rule_destination_address_get_app_service(
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination_address object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_ltm_virtual_fw_enforced_policy_rule_destination_address_get_app_service_name(
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got
+bigip_ltm_virtual_fw_enforced_policy_rule_destination_address_get_description(
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-enforced-policy-rules/destination/fqdns
+
+/** The kind `ltm/virtual/fw-enforced-policy-rules/destination/fqdns`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_DESTINATION_FQDNS_KIND                           \
+    "ltm/virtual/fw-enforced-policy-rules/destination/fqdns"
+/** The access to `ltm/virtual/fw-enforced-policy-rules/destination/fqdns`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_DESTINATION_FQDNS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-enforced-policy-rules/destination/fqdns`. */
+static inline bool bigip_ltm_virtual_fw_enforced_policy_rule_destination_fqdns_of(
+    bigip_object any, bigip_ltm_virtual_fw_enforced_policy_rule_destination_fqdns *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-enforced-policy-rules/destination/fqdns",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_destination_fqdns_get_app_service(
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination_fqdns object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_ltm_virtual_fw_enforced_policy_rule_destination_fqdns_get_app_service_name(
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination_fqdns object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_destination_fqdns_get_description(
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination_fqdns object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-enforced-policy-rules/destination/geo
+
+/** The kind `ltm/virtual/fw-enforced-policy-rules/destination/geo`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_DESTINATION_GEO_KIND                             \
+    "ltm/virtual/fw-enforced-policy-rules/destination/geo"
+/** The access to `ltm/virtual/fw-enforced-policy-rules/destination/geo`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_DESTINATION_GEO_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-enforced-policy-rules/destination/geo`. */
+static inline bool bigip_ltm_virtual_fw_enforced_policy_rule_destination_geo_of(
+    bigip_object any, bigip_ltm_virtual_fw_enforced_policy_rule_destination_geo *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-enforced-policy-rules/destination/geo",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_destination_geo_get_app_service(
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination_geo object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_ltm_virtual_fw_enforced_policy_rule_destination_geo_get_app_service_name(
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination_geo object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_destination_geo_get_description(
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination_geo object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-enforced-policy-rules/destination/ports
+
+/** The kind `ltm/virtual/fw-enforced-policy-rules/destination/ports`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_DESTINATION_PORT_KIND                            \
+    "ltm/virtual/fw-enforced-policy-rules/destination/ports"
+/** The access to `ltm/virtual/fw-enforced-policy-rules/destination/ports`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_DESTINATION_PORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-enforced-policy-rules/destination/ports`. */
+static inline bool bigip_ltm_virtual_fw_enforced_policy_rule_destination_port_of(
+    bigip_object any, bigip_ltm_virtual_fw_enforced_policy_rule_destination_port *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-enforced-policy-rules/destination/ports",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_destination_port_get_app_service(
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination_port object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_ltm_virtual_fw_enforced_policy_rule_destination_port_get_app_service_name(
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_destination_port_get_description(
+    bigip_ltm_virtual_fw_enforced_policy_rule_destination_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-enforced-policy-rules/icmp
+
+/** The kind `ltm/virtual/fw-enforced-policy-rules/icmp`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_ICMP_KIND                                        \
+    "ltm/virtual/fw-enforced-policy-rules/icmp"
+/** The access to `ltm/virtual/fw-enforced-policy-rules/icmp`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_ICMP_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/fw-enforced-policy-rules/icmp`. */
+static inline bool bigip_ltm_virtual_fw_enforced_policy_rule_icmp_of(
+    bigip_object any, bigip_ltm_virtual_fw_enforced_policy_rule_icmp *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-enforced-policy-rules/icmp", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_icmp_get_app_service(
+    bigip_ltm_virtual_fw_enforced_policy_rule_icmp object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_icmp_get_app_service_name(
+    bigip_ltm_virtual_fw_enforced_policy_rule_icmp object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_icmp_get_description(
+    bigip_ltm_virtual_fw_enforced_policy_rule_icmp object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-enforced-policy-rules/source
+
+/** The kind `ltm/virtual/fw-enforced-policy-rules/source`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_SOURCE_KIND                                      \
+    "ltm/virtual/fw-enforced-policy-rules/source"
+/** The access to `ltm/virtual/fw-enforced-policy-rules/source`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_SOURCE_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/fw-enforced-policy-rules/source`.
+ */
+static inline bool bigip_ltm_virtual_fw_enforced_policy_rule_source_of(
+    bigip_object any, bigip_ltm_virtual_fw_enforced_policy_rule_source *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-enforced-policy-rules/source", &object->object);
+}
+/** address-lists. It gives the links, with the name of each target. bigip_links_count() counts
+ * them. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_get_address_lists(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "address-lists", NULL, value, error);
+}
+/** The next target of `address-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_next_address_lists(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "address-lists", NULL, kind, cursor, target, error);
+}
+/** port-lists. It gives the links, with the name of each target. bigip_links_count() counts them.
+ */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_get_port_lists(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "port-lists", NULL, value, error);
+}
+/** The next target of `port-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_next_port_lists(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "port-lists", NULL, kind, cursor, target, error);
+}
+/** vlans. It gives the links, with the name of each target. bigip_links_count() counts them. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_get_vlans(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "vlans", NULL, value, error);
+}
+/** The next target of `vlans`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ * Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_next_vlans(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "vlans", NULL, kind, cursor, target, error);
+}
+/** addresses. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_get_addresses(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source object, const char *name,
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_address *block, bigip_error **error) {
+    return bigip_model_block(object.object, "addresses",
+                             "ltm/virtual/fw-enforced-policy-rules/source/addresses", name,
+                             &block->object, error);
+}
+/** addresses. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_next_addresses(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source object, size_t *cursor,
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_address *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "addresses",
+                                  "ltm/virtual/fw-enforced-policy-rules/source/addresses", cursor,
+                                  &block->object, error);
+}
+/** fqdns. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_get_fqdns(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source object, const char *name,
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_fqdns *block, bigip_error **error) {
+    return bigip_model_block(object.object, "fqdns",
+                             "ltm/virtual/fw-enforced-policy-rules/source/fqdns", name,
+                             &block->object, error);
+}
+/** fqdns. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_next_fqdns(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source object, size_t *cursor,
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_fqdns *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "fqdns",
+                                  "ltm/virtual/fw-enforced-policy-rules/source/fqdns", cursor,
+                                  &block->object, error);
+}
+/** geo. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_get_geo(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source object, const char *name,
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_geo *block, bigip_error **error) {
+    return bigip_model_block(object.object, "geo",
+                             "ltm/virtual/fw-enforced-policy-rules/source/geo", name,
+                             &block->object, error);
+}
+/** geo. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_next_geo(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source object, size_t *cursor,
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_geo *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "geo",
+                                  "ltm/virtual/fw-enforced-policy-rules/source/geo", cursor,
+                                  &block->object, error);
+}
+/** ports. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_get_ports(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source object, const char *name,
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_port *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ports",
+                             "ltm/virtual/fw-enforced-policy-rules/source/ports", name,
+                             &block->object, error);
+}
+/** ports. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_next_ports(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source object, size_t *cursor,
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_port *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "ports",
+                                  "ltm/virtual/fw-enforced-policy-rules/source/ports", cursor,
+                                  &block->object, error);
+}
+/** identity. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_get_identity(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source object,
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_identity *block, bigip_error **error) {
+    return bigip_model_block(object.object, "identity",
+                             "ltm/virtual/fw-enforced-policy-rules/source/identity", NULL,
+                             &block->object, error);
+}
+
+// ltm/virtual/fw-enforced-policy-rules/source/addresses
+
+/** The kind `ltm/virtual/fw-enforced-policy-rules/source/addresses`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_SOURCE_ADDRESS_KIND                              \
+    "ltm/virtual/fw-enforced-policy-rules/source/addresses"
+/** The access to `ltm/virtual/fw-enforced-policy-rules/source/addresses`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_SOURCE_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-enforced-policy-rules/source/addresses`. */
+static inline bool bigip_ltm_virtual_fw_enforced_policy_rule_source_address_of(
+    bigip_object any, bigip_ltm_virtual_fw_enforced_policy_rule_source_address *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-enforced-policy-rules/source/addresses",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_address_get_app_service(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_address object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_ltm_virtual_fw_enforced_policy_rule_source_address_get_app_service_name(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_address_get_description(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-enforced-policy-rules/source/fqdns
+
+/** The kind `ltm/virtual/fw-enforced-policy-rules/source/fqdns`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_SOURCE_FQDNS_KIND                                \
+    "ltm/virtual/fw-enforced-policy-rules/source/fqdns"
+/** The access to `ltm/virtual/fw-enforced-policy-rules/source/fqdns`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_SOURCE_FQDNS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-enforced-policy-rules/source/fqdns`. */
+static inline bool bigip_ltm_virtual_fw_enforced_policy_rule_source_fqdns_of(
+    bigip_object any, bigip_ltm_virtual_fw_enforced_policy_rule_source_fqdns *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-enforced-policy-rules/source/fqdns",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_fqdns_get_app_service(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_fqdns object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_fqdns_get_app_service_name(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_fqdns object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_fqdns_get_description(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_fqdns object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-enforced-policy-rules/source/geo
+
+/** The kind `ltm/virtual/fw-enforced-policy-rules/source/geo`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_SOURCE_GEO_KIND                                  \
+    "ltm/virtual/fw-enforced-policy-rules/source/geo"
+/** The access to `ltm/virtual/fw-enforced-policy-rules/source/geo`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_SOURCE_GEO_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-enforced-policy-rules/source/geo`. */
+static inline bool bigip_ltm_virtual_fw_enforced_policy_rule_source_geo_of(
+    bigip_object any, bigip_ltm_virtual_fw_enforced_policy_rule_source_geo *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-enforced-policy-rules/source/geo", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_geo_get_app_service(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_geo object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_geo_get_app_service_name(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_geo object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_geo_get_description(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_geo object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-enforced-policy-rules/source/identity
+
+/** The kind `ltm/virtual/fw-enforced-policy-rules/source/identity`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_KIND                             \
+    "ltm/virtual/fw-enforced-policy-rules/source/identity"
+/** The access to `ltm/virtual/fw-enforced-policy-rules/source/identity`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-enforced-policy-rules/source/identity`. */
+static inline bool bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_of(
+    bigip_object any, bigip_ltm_virtual_fw_enforced_policy_rule_source_identity *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-enforced-policy-rules/source/identity",
+                          &object->object);
+}
+/** subscriber-groups. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_get_subscriber_groups(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_identity object, const char *name,
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_subscriber_group *block,
+    bigip_error **error) {
+    return bigip_model_block(
+        object.object, "subscriber-groups",
+        "ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups", name,
+        &block->object, error);
+}
+/** subscriber-groups. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_next_subscriber_groups(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_identity object, size_t *cursor,
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_subscriber_group *block,
+    bigip_error **error) {
+    return bigip_model_next_block(
+        object.object, "subscriber-groups",
+        "ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups", cursor,
+        &block->object, error);
+}
+/** subscribers. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_get_subscribers(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_identity object, const char *name,
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_subscriber *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "subscribers",
+                             "ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers",
+                             name, &block->object, error);
+}
+/** subscribers. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_next_subscribers(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_identity object, size_t *cursor,
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_subscriber *block,
+    bigip_error **error) {
+    return bigip_model_next_block(
+        object.object, "subscribers",
+        "ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers", cursor, &block->object,
+        error);
+}
+/** user-groups. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_get_user_groups(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_identity object, const char *name,
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_user_group *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "user-groups",
+                             "ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups",
+                             name, &block->object, error);
+}
+/** user-groups. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_next_user_groups(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_identity object, size_t *cursor,
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_user_group *block,
+    bigip_error **error) {
+    return bigip_model_next_block(
+        object.object, "user-groups",
+        "ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups", cursor, &block->object,
+        error);
+}
+/** users. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_get_users(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_identity object, const char *name,
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_user *block, bigip_error **error) {
+    return bigip_model_block(object.object, "users",
+                             "ltm/virtual/fw-enforced-policy-rules/source/identity/users", name,
+                             &block->object, error);
+}
+/** users. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_next_users(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_identity object, size_t *cursor,
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_user *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "users",
+                                  "ltm/virtual/fw-enforced-policy-rules/source/identity/users",
+                                  cursor, &block->object, error);
+}
+
+// ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups
+
+/** The kind `ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_SUBSCRIBER_GROUP_KIND            \
+    "ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups"
+/** The access to `ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups`: `read`.
+ */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_SUBSCRIBER_GROUP_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups`. */
+static inline bool bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_subscriber_group_of(
+    bigip_object any,
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_subscriber_group *object) {
+    return bigip_model_of(any,
+                          "ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_subscriber_group_get_description(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_subscriber_group object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers
+
+/** The kind `ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_SUBSCRIBER_KIND                  \
+    "ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers"
+/** The access to `ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_SUBSCRIBER_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers`. */
+static inline bool bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_subscriber_of(
+    bigip_object any,
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_subscriber *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_subscriber_get_description(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_subscriber object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups
+
+/** The kind `ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_USER_GROUP_KIND                  \
+    "ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups"
+/** The access to `ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_USER_GROUP_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups`. */
+static inline bool bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_user_group_of(
+    bigip_object any,
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_user_group *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_user_group_get_description(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_user_group object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-enforced-policy-rules/source/identity/users
+
+/** The kind `ltm/virtual/fw-enforced-policy-rules/source/identity/users`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_USER_KIND                        \
+    "ltm/virtual/fw-enforced-policy-rules/source/identity/users"
+/** The access to `ltm/virtual/fw-enforced-policy-rules/source/identity/users`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_SOURCE_IDENTITY_USER_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-enforced-policy-rules/source/identity/users`. */
+static inline bool bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_user_of(
+    bigip_object any, bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_user *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-enforced-policy-rules/source/identity/users",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_user_get_description(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_identity_user object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-enforced-policy-rules/source/ports
+
+/** The kind `ltm/virtual/fw-enforced-policy-rules/source/ports`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_SOURCE_PORT_KIND                                 \
+    "ltm/virtual/fw-enforced-policy-rules/source/ports"
+/** The access to `ltm/virtual/fw-enforced-policy-rules/source/ports`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_ENFORCED_POLICY_RULE_SOURCE_PORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-enforced-policy-rules/source/ports`. */
+static inline bool bigip_ltm_virtual_fw_enforced_policy_rule_source_port_of(
+    bigip_object any, bigip_ltm_virtual_fw_enforced_policy_rule_source_port *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-enforced-policy-rules/source/ports",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_port_get_app_service(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_port object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_port_get_app_service_name(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_enforced_policy_rule_source_port_get_description(
+    bigip_ltm_virtual_fw_enforced_policy_rule_source_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
 }
 
 // ltm/virtual/fw-staged-policy-rules
@@ -48216,6 +56906,791 @@ static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_get_virtual_serv
     bigip_ltm_virtual_fw_staged_policy_rule object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "virtual-server", value, error);
 }
+/** destination. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_get_destination(
+    bigip_ltm_virtual_fw_staged_policy_rule object,
+    bigip_ltm_virtual_fw_staged_policy_rule_destination *block, bigip_error **error) {
+    return bigip_model_block(object.object, "destination",
+                             "ltm/virtual/fw-staged-policy-rules/destination", NULL, &block->object,
+                             error);
+}
+/** source. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_get_source(
+    bigip_ltm_virtual_fw_staged_policy_rule object,
+    bigip_ltm_virtual_fw_staged_policy_rule_source *block, bigip_error **error) {
+    return bigip_model_block(object.object, "source", "ltm/virtual/fw-staged-policy-rules/source",
+                             NULL, &block->object, error);
+}
+/** icmp. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_get_icmp(
+    bigip_ltm_virtual_fw_staged_policy_rule object, const char *name,
+    bigip_ltm_virtual_fw_staged_policy_rule_icmp *block, bigip_error **error) {
+    return bigip_model_block(object.object, "icmp", "ltm/virtual/fw-staged-policy-rules/icmp", name,
+                             &block->object, error);
+}
+/** icmp. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_next_icmp(
+    bigip_ltm_virtual_fw_staged_policy_rule object, size_t *cursor,
+    bigip_ltm_virtual_fw_staged_policy_rule_icmp *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "icmp", "ltm/virtual/fw-staged-policy-rules/icmp",
+                                  cursor, &block->object, error);
+}
+
+// ltm/virtual/fw-staged-policy-rules/destination
+
+/** The kind `ltm/virtual/fw-staged-policy-rules/destination`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_DESTINATION_KIND                                   \
+    "ltm/virtual/fw-staged-policy-rules/destination"
+/** The access to `ltm/virtual/fw-staged-policy-rules/destination`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_DESTINATION_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-staged-policy-rules/destination`. */
+static inline bool bigip_ltm_virtual_fw_staged_policy_rule_destination_of(
+    bigip_object any, bigip_ltm_virtual_fw_staged_policy_rule_destination *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-staged-policy-rules/destination", &object->object);
+}
+/** address-lists. It gives the links, with the name of each target. bigip_links_count() counts
+ * them. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_destination_get_address_lists(
+    bigip_ltm_virtual_fw_staged_policy_rule_destination object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "address-lists", NULL, value, error);
+}
+/** The next target of `address-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_destination_next_address_lists(
+    bigip_ltm_virtual_fw_staged_policy_rule_destination object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "address-lists", NULL, kind, cursor, target, error);
+}
+/** port-lists. It gives the links, with the name of each target. bigip_links_count() counts them.
+ */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_destination_get_port_lists(
+    bigip_ltm_virtual_fw_staged_policy_rule_destination object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "port-lists", NULL, value, error);
+}
+/** The next target of `port-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_destination_next_port_lists(
+    bigip_ltm_virtual_fw_staged_policy_rule_destination object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "port-lists", NULL, kind, cursor, target, error);
+}
+/** addresses. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_destination_get_addresses(
+    bigip_ltm_virtual_fw_staged_policy_rule_destination object, const char *name,
+    bigip_ltm_virtual_fw_staged_policy_rule_destination_address *block, bigip_error **error) {
+    return bigip_model_block(object.object, "addresses",
+                             "ltm/virtual/fw-staged-policy-rules/destination/addresses", name,
+                             &block->object, error);
+}
+/** addresses. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_destination_next_addresses(
+    bigip_ltm_virtual_fw_staged_policy_rule_destination object, size_t *cursor,
+    bigip_ltm_virtual_fw_staged_policy_rule_destination_address *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "addresses",
+                                  "ltm/virtual/fw-staged-policy-rules/destination/addresses",
+                                  cursor, &block->object, error);
+}
+/** fqdns. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_destination_get_fqdns(
+    bigip_ltm_virtual_fw_staged_policy_rule_destination object, const char *name,
+    bigip_ltm_virtual_fw_staged_policy_rule_destination_fqdns *block, bigip_error **error) {
+    return bigip_model_block(object.object, "fqdns",
+                             "ltm/virtual/fw-staged-policy-rules/destination/fqdns", name,
+                             &block->object, error);
+}
+/** fqdns. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_destination_next_fqdns(
+    bigip_ltm_virtual_fw_staged_policy_rule_destination object, size_t *cursor,
+    bigip_ltm_virtual_fw_staged_policy_rule_destination_fqdns *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "fqdns",
+                                  "ltm/virtual/fw-staged-policy-rules/destination/fqdns", cursor,
+                                  &block->object, error);
+}
+/** geo. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_destination_get_geo(
+    bigip_ltm_virtual_fw_staged_policy_rule_destination object, const char *name,
+    bigip_ltm_virtual_fw_staged_policy_rule_destination_geo *block, bigip_error **error) {
+    return bigip_model_block(object.object, "geo",
+                             "ltm/virtual/fw-staged-policy-rules/destination/geo", name,
+                             &block->object, error);
+}
+/** geo. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_destination_next_geo(
+    bigip_ltm_virtual_fw_staged_policy_rule_destination object, size_t *cursor,
+    bigip_ltm_virtual_fw_staged_policy_rule_destination_geo *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "geo",
+                                  "ltm/virtual/fw-staged-policy-rules/destination/geo", cursor,
+                                  &block->object, error);
+}
+/** ports. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_destination_get_ports(
+    bigip_ltm_virtual_fw_staged_policy_rule_destination object, const char *name,
+    bigip_ltm_virtual_fw_staged_policy_rule_destination_port *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ports",
+                             "ltm/virtual/fw-staged-policy-rules/destination/ports", name,
+                             &block->object, error);
+}
+/** ports. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_destination_next_ports(
+    bigip_ltm_virtual_fw_staged_policy_rule_destination object, size_t *cursor,
+    bigip_ltm_virtual_fw_staged_policy_rule_destination_port *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "ports",
+                                  "ltm/virtual/fw-staged-policy-rules/destination/ports", cursor,
+                                  &block->object, error);
+}
+
+// ltm/virtual/fw-staged-policy-rules/destination/addresses
+
+/** The kind `ltm/virtual/fw-staged-policy-rules/destination/addresses`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_DESTINATION_ADDRESS_KIND                           \
+    "ltm/virtual/fw-staged-policy-rules/destination/addresses"
+/** The access to `ltm/virtual/fw-staged-policy-rules/destination/addresses`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_DESTINATION_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-staged-policy-rules/destination/addresses`. */
+static inline bool bigip_ltm_virtual_fw_staged_policy_rule_destination_address_of(
+    bigip_object any, bigip_ltm_virtual_fw_staged_policy_rule_destination_address *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-staged-policy-rules/destination/addresses",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_destination_address_get_app_service(
+    bigip_ltm_virtual_fw_staged_policy_rule_destination_address object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_ltm_virtual_fw_staged_policy_rule_destination_address_get_app_service_name(
+    bigip_ltm_virtual_fw_staged_policy_rule_destination_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_destination_address_get_description(
+    bigip_ltm_virtual_fw_staged_policy_rule_destination_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-staged-policy-rules/destination/fqdns
+
+/** The kind `ltm/virtual/fw-staged-policy-rules/destination/fqdns`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_DESTINATION_FQDNS_KIND                             \
+    "ltm/virtual/fw-staged-policy-rules/destination/fqdns"
+/** The access to `ltm/virtual/fw-staged-policy-rules/destination/fqdns`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_DESTINATION_FQDNS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-staged-policy-rules/destination/fqdns`. */
+static inline bool bigip_ltm_virtual_fw_staged_policy_rule_destination_fqdns_of(
+    bigip_object any, bigip_ltm_virtual_fw_staged_policy_rule_destination_fqdns *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-staged-policy-rules/destination/fqdns",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_destination_fqdns_get_app_service(
+    bigip_ltm_virtual_fw_staged_policy_rule_destination_fqdns object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_ltm_virtual_fw_staged_policy_rule_destination_fqdns_get_app_service_name(
+    bigip_ltm_virtual_fw_staged_policy_rule_destination_fqdns object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_destination_fqdns_get_description(
+    bigip_ltm_virtual_fw_staged_policy_rule_destination_fqdns object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-staged-policy-rules/destination/geo
+
+/** The kind `ltm/virtual/fw-staged-policy-rules/destination/geo`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_DESTINATION_GEO_KIND                               \
+    "ltm/virtual/fw-staged-policy-rules/destination/geo"
+/** The access to `ltm/virtual/fw-staged-policy-rules/destination/geo`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_DESTINATION_GEO_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-staged-policy-rules/destination/geo`. */
+static inline bool bigip_ltm_virtual_fw_staged_policy_rule_destination_geo_of(
+    bigip_object any, bigip_ltm_virtual_fw_staged_policy_rule_destination_geo *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-staged-policy-rules/destination/geo",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_destination_geo_get_app_service(
+    bigip_ltm_virtual_fw_staged_policy_rule_destination_geo object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_ltm_virtual_fw_staged_policy_rule_destination_geo_get_app_service_name(
+    bigip_ltm_virtual_fw_staged_policy_rule_destination_geo object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_destination_geo_get_description(
+    bigip_ltm_virtual_fw_staged_policy_rule_destination_geo object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-staged-policy-rules/destination/ports
+
+/** The kind `ltm/virtual/fw-staged-policy-rules/destination/ports`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_DESTINATION_PORT_KIND                              \
+    "ltm/virtual/fw-staged-policy-rules/destination/ports"
+/** The access to `ltm/virtual/fw-staged-policy-rules/destination/ports`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_DESTINATION_PORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-staged-policy-rules/destination/ports`. */
+static inline bool bigip_ltm_virtual_fw_staged_policy_rule_destination_port_of(
+    bigip_object any, bigip_ltm_virtual_fw_staged_policy_rule_destination_port *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-staged-policy-rules/destination/ports",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_destination_port_get_app_service(
+    bigip_ltm_virtual_fw_staged_policy_rule_destination_port object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_ltm_virtual_fw_staged_policy_rule_destination_port_get_app_service_name(
+    bigip_ltm_virtual_fw_staged_policy_rule_destination_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_destination_port_get_description(
+    bigip_ltm_virtual_fw_staged_policy_rule_destination_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-staged-policy-rules/icmp
+
+/** The kind `ltm/virtual/fw-staged-policy-rules/icmp`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_ICMP_KIND "ltm/virtual/fw-staged-policy-rules/icmp"
+/** The access to `ltm/virtual/fw-staged-policy-rules/icmp`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_ICMP_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/fw-staged-policy-rules/icmp`. */
+static inline bool bigip_ltm_virtual_fw_staged_policy_rule_icmp_of(
+    bigip_object any, bigip_ltm_virtual_fw_staged_policy_rule_icmp *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-staged-policy-rules/icmp", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_icmp_get_app_service(
+    bigip_ltm_virtual_fw_staged_policy_rule_icmp object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_icmp_get_app_service_name(
+    bigip_ltm_virtual_fw_staged_policy_rule_icmp object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_icmp_get_description(
+    bigip_ltm_virtual_fw_staged_policy_rule_icmp object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-staged-policy-rules/source
+
+/** The kind `ltm/virtual/fw-staged-policy-rules/source`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_SOURCE_KIND                                        \
+    "ltm/virtual/fw-staged-policy-rules/source"
+/** The access to `ltm/virtual/fw-staged-policy-rules/source`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_SOURCE_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/fw-staged-policy-rules/source`. */
+static inline bool bigip_ltm_virtual_fw_staged_policy_rule_source_of(
+    bigip_object any, bigip_ltm_virtual_fw_staged_policy_rule_source *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-staged-policy-rules/source", &object->object);
+}
+/** address-lists. It gives the links, with the name of each target. bigip_links_count() counts
+ * them. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_get_address_lists(
+    bigip_ltm_virtual_fw_staged_policy_rule_source object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "address-lists", NULL, value, error);
+}
+/** The next target of `address-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_next_address_lists(
+    bigip_ltm_virtual_fw_staged_policy_rule_source object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "address-lists", NULL, kind, cursor, target, error);
+}
+/** port-lists. It gives the links, with the name of each target. bigip_links_count() counts them.
+ */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_get_port_lists(
+    bigip_ltm_virtual_fw_staged_policy_rule_source object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "port-lists", NULL, value, error);
+}
+/** The next target of `port-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_next_port_lists(
+    bigip_ltm_virtual_fw_staged_policy_rule_source object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "port-lists", NULL, kind, cursor, target, error);
+}
+/** vlans. It gives the links, with the name of each target. bigip_links_count() counts them. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_get_vlans(
+    bigip_ltm_virtual_fw_staged_policy_rule_source object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "vlans", NULL, value, error);
+}
+/** The next target of `vlans`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ * Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_next_vlans(
+    bigip_ltm_virtual_fw_staged_policy_rule_source object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "vlans", NULL, kind, cursor, target, error);
+}
+/** addresses. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_get_addresses(
+    bigip_ltm_virtual_fw_staged_policy_rule_source object, const char *name,
+    bigip_ltm_virtual_fw_staged_policy_rule_source_address *block, bigip_error **error) {
+    return bigip_model_block(object.object, "addresses",
+                             "ltm/virtual/fw-staged-policy-rules/source/addresses", name,
+                             &block->object, error);
+}
+/** addresses. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_next_addresses(
+    bigip_ltm_virtual_fw_staged_policy_rule_source object, size_t *cursor,
+    bigip_ltm_virtual_fw_staged_policy_rule_source_address *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "addresses",
+                                  "ltm/virtual/fw-staged-policy-rules/source/addresses", cursor,
+                                  &block->object, error);
+}
+/** fqdns. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_get_fqdns(
+    bigip_ltm_virtual_fw_staged_policy_rule_source object, const char *name,
+    bigip_ltm_virtual_fw_staged_policy_rule_source_fqdns *block, bigip_error **error) {
+    return bigip_model_block(object.object, "fqdns",
+                             "ltm/virtual/fw-staged-policy-rules/source/fqdns", name,
+                             &block->object, error);
+}
+/** fqdns. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_next_fqdns(
+    bigip_ltm_virtual_fw_staged_policy_rule_source object, size_t *cursor,
+    bigip_ltm_virtual_fw_staged_policy_rule_source_fqdns *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "fqdns",
+                                  "ltm/virtual/fw-staged-policy-rules/source/fqdns", cursor,
+                                  &block->object, error);
+}
+/** geo. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_get_geo(
+    bigip_ltm_virtual_fw_staged_policy_rule_source object, const char *name,
+    bigip_ltm_virtual_fw_staged_policy_rule_source_geo *block, bigip_error **error) {
+    return bigip_model_block(object.object, "geo", "ltm/virtual/fw-staged-policy-rules/source/geo",
+                             name, &block->object, error);
+}
+/** geo. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_next_geo(
+    bigip_ltm_virtual_fw_staged_policy_rule_source object, size_t *cursor,
+    bigip_ltm_virtual_fw_staged_policy_rule_source_geo *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "geo",
+                                  "ltm/virtual/fw-staged-policy-rules/source/geo", cursor,
+                                  &block->object, error);
+}
+/** ports. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_get_ports(
+    bigip_ltm_virtual_fw_staged_policy_rule_source object, const char *name,
+    bigip_ltm_virtual_fw_staged_policy_rule_source_port *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ports",
+                             "ltm/virtual/fw-staged-policy-rules/source/ports", name,
+                             &block->object, error);
+}
+/** ports. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_next_ports(
+    bigip_ltm_virtual_fw_staged_policy_rule_source object, size_t *cursor,
+    bigip_ltm_virtual_fw_staged_policy_rule_source_port *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "ports",
+                                  "ltm/virtual/fw-staged-policy-rules/source/ports", cursor,
+                                  &block->object, error);
+}
+/** identity. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_get_identity(
+    bigip_ltm_virtual_fw_staged_policy_rule_source object,
+    bigip_ltm_virtual_fw_staged_policy_rule_source_identity *block, bigip_error **error) {
+    return bigip_model_block(object.object, "identity",
+                             "ltm/virtual/fw-staged-policy-rules/source/identity", NULL,
+                             &block->object, error);
+}
+
+// ltm/virtual/fw-staged-policy-rules/source/addresses
+
+/** The kind `ltm/virtual/fw-staged-policy-rules/source/addresses`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_SOURCE_ADDRESS_KIND                                \
+    "ltm/virtual/fw-staged-policy-rules/source/addresses"
+/** The access to `ltm/virtual/fw-staged-policy-rules/source/addresses`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_SOURCE_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-staged-policy-rules/source/addresses`. */
+static inline bool bigip_ltm_virtual_fw_staged_policy_rule_source_address_of(
+    bigip_object any, bigip_ltm_virtual_fw_staged_policy_rule_source_address *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-staged-policy-rules/source/addresses",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_address_get_app_service(
+    bigip_ltm_virtual_fw_staged_policy_rule_source_address object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_address_get_app_service_name(
+    bigip_ltm_virtual_fw_staged_policy_rule_source_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_address_get_description(
+    bigip_ltm_virtual_fw_staged_policy_rule_source_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-staged-policy-rules/source/fqdns
+
+/** The kind `ltm/virtual/fw-staged-policy-rules/source/fqdns`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_SOURCE_FQDNS_KIND                                  \
+    "ltm/virtual/fw-staged-policy-rules/source/fqdns"
+/** The access to `ltm/virtual/fw-staged-policy-rules/source/fqdns`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_SOURCE_FQDNS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-staged-policy-rules/source/fqdns`. */
+static inline bool bigip_ltm_virtual_fw_staged_policy_rule_source_fqdns_of(
+    bigip_object any, bigip_ltm_virtual_fw_staged_policy_rule_source_fqdns *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-staged-policy-rules/source/fqdns", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_fqdns_get_app_service(
+    bigip_ltm_virtual_fw_staged_policy_rule_source_fqdns object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_fqdns_get_app_service_name(
+    bigip_ltm_virtual_fw_staged_policy_rule_source_fqdns object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_fqdns_get_description(
+    bigip_ltm_virtual_fw_staged_policy_rule_source_fqdns object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-staged-policy-rules/source/geo
+
+/** The kind `ltm/virtual/fw-staged-policy-rules/source/geo`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_SOURCE_GEO_KIND                                    \
+    "ltm/virtual/fw-staged-policy-rules/source/geo"
+/** The access to `ltm/virtual/fw-staged-policy-rules/source/geo`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_SOURCE_GEO_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/fw-staged-policy-rules/source/geo`.
+ */
+static inline bool bigip_ltm_virtual_fw_staged_policy_rule_source_geo_of(
+    bigip_object any, bigip_ltm_virtual_fw_staged_policy_rule_source_geo *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-staged-policy-rules/source/geo", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_geo_get_app_service(
+    bigip_ltm_virtual_fw_staged_policy_rule_source_geo object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_geo_get_app_service_name(
+    bigip_ltm_virtual_fw_staged_policy_rule_source_geo object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_geo_get_description(
+    bigip_ltm_virtual_fw_staged_policy_rule_source_geo object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-staged-policy-rules/source/identity
+
+/** The kind `ltm/virtual/fw-staged-policy-rules/source/identity`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_KIND                               \
+    "ltm/virtual/fw-staged-policy-rules/source/identity"
+/** The access to `ltm/virtual/fw-staged-policy-rules/source/identity`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-staged-policy-rules/source/identity`. */
+static inline bool bigip_ltm_virtual_fw_staged_policy_rule_source_identity_of(
+    bigip_object any, bigip_ltm_virtual_fw_staged_policy_rule_source_identity *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-staged-policy-rules/source/identity",
+                          &object->object);
+}
+/** subscriber-groups. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_ltm_virtual_fw_staged_policy_rule_source_identity_get_subscriber_groups(
+    bigip_ltm_virtual_fw_staged_policy_rule_source_identity object, const char *name,
+    bigip_ltm_virtual_fw_staged_policy_rule_source_identity_subscriber_group *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "subscriber-groups",
+                             "ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups",
+                             name, &block->object, error);
+}
+/** subscriber-groups. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_ltm_virtual_fw_staged_policy_rule_source_identity_next_subscriber_groups(
+    bigip_ltm_virtual_fw_staged_policy_rule_source_identity object, size_t *cursor,
+    bigip_ltm_virtual_fw_staged_policy_rule_source_identity_subscriber_group *block,
+    bigip_error **error) {
+    return bigip_model_next_block(
+        object.object, "subscriber-groups",
+        "ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups", cursor,
+        &block->object, error);
+}
+/** subscribers. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_identity_get_subscribers(
+    bigip_ltm_virtual_fw_staged_policy_rule_source_identity object, const char *name,
+    bigip_ltm_virtual_fw_staged_policy_rule_source_identity_subscriber *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "subscribers",
+                             "ltm/virtual/fw-staged-policy-rules/source/identity/subscribers", name,
+                             &block->object, error);
+}
+/** subscribers. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_identity_next_subscribers(
+    bigip_ltm_virtual_fw_staged_policy_rule_source_identity object, size_t *cursor,
+    bigip_ltm_virtual_fw_staged_policy_rule_source_identity_subscriber *block,
+    bigip_error **error) {
+    return bigip_model_next_block(object.object, "subscribers",
+                                  "ltm/virtual/fw-staged-policy-rules/source/identity/subscribers",
+                                  cursor, &block->object, error);
+}
+/** user-groups. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_identity_get_user_groups(
+    bigip_ltm_virtual_fw_staged_policy_rule_source_identity object, const char *name,
+    bigip_ltm_virtual_fw_staged_policy_rule_source_identity_user_group *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "user-groups",
+                             "ltm/virtual/fw-staged-policy-rules/source/identity/user-groups", name,
+                             &block->object, error);
+}
+/** user-groups. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_identity_next_user_groups(
+    bigip_ltm_virtual_fw_staged_policy_rule_source_identity object, size_t *cursor,
+    bigip_ltm_virtual_fw_staged_policy_rule_source_identity_user_group *block,
+    bigip_error **error) {
+    return bigip_model_next_block(object.object, "user-groups",
+                                  "ltm/virtual/fw-staged-policy-rules/source/identity/user-groups",
+                                  cursor, &block->object, error);
+}
+/** users. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_identity_get_users(
+    bigip_ltm_virtual_fw_staged_policy_rule_source_identity object, const char *name,
+    bigip_ltm_virtual_fw_staged_policy_rule_source_identity_user *block, bigip_error **error) {
+    return bigip_model_block(object.object, "users",
+                             "ltm/virtual/fw-staged-policy-rules/source/identity/users", name,
+                             &block->object, error);
+}
+/** users. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_identity_next_users(
+    bigip_ltm_virtual_fw_staged_policy_rule_source_identity object, size_t *cursor,
+    bigip_ltm_virtual_fw_staged_policy_rule_source_identity_user *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "users",
+                                  "ltm/virtual/fw-staged-policy-rules/source/identity/users",
+                                  cursor, &block->object, error);
+}
+
+// ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups
+
+/** The kind `ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_SUBSCRIBER_GROUP_KIND              \
+    "ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups"
+/** The access to `ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_SUBSCRIBER_GROUP_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups`. */
+static inline bool bigip_ltm_virtual_fw_staged_policy_rule_source_identity_subscriber_group_of(
+    bigip_object any,
+    bigip_ltm_virtual_fw_staged_policy_rule_source_identity_subscriber_group *object) {
+    return bigip_model_of(any,
+                          "ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_ltm_virtual_fw_staged_policy_rule_source_identity_subscriber_group_get_description(
+    bigip_ltm_virtual_fw_staged_policy_rule_source_identity_subscriber_group object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-staged-policy-rules/source/identity/subscribers
+
+/** The kind `ltm/virtual/fw-staged-policy-rules/source/identity/subscribers`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_SUBSCRIBER_KIND                    \
+    "ltm/virtual/fw-staged-policy-rules/source/identity/subscribers"
+/** The access to `ltm/virtual/fw-staged-policy-rules/source/identity/subscribers`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_SUBSCRIBER_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-staged-policy-rules/source/identity/subscribers`. */
+static inline bool bigip_ltm_virtual_fw_staged_policy_rule_source_identity_subscriber_of(
+    bigip_object any, bigip_ltm_virtual_fw_staged_policy_rule_source_identity_subscriber *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-staged-policy-rules/source/identity/subscribers",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_ltm_virtual_fw_staged_policy_rule_source_identity_subscriber_get_description(
+    bigip_ltm_virtual_fw_staged_policy_rule_source_identity_subscriber object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-staged-policy-rules/source/identity/user-groups
+
+/** The kind `ltm/virtual/fw-staged-policy-rules/source/identity/user-groups`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_USER_GROUP_KIND                    \
+    "ltm/virtual/fw-staged-policy-rules/source/identity/user-groups"
+/** The access to `ltm/virtual/fw-staged-policy-rules/source/identity/user-groups`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_USER_GROUP_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-staged-policy-rules/source/identity/user-groups`. */
+static inline bool bigip_ltm_virtual_fw_staged_policy_rule_source_identity_user_group_of(
+    bigip_object any, bigip_ltm_virtual_fw_staged_policy_rule_source_identity_user_group *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-staged-policy-rules/source/identity/user-groups",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_ltm_virtual_fw_staged_policy_rule_source_identity_user_group_get_description(
+    bigip_ltm_virtual_fw_staged_policy_rule_source_identity_user_group object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-staged-policy-rules/source/identity/users
+
+/** The kind `ltm/virtual/fw-staged-policy-rules/source/identity/users`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_USER_KIND                          \
+    "ltm/virtual/fw-staged-policy-rules/source/identity/users"
+/** The access to `ltm/virtual/fw-staged-policy-rules/source/identity/users`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_SOURCE_IDENTITY_USER_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-staged-policy-rules/source/identity/users`. */
+static inline bool bigip_ltm_virtual_fw_staged_policy_rule_source_identity_user_of(
+    bigip_object any, bigip_ltm_virtual_fw_staged_policy_rule_source_identity_user *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-staged-policy-rules/source/identity/users",
+                          &object->object);
+}
+/** description. */
+static inline bigip_got
+bigip_ltm_virtual_fw_staged_policy_rule_source_identity_user_get_description(
+    bigip_ltm_virtual_fw_staged_policy_rule_source_identity_user object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/fw-staged-policy-rules/source/ports
+
+/** The kind `ltm/virtual/fw-staged-policy-rules/source/ports`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_SOURCE_PORT_KIND                                   \
+    "ltm/virtual/fw-staged-policy-rules/source/ports"
+/** The access to `ltm/virtual/fw-staged-policy-rules/source/ports`: `read`. */
+#define BIGIP_LTM_VIRTUAL_FW_STAGED_POLICY_RULE_SOURCE_PORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/fw-staged-policy-rules/source/ports`. */
+static inline bool bigip_ltm_virtual_fw_staged_policy_rule_source_port_of(
+    bigip_object any, bigip_ltm_virtual_fw_staged_policy_rule_source_port *object) {
+    return bigip_model_of(any, "ltm/virtual/fw-staged-policy-rules/source/ports", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_port_get_app_service(
+    bigip_ltm_virtual_fw_staged_policy_rule_source_port object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_port_get_app_service_name(
+    bigip_ltm_virtual_fw_staged_policy_rule_source_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_fw_staged_policy_rule_source_port_get_description(
+    bigip_ltm_virtual_fw_staged_policy_rule_source_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/metadata
+
+/** The kind `ltm/virtual/metadata`. */
+#define BIGIP_LTM_VIRTUAL_METADATA_KIND "ltm/virtual/metadata"
+/** The access to `ltm/virtual/metadata`: `read`. */
+#define BIGIP_LTM_VIRTUAL_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/metadata`. */
+static inline bool bigip_ltm_virtual_metadata_of(bigip_object any,
+                                                 bigip_ltm_virtual_metadata *object) {
+    return bigip_model_of(any, "ltm/virtual/metadata", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_metadata_get_app_service(
+    bigip_ltm_virtual_metadata object, bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_ltm_virtual_metadata_get_app_service_name(bigip_ltm_virtual_metadata object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** persist. Default: `true`. */
+static inline bigip_got bigip_ltm_virtual_metadata_get_persist(bigip_ltm_virtual_metadata object,
+                                                               bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got bigip_ltm_virtual_metadata_get_value(bigip_ltm_virtual_metadata object,
+                                                             const char **value,
+                                                             bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
+}
+
+// ltm/virtual/persist
+
+/** The kind `ltm/virtual/persist`. */
+#define BIGIP_LTM_VIRTUAL_PERSIST_KIND "ltm/virtual/persist"
+/** The access to `ltm/virtual/persist`: `read`. */
+#define BIGIP_LTM_VIRTUAL_PERSIST_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/persist`. */
+static inline bool bigip_ltm_virtual_persist_of(bigip_object any,
+                                                bigip_ltm_virtual_persist *object) {
+    return bigip_model_of(any, "ltm/virtual/persist", &object->object);
+}
+/** default. Default: `no`. */
+static inline bigip_got bigip_ltm_virtual_persist_get_default(bigip_ltm_virtual_persist object,
+                                                              bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "default", value, error);
+}
 
 // ltm/virtual/policies
 
@@ -48309,6 +57784,42 @@ bigip_ltm_virtual_profile_clear_context(bigip_ltm_virtual_profile_edit edit, big
     return bigip_model_clear(&edit.edit, "context", error);
 }
 
+// ltm/virtual/security-nat-policy
+
+/** The kind `ltm/virtual/security-nat-policy`. */
+#define BIGIP_LTM_VIRTUAL_SECURITY_NAT_POLICY_KIND "ltm/virtual/security-nat-policy"
+/** The access to `ltm/virtual/security-nat-policy`: `read`. */
+#define BIGIP_LTM_VIRTUAL_SECURITY_NAT_POLICY_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/security-nat-policy`. */
+static inline bool
+bigip_ltm_virtual_security_nat_policy_of(bigip_object any,
+                                         bigip_ltm_virtual_security_nat_policy *object) {
+    return bigip_model_of(any, "ltm/virtual/security-nat-policy", &object->object);
+}
+/** policy. */
+static inline bigip_got
+bigip_ltm_virtual_security_nat_policy_get_policy(bigip_ltm_virtual_security_nat_policy object,
+                                                 bigip_security_nat_policy *target,
+                                                 bigip_error **error) {
+    return bigip_model_link(object.object, "policy", &target->object, error);
+}
+/** The full path that `policy` gives. */
+static inline bigip_got
+bigip_ltm_virtual_security_nat_policy_get_policy_name(bigip_ltm_virtual_security_nat_policy object,
+                                                      const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "policy", value, error);
+}
+/** use-device-policy. Default: `no`. */
+static inline bigip_got bigip_ltm_virtual_security_nat_policy_get_use_device_policy(
+    bigip_ltm_virtual_security_nat_policy object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "use-device-policy", value, error);
+}
+/** use-route-domain-policy. Default: `no`. */
+static inline bigip_got bigip_ltm_virtual_security_nat_policy_get_use_route_domain_policy(
+    bigip_ltm_virtual_security_nat_policy object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "use-route-domain-policy", value, error);
+}
+
 // ltm/virtual/security-nat-rules
 
 /** The kind `ltm/virtual/security-nat-rules`. */
@@ -48369,6 +57880,419 @@ static inline bigip_got
 bigip_ltm_virtual_security_nat_rule_get_status(bigip_ltm_virtual_security_nat_rule object,
                                                const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "status", value, error);
+}
+/** destination. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_get_destination(
+    bigip_ltm_virtual_security_nat_rule object,
+    bigip_ltm_virtual_security_nat_rule_destination *block, bigip_error **error) {
+    return bigip_model_block(object.object, "destination",
+                             "ltm/virtual/security-nat-rules/destination", NULL, &block->object,
+                             error);
+}
+/** source. */
+static inline bigip_got
+bigip_ltm_virtual_security_nat_rule_get_source(bigip_ltm_virtual_security_nat_rule object,
+                                               bigip_ltm_virtual_security_nat_rule_source *block,
+                                               bigip_error **error) {
+    return bigip_model_block(object.object, "source", "ltm/virtual/security-nat-rules/source", NULL,
+                             &block->object, error);
+}
+/** translation. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_get_translation(
+    bigip_ltm_virtual_security_nat_rule object,
+    bigip_ltm_virtual_security_nat_rule_translation *block, bigip_error **error) {
+    return bigip_model_block(object.object, "translation",
+                             "ltm/virtual/security-nat-rules/translation", NULL, &block->object,
+                             error);
+}
+
+// ltm/virtual/security-nat-rules/destination
+
+/** The kind `ltm/virtual/security-nat-rules/destination`. */
+#define BIGIP_LTM_VIRTUAL_SECURITY_NAT_RULE_DESTINATION_KIND                                       \
+    "ltm/virtual/security-nat-rules/destination"
+/** The access to `ltm/virtual/security-nat-rules/destination`: `read`. */
+#define BIGIP_LTM_VIRTUAL_SECURITY_NAT_RULE_DESTINATION_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/security-nat-rules/destination`. */
+static inline bool bigip_ltm_virtual_security_nat_rule_destination_of(
+    bigip_object any, bigip_ltm_virtual_security_nat_rule_destination *object) {
+    return bigip_model_of(any, "ltm/virtual/security-nat-rules/destination", &object->object);
+}
+/** address-lists. It gives the links, with the name of each target. bigip_links_count() counts
+ * them. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_destination_get_address_lists(
+    bigip_ltm_virtual_security_nat_rule_destination object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "address-lists", NULL, value, error);
+}
+/** The next target of `address-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_destination_next_address_lists(
+    bigip_ltm_virtual_security_nat_rule_destination object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "address-lists", NULL, kind, cursor, target, error);
+}
+/** port-lists. It gives the links, with the name of each target. bigip_links_count() counts them.
+ */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_destination_get_port_lists(
+    bigip_ltm_virtual_security_nat_rule_destination object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "port-lists", NULL, value, error);
+}
+/** The next target of `port-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_destination_next_port_lists(
+    bigip_ltm_virtual_security_nat_rule_destination object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "port-lists", NULL, kind, cursor, target, error);
+}
+/** addresses. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_destination_get_addresses(
+    bigip_ltm_virtual_security_nat_rule_destination object, const char *name,
+    bigip_ltm_virtual_security_nat_rule_destination_address *block, bigip_error **error) {
+    return bigip_model_block(object.object, "addresses",
+                             "ltm/virtual/security-nat-rules/destination/addresses", name,
+                             &block->object, error);
+}
+/** addresses. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_destination_next_addresses(
+    bigip_ltm_virtual_security_nat_rule_destination object, size_t *cursor,
+    bigip_ltm_virtual_security_nat_rule_destination_address *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "addresses",
+                                  "ltm/virtual/security-nat-rules/destination/addresses", cursor,
+                                  &block->object, error);
+}
+/** ports. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_destination_get_ports(
+    bigip_ltm_virtual_security_nat_rule_destination object, const char *name,
+    bigip_ltm_virtual_security_nat_rule_destination_port *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ports",
+                             "ltm/virtual/security-nat-rules/destination/ports", name,
+                             &block->object, error);
+}
+/** ports. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_destination_next_ports(
+    bigip_ltm_virtual_security_nat_rule_destination object, size_t *cursor,
+    bigip_ltm_virtual_security_nat_rule_destination_port *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "ports",
+                                  "ltm/virtual/security-nat-rules/destination/ports", cursor,
+                                  &block->object, error);
+}
+
+// ltm/virtual/security-nat-rules/destination/addresses
+
+/** The kind `ltm/virtual/security-nat-rules/destination/addresses`. */
+#define BIGIP_LTM_VIRTUAL_SECURITY_NAT_RULE_DESTINATION_ADDRESS_KIND                               \
+    "ltm/virtual/security-nat-rules/destination/addresses"
+/** The access to `ltm/virtual/security-nat-rules/destination/addresses`: `read`. */
+#define BIGIP_LTM_VIRTUAL_SECURITY_NAT_RULE_DESTINATION_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/security-nat-rules/destination/addresses`. */
+static inline bool bigip_ltm_virtual_security_nat_rule_destination_address_of(
+    bigip_object any, bigip_ltm_virtual_security_nat_rule_destination_address *object) {
+    return bigip_model_of(any, "ltm/virtual/security-nat-rules/destination/addresses",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_destination_address_get_app_service(
+    bigip_ltm_virtual_security_nat_rule_destination_address object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_ltm_virtual_security_nat_rule_destination_address_get_app_service_name(
+    bigip_ltm_virtual_security_nat_rule_destination_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_destination_address_get_description(
+    bigip_ltm_virtual_security_nat_rule_destination_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/security-nat-rules/destination/ports
+
+/** The kind `ltm/virtual/security-nat-rules/destination/ports`. */
+#define BIGIP_LTM_VIRTUAL_SECURITY_NAT_RULE_DESTINATION_PORT_KIND                                  \
+    "ltm/virtual/security-nat-rules/destination/ports"
+/** The access to `ltm/virtual/security-nat-rules/destination/ports`: `read`. */
+#define BIGIP_LTM_VIRTUAL_SECURITY_NAT_RULE_DESTINATION_PORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/security-nat-rules/destination/ports`. */
+static inline bool bigip_ltm_virtual_security_nat_rule_destination_port_of(
+    bigip_object any, bigip_ltm_virtual_security_nat_rule_destination_port *object) {
+    return bigip_model_of(any, "ltm/virtual/security-nat-rules/destination/ports", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_destination_port_get_app_service(
+    bigip_ltm_virtual_security_nat_rule_destination_port object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_destination_port_get_app_service_name(
+    bigip_ltm_virtual_security_nat_rule_destination_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_destination_port_get_description(
+    bigip_ltm_virtual_security_nat_rule_destination_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/security-nat-rules/source
+
+/** The kind `ltm/virtual/security-nat-rules/source`. */
+#define BIGIP_LTM_VIRTUAL_SECURITY_NAT_RULE_SOURCE_KIND "ltm/virtual/security-nat-rules/source"
+/** The access to `ltm/virtual/security-nat-rules/source`: `read`. */
+#define BIGIP_LTM_VIRTUAL_SECURITY_NAT_RULE_SOURCE_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/security-nat-rules/source`. */
+static inline bool
+bigip_ltm_virtual_security_nat_rule_source_of(bigip_object any,
+                                              bigip_ltm_virtual_security_nat_rule_source *object) {
+    return bigip_model_of(any, "ltm/virtual/security-nat-rules/source", &object->object);
+}
+/** address-lists. It gives the links, with the name of each target. bigip_links_count() counts
+ * them. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_source_get_address_lists(
+    bigip_ltm_virtual_security_nat_rule_source object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "address-lists", NULL, value, error);
+}
+/** The next target of `address-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_source_next_address_lists(
+    bigip_ltm_virtual_security_nat_rule_source object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "address-lists", NULL, kind, cursor, target, error);
+}
+/** port-lists. It gives the links, with the name of each target. bigip_links_count() counts them.
+ */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_source_get_port_lists(
+    bigip_ltm_virtual_security_nat_rule_source object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "port-lists", NULL, value, error);
+}
+/** The next target of `port-lists`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_source_next_port_lists(
+    bigip_ltm_virtual_security_nat_rule_source object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "port-lists", NULL, kind, cursor, target, error);
+}
+/** vlans. It gives the links, with the name of each target. bigip_links_count() counts them. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_source_get_vlans(
+    bigip_ltm_virtual_security_nat_rule_source object, const bigip_links **value,
+    bigip_error **error) {
+    return bigip_model_links(object.object, "vlans", NULL, value, error);
+}
+/** The next target of `vlans`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ * Give a kind to get only its objects, or NULL. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_source_next_vlans(
+    bigip_ltm_virtual_security_nat_rule_source object, const char *kind, size_t *cursor,
+    bigip_object *target, bigip_error **error) {
+    return bigip_model_next_link(object.object, "vlans", NULL, kind, cursor, target, error);
+}
+/** addresses. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_source_get_addresses(
+    bigip_ltm_virtual_security_nat_rule_source object, const char *name,
+    bigip_ltm_virtual_security_nat_rule_source_address *block, bigip_error **error) {
+    return bigip_model_block(object.object, "addresses",
+                             "ltm/virtual/security-nat-rules/source/addresses", name,
+                             &block->object, error);
+}
+/** addresses. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_source_next_addresses(
+    bigip_ltm_virtual_security_nat_rule_source object, size_t *cursor,
+    bigip_ltm_virtual_security_nat_rule_source_address *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "addresses",
+                                  "ltm/virtual/security-nat-rules/source/addresses", cursor,
+                                  &block->object, error);
+}
+/** ports. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_source_get_ports(
+    bigip_ltm_virtual_security_nat_rule_source object, const char *name,
+    bigip_ltm_virtual_security_nat_rule_source_port *block, bigip_error **error) {
+    return bigip_model_block(object.object, "ports", "ltm/virtual/security-nat-rules/source/ports",
+                             name, &block->object, error);
+}
+/** ports. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_source_next_ports(
+    bigip_ltm_virtual_security_nat_rule_source object, size_t *cursor,
+    bigip_ltm_virtual_security_nat_rule_source_port *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "ports",
+                                  "ltm/virtual/security-nat-rules/source/ports", cursor,
+                                  &block->object, error);
+}
+
+// ltm/virtual/security-nat-rules/source/addresses
+
+/** The kind `ltm/virtual/security-nat-rules/source/addresses`. */
+#define BIGIP_LTM_VIRTUAL_SECURITY_NAT_RULE_SOURCE_ADDRESS_KIND                                    \
+    "ltm/virtual/security-nat-rules/source/addresses"
+/** The access to `ltm/virtual/security-nat-rules/source/addresses`: `read`. */
+#define BIGIP_LTM_VIRTUAL_SECURITY_NAT_RULE_SOURCE_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `ltm/virtual/security-nat-rules/source/addresses`. */
+static inline bool bigip_ltm_virtual_security_nat_rule_source_address_of(
+    bigip_object any, bigip_ltm_virtual_security_nat_rule_source_address *object) {
+    return bigip_model_of(any, "ltm/virtual/security-nat-rules/source/addresses", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_source_address_get_app_service(
+    bigip_ltm_virtual_security_nat_rule_source_address object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_source_address_get_app_service_name(
+    bigip_ltm_virtual_security_nat_rule_source_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_source_address_get_description(
+    bigip_ltm_virtual_security_nat_rule_source_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/security-nat-rules/source/ports
+
+/** The kind `ltm/virtual/security-nat-rules/source/ports`. */
+#define BIGIP_LTM_VIRTUAL_SECURITY_NAT_RULE_SOURCE_PORT_KIND                                       \
+    "ltm/virtual/security-nat-rules/source/ports"
+/** The access to `ltm/virtual/security-nat-rules/source/ports`: `read`. */
+#define BIGIP_LTM_VIRTUAL_SECURITY_NAT_RULE_SOURCE_PORT_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/security-nat-rules/source/ports`.
+ */
+static inline bool bigip_ltm_virtual_security_nat_rule_source_port_of(
+    bigip_object any, bigip_ltm_virtual_security_nat_rule_source_port *object) {
+    return bigip_model_of(any, "ltm/virtual/security-nat-rules/source/ports", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_source_port_get_app_service(
+    bigip_ltm_virtual_security_nat_rule_source_port object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_source_port_get_app_service_name(
+    bigip_ltm_virtual_security_nat_rule_source_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_source_port_get_description(
+    bigip_ltm_virtual_security_nat_rule_source_port object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+
+// ltm/virtual/security-nat-rules/translation
+
+/** The kind `ltm/virtual/security-nat-rules/translation`. */
+#define BIGIP_LTM_VIRTUAL_SECURITY_NAT_RULE_TRANSLATION_KIND                                       \
+    "ltm/virtual/security-nat-rules/translation"
+/** The access to `ltm/virtual/security-nat-rules/translation`: `read`. */
+#define BIGIP_LTM_VIRTUAL_SECURITY_NAT_RULE_TRANSLATION_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/security-nat-rules/translation`. */
+static inline bool bigip_ltm_virtual_security_nat_rule_translation_of(
+    bigip_object any, bigip_ltm_virtual_security_nat_rule_translation *object) {
+    return bigip_model_of(any, "ltm/virtual/security-nat-rules/translation", &object->object);
+}
+/** destination. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_translation_get_destination(
+    bigip_ltm_virtual_security_nat_rule_translation object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "destination", value, error);
+}
+/** source. */
+static inline bigip_got bigip_ltm_virtual_security_nat_rule_translation_get_source(
+    bigip_ltm_virtual_security_nat_rule_translation object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "source", value, error);
+}
+
+// ltm/virtual/source-address-translation
+
+/** The kind `ltm/virtual/source-address-translation`. */
+#define BIGIP_LTM_VIRTUAL_SOURCE_ADDRESS_TRANSLATION_KIND "ltm/virtual/source-address-translation"
+/** The access to `ltm/virtual/source-address-translation`: `read`. */
+#define BIGIP_LTM_VIRTUAL_SOURCE_ADDRESS_TRANSLATION_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/source-address-translation`. */
+static inline bool bigip_ltm_virtual_source_address_translation_of(
+    bigip_object any, bigip_ltm_virtual_source_address_translation *object) {
+    return bigip_model_of(any, "ltm/virtual/source-address-translation", &object->object);
+}
+/** pool. */
+static inline bigip_got bigip_ltm_virtual_source_address_translation_get_pool(
+    bigip_ltm_virtual_source_address_translation object, bigip_object *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "pool", target, error);
+}
+/** The full path that `pool` gives. */
+static inline bigip_got bigip_ltm_virtual_source_address_translation_get_pool_name(
+    bigip_ltm_virtual_source_address_translation object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "pool", value, error);
+}
+/** The word of `type`, also one that this version does not know. */
+static inline bigip_got bigip_ltm_virtual_source_address_translation_get_type_text(
+    bigip_ltm_virtual_source_address_translation object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
+}
+/** type. Default: `none`. */
+static inline bigip_got bigip_ltm_virtual_source_address_translation_get_type(
+    bigip_ltm_virtual_source_address_translation object,
+    bigip_ltm_virtual_source_address_translation_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_ltm_virtual_source_address_translation_get_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_ltm_virtual_source_address_translation_type_from(text);
+    return got;
+}
+
+// ltm/virtual/virtual-persist
+
+/** The kind `ltm/virtual/virtual-persist`. */
+#define BIGIP_LTM_VIRTUAL_VIRTUAL_PERSIST_KIND "ltm/virtual/virtual-persist"
+/** The access to `ltm/virtual/virtual-persist`: `read`. */
+#define BIGIP_LTM_VIRTUAL_VIRTUAL_PERSIST_ACCESS "read"
+/** True, and the struct, if an object has the kind `ltm/virtual/virtual-persist`. */
+static inline bool bigip_ltm_virtual_virtual_persist_of(bigip_object any,
+                                                        bigip_ltm_virtual_virtual_persist *object) {
+    return bigip_model_of(any, "ltm/virtual/virtual-persist", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_ltm_virtual_virtual_persist_get_app_service(bigip_ltm_virtual_virtual_persist object,
+                                                  bigip_sys_application_service *target,
+                                                  bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_ltm_virtual_virtual_persist_get_app_service_name(bigip_ltm_virtual_virtual_persist object,
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** mode. */
+static inline bigip_got
+bigip_ltm_virtual_virtual_persist_get_mode(bigip_ltm_virtual_virtual_persist object,
+                                           const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "mode", value, error);
+}
+/** partition. Default: `Common`. */
+static inline bigip_got
+bigip_ltm_virtual_virtual_persist_get_partition(bigip_ltm_virtual_virtual_persist object,
+                                                const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "partition", value, error);
 }
 
 #ifdef __cplusplus

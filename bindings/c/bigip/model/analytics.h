@@ -1268,6 +1268,98 @@ bigip_analytics_asm_violation_report_view_by_from(const char *text) {
         text, bigip_analytics_asm_violation_report_view_by_words, 11);
 }
 
+/** The words of `entity` of `analytics/asm-violation/report/drilldown`. */
+typedef enum bigip_analytics_asm_violation_report_drilldown_entity {
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_DRILLDOWN_ENTITY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_DRILLDOWN_ENTITY_APPLICATION,      /**< `application` */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_DRILLDOWN_ENTITY_ATTACK_TYPE,      /**< `attack-type` */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_DRILLDOWN_ENTITY_MICROSERVICE,     /**< `microservice` */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_DRILLDOWN_ENTITY_POLICY,           /**< `policy` */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_DRILLDOWN_ENTITY_PROTOCOL,         /**< `protocol` */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_DRILLDOWN_ENTITY_REQUEST_TYPE,     /**< `request-type` */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_DRILLDOWN_ENTITY_SEVERITY,         /**< `severity` */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_DRILLDOWN_ENTITY_VIOLATION,        /**< `violation` */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_DRILLDOWN_ENTITY_VIOLATION_RATING, /**< `violation-rating`
+                                                                             */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_DRILLDOWN_ENTITY_VIRTUAL,          /**< `virtual` */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_DRILLDOWN_ENTITY_VIRUS,            /**< `virus` */
+} bigip_analytics_asm_violation_report_drilldown_entity;
+
+static const char *const bigip_analytics_asm_violation_report_drilldown_entity_words[] = {
+    "application", "attack-type", "microservice",     "policy",  "protocol", "request-type",
+    "severity",    "violation",   "violation-rating", "virtual", "virus"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_DRILLDOWN_ENTITY_UNRECOGNISED. */
+static inline const char *bigip_analytics_asm_violation_report_drilldown_entity_text(
+    bigip_analytics_asm_violation_report_drilldown_entity value) {
+    return (int)value > 0 && (int)value <= 11
+               ? bigip_analytics_asm_violation_report_drilldown_entity_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_DRILLDOWN_ENTITY_UNRECOGNISED. */
+static inline bigip_analytics_asm_violation_report_drilldown_entity
+bigip_analytics_asm_violation_report_drilldown_entity_from(const char *text) {
+    return (bigip_analytics_asm_violation_report_drilldown_entity)bigip_model_word(
+        text, bigip_analytics_asm_violation_report_drilldown_entity_words, 11);
+}
+
+/** The words of `measure` of `analytics/asm-violation/report/order-by`. */
+typedef enum bigip_analytics_asm_violation_report_order_by_measure {
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_ORDER_BY_MEASURE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_ORDER_BY_MEASURE_OCCURRENCES, /**< `occurrences` */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_ORDER_BY_MEASURE_REQUESTS,    /**< `requests` */
+} bigip_analytics_asm_violation_report_order_by_measure;
+
+static const char *const bigip_analytics_asm_violation_report_order_by_measure_words[] = {
+    "occurrences", "requests"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_ORDER_BY_MEASURE_UNRECOGNISED. */
+static inline const char *bigip_analytics_asm_violation_report_order_by_measure_text(
+    bigip_analytics_asm_violation_report_order_by_measure value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_asm_violation_report_order_by_measure_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_ORDER_BY_MEASURE_UNRECOGNISED. */
+static inline bigip_analytics_asm_violation_report_order_by_measure
+bigip_analytics_asm_violation_report_order_by_measure_from(const char *text) {
+    return (bigip_analytics_asm_violation_report_order_by_measure)bigip_model_word(
+        text, bigip_analytics_asm_violation_report_order_by_measure_words, 2);
+}
+
+/** The words of `sort-type` of `analytics/asm-violation/report/order-by`. */
+typedef enum bigip_analytics_asm_violation_report_order_by_sort_type {
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_ORDER_BY_SORT_TYPE_ASC,  /**< `asc` */
+    BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_ORDER_BY_SORT_TYPE_DESC, /**< `desc` */
+} bigip_analytics_asm_violation_report_order_by_sort_type;
+
+static const char *const bigip_analytics_asm_violation_report_order_by_sort_type_words[] = {"asc",
+                                                                                            "desc"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED. */
+static inline const char *bigip_analytics_asm_violation_report_order_by_sort_type_text(
+    bigip_analytics_asm_violation_report_order_by_sort_type value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_asm_violation_report_order_by_sort_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED. */
+static inline bigip_analytics_asm_violation_report_order_by_sort_type
+bigip_analytics_asm_violation_report_order_by_sort_type_from(const char *text) {
+    return (bigip_analytics_asm_violation_report_order_by_sort_type)bigip_model_word(
+        text, bigip_analytics_asm_violation_report_order_by_sort_type_words, 2);
+}
+
 /** The words of `frequency` of `analytics/asm-violation/scheduled-report`. */
 typedef enum bigip_analytics_asm_violation_scheduled_report_frequency {
     BIGIP_ANALYTICS_ASM_VIOLATION_SCHEDULED_REPORT_FREQUENCY_UNRECOGNISED =
@@ -1299,6 +1391,53 @@ static inline bigip_analytics_asm_violation_scheduled_report_frequency
 bigip_analytics_asm_violation_scheduled_report_frequency_from(const char *text) {
     return (bigip_analytics_asm_violation_scheduled_report_frequency)bigip_model_word(
         text, bigip_analytics_asm_violation_scheduled_report_frequency_words, 5);
+}
+
+/** The words of `time-diff` of `analytics/asm-violation/scheduled-report/multi-leveled-report`. */
+typedef enum bigip_analytics_asm_violation_scheduled_report_multi_leveled_report_time_diff {
+    BIGIP_ANALYTICS_ASM_VIOLATION_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_ASM_VIOLATION_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_LAST_HOUR,  /**<
+                                                                                                 `last-hour`
+                                                                                               */
+    BIGIP_ANALYTICS_ASM_VIOLATION_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_LAST_DAY,   /**<
+                                                                                                 `last-day`
+                                                                                               */
+    BIGIP_ANALYTICS_ASM_VIOLATION_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_LAST_WEEK,  /**<
+                                                                                                 `last-week`
+                                                                                               */
+    BIGIP_ANALYTICS_ASM_VIOLATION_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_LAST_MONTH, /**<
+                                                                                                 `last-month`
+                                                                                               */
+    BIGIP_ANALYTICS_ASM_VIOLATION_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_LAST_YEAR,  /**<
+                                                                                                 `last-year`
+                                                                                               */
+} bigip_analytics_asm_violation_scheduled_report_multi_leveled_report_time_diff;
+
+static const char *const
+    bigip_analytics_asm_violation_scheduled_report_multi_leveled_report_time_diff_words[] = {
+        "last-hour", "last-day", "last-week", "last-month", "last-year"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_ASM_VIOLATION_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_asm_violation_scheduled_report_multi_leveled_report_time_diff_text(
+    bigip_analytics_asm_violation_scheduled_report_multi_leveled_report_time_diff value) {
+    return (int)value > 0 && (int)value <= 5
+               ? bigip_analytics_asm_violation_scheduled_report_multi_leveled_report_time_diff_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_ANALYTICS_ASM_VIOLATION_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_UNRECOGNISED. */
+static inline bigip_analytics_asm_violation_scheduled_report_multi_leveled_report_time_diff
+bigip_analytics_asm_violation_scheduled_report_multi_leveled_report_time_diff_from(
+    const char *text) {
+    return (bigip_analytics_asm_violation_scheduled_report_multi_leveled_report_time_diff)
+        bigip_model_word(
+            text,
+            bigip_analytics_asm_violation_scheduled_report_multi_leveled_report_time_diff_words, 5);
 }
 
 /** The words of `format` of `analytics/bot-defense-event/report`. */
@@ -1415,6 +1554,101 @@ bigip_analytics_bot_defense_event_report_view_by_from(const char *text) {
         text, bigip_analytics_bot_defense_event_report_view_by_words, 12);
 }
 
+/** The words of `entity` of `analytics/bot-defense-event/report/drilldown`. */
+typedef enum bigip_analytics_bot_defense_event_report_drilldown_entity {
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_DRILLDOWN_ENTITY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_DRILLDOWN_ENTITY_BOT_CATEGORY, /**< `bot-category` */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_DRILLDOWN_ENTITY_BOT_CLASSIFICATION,        /**<
+                                                                                            `bot-classification`
+                                                                                          */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_DRILLDOWN_ENTITY_IMPLIED_MITIGATION_ACTION, /**<
+                                                                                            `implied-mitigation-action`
+                                                                                          */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_DRILLDOWN_ENTITY_MICRO_SERVICE_TYPE,        /**<
+                                                                                            `micro-service-type`
+                                                                                          */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_DRILLDOWN_ENTITY_MOBILE_APP_EMULATION_MODE, /**<
+                                                                                            `mobile-app-emulation-mode`
+                                                                                          */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_DRILLDOWN_ENTITY_MOBILE_APP_JAILBROKEN,     /**<
+                                                                                            `mobile-app-jailbroken`
+                                                                                          */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_DRILLDOWN_ENTITY_MOBILE_APP_VERSION,        /**<
+                                                                                            `mobile-app-version`
+                                                                                          */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_DRILLDOWN_ENTITY_MOBILE_IS_HUMAN_BEHAVIOR,  /**<
+                                                                                            `mobile-is-human-behavior`
+                                                                                          */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_DRILLDOWN_ENTITY_PROFILE,            /**< `profile` */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_DRILLDOWN_ENTITY_VIRTUAL,            /**< `virtual` */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_DRILLDOWN_ENTITY_MICRO_SERVICE_NAME, /**<
+                                                                                     `micro-service-name`
+                                                                                   */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_DRILLDOWN_ENTITY_MOBILE_APP_NAME,    /**<
+                                                                                     `mobile-app-name`
+                                                                                   */
+} bigip_analytics_bot_defense_event_report_drilldown_entity;
+
+static const char *const bigip_analytics_bot_defense_event_report_drilldown_entity_words[] = {
+    "bot-category",
+    "bot-classification",
+    "implied-mitigation-action",
+    "micro-service-type",
+    "mobile-app-emulation-mode",
+    "mobile-app-jailbroken",
+    "mobile-app-version",
+    "mobile-is-human-behavior",
+    "profile",
+    "virtual",
+    "micro-service-name",
+    "mobile-app-name"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_DRILLDOWN_ENTITY_UNRECOGNISED. */
+static inline const char *bigip_analytics_bot_defense_event_report_drilldown_entity_text(
+    bigip_analytics_bot_defense_event_report_drilldown_entity value) {
+    return (int)value > 0 && (int)value <= 12
+               ? bigip_analytics_bot_defense_event_report_drilldown_entity_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_DRILLDOWN_ENTITY_UNRECOGNISED.
+ */
+static inline bigip_analytics_bot_defense_event_report_drilldown_entity
+bigip_analytics_bot_defense_event_report_drilldown_entity_from(const char *text) {
+    return (bigip_analytics_bot_defense_event_report_drilldown_entity)bigip_model_word(
+        text, bigip_analytics_bot_defense_event_report_drilldown_entity_words, 12);
+}
+
+/** The words of `sort-type` of `analytics/bot-defense-event/report/order-by`. */
+typedef enum bigip_analytics_bot_defense_event_report_order_by_sort_type {
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_ORDER_BY_SORT_TYPE_ASC,  /**< `asc` */
+    BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_ORDER_BY_SORT_TYPE_DESC, /**< `desc` */
+} bigip_analytics_bot_defense_event_report_order_by_sort_type;
+
+static const char *const bigip_analytics_bot_defense_event_report_order_by_sort_type_words[] = {
+    "asc", "desc"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED. */
+static inline const char *bigip_analytics_bot_defense_event_report_order_by_sort_type_text(
+    bigip_analytics_bot_defense_event_report_order_by_sort_type value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_bot_defense_event_report_order_by_sort_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED. */
+static inline bigip_analytics_bot_defense_event_report_order_by_sort_type
+bigip_analytics_bot_defense_event_report_order_by_sort_type_from(const char *text) {
+    return (bigip_analytics_bot_defense_event_report_order_by_sort_type)bigip_model_word(
+        text, bigip_analytics_bot_defense_event_report_order_by_sort_type_words, 2);
+}
+
 /** The words of `format` of `analytics/cpu-per-vip/report`. */
 typedef enum bigip_analytics_cpu_per_vip_report_format {
     BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_FORMAT_UNRECOGNISED =
@@ -1492,6 +1726,88 @@ static inline bigip_analytics_cpu_per_vip_report_view_by
 bigip_analytics_cpu_per_vip_report_view_by_from(const char *text) {
     return (bigip_analytics_cpu_per_vip_report_view_by)bigip_model_word(
         text, bigip_analytics_cpu_per_vip_report_view_by_words, 2);
+}
+
+/** The words of `entity` of `analytics/cpu-per-vip/report/drilldown`. */
+typedef enum bigip_analytics_cpu_per_vip_report_drilldown_entity {
+    BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_DRILLDOWN_ENTITY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_DRILLDOWN_ENTITY_SLOT,    /**< `slot` */
+    BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_DRILLDOWN_ENTITY_VIRTUAL, /**< `virtual` */
+} bigip_analytics_cpu_per_vip_report_drilldown_entity;
+
+static const char *const bigip_analytics_cpu_per_vip_report_drilldown_entity_words[] = {"slot",
+                                                                                        "virtual"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_DRILLDOWN_ENTITY_UNRECOGNISED. */
+static inline const char *bigip_analytics_cpu_per_vip_report_drilldown_entity_text(
+    bigip_analytics_cpu_per_vip_report_drilldown_entity value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_cpu_per_vip_report_drilldown_entity_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_DRILLDOWN_ENTITY_UNRECOGNISED. */
+static inline bigip_analytics_cpu_per_vip_report_drilldown_entity
+bigip_analytics_cpu_per_vip_report_drilldown_entity_from(const char *text) {
+    return (bigip_analytics_cpu_per_vip_report_drilldown_entity)bigip_model_word(
+        text, bigip_analytics_cpu_per_vip_report_drilldown_entity_words, 2);
+}
+
+/** The words of `measure` of `analytics/cpu-per-vip/report/order-by`. */
+typedef enum bigip_analytics_cpu_per_vip_report_order_by_measure {
+    BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_ORDER_BY_MEASURE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_ORDER_BY_MEASURE_AVG_1MIN, /**< `avg-1min` */
+    BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_ORDER_BY_MEASURE_AVG_5MIN, /**< `avg-5min` */
+    BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_ORDER_BY_MEASURE_AVG_5SEC, /**< `avg-5sec` */
+} bigip_analytics_cpu_per_vip_report_order_by_measure;
+
+static const char *const bigip_analytics_cpu_per_vip_report_order_by_measure_words[] = {
+    "avg-1min", "avg-5min", "avg-5sec"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_ORDER_BY_MEASURE_UNRECOGNISED. */
+static inline const char *bigip_analytics_cpu_per_vip_report_order_by_measure_text(
+    bigip_analytics_cpu_per_vip_report_order_by_measure value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_cpu_per_vip_report_order_by_measure_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_ORDER_BY_MEASURE_UNRECOGNISED. */
+static inline bigip_analytics_cpu_per_vip_report_order_by_measure
+bigip_analytics_cpu_per_vip_report_order_by_measure_from(const char *text) {
+    return (bigip_analytics_cpu_per_vip_report_order_by_measure)bigip_model_word(
+        text, bigip_analytics_cpu_per_vip_report_order_by_measure_words, 3);
+}
+
+/** The words of `sort-type` of `analytics/cpu-per-vip/report/order-by`. */
+typedef enum bigip_analytics_cpu_per_vip_report_order_by_sort_type {
+    BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_ORDER_BY_SORT_TYPE_ASC,  /**< `asc` */
+    BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_ORDER_BY_SORT_TYPE_DESC, /**< `desc` */
+} bigip_analytics_cpu_per_vip_report_order_by_sort_type;
+
+static const char *const bigip_analytics_cpu_per_vip_report_order_by_sort_type_words[] = {"asc",
+                                                                                          "desc"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED. */
+static inline const char *bigip_analytics_cpu_per_vip_report_order_by_sort_type_text(
+    bigip_analytics_cpu_per_vip_report_order_by_sort_type value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_cpu_per_vip_report_order_by_sort_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED. */
+static inline bigip_analytics_cpu_per_vip_report_order_by_sort_type
+bigip_analytics_cpu_per_vip_report_order_by_sort_type_from(const char *text) {
+    return (bigip_analytics_cpu_per_vip_report_order_by_sort_type)bigip_model_word(
+        text, bigip_analytics_cpu_per_vip_report_order_by_sort_type_words, 2);
 }
 
 /** The words of `format` of `analytics/cpu/report`. */
@@ -1716,6 +2032,137 @@ bigip_analytics_device_traffic_report_view_by_from(const char *text) {
         text, bigip_analytics_device_traffic_report_view_by_words, 2);
 }
 
+/** The words of `entity` of `analytics/device-traffic/report/drilldown`. */
+typedef enum bigip_analytics_device_traffic_report_drilldown_entity {
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_DRILLDOWN_ENTITY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_DRILLDOWN_ENTITY_CPU_NUM, /**< `cpu-num` */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_DRILLDOWN_ENTITY_SLOT_ID, /**< `slot-id` */
+} bigip_analytics_device_traffic_report_drilldown_entity;
+
+static const char *const bigip_analytics_device_traffic_report_drilldown_entity_words[] = {
+    "cpu-num", "slot-id"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_DRILLDOWN_ENTITY_UNRECOGNISED. */
+static inline const char *bigip_analytics_device_traffic_report_drilldown_entity_text(
+    bigip_analytics_device_traffic_report_drilldown_entity value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_device_traffic_report_drilldown_entity_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_DRILLDOWN_ENTITY_UNRECOGNISED. */
+static inline bigip_analytics_device_traffic_report_drilldown_entity
+bigip_analytics_device_traffic_report_drilldown_entity_from(const char *text) {
+    return (bigip_analytics_device_traffic_report_drilldown_entity)bigip_model_word(
+        text, bigip_analytics_device_traffic_report_drilldown_entity_words, 2);
+}
+
+/** The words of `measure` of `analytics/device-traffic/report/order-by`. */
+typedef enum bigip_analytics_device_traffic_report_order_by_measure {
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ORDER_BY_MEASURE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ORDER_BY_MEASURE_AVG_CLIENT_CONCURRENT_CONNECTIONS, /**<
+                                                                                                 `avg-client-concurrent-connections`
+                                                                                               */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ORDER_BY_MEASURE_AVG_SERVER_CONCURRENT_CONNECTIONS, /**<
+                                                                                                 `avg-server-concurrent-connections`
+                                                                                               */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ORDER_BY_MEASURE_CLIENT_BITS_IN,  /**< `client-bits-in` */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ORDER_BY_MEASURE_CLIENT_BITS_OUT, /**< `client-bits-out`
+                                                                             */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ORDER_BY_MEASURE_CLIENT_CONNECTIONS,                /**<
+                                                                                                 `client-connections`
+                                                                                               */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ORDER_BY_MEASURE_CLIENT_PACKETS_IN,                 /**<
+                                                                                                 `client-packets-in`
+                                                                                               */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ORDER_BY_MEASURE_CLIENT_PACKETS_OUT,                /**<
+                                                                                                 `client-packets-out`
+                                                                                               */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ORDER_BY_MEASURE_MAX_CLIENT_CONCURRENT_CONNECTIONS, /**<
+                                                                                                 `max-client-concurrent-connections`
+                                                                                               */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ORDER_BY_MEASURE_MAX_SERVER_CONCURRENT_CONNECTIONS, /**<
+                                                                                                 `max-server-concurrent-connections`
+                                                                                               */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ORDER_BY_MEASURE_REQUESTS,        /**< `requests` */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ORDER_BY_MEASURE_SERVER_BITS_IN,  /**< `server-bits-in` */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ORDER_BY_MEASURE_SERVER_BITS_OUT, /**< `server-bits-out`
+                                                                             */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ORDER_BY_MEASURE_SERVER_CONNECTIONS, /**<
+                                                                                  `server-connections`
+                                                                                */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ORDER_BY_MEASURE_SERVER_PACKETS_IN,  /**<
+                                                                                  `server-packets-in`
+                                                                                */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ORDER_BY_MEASURE_SERVER_PACKETS_OUT, /**<
+                                                                                  `server-packets-out`
+                                                                                */
+} bigip_analytics_device_traffic_report_order_by_measure;
+
+static const char *const bigip_analytics_device_traffic_report_order_by_measure_words[] = {
+    "avg-client-concurrent-connections",
+    "avg-server-concurrent-connections",
+    "client-bits-in",
+    "client-bits-out",
+    "client-connections",
+    "client-packets-in",
+    "client-packets-out",
+    "max-client-concurrent-connections",
+    "max-server-concurrent-connections",
+    "requests",
+    "server-bits-in",
+    "server-bits-out",
+    "server-connections",
+    "server-packets-in",
+    "server-packets-out"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ORDER_BY_MEASURE_UNRECOGNISED. */
+static inline const char *bigip_analytics_device_traffic_report_order_by_measure_text(
+    bigip_analytics_device_traffic_report_order_by_measure value) {
+    return (int)value > 0 && (int)value <= 15
+               ? bigip_analytics_device_traffic_report_order_by_measure_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ORDER_BY_MEASURE_UNRECOGNISED. */
+static inline bigip_analytics_device_traffic_report_order_by_measure
+bigip_analytics_device_traffic_report_order_by_measure_from(const char *text) {
+    return (bigip_analytics_device_traffic_report_order_by_measure)bigip_model_word(
+        text, bigip_analytics_device_traffic_report_order_by_measure_words, 15);
+}
+
+/** The words of `sort-type` of `analytics/device-traffic/report/order-by`. */
+typedef enum bigip_analytics_device_traffic_report_order_by_sort_type {
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ORDER_BY_SORT_TYPE_ASC,  /**< `asc` */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ORDER_BY_SORT_TYPE_DESC, /**< `desc` */
+} bigip_analytics_device_traffic_report_order_by_sort_type;
+
+static const char *const bigip_analytics_device_traffic_report_order_by_sort_type_words[] = {
+    "asc", "desc"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED. */
+static inline const char *bigip_analytics_device_traffic_report_order_by_sort_type_text(
+    bigip_analytics_device_traffic_report_order_by_sort_type value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_device_traffic_report_order_by_sort_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED.
+ */
+static inline bigip_analytics_device_traffic_report_order_by_sort_type
+bigip_analytics_device_traffic_report_order_by_sort_type_from(const char *text) {
+    return (bigip_analytics_device_traffic_report_order_by_sort_type)bigip_model_word(
+        text, bigip_analytics_device_traffic_report_order_by_sort_type_words, 2);
+}
+
 /** The words of `frequency` of `analytics/device-traffic/scheduled-report`. */
 typedef enum bigip_analytics_device_traffic_scheduled_report_frequency {
     BIGIP_ANALYTICS_DEVICE_TRAFFIC_SCHEDULED_REPORT_FREQUENCY_UNRECOGNISED =
@@ -1747,6 +2194,54 @@ static inline bigip_analytics_device_traffic_scheduled_report_frequency
 bigip_analytics_device_traffic_scheduled_report_frequency_from(const char *text) {
     return (bigip_analytics_device_traffic_scheduled_report_frequency)bigip_model_word(
         text, bigip_analytics_device_traffic_scheduled_report_frequency_words, 5);
+}
+
+/** The words of `time-diff` of `analytics/device-traffic/scheduled-report/multi-leveled-report`. */
+typedef enum bigip_analytics_device_traffic_scheduled_report_multi_leveled_report_time_diff {
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_LAST_HOUR,  /**<
+                                                                                                  `last-hour`
+                                                                                                */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_LAST_DAY,   /**<
+                                                                                                  `last-day`
+                                                                                                */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_LAST_WEEK,  /**<
+                                                                                                  `last-week`
+                                                                                                */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_LAST_MONTH, /**<
+                                                                                                  `last-month`
+                                                                                                */
+    BIGIP_ANALYTICS_DEVICE_TRAFFIC_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_LAST_YEAR,  /**<
+                                                                                                  `last-year`
+                                                                                                */
+} bigip_analytics_device_traffic_scheduled_report_multi_leveled_report_time_diff;
+
+static const char *const
+    bigip_analytics_device_traffic_scheduled_report_multi_leveled_report_time_diff_words[] = {
+        "last-hour", "last-day", "last-week", "last-month", "last-year"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_DEVICE_TRAFFIC_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_device_traffic_scheduled_report_multi_leveled_report_time_diff_text(
+    bigip_analytics_device_traffic_scheduled_report_multi_leveled_report_time_diff value) {
+    return (int)value > 0 && (int)value <= 5
+               ? bigip_analytics_device_traffic_scheduled_report_multi_leveled_report_time_diff_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_ANALYTICS_DEVICE_TRAFFIC_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_UNRECOGNISED. */
+static inline bigip_analytics_device_traffic_scheduled_report_multi_leveled_report_time_diff
+bigip_analytics_device_traffic_scheduled_report_multi_leveled_report_time_diff_from(
+    const char *text) {
+    return (bigip_analytics_device_traffic_scheduled_report_multi_leveled_report_time_diff)
+        bigip_model_word(
+            text,
+            bigip_analytics_device_traffic_scheduled_report_multi_leveled_report_time_diff_words,
+            5);
 }
 
 /** The words of `format` of `analytics/disk-info/report`. */
@@ -2108,6 +2603,53 @@ bigip_analytics_dns_protocol_scheduled_report_frequency_from(const char *text) {
         text, bigip_analytics_dns_protocol_scheduled_report_frequency_words, 5);
 }
 
+/** The words of `time-diff` of `analytics/dns-protocol/scheduled-report/multi-leveled-report`. */
+typedef enum bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report_time_diff {
+    BIGIP_ANALYTICS_DNS_PROTOCOL_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DNS_PROTOCOL_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_LAST_HOUR,  /**<
+                                                                                                `last-hour`
+                                                                                              */
+    BIGIP_ANALYTICS_DNS_PROTOCOL_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_LAST_DAY,   /**<
+                                                                                                `last-day`
+                                                                                              */
+    BIGIP_ANALYTICS_DNS_PROTOCOL_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_LAST_WEEK,  /**<
+                                                                                                `last-week`
+                                                                                              */
+    BIGIP_ANALYTICS_DNS_PROTOCOL_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_LAST_MONTH, /**<
+                                                                                                `last-month`
+                                                                                              */
+    BIGIP_ANALYTICS_DNS_PROTOCOL_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_LAST_YEAR,  /**<
+                                                                                                `last-year`
+                                                                                              */
+} bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report_time_diff;
+
+static const char *const
+    bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report_time_diff_words[] = {
+        "last-hour", "last-day", "last-week", "last-month", "last-year"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_DNS_PROTOCOL_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report_time_diff_text(
+    bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report_time_diff value) {
+    return (int)value > 0 && (int)value <= 5
+               ? bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report_time_diff_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_ANALYTICS_DNS_PROTOCOL_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_UNRECOGNISED. */
+static inline bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report_time_diff
+bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report_time_diff_from(
+    const char *text) {
+    return (bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report_time_diff)
+        bigip_model_word(
+            text,
+            bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report_time_diff_words, 5);
+}
+
 /** The words of `format` of `analytics/dns-rpz/report`. */
 typedef enum bigip_analytics_dns_rpz_report_format {
     BIGIP_ANALYTICS_DNS_RPZ_REPORT_FORMAT_UNRECOGNISED =
@@ -2159,6 +2701,60 @@ static inline bigip_analytics_dns_rpz_report_measures
 bigip_analytics_dns_rpz_report_measures_from(const char *text) {
     return (bigip_analytics_dns_rpz_report_measures)bigip_model_word(
         text, bigip_analytics_dns_rpz_report_measures_words, 2);
+}
+
+/** The words of `measure` of `analytics/dns-rpz/report/order-by`. */
+typedef enum bigip_analytics_dns_rpz_report_order_by_measure {
+    BIGIP_ANALYTICS_DNS_RPZ_REPORT_ORDER_BY_MEASURE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DNS_RPZ_REPORT_ORDER_BY_MEASURE_QUERIES,     /**< `queries` */
+    BIGIP_ANALYTICS_DNS_RPZ_REPORT_ORDER_BY_MEASURE_RPZ_QUERIES, /**< `rpz-queries` */
+} bigip_analytics_dns_rpz_report_order_by_measure;
+
+static const char *const bigip_analytics_dns_rpz_report_order_by_measure_words[] = {"queries",
+                                                                                    "rpz-queries"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DNS_RPZ_REPORT_ORDER_BY_MEASURE_UNRECOGNISED.
+ */
+static inline const char *bigip_analytics_dns_rpz_report_order_by_measure_text(
+    bigip_analytics_dns_rpz_report_order_by_measure value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_dns_rpz_report_order_by_measure_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DNS_RPZ_REPORT_ORDER_BY_MEASURE_UNRECOGNISED. */
+static inline bigip_analytics_dns_rpz_report_order_by_measure
+bigip_analytics_dns_rpz_report_order_by_measure_from(const char *text) {
+    return (bigip_analytics_dns_rpz_report_order_by_measure)bigip_model_word(
+        text, bigip_analytics_dns_rpz_report_order_by_measure_words, 2);
+}
+
+/** The words of `sort-type` of `analytics/dns-rpz/report/order-by`. */
+typedef enum bigip_analytics_dns_rpz_report_order_by_sort_type {
+    BIGIP_ANALYTICS_DNS_RPZ_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_DNS_RPZ_REPORT_ORDER_BY_SORT_TYPE_ASC,  /**< `asc` */
+    BIGIP_ANALYTICS_DNS_RPZ_REPORT_ORDER_BY_SORT_TYPE_DESC, /**< `desc` */
+} bigip_analytics_dns_rpz_report_order_by_sort_type;
+
+static const char *const bigip_analytics_dns_rpz_report_order_by_sort_type_words[] = {"asc",
+                                                                                      "desc"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_DNS_RPZ_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED.
+ */
+static inline const char *bigip_analytics_dns_rpz_report_order_by_sort_type_text(
+    bigip_analytics_dns_rpz_report_order_by_sort_type value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_dns_rpz_report_order_by_sort_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_DNS_RPZ_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED. */
+static inline bigip_analytics_dns_rpz_report_order_by_sort_type
+bigip_analytics_dns_rpz_report_order_by_sort_type_from(const char *text) {
+    return (bigip_analytics_dns_rpz_report_order_by_sort_type)bigip_model_word(
+        text, bigip_analytics_dns_rpz_report_order_by_sort_type_words, 2);
 }
 
 /** The words of `format` of `analytics/dns/report`. */
@@ -3171,6 +3767,115 @@ bigip_analytics_fw_nat_report_measures_from(const char *text) {
         text, bigip_analytics_fw_nat_report_measures_words, 18);
 }
 
+/** The words of `measure` of `analytics/fw-nat/report/order-by`. */
+typedef enum bigip_analytics_fw_nat_report_order_by_measure {
+    BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_MEASURE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_MEASURE_AVG_SOURCE_TRANSLATION_REQUESTS,         /**<
+                                                                                               `avg-source-translation-requests`
+                                                                                             */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_MEASURE_AVG_SOURCE_TRANSLATION_REQUEST_FAILURES, /**<
+                                                                                               `avg-source-translation-request-failures`
+                                                                                             */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_MEASURE_AVG_DESTINATION_TRANSLATION_REQUESTS,    /**<
+                                                                                               `avg-destination-translation-requests`
+                                                                                             */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_MEASURE_AVG_DESTINATION_TRANSLATION_REQUEST_FAILURES, /**< `avg-destination-translation-request-failures` */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_MEASURE_AVG_ACTIVE_TRANSLATIONS,      /**<
+                                                                                    `avg-active-translations`
+                                                                                  */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_MEASURE_AVG_BACKUP_POOL_TRANSLATIONS, /**<
+                                                                                    `avg-backup-pool-translations`
+                                                                                  */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_MEASURE_AVG_LOG_ATTEMPTS, /**< `avg-log-attempts` */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_MEASURE_AVG_LOG_FAILURES, /**< `avg-log-failures` */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_MEASURE_AVG_ACTIVE_PORT_BLOCKS,           /**<
+                                                                                        `avg-active-port-blocks`
+                                                                                      */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_MEASURE_AVG_PORT_BLOCK_ALLOCATIONS,       /**<
+                                                                                        `avg-port-block-allocations`
+                                                                                      */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_MEASURE_AVG_PORT_BLOCK_DEALLOCATIONS,     /**<
+                                                                                        `avg-port-block-deallocations`
+                                                                                      */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_MEASURE_AVG_ZOMBIE_PORT_BLOCKS_CREATED,   /**<
+                                                                                        `avg-zombie-port-blocks-created`
+                                                                                      */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_MEASURE_AVG_ZOMBIE_PORT_BLOCKS_DELETED,   /**<
+                                                                                        `avg-zombie-port-blocks-deleted`
+                                                                                      */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_MEASURE_AVG_ACTIVE_CLIENTS_REACHED_LIMIT, /**<
+                                                                                        `avg-active-clients-reached-limit`
+                                                                                      */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_MEASURE_AVG_CLIENTS_REACHED_LIMIT,        /**<
+                                                                                        `avg-clients-reached-limit`
+                                                                                      */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_MEASURE_AVG_PCP_REQUEST,  /**< `avg-pcp-request` */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_MEASURE_AVG_PCP_RESPONSE, /**< `avg-pcp-response` */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_MEASURE_AVG_PCP_ERROR,    /**< `avg-pcp-error` */
+} bigip_analytics_fw_nat_report_order_by_measure;
+
+static const char *const bigip_analytics_fw_nat_report_order_by_measure_words[] = {
+    "avg-source-translation-requests",
+    "avg-source-translation-request-failures",
+    "avg-destination-translation-requests",
+    "avg-destination-translation-request-failures",
+    "avg-active-translations",
+    "avg-backup-pool-translations",
+    "avg-log-attempts",
+    "avg-log-failures",
+    "avg-active-port-blocks",
+    "avg-port-block-allocations",
+    "avg-port-block-deallocations",
+    "avg-zombie-port-blocks-created",
+    "avg-zombie-port-blocks-deleted",
+    "avg-active-clients-reached-limit",
+    "avg-clients-reached-limit",
+    "avg-pcp-request",
+    "avg-pcp-response",
+    "avg-pcp-error"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_MEASURE_UNRECOGNISED. */
+static inline const char *bigip_analytics_fw_nat_report_order_by_measure_text(
+    bigip_analytics_fw_nat_report_order_by_measure value) {
+    return (int)value > 0 && (int)value <= 18
+               ? bigip_analytics_fw_nat_report_order_by_measure_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_MEASURE_UNRECOGNISED. */
+static inline bigip_analytics_fw_nat_report_order_by_measure
+bigip_analytics_fw_nat_report_order_by_measure_from(const char *text) {
+    return (bigip_analytics_fw_nat_report_order_by_measure)bigip_model_word(
+        text, bigip_analytics_fw_nat_report_order_by_measure_words, 18);
+}
+
+/** The words of `sort-type` of `analytics/fw-nat/report/order-by`. */
+typedef enum bigip_analytics_fw_nat_report_order_by_sort_type {
+    BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_SORT_TYPE_ASC,  /**< `asc` */
+    BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_SORT_TYPE_DESC, /**< `desc` */
+} bigip_analytics_fw_nat_report_order_by_sort_type;
+
+static const char *const bigip_analytics_fw_nat_report_order_by_sort_type_words[] = {"asc", "desc"};
+
+/** The word of a value, or NULL for BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED.
+ */
+static inline const char *bigip_analytics_fw_nat_report_order_by_sort_type_text(
+    bigip_analytics_fw_nat_report_order_by_sort_type value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_fw_nat_report_order_by_sort_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED. */
+static inline bigip_analytics_fw_nat_report_order_by_sort_type
+bigip_analytics_fw_nat_report_order_by_sort_type_from(const char *text) {
+    return (bigip_analytics_fw_nat_report_order_by_sort_type)bigip_model_word(
+        text, bigip_analytics_fw_nat_report_order_by_sort_type_words, 2);
+}
+
 /** The words of `frequency` of `analytics/fw-nat/scheduled-report`. */
 typedef enum bigip_analytics_fw_nat_scheduled_report_frequency {
     BIGIP_ANALYTICS_FW_NAT_SCHEDULED_REPORT_FREQUENCY_UNRECOGNISED =
@@ -3199,6 +3904,49 @@ static inline bigip_analytics_fw_nat_scheduled_report_frequency
 bigip_analytics_fw_nat_scheduled_report_frequency_from(const char *text) {
     return (bigip_analytics_fw_nat_scheduled_report_frequency)bigip_model_word(
         text, bigip_analytics_fw_nat_scheduled_report_frequency_words, 5);
+}
+
+/** The words of `time-diff` of `analytics/fw-nat/scheduled-report/multi-leveled-report`. */
+typedef enum bigip_analytics_fw_nat_scheduled_report_multi_leveled_report_time_diff {
+    BIGIP_ANALYTICS_FW_NAT_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_FW_NAT_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_LAST_HOUR, /**<
+                                                                                         `last-hour`
+                                                                                       */
+    BIGIP_ANALYTICS_FW_NAT_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_LAST_DAY, /**< `last-day`
+                                                                                      */
+    BIGIP_ANALYTICS_FW_NAT_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_LAST_WEEK,  /**<
+                                                                                          `last-week`
+                                                                                        */
+    BIGIP_ANALYTICS_FW_NAT_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_LAST_MONTH, /**<
+                                                                                          `last-month`
+                                                                                        */
+    BIGIP_ANALYTICS_FW_NAT_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_LAST_YEAR,  /**<
+                                                                                          `last-year`
+                                                                                        */
+} bigip_analytics_fw_nat_scheduled_report_multi_leveled_report_time_diff;
+
+static const char *const
+    bigip_analytics_fw_nat_scheduled_report_multi_leveled_report_time_diff_words[] = {
+        "last-hour", "last-day", "last-week", "last-month", "last-year"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_FW_NAT_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_fw_nat_scheduled_report_multi_leveled_report_time_diff_text(
+    bigip_analytics_fw_nat_scheduled_report_multi_leveled_report_time_diff value) {
+    return (int)value > 0 && (int)value <= 5
+               ? bigip_analytics_fw_nat_scheduled_report_multi_leveled_report_time_diff_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_ANALYTICS_FW_NAT_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_UNRECOGNISED. */
+static inline bigip_analytics_fw_nat_scheduled_report_multi_leveled_report_time_diff
+bigip_analytics_fw_nat_scheduled_report_multi_leveled_report_time_diff_from(const char *text) {
+    return (bigip_analytics_fw_nat_scheduled_report_multi_leveled_report_time_diff)bigip_model_word(
+        text, bigip_analytics_fw_nat_scheduled_report_multi_leveled_report_time_diff_words, 5);
 }
 
 /** The words of `format` of `analytics/gtm-wideip/report`. */
@@ -3962,6 +4710,91 @@ bigip_analytics_memory_per_process_report_view_by_from(const char *text) {
         text, bigip_analytics_memory_per_process_report_view_by_words, 3);
 }
 
+/** The words of `entity` of `analytics/memory-per-process/report/drilldown`. */
+typedef enum bigip_analytics_memory_per_process_report_drilldown_entity {
+    BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_DRILLDOWN_ENTITY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_DRILLDOWN_ENTITY_PID,       /**< `pid` */
+    BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_DRILLDOWN_ENTITY_SLOT,      /**< `slot` */
+    BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_DRILLDOWN_ENTITY_PROC_NAME, /**< `proc-name` */
+} bigip_analytics_memory_per_process_report_drilldown_entity;
+
+static const char *const bigip_analytics_memory_per_process_report_drilldown_entity_words[] = {
+    "pid", "slot", "proc-name"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_DRILLDOWN_ENTITY_UNRECOGNISED. */
+static inline const char *bigip_analytics_memory_per_process_report_drilldown_entity_text(
+    bigip_analytics_memory_per_process_report_drilldown_entity value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_analytics_memory_per_process_report_drilldown_entity_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_DRILLDOWN_ENTITY_UNRECOGNISED.
+ */
+static inline bigip_analytics_memory_per_process_report_drilldown_entity
+bigip_analytics_memory_per_process_report_drilldown_entity_from(const char *text) {
+    return (bigip_analytics_memory_per_process_report_drilldown_entity)bigip_model_word(
+        text, bigip_analytics_memory_per_process_report_drilldown_entity_words, 3);
+}
+
+/** The words of `measure` of `analytics/memory-per-process/report/order-by`. */
+typedef enum bigip_analytics_memory_per_process_report_order_by_measure {
+    BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_ORDER_BY_MEASURE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_ORDER_BY_MEASURE_RSS, /**< `rss` */
+    BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_ORDER_BY_MEASURE_VSZ, /**< `vsz` */
+} bigip_analytics_memory_per_process_report_order_by_measure;
+
+static const char *const bigip_analytics_memory_per_process_report_order_by_measure_words[] = {
+    "rss", "vsz"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_ORDER_BY_MEASURE_UNRECOGNISED. */
+static inline const char *bigip_analytics_memory_per_process_report_order_by_measure_text(
+    bigip_analytics_memory_per_process_report_order_by_measure value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_memory_per_process_report_order_by_measure_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_ORDER_BY_MEASURE_UNRECOGNISED.
+ */
+static inline bigip_analytics_memory_per_process_report_order_by_measure
+bigip_analytics_memory_per_process_report_order_by_measure_from(const char *text) {
+    return (bigip_analytics_memory_per_process_report_order_by_measure)bigip_model_word(
+        text, bigip_analytics_memory_per_process_report_order_by_measure_words, 2);
+}
+
+/** The words of `sort-type` of `analytics/memory-per-process/report/order-by`. */
+typedef enum bigip_analytics_memory_per_process_report_order_by_sort_type {
+    BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_ORDER_BY_SORT_TYPE_ASC,  /**< `asc` */
+    BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_ORDER_BY_SORT_TYPE_DESC, /**< `desc` */
+} bigip_analytics_memory_per_process_report_order_by_sort_type;
+
+static const char *const bigip_analytics_memory_per_process_report_order_by_sort_type_words[] = {
+    "asc", "desc"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED. */
+static inline const char *bigip_analytics_memory_per_process_report_order_by_sort_type_text(
+    bigip_analytics_memory_per_process_report_order_by_sort_type value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_memory_per_process_report_order_by_sort_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED. */
+static inline bigip_analytics_memory_per_process_report_order_by_sort_type
+bigip_analytics_memory_per_process_report_order_by_sort_type_from(const char *text) {
+    return (bigip_analytics_memory_per_process_report_order_by_sort_type)bigip_model_word(
+        text, bigip_analytics_memory_per_process_report_order_by_sort_type_words, 2);
+}
+
 /** The words of `format` of `analytics/memory/report`. */
 typedef enum bigip_analytics_memory_report_format {
     BIGIP_ANALYTICS_MEMORY_REPORT_FORMAT_UNRECOGNISED =
@@ -4721,6 +5554,122 @@ static inline bigip_analytics_protocol_inspection_report_view_by
 bigip_analytics_protocol_inspection_report_view_by_from(const char *text) {
     return (bigip_analytics_protocol_inspection_report_view_by)bigip_model_word(
         text, bigip_analytics_protocol_inspection_report_view_by_words, 19);
+}
+
+/** The words of `entity` of `analytics/protocol-inspection/report/drilldown`. */
+typedef enum bigip_analytics_protocol_inspection_report_drilldown_entity {
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_DRILLDOWN_ENTITY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_DRILLDOWN_ENTITY_ACCURACY,      /**< `accuracy` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_DRILLDOWN_ENTITY_ACTION,        /**< `action` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_DRILLDOWN_ENTITY_ATTACK_TYPE,   /**< `attack-type` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_DRILLDOWN_ENTITY_DEST_IP,       /**< `dest-ip` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_DRILLDOWN_ENTITY_DEST_PORT,     /**< `dest-port` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_DRILLDOWN_ENTITY_INSPECTION_ID, /**< `inspection-id`
+                                                                                */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_DRILLDOWN_ENTITY_PERFIMPACT,    /**< `perfimpact` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_DRILLDOWN_ENTITY_PROFILE,       /**< `profile` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_DRILLDOWN_ENTITY_PROTOCOL,      /**< `protocol` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_DRILLDOWN_ENTITY_REFERENCE,     /**< `reference` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_DRILLDOWN_ENTITY_RISK,          /**< `risk` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_DRILLDOWN_ENTITY_SERVICE,       /**< `service` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_DRILLDOWN_ENTITY_SOURCE_COUNTRY, /**<
+                                                                                   `source-country`
+                                                                                 */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_DRILLDOWN_ENTITY_SRC_IP,         /**< `src-ip` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_DRILLDOWN_ENTITY_SUBSCRIBER,     /**< `subscriber` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_DRILLDOWN_ENTITY_SUPPORT_ID,     /**< `support-id` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_DRILLDOWN_ENTITY_VIRTUAL,        /**< `virtual` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_DRILLDOWN_ENTITY_VLAN,           /**< `vlan` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_DRILLDOWN_ENTITY_INSPECTION_NAME, /**<
+                                                                                    `inspection-name`
+                                                                                  */
+} bigip_analytics_protocol_inspection_report_drilldown_entity;
+
+static const char *const bigip_analytics_protocol_inspection_report_drilldown_entity_words[] = {
+    "accuracy",      "action",     "attack-type",    "dest-ip",        "dest-port",
+    "inspection-id", "perfimpact", "profile",        "protocol",       "reference",
+    "risk",          "service",    "source-country", "src-ip",         "subscriber",
+    "support-id",    "virtual",    "vlan",           "inspection-name"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_DRILLDOWN_ENTITY_UNRECOGNISED. */
+static inline const char *bigip_analytics_protocol_inspection_report_drilldown_entity_text(
+    bigip_analytics_protocol_inspection_report_drilldown_entity value) {
+    return (int)value > 0 && (int)value <= 19
+               ? bigip_analytics_protocol_inspection_report_drilldown_entity_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_DRILLDOWN_ENTITY_UNRECOGNISED. */
+static inline bigip_analytics_protocol_inspection_report_drilldown_entity
+bigip_analytics_protocol_inspection_report_drilldown_entity_from(const char *text) {
+    return (bigip_analytics_protocol_inspection_report_drilldown_entity)bigip_model_word(
+        text, bigip_analytics_protocol_inspection_report_drilldown_entity_words, 19);
+}
+
+/** The words of `measure` of `analytics/protocol-inspection/report/order-by`. */
+typedef enum bigip_analytics_protocol_inspection_report_order_by_measure {
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_ORDER_BY_MEASURE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_ORDER_BY_MEASURE_DEST_IP_COUNT, /**< `dest-ip-count`
+                                                                                */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_ORDER_BY_MEASURE_LAST_UPDATED, /**< `last-updated` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_ORDER_BY_MEASURE_OCCURRENCES,  /**< `occurrences` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_ORDER_BY_MEASURE_SOURCE_IP_COUNT, /**<
+                                                                                    `source-ip-count`
+                                                                                  */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_ORDER_BY_MEASURE_VIRTUAL_COUNT, /**< `virtual-count`
+                                                                                */
+} bigip_analytics_protocol_inspection_report_order_by_measure;
+
+static const char *const bigip_analytics_protocol_inspection_report_order_by_measure_words[] = {
+    "dest-ip-count", "last-updated", "occurrences", "source-ip-count", "virtual-count"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_ORDER_BY_MEASURE_UNRECOGNISED. */
+static inline const char *bigip_analytics_protocol_inspection_report_order_by_measure_text(
+    bigip_analytics_protocol_inspection_report_order_by_measure value) {
+    return (int)value > 0 && (int)value <= 5
+               ? bigip_analytics_protocol_inspection_report_order_by_measure_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_ORDER_BY_MEASURE_UNRECOGNISED. */
+static inline bigip_analytics_protocol_inspection_report_order_by_measure
+bigip_analytics_protocol_inspection_report_order_by_measure_from(const char *text) {
+    return (bigip_analytics_protocol_inspection_report_order_by_measure)bigip_model_word(
+        text, bigip_analytics_protocol_inspection_report_order_by_measure_words, 5);
+}
+
+/** The words of `sort-type` of `analytics/protocol-inspection/report/order-by`. */
+typedef enum bigip_analytics_protocol_inspection_report_order_by_sort_type {
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_ORDER_BY_SORT_TYPE_ASC,  /**< `asc` */
+    BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_ORDER_BY_SORT_TYPE_DESC, /**< `desc` */
+} bigip_analytics_protocol_inspection_report_order_by_sort_type;
+
+static const char *const bigip_analytics_protocol_inspection_report_order_by_sort_type_words[] = {
+    "asc", "desc"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED. */
+static inline const char *bigip_analytics_protocol_inspection_report_order_by_sort_type_text(
+    bigip_analytics_protocol_inspection_report_order_by_sort_type value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_protocol_inspection_report_order_by_sort_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED. */
+static inline bigip_analytics_protocol_inspection_report_order_by_sort_type
+bigip_analytics_protocol_inspection_report_order_by_sort_type_from(const char *text) {
+    return (bigip_analytics_protocol_inspection_report_order_by_sort_type)bigip_model_word(
+        text, bigip_analytics_protocol_inspection_report_order_by_sort_type_words, 2);
 }
 
 /** The words of `format` of `analytics/protocol-security-http/report`. */
@@ -5524,6 +6473,77 @@ bigip_analytics_ssl_orchestrator_service_virtual_report_measures_from(const char
         text, bigip_analytics_ssl_orchestrator_service_virtual_report_measures_words, 5);
 }
 
+/** The words of `measure` of `analytics/ssl-orchestrator-service-virtual/report/order-by`. */
+typedef enum bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_measure {
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_ORDER_BY_MEASURE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_ORDER_BY_MEASURE_AVG_SERVER_SIDE_CONCURRENT_CONNS, /**< `avg-server-side-concurrent-conns` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_ORDER_BY_MEASURE_MAX_SERVER_SIDE_CONCURRENT_CONNS, /**< `max-server-side-concurrent-conns` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_ORDER_BY_MEASURE_SERVER_SIDE_BITS_IN, /**< `server-side-bits-in` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_ORDER_BY_MEASURE_SERVER_SIDE_BITS_OUT, /**< `server-side-bits-out` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_ORDER_BY_MEASURE_SERVER_SIDE_CONNS, /**<
+                                                                                                   `server-side-conns` */
+} bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_measure;
+
+static const char *const
+    bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_measure_words[] = {
+        "avg-server-side-concurrent-conns", "max-server-side-concurrent-conns",
+        "server-side-bits-in", "server-side-bits-out", "server-side-conns"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_ORDER_BY_MEASURE_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_measure_text(
+    bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_measure value) {
+    return (int)value > 0 && (int)value <= 5
+               ? bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_measure_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_ORDER_BY_MEASURE_UNRECOGNISED. */
+static inline bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_measure
+bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_measure_from(const char *text) {
+    return (bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_measure)
+        bigip_model_word(
+            text, bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_measure_words,
+            5);
+}
+
+/** The words of `sort-type` of `analytics/ssl-orchestrator-service-virtual/report/order-by`. */
+typedef enum bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_sort_type {
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_ORDER_BY_SORT_TYPE_ASC,  /**< `asc` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_ORDER_BY_SORT_TYPE_DESC, /**< `desc` */
+} bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_sort_type;
+
+static const char *const
+    bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_sort_type_words[] = {"asc",
+                                                                                          "desc"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED. */
+static inline const char *
+bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_sort_type_text(
+    bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_sort_type value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_sort_type_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_ORDER_BY_SORT_TYPE_UNRECOGNISED. */
+static inline bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_sort_type
+bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_sort_type_from(const char *text) {
+    return (bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_sort_type)
+        bigip_model_word(
+            text, bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_sort_type_words,
+            2);
+}
+
 /** The words of `frequency` of `analytics/ssl-orchestrator-service-virtual/scheduled-report`. */
 typedef enum bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_frequency {
     BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_SCHEDULED_REPORT_FREQUENCY_UNRECOGNISED =
@@ -5565,6 +6585,49 @@ bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_frequency_from
     return (bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_frequency)
         bigip_model_word(
             text, bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_frequency_words,
+            5);
+}
+
+/** The words of `time-diff` of
+ * `analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report`. */
+typedef enum bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report_time_diff {
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_LAST_HOUR, /**< `last-hour` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_LAST_DAY, /**< `last-day` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_LAST_WEEK, /**< `last-week` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_LAST_MONTH, /**< `last-month` */
+    BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_LAST_YEAR, /**< `last-year` */
+} bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report_time_diff;
+
+static const char *const
+    bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report_time_diff_words
+        [] = {"last-hour", "last-day", "last-week", "last-month", "last-year"};
+
+/** The word of a value, or NULL for
+ * BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_UNRECOGNISED.
+ */
+static inline const char *
+bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report_time_diff_text(
+    bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report_time_diff
+        value) {
+    return (int)value > 0 && (int)value <= 5
+               ? bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report_time_diff_words
+                     [(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_TIME_DIFF_UNRECOGNISED.
+ */
+static inline bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report_time_diff
+bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report_time_diff_from(
+    const char *text) {
+    return (
+        bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report_time_diff)
+        bigip_model_word(
+            text,
+            bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report_time_diff_words,
             5);
 }
 
@@ -7427,6 +8490,63 @@ static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_device_
     bigip_analytics_afm_sweeper_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_afm_sweeper_scheduled_report object,
+    bigip_analytics_afm_sweeper_scheduled_report_multi_leveled_report *block, bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/afm-sweeper/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/afm-sweeper/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/afm-sweeper/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_AFM_SWEEPER_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                     \
+    "analytics/afm-sweeper/scheduled-report/multi-leveled-report"
+/** The access to `analytics/afm-sweeper/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_AFM_SWEEPER_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/afm-sweeper/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_afm_sweeper_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_afm_sweeper_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/afm-sweeper/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_afm_sweeper_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_afm_sweeper_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got bigip_analytics_afm_sweeper_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_afm_sweeper_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got
+bigip_analytics_afm_sweeper_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_afm_sweeper_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got
+bigip_analytics_afm_sweeper_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_afm_sweeper_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_afm_sweeper_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_afm_sweeper_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 
 // analytics/apm-api-protection/scheduled-report
 
@@ -7517,6 +8637,67 @@ static inline bigip_got bigip_analytics_apm_api_protection_scheduled_report_get_
     bigip_analytics_apm_api_protection_scheduled_report object, const char **value,
     bigip_error **error) {
     return bigip_model_text(object.object, "smtp-config", value, error);
+}
+/** multi-leveled-report. */
+static inline bigip_got
+bigip_analytics_apm_api_protection_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_apm_api_protection_scheduled_report object,
+    bigip_analytics_apm_api_protection_scheduled_report_multi_leveled_report *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/apm-api-protection/scheduled-report/multi-leveled-report",
+                             NULL, &block->object, error);
+}
+
+// analytics/apm-api-protection/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/apm-api-protection/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_APM_API_PROTECTION_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND              \
+    "analytics/apm-api-protection/scheduled-report/multi-leveled-report"
+/** The access to `analytics/apm-api-protection/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_APM_API_PROTECTION_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/apm-api-protection/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_apm_api_protection_scheduled_report_multi_leveled_report_of(
+    bigip_object any,
+    bigip_analytics_apm_api_protection_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/apm-api-protection/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_apm_api_protection_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_apm_api_protection_scheduled_report_multi_leveled_report object,
+    bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. */
+static inline bigip_got
+bigip_analytics_apm_api_protection_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_apm_api_protection_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got
+bigip_analytics_apm_api_protection_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_apm_api_protection_scheduled_report_multi_leveled_report object,
+    bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. */
+static inline bigip_got
+bigip_analytics_apm_api_protection_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_apm_api_protection_scheduled_report_multi_leveled_report object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_apm_api_protection_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_apm_api_protection_scheduled_report_multi_leveled_report object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
 }
 
 // analytics/application-security-anomalies/report
@@ -7849,6 +9030,72 @@ bigip_analytics_application_security_anomalies_scheduled_report_get_device_group
     bigip_analytics_application_security_anomalies_scheduled_report object, const char **value,
     bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
+}
+/** multi-leveled-report. */
+static inline bigip_got
+bigip_analytics_application_security_anomalies_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_application_security_anomalies_scheduled_report object,
+    bigip_analytics_application_security_anomalies_scheduled_report_multi_leveled_report *block,
+    bigip_error **error) {
+    return bigip_model_block(
+        object.object, "multi-leveled-report",
+        "analytics/application-security-anomalies/scheduled-report/multi-leveled-report", NULL,
+        &block->object, error);
+}
+
+// analytics/application-security-anomalies/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/application-security-anomalies/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND  \
+    "analytics/application-security-anomalies/scheduled-report/multi-leveled-report"
+/** The access to `analytics/application-security-anomalies/scheduled-report/multi-leveled-report`:
+ * `read`. */
+#define BIGIP_ANALYTICS_APPLICATION_SECURITY_ANOMALIES_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS \
+    "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/application-security-anomalies/scheduled-report/multi-leveled-report`. */
+static inline bool
+bigip_analytics_application_security_anomalies_scheduled_report_multi_leveled_report_of(
+    bigip_object any,
+    bigip_analytics_application_security_anomalies_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(
+        any, "analytics/application-security-anomalies/scheduled-report/multi-leveled-report",
+        &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_application_security_anomalies_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_application_security_anomalies_scheduled_report_multi_leveled_report object,
+    bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got
+bigip_analytics_application_security_anomalies_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_application_security_anomalies_scheduled_report_multi_leveled_report object,
+    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got
+bigip_analytics_application_security_anomalies_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_application_security_anomalies_scheduled_report_multi_leveled_report object,
+    bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got
+bigip_analytics_application_security_anomalies_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_application_security_anomalies_scheduled_report_multi_leveled_report object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_application_security_anomalies_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_application_security_anomalies_scheduled_report_multi_leveled_report object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
 }
 
 // analytics/application-security-incidents/report
@@ -8323,6 +9570,72 @@ bigip_analytics_application_security_network_scheduled_report_get_device_group_n
     bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
+/** multi-leveled-report. */
+static inline bigip_got
+bigip_analytics_application_security_network_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_application_security_network_scheduled_report object,
+    bigip_analytics_application_security_network_scheduled_report_multi_leveled_report *block,
+    bigip_error **error) {
+    return bigip_model_block(
+        object.object, "multi-leveled-report",
+        "analytics/application-security-network/scheduled-report/multi-leveled-report", NULL,
+        &block->object, error);
+}
+
+// analytics/application-security-network/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/application-security-network/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND    \
+    "analytics/application-security-network/scheduled-report/multi-leveled-report"
+/** The access to `analytics/application-security-network/scheduled-report/multi-leveled-report`:
+ * `read`. */
+#define BIGIP_ANALYTICS_APPLICATION_SECURITY_NETWORK_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS  \
+    "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/application-security-network/scheduled-report/multi-leveled-report`. */
+static inline bool
+bigip_analytics_application_security_network_scheduled_report_multi_leveled_report_of(
+    bigip_object any,
+    bigip_analytics_application_security_network_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(
+        any, "analytics/application-security-network/scheduled-report/multi-leveled-report",
+        &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_application_security_network_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_application_security_network_scheduled_report_multi_leveled_report object,
+    bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got
+bigip_analytics_application_security_network_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_application_security_network_scheduled_report_multi_leveled_report object,
+    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got
+bigip_analytics_application_security_network_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_application_security_network_scheduled_report_multi_leveled_report object,
+    bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got
+bigip_analytics_application_security_network_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_application_security_network_scheduled_report_multi_leveled_report object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_application_security_network_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_application_security_network_scheduled_report_multi_leveled_report object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 
 // analytics/application-security/report
 
@@ -8614,6 +9927,68 @@ static inline bigip_got bigip_analytics_application_security_scheduled_report_ge
     bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
+/** multi-leveled-report. */
+static inline bigip_got
+bigip_analytics_application_security_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_application_security_scheduled_report object,
+    bigip_analytics_application_security_scheduled_report_multi_leveled_report *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/application-security/scheduled-report/multi-leveled-report",
+                             NULL, &block->object, error);
+}
+
+// analytics/application-security/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/application-security/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_APPLICATION_SECURITY_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND            \
+    "analytics/application-security/scheduled-report/multi-leveled-report"
+/** The access to `analytics/application-security/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_APPLICATION_SECURITY_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/application-security/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_application_security_scheduled_report_multi_leveled_report_of(
+    bigip_object any,
+    bigip_analytics_application_security_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any,
+                          "analytics/application-security/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_application_security_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_application_security_scheduled_report_multi_leveled_report object,
+    bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got
+bigip_analytics_application_security_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_application_security_scheduled_report_multi_leveled_report object,
+    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got
+bigip_analytics_application_security_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_application_security_scheduled_report_multi_leveled_report object,
+    bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got
+bigip_analytics_application_security_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_application_security_scheduled_report_multi_leveled_report object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_application_security_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_application_security_scheduled_report_multi_leveled_report object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 
 // analytics/asm-bypass/report
 
@@ -8895,6 +10270,63 @@ static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_device_g
 static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_device_group_name(
     bigip_analytics_asm_bypass_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
+}
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_asm_bypass_scheduled_report object,
+    bigip_analytics_asm_bypass_scheduled_report_multi_leveled_report *block, bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/asm-bypass/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/asm-bypass/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/asm-bypass/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_ASM_BYPASS_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                      \
+    "analytics/asm-bypass/scheduled-report/multi-leveled-report"
+/** The access to `analytics/asm-bypass/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_ASM_BYPASS_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/asm-bypass/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_asm_bypass_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_asm_bypass_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/asm-bypass/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_asm_bypass_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_asm_bypass_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got bigip_analytics_asm_bypass_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_asm_bypass_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got
+bigip_analytics_asm_bypass_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_asm_bypass_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got
+bigip_analytics_asm_bypass_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_asm_bypass_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_asm_bypass_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_asm_bypass_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
 }
 
 // analytics/asm-cpu/report
@@ -9179,6 +10611,60 @@ static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_device_grou
 static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_device_group_name(
     bigip_analytics_asm_cpu_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
+}
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_asm_cpu_scheduled_report object,
+    bigip_analytics_asm_cpu_scheduled_report_multi_leveled_report *block, bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/asm-cpu/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/asm-cpu/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/asm-cpu/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_ASM_CPU_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                         \
+    "analytics/asm-cpu/scheduled-report/multi-leveled-report"
+/** The access to `analytics/asm-cpu/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_ASM_CPU_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/asm-cpu/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_asm_cpu_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_asm_cpu_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/asm-cpu/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_asm_cpu_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_asm_cpu_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_asm_cpu_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_asm_cpu_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_asm_cpu_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_asm_cpu_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_asm_cpu_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
 }
 
 // analytics/asm-enforced-entities/report
@@ -9698,6 +11184,63 @@ static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_device_g
     bigip_analytics_asm_memory_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_asm_memory_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_asm_memory_scheduled_report object,
+    bigip_analytics_asm_memory_scheduled_report_multi_leveled_report *block, bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/asm-memory/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/asm-memory/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/asm-memory/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_ASM_MEMORY_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                      \
+    "analytics/asm-memory/scheduled-report/multi-leveled-report"
+/** The access to `analytics/asm-memory/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_ASM_MEMORY_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/asm-memory/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_asm_memory_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_asm_memory_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/asm-memory/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_asm_memory_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_asm_memory_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got bigip_analytics_asm_memory_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_asm_memory_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got
+bigip_analytics_asm_memory_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_asm_memory_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got
+bigip_analytics_asm_memory_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_asm_memory_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_asm_memory_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_asm_memory_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 
 // analytics/asm-policy-changes/report
 
@@ -9957,6 +11500,116 @@ static inline bigip_got bigip_analytics_asm_violation_report_get_view_by(
         *value = bigip_analytics_asm_violation_report_view_by_from(text);
     return got;
 }
+/** drilldown. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_analytics_asm_violation_report_get_drilldown(
+    bigip_analytics_asm_violation_report object, const char *name,
+    bigip_analytics_asm_violation_report_drilldown *block, bigip_error **error) {
+    return bigip_model_block(object.object, "drilldown", "analytics/asm-violation/report/drilldown",
+                             name, &block->object, error);
+}
+/** drilldown. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_analytics_asm_violation_report_next_drilldown(
+    bigip_analytics_asm_violation_report object, size_t *cursor,
+    bigip_analytics_asm_violation_report_drilldown *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "drilldown",
+                                  "analytics/asm-violation/report/drilldown", cursor,
+                                  &block->object, error);
+}
+/** order-by. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_analytics_asm_violation_report_get_order_by(
+    bigip_analytics_asm_violation_report object, const char *name,
+    bigip_analytics_asm_violation_report_order_by *block, bigip_error **error) {
+    return bigip_model_block(object.object, "order-by", "analytics/asm-violation/report/order-by",
+                             name, &block->object, error);
+}
+/** order-by. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_analytics_asm_violation_report_next_order_by(
+    bigip_analytics_asm_violation_report object, size_t *cursor,
+    bigip_analytics_asm_violation_report_order_by *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "order-by",
+                                  "analytics/asm-violation/report/order-by", cursor, &block->object,
+                                  error);
+}
+
+// analytics/asm-violation/report/drilldown
+
+/** The kind `analytics/asm-violation/report/drilldown`. */
+#define BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_DRILLDOWN_KIND                                        \
+    "analytics/asm-violation/report/drilldown"
+/** The access to `analytics/asm-violation/report/drilldown`: `read`. */
+#define BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_DRILLDOWN_ACCESS "read"
+/** True, and the struct, if an object has the kind `analytics/asm-violation/report/drilldown`. */
+static inline bool bigip_analytics_asm_violation_report_drilldown_of(
+    bigip_object any, bigip_analytics_asm_violation_report_drilldown *object) {
+    return bigip_model_of(any, "analytics/asm-violation/report/drilldown", &object->object);
+}
+/** The word of `entity`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_asm_violation_report_drilldown_get_entity_text(
+    bigip_analytics_asm_violation_report_drilldown object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "entity", value, error);
+}
+/** entity. */
+static inline bigip_got bigip_analytics_asm_violation_report_drilldown_get_entity(
+    bigip_analytics_asm_violation_report_drilldown object,
+    bigip_analytics_asm_violation_report_drilldown_entity *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_asm_violation_report_drilldown_get_entity_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_asm_violation_report_drilldown_entity_from(text);
+    return got;
+}
+/** values. */
+static inline bigip_got bigip_analytics_asm_violation_report_drilldown_get_values(
+    bigip_analytics_asm_violation_report_drilldown object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "values", value, error);
+}
+
+// analytics/asm-violation/report/order-by
+
+/** The kind `analytics/asm-violation/report/order-by`. */
+#define BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_ORDER_BY_KIND "analytics/asm-violation/report/order-by"
+/** The access to `analytics/asm-violation/report/order-by`: `read`. */
+#define BIGIP_ANALYTICS_ASM_VIOLATION_REPORT_ORDER_BY_ACCESS "read"
+/** True, and the struct, if an object has the kind `analytics/asm-violation/report/order-by`. */
+static inline bool bigip_analytics_asm_violation_report_order_by_of(
+    bigip_object any, bigip_analytics_asm_violation_report_order_by *object) {
+    return bigip_model_of(any, "analytics/asm-violation/report/order-by", &object->object);
+}
+/** The word of `measure`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_asm_violation_report_order_by_get_measure_text(
+    bigip_analytics_asm_violation_report_order_by object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "measure", value, error);
+}
+/** measure. */
+static inline bigip_got bigip_analytics_asm_violation_report_order_by_get_measure(
+    bigip_analytics_asm_violation_report_order_by object,
+    bigip_analytics_asm_violation_report_order_by_measure *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_asm_violation_report_order_by_get_measure_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_asm_violation_report_order_by_measure_from(text);
+    return got;
+}
+/** The word of `sort-type`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_asm_violation_report_order_by_get_sort_type_text(
+    bigip_analytics_asm_violation_report_order_by object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "sort-type", value, error);
+}
+/** sort-type. */
+static inline bigip_got bigip_analytics_asm_violation_report_order_by_get_sort_type(
+    bigip_analytics_asm_violation_report_order_by object,
+    bigip_analytics_asm_violation_report_order_by_sort_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_asm_violation_report_order_by_get_sort_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_asm_violation_report_order_by_sort_type_from(text);
+    return got;
+}
 
 // analytics/asm-violation/scheduled-report
 
@@ -10054,6 +11707,119 @@ static inline bigip_got bigip_analytics_asm_violation_scheduled_report_get_smtp_
     bigip_analytics_asm_violation_scheduled_report object, const char **value,
     bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config", value, error);
+}
+/** email-addresses. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_analytics_asm_violation_scheduled_report_get_email_addresses(
+    bigip_analytics_asm_violation_scheduled_report object, const char *name,
+    bigip_analytics_asm_violation_scheduled_report_email_address *block, bigip_error **error) {
+    return bigip_model_block(object.object, "email-addresses",
+                             "analytics/asm-violation/scheduled-report/email-addresses", name,
+                             &block->object, error);
+}
+/** email-addresses. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_analytics_asm_violation_scheduled_report_next_email_addresses(
+    bigip_analytics_asm_violation_scheduled_report object, size_t *cursor,
+    bigip_analytics_asm_violation_scheduled_report_email_address *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "email-addresses",
+                                  "analytics/asm-violation/scheduled-report/email-addresses",
+                                  cursor, &block->object, error);
+}
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_asm_violation_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_asm_violation_scheduled_report object,
+    bigip_analytics_asm_violation_scheduled_report_multi_leveled_report *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/asm-violation/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/asm-violation/scheduled-report/email-addresses
+
+/** The kind `analytics/asm-violation/scheduled-report/email-addresses`. */
+#define BIGIP_ANALYTICS_ASM_VIOLATION_SCHEDULED_REPORT_EMAIL_ADDRESS_KIND                          \
+    "analytics/asm-violation/scheduled-report/email-addresses"
+/** The access to `analytics/asm-violation/scheduled-report/email-addresses`: `read`. */
+#define BIGIP_ANALYTICS_ASM_VIOLATION_SCHEDULED_REPORT_EMAIL_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/asm-violation/scheduled-report/email-addresses`. */
+static inline bool bigip_analytics_asm_violation_scheduled_report_email_address_of(
+    bigip_object any, bigip_analytics_asm_violation_scheduled_report_email_address *object) {
+    return bigip_model_of(any, "analytics/asm-violation/scheduled-report/email-addresses",
+                          &object->object);
+}
+/** email-address. */
+static inline bigip_got
+bigip_analytics_asm_violation_scheduled_report_email_address_get_email_address(
+    bigip_analytics_asm_violation_scheduled_report_email_address object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "email-address", value, error);
+}
+
+// analytics/asm-violation/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/asm-violation/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_ASM_VIOLATION_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                   \
+    "analytics/asm-violation/scheduled-report/multi-leveled-report"
+/** The access to `analytics/asm-violation/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_ASM_VIOLATION_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/asm-violation/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_asm_violation_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_asm_violation_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/asm-violation/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_asm_violation_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_asm_violation_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. */
+static inline bigip_got
+bigip_analytics_asm_violation_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_asm_violation_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got
+bigip_analytics_asm_violation_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_asm_violation_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** The word of `time-diff`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_asm_violation_scheduled_report_multi_leveled_report_get_time_diff_text(
+    bigip_analytics_asm_violation_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** time-diff. */
+static inline bigip_got
+bigip_analytics_asm_violation_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_asm_violation_scheduled_report_multi_leveled_report object,
+    bigip_analytics_asm_violation_scheduled_report_multi_leveled_report_time_diff *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_asm_violation_scheduled_report_multi_leveled_report_get_time_diff_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_asm_violation_scheduled_report_multi_leveled_report_time_diff_from(
+            text);
+    return got;
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_asm_violation_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_asm_violation_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
 }
 
 // analytics/bot-defense-event/report
@@ -10179,6 +11945,112 @@ static inline bigip_got bigip_analytics_bot_defense_event_report_get_view_by(
         *value = bigip_analytics_bot_defense_event_report_view_by_from(text);
     return got;
 }
+/** drilldown. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_analytics_bot_defense_event_report_get_drilldown(
+    bigip_analytics_bot_defense_event_report object, const char *name,
+    bigip_analytics_bot_defense_event_report_drilldown *block, bigip_error **error) {
+    return bigip_model_block(object.object, "drilldown",
+                             "analytics/bot-defense-event/report/drilldown", name, &block->object,
+                             error);
+}
+/** drilldown. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_analytics_bot_defense_event_report_next_drilldown(
+    bigip_analytics_bot_defense_event_report object, size_t *cursor,
+    bigip_analytics_bot_defense_event_report_drilldown *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "drilldown",
+                                  "analytics/bot-defense-event/report/drilldown", cursor,
+                                  &block->object, error);
+}
+/** order-by. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_analytics_bot_defense_event_report_get_order_by(
+    bigip_analytics_bot_defense_event_report object, const char *name,
+    bigip_analytics_bot_defense_event_report_order_by *block, bigip_error **error) {
+    return bigip_model_block(object.object, "order-by",
+                             "analytics/bot-defense-event/report/order-by", name, &block->object,
+                             error);
+}
+/** order-by. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_analytics_bot_defense_event_report_next_order_by(
+    bigip_analytics_bot_defense_event_report object, size_t *cursor,
+    bigip_analytics_bot_defense_event_report_order_by *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "order-by",
+                                  "analytics/bot-defense-event/report/order-by", cursor,
+                                  &block->object, error);
+}
+
+// analytics/bot-defense-event/report/drilldown
+
+/** The kind `analytics/bot-defense-event/report/drilldown`. */
+#define BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_DRILLDOWN_KIND                                    \
+    "analytics/bot-defense-event/report/drilldown"
+/** The access to `analytics/bot-defense-event/report/drilldown`: `read`. */
+#define BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_DRILLDOWN_ACCESS "read"
+/** True, and the struct, if an object has the kind `analytics/bot-defense-event/report/drilldown`.
+ */
+static inline bool bigip_analytics_bot_defense_event_report_drilldown_of(
+    bigip_object any, bigip_analytics_bot_defense_event_report_drilldown *object) {
+    return bigip_model_of(any, "analytics/bot-defense-event/report/drilldown", &object->object);
+}
+/** The word of `entity`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_bot_defense_event_report_drilldown_get_entity_text(
+    bigip_analytics_bot_defense_event_report_drilldown object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "entity", value, error);
+}
+/** entity. */
+static inline bigip_got bigip_analytics_bot_defense_event_report_drilldown_get_entity(
+    bigip_analytics_bot_defense_event_report_drilldown object,
+    bigip_analytics_bot_defense_event_report_drilldown_entity *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_bot_defense_event_report_drilldown_get_entity_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_bot_defense_event_report_drilldown_entity_from(text);
+    return got;
+}
+/** values. */
+static inline bigip_got bigip_analytics_bot_defense_event_report_drilldown_get_values(
+    bigip_analytics_bot_defense_event_report_drilldown object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "values", value, error);
+}
+
+// analytics/bot-defense-event/report/order-by
+
+/** The kind `analytics/bot-defense-event/report/order-by`. */
+#define BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_ORDER_BY_KIND                                     \
+    "analytics/bot-defense-event/report/order-by"
+/** The access to `analytics/bot-defense-event/report/order-by`: `read`. */
+#define BIGIP_ANALYTICS_BOT_DEFENSE_EVENT_REPORT_ORDER_BY_ACCESS "read"
+/** True, and the struct, if an object has the kind `analytics/bot-defense-event/report/order-by`.
+ */
+static inline bool bigip_analytics_bot_defense_event_report_order_by_of(
+    bigip_object any, bigip_analytics_bot_defense_event_report_order_by *object) {
+    return bigip_model_of(any, "analytics/bot-defense-event/report/order-by", &object->object);
+}
+/** measure. */
+static inline bigip_got bigip_analytics_bot_defense_event_report_order_by_get_measure(
+    bigip_analytics_bot_defense_event_report_order_by object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "measure", value, error);
+}
+/** The word of `sort-type`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_bot_defense_event_report_order_by_get_sort_type_text(
+    bigip_analytics_bot_defense_event_report_order_by object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "sort-type", value, error);
+}
+/** sort-type. */
+static inline bigip_got bigip_analytics_bot_defense_event_report_order_by_get_sort_type(
+    bigip_analytics_bot_defense_event_report_order_by object,
+    bigip_analytics_bot_defense_event_report_order_by_sort_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_bot_defense_event_report_order_by_get_sort_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_bot_defense_event_report_order_by_sort_type_from(text);
+    return got;
+}
 
 // analytics/cpu-per-vip/report
 
@@ -10275,6 +12147,113 @@ bigip_analytics_cpu_per_vip_report_get_view_by(bigip_analytics_cpu_per_vip_repor
     const bigip_got got = bigip_analytics_cpu_per_vip_report_get_view_by_text(object, &text, error);
     if (got == BIGIP_GOT_VALUE)
         *value = bigip_analytics_cpu_per_vip_report_view_by_from(text);
+    return got;
+}
+/** drilldown. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_analytics_cpu_per_vip_report_get_drilldown(
+    bigip_analytics_cpu_per_vip_report object, const char *name,
+    bigip_analytics_cpu_per_vip_report_drilldown *block, bigip_error **error) {
+    return bigip_model_block(object.object, "drilldown", "analytics/cpu-per-vip/report/drilldown",
+                             name, &block->object, error);
+}
+/** drilldown. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_analytics_cpu_per_vip_report_next_drilldown(
+    bigip_analytics_cpu_per_vip_report object, size_t *cursor,
+    bigip_analytics_cpu_per_vip_report_drilldown *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "drilldown",
+                                  "analytics/cpu-per-vip/report/drilldown", cursor, &block->object,
+                                  error);
+}
+/** order-by. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_analytics_cpu_per_vip_report_get_order_by(
+    bigip_analytics_cpu_per_vip_report object, const char *name,
+    bigip_analytics_cpu_per_vip_report_order_by *block, bigip_error **error) {
+    return bigip_model_block(object.object, "order-by", "analytics/cpu-per-vip/report/order-by",
+                             name, &block->object, error);
+}
+/** order-by. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_analytics_cpu_per_vip_report_next_order_by(
+    bigip_analytics_cpu_per_vip_report object, size_t *cursor,
+    bigip_analytics_cpu_per_vip_report_order_by *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "order-by",
+                                  "analytics/cpu-per-vip/report/order-by", cursor, &block->object,
+                                  error);
+}
+
+// analytics/cpu-per-vip/report/drilldown
+
+/** The kind `analytics/cpu-per-vip/report/drilldown`. */
+#define BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_DRILLDOWN_KIND "analytics/cpu-per-vip/report/drilldown"
+/** The access to `analytics/cpu-per-vip/report/drilldown`: `read`. */
+#define BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_DRILLDOWN_ACCESS "read"
+/** True, and the struct, if an object has the kind `analytics/cpu-per-vip/report/drilldown`. */
+static inline bool bigip_analytics_cpu_per_vip_report_drilldown_of(
+    bigip_object any, bigip_analytics_cpu_per_vip_report_drilldown *object) {
+    return bigip_model_of(any, "analytics/cpu-per-vip/report/drilldown", &object->object);
+}
+/** The word of `entity`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_cpu_per_vip_report_drilldown_get_entity_text(
+    bigip_analytics_cpu_per_vip_report_drilldown object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "entity", value, error);
+}
+/** entity. */
+static inline bigip_got bigip_analytics_cpu_per_vip_report_drilldown_get_entity(
+    bigip_analytics_cpu_per_vip_report_drilldown object,
+    bigip_analytics_cpu_per_vip_report_drilldown_entity *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_cpu_per_vip_report_drilldown_get_entity_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_cpu_per_vip_report_drilldown_entity_from(text);
+    return got;
+}
+/** values. */
+static inline bigip_got bigip_analytics_cpu_per_vip_report_drilldown_get_values(
+    bigip_analytics_cpu_per_vip_report_drilldown object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "values", value, error);
+}
+
+// analytics/cpu-per-vip/report/order-by
+
+/** The kind `analytics/cpu-per-vip/report/order-by`. */
+#define BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_ORDER_BY_KIND "analytics/cpu-per-vip/report/order-by"
+/** The access to `analytics/cpu-per-vip/report/order-by`: `read`. */
+#define BIGIP_ANALYTICS_CPU_PER_VIP_REPORT_ORDER_BY_ACCESS "read"
+/** True, and the struct, if an object has the kind `analytics/cpu-per-vip/report/order-by`. */
+static inline bool bigip_analytics_cpu_per_vip_report_order_by_of(
+    bigip_object any, bigip_analytics_cpu_per_vip_report_order_by *object) {
+    return bigip_model_of(any, "analytics/cpu-per-vip/report/order-by", &object->object);
+}
+/** The word of `measure`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_cpu_per_vip_report_order_by_get_measure_text(
+    bigip_analytics_cpu_per_vip_report_order_by object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "measure", value, error);
+}
+/** measure. */
+static inline bigip_got bigip_analytics_cpu_per_vip_report_order_by_get_measure(
+    bigip_analytics_cpu_per_vip_report_order_by object,
+    bigip_analytics_cpu_per_vip_report_order_by_measure *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_cpu_per_vip_report_order_by_get_measure_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_cpu_per_vip_report_order_by_measure_from(text);
+    return got;
+}
+/** The word of `sort-type`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_cpu_per_vip_report_order_by_get_sort_type_text(
+    bigip_analytics_cpu_per_vip_report_order_by object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "sort-type", value, error);
+}
+/** sort-type. */
+static inline bigip_got bigip_analytics_cpu_per_vip_report_order_by_get_sort_type(
+    bigip_analytics_cpu_per_vip_report_order_by object,
+    bigip_analytics_cpu_per_vip_report_order_by_sort_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_cpu_per_vip_report_order_by_get_sort_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_cpu_per_vip_report_order_by_sort_type_from(text);
     return got;
 }
 
@@ -10568,6 +12547,59 @@ static inline bigip_got bigip_analytics_cpu_scheduled_report_get_device_group_na
     bigip_analytics_cpu_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_cpu_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_cpu_scheduled_report object,
+    bigip_analytics_cpu_scheduled_report_multi_leveled_report *block, bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/cpu/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/cpu/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/cpu/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_CPU_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                             \
+    "analytics/cpu/scheduled-report/multi-leveled-report"
+/** The access to `analytics/cpu/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_CPU_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/cpu/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_cpu_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_cpu_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/cpu/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got bigip_analytics_cpu_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_cpu_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got bigip_analytics_cpu_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_cpu_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got bigip_analytics_cpu_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_cpu_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got bigip_analytics_cpu_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_cpu_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_cpu_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_cpu_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 
 // analytics/device-traffic/report
 
@@ -10667,6 +12699,120 @@ static inline bigip_got bigip_analytics_device_traffic_report_get_view_by(
         *value = bigip_analytics_device_traffic_report_view_by_from(text);
     return got;
 }
+/** drilldown. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_analytics_device_traffic_report_get_drilldown(
+    bigip_analytics_device_traffic_report object, const char *name,
+    bigip_analytics_device_traffic_report_drilldown *block, bigip_error **error) {
+    return bigip_model_block(object.object, "drilldown",
+                             "analytics/device-traffic/report/drilldown", name, &block->object,
+                             error);
+}
+/** drilldown. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_analytics_device_traffic_report_next_drilldown(
+    bigip_analytics_device_traffic_report object, size_t *cursor,
+    bigip_analytics_device_traffic_report_drilldown *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "drilldown",
+                                  "analytics/device-traffic/report/drilldown", cursor,
+                                  &block->object, error);
+}
+/** order-by. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_analytics_device_traffic_report_get_order_by(
+    bigip_analytics_device_traffic_report object, const char *name,
+    bigip_analytics_device_traffic_report_order_by *block, bigip_error **error) {
+    return bigip_model_block(object.object, "order-by", "analytics/device-traffic/report/order-by",
+                             name, &block->object, error);
+}
+/** order-by. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_analytics_device_traffic_report_next_order_by(
+    bigip_analytics_device_traffic_report object, size_t *cursor,
+    bigip_analytics_device_traffic_report_order_by *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "order-by",
+                                  "analytics/device-traffic/report/order-by", cursor,
+                                  &block->object, error);
+}
+
+// analytics/device-traffic/report/drilldown
+
+/** The kind `analytics/device-traffic/report/drilldown`. */
+#define BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_DRILLDOWN_KIND                                       \
+    "analytics/device-traffic/report/drilldown"
+/** The access to `analytics/device-traffic/report/drilldown`: `read`. */
+#define BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_DRILLDOWN_ACCESS "read"
+/** True, and the struct, if an object has the kind `analytics/device-traffic/report/drilldown`. */
+static inline bool bigip_analytics_device_traffic_report_drilldown_of(
+    bigip_object any, bigip_analytics_device_traffic_report_drilldown *object) {
+    return bigip_model_of(any, "analytics/device-traffic/report/drilldown", &object->object);
+}
+/** The word of `entity`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_device_traffic_report_drilldown_get_entity_text(
+    bigip_analytics_device_traffic_report_drilldown object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "entity", value, error);
+}
+/** entity. */
+static inline bigip_got bigip_analytics_device_traffic_report_drilldown_get_entity(
+    bigip_analytics_device_traffic_report_drilldown object,
+    bigip_analytics_device_traffic_report_drilldown_entity *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_device_traffic_report_drilldown_get_entity_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_device_traffic_report_drilldown_entity_from(text);
+    return got;
+}
+/** values. */
+static inline bigip_got bigip_analytics_device_traffic_report_drilldown_get_values(
+    bigip_analytics_device_traffic_report_drilldown object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "values", value, error);
+}
+
+// analytics/device-traffic/report/order-by
+
+/** The kind `analytics/device-traffic/report/order-by`. */
+#define BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ORDER_BY_KIND                                        \
+    "analytics/device-traffic/report/order-by"
+/** The access to `analytics/device-traffic/report/order-by`: `read`. */
+#define BIGIP_ANALYTICS_DEVICE_TRAFFIC_REPORT_ORDER_BY_ACCESS "read"
+/** True, and the struct, if an object has the kind `analytics/device-traffic/report/order-by`. */
+static inline bool bigip_analytics_device_traffic_report_order_by_of(
+    bigip_object any, bigip_analytics_device_traffic_report_order_by *object) {
+    return bigip_model_of(any, "analytics/device-traffic/report/order-by", &object->object);
+}
+/** The word of `measure`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_device_traffic_report_order_by_get_measure_text(
+    bigip_analytics_device_traffic_report_order_by object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "measure", value, error);
+}
+/** measure. */
+static inline bigip_got bigip_analytics_device_traffic_report_order_by_get_measure(
+    bigip_analytics_device_traffic_report_order_by object,
+    bigip_analytics_device_traffic_report_order_by_measure *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_device_traffic_report_order_by_get_measure_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_device_traffic_report_order_by_measure_from(text);
+    return got;
+}
+/** The word of `sort-type`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_device_traffic_report_order_by_get_sort_type_text(
+    bigip_analytics_device_traffic_report_order_by object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "sort-type", value, error);
+}
+/** sort-type. */
+static inline bigip_got bigip_analytics_device_traffic_report_order_by_get_sort_type(
+    bigip_analytics_device_traffic_report_order_by object,
+    bigip_analytics_device_traffic_report_order_by_sort_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_device_traffic_report_order_by_get_sort_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_device_traffic_report_order_by_sort_type_from(text);
+    return got;
+}
 
 // analytics/device-traffic/scheduled-report
 
@@ -10752,6 +12898,112 @@ static inline bigip_got bigip_analytics_device_traffic_scheduled_report_get_smtp
     bigip_analytics_device_traffic_scheduled_report object, const char **value,
     bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config", value, error);
+}
+/** email-addresses. */
+static inline bigip_got bigip_analytics_device_traffic_scheduled_report_get_email_addresses(
+    bigip_analytics_device_traffic_scheduled_report object,
+    bigip_analytics_device_traffic_scheduled_report_email_addresses *block, bigip_error **error) {
+    return bigip_model_block(object.object, "email-addresses",
+                             "analytics/device-traffic/scheduled-report/email-addresses", NULL,
+                             &block->object, error);
+}
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_device_traffic_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_device_traffic_scheduled_report object,
+    bigip_analytics_device_traffic_scheduled_report_multi_leveled_report *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/device-traffic/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/device-traffic/scheduled-report/email-addresses
+
+/** The kind `analytics/device-traffic/scheduled-report/email-addresses`. */
+#define BIGIP_ANALYTICS_DEVICE_TRAFFIC_SCHEDULED_REPORT_EMAIL_ADDRESSES_KIND                       \
+    "analytics/device-traffic/scheduled-report/email-addresses"
+/** The access to `analytics/device-traffic/scheduled-report/email-addresses`: `read`. */
+#define BIGIP_ANALYTICS_DEVICE_TRAFFIC_SCHEDULED_REPORT_EMAIL_ADDRESSES_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/device-traffic/scheduled-report/email-addresses`. */
+static inline bool bigip_analytics_device_traffic_scheduled_report_email_addresses_of(
+    bigip_object any, bigip_analytics_device_traffic_scheduled_report_email_addresses *object) {
+    return bigip_model_of(any, "analytics/device-traffic/scheduled-report/email-addresses",
+                          &object->object);
+}
+/** email-address. */
+static inline bigip_got
+bigip_analytics_device_traffic_scheduled_report_email_addresses_get_email_address(
+    bigip_analytics_device_traffic_scheduled_report_email_addresses object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "email-address", value, error);
+}
+
+// analytics/device-traffic/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/device-traffic/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_DEVICE_TRAFFIC_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                  \
+    "analytics/device-traffic/scheduled-report/multi-leveled-report"
+/** The access to `analytics/device-traffic/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_DEVICE_TRAFFIC_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/device-traffic/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_device_traffic_scheduled_report_multi_leveled_report_of(
+    bigip_object any,
+    bigip_analytics_device_traffic_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/device-traffic/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_device_traffic_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_device_traffic_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. */
+static inline bigip_got
+bigip_analytics_device_traffic_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_device_traffic_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got
+bigip_analytics_device_traffic_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_device_traffic_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** The word of `time-diff`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_device_traffic_scheduled_report_multi_leveled_report_get_time_diff_text(
+    bigip_analytics_device_traffic_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** time-diff. */
+static inline bigip_got
+bigip_analytics_device_traffic_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_device_traffic_scheduled_report_multi_leveled_report object,
+    bigip_analytics_device_traffic_scheduled_report_multi_leveled_report_time_diff *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_device_traffic_scheduled_report_multi_leveled_report_get_time_diff_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value =
+            bigip_analytics_device_traffic_scheduled_report_multi_leveled_report_time_diff_from(
+                text);
+    return got;
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_device_traffic_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_device_traffic_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
 }
 
 // analytics/disk-info/report
@@ -11026,6 +13278,62 @@ static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_device_gr
 static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_device_group_name(
     bigip_analytics_disk_info_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
+}
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_disk_info_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_disk_info_scheduled_report object,
+    bigip_analytics_disk_info_scheduled_report_multi_leveled_report *block, bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/disk-info/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/disk-info/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/disk-info/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_DISK_INFO_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                       \
+    "analytics/disk-info/scheduled-report/multi-leveled-report"
+/** The access to `analytics/disk-info/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_DISK_INFO_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/disk-info/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_disk_info_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_disk_info_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/disk-info/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_disk_info_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_disk_info_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got bigip_analytics_disk_info_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_disk_info_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got
+bigip_analytics_disk_info_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_disk_info_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got
+bigip_analytics_disk_info_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_disk_info_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_disk_info_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_disk_info_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
 }
 
 // analytics/dns-cache-resolver/report
@@ -11599,6 +13907,110 @@ static inline bigip_got bigip_analytics_dns_protocol_scheduled_report_get_smtp_c
     bigip_analytics_dns_protocol_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config", value, error);
 }
+/** email-addresses. */
+static inline bigip_got bigip_analytics_dns_protocol_scheduled_report_get_email_addresses(
+    bigip_analytics_dns_protocol_scheduled_report object,
+    bigip_analytics_dns_protocol_scheduled_report_email_addresses *block, bigip_error **error) {
+    return bigip_model_block(object.object, "email-addresses",
+                             "analytics/dns-protocol/scheduled-report/email-addresses", NULL,
+                             &block->object, error);
+}
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_dns_protocol_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_dns_protocol_scheduled_report object,
+    bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/dns-protocol/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/dns-protocol/scheduled-report/email-addresses
+
+/** The kind `analytics/dns-protocol/scheduled-report/email-addresses`. */
+#define BIGIP_ANALYTICS_DNS_PROTOCOL_SCHEDULED_REPORT_EMAIL_ADDRESSES_KIND                         \
+    "analytics/dns-protocol/scheduled-report/email-addresses"
+/** The access to `analytics/dns-protocol/scheduled-report/email-addresses`: `read`. */
+#define BIGIP_ANALYTICS_DNS_PROTOCOL_SCHEDULED_REPORT_EMAIL_ADDRESSES_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/dns-protocol/scheduled-report/email-addresses`. */
+static inline bool bigip_analytics_dns_protocol_scheduled_report_email_addresses_of(
+    bigip_object any, bigip_analytics_dns_protocol_scheduled_report_email_addresses *object) {
+    return bigip_model_of(any, "analytics/dns-protocol/scheduled-report/email-addresses",
+                          &object->object);
+}
+/** email-address. */
+static inline bigip_got
+bigip_analytics_dns_protocol_scheduled_report_email_addresses_get_email_address(
+    bigip_analytics_dns_protocol_scheduled_report_email_addresses object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "email-address", value, error);
+}
+
+// analytics/dns-protocol/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/dns-protocol/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_DNS_PROTOCOL_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                    \
+    "analytics/dns-protocol/scheduled-report/multi-leveled-report"
+/** The access to `analytics/dns-protocol/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_DNS_PROTOCOL_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/dns-protocol/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/dns-protocol/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. */
+static inline bigip_got
+bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got
+bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** The word of `time-diff`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report_get_time_diff_text(
+    bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** time-diff. */
+static inline bigip_got
+bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report object,
+    bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report_time_diff *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report_get_time_diff_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value =
+            bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report_time_diff_from(text);
+    return got;
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_dns_protocol_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 
 // analytics/dns-rpz/report
 
@@ -11684,6 +14096,107 @@ static inline bigip_got
 bigip_analytics_dns_rpz_report_get_view_by(bigip_analytics_dns_rpz_report object,
                                            const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
+}
+/** drilldown. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_analytics_dns_rpz_report_get_drilldown(
+    bigip_analytics_dns_rpz_report object, const char *name,
+    bigip_analytics_dns_rpz_report_drilldown *block, bigip_error **error) {
+    return bigip_model_block(object.object, "drilldown", "analytics/dns-rpz/report/drilldown", name,
+                             &block->object, error);
+}
+/** drilldown. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_analytics_dns_rpz_report_next_drilldown(bigip_analytics_dns_rpz_report object, size_t *cursor,
+                                              bigip_analytics_dns_rpz_report_drilldown *block,
+                                              bigip_error **error) {
+    return bigip_model_next_block(object.object, "drilldown", "analytics/dns-rpz/report/drilldown",
+                                  cursor, &block->object, error);
+}
+/** order-by. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_analytics_dns_rpz_report_get_order_by(bigip_analytics_dns_rpz_report object, const char *name,
+                                            bigip_analytics_dns_rpz_report_order_by *block,
+                                            bigip_error **error) {
+    return bigip_model_block(object.object, "order-by", "analytics/dns-rpz/report/order-by", name,
+                             &block->object, error);
+}
+/** order-by. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_analytics_dns_rpz_report_next_order_by(bigip_analytics_dns_rpz_report object, size_t *cursor,
+                                             bigip_analytics_dns_rpz_report_order_by *block,
+                                             bigip_error **error) {
+    return bigip_model_next_block(object.object, "order-by", "analytics/dns-rpz/report/order-by",
+                                  cursor, &block->object, error);
+}
+
+// analytics/dns-rpz/report/drilldown
+
+/** The kind `analytics/dns-rpz/report/drilldown`. */
+#define BIGIP_ANALYTICS_DNS_RPZ_REPORT_DRILLDOWN_KIND "analytics/dns-rpz/report/drilldown"
+/** The access to `analytics/dns-rpz/report/drilldown`: `read`. */
+#define BIGIP_ANALYTICS_DNS_RPZ_REPORT_DRILLDOWN_ACCESS "read"
+/** True, and the struct, if an object has the kind `analytics/dns-rpz/report/drilldown`. */
+static inline bool
+bigip_analytics_dns_rpz_report_drilldown_of(bigip_object any,
+                                            bigip_analytics_dns_rpz_report_drilldown *object) {
+    return bigip_model_of(any, "analytics/dns-rpz/report/drilldown", &object->object);
+}
+/** entity. */
+static inline bigip_got
+bigip_analytics_dns_rpz_report_drilldown_get_entity(bigip_analytics_dns_rpz_report_drilldown object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "entity", value, error);
+}
+/** values. */
+static inline bigip_got
+bigip_analytics_dns_rpz_report_drilldown_get_values(bigip_analytics_dns_rpz_report_drilldown object,
+                                                    bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "values", value, error);
+}
+
+// analytics/dns-rpz/report/order-by
+
+/** The kind `analytics/dns-rpz/report/order-by`. */
+#define BIGIP_ANALYTICS_DNS_RPZ_REPORT_ORDER_BY_KIND "analytics/dns-rpz/report/order-by"
+/** The access to `analytics/dns-rpz/report/order-by`: `read`. */
+#define BIGIP_ANALYTICS_DNS_RPZ_REPORT_ORDER_BY_ACCESS "read"
+/** True, and the struct, if an object has the kind `analytics/dns-rpz/report/order-by`. */
+static inline bool
+bigip_analytics_dns_rpz_report_order_by_of(bigip_object any,
+                                           bigip_analytics_dns_rpz_report_order_by *object) {
+    return bigip_model_of(any, "analytics/dns-rpz/report/order-by", &object->object);
+}
+/** The word of `measure`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_dns_rpz_report_order_by_get_measure_text(
+    bigip_analytics_dns_rpz_report_order_by object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "measure", value, error);
+}
+/** measure. */
+static inline bigip_got bigip_analytics_dns_rpz_report_order_by_get_measure(
+    bigip_analytics_dns_rpz_report_order_by object,
+    bigip_analytics_dns_rpz_report_order_by_measure *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_dns_rpz_report_order_by_get_measure_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_dns_rpz_report_order_by_measure_from(text);
+    return got;
+}
+/** The word of `sort-type`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_dns_rpz_report_order_by_get_sort_type_text(
+    bigip_analytics_dns_rpz_report_order_by object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "sort-type", value, error);
+}
+/** sort-type. */
+static inline bigip_got bigip_analytics_dns_rpz_report_order_by_get_sort_type(
+    bigip_analytics_dns_rpz_report_order_by object,
+    bigip_analytics_dns_rpz_report_order_by_sort_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_dns_rpz_report_order_by_get_sort_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_dns_rpz_report_order_by_sort_type_from(text);
+    return got;
 }
 
 // analytics/dns/report
@@ -11976,6 +14489,59 @@ static inline bigip_got bigip_analytics_dns_scheduled_report_get_device_group_na
     bigip_analytics_dns_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_dns_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_dns_scheduled_report object,
+    bigip_analytics_dns_scheduled_report_multi_leveled_report *block, bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/dns/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/dns/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/dns/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_DNS_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                             \
+    "analytics/dns/scheduled-report/multi-leveled-report"
+/** The access to `analytics/dns/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_DNS_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/dns/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_dns_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_dns_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/dns/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got bigip_analytics_dns_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_dns_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got bigip_analytics_dns_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_dns_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got bigip_analytics_dns_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_dns_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got bigip_analytics_dns_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_dns_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_dns_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_dns_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 
 // analytics/dos-l3/report
 
@@ -12258,6 +14824,59 @@ static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_device_group
 static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_device_group_name(
     bigip_analytics_dos_l3_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
+}
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_dos_l3_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_dos_l3_scheduled_report object,
+    bigip_analytics_dos_l3_scheduled_report_multi_leveled_report *block, bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/dos-l3/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/dos-l3/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/dos-l3/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_DOS_L3_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                          \
+    "analytics/dos-l3/scheduled-report/multi-leveled-report"
+/** The access to `analytics/dos-l3/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_DOS_L3_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/dos-l3/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_dos_l3_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_dos_l3_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/dos-l3/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got bigip_analytics_dos_l3_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_dos_l3_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got bigip_analytics_dos_l3_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_dos_l3_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got bigip_analytics_dos_l3_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_dos_l3_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got bigip_analytics_dos_l3_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_dos_l3_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_dos_l3_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_dos_l3_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
 }
 
 // analytics/dos-l7/report
@@ -12884,6 +15503,108 @@ bigip_analytics_fw_nat_report_get_view_by(bigip_analytics_fw_nat_report object, 
                                           bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
 }
+/** drilldown. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_analytics_fw_nat_report_get_drilldown(bigip_analytics_fw_nat_report object, const char *name,
+                                            bigip_analytics_fw_nat_report_drilldown *block,
+                                            bigip_error **error) {
+    return bigip_model_block(object.object, "drilldown", "analytics/fw-nat/report/drilldown", name,
+                             &block->object, error);
+}
+/** drilldown. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_analytics_fw_nat_report_next_drilldown(bigip_analytics_fw_nat_report object, size_t *cursor,
+                                             bigip_analytics_fw_nat_report_drilldown *block,
+                                             bigip_error **error) {
+    return bigip_model_next_block(object.object, "drilldown", "analytics/fw-nat/report/drilldown",
+                                  cursor, &block->object, error);
+}
+/** order-by. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_analytics_fw_nat_report_get_order_by(bigip_analytics_fw_nat_report object, const char *name,
+                                           bigip_analytics_fw_nat_report_order_by *block,
+                                           bigip_error **error) {
+    return bigip_model_block(object.object, "order-by", "analytics/fw-nat/report/order-by", name,
+                             &block->object, error);
+}
+/** order-by. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_analytics_fw_nat_report_next_order_by(bigip_analytics_fw_nat_report object, size_t *cursor,
+                                            bigip_analytics_fw_nat_report_order_by *block,
+                                            bigip_error **error) {
+    return bigip_model_next_block(object.object, "order-by", "analytics/fw-nat/report/order-by",
+                                  cursor, &block->object, error);
+}
+
+// analytics/fw-nat/report/drilldown
+
+/** The kind `analytics/fw-nat/report/drilldown`. */
+#define BIGIP_ANALYTICS_FW_NAT_REPORT_DRILLDOWN_KIND "analytics/fw-nat/report/drilldown"
+/** The access to `analytics/fw-nat/report/drilldown`: `read`. */
+#define BIGIP_ANALYTICS_FW_NAT_REPORT_DRILLDOWN_ACCESS "read"
+/** True, and the struct, if an object has the kind `analytics/fw-nat/report/drilldown`. */
+static inline bool
+bigip_analytics_fw_nat_report_drilldown_of(bigip_object any,
+                                           bigip_analytics_fw_nat_report_drilldown *object) {
+    return bigip_model_of(any, "analytics/fw-nat/report/drilldown", &object->object);
+}
+/** entity. */
+static inline bigip_got
+bigip_analytics_fw_nat_report_drilldown_get_entity(bigip_analytics_fw_nat_report_drilldown object,
+                                                   const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "entity", value, error);
+}
+/** values. */
+static inline bigip_got
+bigip_analytics_fw_nat_report_drilldown_get_values(bigip_analytics_fw_nat_report_drilldown object,
+                                                   bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "values", value, error);
+}
+
+// analytics/fw-nat/report/order-by
+
+/** The kind `analytics/fw-nat/report/order-by`. */
+#define BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_KIND "analytics/fw-nat/report/order-by"
+/** The access to `analytics/fw-nat/report/order-by`: `read`. */
+#define BIGIP_ANALYTICS_FW_NAT_REPORT_ORDER_BY_ACCESS "read"
+/** True, and the struct, if an object has the kind `analytics/fw-nat/report/order-by`. */
+static inline bool
+bigip_analytics_fw_nat_report_order_by_of(bigip_object any,
+                                          bigip_analytics_fw_nat_report_order_by *object) {
+    return bigip_model_of(any, "analytics/fw-nat/report/order-by", &object->object);
+}
+/** The word of `measure`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_fw_nat_report_order_by_get_measure_text(
+    bigip_analytics_fw_nat_report_order_by object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "measure", value, error);
+}
+/** measure. */
+static inline bigip_got bigip_analytics_fw_nat_report_order_by_get_measure(
+    bigip_analytics_fw_nat_report_order_by object,
+    bigip_analytics_fw_nat_report_order_by_measure *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_fw_nat_report_order_by_get_measure_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_fw_nat_report_order_by_measure_from(text);
+    return got;
+}
+/** The word of `sort-type`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_fw_nat_report_order_by_get_sort_type_text(
+    bigip_analytics_fw_nat_report_order_by object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "sort-type", value, error);
+}
+/** sort-type. */
+static inline bigip_got bigip_analytics_fw_nat_report_order_by_get_sort_type(
+    bigip_analytics_fw_nat_report_order_by object,
+    bigip_analytics_fw_nat_report_order_by_sort_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_fw_nat_report_order_by_get_sort_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_fw_nat_report_order_by_sort_type_from(text);
+    return got;
+}
 
 // analytics/fw-nat/scheduled-report
 
@@ -12967,6 +15688,102 @@ static inline bigip_got bigip_analytics_fw_nat_scheduled_report_get_smtp_config(
 static inline bigip_got bigip_analytics_fw_nat_scheduled_report_get_smtp_config_name(
     bigip_analytics_fw_nat_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config", value, error);
+}
+/** email-addresses. */
+static inline bigip_got bigip_analytics_fw_nat_scheduled_report_get_email_addresses(
+    bigip_analytics_fw_nat_scheduled_report object,
+    bigip_analytics_fw_nat_scheduled_report_email_addresses *block, bigip_error **error) {
+    return bigip_model_block(object.object, "email-addresses",
+                             "analytics/fw-nat/scheduled-report/email-addresses", NULL,
+                             &block->object, error);
+}
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_fw_nat_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_fw_nat_scheduled_report object,
+    bigip_analytics_fw_nat_scheduled_report_multi_leveled_report *block, bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/fw-nat/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/fw-nat/scheduled-report/email-addresses
+
+/** The kind `analytics/fw-nat/scheduled-report/email-addresses`. */
+#define BIGIP_ANALYTICS_FW_NAT_SCHEDULED_REPORT_EMAIL_ADDRESSES_KIND                               \
+    "analytics/fw-nat/scheduled-report/email-addresses"
+/** The access to `analytics/fw-nat/scheduled-report/email-addresses`: `read`. */
+#define BIGIP_ANALYTICS_FW_NAT_SCHEDULED_REPORT_EMAIL_ADDRESSES_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/fw-nat/scheduled-report/email-addresses`. */
+static inline bool bigip_analytics_fw_nat_scheduled_report_email_addresses_of(
+    bigip_object any, bigip_analytics_fw_nat_scheduled_report_email_addresses *object) {
+    return bigip_model_of(any, "analytics/fw-nat/scheduled-report/email-addresses",
+                          &object->object);
+}
+/** email-address. */
+static inline bigip_got bigip_analytics_fw_nat_scheduled_report_email_addresses_get_email_address(
+    bigip_analytics_fw_nat_scheduled_report_email_addresses object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "email-address", value, error);
+}
+
+// analytics/fw-nat/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/fw-nat/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_FW_NAT_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                          \
+    "analytics/fw-nat/scheduled-report/multi-leveled-report"
+/** The access to `analytics/fw-nat/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_FW_NAT_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/fw-nat/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_fw_nat_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_fw_nat_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/fw-nat/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got bigip_analytics_fw_nat_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_fw_nat_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. */
+static inline bigip_got bigip_analytics_fw_nat_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_fw_nat_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got bigip_analytics_fw_nat_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_fw_nat_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** The word of `time-diff`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_fw_nat_scheduled_report_multi_leveled_report_get_time_diff_text(
+    bigip_analytics_fw_nat_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** time-diff. */
+static inline bigip_got bigip_analytics_fw_nat_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_fw_nat_scheduled_report_multi_leveled_report object,
+    bigip_analytics_fw_nat_scheduled_report_multi_leveled_report_time_diff *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_fw_nat_scheduled_report_multi_leveled_report_get_time_diff_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_fw_nat_scheduled_report_multi_leveled_report_time_diff_from(text);
+    return got;
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_fw_nat_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_fw_nat_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
 }
 
 // analytics/global-settings
@@ -13632,6 +16449,59 @@ static inline bigip_got bigip_analytics_http_scheduled_report_get_device_group_n
     bigip_analytics_http_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_http_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_http_scheduled_report object,
+    bigip_analytics_http_scheduled_report_multi_leveled_report *block, bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/http/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/http/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/http/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_HTTP_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                            \
+    "analytics/http/scheduled-report/multi-leveled-report"
+/** The access to `analytics/http/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_HTTP_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/http/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_http_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_http_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/http/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got bigip_analytics_http_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_http_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got bigip_analytics_http_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_http_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got bigip_analytics_http_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_http_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got bigip_analytics_http_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_http_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_http_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_http_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 
 // analytics/ip-intelligence/report
 
@@ -13924,6 +16794,66 @@ static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_dev
     bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_ip_intelligence_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_ip_intelligence_scheduled_report object,
+    bigip_analytics_ip_intelligence_scheduled_report_multi_leveled_report *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/ip-intelligence/scheduled-report/multi-leveled-report",
+                             NULL, &block->object, error);
+}
+
+// analytics/ip-intelligence/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/ip-intelligence/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_IP_INTELLIGENCE_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                 \
+    "analytics/ip-intelligence/scheduled-report/multi-leveled-report"
+/** The access to `analytics/ip-intelligence/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_IP_INTELLIGENCE_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/ip-intelligence/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_ip_intelligence_scheduled_report_multi_leveled_report_of(
+    bigip_object any,
+    bigip_analytics_ip_intelligence_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/ip-intelligence/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_ip_intelligence_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_ip_intelligence_scheduled_report_multi_leveled_report object,
+    bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got
+bigip_analytics_ip_intelligence_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_ip_intelligence_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got
+bigip_analytics_ip_intelligence_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_ip_intelligence_scheduled_report_multi_leveled_report object,
+    bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got
+bigip_analytics_ip_intelligence_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_ip_intelligence_scheduled_report_multi_leveled_report object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_ip_intelligence_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_ip_intelligence_scheduled_report_multi_leveled_report object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 
 // analytics/ip-layer/report
 
@@ -14195,6 +17125,61 @@ static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_device_gro
 static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_device_group_name(
     bigip_analytics_ip_layer_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
+}
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_ip_layer_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_ip_layer_scheduled_report object,
+    bigip_analytics_ip_layer_scheduled_report_multi_leveled_report *block, bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/ip-layer/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/ip-layer/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/ip-layer/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_IP_LAYER_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                        \
+    "analytics/ip-layer/scheduled-report/multi-leveled-report"
+/** The access to `analytics/ip-layer/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_IP_LAYER_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/ip-layer/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_ip_layer_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_ip_layer_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/ip-layer/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_ip_layer_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_ip_layer_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got bigip_analytics_ip_layer_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_ip_layer_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got bigip_analytics_ip_layer_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_ip_layer_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got
+bigip_analytics_ip_layer_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_ip_layer_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_ip_layer_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_ip_layer_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
 }
 
 // analytics/lsn-pool/report
@@ -14468,6 +17453,61 @@ static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_device_gro
     bigip_analytics_lsn_pool_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_lsn_pool_scheduled_report object,
+    bigip_analytics_lsn_pool_scheduled_report_multi_leveled_report *block, bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/lsn-pool/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/lsn-pool/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/lsn-pool/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_LSN_POOL_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                        \
+    "analytics/lsn-pool/scheduled-report/multi-leveled-report"
+/** The access to `analytics/lsn-pool/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_LSN_POOL_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/lsn-pool/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_lsn_pool_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_lsn_pool_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/lsn-pool/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_lsn_pool_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_lsn_pool_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_lsn_pool_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_lsn_pool_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got
+bigip_analytics_lsn_pool_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_lsn_pool_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_lsn_pool_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_lsn_pool_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 
 // analytics/memory-per-process/report
 
@@ -14561,6 +17601,123 @@ static inline bigip_got bigip_analytics_memory_per_process_report_get_view_by(
         bigip_analytics_memory_per_process_report_get_view_by_text(object, &text, error);
     if (got == BIGIP_GOT_VALUE)
         *value = bigip_analytics_memory_per_process_report_view_by_from(text);
+    return got;
+}
+/** drilldown. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_analytics_memory_per_process_report_get_drilldown(
+    bigip_analytics_memory_per_process_report object, const char *name,
+    bigip_analytics_memory_per_process_report_drilldown *block, bigip_error **error) {
+    return bigip_model_block(object.object, "drilldown",
+                             "analytics/memory-per-process/report/drilldown", name, &block->object,
+                             error);
+}
+/** drilldown. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_analytics_memory_per_process_report_next_drilldown(
+    bigip_analytics_memory_per_process_report object, size_t *cursor,
+    bigip_analytics_memory_per_process_report_drilldown *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "drilldown",
+                                  "analytics/memory-per-process/report/drilldown", cursor,
+                                  &block->object, error);
+}
+/** order-by. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_analytics_memory_per_process_report_get_order_by(
+    bigip_analytics_memory_per_process_report object, const char *name,
+    bigip_analytics_memory_per_process_report_order_by *block, bigip_error **error) {
+    return bigip_model_block(object.object, "order-by",
+                             "analytics/memory-per-process/report/order-by", name, &block->object,
+                             error);
+}
+/** order-by. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_analytics_memory_per_process_report_next_order_by(
+    bigip_analytics_memory_per_process_report object, size_t *cursor,
+    bigip_analytics_memory_per_process_report_order_by *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "order-by",
+                                  "analytics/memory-per-process/report/order-by", cursor,
+                                  &block->object, error);
+}
+
+// analytics/memory-per-process/report/drilldown
+
+/** The kind `analytics/memory-per-process/report/drilldown`. */
+#define BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_DRILLDOWN_KIND                                   \
+    "analytics/memory-per-process/report/drilldown"
+/** The access to `analytics/memory-per-process/report/drilldown`: `read`. */
+#define BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_DRILLDOWN_ACCESS "read"
+/** True, and the struct, if an object has the kind `analytics/memory-per-process/report/drilldown`.
+ */
+static inline bool bigip_analytics_memory_per_process_report_drilldown_of(
+    bigip_object any, bigip_analytics_memory_per_process_report_drilldown *object) {
+    return bigip_model_of(any, "analytics/memory-per-process/report/drilldown", &object->object);
+}
+/** The word of `entity`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_memory_per_process_report_drilldown_get_entity_text(
+    bigip_analytics_memory_per_process_report_drilldown object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "entity", value, error);
+}
+/** entity. */
+static inline bigip_got bigip_analytics_memory_per_process_report_drilldown_get_entity(
+    bigip_analytics_memory_per_process_report_drilldown object,
+    bigip_analytics_memory_per_process_report_drilldown_entity *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_memory_per_process_report_drilldown_get_entity_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_memory_per_process_report_drilldown_entity_from(text);
+    return got;
+}
+/** values. */
+static inline bigip_got bigip_analytics_memory_per_process_report_drilldown_get_values(
+    bigip_analytics_memory_per_process_report_drilldown object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "values", value, error);
+}
+
+// analytics/memory-per-process/report/order-by
+
+/** The kind `analytics/memory-per-process/report/order-by`. */
+#define BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_ORDER_BY_KIND                                    \
+    "analytics/memory-per-process/report/order-by"
+/** The access to `analytics/memory-per-process/report/order-by`: `read`. */
+#define BIGIP_ANALYTICS_MEMORY_PER_PROCESS_REPORT_ORDER_BY_ACCESS "read"
+/** True, and the struct, if an object has the kind `analytics/memory-per-process/report/order-by`.
+ */
+static inline bool bigip_analytics_memory_per_process_report_order_by_of(
+    bigip_object any, bigip_analytics_memory_per_process_report_order_by *object) {
+    return bigip_model_of(any, "analytics/memory-per-process/report/order-by", &object->object);
+}
+/** The word of `measure`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_memory_per_process_report_order_by_get_measure_text(
+    bigip_analytics_memory_per_process_report_order_by object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "measure", value, error);
+}
+/** measure. */
+static inline bigip_got bigip_analytics_memory_per_process_report_order_by_get_measure(
+    bigip_analytics_memory_per_process_report_order_by object,
+    bigip_analytics_memory_per_process_report_order_by_measure *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_memory_per_process_report_order_by_get_measure_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_memory_per_process_report_order_by_measure_from(text);
+    return got;
+}
+/** The word of `sort-type`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_memory_per_process_report_order_by_get_sort_type_text(
+    bigip_analytics_memory_per_process_report_order_by object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "sort-type", value, error);
+}
+/** sort-type. */
+static inline bigip_got bigip_analytics_memory_per_process_report_order_by_get_sort_type(
+    bigip_analytics_memory_per_process_report_order_by object,
+    bigip_analytics_memory_per_process_report_order_by_sort_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_memory_per_process_report_order_by_get_sort_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_memory_per_process_report_order_by_sort_type_from(text);
     return got;
 }
 
@@ -14834,6 +17991,59 @@ static inline bigip_got bigip_analytics_memory_scheduled_report_get_device_group
 static inline bigip_got bigip_analytics_memory_scheduled_report_get_device_group_name(
     bigip_analytics_memory_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
+}
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_memory_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_memory_scheduled_report object,
+    bigip_analytics_memory_scheduled_report_multi_leveled_report *block, bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/memory/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/memory/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/memory/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_MEMORY_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                          \
+    "analytics/memory/scheduled-report/multi-leveled-report"
+/** The access to `analytics/memory/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_MEMORY_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/memory/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_memory_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_memory_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/memory/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got bigip_analytics_memory_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_memory_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got bigip_analytics_memory_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_memory_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got bigip_analytics_memory_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_memory_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got bigip_analytics_memory_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_memory_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_memory_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_memory_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
 }
 
 // analytics/network/report
@@ -15118,6 +18328,60 @@ static inline bigip_got bigip_analytics_network_scheduled_report_get_device_grou
 static inline bigip_got bigip_analytics_network_scheduled_report_get_device_group_name(
     bigip_analytics_network_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
+}
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_network_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_network_scheduled_report object,
+    bigip_analytics_network_scheduled_report_multi_leveled_report *block, bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/network/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/network/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/network/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_NETWORK_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                         \
+    "analytics/network/scheduled-report/multi-leveled-report"
+/** The access to `analytics/network/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_NETWORK_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/network/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_network_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_network_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/network/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_network_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_network_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got bigip_analytics_network_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_network_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got bigip_analytics_network_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_network_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got bigip_analytics_network_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_network_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_network_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_network_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
 }
 
 // analytics/network/stale-rules
@@ -15468,6 +18732,59 @@ static inline bigip_got bigip_analytics_pem_scheduled_report_get_device_group_na
     bigip_analytics_pem_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_pem_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_pem_scheduled_report object,
+    bigip_analytics_pem_scheduled_report_multi_leveled_report *block, bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/pem/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/pem/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/pem/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_PEM_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                             \
+    "analytics/pem/scheduled-report/multi-leveled-report"
+/** The access to `analytics/pem/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_PEM_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/pem/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_pem_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_pem_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/pem/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got bigip_analytics_pem_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_pem_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got bigip_analytics_pem_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_pem_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got bigip_analytics_pem_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_pem_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got bigip_analytics_pem_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_pem_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_pem_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_pem_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 
 // analytics/pool-traffic/report
 
@@ -15752,6 +19069,65 @@ static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_device
 static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_device_group_name(
     bigip_analytics_pool_traffic_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
+}
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_pool_traffic_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_pool_traffic_scheduled_report object,
+    bigip_analytics_pool_traffic_scheduled_report_multi_leveled_report *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/pool-traffic/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/pool-traffic/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/pool-traffic/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_POOL_TRAFFIC_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                    \
+    "analytics/pool-traffic/scheduled-report/multi-leveled-report"
+/** The access to `analytics/pool-traffic/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_POOL_TRAFFIC_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/pool-traffic/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_pool_traffic_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_pool_traffic_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/pool-traffic/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_pool_traffic_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_pool_traffic_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got
+bigip_analytics_pool_traffic_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_pool_traffic_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got
+bigip_analytics_pool_traffic_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_pool_traffic_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got
+bigip_analytics_pool_traffic_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_pool_traffic_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_pool_traffic_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_pool_traffic_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
 }
 
 // analytics/predefined-report
@@ -16176,6 +19552,61 @@ static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_device_gro
     bigip_analytics_proc_cpu_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_proc_cpu_scheduled_report object,
+    bigip_analytics_proc_cpu_scheduled_report_multi_leveled_report *block, bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/proc-cpu/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/proc-cpu/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/proc-cpu/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_PROC_CPU_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                        \
+    "analytics/proc-cpu/scheduled-report/multi-leveled-report"
+/** The access to `analytics/proc-cpu/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_PROC_CPU_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/proc-cpu/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_proc_cpu_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_proc_cpu_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/proc-cpu/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_proc_cpu_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_proc_cpu_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_proc_cpu_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_proc_cpu_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got
+bigip_analytics_proc_cpu_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_proc_cpu_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_proc_cpu_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_proc_cpu_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 
 // analytics/protocol-inspection/report
 
@@ -16268,6 +19699,123 @@ static inline bigip_got bigip_analytics_protocol_inspection_report_get_view_by(
         bigip_analytics_protocol_inspection_report_get_view_by_text(object, &text, error);
     if (got == BIGIP_GOT_VALUE)
         *value = bigip_analytics_protocol_inspection_report_view_by_from(text);
+    return got;
+}
+/** drilldown. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_analytics_protocol_inspection_report_get_drilldown(
+    bigip_analytics_protocol_inspection_report object, const char *name,
+    bigip_analytics_protocol_inspection_report_drilldown *block, bigip_error **error) {
+    return bigip_model_block(object.object, "drilldown",
+                             "analytics/protocol-inspection/report/drilldown", name, &block->object,
+                             error);
+}
+/** drilldown. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_analytics_protocol_inspection_report_next_drilldown(
+    bigip_analytics_protocol_inspection_report object, size_t *cursor,
+    bigip_analytics_protocol_inspection_report_drilldown *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "drilldown",
+                                  "analytics/protocol-inspection/report/drilldown", cursor,
+                                  &block->object, error);
+}
+/** order-by. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_analytics_protocol_inspection_report_get_order_by(
+    bigip_analytics_protocol_inspection_report object, const char *name,
+    bigip_analytics_protocol_inspection_report_order_by *block, bigip_error **error) {
+    return bigip_model_block(object.object, "order-by",
+                             "analytics/protocol-inspection/report/order-by", name, &block->object,
+                             error);
+}
+/** order-by. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_analytics_protocol_inspection_report_next_order_by(
+    bigip_analytics_protocol_inspection_report object, size_t *cursor,
+    bigip_analytics_protocol_inspection_report_order_by *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "order-by",
+                                  "analytics/protocol-inspection/report/order-by", cursor,
+                                  &block->object, error);
+}
+
+// analytics/protocol-inspection/report/drilldown
+
+/** The kind `analytics/protocol-inspection/report/drilldown`. */
+#define BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_DRILLDOWN_KIND                                  \
+    "analytics/protocol-inspection/report/drilldown"
+/** The access to `analytics/protocol-inspection/report/drilldown`: `read`. */
+#define BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_DRILLDOWN_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/protocol-inspection/report/drilldown`. */
+static inline bool bigip_analytics_protocol_inspection_report_drilldown_of(
+    bigip_object any, bigip_analytics_protocol_inspection_report_drilldown *object) {
+    return bigip_model_of(any, "analytics/protocol-inspection/report/drilldown", &object->object);
+}
+/** The word of `entity`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_protocol_inspection_report_drilldown_get_entity_text(
+    bigip_analytics_protocol_inspection_report_drilldown object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "entity", value, error);
+}
+/** entity. */
+static inline bigip_got bigip_analytics_protocol_inspection_report_drilldown_get_entity(
+    bigip_analytics_protocol_inspection_report_drilldown object,
+    bigip_analytics_protocol_inspection_report_drilldown_entity *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_protocol_inspection_report_drilldown_get_entity_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_protocol_inspection_report_drilldown_entity_from(text);
+    return got;
+}
+/** values. */
+static inline bigip_got bigip_analytics_protocol_inspection_report_drilldown_get_values(
+    bigip_analytics_protocol_inspection_report_drilldown object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "values", value, error);
+}
+
+// analytics/protocol-inspection/report/order-by
+
+/** The kind `analytics/protocol-inspection/report/order-by`. */
+#define BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_ORDER_BY_KIND                                   \
+    "analytics/protocol-inspection/report/order-by"
+/** The access to `analytics/protocol-inspection/report/order-by`: `read`. */
+#define BIGIP_ANALYTICS_PROTOCOL_INSPECTION_REPORT_ORDER_BY_ACCESS "read"
+/** True, and the struct, if an object has the kind `analytics/protocol-inspection/report/order-by`.
+ */
+static inline bool bigip_analytics_protocol_inspection_report_order_by_of(
+    bigip_object any, bigip_analytics_protocol_inspection_report_order_by *object) {
+    return bigip_model_of(any, "analytics/protocol-inspection/report/order-by", &object->object);
+}
+/** The word of `measure`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_protocol_inspection_report_order_by_get_measure_text(
+    bigip_analytics_protocol_inspection_report_order_by object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "measure", value, error);
+}
+/** measure. */
+static inline bigip_got bigip_analytics_protocol_inspection_report_order_by_get_measure(
+    bigip_analytics_protocol_inspection_report_order_by object,
+    bigip_analytics_protocol_inspection_report_order_by_measure *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_protocol_inspection_report_order_by_get_measure_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_protocol_inspection_report_order_by_measure_from(text);
+    return got;
+}
+/** The word of `sort-type`, also one that this version does not know. */
+static inline bigip_got bigip_analytics_protocol_inspection_report_order_by_get_sort_type_text(
+    bigip_analytics_protocol_inspection_report_order_by object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "sort-type", value, error);
+}
+/** sort-type. */
+static inline bigip_got bigip_analytics_protocol_inspection_report_order_by_get_sort_type(
+    bigip_analytics_protocol_inspection_report_order_by object,
+    bigip_analytics_protocol_inspection_report_order_by_sort_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_analytics_protocol_inspection_report_order_by_get_sort_type_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_analytics_protocol_inspection_report_order_by_sort_type_from(text);
     return got;
 }
 
@@ -16568,6 +20116,70 @@ bigip_analytics_protocol_security_http_scheduled_report_get_device_group_name(
     bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
+/** multi-leveled-report. */
+static inline bigip_got
+bigip_analytics_protocol_security_http_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_protocol_security_http_scheduled_report object,
+    bigip_analytics_protocol_security_http_scheduled_report_multi_leveled_report *block,
+    bigip_error **error) {
+    return bigip_model_block(
+        object.object, "multi-leveled-report",
+        "analytics/protocol-security-http/scheduled-report/multi-leveled-report", NULL,
+        &block->object, error);
+}
+
+// analytics/protocol-security-http/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/protocol-security-http/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND          \
+    "analytics/protocol-security-http/scheduled-report/multi-leveled-report"
+/** The access to `analytics/protocol-security-http/scheduled-report/multi-leveled-report`: `read`.
+ */
+#define BIGIP_ANALYTICS_PROTOCOL_SECURITY_HTTP_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/protocol-security-http/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_protocol_security_http_scheduled_report_multi_leveled_report_of(
+    bigip_object any,
+    bigip_analytics_protocol_security_http_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any,
+                          "analytics/protocol-security-http/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_protocol_security_http_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_protocol_security_http_scheduled_report_multi_leveled_report object,
+    bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got
+bigip_analytics_protocol_security_http_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_protocol_security_http_scheduled_report_multi_leveled_report object,
+    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got
+bigip_analytics_protocol_security_http_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_protocol_security_http_scheduled_report_multi_leveled_report object,
+    bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got
+bigip_analytics_protocol_security_http_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_protocol_security_http_scheduled_report_multi_leveled_report object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_protocol_security_http_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_protocol_security_http_scheduled_report_multi_leveled_report object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 
 // analytics/protocol-security/report
 
@@ -16860,6 +20472,66 @@ static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_d
     bigip_analytics_protocol_security_scheduled_report object, const char **value,
     bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
+}
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_protocol_security_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_protocol_security_scheduled_report object,
+    bigip_analytics_protocol_security_scheduled_report_multi_leveled_report *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/protocol-security/scheduled-report/multi-leveled-report",
+                             NULL, &block->object, error);
+}
+
+// analytics/protocol-security/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/protocol-security/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_PROTOCOL_SECURITY_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND               \
+    "analytics/protocol-security/scheduled-report/multi-leveled-report"
+/** The access to `analytics/protocol-security/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_PROTOCOL_SECURITY_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/protocol-security/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_protocol_security_scheduled_report_multi_leveled_report_of(
+    bigip_object any,
+    bigip_analytics_protocol_security_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/protocol-security/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_protocol_security_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_protocol_security_scheduled_report_multi_leveled_report object,
+    bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got
+bigip_analytics_protocol_security_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_protocol_security_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got
+bigip_analytics_protocol_security_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_protocol_security_scheduled_report_multi_leveled_report object,
+    bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got
+bigip_analytics_protocol_security_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_protocol_security_scheduled_report_multi_leveled_report object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_protocol_security_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_protocol_security_scheduled_report_multi_leveled_report object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
 }
 
 // analytics/report
@@ -17275,6 +20947,60 @@ static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_device_grou
     bigip_analytics_sip_dos_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_sip_dos_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_sip_dos_scheduled_report object,
+    bigip_analytics_sip_dos_scheduled_report_multi_leveled_report *block, bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/sip-dos/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/sip-dos/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/sip-dos/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_SIP_DOS_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                         \
+    "analytics/sip-dos/scheduled-report/multi-leveled-report"
+/** The access to `analytics/sip-dos/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_SIP_DOS_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/sip-dos/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_sip_dos_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_sip_dos_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/sip-dos/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_sip_dos_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_sip_dos_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got bigip_analytics_sip_dos_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_sip_dos_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got bigip_analytics_sip_dos_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_sip_dos_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got bigip_analytics_sip_dos_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_sip_dos_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_sip_dos_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_sip_dos_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 
 // analytics/sip/report
 
@@ -17566,6 +21292,59 @@ static inline bigip_got bigip_analytics_sip_scheduled_report_get_device_group_na
     bigip_analytics_sip_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_sip_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_sip_scheduled_report object,
+    bigip_analytics_sip_scheduled_report_multi_leveled_report *block, bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/sip/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/sip/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/sip/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_SIP_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                             \
+    "analytics/sip/scheduled-report/multi-leveled-report"
+/** The access to `analytics/sip/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_SIP_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/sip/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_sip_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_sip_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/sip/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got bigip_analytics_sip_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_sip_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got bigip_analytics_sip_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_sip_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got bigip_analytics_sip_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_sip_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got bigip_analytics_sip_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_sip_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_sip_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_sip_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 
 // analytics/ssl-orchestrator-service-virtual/report
 
@@ -17657,6 +21436,126 @@ static inline bigip_got bigip_analytics_ssl_orchestrator_service_virtual_report_
     bigip_analytics_ssl_orchestrator_service_virtual_report object, const char **value,
     bigip_error **error) {
     return bigip_model_text(object.object, "view-by", value, error);
+}
+/** drilldown. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_analytics_ssl_orchestrator_service_virtual_report_get_drilldown(
+    bigip_analytics_ssl_orchestrator_service_virtual_report object, const char *name,
+    bigip_analytics_ssl_orchestrator_service_virtual_report_drilldown *block, bigip_error **error) {
+    return bigip_model_block(object.object, "drilldown",
+                             "analytics/ssl-orchestrator-service-virtual/report/drilldown", name,
+                             &block->object, error);
+}
+/** drilldown. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_analytics_ssl_orchestrator_service_virtual_report_next_drilldown(
+    bigip_analytics_ssl_orchestrator_service_virtual_report object, size_t *cursor,
+    bigip_analytics_ssl_orchestrator_service_virtual_report_drilldown *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "drilldown",
+                                  "analytics/ssl-orchestrator-service-virtual/report/drilldown",
+                                  cursor, &block->object, error);
+}
+/** order-by. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_analytics_ssl_orchestrator_service_virtual_report_get_order_by(
+    bigip_analytics_ssl_orchestrator_service_virtual_report object, const char *name,
+    bigip_analytics_ssl_orchestrator_service_virtual_report_order_by *block, bigip_error **error) {
+    return bigip_model_block(object.object, "order-by",
+                             "analytics/ssl-orchestrator-service-virtual/report/order-by", name,
+                             &block->object, error);
+}
+/** order-by. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_analytics_ssl_orchestrator_service_virtual_report_next_order_by(
+    bigip_analytics_ssl_orchestrator_service_virtual_report object, size_t *cursor,
+    bigip_analytics_ssl_orchestrator_service_virtual_report_order_by *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "order-by",
+                                  "analytics/ssl-orchestrator-service-virtual/report/order-by",
+                                  cursor, &block->object, error);
+}
+
+// analytics/ssl-orchestrator-service-virtual/report/drilldown
+
+/** The kind `analytics/ssl-orchestrator-service-virtual/report/drilldown`. */
+#define BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_DRILLDOWN_KIND                     \
+    "analytics/ssl-orchestrator-service-virtual/report/drilldown"
+/** The access to `analytics/ssl-orchestrator-service-virtual/report/drilldown`: `read`. */
+#define BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_DRILLDOWN_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/ssl-orchestrator-service-virtual/report/drilldown`. */
+static inline bool bigip_analytics_ssl_orchestrator_service_virtual_report_drilldown_of(
+    bigip_object any, bigip_analytics_ssl_orchestrator_service_virtual_report_drilldown *object) {
+    return bigip_model_of(any, "analytics/ssl-orchestrator-service-virtual/report/drilldown",
+                          &object->object);
+}
+/** entity. */
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_service_virtual_report_drilldown_get_entity(
+    bigip_analytics_ssl_orchestrator_service_virtual_report_drilldown object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "entity", value, error);
+}
+/** values. */
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_service_virtual_report_drilldown_get_values(
+    bigip_analytics_ssl_orchestrator_service_virtual_report_drilldown object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "values", value, error);
+}
+
+// analytics/ssl-orchestrator-service-virtual/report/order-by
+
+/** The kind `analytics/ssl-orchestrator-service-virtual/report/order-by`. */
+#define BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_ORDER_BY_KIND                      \
+    "analytics/ssl-orchestrator-service-virtual/report/order-by"
+/** The access to `analytics/ssl-orchestrator-service-virtual/report/order-by`: `read`. */
+#define BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_REPORT_ORDER_BY_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/ssl-orchestrator-service-virtual/report/order-by`. */
+static inline bool bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_of(
+    bigip_object any, bigip_analytics_ssl_orchestrator_service_virtual_report_order_by *object) {
+    return bigip_model_of(any, "analytics/ssl-orchestrator-service-virtual/report/order-by",
+                          &object->object);
+}
+/** The word of `measure`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_get_measure_text(
+    bigip_analytics_ssl_orchestrator_service_virtual_report_order_by object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "measure", value, error);
+}
+/** measure. */
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_get_measure(
+    bigip_analytics_ssl_orchestrator_service_virtual_report_order_by object,
+    bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_measure *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_get_measure_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value =
+            bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_measure_from(text);
+    return got;
+}
+/** The word of `sort-type`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_get_sort_type_text(
+    bigip_analytics_ssl_orchestrator_service_virtual_report_order_by object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "sort-type", value, error);
+}
+/** sort-type. */
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_get_sort_type(
+    bigip_analytics_ssl_orchestrator_service_virtual_report_order_by object,
+    bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_sort_type *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_get_sort_type_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value =
+            bigip_analytics_ssl_orchestrator_service_virtual_report_order_by_sort_type_from(text);
+    return got;
 }
 
 // analytics/ssl-orchestrator-service-virtual/scheduled-report
@@ -17762,6 +21661,128 @@ bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_get_smtp_confi
     bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report object, const char **value,
     bigip_error **error) {
     return bigip_model_link_name(object.object, "smtp-config", value, error);
+}
+/** email-addresses. */
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_get_email_addresses(
+    bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report object,
+    bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_email_addresses *block,
+    bigip_error **error) {
+    return bigip_model_block(
+        object.object, "email-addresses",
+        "analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses", NULL,
+        &block->object, error);
+}
+/** multi-leveled-report. */
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report object,
+    bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report *block,
+    bigip_error **error) {
+    return bigip_model_block(
+        object.object, "multi-leveled-report",
+        "analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report", NULL,
+        &block->object, error);
+}
+
+// analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses
+
+/** The kind `analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses`. */
+#define BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_SCHEDULED_REPORT_EMAIL_ADDRESSES_KIND     \
+    "analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses"
+/** The access to `analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses`:
+ * `read`. */
+#define BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_SCHEDULED_REPORT_EMAIL_ADDRESSES_ACCESS   \
+    "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses`. */
+static inline bool
+bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_email_addresses_of(
+    bigip_object any,
+    bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_email_addresses *object) {
+    return bigip_model_of(
+        any, "analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses",
+        &object->object);
+}
+/** email-address. */
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_email_addresses_get_email_address(
+    bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_email_addresses object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "email-address", value, error);
+}
+
+// analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND \
+    "analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report"
+/** The access to
+ * `analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SERVICE_VIRTUAL_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS \
+    "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report`. */
+static inline bool
+bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report_of(
+    bigip_object any,
+    bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report
+        *object) {
+    return bigip_model_of(
+        any, "analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report",
+        &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report object,
+    bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. */
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report object,
+    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report object,
+    bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** The word of `time-diff`, also one that this version does not know. */
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report_get_time_diff_text(
+    bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** time-diff. */
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report object,
+    bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report_time_diff
+        *value,
+    bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report_get_time_diff_text(
+            object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value =
+            bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report_time_diff_from(
+                text);
+    return got;
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_ssl_orchestrator_service_virtual_scheduled_report_multi_leveled_report object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
 }
 
 // analytics/ssl-orchestrator/report
@@ -18058,6 +22079,66 @@ static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_de
     bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_ssl_orchestrator_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_ssl_orchestrator_scheduled_report object,
+    bigip_analytics_ssl_orchestrator_scheduled_report_multi_leveled_report *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/ssl-orchestrator/scheduled-report/multi-leveled-report",
+                             NULL, &block->object, error);
+}
+
+// analytics/ssl-orchestrator/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/ssl-orchestrator/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                \
+    "analytics/ssl-orchestrator/scheduled-report/multi-leveled-report"
+/** The access to `analytics/ssl-orchestrator/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_SSL_ORCHESTRATOR_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/ssl-orchestrator/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_ssl_orchestrator_scheduled_report_multi_leveled_report_of(
+    bigip_object any,
+    bigip_analytics_ssl_orchestrator_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/ssl-orchestrator/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_ssl_orchestrator_scheduled_report_multi_leveled_report object,
+    bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_ssl_orchestrator_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_ssl_orchestrator_scheduled_report_multi_leveled_report object,
+    bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_ssl_orchestrator_scheduled_report_multi_leveled_report object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_ssl_orchestrator_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_ssl_orchestrator_scheduled_report_multi_leveled_report object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 
 // analytics/swg-blocked/report
 
@@ -18341,6 +22422,63 @@ static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_device_
 static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_device_group_name(
     bigip_analytics_swg_blocked_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
+}
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_swg_blocked_scheduled_report object,
+    bigip_analytics_swg_blocked_scheduled_report_multi_leveled_report *block, bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/swg-blocked/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/swg-blocked/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/swg-blocked/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_SWG_BLOCKED_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                     \
+    "analytics/swg-blocked/scheduled-report/multi-leveled-report"
+/** The access to `analytics/swg-blocked/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_SWG_BLOCKED_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/swg-blocked/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_swg_blocked_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_swg_blocked_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/swg-blocked/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_swg_blocked_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_swg_blocked_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got bigip_analytics_swg_blocked_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_swg_blocked_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got
+bigip_analytics_swg_blocked_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_swg_blocked_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got
+bigip_analytics_swg_blocked_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_swg_blocked_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_swg_blocked_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_swg_blocked_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
 }
 
 // analytics/swg/report
@@ -18632,6 +22770,59 @@ bigip_analytics_swg_scheduled_report_get_device_group(bigip_analytics_swg_schedu
 static inline bigip_got bigip_analytics_swg_scheduled_report_get_device_group_name(
     bigip_analytics_swg_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
+}
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_swg_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_swg_scheduled_report object,
+    bigip_analytics_swg_scheduled_report_multi_leveled_report *block, bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/swg/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/swg/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/swg/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_SWG_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                             \
+    "analytics/swg/scheduled-report/multi-leveled-report"
+/** The access to `analytics/swg/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_SWG_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/swg/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_swg_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_swg_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/swg/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got bigip_analytics_swg_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_swg_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got bigip_analytics_swg_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_swg_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got bigip_analytics_swg_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_swg_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got bigip_analytics_swg_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_swg_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_swg_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_swg_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
 }
 
 // analytics/system-monitor/report
@@ -19058,6 +23249,65 @@ static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_devic
     bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_tcp_analytics_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_tcp_analytics_scheduled_report object,
+    bigip_analytics_tcp_analytics_scheduled_report_multi_leveled_report *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/tcp-analytics/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/tcp-analytics/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/tcp-analytics/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_TCP_ANALYTICS_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                   \
+    "analytics/tcp-analytics/scheduled-report/multi-leveled-report"
+/** The access to `analytics/tcp-analytics/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_TCP_ANALYTICS_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/tcp-analytics/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_tcp_analytics_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_tcp_analytics_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/tcp-analytics/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_tcp_analytics_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_tcp_analytics_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got
+bigip_analytics_tcp_analytics_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_tcp_analytics_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got
+bigip_analytics_tcp_analytics_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_tcp_analytics_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got
+bigip_analytics_tcp_analytics_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_tcp_analytics_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_tcp_analytics_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_tcp_analytics_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 
 // analytics/tcp/report
 
@@ -19348,6 +23598,59 @@ bigip_analytics_tcp_scheduled_report_get_device_group(bigip_analytics_tcp_schedu
 static inline bigip_got bigip_analytics_tcp_scheduled_report_get_device_group_name(
     bigip_analytics_tcp_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
+}
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_tcp_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_tcp_scheduled_report object,
+    bigip_analytics_tcp_scheduled_report_multi_leveled_report *block, bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/tcp/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/tcp/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/tcp/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_TCP_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                             \
+    "analytics/tcp/scheduled-report/multi-leveled-report"
+/** The access to `analytics/tcp/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_TCP_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/tcp/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_tcp_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_tcp_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/tcp/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got bigip_analytics_tcp_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_tcp_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got bigip_analytics_tcp_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_tcp_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got bigip_analytics_tcp_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_tcp_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got bigip_analytics_tcp_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_tcp_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_tcp_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_tcp_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
 }
 
 // analytics/tmm-dns-zone/report
@@ -19775,6 +24078,70 @@ bigip_analytics_traffic_classification_scheduled_report_get_device_group_name(
     bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
+/** multi-leveled-report. */
+static inline bigip_got
+bigip_analytics_traffic_classification_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_traffic_classification_scheduled_report object,
+    bigip_analytics_traffic_classification_scheduled_report_multi_leveled_report *block,
+    bigip_error **error) {
+    return bigip_model_block(
+        object.object, "multi-leveled-report",
+        "analytics/traffic-classification/scheduled-report/multi-leveled-report", NULL,
+        &block->object, error);
+}
+
+// analytics/traffic-classification/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/traffic-classification/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND          \
+    "analytics/traffic-classification/scheduled-report/multi-leveled-report"
+/** The access to `analytics/traffic-classification/scheduled-report/multi-leveled-report`: `read`.
+ */
+#define BIGIP_ANALYTICS_TRAFFIC_CLASSIFICATION_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/traffic-classification/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_traffic_classification_scheduled_report_multi_leveled_report_of(
+    bigip_object any,
+    bigip_analytics_traffic_classification_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any,
+                          "analytics/traffic-classification/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_traffic_classification_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_traffic_classification_scheduled_report_multi_leveled_report object,
+    bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got
+bigip_analytics_traffic_classification_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_traffic_classification_scheduled_report_multi_leveled_report object,
+    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got
+bigip_analytics_traffic_classification_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_traffic_classification_scheduled_report_multi_leveled_report object,
+    bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got
+bigip_analytics_traffic_classification_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_traffic_classification_scheduled_report_multi_leveled_report object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got
+bigip_analytics_traffic_classification_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_traffic_classification_scheduled_report_multi_leveled_report object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 
 // analytics/udp/report
 
@@ -20065,6 +24432,59 @@ bigip_analytics_udp_scheduled_report_get_device_group(bigip_analytics_udp_schedu
 static inline bigip_got bigip_analytics_udp_scheduled_report_get_device_group_name(
     bigip_analytics_udp_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
+}
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_udp_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_udp_scheduled_report object,
+    bigip_analytics_udp_scheduled_report_multi_leveled_report *block, bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/udp/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/udp/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/udp/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_UDP_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                             \
+    "analytics/udp/scheduled-report/multi-leveled-report"
+/** The access to `analytics/udp/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_UDP_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/udp/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_udp_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_udp_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/udp/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got bigip_analytics_udp_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_udp_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got bigip_analytics_udp_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_udp_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got bigip_analytics_udp_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_udp_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got bigip_analytics_udp_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_udp_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_udp_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_udp_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
 }
 
 // analytics/uri-type
@@ -20397,6 +24817,59 @@ static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_device_group_n
     bigip_analytics_vcmp_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
 }
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_vcmp_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_vcmp_scheduled_report object,
+    bigip_analytics_vcmp_scheduled_report_multi_leveled_report *block, bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/vcmp/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/vcmp/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/vcmp/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_VCMP_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                            \
+    "analytics/vcmp/scheduled-report/multi-leveled-report"
+/** The access to `analytics/vcmp/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_VCMP_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/vcmp/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_vcmp_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_vcmp_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/vcmp/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got bigip_analytics_vcmp_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_vcmp_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got bigip_analytics_vcmp_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_vcmp_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got bigip_analytics_vcmp_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_vcmp_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got bigip_analytics_vcmp_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_vcmp_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_vcmp_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_vcmp_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
+}
 
 // analytics/virtual/report
 
@@ -20669,6 +25142,60 @@ static inline bigip_got bigip_analytics_virtual_scheduled_report_get_device_grou
 static inline bigip_got bigip_analytics_virtual_scheduled_report_get_device_group_name(
     bigip_analytics_virtual_scheduled_report object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "device-group", value, error);
+}
+/** multi-leveled-report. */
+static inline bigip_got bigip_analytics_virtual_scheduled_report_get_multi_leveled_report(
+    bigip_analytics_virtual_scheduled_report object,
+    bigip_analytics_virtual_scheduled_report_multi_leveled_report *block, bigip_error **error) {
+    return bigip_model_block(object.object, "multi-leveled-report",
+                             "analytics/virtual/scheduled-report/multi-leveled-report", NULL,
+                             &block->object, error);
+}
+
+// analytics/virtual/scheduled-report/multi-leveled-report
+
+/** The kind `analytics/virtual/scheduled-report/multi-leveled-report`. */
+#define BIGIP_ANALYTICS_VIRTUAL_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_KIND                         \
+    "analytics/virtual/scheduled-report/multi-leveled-report"
+/** The access to `analytics/virtual/scheduled-report/multi-leveled-report`: `read`. */
+#define BIGIP_ANALYTICS_VIRTUAL_SCHEDULED_REPORT_MULTI_LEVELED_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `analytics/virtual/scheduled-report/multi-leveled-report`. */
+static inline bool bigip_analytics_virtual_scheduled_report_multi_leveled_report_of(
+    bigip_object any, bigip_analytics_virtual_scheduled_report_multi_leveled_report *object) {
+    return bigip_model_of(any, "analytics/virtual/scheduled-report/multi-leveled-report",
+                          &object->object);
+}
+/** chart-path. */
+static inline bigip_got
+bigip_analytics_virtual_scheduled_report_multi_leveled_report_get_chart_path(
+    bigip_analytics_virtual_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "chart-path", value, error);
+}
+/** limit. Default: `10`. */
+static inline bigip_got bigip_analytics_virtual_scheduled_report_multi_leveled_report_get_limit(
+    bigip_analytics_virtual_scheduled_report_multi_leveled_report object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "limit", value, error);
+}
+/** measures. */
+static inline bigip_got bigip_analytics_virtual_scheduled_report_multi_leveled_report_get_measures(
+    bigip_analytics_virtual_scheduled_report_multi_leveled_report object, bigip_texts *value,
+    bigip_error **error) {
+    return bigip_model_texts(object.object, "measures", value, error);
+}
+/** time-diff. Default: `0`. */
+static inline bigip_got bigip_analytics_virtual_scheduled_report_multi_leveled_report_get_time_diff(
+    bigip_analytics_virtual_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "time-diff", value, error);
+}
+/** view-by. */
+static inline bigip_got bigip_analytics_virtual_scheduled_report_multi_leveled_report_get_view_by(
+    bigip_analytics_virtual_scheduled_report_multi_leveled_report object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "view-by", value, error);
 }
 
 #ifdef __cplusplus

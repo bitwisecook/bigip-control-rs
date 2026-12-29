@@ -290,6 +290,39 @@ public final class LsnPool extends TypedObject implements Named<LsnPool> {
         return readList("members", text -> ValueOrText.parse(text, Network::parse));
     }
 
+    /**
+     * pcp.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LsnPoolPcp> pcp() {
+        return readBlock("pcp", LsnPoolPcp.class);
+    }
+
+    /**
+     * persistence.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LsnPoolPersistence> persistence() {
+        return readBlock("persistence", LsnPoolPersistence.class);
+    }
+
+    /**
+     * port-block-allocation.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LsnPoolPortBlockAllocation> portBlockAllocation() {
+        return readBlock("port-block-allocation", LsnPoolPortBlockAllocation.class);
+    }
+
     /** The words of <code>inbound-connections</code>. */
     public enum InboundConnections implements Word {
         /** <code>automatic</code>. */

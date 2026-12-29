@@ -145,6 +145,50 @@ func (o IlxPlugin) Extensions() (Parts[IlxPluginExtension], error) {
 	return partsOf[IlxPluginExtension](o.node, "extensions")
 }
 
+// Directories returns directories. directories.
+func (o IlxPlugin) Directories() (IlxPluginDirectories, error) {
+	return blockOf[IlxPluginDirectories](o.node, "directories")
+}
+
+// Files returns files. files.
+func (o IlxPlugin) Files() (IlxPluginFiles, error) { return blockOf[IlxPluginFiles](o.node, "files") }
+
+// IlxPluginDirectories is an object of the kind ilx/plugin/directories.
+//
+// ilx/plugin/directories.
+//
+// Kind ilx/plugin/directories. Access: read.
+type IlxPluginDirectories struct{ node }
+
+// KindIlxPluginDirectories is the kind of [IlxPluginDirectories], for a load.
+const KindIlxPluginDirectories = "ilx/plugin/directories"
+
+// Kind returns ilx/plugin/directories.
+func (IlxPluginDirectories) Kind() string { return KindIlxPluginDirectories }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o IlxPluginDirectories) Ref() Ref[IlxPluginDirectories] {
+	return Ref[IlxPluginDirectories]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [IlxPluginDirectories.AppService] with its state.
+func (o IlxPluginDirectories) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o IlxPluginDirectories) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// DirectoryNames returns directory-names. directory-names. The device sets it.
+func (o IlxPluginDirectories) DirectoryNames() (string, error) {
+	return text(o.node, "directory-names")
+}
+
+// FileNames returns file-names. file-names. The device sets it.
+func (o IlxPluginDirectories) FileNames() (string, error) { return text(o.node, "file-names") }
+
 // IlxPluginExtensionConcurrencyMode is a word of the method ConcurrencyMode of [IlxPluginExtension]. A device of a later version
 // can give another word.
 type IlxPluginExtensionConcurrencyMode string
@@ -268,6 +312,36 @@ func (o IlxPluginExtension) LogPublisher() (SysLogConfigPublisher, error) {
 	return o.LogPublisherLink().Get()
 }
 
+// IlxPluginFiles is an object of the kind ilx/plugin/files.
+//
+// ilx/plugin/files.
+//
+// Kind ilx/plugin/files. Access: read.
+type IlxPluginFiles struct{ node }
+
+// KindIlxPluginFiles is the kind of [IlxPluginFiles], for a load.
+const KindIlxPluginFiles = "ilx/plugin/files"
+
+// Kind returns ilx/plugin/files.
+func (IlxPluginFiles) Kind() string { return KindIlxPluginFiles }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o IlxPluginFiles) Ref() Ref[IlxPluginFiles] { return Ref[IlxPluginFiles]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [IlxPluginFiles.AppService] with its state.
+func (o IlxPluginFiles) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o IlxPluginFiles) AppService() (SysApplicationService, error) { return o.AppServiceLink().Get() }
+
+// DirectoryNames returns directory-names. directory-names. The device sets it.
+func (o IlxPluginFiles) DirectoryNames() (string, error) { return text(o.node, "directory-names") }
+
+// FileNames returns file-names. file-names. The device sets it.
+func (o IlxPluginFiles) FileNames() (string, error) { return text(o.node, "file-names") }
+
 // IlxWorkspace is an object of the kind ilx/workspace.
 //
 // ilx/workspace.
@@ -347,3 +421,98 @@ func (o IlxWorkspace) NodeVersion() (string, error) { return text(o.node, "node-
 
 // Rule returns rule. rule.
 func (o IlxWorkspace) Rule() (string, error) { return text(o.node, "rule") }
+
+// Extensions returns extensions. extensions.
+func (o IlxWorkspace) Extensions() (IlxWorkspaceExtensions, error) {
+	return blockOf[IlxWorkspaceExtensions](o.node, "extensions")
+}
+
+// Files returns files. files.
+func (o IlxWorkspace) Files() (IlxWorkspaceFiles, error) {
+	return blockOf[IlxWorkspaceFiles](o.node, "files")
+}
+
+// Rules returns rules. rules.
+func (o IlxWorkspace) Rules() (IlxWorkspaceRules, error) {
+	return blockOf[IlxWorkspaceRules](o.node, "rules")
+}
+
+// IlxWorkspaceExtensions is an object of the kind ilx/workspace/extensions.
+//
+// ilx/workspace/extensions.
+//
+// Kind ilx/workspace/extensions. Access: read.
+type IlxWorkspaceExtensions struct{ node }
+
+// KindIlxWorkspaceExtensions is the kind of [IlxWorkspaceExtensions], for a load.
+const KindIlxWorkspaceExtensions = "ilx/workspace/extensions"
+
+// Kind returns ilx/workspace/extensions.
+func (IlxWorkspaceExtensions) Kind() string { return KindIlxWorkspaceExtensions }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o IlxWorkspaceExtensions) Ref() Ref[IlxWorkspaceExtensions] {
+	return Ref[IlxWorkspaceExtensions]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [IlxWorkspaceExtensions.AppService] with its state.
+func (o IlxWorkspaceExtensions) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o IlxWorkspaceExtensions) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// IlxWorkspaceFiles is an object of the kind ilx/workspace/files.
+//
+// ilx/workspace/files.
+//
+// Kind ilx/workspace/files. Access: read.
+type IlxWorkspaceFiles struct{ node }
+
+// KindIlxWorkspaceFiles is the kind of [IlxWorkspaceFiles], for a load.
+const KindIlxWorkspaceFiles = "ilx/workspace/files"
+
+// Kind returns ilx/workspace/files.
+func (IlxWorkspaceFiles) Kind() string { return KindIlxWorkspaceFiles }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o IlxWorkspaceFiles) Ref() Ref[IlxWorkspaceFiles] { return Ref[IlxWorkspaceFiles]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [IlxWorkspaceFiles.AppService] with its state.
+func (o IlxWorkspaceFiles) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o IlxWorkspaceFiles) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// IlxWorkspaceRules is an object of the kind ilx/workspace/rules.
+//
+// ilx/workspace/rules.
+//
+// Kind ilx/workspace/rules. Access: read.
+type IlxWorkspaceRules struct{ node }
+
+// KindIlxWorkspaceRules is the kind of [IlxWorkspaceRules], for a load.
+const KindIlxWorkspaceRules = "ilx/workspace/rules"
+
+// Kind returns ilx/workspace/rules.
+func (IlxWorkspaceRules) Kind() string { return KindIlxWorkspaceRules }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o IlxWorkspaceRules) Ref() Ref[IlxWorkspaceRules] { return Ref[IlxWorkspaceRules]{o.NativeKey()} }
+
+// AppServiceLink returns the link of [IlxWorkspaceRules.AppService] with its state.
+func (o IlxWorkspaceRules) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o IlxWorkspaceRules) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}

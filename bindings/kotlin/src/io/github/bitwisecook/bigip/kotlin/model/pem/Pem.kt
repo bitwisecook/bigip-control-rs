@@ -22,7 +22,11 @@ import io.github.bitwisecook.bigip.model.Named
 import io.github.bitwisecook.bigip.model.Network
 import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.pem.ForwardingEndpoint
+import io.github.bitwisecook.bigip.model.pem.ForwardingEndpointPersistence
+import io.github.bitwisecook.bigip.model.pem.ForwardingEndpointPersistenceHashSettings
 import io.github.bitwisecook.bigip.model.pem.GlobalSettingsAnalytics
+import io.github.bitwisecook.bigip.model.pem.GlobalSettingsAnalyticsLogging
+import io.github.bitwisecook.bigip.model.pem.GlobalSettingsAnalyticsLoggingHsl
 import io.github.bitwisecook.bigip.model.pem.GlobalSettingsGx
 import io.github.bitwisecook.bigip.model.pem.GlobalSettingsHslFlow
 import io.github.bitwisecook.bigip.model.pem.GlobalSettingsHslReport
@@ -31,23 +35,68 @@ import io.github.bitwisecook.bigip.model.pem.GlobalSettingsPolicy
 import io.github.bitwisecook.bigip.model.pem.GlobalSettingsQuotaMgmt
 import io.github.bitwisecook.bigip.model.pem.GlobalSettingsSessionMgmtAttributes
 import io.github.bitwisecook.bigip.model.pem.GlobalSettingsSubscriberActivityLog
+import io.github.bitwisecook.bigip.model.pem.GlobalSettingsSubscriberActivityLogDynamicSubscriberId
+import io.github.bitwisecook.bigip.model.pem.GlobalSettingsSubscriberActivityLogSubscriberIpAddress
 import io.github.bitwisecook.bigip.model.pem.InterceptionEndpoint
 import io.github.bitwisecook.bigip.model.pem.Irule
+import io.github.bitwisecook.bigip.model.pem.IruleMetadata
 import io.github.bitwisecook.bigip.model.pem.Listener
 import io.github.bitwisecook.bigip.model.pem.Policy
 import io.github.bitwisecook.bigip.model.pem.PolicyRule
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleClassificationFilter
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleDtosTethering
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleDtosTetheringReport
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleDtosTetheringReportDest
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleDtosTetheringReportDestHsl
 import io.github.bitwisecook.bigip.model.pem.PolicyRuleFlowInfoFilter
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleForwarding
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleHttpRedirect
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleInsertContent
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleModifyHttpHdr
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleQoeReporting
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleQoeReportingDest
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleQoeReportingDestHsl
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleQuota
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleRanCongestion
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleRanCongestionReport
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleRanCongestionReportDest
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleRanCongestionReportDestHsl
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleReporting
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleReportingDest
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleReportingDestGx
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleReportingDestHsl
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleReportingDestRadiusAccounting
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleReportingDestSd
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleReportingTransaction
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleReportingTransactionHttp
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleReportingVolume
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleSfcAction
+import io.github.bitwisecook.bigip.model.pem.PolicyRuleUrlCategorizationFilter
 import io.github.bitwisecook.bigip.model.pem.ProfileDiameterEndpoint
+import io.github.bitwisecook.bigip.model.pem.ProfileDiameterEndpointFatalGraceTime
 import io.github.bitwisecook.bigip.model.pem.ProfileRadiusAaa
 import io.github.bitwisecook.bigip.model.pem.ProfileSpm
 import io.github.bitwisecook.bigip.model.pem.ProfileSubscriberMgmt
+import io.github.bitwisecook.bigip.model.pem.ProfileSubscriberMgmtDhcpLeaseQuery
 import io.github.bitwisecook.bigip.model.pem.ProtocolDiameterAvp
 import io.github.bitwisecook.bigip.model.pem.ProtocolProfileGx
+import io.github.bitwisecook.bigip.model.pem.ProtocolProfileGxMessage
+import io.github.bitwisecook.bigip.model.pem.ProtocolProfileGxMessageAvp
+import io.github.bitwisecook.bigip.model.pem.ProtocolProfileGxSubscriberId
 import io.github.bitwisecook.bigip.model.pem.ProtocolProfileRadius
+import io.github.bitwisecook.bigip.model.pem.ProtocolProfileRadiusMessage
+import io.github.bitwisecook.bigip.model.pem.ProtocolProfileRadiusMessageAvp
+import io.github.bitwisecook.bigip.model.pem.ProtocolProfileRadiusSubscriberId
 import io.github.bitwisecook.bigip.model.pem.ProtocolRadiusAvp
 import io.github.bitwisecook.bigip.model.pem.QuotaMgmtRatingGroup
+import io.github.bitwisecook.bigip.model.pem.QuotaMgmtRatingGroupDefaultQuota
+import io.github.bitwisecook.bigip.model.pem.QuotaMgmtRatingGroupDefaultQuotaTime
+import io.github.bitwisecook.bigip.model.pem.QuotaMgmtRatingGroupDefaultQuotaVolume
+import io.github.bitwisecook.bigip.model.pem.QuotaMgmtRatingGroupInitialQuotaRequest
+import io.github.bitwisecook.bigip.model.pem.QuotaMgmtRatingGroupInitialQuotaRequestVolume
 import io.github.bitwisecook.bigip.model.pem.ReportingFormatScript
 import io.github.bitwisecook.bigip.model.pem.ServiceChainEndpoint
+import io.github.bitwisecook.bigip.model.pem.ServiceChainEndpointServiceEndpoint
 import io.github.bitwisecook.bigip.model.pem.Sessiondb
 import io.github.bitwisecook.bigip.model.pem.SfcMetadataFormat
 import io.github.bitwisecook.bigip.model.pem.SfcMetadataFormatEdit
@@ -107,6 +156,43 @@ val ForwardingEndpoint.translateAddress: Boolean?
 val ForwardingEndpoint.translateService: Boolean?
     get() = translateService().orElse(null)
 
+/** persistence. */
+val ForwardingEndpoint.persistence: ForwardingEndpointPersistence?
+    get() = persistence().orElse(null)
+
+/** fallback. Default: `disabled`. */
+val ForwardingEndpointPersistence.fallback: ForwardingEndpointPersistence.Fallback?
+    get() = fallback().orElse(null)
+
+/** type. Default: `disabled`. */
+val ForwardingEndpointPersistence.type: ForwardingEndpointPersistence.Type?
+    get() = type().orElse(null)
+
+/** hash-settings. */
+val ForwardingEndpointPersistence.hashSettings: ForwardingEndpointPersistenceHashSettings?
+    get() = hashSettings().orElse(null)
+
+/** algorithm. Default: `carp`. */
+val ForwardingEndpointPersistenceHashSettings.algorithm: String?
+    get() = algorithm().orElse(null)
+
+/** length. Default: `1024`. */
+val ForwardingEndpointPersistenceHashSettings.length: Long?
+    get() = length().orNull()
+
+/** offset. Default: `0`. */
+val ForwardingEndpointPersistenceHashSettings.offset: Long?
+    get() = offset().orNull()
+
+/** source. Default: `uri`. */
+val ForwardingEndpointPersistenceHashSettings.source:
+    ForwardingEndpointPersistenceHashSettings.Source?
+    get() = source().orElse(null)
+
+/** tcl-value. */
+val ForwardingEndpointPersistenceHashSettings.tclValue: String?
+    get() = tclValue().orElse(null)
+
 /** mode. Default: `disabled`. */
 val GlobalSettingsAnalytics.mode: Boolean?
     get() = mode().orElse(null)
@@ -114,6 +200,18 @@ val GlobalSettingsAnalytics.mode: Boolean?
 /** subscriber-aware. Default: `disabled`. */
 val GlobalSettingsAnalytics.subscriberAware: Boolean?
     get() = subscriberAware().orElse(null)
+
+/** logging. */
+val GlobalSettingsAnalytics.logging: GlobalSettingsAnalyticsLogging?
+    get() = logging().orElse(null)
+
+/** hsl. */
+val GlobalSettingsAnalyticsLogging.hsl: GlobalSettingsAnalyticsLoggingHsl?
+    get() = hsl().orElse(null)
+
+/** endpoint-id. */
+val GlobalSettingsAnalyticsLoggingHsl.endpointId: String?
+    get() = endpointId().orElse(null)
 
 /** gx-immediate-reporting. */
 val GlobalSettingsGx.gxImmediateReporting: Boolean?
@@ -189,6 +287,52 @@ val GlobalSettingsSubscriberActivityLog.publisherLink:
 val GlobalSettingsSubscriberActivityLog.staticSubscriberIds: Links<Subscriber>
     get() = staticSubscriberIds()
 
+/** dynamic-subscriber-ids. */
+val GlobalSettingsSubscriberActivityLog.dynamicSubscriberIds:
+    Map<String, GlobalSettingsSubscriberActivityLogDynamicSubscriberId>
+    get() = dynamicSubscriberIds()
+
+/** subscriber-ip-addresses. */
+val GlobalSettingsSubscriberActivityLog.subscriberIpAddresses:
+    Map<String, GlobalSettingsSubscriberActivityLogSubscriberIpAddress>
+    get() = subscriberIpAddresses()
+
+/** app-service. */
+val GlobalSettingsSubscriberActivityLogDynamicSubscriberId.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val GlobalSettingsSubscriberActivityLogDynamicSubscriberId.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** description. */
+val GlobalSettingsSubscriberActivityLogDynamicSubscriberId.description: String?
+    get() = description().orElse(null)
+
+/** globals. */
+val GlobalSettingsSubscriberActivityLogDynamicSubscriberId.globals: String?
+    get() = globals().orElse(null)
+
+/** app-service. */
+val GlobalSettingsSubscriberActivityLogSubscriberIpAddress.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val GlobalSettingsSubscriberActivityLogSubscriberIpAddress.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** description. */
+val GlobalSettingsSubscriberActivityLogSubscriberIpAddress.description: String?
+    get() = description().orElse(null)
+
+/** globals. */
+val GlobalSettingsSubscriberActivityLogSubscriberIpAddress.globals: String?
+    get() = globals().orElse(null)
+
 /** app-service. */
 val InterceptionEndpoint.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
@@ -237,6 +381,26 @@ val Irule.priority: String?
 /** when. */
 val Irule.when_: String?
     get() = `when`().orElse(null)
+
+/** metadata. */
+val Irule.metadata: IruleMetadata?
+    get() = metadata().orElse(null)
+
+/** app-service. */
+val IruleMetadata.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val IruleMetadata.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** persist. Default: `true`. */
+val IruleMetadata.persist: String?
+    get() = persist().orElse(null)
+
+/** value. */
+val IruleMetadata.value: String?
+    get() = value().orElse(null)
 
 /** app-service. */
 val Listener.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -384,6 +548,110 @@ val PolicyRule.tcpOptimizationUplink: String?
 val PolicyRule.flowInfoFilters: Map<String, PolicyRuleFlowInfoFilter>
     get() = flowInfoFilters()
 
+/** dtos-tethering. */
+val PolicyRule.dtosTethering: PolicyRuleDtosTethering?
+    get() = dtosTethering().orElse(null)
+
+/** forwarding. */
+val PolicyRule.forwarding: PolicyRuleForwarding?
+    get() = forwarding().orElse(null)
+
+/** http-redirect. */
+val PolicyRule.httpRedirect: PolicyRuleHttpRedirect?
+    get() = httpRedirect().orElse(null)
+
+/** insert-content. */
+val PolicyRule.insertContent: PolicyRuleInsertContent?
+    get() = insertContent().orElse(null)
+
+/** modify-http-hdr. */
+val PolicyRule.modifyHttpHdr: PolicyRuleModifyHttpHdr?
+    get() = modifyHttpHdr().orElse(null)
+
+/** qoe-reporting. */
+val PolicyRule.qoeReporting: PolicyRuleQoeReporting?
+    get() = qoeReporting().orElse(null)
+
+/** quota. */
+val PolicyRule.quota: PolicyRuleQuota?
+    get() = quota().orElse(null)
+
+/** ran-congestion. */
+val PolicyRule.ranCongestion: PolicyRuleRanCongestion?
+    get() = ranCongestion().orElse(null)
+
+/** reporting. */
+val PolicyRule.reporting: PolicyRuleReporting?
+    get() = reporting().orElse(null)
+
+/** classification-filters. */
+val PolicyRule.classificationFilters: Map<String, PolicyRuleClassificationFilter>
+    get() = classificationFilters()
+
+/** url-categorization-filters. */
+val PolicyRule.urlCategorizationFilters: Map<String, PolicyRuleUrlCategorizationFilter>
+    get() = urlCategorizationFilters()
+
+/** sfc-action. */
+val PolicyRule.sfcAction: PolicyRuleSfcAction?
+    get() = sfcAction().orElse(null)
+
+/** app-service. */
+val PolicyRuleClassificationFilter.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PolicyRuleClassificationFilter.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** application. */
+val PolicyRuleClassificationFilter.application: String?
+    get() = application().orElse(null)
+
+/** category. */
+val PolicyRuleClassificationFilter.category: String?
+    get() = category().orElse(null)
+
+/** operation. Default: `match`. */
+val PolicyRuleClassificationFilter.operation: PolicyRuleClassificationFilter.Operation?
+    get() = operation().orElse(null)
+
+/** dtos-detect. Default: `disabled`. */
+val PolicyRuleDtosTethering.dtosDetect: Boolean?
+    get() = dtosDetect().orElse(null)
+
+/** tethering-detect. Default: `disabled`. */
+val PolicyRuleDtosTethering.tetheringDetect: Boolean?
+    get() = tetheringDetect().orElse(null)
+
+/** report. */
+val PolicyRuleDtosTethering.report: PolicyRuleDtosTetheringReport?
+    get() = report().orElse(null)
+
+/** dest. */
+val PolicyRuleDtosTetheringReport.dest: PolicyRuleDtosTetheringReportDest?
+    get() = dest().orElse(null)
+
+/** hsl. */
+val PolicyRuleDtosTetheringReportDest.hsl: PolicyRuleDtosTetheringReportDestHsl?
+    get() = hsl().orElse(null)
+
+/** format-script. */
+val PolicyRuleDtosTetheringReportDestHsl.formatScript: String?
+    get() = formatScript().orElse(null)
+
+/** publisher. */
+val PolicyRuleDtosTetheringReportDestHsl.publisher:
+    io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
+    get() = publisher().orElse(null)
+
+/** The link of [publisher], with the name of its target. It does not follow the link. */
+val PolicyRuleDtosTetheringReportDestHsl.publisherLink:
+    Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = publisherLink().orElse(null)
+
 /** app-service. */
 val PolicyRuleFlowInfoFilter.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
@@ -440,6 +708,272 @@ val PolicyRuleFlowInfoFilter.srcPort: Long?
 /** ecn-detection. */
 val PolicyRuleFlowInfoFilter.ecnDetection: Boolean?
     get() = ecnDetection().orElse(null)
+
+/** endpoint. */
+val PolicyRuleForwarding.endpoint: String?
+    get() = endpoint().orElse(null)
+
+/** fallback-action. Default: `drop`. */
+val PolicyRuleForwarding.fallbackAction: PolicyRuleForwarding.FallbackAction?
+    get() = fallbackAction().orElse(null)
+
+/** icap-type. Default: `none`. */
+val PolicyRuleForwarding.icapType: PolicyRuleForwarding.IcapType?
+    get() = icapType().orElse(null)
+
+/** internal-virtual. */
+val PolicyRuleForwarding.internalVirtual: String?
+    get() = internalVirtual().orElse(null)
+
+/** type. Default: `none`. */
+val PolicyRuleForwarding.type: PolicyRuleForwarding.Type?
+    get() = type().orElse(null)
+
+/** fallback-action. Default: `drop`. */
+val PolicyRuleHttpRedirect.fallbackAction: PolicyRuleHttpRedirect.FallbackAction?
+    get() = fallbackAction().orElse(null)
+
+/** redirect-url. */
+val PolicyRuleHttpRedirect.redirectUrl: String?
+    get() = redirectUrl().orElse(null)
+
+/** duration. */
+val PolicyRuleInsertContent.duration: Long?
+    get() = duration().orNull()
+
+/** frequency. Default: `always`. */
+val PolicyRuleInsertContent.frequency: PolicyRuleInsertContent.Frequency?
+    get() = frequency().orElse(null)
+
+/** position. Default: `append`. */
+val PolicyRuleInsertContent.position: PolicyRuleInsertContent.Position?
+    get() = position().orElse(null)
+
+/** tag-name. */
+val PolicyRuleInsertContent.tagName: String?
+    get() = tagName().orElse(null)
+
+/** value-content. */
+val PolicyRuleInsertContent.valueContent: String?
+    get() = valueContent().orElse(null)
+
+/** value-type. Default: `string`. */
+val PolicyRuleInsertContent.valueType: String?
+    get() = valueType().orElse(null)
+
+/** name. */
+val PolicyRuleModifyHttpHdr.nameValue: String?
+    get() = nameValue().orElse(null)
+
+/** operation. Default: `none`. */
+val PolicyRuleModifyHttpHdr.operation: PolicyRuleModifyHttpHdr.Operation?
+    get() = operation().orElse(null)
+
+/** value-content. */
+val PolicyRuleModifyHttpHdr.valueContent: String?
+    get() = valueContent().orElse(null)
+
+/** value-type. Default: `string`. */
+val PolicyRuleModifyHttpHdr.valueType: String?
+    get() = valueType().orElse(null)
+
+/** dest. */
+val PolicyRuleQoeReporting.dest: PolicyRuleQoeReportingDest?
+    get() = dest().orElse(null)
+
+/** hsl. */
+val PolicyRuleQoeReportingDest.hsl: PolicyRuleQoeReportingDestHsl?
+    get() = hsl().orElse(null)
+
+/** format-script. */
+val PolicyRuleQoeReportingDestHsl.formatScript: String?
+    get() = formatScript().orElse(null)
+
+/** publisher. */
+val PolicyRuleQoeReportingDestHsl.publisher:
+    io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
+    get() = publisher().orElse(null)
+
+/** The link of [publisher], with the name of its target. It does not follow the link. */
+val PolicyRuleQoeReportingDestHsl.publisherLink:
+    Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = publisherLink().orElse(null)
+
+/** rating-group. */
+val PolicyRuleQuota.ratingGroup: String?
+    get() = ratingGroup().orElse(null)
+
+/** reporting-level. Default: `rating-group`. */
+val PolicyRuleQuota.reportingLevel: PolicyRuleQuota.ReportingLevel?
+    get() = reportingLevel().orElse(null)
+
+/** detect. Default: `disabled`. */
+val PolicyRuleRanCongestion.detect: Boolean?
+    get() = detect().orElse(null)
+
+/** lowerthreshold-bw. Default: `1000`. */
+val PolicyRuleRanCongestion.lowerthresholdBw: Long?
+    get() = lowerthresholdBw().orNull()
+
+/** report. */
+val PolicyRuleRanCongestion.report: PolicyRuleRanCongestionReport?
+    get() = report().orElse(null)
+
+/** dest. */
+val PolicyRuleRanCongestionReport.dest: PolicyRuleRanCongestionReportDest?
+    get() = dest().orElse(null)
+
+/** hsl. */
+val PolicyRuleRanCongestionReportDest.hsl: PolicyRuleRanCongestionReportDestHsl?
+    get() = hsl().orElse(null)
+
+/** format-script. */
+val PolicyRuleRanCongestionReportDestHsl.formatScript: String?
+    get() = formatScript().orElse(null)
+
+/** publisher. */
+val PolicyRuleRanCongestionReportDestHsl.publisher:
+    io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
+    get() = publisher().orElse(null)
+
+/** The link of [publisher], with the name of its target. It does not follow the link. */
+val PolicyRuleRanCongestionReportDestHsl.publisherLink:
+    Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>?
+    get() = publisherLink().orElse(null)
+
+/** granularity. Default: `session`. */
+val PolicyRuleReporting.granularity: PolicyRuleReporting.Granularity?
+    get() = granularity().orElse(null)
+
+/** interval. */
+val PolicyRuleReporting.interval: Long?
+    get() = interval().orNull()
+
+/** dest. */
+val PolicyRuleReporting.dest: PolicyRuleReportingDest?
+    get() = dest().orElse(null)
+
+/** transaction. */
+val PolicyRuleReporting.transaction: PolicyRuleReportingTransaction?
+    get() = transaction().orElse(null)
+
+/** volume. */
+val PolicyRuleReporting.volume: Map<String, PolicyRuleReportingVolume>
+    get() = volume()
+
+/** gx. */
+val PolicyRuleReportingDest.gx: PolicyRuleReportingDestGx?
+    get() = gx().orElse(null)
+
+/** hsl. */
+val PolicyRuleReportingDest.hsl: PolicyRuleReportingDestHsl?
+    get() = hsl().orElse(null)
+
+/** radius-accounting. */
+val PolicyRuleReportingDest.radiusAccounting: PolicyRuleReportingDestRadiusAccounting?
+    get() = radiusAccounting().orElse(null)
+
+/** sd. */
+val PolicyRuleReportingDest.sd: PolicyRuleReportingDestSd?
+    get() = sd().orElse(null)
+
+/** application-reporting. Default: `disabled`. */
+val PolicyRuleReportingDestGx.applicationReporting: Boolean?
+    get() = applicationReporting().orElse(null)
+
+/** monitoring-key. */
+val PolicyRuleReportingDestGx.monitoringKey: String?
+    get() = monitoringKey().orElse(null)
+
+/** flow-reporting-fields. */
+val PolicyRuleReportingDestHsl.flowReportingFields: List<String>?
+    get() = flowReportingFields().orElse(null)
+
+/** format-script. */
+val PolicyRuleReportingDestHsl.formatScript: String?
+    get() = formatScript().orElse(null)
+
+/** publisher. */
+val PolicyRuleReportingDestHsl.publisher: String?
+    get() = publisher().orElse(null)
+
+/** session-reporting-fields. */
+val PolicyRuleReportingDestHsl.sessionReportingFields: List<String>?
+    get() = sessionReportingFields().orElse(null)
+
+/** transaction-reporting-fields. */
+val PolicyRuleReportingDestHsl.transactionReportingFields: List<String>?
+    get() = transactionReportingFields().orElse(null)
+
+/** radius-aaa-virtual. */
+val PolicyRuleReportingDestRadiusAccounting.radiusAaaVirtual: String?
+    get() = radiusAaaVirtual().orElse(null)
+
+/** application-reporting. Default: `disabled`. */
+val PolicyRuleReportingDestSd.applicationReporting: Boolean?
+    get() = applicationReporting().orElse(null)
+
+/** monitoring-key. */
+val PolicyRuleReportingDestSd.monitoringKey: String?
+    get() = monitoringKey().orElse(null)
+
+/** http. */
+val PolicyRuleReportingTransaction.http: PolicyRuleReportingTransactionHttp?
+    get() = http().orElse(null)
+
+/** hostname-len. Default: `0`. */
+val PolicyRuleReportingTransactionHttp.hostnameLen: Long?
+    get() = hostnameLen().orNull()
+
+/** uri-len. Default: `256`. */
+val PolicyRuleReportingTransactionHttp.uriLen: Long?
+    get() = uriLen().orNull()
+
+/** user-agent-len. Default: `0`. */
+val PolicyRuleReportingTransactionHttp.userAgentLen: Long?
+    get() = userAgentLen().orNull()
+
+/** downlink. */
+val PolicyRuleReportingVolume.downlink: Long?
+    get() = downlink().orNull()
+
+/** total. */
+val PolicyRuleReportingVolume.total: Long?
+    get() = total().orNull()
+
+/** uplink. */
+val PolicyRuleReportingVolume.uplink: Long?
+    get() = uplink().orNull()
+
+/** metadata-template. */
+val PolicyRuleSfcAction.metadataTemplate: String?
+    get() = metadataTemplate().orElse(null)
+
+/** path-name. */
+val PolicyRuleSfcAction.pathName: String?
+    get() = pathName().orElse(null)
+
+/** app-service. */
+val PolicyRuleUrlCategorizationFilter.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PolicyRuleUrlCategorizationFilter.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** operation. Default: `match`. */
+val PolicyRuleUrlCategorizationFilter.operation: PolicyRuleUrlCategorizationFilter.Operation?
+    get() = operation().orElse(null)
+
+/** url-category. */
+val PolicyRuleUrlCategorizationFilter.urlCategory: String?
+    get() = urlCategory().orElse(null)
+
+/** category. */
+val PolicyRuleUrlCategorizationFilter.category: String?
+    get() = category().orElse(null)
 
 /** defaults-from. */
 val ProfileDiameterEndpoint.defaultsFrom: ProfileDiameterEndpoint?
@@ -512,6 +1046,18 @@ val ProfileDiameterEndpoint.gySessionIdPrefix: String?
 /** sd-session-id-prefix. */
 val ProfileDiameterEndpoint.sdSessionIdPrefix: String?
     get() = sdSessionIdPrefix().orElse(null)
+
+/** fatal-grace-time. */
+val ProfileDiameterEndpoint.fatalGraceTime: ProfileDiameterEndpointFatalGraceTime?
+    get() = fatalGraceTime().orElse(null)
+
+/** enabled. Default: `yes`. */
+val ProfileDiameterEndpointFatalGraceTime.enabled: Boolean?
+    get() = enabled().orElse(null)
+
+/** time. Default: `500`. */
+val ProfileDiameterEndpointFatalGraceTime.time: Long?
+    get() = time().orNull()
 
 /** app-service. */
 val ProfileRadiusAaa.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -646,6 +1192,23 @@ val ProfileSubscriberMgmt.tmPartitionLink: Link<io.github.bitwisecook.bigip.mode
 val ProfileSubscriberMgmt.sessCreationFromServerSide: Boolean?
     get() = sessCreationFromServerSide().orElse(null)
 
+/** dhcp-lease-query. */
+val ProfileSubscriberMgmt.dhcpLeaseQuery: ProfileSubscriberMgmtDhcpLeaseQuery?
+    get() = dhcpLeaseQuery().orElse(null)
+
+/** enabled. */
+val ProfileSubscriberMgmtDhcpLeaseQuery.enabled: Boolean?
+    get() = enabled().orElse(null)
+
+/** vs-name. */
+val ProfileSubscriberMgmtDhcpLeaseQuery.vsName: io.github.bitwisecook.bigip.model.ltm.Virtual?
+    get() = vsName().orElse(null)
+
+/** The link of [vsName], with the name of its target. It does not follow the link. */
+val ProfileSubscriberMgmtDhcpLeaseQuery.vsNameLink:
+    Link<io.github.bitwisecook.bigip.model.ltm.Virtual>?
+    get() = vsNameLink().orElse(null)
+
 /** app-service. */
 val ProtocolDiameterAvp.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
@@ -708,6 +1271,83 @@ val ProtocolProfileGx.tmPartition: io.github.bitwisecook.bigip.model.auth.Partit
 val ProtocolProfileGx.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
     get() = tmPartitionLink().orElse(null)
 
+/** subscriber-id. */
+val ProtocolProfileGx.subscriberId: ProtocolProfileGxSubscriberId?
+    get() = subscriberId().orElse(null)
+
+/** messages. */
+val ProtocolProfileGx.messages: Map<String, ProtocolProfileGxMessage>
+    get() = messages()
+
+/** app-service. */
+val ProtocolProfileGxMessage.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ProtocolProfileGxMessage.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** direction. Default: `any`. */
+val ProtocolProfileGxMessage.direction: ProtocolProfileGxMessage.Direction?
+    get() = direction().orElse(null)
+
+/** message-type. Default: `ccr-i`. */
+val ProtocolProfileGxMessage.messageType: ProtocolProfileGxMessage.MessageType?
+    get() = messageType().orElse(null)
+
+/** avps. */
+val ProtocolProfileGxMessage.avps: Map<String, ProtocolProfileGxMessageAvp>
+    get() = avps()
+
+/** default. */
+val ProtocolProfileGxMessageAvp.default: String?
+    get() = default_().orElse(null)
+
+/** diameter-avp. */
+val ProtocolProfileGxMessageAvp.diameterAvp: String?
+    get() = diameterAvp().orElse(null)
+
+/** flag-mandatory. */
+val ProtocolProfileGxMessageAvp.flagMandatory: Boolean?
+    get() = flagMandatory().orElse(null)
+
+/** flag-protected. */
+val ProtocolProfileGxMessageAvp.flagProtected: Boolean?
+    get() = flagProtected().orElse(null)
+
+/** flag-vendor-specific. */
+val ProtocolProfileGxMessageAvp.flagVendorSpecific: Boolean?
+    get() = flagVendorSpecific().orElse(null)
+
+/** interim-message-include. */
+val ProtocolProfileGxMessageAvp.interimMessageInclude: Boolean?
+    get() = interimMessageInclude().orElse(null)
+
+/** parent-label. */
+val ProtocolProfileGxMessageAvp.parentLabel: String?
+    get() = parentLabel().orElse(null)
+
+/** reporting-message-include. */
+val ProtocolProfileGxMessageAvp.reportingMessageInclude: Boolean?
+    get() = reportingMessageInclude().orElse(null)
+
+/** subscriber-attr. */
+val ProtocolProfileGxMessageAvp.subscriberAttr: String?
+    get() = subscriberAttr().orElse(null)
+
+/** avp. */
+val ProtocolProfileGxSubscriberId.avp: String?
+    get() = avp().orElse(null)
+
+/** type. Default: `e164`. */
+val ProtocolProfileGxSubscriberId.type: ProtocolProfileGxSubscriberId.Type?
+    get() = type().orElse(null)
+
+/** type-avp. */
+val ProtocolProfileGxSubscriberId.typeAvp: String?
+    get() = typeAvp().orElse(null)
+
 /** app-service. */
 val ProtocolProfileRadius.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
@@ -732,6 +1372,79 @@ val ProtocolProfileRadius.tmPartitionLink: Link<io.github.bitwisecook.bigip.mode
 /** subscriber-id-type. Default: `e164`. */
 val ProtocolProfileRadius.subscriberIdType: ProtocolProfileRadius.SubscriberIdType?
     get() = subscriberIdType().orElse(null)
+
+/** messages. */
+val ProtocolProfileRadius.messages: Map<String, ProtocolProfileRadiusMessage>
+    get() = messages()
+
+/** subscriber-id. */
+val ProtocolProfileRadius.subscriberId: Map<String, ProtocolProfileRadiusSubscriberId>
+    get() = subscriberId()
+
+/** app-service. */
+val ProtocolProfileRadiusMessage.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ProtocolProfileRadiusMessage.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** direction. Default: `any`. */
+val ProtocolProfileRadiusMessage.direction: ProtocolProfileRadiusMessage.Direction?
+    get() = direction().orElse(null)
+
+/** message-type. Default: `acct-req-start`. */
+val ProtocolProfileRadiusMessage.messageType: ValueOrText<ProtocolProfileRadiusMessage.MessageType>?
+    get() = messageType().orElse(null)
+
+/** avps. */
+val ProtocolProfileRadiusMessage.avps: Map<String, ProtocolProfileRadiusMessageAvp>
+    get() = avps()
+
+/** default. */
+val ProtocolProfileRadiusMessageAvp.default: String?
+    get() = default_().orElse(null)
+
+/** ingress-op. */
+val ProtocolProfileRadiusMessageAvp.ingressOp:
+    ValueOrText<ProtocolProfileRadiusMessageAvp.IngressOp>?
+    get() = ingressOp().orElse(null)
+
+/** radius-avp. */
+val ProtocolProfileRadiusMessageAvp.radiusAvp: String?
+    get() = radiusAvp().orElse(null)
+
+/** subscriber-attr. */
+val ProtocolProfileRadiusMessageAvp.subscriberAttr: String?
+    get() = subscriberAttr().orElse(null)
+
+/** app-service. */
+val ProtocolProfileRadiusSubscriberId.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ProtocolProfileRadiusSubscriberId.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** order. */
+val ProtocolProfileRadiusSubscriberId.order: Long?
+    get() = order().orNull()
+
+/** prefix. */
+val ProtocolProfileRadiusSubscriberId.prefix: String?
+    get() = prefix().orElse(null)
+
+/** radius-avp. */
+val ProtocolProfileRadiusSubscriberId.radiusAvp: String?
+    get() = radiusAvp().orElse(null)
+
+/** suffix. */
+val ProtocolProfileRadiusSubscriberId.suffix: String?
+    get() = suffix().orElse(null)
 
 /** app-service. */
 val ProtocolRadiusAvp.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -831,6 +1544,71 @@ val QuotaMgmtRatingGroup.requestOnInstall: Boolean?
 val QuotaMgmtRatingGroup.defaultBreachAction: QuotaMgmtRatingGroup.DefaultBreachAction?
     get() = defaultBreachAction().orElse(null)
 
+/** default-quota. */
+val QuotaMgmtRatingGroup.defaultQuota: QuotaMgmtRatingGroupDefaultQuota?
+    get() = defaultQuota().orElse(null)
+
+/** initial-quota-request. */
+val QuotaMgmtRatingGroup.initialQuotaRequest: QuotaMgmtRatingGroupInitialQuotaRequest?
+    get() = initialQuotaRequest().orElse(null)
+
+/** interval. */
+val QuotaMgmtRatingGroupDefaultQuota.interval: Long?
+    get() = interval().orNull()
+
+/** time. */
+val QuotaMgmtRatingGroupDefaultQuota.time: Map<String, QuotaMgmtRatingGroupDefaultQuotaTime>
+    get() = time()
+
+/** volume. */
+val QuotaMgmtRatingGroupDefaultQuota.volume: Map<String, QuotaMgmtRatingGroupDefaultQuotaVolume>
+    get() = volume()
+
+/** consumption-time. Default: `0`. */
+val QuotaMgmtRatingGroupDefaultQuotaTime.consumptionTime: Long?
+    get() = consumptionTime().orNull()
+
+/** usage-time. Default: `0`. */
+val QuotaMgmtRatingGroupDefaultQuotaTime.usageTime: Long?
+    get() = usageTime().orNull()
+
+/** input-octets. Default: `0`. */
+val QuotaMgmtRatingGroupDefaultQuotaVolume.inputOctets: Long?
+    get() = inputOctets().orNull()
+
+/** output-octets. Default: `0`. */
+val QuotaMgmtRatingGroupDefaultQuotaVolume.outputOctets: Long?
+    get() = outputOctets().orNull()
+
+/** total-octets. Default: `0`. */
+val QuotaMgmtRatingGroupDefaultQuotaVolume.totalOctets: Long?
+    get() = totalOctets().orNull()
+
+/** time. Default: `0`. */
+val QuotaMgmtRatingGroupInitialQuotaRequest.time: Long?
+    get() = time().orNull()
+
+/** interval. */
+val QuotaMgmtRatingGroupInitialQuotaRequest.interval: Long?
+    get() = interval().orNull()
+
+/** volume. */
+val QuotaMgmtRatingGroupInitialQuotaRequest.volume:
+    Map<String, QuotaMgmtRatingGroupInitialQuotaRequestVolume>
+    get() = volume()
+
+/** input-octets. Default: `0`. */
+val QuotaMgmtRatingGroupInitialQuotaRequestVolume.inputOctets: Long?
+    get() = inputOctets().orNull()
+
+/** output-octets. Default: `0`. */
+val QuotaMgmtRatingGroupInitialQuotaRequestVolume.outputOctets: Long?
+    get() = outputOctets().orNull()
+
+/** total-octets. Default: `0`. */
+val QuotaMgmtRatingGroupInitialQuotaRequestVolume.totalOctets: Long?
+    get() = totalOctets().orNull()
+
 /** app-service. */
 val ReportingFormatScript.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
@@ -872,6 +1650,57 @@ val ServiceChainEndpoint.tmPartition: io.github.bitwisecook.bigip.model.auth.Par
 /** The link of [tmPartition], with the name of its target. It does not follow the link. */
 val ServiceChainEndpoint.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
     get() = tmPartitionLink().orElse(null)
+
+/** service-endpoints. */
+val ServiceChainEndpoint.serviceEndpoints: Map<String, ServiceChainEndpointServiceEndpoint>
+    get() = serviceEndpoints()
+
+/** app-service. */
+val ServiceChainEndpointServiceEndpoint.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ServiceChainEndpointServiceEndpoint.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** from-vlan. */
+val ServiceChainEndpointServiceEndpoint.fromVlan: BigipObject?
+    get() = fromVlan().orElse(null)
+
+/** The link of [fromVlan], with the name of its target. It does not follow the link. */
+val ServiceChainEndpointServiceEndpoint.fromVlanLink: Link<BigipObject>?
+    get() = fromVlanLink().orElse(null)
+
+/** order. Default: `0`. */
+val ServiceChainEndpointServiceEndpoint.order: Long?
+    get() = order().orNull()
+
+/** service-option. Default: `optional`. */
+val ServiceChainEndpointServiceEndpoint.serviceOption:
+    ServiceChainEndpointServiceEndpoint.ServiceOption?
+    get() = serviceOption().orElse(null)
+
+/** steering-policy. */
+val ServiceChainEndpointServiceEndpoint.steeringPolicy: String?
+    get() = steeringPolicy().orElse(null)
+
+/** icap-type. */
+val ServiceChainEndpointServiceEndpoint.icapType: ServiceChainEndpointServiceEndpoint.IcapType?
+    get() = icapType().orElse(null)
+
+/** internal-virtual. */
+val ServiceChainEndpointServiceEndpoint.internalVirtual: String?
+    get() = internalVirtual().orElse(null)
+
+/** to-endpoint. */
+val ServiceChainEndpointServiceEndpoint.toEndpoint: ForwardingEndpoint?
+    get() = toEndpoint().orElse(null)
+
+/** The link of [toEndpoint], with the name of its target. It does not follow the link. */
+val ServiceChainEndpointServiceEndpoint.toEndpointLink: Link<ForwardingEndpoint>?
+    get() = toEndpointLink().orElse(null)
 
 /** attr. */
 val Sessiondb.attr: String?

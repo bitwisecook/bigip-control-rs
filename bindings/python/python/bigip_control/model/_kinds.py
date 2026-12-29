@@ -241,6 +241,26 @@ class _Parts(_Property["Mapping[str, Object]"]):
         return MappingProxyType({name: part(found) for name, found in node.parts(self.id, self._kind)})
 
 
+class _Blocks(_Property["tuple[Object, ...]"]):
+    def __init__(self, id: str, doc: str, kind: str) -> None:
+        super().__init__(id, doc)
+        self._kind = kind
+
+    def read(self, node: Node) -> tuple[Object, ...]:
+        block = class_of(self._kind)
+        return tuple(block(found) for _, found in node.parts(self.id, self._kind))
+
+
+class _Block(_Property["Object | None"]):
+    def __init__(self, id: str, doc: str, kind: str) -> None:
+        super().__init__(id, doc)
+        self._kind = kind
+
+    def read(self, node: Node) -> Object | None:
+        found = node.parts(self.id, self._kind)
+        return class_of(self._kind)(found[0][1]) if found else None
+
+
 class _State(_Property["Link[Object]"]):
     def read(self, node: Node) -> Link[Object]:
         return Link(node.link(self.id))
@@ -819,8 +839,12 @@ def _property(field: InterfaceField, word: type[Word] | None) -> _Property[Any]:
             return _Targets(id, doc, field.get("through"), field.get("filter"))
         case "monitors":
             return _Monitors(id, doc)
-        case "parts":
+        case "parts" | "block-map":
             return _Parts(id, doc, field["part"])
+        case "block-list":
+            return _Blocks(id, doc, field["part"])
+        case "block":
+            return _Block(id, doc, field["part"])
         case _:
             return _Value(id, doc, _reader(field, word))
 

@@ -11,6 +11,7 @@ import io.github.bitwisecook.bigip.model.Access;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -101,5 +102,27 @@ public final class OwaspPolicyScore extends TypedObject implements Named<OwaspPo
      */
     public Optional<Boolean> signatureStagingEnabled() {
         return readFlag("signature-staging-enabled");
+    }
+
+    /**
+     * security-risks.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, OwaspPolicyScoreSecurityRisk> securityRisks() {
+        return readParts("security-risks", OwaspPolicyScoreSecurityRisk.class);
+    }
+
+    /**
+     * signature-scores.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<OwaspPolicyScoreSignatureScores> signatureScores() {
+        return readBlock("signature-scores", OwaspPolicyScoreSignatureScores.class);
     }
 }

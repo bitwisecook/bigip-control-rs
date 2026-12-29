@@ -362,6 +362,17 @@ public final class Signatures extends TypedObject implements Named<Signatures> {
         return readText("tag-policy");
     }
 
+    /**
+     * references.
+     *
+     * @return each block, in the order of the device
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public List<SignaturesReference> references() {
+        return readBlocks("references", SignaturesReference.class);
+    }
+
     /** The words of <code>signature-type</code>. */
     public enum SignatureType implements Word {
         /** <code>request</code>. */

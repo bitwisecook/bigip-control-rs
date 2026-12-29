@@ -118,7 +118,7 @@ fn module_file(interface: &Interface, module: &Module) -> String {
             let form = field.shape();
             let mut to: Vec<&str> = field.to.iter().map(|kind| &**kind).collect();
             let mut through = "{}";
-            if matches!(form, Shape::Parts | Shape::Attachments) {
+            if form.is_nested() {
                 let Some(part) = part(interface, field) else {
                     continue;
                 };

@@ -367,6 +367,31 @@ class ApplicationTemplateAction(Object):
     @property
     def role_acl(self) -> tuple[str, ...] | None:
         """role-acl."""
+    @property
+    def definition(self) -> ApplicationTemplateActionDefinition | None:
+        """definition."""
+
+class ApplicationTemplateActionDefinition(Object):
+    """sys/application/template/actions/definition.
+
+    Kind ``sys/application/template/actions/definition``. Access: read.
+    """
+
+    @property
+    def html_help(self) -> str | None:
+        """html-help."""
+    @property
+    def implementation(self) -> tuple[str, ...] | None:
+        """implementation."""
+    @property
+    def presentation(self) -> tuple[str, ...] | None:
+        """presentation."""
+    @property
+    def role_acl(self) -> tuple[str, ...] | None:
+        """role-acl."""
+    @property
+    def run_as(self) -> str | None:
+        """run-as."""
 
 class AutoscaleGroup(Object):
     """sys/autoscale-group.
@@ -430,6 +455,28 @@ class Cluster(Object):
         """min-up-members-enabled. Default: ``no``."""
     @property
     def alt_address(self) -> addresses.Network | None:
+        """alt-address."""
+    @property
+    def members(self) -> Mapping[str, ClusterMember]:
+        """members."""
+
+class ClusterMember(Object):
+    """sys/cluster/members.
+
+    Kind ``sys/cluster/members``. Access: read.
+    """
+
+    @property
+    def address(self) -> addresses.Address | None:
+        """address."""
+    @property
+    def enabled(self) -> bool | None:
+        """enabled. Default: ``true``."""
+    @property
+    def priming(self) -> bool | None:
+        """priming. Default: ``disabled``."""
+    @property
+    def alt_address(self) -> addresses.Address | None:
         """alt-address."""
 
 class Config(Object):
@@ -835,6 +882,9 @@ class CryptoCert(Object):
     @property
     def fingerprint(self) -> str | None:
         """fingerprint."""
+    @property
+    def api_raw_values(self) -> CryptoCertApiRawValues | None:
+        """api-raw-values."""
 
 class CryptoCertOrderManagerAuthority(Word):
     """The words of ``CryptoCertOrderManager.authority``."""
@@ -1042,6 +1092,28 @@ class CryptoCertValidatorOcsp(Object):
     @property
     def trusted_responders(self) -> FileSslCert | None:
         """trusted-responders."""
+
+class CryptoCertApiRawValues(Object):
+    """sys/crypto/cert/api-raw-values.
+
+    Kind ``sys/crypto/cert/api-raw-values``. Access: read.
+    """
+
+    @property
+    def certificate_key_curve_name(self) -> str | None:
+        """certificate-key-curve-name."""
+    @property
+    def certificate_key_size(self) -> str | None:
+        """certificate-key-size."""
+    @property
+    def expiration(self) -> str | None:
+        """expiration."""
+    @property
+    def issuer(self) -> str | None:
+        """issuer."""
+    @property
+    def public_key_type(self) -> str | None:
+        """public-key-type."""
 
 class CryptoCertCertValidator(Object):
     """sys/crypto/cert/cert-validators.
@@ -1266,8 +1338,22 @@ class CryptoFipsExternalHsm(Object):
 class CryptoFipsKey(Object):
     """sys/crypto/fips/key.
 
-    Kind ``sys/crypto/fips/key``. Access: refer.
+    Kind ``sys/crypto/fips/key``. Access: read.
     """
+
+    @property
+    def api_raw_values(self) -> CryptoFipsKeyApiRawValues | None:
+        """api-raw-values."""
+
+class CryptoFipsKeyApiRawValues(Object):
+    """sys/crypto/fips/key/api-raw-values.
+
+    Kind ``sys/crypto/fips/key/api-raw-values``. Access: read.
+    """
+
+    @property
+    def api_anonymous(self) -> str | None:
+        """api-anonymous."""
 
 class CryptoFipsNethsmPartition(Object):
     """sys/crypto/fips/nethsm-partition.
@@ -1406,8 +1492,22 @@ class CryptoKey(Object):
 class CryptoKeyAcmeProvider(Object):
     """sys/crypto/key/acme-provider.
 
-    Kind ``sys/crypto/key/acme-provider``. Access: refer.
+    Kind ``sys/crypto/key/acme-provider``. Access: read.
     """
+
+    @property
+    def api_raw_values(self) -> CryptoKeyAcmeProviderApiRawValues | None:
+        """api-raw-values."""
+
+class CryptoKeyAcmeProviderApiRawValues(Object):
+    """sys/crypto/key/acme-provider/api-raw-values.
+
+    Kind ``sys/crypto/key/acme-provider/api-raw-values``. Access: read.
+    """
+
+    @property
+    def api_anonymous(self) -> str | None:
+        """api-anonymous."""
 
 class CryptoKeyCertOrderManagerOrderType(Word):
     """The words of ``CryptoKeyCertOrderManager.order_type``."""
@@ -2087,6 +2187,19 @@ class DiskDirectory(Object):
     @property
     def new_size(self) -> int | None:
         """new-size."""
+    @property
+    def api_raw_values(self) -> DiskDirectoryApiRawValues | None:
+        """api-raw-values."""
+
+class DiskDirectoryApiRawValues(Object):
+    """sys/disk/directory/api-raw-values.
+
+    Kind ``sys/disk/directory/api-raw-values``. Access: read.
+    """
+
+    @property
+    def api_anonymous(self) -> str | None:
+        """api-anonymous."""
 
 class DiskLogicalDiskMode(Word):
     """The words of ``DiskLogicalDisk.mode``."""
@@ -2224,6 +2337,32 @@ class EcmCloudProvider(Object):
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def property_template(self) -> Mapping[str, EcmCloudProviderPropertyTemplate]:
+        """property-template."""
+
+class EcmCloudProviderPropertyTemplateLinks(ObjectLinks):
+    """The state of each link of a ``sys/ecm/cloud-provider/property-template``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+
+class EcmCloudProviderPropertyTemplate(Object):
+    """sys/ecm/cloud-provider/property-template.
+
+    Kind ``sys/ecm/cloud-provider/property-template``. Access: read.
+    """
+
+    @property
+    def links(self) -> EcmCloudProviderPropertyTemplateLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
+        """app-service."""
+    @property
+    def valid_values(self) -> tuple[str, ...] | None:
+        """valid-values."""
 
 class EcmConfigLinks(ObjectLinks):
     """The state of each link of a ``sys/ecm/config``."""
@@ -2357,6 +2496,19 @@ class Failover(Object):
     @property
     def traffic_group(self) -> str | None:
         """traffic-group."""
+    @property
+    def api_raw_values(self) -> FailoverApiRawValues | None:
+        """api-raw-values."""
+
+class FailoverApiRawValues(Object):
+    """sys/failover/api-raw-values.
+
+    Kind ``sys/failover/api-raw-values``. Access: read.
+    """
+
+    @property
+    def api_anonymous(self) -> str | None:
+        """api-anonymous."""
 
 class FeatureModule(Object):
     """sys/feature-module.
@@ -4117,6 +4269,22 @@ class GlobalSettings(Object):
     @property
     def ssh_session_limit(self) -> bool | None:
         """ssh-session-limit. Default: ``disabled``."""
+    @property
+    def remote_host(self) -> Mapping[str, GlobalSettingsRemoteHost]:
+        """remote-host."""
+
+class GlobalSettingsRemoteHost(Object):
+    """sys/global-settings/remote-host.
+
+    Kind ``sys/global-settings/remote-host``. Access: read.
+    """
+
+    @property
+    def addr(self) -> addresses.Address | None:
+        """addr."""
+    @property
+    def hostname(self) -> str | None:
+        """hostname."""
 
 class HaGroupLinks(ObjectLinks):
     """The state of each link of a ``sys/ha-group``."""
@@ -4149,6 +4317,129 @@ class HaGroup(Object):
     @property
     def enabled(self) -> bool | None:
         """enabled. Default: ``true``."""
+    @property
+    def clusters(self) -> Mapping[str, HaGroupCluster]:
+        """clusters."""
+    @property
+    def pools(self) -> Mapping[str, HaGroupPool]:
+        """pools."""
+    @property
+    def trunks(self) -> Mapping[str, HaGroupTrunk]:
+        """trunks."""
+
+class HaGroupClusterLinks(ObjectLinks):
+    """The state of each link of a ``sys/ha-group/clusters``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+
+class HaGroupCluster(Object):
+    """sys/ha-group/clusters.
+
+    Kind ``sys/ha-group/clusters``. Access: read.
+    """
+
+    @property
+    def links(self) -> HaGroupClusterLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
+        """app-service."""
+    @property
+    def attribute(self) -> str | None:
+        """attribute. Default: ``percent-up-members``."""
+    @property
+    def minimum_threshold(self) -> int | None:
+        """minimum-threshold."""
+    @property
+    def percent_up(self) -> int | None:
+        """percent-up."""
+    @property
+    def sufficient_threshold(self) -> str | None:
+        """sufficient-threshold."""
+    @property
+    def threshold(self) -> int | None:
+        """threshold."""
+    @property
+    def weight(self) -> int | None:
+        """weight."""
+
+class HaGroupPoolLinks(ObjectLinks):
+    """The state of each link of a ``sys/ha-group/pools``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+
+class HaGroupPool(Object):
+    """sys/ha-group/pools.
+
+    Kind ``sys/ha-group/pools``. Access: read.
+    """
+
+    @property
+    def links(self) -> HaGroupPoolLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
+        """app-service."""
+    @property
+    def attribute(self) -> str | None:
+        """attribute. Default: ``percent-up-members``."""
+    @property
+    def minimum_threshold(self) -> int | None:
+        """minimum-threshold."""
+    @property
+    def percent_up(self) -> int | None:
+        """percent-up."""
+    @property
+    def sufficient_threshold(self) -> str | None:
+        """sufficient-threshold."""
+    @property
+    def threshold(self) -> int | None:
+        """threshold."""
+    @property
+    def weight(self) -> int | None:
+        """weight."""
+
+class HaGroupTrunkLinks(ObjectLinks):
+    """The state of each link of a ``sys/ha-group/trunks``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+
+class HaGroupTrunk(Object):
+    """sys/ha-group/trunks.
+
+    Kind ``sys/ha-group/trunks``. Access: read.
+    """
+
+    @property
+    def links(self) -> HaGroupTrunkLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
+        """app-service."""
+    @property
+    def attribute(self) -> str | None:
+        """attribute. Default: ``percent-up-members``."""
+    @property
+    def minimum_threshold(self) -> int | None:
+        """minimum-threshold."""
+    @property
+    def percent_up(self) -> int | None:
+        """percent-up."""
+    @property
+    def sufficient_threshold(self) -> str | None:
+        """sufficient-threshold."""
+    @property
+    def threshold(self) -> int | None:
+        """threshold."""
+    @property
+    def weight(self) -> int | None:
+        """weight."""
 
 class HaStatus(Object):
     """sys/ha-status.
@@ -4488,6 +4779,33 @@ class IcallHandlerPerpetualSubscription(Object):
     @property
     def event_name(self) -> str | None:
         """event-name."""
+    @property
+    def filters(self) -> Mapping[str, IcallHandlerPerpetualSubscriptionFilter]:
+        """filters."""
+
+class IcallHandlerPerpetualSubscriptionFilterMatchAlgorithm(Word):
+    """The words of ``IcallHandlerPerpetualSubscriptionFilter.match_algorithm``."""
+
+    ACCEPT_ALL = "accept-all"
+    EXACT = "exact"
+    SUBNET = "subnet"
+    GLOB = "glob"
+    REGEX = "regex"
+
+class IcallHandlerPerpetualSubscriptionFilter(Object):
+    """sys/icall/handler/perpetual/subscriptions/filters.
+
+    Kind ``sys/icall/handler/perpetual/subscriptions/filters``. Access: read.
+    """
+
+    @property
+    def match_algorithm(
+        self,
+    ) -> IcallHandlerPerpetualSubscriptionFilterMatchAlgorithm | None:
+        """match-algorithm."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class IcallHandlerTriggeredStatus(Word):
     """The words of ``IcallHandlerTriggered.status``."""
@@ -4539,6 +4857,33 @@ class IcallHandlerTriggeredSubscription(Object):
     @property
     def event_name(self) -> str | None:
         """event-name."""
+    @property
+    def filters(self) -> Mapping[str, IcallHandlerTriggeredSubscriptionFilter]:
+        """filters."""
+
+class IcallHandlerTriggeredSubscriptionFilterMatchAlgorithm(Word):
+    """The words of ``IcallHandlerTriggeredSubscriptionFilter.match_algorithm``."""
+
+    ACCEPT_ALL = "accept-all"
+    EXACT = "exact"
+    SUBNET = "subnet"
+    GLOB = "glob"
+    REGEX = "regex"
+
+class IcallHandlerTriggeredSubscriptionFilter(Object):
+    """sys/icall/handler/triggered/subscriptions/filters.
+
+    Kind ``sys/icall/handler/triggered/subscriptions/filters``. Access: read.
+    """
+
+    @property
+    def match_algorithm(
+        self,
+    ) -> IcallHandlerTriggeredSubscriptionFilterMatchAlgorithm | None:
+        """match-algorithm."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class IcallIstatsTriggerLinks(ObjectLinks):
     """The state of each link of a ``sys/icall/istats-trigger``."""
@@ -4629,6 +4974,29 @@ class IcallScript(Object):
     @property
     def description(self) -> str | None:
         """description."""
+    @property
+    def events(self) -> Mapping[str, IcallScriptEvent]:
+        """events."""
+
+class IcallScriptEventLinks(ObjectLinks):
+    """The state of each link of a ``sys/icall/script/events``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+
+class IcallScriptEvent(Object):
+    """sys/icall/script/events.
+
+    Kind ``sys/icall/script/events``. Access: read.
+    """
+
+    @property
+    def links(self) -> IcallScriptEventLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
+        """app-service."""
 
 class IcmpStat(Object):
     """sys/icmp-stat.
@@ -5457,6 +5825,15 @@ class LogConfigPublisher(Object):
     @property
     def description(self) -> str | None:
         """description."""
+    @property
+    def destinations(self) -> Mapping[str, LogConfigPublisherDestination]:
+        """destinations."""
+
+class LogConfigPublisherDestination(Object):
+    """sys/log-config/publisher/destinations.
+
+    Kind ``sys/log-config/publisher/destinations``. Access: read.
+    """
 
 class LogRotate(Object):
     """sys/log-rotate.
@@ -5662,6 +6039,19 @@ class ManagementDhcp(Object):
     @property
     def send_options(self) -> tuple[ManagementDhcpSendOptions, ...] | None:
         """send-options."""
+    @property
+    def supersede_options(self) -> Mapping[str, ManagementDhcpSupersedeOptions]:
+        """supersede-options."""
+
+class ManagementDhcpSupersedeOptions(Object):
+    """sys/management-dhcp/supersede-options.
+
+    Kind ``sys/management-dhcp/supersede-options``. Access: read.
+    """
+
+    @property
+    def value(self) -> tuple[str, ...] | None:
+        """value."""
 
 class ManagementIpLinks(ObjectLinks):
     """The state of each link of a ``sys/management-ip``."""
@@ -6205,6 +6595,19 @@ class PptpCallInfo(Object):
     @property
     def trans_ip(self) -> str | None:
         """trans-ip."""
+    @property
+    def api_raw_values(self) -> PptpCallInfoApiRawValues | None:
+        """api-raw-values."""
+
+class PptpCallInfoApiRawValues(Object):
+    """sys/pptp-call-info/api-raw-values.
+
+    Kind ``sys/pptp-call-info/api-raw-values``. Access: read.
+    """
+
+    @property
+    def api_anonymous(self) -> str | None:
+        """api-anonymous."""
 
 class ProcInfo(Object):
     """sys/proc-info.
@@ -6351,6 +6754,51 @@ class Service(Object):
     @property
     def remove(self) -> bool | None:
         """remove."""
+    @property
+    def sys_service_id(self) -> Mapping[str, ServiceSysServiceId]:
+        """sys-service-id. The device sets it."""
+    @property
+    def api_raw_values(self) -> ServiceApiRawValues | None:
+        """api-raw-values."""
+
+class ServiceApiRawValues(Object):
+    """sys/service/api-raw-values.
+
+    Kind ``sys/service/api-raw-values``. Access: read.
+    """
+
+    @property
+    def boot(self) -> str | None:
+        """boot."""
+    @property
+    def default(self) -> str | None:
+        """default."""
+
+class ServiceSysServiceIdLinks(ObjectLinks):
+    """The state of each link of a ``sys/service/sys-service-id``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+
+class ServiceSysServiceId(Object):
+    """sys/service/sys-service-id.
+
+    Kind ``sys/service/sys-service-id``. Access: read.
+    """
+
+    @property
+    def links(self) -> ServiceSysServiceIdLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
+        """app-service."""
+    @property
+    def boot(self) -> str | None:
+        """boot."""
+    @property
+    def default(self) -> str | None:
+        """default."""
 
 class SflowDataSourceHttpLinks(ObjectLinks):
     """The state of each link of a ``sys/sflow/data-source/http``."""
@@ -6687,6 +7135,18 @@ class Snmp(Object):
     @property
     def snmpv2(self) -> bool | None:
         """snmpv2."""
+    @property
+    def disk_monitors(self) -> Mapping[str, SnmpDiskMonitor]:
+        """disk-monitors."""
+    @property
+    def process_monitors(self) -> Mapping[str, SnmpProcessMonitor]:
+        """process-monitors."""
+    @property
+    def v1_traps(self) -> Mapping[str, SnmpV1Trap]:
+        """v1-traps."""
+    @property
+    def v2_traps(self) -> Mapping[str, SnmpV2Trap]:
+        """v2-traps."""
 
 class SnmpCommunitiesAccess(Word):
     """The words of ``SnmpCommunities.access_value``."""
@@ -6718,6 +7178,50 @@ class SnmpCommunities(Object):
     @property
     def source(self) -> str | None:
         """source."""
+
+class SnmpDiskMonitorMinspaceType(Word):
+    """The words of ``SnmpDiskMonitor.minspace_type``."""
+
+    SIZE = "size"
+    PERCENT = "percent"
+
+class SnmpDiskMonitor(Object):
+    """sys/snmp/disk-monitors.
+
+    Kind ``sys/snmp/disk-monitors``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def minspace(self) -> int | None:
+        """minspace."""
+    @property
+    def minspace_type(self) -> SnmpDiskMonitorMinspaceType | None:
+        """minspace-type."""
+    @property
+    def path(self) -> str | None:
+        """path."""
+
+class SnmpProcessMonitor(Object):
+    """sys/snmp/process-monitors.
+
+    Kind ``sys/snmp/process-monitors``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def max_processes(self) -> int | str | None:
+        """max-processes."""
+    @property
+    def min_processes(self) -> int | None:
+        """min-processes."""
+    @property
+    def process(self) -> str | None:
+        """process."""
 
 class SnmpTrapsAuthProtocol(Word):
     """The words of ``SnmpTraps.auth_protocol``."""
@@ -6865,6 +7369,44 @@ class SnmpUsers(Object):
     @property
     def username(self) -> str | None:
         """username."""
+
+class SnmpV1Trap(Object):
+    """sys/snmp/v1-traps.
+
+    Kind ``sys/snmp/v1-traps``. Access: read.
+    """
+
+    @property
+    def community(self) -> str | None:
+        """community."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def host(self) -> str | None:
+        """host."""
+    @property
+    def port(self) -> int | None:
+        """port."""
+
+class SnmpV2Trap(Object):
+    """sys/snmp/v2-traps.
+
+    Kind ``sys/snmp/v2-traps``. Access: read.
+    """
+
+    @property
+    def community(self) -> str | None:
+        """community."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def host(self) -> str | None:
+        """host."""
+    @property
+    def port(self) -> int | None:
+        """port."""
 
 class SoftwareBlockDeviceHotfixLinks(ObjectLinks):
     """The state of each link of a ``sys/software/block-device-hotfix``."""
@@ -7178,6 +7720,25 @@ class SoftwareVolume(Object):
     @property
     def version(self) -> str | None:
         """version."""
+    @property
+    def media(self) -> Mapping[str, SoftwareVolumeMedia]:
+        """media."""
+
+class SoftwareVolumeMedia(Object):
+    """sys/software/volume/media.
+
+    Kind ``sys/software/volume/media``. Access: read.
+    """
+
+    @property
+    def default_boot_location(self) -> bool | None:
+        """default-boot-location."""
+    @property
+    def media(self) -> str | None:
+        """media."""
+    @property
+    def size(self) -> str | None:
+        """size."""
 
 class SshdLogLevel(Word):
     """The words of ``Sshd.log_level``."""
@@ -7528,6 +8089,28 @@ class Syslog(Object):
     @property
     def clustered_host_name(self) -> bool | None:
         """clustered-host-name."""
+    @property
+    def remote_servers(self) -> Mapping[str, SyslogRemoteServer]:
+        """remote-servers."""
+
+class SyslogRemoteServer(Object):
+    """sys/syslog/remote-servers.
+
+    Kind ``sys/syslog/remote-servers``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def host(self) -> str | None:
+        """host."""
+    @property
+    def local_ip(self) -> addresses.Address | None:
+        """local-ip."""
+    @property
+    def remote_port(self) -> int | None:
+        """remote-port."""
 
 class TmmInfo(Object):
     """sys/tmm-info.
@@ -7746,6 +8329,32 @@ class UrlDbUrlCategory(Object):
     @property
     def severity_level(self) -> int | None:
         """severity-level."""
+    @property
+    def urls(self) -> Mapping[str, UrlDbUrlCategoryUrl]:
+        """urls."""
+
+class UrlDbUrlCategoryUrlLinks(ObjectLinks):
+    """The state of each link of a ``sys/url-db/url-category/urls``."""
+
+    @property
+    def app_service(self) -> Link[ApplicationService]:
+        """app-service."""
+
+class UrlDbUrlCategoryUrl(Object):
+    """sys/url-db/url-category/urls.
+
+    Kind ``sys/url-db/url-category/urls``. Access: read.
+    """
+
+    @property
+    def links(self) -> UrlDbUrlCategoryUrlLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> ApplicationService | None:
+        """app-service."""
+    @property
+    def type(self) -> str | None:
+        """type. Default: ``exact-match``."""
 
 class Version(Object):
     """sys/version.
@@ -7771,6 +8380,7 @@ __all__ = [
     "ApplicationServiceLinks",
     "ApplicationTemplate",
     "ApplicationTemplateAction",
+    "ApplicationTemplateActionDefinition",
     "ApplicationTemplateIgnoreVerification",
     "ApplicationTemplateLinks",
     "AutoscaleGroup",
@@ -7778,6 +8388,7 @@ __all__ = [
     "ClassificationSignature",
     "Clock",
     "Cluster",
+    "ClusterMember",
     "Config",
     "ConfigDiff",
     "Connection",
@@ -7795,6 +8406,7 @@ __all__ = [
     "CryptoCaBundleManager",
     "CryptoCaBundleManagerLinks",
     "CryptoCert",
+    "CryptoCertApiRawValues",
     "CryptoCertCertValidationOptions",
     "CryptoCertCertValidator",
     "CryptoCertConsumer",
@@ -7821,9 +8433,11 @@ __all__ = [
     "CryptoFipsExternalHsm",
     "CryptoFipsExternalHsmVendor",
     "CryptoFipsKey",
+    "CryptoFipsKeyApiRawValues",
     "CryptoFipsNethsmPartition",
     "CryptoKey",
     "CryptoKeyAcmeProvider",
+    "CryptoKeyAcmeProviderApiRawValues",
     "CryptoKeyCertOrderManager",
     "CryptoKeyCertOrderManagerOrderType",
     "CryptoKeyCertOrderManagerRevokeReason",
@@ -7876,6 +8490,7 @@ __all__ = [
     "DiagsIhealthResultLinks",
     "DiskApplicationVolume",
     "DiskDirectory",
+    "DiskDirectoryApiRawValues",
     "DiskLogicalDisk",
     "DiskLogicalDiskMode",
     "Dns",
@@ -7886,10 +8501,13 @@ __all__ = [
     "DynadStatus",
     "EcmCloudProvider",
     "EcmCloudProviderLinks",
+    "EcmCloudProviderPropertyTemplate",
+    "EcmCloudProviderPropertyTemplateLinks",
     "EcmConfig",
     "EcmConfigLinks",
     "EcmRegister",
     "Failover",
+    "FailoverApiRawValues",
     "FailoverLinks",
     "FeatureModule",
     "FileApacheSslCert",
@@ -7951,8 +8569,15 @@ __all__ = [
     "GlobalSettingsFailsafeAction",
     "GlobalSettingsHostAddrMode",
     "GlobalSettingsMgmtDhcp",
+    "GlobalSettingsRemoteHost",
     "HaGroup",
+    "HaGroupCluster",
+    "HaGroupClusterLinks",
     "HaGroupLinks",
+    "HaGroupPool",
+    "HaGroupPoolLinks",
+    "HaGroupTrunk",
+    "HaGroupTrunkLinks",
     "HaStatus",
     "Hardware",
     "HostInfo",
@@ -7975,15 +8600,21 @@ __all__ = [
     "IcallHandlerPerpetualLinks",
     "IcallHandlerPerpetualStatus",
     "IcallHandlerPerpetualSubscription",
+    "IcallHandlerPerpetualSubscriptionFilter",
+    "IcallHandlerPerpetualSubscriptionFilterMatchAlgorithm",
     "IcallHandlerTriggered",
     "IcallHandlerTriggeredLinks",
     "IcallHandlerTriggeredStatus",
     "IcallHandlerTriggeredSubscription",
+    "IcallHandlerTriggeredSubscriptionFilter",
+    "IcallHandlerTriggeredSubscriptionFilterMatchAlgorithm",
     "IcallIstatsTrigger",
     "IcallIstatsTriggerLinks",
     "IcallPublisher",
     "IcallPublisherLinks",
     "IcallScript",
+    "IcallScriptEvent",
+    "IcallScriptEventLinks",
     "IcallScriptLinks",
     "IcmpStat",
     "IcontrolSoap",
@@ -8028,6 +8659,7 @@ __all__ = [
     "LogConfigFilterLinks",
     "LogConfigFilterSource",
     "LogConfigPublisher",
+    "LogConfigPublisherDestination",
     "LogConfigPublisherLinks",
     "LogRotate",
     "LtcfgClass",
@@ -8040,6 +8672,7 @@ __all__ = [
     "ManagementDhcp",
     "ManagementDhcpRequestOptions",
     "ManagementDhcpSendOptions",
+    "ManagementDhcpSupersedeOptions",
     "ManagementIp",
     "ManagementIpLinks",
     "ManagementOvsdb",
@@ -8088,6 +8721,7 @@ __all__ = [
     "PfmanDeviceLinks",
     "PfmanDeviceState",
     "PptpCallInfo",
+    "PptpCallInfoApiRawValues",
     "ProcInfo",
     "Provision",
     "ProvisionLevel",
@@ -8100,7 +8734,10 @@ __all__ = [
     "Scriptd",
     "ScriptdLogLevel",
     "Service",
+    "ServiceApiRawValues",
     "ServiceLinks",
+    "ServiceSysServiceId",
+    "ServiceSysServiceIdLinks",
     "SflowDataSourceHttp",
     "SflowDataSourceHttpLinks",
     "SflowDataSourceInterface",
@@ -8120,7 +8757,10 @@ __all__ = [
     "Snmp",
     "SnmpCommunities",
     "SnmpCommunitiesAccess",
+    "SnmpDiskMonitor",
+    "SnmpDiskMonitorMinspaceType",
     "SnmpLinks",
+    "SnmpProcessMonitor",
     "SnmpSnmpv1",
     "SnmpTraps",
     "SnmpTrapsAuthProtocol",
@@ -8132,6 +8772,8 @@ __all__ = [
     "SnmpUsersAuthProtocol",
     "SnmpUsersPrivacyProtocol",
     "SnmpUsersSecurityLevel",
+    "SnmpV1Trap",
+    "SnmpV2Trap",
     "SoftwareBlockDeviceHotfix",
     "SoftwareBlockDeviceHotfixLinks",
     "SoftwareBlockDeviceImage",
@@ -8148,6 +8790,7 @@ __all__ = [
     "SoftwareUpdateStatus",
     "SoftwareUpdateStatusLinks",
     "SoftwareVolume",
+    "SoftwareVolumeMedia",
     "SoftwareVolumeStatus",
     "Sshd",
     "SshdLogLevel",
@@ -8169,6 +8812,7 @@ __all__ = [
     "SyslogMailTo",
     "SyslogMessagesFrom",
     "SyslogMessagesTo",
+    "SyslogRemoteServer",
     "SyslogUserLogFrom",
     "SyslogUserLogTo",
     "TmmInfo",
@@ -8188,5 +8832,7 @@ __all__ = [
     "UrlDbUrlCategory",
     "UrlDbUrlCategoryDefaultAction",
     "UrlDbUrlCategoryLinks",
+    "UrlDbUrlCategoryUrl",
+    "UrlDbUrlCategoryUrlLinks",
     "Version",
 ]

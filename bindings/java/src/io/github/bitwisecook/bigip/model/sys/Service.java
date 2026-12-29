@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -134,5 +135,27 @@ public final class Service extends TypedObject implements Named<Service> {
      */
     public Optional<Boolean> remove() {
         return readFlag("remove");
+    }
+
+    /**
+     * sys-service-id. The device sets it.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, ServiceSysServiceId> sysServiceId() {
+        return readParts("sys-service-id", ServiceSysServiceId.class);
+    }
+
+    /**
+     * api-raw-values.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ServiceApiRawValues> apiRawValues() {
+        return readBlock("api-raw-values", ServiceApiRawValues.class);
     }
 }

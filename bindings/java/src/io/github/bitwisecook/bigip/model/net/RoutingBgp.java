@@ -360,4 +360,70 @@ public final class RoutingBgp extends TypedObject implements Named<RoutingBgp> {
     public Optional<Boolean> viewValue() {
         return readFlag("view");
     }
+
+    /**
+     * address-family.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, RoutingBgpAddressFamily> addressFamily() {
+        return readParts("address-family", RoutingBgpAddressFamily.class);
+    }
+
+    /**
+     * bestpath.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RoutingBgpBestpath> bestpath() {
+        return readBlock("bestpath", RoutingBgpBestpath.class);
+    }
+
+    /**
+     * confederation.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RoutingBgpConfederation> confederation() {
+        return readBlock("confederation", RoutingBgpConfederation.class);
+    }
+
+    /**
+     * dampening.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RoutingBgpDampening> dampening() {
+        return readBlock("dampening", RoutingBgpDampening.class);
+    }
+
+    /**
+     * graceful-restart.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RoutingBgpGracefulRestart> gracefulRestart() {
+        return readBlock("graceful-restart", RoutingBgpGracefulRestart.class);
+    }
+
+    /**
+     * graceful-shutdown.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RoutingBgpGracefulShutdown> gracefulShutdown() {
+        return readBlock("graceful-shutdown", RoutingBgpGracefulShutdown.class);
+    }
 }

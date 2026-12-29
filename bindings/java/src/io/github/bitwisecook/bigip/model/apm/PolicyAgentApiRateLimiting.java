@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -93,5 +94,17 @@ public final class PolicyAgentApiRateLimiting extends TypedObject
      */
     public Optional<String> response() {
         return readText("response");
+    }
+
+    /**
+     * rate-limiting-configs.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyAgentApiRateLimitingRateLimitingConfig> rateLimitingConfigs() {
+        return readParts(
+                "rate-limiting-configs", PolicyAgentApiRateLimitingRateLimitingConfig.class);
     }
 }

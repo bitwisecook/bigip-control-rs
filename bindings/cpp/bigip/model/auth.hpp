@@ -42,6 +42,7 @@ class RemoteUser;
 class Source;
 class Tacacs;
 class User;
+class UserPartitionAccess;
 
 /**
  * auth.
@@ -861,6 +862,28 @@ class User : public ::bigip::model::Typed<User> {
     ::std::optional<::std::int64_t> session_limit() const { return integer_("session-limit"); }
     /** where. */
     ::std::optional<::std::string> where() const { return text_("where"); }
+    /** partition-access. */
+    ::bigip::model::Parts<::bigip::model::auth::UserPartitionAccess> partition_access() const {
+        return block_map_<::bigip::model::auth::UserPartitionAccess>("partition-access", "auth/user/partition-access");
+    }
+};
+
+/**
+ * auth/user/partition-access.
+ *
+ * Kind `auth/user/partition-access`. Access: read.
+ */
+class UserPartitionAccess : public ::bigip::model::Typed<UserPartitionAccess> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "auth/user/partition-access";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    UserPartitionAccess(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<UserPartitionAccess>(::std::move(view), observation) {}
+    /** role. Default: `admin`. */
+    ::std::optional<::std::string> role() const { return text_("role"); }
 };
 
 } // namespace bigip::model::auth

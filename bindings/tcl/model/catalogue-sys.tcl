@@ -85,6 +85,14 @@
         implementation {implementation text 1 {} {} 0 {}}
         presentation {presentation text 1 {} {} 0 {}}
         role_acl {role-acl texts 1 {} {} 0 {}}
+        definition {definition block 0 sys/application/template/actions/definition {} 0 {}}
+    }}
+    ApplicationTemplateActionDefinition {read {
+        html_help {html-help text 1 {} {} 0 {}}
+        implementation {implementation texts 1 {} {} 0 {}}
+        presentation {presentation texts 1 {} {} 0 {}}
+        role_acl {role-acl texts 1 {} {} 0 {}}
+        run_as {run-as text 1 {} {} 0 {}}
     }}
     AutoscaleGroup {read {
         autoscale_group_id {autoscale-group-id text 1 {} {} 0 {}}
@@ -105,6 +113,13 @@
         min_up_members {min-up-members integer 1 {} {} 0 {}}
         min_up_members_enabled {min-up-members-enabled switch 1 {} {yes no} 1 {}}
         alt_address {alt-address network 1 {} none 0 {}}
+        members {members block-map 0 sys/cluster/members {} 0 {}}
+    }}
+    ClusterMember {read {
+        address {address address 1 {} none 0 {}}
+        enabled {enabled flag 1 {} {} 0 {}}
+        priming {priming switch 1 {} {enabled disabled} 1 {}}
+        alt_address {alt-address address 1 {} none 0 {}}
     }}
     Config {refer {
     }}
@@ -203,6 +218,7 @@
         subject_alternative_name {subject-alternative-name text 1 {} {} 0 {}}
         cert_validators {cert-validators parts 1 sys/crypto/cert/cert-validators {} 0 {}}
         fingerprint {fingerprint text 1 {} {} 0 {}}
+        api_raw_values {api-raw-values block 0 sys/crypto/cert/api-raw-values {} 0 {}}
     }}
     CryptoCertOrderManager {read {
         additional_headers {additional-headers text 1 {} {} 0 {}}
@@ -246,6 +262,13 @@
         strict_resp_cert_check {strict-resp-cert-check switch 1 {} {enabled disabled} 1 {}}
         timeout {timeout integer-or-word 1 {} indefinite 0 {}}
         trusted_responders {trusted-responders link 1 sys/file/ssl-cert {} 0 {}}
+    }}
+    CryptoCertApiRawValues {read {
+        certificate_key_curve_name {certificate-key-curve-name text 1 {} {} 0 {}}
+        certificate_key_size {certificate-key-size text 1 {} {} 0 {}}
+        expiration {expiration text 1 {} {} 0 {}}
+        issuer {issuer text 1 {} {} 0 {}}
+        public_key_type {public-key-type text 1 {} {} 0 {}}
     }}
     CryptoCertCertValidator {refer {
     }}
@@ -301,7 +324,11 @@
         vendor {vendor words 1 {} {thales safenet auto none} 1 {}}
         pkcs11_lib_path {pkcs11-lib-path text 1 {} {} 0 {}}
     }}
-    CryptoFipsKey {refer {
+    CryptoFipsKey {read {
+        api_raw_values {api-raw-values block 0 sys/crypto/fips/key/api-raw-values {} 0 {}}
+    }}
+    CryptoFipsKeyApiRawValues {read {
+        api_anonymous {api-anonymous text 1 {} {} 0 {}}
     }}
     CryptoFipsNethsmPartition {refer {
     }}
@@ -331,7 +358,11 @@
         key_usage {key-usage text 1 {} {} 0 {}}
         nethsm_partition_name {nethsm-partition-name text 1 {} {} 0 {}}
     }}
-    CryptoKeyAcmeProvider {refer {
+    CryptoKeyAcmeProvider {read {
+        api_raw_values {api-raw-values block 0 sys/crypto/key/acme-provider/api-raw-values {} 0 {}}
+    }}
+    CryptoKeyAcmeProviderApiRawValues {read {
+        api_anonymous {api-anonymous text 1 {} {} 0 {}}
     }}
     CryptoKeyCertOrderManager {read {
         check_status {check-status switch 1 {} {yes no} 1 {}}
@@ -467,6 +498,10 @@
     }}
     DiskDirectory {read {
         new_size {new-size integer 1 {} {} 0 {}}
+        api_raw_values {api-raw-values block 0 sys/disk/directory/api-raw-values {} 0 {}}
+    }}
+    DiskDirectoryApiRawValues {read {
+        api_anonymous {api-anonymous text 1 {} {} 0 {}}
     }}
     DiskLogicalDisk {read {
         mode {mode words 1 {} {mixed none} 0 {}}
@@ -504,6 +539,11 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
+        property_template {property-template block-map 0 sys/ecm/cloud-provider/property-template {} 0 {}}
+    }}
+    EcmCloudProviderPropertyTemplate {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        valid_values {valid-values texts 1 {} {} 0 {}}
     }}
     EcmConfig {read {
         auth {auth text 1 {} {} 0 {}}
@@ -540,6 +580,10 @@
         persist {persist flag 1 {} {} 0 {}}
         standby {standby flag 1 {} {} 0 {}}
         traffic_group {traffic-group text 1 {} {} 0 {}}
+        api_raw_values {api-raw-values block 0 sys/failover/api-raw-values {} 0 {}}
+    }}
+    FailoverApiRawValues {read {
+        api_anonymous {api-anonymous text 1 {} {} 0 {}}
     }}
     FeatureModule {read {
         description {description text 1 {} {} 0 {}}
@@ -955,6 +999,11 @@
         ssh_max_session_limit_per_user {ssh-max-session-limit-per-user integer 1 {} {} 0 {}}
         ssh_root_session_limit {ssh-root-session-limit switch 1 {} {enabled disabled} 1 {}}
         ssh_session_limit {ssh-session-limit switch 1 {} {enabled disabled} 1 {}}
+        remote_host {remote-host block-map 0 sys/global-settings/remote-host {} 0 {}}
+    }}
+    GlobalSettingsRemoteHost {read {
+        addr {addr address 1 {} {} 0 {}}
+        hostname {hostname text 1 {} {} 0 {}}
     }}
     HaGroup {read {
         active_bonus {active-bonus integer 1 {} {} 0 {}}
@@ -962,6 +1011,36 @@
         description {description text 1 {} {} 0 {}}
         disabled {disabled flag 1 {} {} 0 {}}
         enabled {enabled flag 1 {} {} 0 {}}
+        clusters {clusters block-map 0 sys/ha-group/clusters {} 0 {}}
+        pools {pools block-map 0 sys/ha-group/pools {} 0 {}}
+        trunks {trunks block-map 0 sys/ha-group/trunks {} 0 {}}
+    }}
+    HaGroupCluster {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        attribute {attribute text 1 {} {} 0 {}}
+        minimum_threshold {minimum-threshold integer 1 {} {} 0 {}}
+        percent_up {percent-up integer 1 {} {} 0 {}}
+        sufficient_threshold {sufficient-threshold text 1 {} {} 0 {}}
+        threshold {threshold integer 1 {} {} 0 {}}
+        weight {weight integer 1 {} {} 0 {}}
+    }}
+    HaGroupPool {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        attribute {attribute text 1 {} {} 0 {}}
+        minimum_threshold {minimum-threshold integer 1 {} {} 0 {}}
+        percent_up {percent-up integer 1 {} {} 0 {}}
+        sufficient_threshold {sufficient-threshold text 1 {} {} 0 {}}
+        threshold {threshold integer 1 {} {} 0 {}}
+        weight {weight integer 1 {} {} 0 {}}
+    }}
+    HaGroupTrunk {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        attribute {attribute text 1 {} {} 0 {}}
+        minimum_threshold {minimum-threshold integer 1 {} {} 0 {}}
+        percent_up {percent-up integer 1 {} {} 0 {}}
+        sufficient_threshold {sufficient-threshold text 1 {} {} 0 {}}
+        threshold {threshold integer 1 {} {} 0 {}}
+        weight {weight integer 1 {} {} 0 {}}
     }}
     HaStatus {refer {
     }}
@@ -1041,6 +1120,11 @@
     }}
     IcallHandlerPerpetualSubscription {read {
         event_name {event-name text 1 {} {} 0 {}}
+        filters {filters block-map 0 sys/icall/handler/perpetual/subscriptions/filters {} 0 {}}
+    }}
+    IcallHandlerPerpetualSubscriptionFilter {read {
+        match_algorithm {match-algorithm words 1 {} {accept-all exact subnet glob regex} 1 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     IcallHandlerTriggered {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1051,6 +1135,11 @@
     }}
     IcallHandlerTriggeredSubscription {read {
         event_name {event-name text 1 {} {} 0 {}}
+        filters {filters block-map 0 sys/icall/handler/triggered/subscriptions/filters {} 0 {}}
+    }}
+    IcallHandlerTriggeredSubscriptionFilter {read {
+        match_algorithm {match-algorithm words 1 {} {accept-all exact subnet glob regex} 1 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     IcallIstatsTrigger {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1070,6 +1159,10 @@
         app_service {app-service link 1 sys/application/service {} 0 {}}
         definition {definition text 1 {} {} 0 {}}
         description {description text 1 {} {} 0 {}}
+        events {events block-map 0 sys/icall/script/events {} 0 {}}
+    }}
+    IcallScriptEvent {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
     }}
     IcmpStat {refer {
     }}
@@ -1179,6 +1272,9 @@
     LogConfigPublisher {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
         description {description text 1 {} {} 0 {}}
+        destinations {destinations block-map 0 sys/log-config/publisher/destinations {} 0 {}}
+    }}
+    LogConfigPublisherDestination {read {
     }}
     LogRotate {read {
         common_backlogs {common-backlogs integer 1 {} {} 0 {}}
@@ -1234,6 +1330,10 @@
         hostname {hostname text 1 {} {} 0 {}}
         request_options {request-options texts 1 {} {add delete modify replace-all-with} 1 {}}
         send_options {send-options texts 1 {} {add delete modify replace-all-with} 1 {}}
+        supersede_options {supersede-options block-map 0 sys/management-dhcp/supersede-options {} 0 {}}
+    }}
+    ManagementDhcpSupersedeOptions {read {
+        value {value texts 1 {} {} 0 {}}
     }}
     ManagementIp {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1351,6 +1451,10 @@
         server_ip {server-ip text 1 {} {} 0 {}}
         trans_call_id {trans-call-id integer 1 {} {} 0 {}}
         trans_ip {trans-ip text 1 {} {} 0 {}}
+        api_raw_values {api-raw-values block 0 sys/pptp-call-info/api-raw-values {} 0 {}}
+    }}
+    PptpCallInfoApiRawValues {read {
+        api_anonymous {api-anonymous text 1 {} {} 0 {}}
     }}
     ProcInfo {refer {
     }}
@@ -1388,6 +1492,17 @@
         memstat {memstat flag 0 {} {} 0 {}}
         reinit {reinit flag 1 {} {} 0 {}}
         remove {remove flag 1 {} {} 0 {}}
+        sys_service_id {sys-service-id block-map 0 sys/service/sys-service-id {} 0 {}}
+        api_raw_values {api-raw-values block 0 sys/service/api-raw-values {} 0 {}}
+    }}
+    ServiceApiRawValues {read {
+        boot {boot text 1 {} {} 0 {}}
+        default {default text 1 {} {} 0 {}}
+    }}
+    ServiceSysServiceId {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        boot {boot text 1 {} {} 0 {}}
+        default {default text 1 {} {} 0 {}}
     }}
     SflowDataSourceHttp {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1467,6 +1582,10 @@
         traps {traps parts 1 sys/snmp/traps {} 0 {}}
         users {users parts 1 sys/snmp/users {} 0 {}}
         snmpv2 {snmpv2 switch 1 {} {enabled disabled} 1 {}}
+        disk_monitors {disk-monitors block-map 0 sys/snmp/disk-monitors {} 0 {}}
+        process_monitors {process-monitors block-map 0 sys/snmp/process-monitors {} 0 {}}
+        v1_traps {v1-traps block-map 0 sys/snmp/v1-traps {} 0 {}}
+        v2_traps {v2-traps block-map 0 sys/snmp/v2-traps {} 0 {}}
     }}
     SnmpCommunities {read {
         access_value {access words 1 {} {ro rw} 1 {}}
@@ -1475,6 +1594,18 @@
         ipv6 {ipv6 switch 1 {} {enabled disabled} 1 {}}
         oid_subset {oid-subset text 1 {} {} 0 {}}
         source {source text 1 {} {} 0 {}}
+    }}
+    SnmpDiskMonitor {read {
+        description {description text 1 {} {} 0 {}}
+        minspace {minspace integer 1 {} {} 0 {}}
+        minspace_type {minspace-type words 1 {} {size percent} 1 {}}
+        path {path text 1 {} {} 0 {}}
+    }}
+    SnmpProcessMonitor {read {
+        description {description text 1 {} {} 0 {}}
+        max_processes {max-processes integer-or-word 1 {} infinity 0 {}}
+        min_processes {min-processes integer 1 {} {} 0 {}}
+        process {process text 1 {} {} 0 {}}
     }}
     SnmpTraps {read {
         auth_password {auth-password secret 1 {} {} 0 {}}
@@ -1505,6 +1636,18 @@
         privacy_protocol {privacy-protocol words 1 {} {aes des none} 0 {}}
         security_level {security-level words 1 {} {auth-no-privacy auth-privacy no-auth-no-privacy} 1 {}}
         username {username text 1 {} {} 0 {}}
+    }}
+    SnmpV1Trap {read {
+        community {community text 1 {} {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+        host {host text 1 {} {} 0 {}}
+        port {port integer 1 {} {} 0 {}}
+    }}
+    SnmpV2Trap {read {
+        community {community text 1 {} {} 0 {}}
+        description {description text 1 {} {} 0 {}}
+        host {host text 1 {} {} 0 {}}
+        port {port integer 1 {} {} 0 {}}
     }}
     SoftwareBlockDeviceHotfix {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1591,6 +1734,12 @@
         product {product text 1 {} {} 0 {}}
         status {status words 1 {} {complete installing} 0 {}}
         version {version text 1 {} {} 0 {}}
+        media {media block-map 0 sys/software/volume/media {} 0 {}}
+    }}
+    SoftwareVolumeMedia {read {
+        default_boot_location {default-boot-location flag 1 {} {} 0 {}}
+        media {media text 1 {} {} 0 {}}
+        size {size text 1 {} {} 0 {}}
     }}
     Sshd {read {
         allow {allow networks 1 {} {} 0 {}}
@@ -1638,6 +1787,13 @@
         user_log_from {user-log-from words 1 {} {alert crit debug emerg err info notice warning} 1 {}}
         user_log_to {user-log-to words 1 {} {alert crit debug emerg err info notice warning} 1 {}}
         clustered_host_name {clustered-host-name switch 1 {} {enabled disabled} 1 {}}
+        remote_servers {remote-servers block-map 0 sys/syslog/remote-servers {} 0 {}}
+    }}
+    SyslogRemoteServer {read {
+        description {description text 1 {} {} 0 {}}
+        host {host text 1 {} {} 0 {}}
+        local_ip {local-ip address 1 {} {} 0 {}}
+        remote_port {remote-port integer 1 {} {} 0 {}}
     }}
     TmmInfo {refer {
     }}
@@ -1690,6 +1846,11 @@
         parent_cat_number {parent-cat-number integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         severity_level {severity-level integer 1 {} {} 0 {}}
+        urls {urls block-map 0 sys/url-db/url-category/urls {} 0 {}}
+    }}
+    UrlDbUrlCategoryUrl {read {
+        app_service {app-service link 1 sys/application/service {} 0 {}}
+        type {type text 1 {} {} 0 {}}
     }}
     Version {refer {
     }}

@@ -81,4 +81,15 @@ public final class ApplicationTemplateAction extends TypedObject
     public Optional<List<String>> roleAcl() {
         return readList("role-acl", text -> text);
     }
+
+    /**
+     * definition.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ApplicationTemplateActionDefinition> definition() {
+        return readBlock("definition", ApplicationTemplateActionDefinition.class);
+    }
 }

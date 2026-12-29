@@ -39,6 +39,7 @@ class DnsResolver;
 class PortList;
 class RateShapingClass;
 class RouteDomain;
+class Self;
 class ServicePolicy;
 class TunnelsTunnel;
 } // namespace bigip::model::net
@@ -52,6 +53,7 @@ class FirewallRuleList;
 class FirewallSchedule;
 class IpIntelligencePolicy;
 class LogProfile;
+class NatPolicy;
 } // namespace bigip::model::security
 namespace bigip::model::sys {
 class ApplicationService;
@@ -72,6 +74,11 @@ namespace bigip::model::ltm {
 
 class Ltm;
 class AlgLogProfile;
+class AlgLogProfileEndControlChannel;
+class AlgLogProfileEndDataChannel;
+class AlgLogProfileInboundTransaction;
+class AlgLogProfileStartControlChannel;
+class AlgLogProfileStartDataChannel;
 class AuthCrldpServer;
 class AuthKerberosDelegation;
 class AuthLdap;
@@ -109,6 +116,7 @@ class ClientsslProxyCachedCerts;
 class ClientsslOcspStaplingResponses;
 class DataGroupExternal;
 class DataGroupExternalEdit;
+class DataGroupExternalRecords;
 class DataGroupInternal;
 class DataGroupInternalRecord;
 class DefaultNodeMonitor;
@@ -120,8 +128,13 @@ class DnsCacheRecordsMsg;
 class DnsCacheRecordsNameserver;
 class DnsCacheRecordsRrset;
 class DnsCacheResolver;
+class DnsCacheResolverForwardZone;
+class DnsCacheResolverResponsePolicyZone;
 class DnsCacheTransparent;
+class DnsCacheTransparentResponsePolicyZone;
 class DnsCacheValidatingResolver;
+class DnsCacheValidatingResolverForwardZone;
+class DnsCacheValidatingResolverResponsePolicyZone;
 class DnsDnsExpressDb;
 class DnsDnssecKey;
 class DnsDnssecZone;
@@ -132,6 +145,18 @@ class DnsNameserver;
 class DnsTsigKey;
 class DnsZone;
 class EvictionPolicy;
+class EvictionPolicySlowFlow;
+class EvictionPolicyStrategies;
+class EvictionPolicyStrategiesBiasBytes;
+class EvictionPolicyStrategiesBiasFast;
+class EvictionPolicyStrategiesBiasIdle;
+class EvictionPolicyStrategiesBiasOldest;
+class EvictionPolicyStrategiesBiasSlow;
+class EvictionPolicyStrategiesLowPriorityGeographies;
+class EvictionPolicyStrategiesLowPriorityPort;
+class EvictionPolicyStrategiesLowPriorityPortPort;
+class EvictionPolicyStrategiesLowPriorityRouteDomain;
+class EvictionPolicyStrategiesLowPriorityVirtualServer;
 class GlobalSettingsConnection;
 class GlobalSettingsGeneral;
 class GlobalSettingsRule;
@@ -139,17 +164,34 @@ class GlobalSettingsTrafficControl;
 class HtmlRuleCommentRaiseEvent;
 class HtmlRuleCommentRemove;
 class HtmlRuleTagAppendHtml;
+class HtmlRuleTagAppendHtmlAction;
+class HtmlRuleTagAppendHtmlMatch;
 class HtmlRuleTagPrependHtml;
+class HtmlRuleTagPrependHtmlAction;
+class HtmlRuleTagPrependHtmlMatch;
 class HtmlRuleTagRaiseEvent;
+class HtmlRuleTagRaiseEventMatch;
 class HtmlRuleTagRemove;
 class HtmlRuleTagRemoveAttribute;
+class HtmlRuleTagRemoveAttributeAction;
+class HtmlRuleTagRemoveAttributeMatch;
+class HtmlRuleTagRemoveMatch;
 class Ifile;
 class IruleCmd;
 class IruleEvent;
 class IruleManIndex;
 class IruleNs;
 class LsnLogProfile;
+class LsnLogProfileEndInboundSession;
+class LsnLogProfileEndOutboundSession;
+class LsnLogProfileErrors;
+class LsnLogProfileQuotaExceeded;
+class LsnLogProfileStartInboundSession;
+class LsnLogProfileStartOutboundSession;
 class LsnPool;
+class LsnPoolPcp;
+class LsnPoolPersistence;
+class LsnPoolPortBlockAllocation;
 class MessageRoutingDiameterPeer;
 class MessageRoutingDiameterPmbrStatsRouter;
 class MessageRoutingDiameterPmbrStatsSession;
@@ -158,6 +200,7 @@ class MessageRoutingDiameterProfileSession;
 class MessageRoutingDiameterRoute;
 class MessageRoutingDiameterTransportConfig;
 class MessageRoutingDiameterTransportConfigProfile;
+class MessageRoutingDiameterTransportConfigSourceAddressTranslation;
 class MessageRoutingGenericPeer;
 class MessageRoutingGenericPmbrStatsProtocol;
 class MessageRoutingGenericPmbrStatsRouter;
@@ -166,6 +209,7 @@ class MessageRoutingGenericRoute;
 class MessageRoutingGenericRouter;
 class MessageRoutingGenericTransportConfig;
 class MessageRoutingGenericTransportConfigProfile;
+class MessageRoutingGenericTransportConfigSourceAddressTranslation;
 class MessageRoutingMqttPeer;
 class MessageRoutingMqttPmbrStatsRouter;
 class MessageRoutingMqttPmbrStatsSession;
@@ -174,14 +218,19 @@ class MessageRoutingMqttProfileSession;
 class MessageRoutingMqttRoute;
 class MessageRoutingMqttTransportConfig;
 class MessageRoutingMqttTransportConfigProfile;
+class MessageRoutingMqttTransportConfigSourceAddressTranslation;
 class MessageRoutingSipPeer;
 class MessageRoutingSipPmbrStatsRouter;
 class MessageRoutingSipPmbrStatsSession;
 class MessageRoutingSipProfileRouter;
+class MessageRoutingSipProfileRouterMediaProxy;
+class MessageRoutingSipProfileRouterSession;
 class MessageRoutingSipProfileSession;
+class MessageRoutingSipProfileSessionPersistence;
 class MessageRoutingSipRoute;
 class MessageRoutingSipTransportConfig;
 class MessageRoutingSipTransportConfigProfile;
+class MessageRoutingSipTransportConfigSourceAddressTranslation;
 class MonitorArp;
 class MonitorDiameter;
 class MonitorDns;
@@ -228,6 +277,7 @@ class Nat;
 class NatStats;
 class Node;
 class NodeEdit;
+class NodeMetadata;
 class PersistenceCookie;
 class PersistenceDestAddr;
 class PersistenceGlobalSettings;
@@ -243,6 +293,9 @@ class PersistenceUniversal;
 class Policy;
 class PolicyStrategy;
 class PolicyStrategyOperand;
+class PolicyReferences;
+class PolicyReferencesCeProfiles;
+class PolicyReferencesVirtualServers;
 class PolicyRule;
 class PolicyRuleAction;
 class PolicyRuleCondition;
@@ -250,10 +303,17 @@ class Pool;
 class PoolEdit;
 class PoolMember;
 class PoolMemberEdit;
+class PoolMemberMetadata;
+class PoolMetadata;
 class ProfileAimcp;
 class ProfileAnalytics;
 class ProfileAnalyticsAlert;
+class ProfileAnalyticsSubnetMask;
 class ProfileAnalyticsTrafficCapture;
+class ProfileAnalyticsTrafficCaptureMethods;
+class ProfileAnalyticsTrafficCaptureResponseCodes;
+class ProfileAnalyticsTrafficCaptureUrlPathPrefixes;
+class ProfileAnalyticsTrafficCaptureUserAgentSubstrings;
 class ProfileCertificateAuthority;
 class ProfileClassification;
 class ProfileClientLdap;
@@ -263,7 +323,20 @@ class ProfileClientSslCertKeyChain;
 class ProfileClientSslCertKeyChainEdit;
 class ProfileConnector;
 class ProfileDhcpv4;
+class ProfileDhcpv4Authentication;
+class ProfileDhcpv4AuthenticationUserName;
+class ProfileDhcpv4RelayAgentId;
+class ProfileDhcpv4RelayAgentIdSuboption;
+class ProfileDhcpv4RelayAgentIdSuboptions;
+class ProfileDhcpv4SubscriberDiscovery;
+class ProfileDhcpv4SubscriberDiscoverySubscriberId;
 class ProfileDhcpv6;
+class ProfileDhcpv6Authentication;
+class ProfileDhcpv6AuthenticationUserName;
+class ProfileDhcpv6RemoteIdOption;
+class ProfileDhcpv6SubscriberDiscovery;
+class ProfileDhcpv6SubscriberDiscoverySubscriberId;
+class ProfileDhcpv6SubscriberIdOption;
 class ProfileDiameter;
 class ProfileDns;
 class ProfileDnsLogging;
@@ -282,6 +355,10 @@ class ProfileHttpEdit;
 class ProfileHttpCompression;
 class ProfileHttpCompressionEdit;
 class ProfileHttpProxyConnect;
+class ProfileHttpEnforcement;
+class ProfileHttpExplicitProxy;
+class ProfileHttpHsts;
+class ProfileHttpSflow;
 class ProfileHttp2;
 class ProfileHttp2Edit;
 class ProfileHttp3;
@@ -298,6 +375,16 @@ class ProfileMblb;
 class ProfileMqtt;
 class ProfileMrRatelimit;
 class ProfileMrRatelimitAction;
+class ProfileMrRatelimitActionEgress;
+class ProfileMrRatelimitActionEgressLimit100;
+class ProfileMrRatelimitActionEgressLimit50;
+class ProfileMrRatelimitActionEgressLimit75;
+class ProfileMrRatelimitActionEgressLimit90;
+class ProfileMrRatelimitActionIngress;
+class ProfileMrRatelimitActionIngressLimit100;
+class ProfileMrRatelimitActionIngressLimit50;
+class ProfileMrRatelimitActionIngressLimit75;
+class ProfileMrRatelimitActionIngressLimit90;
 class ProfileMssql;
 class ProfileNatStats;
 class ProfileNetflow;
@@ -317,7 +404,14 @@ class ProfileRequestAdapt;
 class ProfileRequestLog;
 class ProfileResponseAdapt;
 class ProfileRewrite;
+class ProfileRewriteRequest;
+class ProfileRewriteResponse;
+class ProfileRewriteSetCookieRule;
+class ProfileRewriteSetCookieRuleClient;
+class ProfileRewriteSetCookieRuleServer;
 class ProfileRewriteUriRule;
+class ProfileRewriteUriRuleClient;
+class ProfileRewriteUriRuleServer;
 class ProfileRtsp;
 class ProfileSctp;
 class ProfileServerLdap;
@@ -339,6 +433,10 @@ class ProfileTcpEdit;
 class ProfileTcpAnalytics;
 class ProfileTdr;
 class ProfileTdrFilter;
+class ProfileTdrFilterConditionPattern1;
+class ProfileTdrFilterConditionPattern2;
+class ProfileTdrFilterConditionPattern3;
+class ProfileTdrFilterConditionPattern4;
 class ProfileTftp;
 class ProfileTrafficAcceleration;
 class ProfileUdp;
@@ -352,8 +450,12 @@ class ProfileXml;
 class Rule;
 class RuleEdit;
 class RuleProfiler;
+class RuleApiRawValues;
+class RuleMetadata;
 class Snat;
 class SnatTranslation;
+class SnatMetadata;
+class SnatOrigin;
 class Snatpool;
 class TacdbCustomdb;
 class TacdbCustomdbFile;
@@ -367,14 +469,76 @@ class UrlcatQuery;
 class Virtual;
 class VirtualEdit;
 class VirtualAddress;
+class VirtualAddressMetadata;
+class VirtualClonePool;
 class VirtualFwActive;
+class VirtualFwActiveDestination;
+class VirtualFwActiveDestinationAddress;
+class VirtualFwActiveDestinationFqdns;
+class VirtualFwActiveDestinationGeo;
+class VirtualFwActiveDestinationPort;
+class VirtualFwActiveIcmp;
+class VirtualFwActiveSource;
+class VirtualFwActiveSourceAddress;
+class VirtualFwActiveSourceFqdns;
+class VirtualFwActiveSourceGeo;
+class VirtualFwActiveSourceIdentity;
+class VirtualFwActiveSourceIdentitySubscriberGroup;
+class VirtualFwActiveSourceIdentitySubscriber;
+class VirtualFwActiveSourceIdentityUserGroup;
+class VirtualFwActiveSourceIdentityUser;
+class VirtualFwActiveSourcePort;
 class VirtualFwEnforcedPolicyRule;
+class VirtualFwEnforcedPolicyRuleDestination;
+class VirtualFwEnforcedPolicyRuleDestinationAddress;
+class VirtualFwEnforcedPolicyRuleDestinationFqdns;
+class VirtualFwEnforcedPolicyRuleDestinationGeo;
+class VirtualFwEnforcedPolicyRuleDestinationPort;
+class VirtualFwEnforcedPolicyRuleIcmp;
+class VirtualFwEnforcedPolicyRuleSource;
+class VirtualFwEnforcedPolicyRuleSourceAddress;
+class VirtualFwEnforcedPolicyRuleSourceFqdns;
+class VirtualFwEnforcedPolicyRuleSourceGeo;
+class VirtualFwEnforcedPolicyRuleSourceIdentity;
+class VirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup;
+class VirtualFwEnforcedPolicyRuleSourceIdentitySubscriber;
+class VirtualFwEnforcedPolicyRuleSourceIdentityUserGroup;
+class VirtualFwEnforcedPolicyRuleSourceIdentityUser;
+class VirtualFwEnforcedPolicyRuleSourcePort;
 class VirtualFwStagedPolicyRule;
+class VirtualFwStagedPolicyRuleDestination;
+class VirtualFwStagedPolicyRuleDestinationAddress;
+class VirtualFwStagedPolicyRuleDestinationFqdns;
+class VirtualFwStagedPolicyRuleDestinationGeo;
+class VirtualFwStagedPolicyRuleDestinationPort;
+class VirtualFwStagedPolicyRuleIcmp;
+class VirtualFwStagedPolicyRuleSource;
+class VirtualFwStagedPolicyRuleSourceAddress;
+class VirtualFwStagedPolicyRuleSourceFqdns;
+class VirtualFwStagedPolicyRuleSourceGeo;
+class VirtualFwStagedPolicyRuleSourceIdentity;
+class VirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup;
+class VirtualFwStagedPolicyRuleSourceIdentitySubscriber;
+class VirtualFwStagedPolicyRuleSourceIdentityUserGroup;
+class VirtualFwStagedPolicyRuleSourceIdentityUser;
+class VirtualFwStagedPolicyRuleSourcePort;
+class VirtualMetadata;
+class VirtualPersist;
 class VirtualPolicy;
 class VirtualPolicyEdit;
 class VirtualProfile;
 class VirtualProfileEdit;
+class VirtualSecurityNatPolicy;
 class VirtualSecurityNatRule;
+class VirtualSecurityNatRuleDestination;
+class VirtualSecurityNatRuleDestinationAddress;
+class VirtualSecurityNatRuleDestinationPort;
+class VirtualSecurityNatRuleSource;
+class VirtualSecurityNatRuleSourceAddress;
+class VirtualSecurityNatRuleSourcePort;
+class VirtualSecurityNatRuleTranslation;
+class VirtualSourceAddressTranslation;
+class VirtualVirtualPersist;
 
 /**
  * ltm.
@@ -422,6 +586,185 @@ class AlgLogProfile : public ::bigip::model::Typed<AlgLogProfile> {
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
+    /** end-control-channel. */
+    ::bigip::model::Block<::bigip::model::ltm::AlgLogProfileEndControlChannel> end_control_channel() const {
+        return block_<::bigip::model::ltm::AlgLogProfileEndControlChannel>("end-control-channel",
+                                                                           "ltm/alg-log-profile/end-control-channel");
+    }
+    /** end-data-channel. */
+    ::bigip::model::Block<::bigip::model::ltm::AlgLogProfileEndDataChannel> end_data_channel() const {
+        return block_<::bigip::model::ltm::AlgLogProfileEndDataChannel>("end-data-channel",
+                                                                        "ltm/alg-log-profile/end-data-channel");
+    }
+    /** inbound-transaction. */
+    ::bigip::model::Block<::bigip::model::ltm::AlgLogProfileInboundTransaction> inbound_transaction() const {
+        return block_<::bigip::model::ltm::AlgLogProfileInboundTransaction>("inbound-transaction",
+                                                                            "ltm/alg-log-profile/inbound-transaction");
+    }
+    /** start-control-channel. */
+    ::bigip::model::Block<::bigip::model::ltm::AlgLogProfileStartControlChannel> start_control_channel() const {
+        return block_<::bigip::model::ltm::AlgLogProfileStartControlChannel>(
+            "start-control-channel", "ltm/alg-log-profile/start-control-channel");
+    }
+    /** start-data-channel. */
+    ::bigip::model::Block<::bigip::model::ltm::AlgLogProfileStartDataChannel> start_data_channel() const {
+        return block_<::bigip::model::ltm::AlgLogProfileStartDataChannel>("start-data-channel",
+                                                                          "ltm/alg-log-profile/start-data-channel");
+    }
+};
+
+/** The words of `action` of `ltm/alg-log-profile/end-control-channel`. A field gives them as a bigip::model::Word. */
+enum class AlgLogProfileEndControlChannelAction {
+    disabled,               /**< `disabled` */
+    enabled,                /**< `enabled` */
+    backup_allocation_only, /**< `backup-allocation-only` */
+    unrecognised            /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(AlgLogProfileEndControlChannelAction) noexcept {
+    return {{"disabled", "enabled", "backup-allocation-only"}};
+}
+
+/**
+ * ltm/alg-log-profile/end-control-channel.
+ *
+ * Kind `ltm/alg-log-profile/end-control-channel`. Access: read.
+ */
+class AlgLogProfileEndControlChannel : public ::bigip::model::Typed<AlgLogProfileEndControlChannel> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/alg-log-profile/end-control-channel";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AlgLogProfileEndControlChannel(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AlgLogProfileEndControlChannel>(::std::move(view), observation) {}
+    /** action. Default: `disabled`. */
+    ::std::optional<::bigip::model::Word<AlgLogProfileEndControlChannelAction>> action() const {
+        return word_<AlgLogProfileEndControlChannelAction>("action");
+    }
+    /** elements. */
+    ::std::optional<::std::vector<::std::string>> elements() const { return list_<::std::string>("elements"); }
+};
+
+/** The words of `action` of `ltm/alg-log-profile/end-data-channel`. A field gives them as a bigip::model::Word. */
+enum class AlgLogProfileEndDataChannelAction {
+    disabled,               /**< `disabled` */
+    enabled,                /**< `enabled` */
+    backup_allocation_only, /**< `backup-allocation-only` */
+    unrecognised            /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(AlgLogProfileEndDataChannelAction) noexcept {
+    return {{"disabled", "enabled", "backup-allocation-only"}};
+}
+
+/**
+ * ltm/alg-log-profile/end-data-channel.
+ *
+ * Kind `ltm/alg-log-profile/end-data-channel`. Access: read.
+ */
+class AlgLogProfileEndDataChannel : public ::bigip::model::Typed<AlgLogProfileEndDataChannel> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/alg-log-profile/end-data-channel";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AlgLogProfileEndDataChannel(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AlgLogProfileEndDataChannel>(::std::move(view), observation) {}
+    /** action. Default: `disabled`. */
+    ::std::optional<::bigip::model::Word<AlgLogProfileEndDataChannelAction>> action() const {
+        return word_<AlgLogProfileEndDataChannelAction>("action");
+    }
+    /** elements. */
+    ::std::optional<::std::vector<::std::string>> elements() const { return list_<::std::string>("elements"); }
+};
+
+/**
+ * ltm/alg-log-profile/inbound-transaction.
+ *
+ * Kind `ltm/alg-log-profile/inbound-transaction`. Access: read.
+ */
+class AlgLogProfileInboundTransaction : public ::bigip::model::Typed<AlgLogProfileInboundTransaction> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/alg-log-profile/inbound-transaction";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AlgLogProfileInboundTransaction(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AlgLogProfileInboundTransaction>(::std::move(view), observation) {}
+    /** action. Default: `disabled`. */
+    ::std::optional<bool> action() const { return flag_("action"); }
+};
+
+/** The words of `action` of `ltm/alg-log-profile/start-control-channel`. A field gives them as a bigip::model::Word. */
+enum class AlgLogProfileStartControlChannelAction {
+    disabled,               /**< `disabled` */
+    enabled,                /**< `enabled` */
+    backup_allocation_only, /**< `backup-allocation-only` */
+    unrecognised            /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(AlgLogProfileStartControlChannelAction) noexcept {
+    return {{"disabled", "enabled", "backup-allocation-only"}};
+}
+
+/**
+ * ltm/alg-log-profile/start-control-channel.
+ *
+ * Kind `ltm/alg-log-profile/start-control-channel`. Access: read.
+ */
+class AlgLogProfileStartControlChannel : public ::bigip::model::Typed<AlgLogProfileStartControlChannel> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/alg-log-profile/start-control-channel";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AlgLogProfileStartControlChannel(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AlgLogProfileStartControlChannel>(::std::move(view), observation) {}
+    /** action. Default: `disabled`. */
+    ::std::optional<::bigip::model::Word<AlgLogProfileStartControlChannelAction>> action() const {
+        return word_<AlgLogProfileStartControlChannelAction>("action");
+    }
+    /** elements. */
+    ::std::optional<::std::vector<::std::string>> elements() const { return list_<::std::string>("elements"); }
+};
+
+/** The words of `action` of `ltm/alg-log-profile/start-data-channel`. A field gives them as a bigip::model::Word. */
+enum class AlgLogProfileStartDataChannelAction {
+    disabled,               /**< `disabled` */
+    enabled,                /**< `enabled` */
+    backup_allocation_only, /**< `backup-allocation-only` */
+    unrecognised            /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(AlgLogProfileStartDataChannelAction) noexcept {
+    return {{"disabled", "enabled", "backup-allocation-only"}};
+}
+
+/**
+ * ltm/alg-log-profile/start-data-channel.
+ *
+ * Kind `ltm/alg-log-profile/start-data-channel`. Access: read.
+ */
+class AlgLogProfileStartDataChannel : public ::bigip::model::Typed<AlgLogProfileStartDataChannel> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/alg-log-profile/start-data-channel";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AlgLogProfileStartDataChannel(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AlgLogProfileStartDataChannel>(::std::move(view), observation) {}
+    /** action. Default: `disabled`. */
+    ::std::optional<::bigip::model::Word<AlgLogProfileStartDataChannelAction>> action() const {
+        return word_<AlgLogProfileStartDataChannelAction>("action");
+    }
+    /** elements. */
+    ::std::optional<::std::vector<::std::string>> elements() const { return list_<::std::string>("elements"); }
 };
 
 /**
@@ -2080,6 +2423,10 @@ class DataGroupExternal : public ::bigip::model::Typed<DataGroupExternal> {
     ::std::optional<::bigip::model::Word<DataGroupExternalType>> type() const {
         return word_<DataGroupExternalType>("type");
     }
+    /** records. */
+    ::bigip::model::Block<::bigip::model::ltm::DataGroupExternalRecords> records() const {
+        return block_<::bigip::model::ltm::DataGroupExternalRecords>("records", "ltm/data-group/external/records");
+    }
 };
 
 /**
@@ -2146,6 +2493,28 @@ class DataGroupExternalEdit : public ::bigip::model::Edit {
         unset_("type");
         return *this;
     }
+};
+
+/**
+ * ltm/data-group/external/records.
+ *
+ * Kind `ltm/data-group/external/records`. Access: read.
+ */
+class DataGroupExternalRecords : public ::bigip::model::Typed<DataGroupExternalRecords> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/data-group/external/records";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DataGroupExternalRecords(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DataGroupExternalRecords>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** data. */
+    ::std::optional<::std::string> data() const { return text_("data"); }
 };
 
 /**
@@ -2493,6 +2862,80 @@ class DnsCacheResolver : public ::bigip::model::Typed<DnsCacheResolver> {
     ::std::optional<bool> prefetch() const { return flag_("prefetch"); }
     /** qname-minimisation. Default: `no`. */
     ::std::optional<bool> qname_minimisation() const { return flag_("qname-minimisation"); }
+    /** forward-zones. */
+    ::bigip::model::Parts<::bigip::model::ltm::DnsCacheResolverForwardZone> forward_zones() const {
+        return block_map_<::bigip::model::ltm::DnsCacheResolverForwardZone>("forward-zones",
+                                                                            "ltm/dns/cache/resolver/forward-zones");
+    }
+    /** response-policy-zones. */
+    ::bigip::model::Parts<::bigip::model::ltm::DnsCacheResolverResponsePolicyZone> response_policy_zones() const {
+        return block_map_<::bigip::model::ltm::DnsCacheResolverResponsePolicyZone>(
+            "response-policy-zones", "ltm/dns/cache/resolver/response-policy-zones");
+    }
+};
+
+/**
+ * ltm/dns/cache/resolver/forward-zones.
+ *
+ * Kind `ltm/dns/cache/resolver/forward-zones`. Access: read.
+ */
+class DnsCacheResolverForwardZone : public ::bigip::model::Typed<DnsCacheResolverForwardZone> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/dns/cache/resolver/forward-zones";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DnsCacheResolverForwardZone(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DnsCacheResolverForwardZone>(::std::move(view), observation) {}
+    /** nameservers. */
+    ::std::optional<::std::vector<::std::string>> nameservers() const { return list_<::std::string>("nameservers"); }
+};
+
+/** The words of `action` of `ltm/dns/cache/resolver/response-policy-zones`. A field gives them as a bigip::model::Word.
+ */
+enum class DnsCacheResolverResponsePolicyZoneAction {
+    donotuse,      /**< `donotuse` */
+    nxdomain,      /**< `nxdomain` */
+    walled_garden, /**< `walled-garden` */
+    disabled,      /**< `disabled` */
+    drop,          /**< `drop` */
+    given,         /**< `given` */
+    nodata,        /**< `nodata` */
+    passthru,      /**< `passthru` */
+    unrecognised   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 8> catalogue_words(DnsCacheResolverResponsePolicyZoneAction) noexcept {
+    return {{"donotuse", "nxdomain", "walled-garden", "disabled", "drop", "given", "nodata", "passthru"}};
+}
+
+/**
+ * ltm/dns/cache/resolver/response-policy-zones.
+ *
+ * Kind `ltm/dns/cache/resolver/response-policy-zones`. Access: read.
+ */
+class DnsCacheResolverResponsePolicyZone : public ::bigip::model::Typed<DnsCacheResolverResponsePolicyZone> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/dns/cache/resolver/response-policy-zones";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DnsCacheResolverResponsePolicyZone(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DnsCacheResolverResponsePolicyZone>(::std::move(view), observation) {}
+    /** action. Default: `donotuse`. */
+    ::std::optional<::bigip::model::Word<DnsCacheResolverResponsePolicyZoneAction>> action() const {
+        return word_<DnsCacheResolverResponsePolicyZoneAction>("action");
+    }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** logs-and-stats-only. Default: `no`. */
+    ::std::optional<bool> logs_and_stats_only() const { return flag_("logs-and-stats-only"); }
+    /** walled-garden. */
+    ::std::optional<::std::string> walled_garden() const { return text_("walled-garden"); }
 };
 
 /** The words of `rrset-rotate` of `ltm/dns/cache/transparent`. A field gives them as a bigip::model::Word. */
@@ -2546,6 +2989,57 @@ class DnsCacheTransparent : public ::bigip::model::Typed<DnsCacheTransparent> {
     ::std::optional<::std::string> type() const { return text_("type"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
+    /** response-policy-zones. */
+    ::bigip::model::Parts<::bigip::model::ltm::DnsCacheTransparentResponsePolicyZone> response_policy_zones() const {
+        return block_map_<::bigip::model::ltm::DnsCacheTransparentResponsePolicyZone>(
+            "response-policy-zones", "ltm/dns/cache/transparent/response-policy-zones");
+    }
+};
+
+/** The words of `action` of `ltm/dns/cache/transparent/response-policy-zones`. A field gives them as a
+ * bigip::model::Word. */
+enum class DnsCacheTransparentResponsePolicyZoneAction {
+    donotuse,      /**< `donotuse` */
+    nxdomain,      /**< `nxdomain` */
+    walled_garden, /**< `walled-garden` */
+    disabled,      /**< `disabled` */
+    drop,          /**< `drop` */
+    given,         /**< `given` */
+    nodata,        /**< `nodata` */
+    passthru,      /**< `passthru` */
+    unrecognised   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 8> catalogue_words(DnsCacheTransparentResponsePolicyZoneAction) noexcept {
+    return {{"donotuse", "nxdomain", "walled-garden", "disabled", "drop", "given", "nodata", "passthru"}};
+}
+
+/**
+ * ltm/dns/cache/transparent/response-policy-zones.
+ *
+ * Kind `ltm/dns/cache/transparent/response-policy-zones`. Access: read.
+ */
+class DnsCacheTransparentResponsePolicyZone : public ::bigip::model::Typed<DnsCacheTransparentResponsePolicyZone> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/dns/cache/transparent/response-policy-zones";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DnsCacheTransparentResponsePolicyZone(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DnsCacheTransparentResponsePolicyZone>(::std::move(view), observation) {}
+    /** action. Default: `donotuse`. */
+    ::std::optional<::bigip::model::Word<DnsCacheTransparentResponsePolicyZoneAction>> action() const {
+        return word_<DnsCacheTransparentResponsePolicyZoneAction>("action");
+    }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** logs-and-stats-only. Default: `no`. */
+    ::std::optional<bool> logs_and_stats_only() const { return flag_("logs-and-stats-only"); }
+    /** walled-garden. */
+    ::std::optional<::std::string> walled_garden() const { return text_("walled-garden"); }
 };
 
 /** The words of `rrset-rotate` of `ltm/dns/cache/validating-resolver`. A field gives them as a bigip::model::Word. */
@@ -2653,6 +3147,83 @@ class DnsCacheValidatingResolver : public ::bigip::model::Typed<DnsCacheValidati
     ::std::optional<bool> prefetch() const { return flag_("prefetch"); }
     /** qname-minimisation. Default: `no`. */
     ::std::optional<bool> qname_minimisation() const { return flag_("qname-minimisation"); }
+    /** forward-zones. */
+    ::bigip::model::Parts<::bigip::model::ltm::DnsCacheValidatingResolverForwardZone> forward_zones() const {
+        return block_map_<::bigip::model::ltm::DnsCacheValidatingResolverForwardZone>(
+            "forward-zones", "ltm/dns/cache/validating-resolver/forward-zones");
+    }
+    /** response-policy-zones. */
+    ::bigip::model::Parts<::bigip::model::ltm::DnsCacheValidatingResolverResponsePolicyZone>
+    response_policy_zones() const {
+        return block_map_<::bigip::model::ltm::DnsCacheValidatingResolverResponsePolicyZone>(
+            "response-policy-zones", "ltm/dns/cache/validating-resolver/response-policy-zones");
+    }
+};
+
+/**
+ * ltm/dns/cache/validating-resolver/forward-zones.
+ *
+ * Kind `ltm/dns/cache/validating-resolver/forward-zones`. Access: read.
+ */
+class DnsCacheValidatingResolverForwardZone : public ::bigip::model::Typed<DnsCacheValidatingResolverForwardZone> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/dns/cache/validating-resolver/forward-zones";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DnsCacheValidatingResolverForwardZone(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DnsCacheValidatingResolverForwardZone>(::std::move(view), observation) {}
+    /** nameservers. */
+    ::std::optional<::std::vector<::std::string>> nameservers() const { return list_<::std::string>("nameservers"); }
+};
+
+/** The words of `action` of `ltm/dns/cache/validating-resolver/response-policy-zones`. A field gives them as a
+ * bigip::model::Word. */
+enum class DnsCacheValidatingResolverResponsePolicyZoneAction {
+    donotuse,      /**< `donotuse` */
+    nxdomain,      /**< `nxdomain` */
+    walled_garden, /**< `walled-garden` */
+    disabled,      /**< `disabled` */
+    drop,          /**< `drop` */
+    given,         /**< `given` */
+    nodata,        /**< `nodata` */
+    passthru,      /**< `passthru` */
+    unrecognised   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 8>
+catalogue_words(DnsCacheValidatingResolverResponsePolicyZoneAction) noexcept {
+    return {{"donotuse", "nxdomain", "walled-garden", "disabled", "drop", "given", "nodata", "passthru"}};
+}
+
+/**
+ * ltm/dns/cache/validating-resolver/response-policy-zones.
+ *
+ * Kind `ltm/dns/cache/validating-resolver/response-policy-zones`. Access: read.
+ */
+class DnsCacheValidatingResolverResponsePolicyZone
+    : public ::bigip::model::Typed<DnsCacheValidatingResolverResponsePolicyZone> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/dns/cache/validating-resolver/response-policy-zones";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DnsCacheValidatingResolverResponsePolicyZone(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DnsCacheValidatingResolverResponsePolicyZone>(::std::move(view), observation) {}
+    /** action. Default: `donotuse`. */
+    ::std::optional<::bigip::model::Word<DnsCacheValidatingResolverResponsePolicyZoneAction>> action() const {
+        return word_<DnsCacheValidatingResolverResponsePolicyZoneAction>("action");
+    }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** logs-and-stats-only. Default: `no`. */
+    ::std::optional<bool> logs_and_stats_only() const { return flag_("logs-and-stats-only"); }
+    /** walled-garden. */
+    ::std::optional<::std::string> walled_garden() const { return text_("walled-garden"); }
 };
 
 /**
@@ -3106,6 +3677,347 @@ class EvictionPolicy : public ::bigip::model::Typed<EvictionPolicy> {
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
+    /** slow-flow. */
+    ::bigip::model::Block<::bigip::model::ltm::EvictionPolicySlowFlow> slow_flow() const {
+        return block_<::bigip::model::ltm::EvictionPolicySlowFlow>("slow-flow", "ltm/eviction-policy/slow-flow");
+    }
+    /** strategies. */
+    ::bigip::model::Block<::bigip::model::ltm::EvictionPolicyStrategies> strategies() const {
+        return block_<::bigip::model::ltm::EvictionPolicyStrategies>("strategies", "ltm/eviction-policy/strategies");
+    }
+};
+
+/** The words of `eviction-type` of `ltm/eviction-policy/slow-flow`. A field gives them as a bigip::model::Word. */
+enum class EvictionPolicySlowFlowEvictionType {
+    count,       /**< `count` */
+    percent,     /**< `percent` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(EvictionPolicySlowFlowEvictionType) noexcept {
+    return {{"count", "percent"}};
+}
+
+/**
+ * ltm/eviction-policy/slow-flow.
+ *
+ * Kind `ltm/eviction-policy/slow-flow`. Access: read.
+ */
+class EvictionPolicySlowFlow : public ::bigip::model::Typed<EvictionPolicySlowFlow> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/eviction-policy/slow-flow";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EvictionPolicySlowFlow(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EvictionPolicySlowFlow>(::std::move(view), observation) {}
+    /** enabled. Default: `false`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** eviction-type. Default: `percent`. */
+    ::std::optional<::bigip::model::Word<EvictionPolicySlowFlowEvictionType>> eviction_type() const {
+        return word_<EvictionPolicySlowFlowEvictionType>("eviction-type");
+    }
+    /** grace-period. Default: `10`. */
+    ::std::optional<::std::int64_t> grace_period() const { return integer_("grace-period"); }
+    /** maximum. Default: `100`. */
+    ::std::optional<::std::int64_t> maximum() const { return integer_("maximum"); }
+    /** threshold-bps. Default: `32`. */
+    ::std::optional<::std::int64_t> threshold_bps() const { return integer_("threshold-bps"); }
+    /** throttling. Default: `disabled`. */
+    ::std::optional<bool> throttling() const { return flag_("throttling"); }
+};
+
+/**
+ * ltm/eviction-policy/strategies.
+ *
+ * Kind `ltm/eviction-policy/strategies`. Access: read.
+ */
+class EvictionPolicyStrategies : public ::bigip::model::Typed<EvictionPolicyStrategies> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/eviction-policy/strategies";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EvictionPolicyStrategies(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EvictionPolicyStrategies>(::std::move(view), observation) {}
+    /** bias-bytes. */
+    ::bigip::model::Block<::bigip::model::ltm::EvictionPolicyStrategiesBiasBytes> bias_bytes() const {
+        return block_<::bigip::model::ltm::EvictionPolicyStrategiesBiasBytes>(
+            "bias-bytes", "ltm/eviction-policy/strategies/bias-bytes");
+    }
+    /** bias-fast. */
+    ::bigip::model::Block<::bigip::model::ltm::EvictionPolicyStrategiesBiasFast> bias_fast() const {
+        return block_<::bigip::model::ltm::EvictionPolicyStrategiesBiasFast>(
+            "bias-fast", "ltm/eviction-policy/strategies/bias-fast");
+    }
+    /** bias-idle. */
+    ::bigip::model::Block<::bigip::model::ltm::EvictionPolicyStrategiesBiasIdle> bias_idle() const {
+        return block_<::bigip::model::ltm::EvictionPolicyStrategiesBiasIdle>(
+            "bias-idle", "ltm/eviction-policy/strategies/bias-idle");
+    }
+    /** bias-oldest. */
+    ::bigip::model::Block<::bigip::model::ltm::EvictionPolicyStrategiesBiasOldest> bias_oldest() const {
+        return block_<::bigip::model::ltm::EvictionPolicyStrategiesBiasOldest>(
+            "bias-oldest", "ltm/eviction-policy/strategies/bias-oldest");
+    }
+    /** bias-slow. */
+    ::bigip::model::Block<::bigip::model::ltm::EvictionPolicyStrategiesBiasSlow> bias_slow() const {
+        return block_<::bigip::model::ltm::EvictionPolicyStrategiesBiasSlow>(
+            "bias-slow", "ltm/eviction-policy/strategies/bias-slow");
+    }
+    /** low-priority-geographies. */
+    ::bigip::model::Block<::bigip::model::ltm::EvictionPolicyStrategiesLowPriorityGeographies>
+    low_priority_geographies() const {
+        return block_<::bigip::model::ltm::EvictionPolicyStrategiesLowPriorityGeographies>(
+            "low-priority-geographies", "ltm/eviction-policy/strategies/low-priority-geographies");
+    }
+    /** low-priority-port. */
+    ::bigip::model::Block<::bigip::model::ltm::EvictionPolicyStrategiesLowPriorityPort> low_priority_port() const {
+        return block_<::bigip::model::ltm::EvictionPolicyStrategiesLowPriorityPort>(
+            "low-priority-port", "ltm/eviction-policy/strategies/low-priority-port");
+    }
+    /** low-priority-route-domain. */
+    ::bigip::model::Block<::bigip::model::ltm::EvictionPolicyStrategiesLowPriorityRouteDomain>
+    low_priority_route_domain() const {
+        return block_<::bigip::model::ltm::EvictionPolicyStrategiesLowPriorityRouteDomain>(
+            "low-priority-route-domain", "ltm/eviction-policy/strategies/low-priority-route-domain");
+    }
+    /** low-priority-virtual-server. */
+    ::bigip::model::Block<::bigip::model::ltm::EvictionPolicyStrategiesLowPriorityVirtualServer>
+    low_priority_virtual_server() const {
+        return block_<::bigip::model::ltm::EvictionPolicyStrategiesLowPriorityVirtualServer>(
+            "low-priority-virtual-server", "ltm/eviction-policy/strategies/low-priority-virtual-server");
+    }
+};
+
+/**
+ * ltm/eviction-policy/strategies/bias-bytes.
+ *
+ * Kind `ltm/eviction-policy/strategies/bias-bytes`. Access: read.
+ */
+class EvictionPolicyStrategiesBiasBytes : public ::bigip::model::Typed<EvictionPolicyStrategiesBiasBytes> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/eviction-policy/strategies/bias-bytes";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EvictionPolicyStrategiesBiasBytes(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EvictionPolicyStrategiesBiasBytes>(::std::move(view), observation) {}
+    /** delay. */
+    ::std::optional<::std::int64_t> delay() const { return integer_("delay"); }
+    /** enabled. Default: `false`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+};
+
+/**
+ * ltm/eviction-policy/strategies/bias-fast.
+ *
+ * Kind `ltm/eviction-policy/strategies/bias-fast`. Access: read.
+ */
+class EvictionPolicyStrategiesBiasFast : public ::bigip::model::Typed<EvictionPolicyStrategiesBiasFast> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/eviction-policy/strategies/bias-fast";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EvictionPolicyStrategiesBiasFast(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EvictionPolicyStrategiesBiasFast>(::std::move(view), observation) {}
+    /** delay. */
+    ::std::optional<::std::int64_t> delay() const { return integer_("delay"); }
+    /** enabled. Default: `false`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+};
+
+/**
+ * ltm/eviction-policy/strategies/bias-idle.
+ *
+ * Kind `ltm/eviction-policy/strategies/bias-idle`. Access: read.
+ */
+class EvictionPolicyStrategiesBiasIdle : public ::bigip::model::Typed<EvictionPolicyStrategiesBiasIdle> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/eviction-policy/strategies/bias-idle";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EvictionPolicyStrategiesBiasIdle(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EvictionPolicyStrategiesBiasIdle>(::std::move(view), observation) {}
+    /** enabled. Default: `false`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+};
+
+/**
+ * ltm/eviction-policy/strategies/bias-oldest.
+ *
+ * Kind `ltm/eviction-policy/strategies/bias-oldest`. Access: read.
+ */
+class EvictionPolicyStrategiesBiasOldest : public ::bigip::model::Typed<EvictionPolicyStrategiesBiasOldest> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/eviction-policy/strategies/bias-oldest";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EvictionPolicyStrategiesBiasOldest(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EvictionPolicyStrategiesBiasOldest>(::std::move(view), observation) {}
+    /** enabled. Default: `false`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+};
+
+/**
+ * ltm/eviction-policy/strategies/bias-slow.
+ *
+ * Kind `ltm/eviction-policy/strategies/bias-slow`. Access: read.
+ */
+class EvictionPolicyStrategiesBiasSlow : public ::bigip::model::Typed<EvictionPolicyStrategiesBiasSlow> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/eviction-policy/strategies/bias-slow";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EvictionPolicyStrategiesBiasSlow(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EvictionPolicyStrategiesBiasSlow>(::std::move(view), observation) {}
+    /** delay. */
+    ::std::optional<::std::int64_t> delay() const { return integer_("delay"); }
+    /** enabled. Default: `false`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+};
+
+/**
+ * ltm/eviction-policy/strategies/low-priority-geographies.
+ *
+ * Kind `ltm/eviction-policy/strategies/low-priority-geographies`. Access: read.
+ */
+class EvictionPolicyStrategiesLowPriorityGeographies
+    : public ::bigip::model::Typed<EvictionPolicyStrategiesLowPriorityGeographies> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/eviction-policy/strategies/low-priority-geographies";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EvictionPolicyStrategiesLowPriorityGeographies(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EvictionPolicyStrategiesLowPriorityGeographies>(::std::move(view), observation) {}
+    /** countries. */
+    ::std::optional<::std::vector<::std::string>> countries() const { return list_<::std::string>("countries"); }
+    /** enabled. Default: `false`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+};
+
+/**
+ * ltm/eviction-policy/strategies/low-priority-port.
+ *
+ * Kind `ltm/eviction-policy/strategies/low-priority-port`. Access: read.
+ */
+class EvictionPolicyStrategiesLowPriorityPort : public ::bigip::model::Typed<EvictionPolicyStrategiesLowPriorityPort> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/eviction-policy/strategies/low-priority-port";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EvictionPolicyStrategiesLowPriorityPort(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EvictionPolicyStrategiesLowPriorityPort>(::std::move(view), observation) {}
+    /** enabled. Default: `false`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** ports. */
+    ::bigip::model::Parts<::bigip::model::ltm::EvictionPolicyStrategiesLowPriorityPortPort> ports() const {
+        return block_map_<::bigip::model::ltm::EvictionPolicyStrategiesLowPriorityPortPort>(
+            "ports", "ltm/eviction-policy/strategies/low-priority-port/ports");
+    }
+};
+
+/** The words of `protocol` of `ltm/eviction-policy/strategies/low-priority-port/ports`. A field gives them as a
+ * bigip::model::Word. */
+enum class EvictionPolicyStrategiesLowPriorityPortPortProtocol {
+    any,         /**< `any` */
+    sctp,        /**< `sctp` */
+    tcp,         /**< `tcp` */
+    udp,         /**< `udp` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4>
+catalogue_words(EvictionPolicyStrategiesLowPriorityPortPortProtocol) noexcept {
+    return {{"any", "sctp", "tcp", "udp"}};
+}
+
+/**
+ * ltm/eviction-policy/strategies/low-priority-port/ports.
+ *
+ * Kind `ltm/eviction-policy/strategies/low-priority-port/ports`. Access: read.
+ */
+class EvictionPolicyStrategiesLowPriorityPortPort
+    : public ::bigip::model::Typed<EvictionPolicyStrategiesLowPriorityPortPort> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/eviction-policy/strategies/low-priority-port/ports";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EvictionPolicyStrategiesLowPriorityPortPort(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EvictionPolicyStrategiesLowPriorityPortPort>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** port-number. */
+    ::std::optional<::std::string> port_number() const { return text_("port-number"); }
+    /** protocol. */
+    ::std::optional<::bigip::model::Word<EvictionPolicyStrategiesLowPriorityPortPortProtocol>> protocol() const {
+        return word_<EvictionPolicyStrategiesLowPriorityPortPortProtocol>("protocol");
+    }
+};
+
+/**
+ * ltm/eviction-policy/strategies/low-priority-route-domain.
+ *
+ * Kind `ltm/eviction-policy/strategies/low-priority-route-domain`. Access: read.
+ */
+class EvictionPolicyStrategiesLowPriorityRouteDomain
+    : public ::bigip::model::Typed<EvictionPolicyStrategiesLowPriorityRouteDomain> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/eviction-policy/strategies/low-priority-route-domain";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EvictionPolicyStrategiesLowPriorityRouteDomain(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EvictionPolicyStrategiesLowPriorityRouteDomain>(::std::move(view), observation) {}
+    /** enabled. Default: `false`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** names. */
+    ::bigip::model::Links<::bigip::model::net::RouteDomain> names() const {
+        return links_<::bigip::model::net::RouteDomain>("names");
+    }
+};
+
+/**
+ * ltm/eviction-policy/strategies/low-priority-virtual-server.
+ *
+ * Kind `ltm/eviction-policy/strategies/low-priority-virtual-server`. Access: read.
+ */
+class EvictionPolicyStrategiesLowPriorityVirtualServer
+    : public ::bigip::model::Typed<EvictionPolicyStrategiesLowPriorityVirtualServer> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/eviction-policy/strategies/low-priority-virtual-server";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    EvictionPolicyStrategiesLowPriorityVirtualServer(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<EvictionPolicyStrategiesLowPriorityVirtualServer>(::std::move(view), observation) {}
+    /** enabled. Default: `false`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** names. */
+    ::bigip::model::Links<::bigip::model::ltm::Virtual> names() const {
+        return links_<::bigip::model::ltm::Virtual>("names");
+    }
 };
 
 /**
@@ -3334,6 +4246,55 @@ class HtmlRuleTagAppendHtml : public ::bigip::model::Typed<HtmlRuleTagAppendHtml
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
+    /** action. */
+    ::bigip::model::Block<::bigip::model::ltm::HtmlRuleTagAppendHtmlAction> action() const {
+        return block_<::bigip::model::ltm::HtmlRuleTagAppendHtmlAction>("action",
+                                                                        "ltm/html-rule/tag-append-html/action");
+    }
+    /** match. */
+    ::bigip::model::Block<::bigip::model::ltm::HtmlRuleTagAppendHtmlMatch> match() const {
+        return block_<::bigip::model::ltm::HtmlRuleTagAppendHtmlMatch>("match", "ltm/html-rule/tag-append-html/match");
+    }
+};
+
+/**
+ * ltm/html-rule/tag-append-html/action.
+ *
+ * Kind `ltm/html-rule/tag-append-html/action`. Access: read.
+ */
+class HtmlRuleTagAppendHtmlAction : public ::bigip::model::Typed<HtmlRuleTagAppendHtmlAction> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/html-rule/tag-append-html/action";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    HtmlRuleTagAppendHtmlAction(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<HtmlRuleTagAppendHtmlAction>(::std::move(view), observation) {}
+    /** text. */
+    ::std::optional<::std::string> text() const { return text_("text"); }
+};
+
+/**
+ * ltm/html-rule/tag-append-html/match.
+ *
+ * Kind `ltm/html-rule/tag-append-html/match`. Access: read.
+ */
+class HtmlRuleTagAppendHtmlMatch : public ::bigip::model::Typed<HtmlRuleTagAppendHtmlMatch> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/html-rule/tag-append-html/match";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    HtmlRuleTagAppendHtmlMatch(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<HtmlRuleTagAppendHtmlMatch>(::std::move(view), observation) {}
+    /** attribute-name. */
+    ::std::optional<::std::string> attribute_name() const { return text_("attribute-name"); }
+    /** attribute-value. */
+    ::std::optional<::std::string> attribute_value() const { return text_("attribute-value"); }
+    /** tag-name. */
+    ::std::optional<::std::string> tag_name() const { return text_("tag-name"); }
 };
 
 /**
@@ -3360,6 +4321,56 @@ class HtmlRuleTagPrependHtml : public ::bigip::model::Typed<HtmlRuleTagPrependHt
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
+    /** action. */
+    ::bigip::model::Block<::bigip::model::ltm::HtmlRuleTagPrependHtmlAction> action() const {
+        return block_<::bigip::model::ltm::HtmlRuleTagPrependHtmlAction>("action",
+                                                                         "ltm/html-rule/tag-prepend-html/action");
+    }
+    /** match. */
+    ::bigip::model::Block<::bigip::model::ltm::HtmlRuleTagPrependHtmlMatch> match() const {
+        return block_<::bigip::model::ltm::HtmlRuleTagPrependHtmlMatch>("match",
+                                                                        "ltm/html-rule/tag-prepend-html/match");
+    }
+};
+
+/**
+ * ltm/html-rule/tag-prepend-html/action.
+ *
+ * Kind `ltm/html-rule/tag-prepend-html/action`. Access: read.
+ */
+class HtmlRuleTagPrependHtmlAction : public ::bigip::model::Typed<HtmlRuleTagPrependHtmlAction> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/html-rule/tag-prepend-html/action";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    HtmlRuleTagPrependHtmlAction(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<HtmlRuleTagPrependHtmlAction>(::std::move(view), observation) {}
+    /** text. */
+    ::std::optional<::std::string> text() const { return text_("text"); }
+};
+
+/**
+ * ltm/html-rule/tag-prepend-html/match.
+ *
+ * Kind `ltm/html-rule/tag-prepend-html/match`. Access: read.
+ */
+class HtmlRuleTagPrependHtmlMatch : public ::bigip::model::Typed<HtmlRuleTagPrependHtmlMatch> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/html-rule/tag-prepend-html/match";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    HtmlRuleTagPrependHtmlMatch(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<HtmlRuleTagPrependHtmlMatch>(::std::move(view), observation) {}
+    /** attribute-name. */
+    ::std::optional<::std::string> attribute_name() const { return text_("attribute-name"); }
+    /** attribute-value. */
+    ::std::optional<::std::string> attribute_value() const { return text_("attribute-value"); }
+    /** tag-name. */
+    ::std::optional<::std::string> tag_name() const { return text_("tag-name"); }
 };
 
 /**
@@ -3386,6 +4397,32 @@ class HtmlRuleTagRaiseEvent : public ::bigip::model::Typed<HtmlRuleTagRaiseEvent
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
+    /** match. */
+    ::bigip::model::Block<::bigip::model::ltm::HtmlRuleTagRaiseEventMatch> match() const {
+        return block_<::bigip::model::ltm::HtmlRuleTagRaiseEventMatch>("match", "ltm/html-rule/tag-raise-event/match");
+    }
+};
+
+/**
+ * ltm/html-rule/tag-raise-event/match.
+ *
+ * Kind `ltm/html-rule/tag-raise-event/match`. Access: read.
+ */
+class HtmlRuleTagRaiseEventMatch : public ::bigip::model::Typed<HtmlRuleTagRaiseEventMatch> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/html-rule/tag-raise-event/match";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    HtmlRuleTagRaiseEventMatch(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<HtmlRuleTagRaiseEventMatch>(::std::move(view), observation) {}
+    /** attribute-name. */
+    ::std::optional<::std::string> attribute_name() const { return text_("attribute-name"); }
+    /** attribute-value. */
+    ::std::optional<::std::string> attribute_value() const { return text_("attribute-value"); }
+    /** tag-name. */
+    ::std::optional<::std::string> tag_name() const { return text_("tag-name"); }
 };
 
 /**
@@ -3411,6 +4448,10 @@ class HtmlRuleTagRemove : public ::bigip::model::Typed<HtmlRuleTagRemove> {
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** match. */
+    ::bigip::model::Block<::bigip::model::ltm::HtmlRuleTagRemoveMatch> match() const {
+        return block_<::bigip::model::ltm::HtmlRuleTagRemoveMatch>("match", "ltm/html-rule/tag-remove/match");
     }
 };
 
@@ -3438,6 +4479,78 @@ class HtmlRuleTagRemoveAttribute : public ::bigip::model::Typed<HtmlRuleTagRemov
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
+    /** action. */
+    ::bigip::model::Block<::bigip::model::ltm::HtmlRuleTagRemoveAttributeAction> action() const {
+        return block_<::bigip::model::ltm::HtmlRuleTagRemoveAttributeAction>(
+            "action", "ltm/html-rule/tag-remove-attribute/action");
+    }
+    /** match. */
+    ::bigip::model::Block<::bigip::model::ltm::HtmlRuleTagRemoveAttributeMatch> match() const {
+        return block_<::bigip::model::ltm::HtmlRuleTagRemoveAttributeMatch>("match",
+                                                                            "ltm/html-rule/tag-remove-attribute/match");
+    }
+};
+
+/**
+ * ltm/html-rule/tag-remove-attribute/action.
+ *
+ * Kind `ltm/html-rule/tag-remove-attribute/action`. Access: read.
+ */
+class HtmlRuleTagRemoveAttributeAction : public ::bigip::model::Typed<HtmlRuleTagRemoveAttributeAction> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/html-rule/tag-remove-attribute/action";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    HtmlRuleTagRemoveAttributeAction(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<HtmlRuleTagRemoveAttributeAction>(::std::move(view), observation) {}
+    /** attribute-name. */
+    ::std::optional<::std::string> attribute_name() const { return text_("attribute-name"); }
+};
+
+/**
+ * ltm/html-rule/tag-remove-attribute/match.
+ *
+ * Kind `ltm/html-rule/tag-remove-attribute/match`. Access: read.
+ */
+class HtmlRuleTagRemoveAttributeMatch : public ::bigip::model::Typed<HtmlRuleTagRemoveAttributeMatch> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/html-rule/tag-remove-attribute/match";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    HtmlRuleTagRemoveAttributeMatch(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<HtmlRuleTagRemoveAttributeMatch>(::std::move(view), observation) {}
+    /** attribute-name. */
+    ::std::optional<::std::string> attribute_name() const { return text_("attribute-name"); }
+    /** attribute-value. */
+    ::std::optional<::std::string> attribute_value() const { return text_("attribute-value"); }
+    /** tag-name. */
+    ::std::optional<::std::string> tag_name() const { return text_("tag-name"); }
+};
+
+/**
+ * ltm/html-rule/tag-remove/match.
+ *
+ * Kind `ltm/html-rule/tag-remove/match`. Access: read.
+ */
+class HtmlRuleTagRemoveMatch : public ::bigip::model::Typed<HtmlRuleTagRemoveMatch> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/html-rule/tag-remove/match";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    HtmlRuleTagRemoveMatch(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<HtmlRuleTagRemoveMatch>(::std::move(view), observation) {}
+    /** attribute-name. */
+    ::std::optional<::std::string> attribute_name() const { return text_("attribute-name"); }
+    /** attribute-value. */
+    ::std::optional<::std::string> attribute_value() const { return text_("attribute-value"); }
+    /** tag-name. */
+    ::std::optional<::std::string> tag_name() const { return text_("tag-name"); }
 };
 
 /**
@@ -3566,6 +4679,204 @@ class LsnLogProfile : public ::bigip::model::Typed<LsnLogProfile> {
     }
     /** subscriber-id. */
     ::std::optional<bool> subscriber_id() const { return flag_("subscriber-id"); }
+    /** end-inbound-session. */
+    ::bigip::model::Block<::bigip::model::ltm::LsnLogProfileEndInboundSession> end_inbound_session() const {
+        return block_<::bigip::model::ltm::LsnLogProfileEndInboundSession>("end-inbound-session",
+                                                                           "ltm/lsn-log-profile/end-inbound-session");
+    }
+    /** end-outbound-session. */
+    ::bigip::model::Block<::bigip::model::ltm::LsnLogProfileEndOutboundSession> end_outbound_session() const {
+        return block_<::bigip::model::ltm::LsnLogProfileEndOutboundSession>("end-outbound-session",
+                                                                            "ltm/lsn-log-profile/end-outbound-session");
+    }
+    /** errors. */
+    ::bigip::model::Block<::bigip::model::ltm::LsnLogProfileErrors> errors() const {
+        return block_<::bigip::model::ltm::LsnLogProfileErrors>("errors", "ltm/lsn-log-profile/errors");
+    }
+    /** quota-exceeded. */
+    ::bigip::model::Block<::bigip::model::ltm::LsnLogProfileQuotaExceeded> quota_exceeded() const {
+        return block_<::bigip::model::ltm::LsnLogProfileQuotaExceeded>("quota-exceeded",
+                                                                       "ltm/lsn-log-profile/quota-exceeded");
+    }
+    /** start-inbound-session. */
+    ::bigip::model::Block<::bigip::model::ltm::LsnLogProfileStartInboundSession> start_inbound_session() const {
+        return block_<::bigip::model::ltm::LsnLogProfileStartInboundSession>(
+            "start-inbound-session", "ltm/lsn-log-profile/start-inbound-session");
+    }
+    /** start-outbound-session. */
+    ::bigip::model::Block<::bigip::model::ltm::LsnLogProfileStartOutboundSession> start_outbound_session() const {
+        return block_<::bigip::model::ltm::LsnLogProfileStartOutboundSession>(
+            "start-outbound-session", "ltm/lsn-log-profile/start-outbound-session");
+    }
+};
+
+/** The words of `action` of `ltm/lsn-log-profile/end-inbound-session`. A field gives them as a bigip::model::Word. */
+enum class LsnLogProfileEndInboundSessionAction {
+    disabled,               /**< `disabled` */
+    enabled,                /**< `enabled` */
+    backup_allocation_only, /**< `backup-allocation-only` */
+    unrecognised            /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(LsnLogProfileEndInboundSessionAction) noexcept {
+    return {{"disabled", "enabled", "backup-allocation-only"}};
+}
+
+/**
+ * ltm/lsn-log-profile/end-inbound-session.
+ *
+ * Kind `ltm/lsn-log-profile/end-inbound-session`. Access: read.
+ */
+class LsnLogProfileEndInboundSession : public ::bigip::model::Typed<LsnLogProfileEndInboundSession> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/lsn-log-profile/end-inbound-session";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LsnLogProfileEndInboundSession(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LsnLogProfileEndInboundSession>(::std::move(view), observation) {}
+    /** action. Default: `disabled`. */
+    ::std::optional<::bigip::model::Word<LsnLogProfileEndInboundSessionAction>> action() const {
+        return word_<LsnLogProfileEndInboundSessionAction>("action");
+    }
+};
+
+/** The words of `action` of `ltm/lsn-log-profile/end-outbound-session`. A field gives them as a bigip::model::Word. */
+enum class LsnLogProfileEndOutboundSessionAction {
+    disabled,               /**< `disabled` */
+    enabled,                /**< `enabled` */
+    backup_allocation_only, /**< `backup-allocation-only` */
+    unrecognised            /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(LsnLogProfileEndOutboundSessionAction) noexcept {
+    return {{"disabled", "enabled", "backup-allocation-only"}};
+}
+
+/**
+ * ltm/lsn-log-profile/end-outbound-session.
+ *
+ * Kind `ltm/lsn-log-profile/end-outbound-session`. Access: read.
+ */
+class LsnLogProfileEndOutboundSession : public ::bigip::model::Typed<LsnLogProfileEndOutboundSession> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/lsn-log-profile/end-outbound-session";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LsnLogProfileEndOutboundSession(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LsnLogProfileEndOutboundSession>(::std::move(view), observation) {}
+    /** action. Default: `disabled`. */
+    ::std::optional<::bigip::model::Word<LsnLogProfileEndOutboundSessionAction>> action() const {
+        return word_<LsnLogProfileEndOutboundSessionAction>("action");
+    }
+    /** elements. */
+    ::std::optional<::std::vector<::std::string>> elements() const { return list_<::std::string>("elements"); }
+};
+
+/**
+ * ltm/lsn-log-profile/errors.
+ *
+ * Kind `ltm/lsn-log-profile/errors`. Access: read.
+ */
+class LsnLogProfileErrors : public ::bigip::model::Typed<LsnLogProfileErrors> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/lsn-log-profile/errors";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LsnLogProfileErrors(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LsnLogProfileErrors>(::std::move(view), observation) {}
+    /** action. Default: `disabled`. */
+    ::std::optional<bool> action() const { return flag_("action"); }
+};
+
+/**
+ * ltm/lsn-log-profile/quota-exceeded.
+ *
+ * Kind `ltm/lsn-log-profile/quota-exceeded`. Access: read.
+ */
+class LsnLogProfileQuotaExceeded : public ::bigip::model::Typed<LsnLogProfileQuotaExceeded> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/lsn-log-profile/quota-exceeded";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LsnLogProfileQuotaExceeded(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LsnLogProfileQuotaExceeded>(::std::move(view), observation) {}
+    /** action. Default: `disabled`. */
+    ::std::optional<bool> action() const { return flag_("action"); }
+};
+
+/** The words of `action` of `ltm/lsn-log-profile/start-inbound-session`. A field gives them as a bigip::model::Word. */
+enum class LsnLogProfileStartInboundSessionAction {
+    disabled,               /**< `disabled` */
+    enabled,                /**< `enabled` */
+    backup_allocation_only, /**< `backup-allocation-only` */
+    unrecognised            /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(LsnLogProfileStartInboundSessionAction) noexcept {
+    return {{"disabled", "enabled", "backup-allocation-only"}};
+}
+
+/**
+ * ltm/lsn-log-profile/start-inbound-session.
+ *
+ * Kind `ltm/lsn-log-profile/start-inbound-session`. Access: read.
+ */
+class LsnLogProfileStartInboundSession : public ::bigip::model::Typed<LsnLogProfileStartInboundSession> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/lsn-log-profile/start-inbound-session";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LsnLogProfileStartInboundSession(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LsnLogProfileStartInboundSession>(::std::move(view), observation) {}
+    /** action. Default: `disabled`. */
+    ::std::optional<::bigip::model::Word<LsnLogProfileStartInboundSessionAction>> action() const {
+        return word_<LsnLogProfileStartInboundSessionAction>("action");
+    }
+};
+
+/** The words of `action` of `ltm/lsn-log-profile/start-outbound-session`. A field gives them as a bigip::model::Word.
+ */
+enum class LsnLogProfileStartOutboundSessionAction {
+    disabled,               /**< `disabled` */
+    enabled,                /**< `enabled` */
+    backup_allocation_only, /**< `backup-allocation-only` */
+    unrecognised            /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(LsnLogProfileStartOutboundSessionAction) noexcept {
+    return {{"disabled", "enabled", "backup-allocation-only"}};
+}
+
+/**
+ * ltm/lsn-log-profile/start-outbound-session.
+ *
+ * Kind `ltm/lsn-log-profile/start-outbound-session`. Access: read.
+ */
+class LsnLogProfileStartOutboundSession : public ::bigip::model::Typed<LsnLogProfileStartOutboundSession> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/lsn-log-profile/start-outbound-session";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LsnLogProfileStartOutboundSession(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LsnLogProfileStartOutboundSession>(::std::move(view), observation) {}
+    /** action. Default: `disabled`. */
+    ::std::optional<::bigip::model::Word<LsnLogProfileStartOutboundSessionAction>> action() const {
+        return word_<LsnLogProfileStartOutboundSessionAction>("action");
+    }
+    /** elements. */
+    ::std::optional<::std::vector<::std::string>> elements() const { return list_<::std::string>("elements"); }
 };
 
 /** The words of `inbound-connections` of `ltm/lsn-pool`. A field gives them as a bigip::model::Word. */
@@ -3658,6 +4969,106 @@ class LsnPool : public ::bigip::model::Typed<LsnPool> {
     ::std::optional<::std::vector<::bigip::model::ValueOrText<::bigip::Network>>> members() const {
         return list_<::bigip::model::ValueOrText<::bigip::Network>>("members");
     }
+    /** pcp. */
+    ::bigip::model::Block<::bigip::model::ltm::LsnPoolPcp> pcp() const {
+        return block_<::bigip::model::ltm::LsnPoolPcp>("pcp", "ltm/lsn-pool/pcp");
+    }
+    /** persistence. */
+    ::bigip::model::Block<::bigip::model::ltm::LsnPoolPersistence> persistence() const {
+        return block_<::bigip::model::ltm::LsnPoolPersistence>("persistence", "ltm/lsn-pool/persistence");
+    }
+    /** port-block-allocation. */
+    ::bigip::model::Block<::bigip::model::ltm::LsnPoolPortBlockAllocation> port_block_allocation() const {
+        return block_<::bigip::model::ltm::LsnPoolPortBlockAllocation>("port-block-allocation",
+                                                                       "ltm/lsn-pool/port-block-allocation");
+    }
+};
+
+/**
+ * ltm/lsn-pool/pcp.
+ *
+ * Kind `ltm/lsn-pool/pcp`. Access: read.
+ */
+class LsnPoolPcp : public ::bigip::model::Typed<LsnPoolPcp> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/lsn-pool/pcp";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LsnPoolPcp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LsnPoolPcp>(::std::move(view), observation) {}
+    /** dslite. */
+    ::bigip::model::Link<::bigip::model::net::TunnelsTunnel> dslite() const {
+        return link_<::bigip::model::net::TunnelsTunnel>("dslite");
+    }
+    /** profile. */
+    ::bigip::model::Link<::bigip::model::ltm::ProfilePcp> profile() const {
+        return link_<::bigip::model::ltm::ProfilePcp>("profile");
+    }
+    /** selfip. */
+    ::bigip::model::Link<::bigip::model::net::Self> selfip() const {
+        return link_<::bigip::model::net::Self>("selfip");
+    }
+};
+
+/** The words of `mode` of `ltm/lsn-pool/persistence`. A field gives them as a bigip::model::Word. */
+enum class LsnPoolPersistenceMode {
+    none,         /**< `none` */
+    address_port, /**< `address-port` */
+    unrecognised  /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(LsnPoolPersistenceMode) noexcept {
+    return {{"none", "address-port"}};
+}
+
+/**
+ * ltm/lsn-pool/persistence.
+ *
+ * Kind `ltm/lsn-pool/persistence`. Access: read.
+ */
+class LsnPoolPersistence : public ::bigip::model::Typed<LsnPoolPersistence> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/lsn-pool/persistence";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LsnPoolPersistence(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LsnPoolPersistence>(::std::move(view), observation) {}
+    /** mode. Default: `none`. */
+    ::std::optional<::bigip::model::Word<LsnPoolPersistenceMode>> mode() const {
+        return word_<LsnPoolPersistenceMode>("mode");
+    }
+    /** timeout. Default: `300`. */
+    ::std::optional<::std::int64_t> timeout() const { return integer_("timeout"); }
+};
+
+/**
+ * ltm/lsn-pool/port-block-allocation.
+ *
+ * Kind `ltm/lsn-pool/port-block-allocation`. Access: read.
+ */
+class LsnPoolPortBlockAllocation : public ::bigip::model::Typed<LsnPoolPortBlockAllocation> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/lsn-pool/port-block-allocation";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LsnPoolPortBlockAllocation(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LsnPoolPortBlockAllocation>(::std::move(view), observation) {}
+    /** block-idle-timeout. Default: `3600`. */
+    ::std::optional<::std::int64_t> block_idle_timeout() const { return integer_("block-idle-timeout"); }
+    /** block-lifetime. Default: `0`. */
+    ::std::optional<::std::int64_t> block_lifetime() const { return integer_("block-lifetime"); }
+    /** block-size. Default: `64`. */
+    ::std::optional<::std::int64_t> block_size() const { return integer_("block-size"); }
+    /** client-block-limit. Default: `1`. */
+    ::std::optional<::std::int64_t> client_block_limit() const { return integer_("client-block-limit"); }
+    /** zombie-timeout. Default: `0`. */
+    ::std::optional<::std::int64_t> zombie_timeout() const { return integer_("zombie-timeout"); }
 };
 
 /** The words of `connection-mode` of `ltm/message-routing/diameter/peer`. A field gives them as a bigip::model::Word.
@@ -4153,6 +5564,12 @@ class MessageRoutingDiameterTransportConfig : public ::bigip::model::Typed<Messa
     source_port_mode() const {
         return word_<MessageRoutingDiameterTransportConfigSourcePortMode>("source-port-mode");
     }
+    /** source-address-translation. */
+    ::bigip::model::Block<::bigip::model::ltm::MessageRoutingDiameterTransportConfigSourceAddressTranslation>
+    source_address_translation() const {
+        return block_<::bigip::model::ltm::MessageRoutingDiameterTransportConfigSourceAddressTranslation>(
+            "source-address-translation", "ltm/message-routing/diameter/transport-config/source-address-translation");
+    }
 };
 
 /** The words of `context` of `ltm/message-routing/diameter/transport-config/profiles`. A field gives them as a
@@ -4187,6 +5604,48 @@ class MessageRoutingDiameterTransportConfigProfile
     /** context. */
     ::std::optional<::bigip::model::Word<MessageRoutingDiameterTransportConfigProfileContext>> context() const {
         return word_<MessageRoutingDiameterTransportConfigProfileContext>("context");
+    }
+};
+
+/** The words of `type` of `ltm/message-routing/diameter/transport-config/source-address-translation`. A field gives
+ * them as a bigip::model::Word. */
+enum class MessageRoutingDiameterTransportConfigSourceAddressTranslationType {
+    automap,     /**< `automap` */
+    snat,        /**< `snat` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3>
+catalogue_words(MessageRoutingDiameterTransportConfigSourceAddressTranslationType) noexcept {
+    return {{"automap", "snat", "none"}};
+}
+
+/**
+ * ltm/message-routing/diameter/transport-config/source-address-translation.
+ *
+ * Kind `ltm/message-routing/diameter/transport-config/source-address-translation`. Access: read.
+ */
+class MessageRoutingDiameterTransportConfigSourceAddressTranslation
+    : public ::bigip::model::Typed<MessageRoutingDiameterTransportConfigSourceAddressTranslation> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind =
+        "ltm/message-routing/diameter/transport-config/source-address-translation";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MessageRoutingDiameterTransportConfigSourceAddressTranslation(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MessageRoutingDiameterTransportConfigSourceAddressTranslation>(::std::move(view),
+                                                                                               observation) {}
+    /** pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Snatpool> pool() const {
+        return link_<::bigip::model::ltm::Snatpool>("pool");
+    }
+    /** type. */
+    ::std::optional<::bigip::model::Word<MessageRoutingDiameterTransportConfigSourceAddressTranslationType>>
+    type() const {
+        return word_<MessageRoutingDiameterTransportConfigSourceAddressTranslationType>("type");
     }
 };
 
@@ -4481,6 +5940,12 @@ class MessageRoutingGenericTransportConfig : public ::bigip::model::Typed<Messag
     ::std::optional<::bigip::model::Word<MessageRoutingGenericTransportConfigSourcePortMode>> source_port_mode() const {
         return word_<MessageRoutingGenericTransportConfigSourcePortMode>("source-port-mode");
     }
+    /** source-address-translation. */
+    ::bigip::model::Block<::bigip::model::ltm::MessageRoutingGenericTransportConfigSourceAddressTranslation>
+    source_address_translation() const {
+        return block_<::bigip::model::ltm::MessageRoutingGenericTransportConfigSourceAddressTranslation>(
+            "source-address-translation", "ltm/message-routing/generic/transport-config/source-address-translation");
+    }
 };
 
 /** The words of `context` of `ltm/message-routing/generic/transport-config/profiles`. A field gives them as a
@@ -4515,6 +5980,48 @@ class MessageRoutingGenericTransportConfigProfile
     /** context. */
     ::std::optional<::bigip::model::Word<MessageRoutingGenericTransportConfigProfileContext>> context() const {
         return word_<MessageRoutingGenericTransportConfigProfileContext>("context");
+    }
+};
+
+/** The words of `type` of `ltm/message-routing/generic/transport-config/source-address-translation`. A field gives them
+ * as a bigip::model::Word. */
+enum class MessageRoutingGenericTransportConfigSourceAddressTranslationType {
+    automap,     /**< `automap` */
+    snat,        /**< `snat` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3>
+catalogue_words(MessageRoutingGenericTransportConfigSourceAddressTranslationType) noexcept {
+    return {{"automap", "snat", "none"}};
+}
+
+/**
+ * ltm/message-routing/generic/transport-config/source-address-translation.
+ *
+ * Kind `ltm/message-routing/generic/transport-config/source-address-translation`. Access: read.
+ */
+class MessageRoutingGenericTransportConfigSourceAddressTranslation
+    : public ::bigip::model::Typed<MessageRoutingGenericTransportConfigSourceAddressTranslation> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind =
+        "ltm/message-routing/generic/transport-config/source-address-translation";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MessageRoutingGenericTransportConfigSourceAddressTranslation(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MessageRoutingGenericTransportConfigSourceAddressTranslation>(::std::move(view),
+                                                                                              observation) {}
+    /** pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Snatpool> pool() const {
+        return link_<::bigip::model::ltm::Snatpool>("pool");
+    }
+    /** type. */
+    ::std::optional<::bigip::model::Word<MessageRoutingGenericTransportConfigSourceAddressTranslationType>>
+    type() const {
+        return word_<MessageRoutingGenericTransportConfigSourceAddressTranslationType>("type");
     }
 };
 
@@ -4741,6 +6248,12 @@ class MessageRoutingMqttTransportConfig : public ::bigip::model::Typed<MessageRo
     ::std::optional<::bigip::model::Word<MessageRoutingMqttTransportConfigSourcePortMode>> source_port_mode() const {
         return word_<MessageRoutingMqttTransportConfigSourcePortMode>("source-port-mode");
     }
+    /** source-address-translation. */
+    ::bigip::model::Block<::bigip::model::ltm::MessageRoutingMqttTransportConfigSourceAddressTranslation>
+    source_address_translation() const {
+        return block_<::bigip::model::ltm::MessageRoutingMqttTransportConfigSourceAddressTranslation>(
+            "source-address-translation", "ltm/message-routing/mqtt/transport-config/source-address-translation");
+    }
 };
 
 /** The words of `context` of `ltm/message-routing/mqtt/transport-config/profiles`. A field gives them as a
@@ -4775,6 +6288,46 @@ class MessageRoutingMqttTransportConfigProfile
     /** context. */
     ::std::optional<::bigip::model::Word<MessageRoutingMqttTransportConfigProfileContext>> context() const {
         return word_<MessageRoutingMqttTransportConfigProfileContext>("context");
+    }
+};
+
+/** The words of `type` of `ltm/message-routing/mqtt/transport-config/source-address-translation`. A field gives them as
+ * a bigip::model::Word. */
+enum class MessageRoutingMqttTransportConfigSourceAddressTranslationType {
+    automap,     /**< `automap` */
+    snat,        /**< `snat` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3>
+catalogue_words(MessageRoutingMqttTransportConfigSourceAddressTranslationType) noexcept {
+    return {{"automap", "snat", "none"}};
+}
+
+/**
+ * ltm/message-routing/mqtt/transport-config/source-address-translation.
+ *
+ * Kind `ltm/message-routing/mqtt/transport-config/source-address-translation`. Access: read.
+ */
+class MessageRoutingMqttTransportConfigSourceAddressTranslation
+    : public ::bigip::model::Typed<MessageRoutingMqttTransportConfigSourceAddressTranslation> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/message-routing/mqtt/transport-config/source-address-translation";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MessageRoutingMqttTransportConfigSourceAddressTranslation(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MessageRoutingMqttTransportConfigSourceAddressTranslation>(::std::move(view),
+                                                                                           observation) {}
+    /** pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Snatpool> pool() const {
+        return link_<::bigip::model::ltm::Snatpool>("pool");
+    }
+    /** type. */
+    ::std::optional<::bigip::model::Word<MessageRoutingMqttTransportConfigSourceAddressTranslationType>> type() const {
+        return word_<MessageRoutingMqttTransportConfigSourceAddressTranslationType>("type");
     }
 };
 
@@ -4970,6 +6523,57 @@ class MessageRoutingSipProfileRouter : public ::bigip::model::Typed<MessageRouti
     }
     /** use-local-connection. */
     ::std::optional<bool> use_local_connection() const { return flag_("use-local-connection"); }
+    /** media-proxy. */
+    ::bigip::model::Block<::bigip::model::ltm::MessageRoutingSipProfileRouterMediaProxy> media_proxy() const {
+        return block_<::bigip::model::ltm::MessageRoutingSipProfileRouterMediaProxy>(
+            "media-proxy", "ltm/message-routing/sip/profile/router/media-proxy");
+    }
+    /** session. */
+    ::bigip::model::Block<::bigip::model::ltm::MessageRoutingSipProfileRouterSession> session() const {
+        return block_<::bigip::model::ltm::MessageRoutingSipProfileRouterSession>(
+            "session", "ltm/message-routing/sip/profile/router/session");
+    }
+};
+
+/**
+ * ltm/message-routing/sip/profile/router/media-proxy.
+ *
+ * Kind `ltm/message-routing/sip/profile/router/media-proxy`. Access: read.
+ */
+class MessageRoutingSipProfileRouterMediaProxy
+    : public ::bigip::model::Typed<MessageRoutingSipProfileRouterMediaProxy> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/message-routing/sip/profile/router/media-proxy";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MessageRoutingSipProfileRouterMediaProxy(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MessageRoutingSipProfileRouterMediaProxy>(::std::move(view), observation) {}
+    /** max-media-sessions. */
+    ::std::optional<::std::int64_t> max_media_sessions() const { return integer_("max-media-sessions"); }
+    /** media-inactivity-timeout. */
+    ::std::optional<::std::int64_t> media_inactivity_timeout() const { return integer_("media-inactivity-timeout"); }
+};
+
+/**
+ * ltm/message-routing/sip/profile/router/session.
+ *
+ * Kind `ltm/message-routing/sip/profile/router/session`. Access: read.
+ */
+class MessageRoutingSipProfileRouterSession : public ::bigip::model::Typed<MessageRoutingSipProfileRouterSession> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/message-routing/sip/profile/router/session";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MessageRoutingSipProfileRouterSession(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MessageRoutingSipProfileRouterSession>(::std::move(view), observation) {}
+    /** max-session-timeout. */
+    ::std::optional<::std::int64_t> max_session_timeout() const { return integer_("max-session-timeout"); }
+    /** transaction-timeout. */
+    ::std::optional<::std::int64_t> transaction_timeout() const { return integer_("transaction-timeout"); }
 };
 
 /** The words of `honor-route-mode` of `ltm/message-routing/sip/profile/session`. A field gives them as a
@@ -5080,6 +6684,65 @@ class MessageRoutingSipProfileSession : public ::bigip::model::Typed<MessageRout
     }
     /** service-port. */
     ::std::optional<::std::int64_t> service_port() const { return integer_("service-port"); }
+    /** persistence. */
+    ::bigip::model::Block<::bigip::model::ltm::MessageRoutingSipProfileSessionPersistence> persistence() const {
+        return block_<::bigip::model::ltm::MessageRoutingSipProfileSessionPersistence>(
+            "persistence", "ltm/message-routing/sip/profile/session/persistence");
+    }
+};
+
+/** The words of `persist-key` of `ltm/message-routing/sip/profile/session/persistence`. A field gives them as a
+ * bigip::model::Word. */
+enum class MessageRoutingSipProfileSessionPersistencePersistKey {
+    call_id,     /**< `Call-ID` */
+    custom,      /**< `Custom` */
+    src_addr,    /**< `Src-Addr` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3>
+catalogue_words(MessageRoutingSipProfileSessionPersistencePersistKey) noexcept {
+    return {{"Call-ID", "Custom", "Src-Addr"}};
+}
+
+/** The words of `persist-type` of `ltm/message-routing/sip/profile/session/persistence`. A field gives them as a
+ * bigip::model::Word. */
+enum class MessageRoutingSipProfileSessionPersistencePersistType {
+    session,     /**< `session` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(MessageRoutingSipProfileSessionPersistencePersistType) noexcept {
+    return {{"session", "none"}};
+}
+
+/**
+ * ltm/message-routing/sip/profile/session/persistence.
+ *
+ * Kind `ltm/message-routing/sip/profile/session/persistence`. Access: read.
+ */
+class MessageRoutingSipProfileSessionPersistence
+    : public ::bigip::model::Typed<MessageRoutingSipProfileSessionPersistence> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/message-routing/sip/profile/session/persistence";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MessageRoutingSipProfileSessionPersistence(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MessageRoutingSipProfileSessionPersistence>(::std::move(view), observation) {}
+    /** persist-key. */
+    ::std::optional<::bigip::model::Word<MessageRoutingSipProfileSessionPersistencePersistKey>> persist_key() const {
+        return word_<MessageRoutingSipProfileSessionPersistencePersistKey>("persist-key");
+    }
+    /** persist-timeout. */
+    ::std::optional<::std::int64_t> persist_timeout() const { return integer_("persist-timeout"); }
+    /** persist-type. */
+    ::std::optional<::bigip::model::Word<MessageRoutingSipProfileSessionPersistencePersistType>> persist_type() const {
+        return word_<MessageRoutingSipProfileSessionPersistencePersistType>("persist-type");
+    }
 };
 
 /** The words of `peer-selection-mode` of `ltm/message-routing/sip/route`. A field gives them as a bigip::model::Word.
@@ -5180,6 +6843,12 @@ class MessageRoutingSipTransportConfig : public ::bigip::model::Typed<MessageRou
     ::std::optional<::bigip::model::Word<MessageRoutingSipTransportConfigSourcePortMode>> source_port_mode() const {
         return word_<MessageRoutingSipTransportConfigSourcePortMode>("source-port-mode");
     }
+    /** source-address-translation. */
+    ::bigip::model::Block<::bigip::model::ltm::MessageRoutingSipTransportConfigSourceAddressTranslation>
+    source_address_translation() const {
+        return block_<::bigip::model::ltm::MessageRoutingSipTransportConfigSourceAddressTranslation>(
+            "source-address-translation", "ltm/message-routing/sip/transport-config/source-address-translation");
+    }
 };
 
 /** The words of `context` of `ltm/message-routing/sip/transport-config/profiles`. A field gives them as a
@@ -5212,6 +6881,46 @@ class MessageRoutingSipTransportConfigProfile : public ::bigip::model::Typed<Mes
     /** context. */
     ::std::optional<::bigip::model::Word<MessageRoutingSipTransportConfigProfileContext>> context() const {
         return word_<MessageRoutingSipTransportConfigProfileContext>("context");
+    }
+};
+
+/** The words of `type` of `ltm/message-routing/sip/transport-config/source-address-translation`. A field gives them as
+ * a bigip::model::Word. */
+enum class MessageRoutingSipTransportConfigSourceAddressTranslationType {
+    automap,     /**< `automap` */
+    snat,        /**< `snat` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3>
+catalogue_words(MessageRoutingSipTransportConfigSourceAddressTranslationType) noexcept {
+    return {{"automap", "snat", "none"}};
+}
+
+/**
+ * ltm/message-routing/sip/transport-config/source-address-translation.
+ *
+ * Kind `ltm/message-routing/sip/transport-config/source-address-translation`. Access: read.
+ */
+class MessageRoutingSipTransportConfigSourceAddressTranslation
+    : public ::bigip::model::Typed<MessageRoutingSipTransportConfigSourceAddressTranslation> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/message-routing/sip/transport-config/source-address-translation";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    MessageRoutingSipTransportConfigSourceAddressTranslation(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<MessageRoutingSipTransportConfigSourceAddressTranslation>(::std::move(view),
+                                                                                          observation) {}
+    /** pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Snatpool> pool() const {
+        return link_<::bigip::model::ltm::Snatpool>("pool");
+    }
+    /** type. */
+    ::std::optional<::bigip::model::Word<MessageRoutingSipTransportConfigSourceAddressTranslationType>> type() const {
+        return word_<MessageRoutingSipTransportConfigSourceAddressTranslationType>("type");
     }
 };
 
@@ -8083,6 +9792,10 @@ class Node : public ::bigip::model::Typed<Node> {
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
+    /** metadata. */
+    ::bigip::model::Parts<::bigip::model::ltm::NodeMetadata> metadata() const {
+        return block_map_<::bigip::model::ltm::NodeMetadata>("metadata", "ltm/node/metadata");
+    }
     /** fqdn. Default: `none`. Only a replacement of the object changes it. */
     ::std::optional<::std::string> fqdn() const { return text_("fqdn"); }
     /** fqdn-address-family. Default: `ipv4`. Only a replacement of the object changes it. */
@@ -8283,6 +9996,30 @@ class NodeEdit : public ::bigip::model::Edit {
         unset_("fqdn-interval");
         return *this;
     }
+};
+
+/**
+ * ltm/node/metadata.
+ *
+ * Kind `ltm/node/metadata`. Access: read.
+ */
+class NodeMetadata : public ::bigip::model::Typed<NodeMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/node/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    NodeMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<NodeMetadata>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** persist. Default: `true`. */
+    ::std::optional<bool> persist() const { return flag_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /** The words of `cookie-encryption` of `ltm/persistence/cookie`. A field gives them as a bigip::model::Word. */
@@ -9001,6 +10738,10 @@ class Policy : public ::bigip::model::Typed<Policy> {
     ::bigip::model::Parts<::bigip::model::ltm::PolicyRule> rules() const {
         return parts_<::bigip::model::ltm::PolicyRule>("rules", "ltm/policy/rules");
     }
+    /** references. */
+    ::bigip::model::Block<::bigip::model::ltm::PolicyReferences> references() const {
+        return block_<::bigip::model::ltm::PolicyReferences>("references", "ltm/policy/references");
+    }
 };
 
 /** The words of `strategy` of `ltm/policy-strategy`. A field gives them as a bigip::model::Word. */
@@ -9211,6 +10952,82 @@ class PolicyStrategyOperand : public ::bigip::model::Typed<PolicyStrategyOperand
     ::std::optional<bool> vlan_id() const { return flag_("vlan-id"); }
     /** websocket. */
     ::std::optional<bool> websocket() const { return flag_("websocket"); }
+};
+
+/**
+ * ltm/policy/references.
+ *
+ * Kind `ltm/policy/references`. Access: read.
+ */
+class PolicyReferences : public ::bigip::model::Typed<PolicyReferences> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/policy/references";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyReferences(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyReferences>(::std::move(view), observation) {}
+    /** ce-profiles. */
+    ::bigip::model::Block<::bigip::model::ltm::PolicyReferencesCeProfiles> ce_profiles() const {
+        return block_<::bigip::model::ltm::PolicyReferencesCeProfiles>("ce-profiles",
+                                                                       "ltm/policy/references/ce-profiles");
+    }
+    /** virtual-servers. */
+    ::bigip::model::Block<::bigip::model::ltm::PolicyReferencesVirtualServers> virtual_servers() const {
+        return block_<::bigip::model::ltm::PolicyReferencesVirtualServers>("virtual-servers",
+                                                                           "ltm/policy/references/virtual-servers");
+    }
+};
+
+/**
+ * ltm/policy/references/ce-profiles.
+ *
+ * Kind `ltm/policy/references/ce-profiles`. Access: read.
+ */
+class PolicyReferencesCeProfiles : public ::bigip::model::Typed<PolicyReferencesCeProfiles> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/policy/references/ce-profiles";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyReferencesCeProfiles(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyReferencesCeProfiles>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** unsupported-controls. */
+    ::std::optional<::std::string> unsupported_controls() const { return text_("unsupported-controls"); }
+    /** unsupported-requires. */
+    ::std::optional<::std::string> unsupported_requires() const { return text_("unsupported-requires"); }
+};
+
+/**
+ * ltm/policy/references/virtual-servers.
+ *
+ * Kind `ltm/policy/references/virtual-servers`. Access: read.
+ */
+class PolicyReferencesVirtualServers : public ::bigip::model::Typed<PolicyReferencesVirtualServers> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/policy/references/virtual-servers";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyReferencesVirtualServers(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyReferencesVirtualServers>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** missing-controls. */
+    ::std::optional<::std::string> missing_controls() const { return text_("missing-controls"); }
+    /** missing-requires. */
+    ::std::optional<::std::string> missing_requires() const { return text_("missing-requires"); }
+    /** redundant-controls. */
+    ::std::optional<::std::string> redundant_controls() const { return text_("redundant-controls"); }
 };
 
 /**
@@ -9874,6 +11691,10 @@ class Pool : public ::bigip::model::Typed<Pool> {
     ::bigip::model::Links<::bigip::model::Object> profiles() const {
         return links_<::bigip::model::Object>("profiles");
     }
+    /** metadata. */
+    ::bigip::model::Parts<::bigip::model::ltm::PoolMetadata> metadata() const {
+        return block_map_<::bigip::model::ltm::PoolMetadata>("metadata", "ltm/pool/metadata");
+    }
 };
 
 /**
@@ -10247,6 +12068,10 @@ class PoolMember : public ::bigip::model::Typed<PoolMember> {
     }
     /** delay-timeout. */
     ::std::optional<::std::int64_t> delay_timeout() const { return integer_("delay-timeout"); }
+    /** metadata. */
+    ::bigip::model::Parts<::bigip::model::ltm::PoolMemberMetadata> metadata() const {
+        return block_map_<::bigip::model::ltm::PoolMemberMetadata>("metadata", "ltm/pool/members/metadata");
+    }
     /** fqdn. Default: `none`. Only a replacement of the object changes it. */
     ::std::optional<::std::string> fqdn() const { return text_("fqdn"); }
     /** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
@@ -10459,6 +12284,54 @@ class PoolMemberEdit : public ::bigip::model::Edit {
 };
 
 /**
+ * ltm/pool/members/metadata.
+ *
+ * Kind `ltm/pool/members/metadata`. Access: read.
+ */
+class PoolMemberMetadata : public ::bigip::model::Typed<PoolMemberMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/pool/members/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolMemberMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolMemberMetadata>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** persist. Default: `true`. */
+    ::std::optional<::std::string> persist() const { return text_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
+};
+
+/**
+ * ltm/pool/metadata.
+ *
+ * Kind `ltm/pool/metadata`. Access: read.
+ */
+class PoolMetadata : public ::bigip::model::Typed<PoolMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/pool/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolMetadata>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** persist. Default: `true`. */
+    ::std::optional<bool> persist() const { return flag_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
+};
+
+/**
  * ltm/profile/aimcp.
  *
  * Kind `ltm/profile/aimcp`. Access: read.
@@ -10619,6 +12492,11 @@ class ProfileAnalytics : public ::bigip::model::Typed<ProfileAnalytics> {
     ::std::optional<::std::vector<::std::string>> urls_for_stat_collection() const {
         return list_<::std::string>("urls-for-stat-collection");
     }
+    /** subnet-masks. */
+    ::bigip::model::Parts<::bigip::model::ltm::ProfileAnalyticsSubnetMask> subnet_masks() const {
+        return block_map_<::bigip::model::ltm::ProfileAnalyticsSubnetMask>("subnet-masks",
+                                                                           "ltm/profile/analytics/subnet-masks");
+    }
 };
 
 /** The words of `granularity` of `ltm/profile/analytics/alerts`. A field gives them as a bigip::model::Word. */
@@ -10699,6 +12577,28 @@ class ProfileAnalyticsAlert : public ::bigip::model::Typed<ProfileAnalyticsAlert
     ::std::optional<::bigip::model::Word<ProfileAnalyticsAlertThresholdRelation>> threshold_relation() const {
         return word_<ProfileAnalyticsAlertThresholdRelation>("threshold-relation");
     }
+};
+
+/**
+ * ltm/profile/analytics/subnet-masks.
+ *
+ * Kind `ltm/profile/analytics/subnet-masks`. Access: read.
+ */
+class ProfileAnalyticsSubnetMask : public ::bigip::model::Typed<ProfileAnalyticsSubnetMask> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/analytics/subnet-masks";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileAnalyticsSubnetMask(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileAnalyticsSubnetMask>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** subnet. */
+    ::std::optional<::std::string> subnet() const { return text_("subnet"); }
 };
 
 /** The words of `captured-protocols` of `ltm/profile/analytics/traffic-capture`. A field gives them as a
@@ -10871,6 +12771,103 @@ class ProfileAnalyticsTrafficCapture : public ::bigip::model::Typed<ProfileAnaly
     ::std::optional<::std::vector<::std::string>> virtual_servers() const {
         return list_<::std::string>("virtual-servers");
     }
+    /** methods. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileAnalyticsTrafficCaptureMethods> methods() const {
+        return block_<::bigip::model::ltm::ProfileAnalyticsTrafficCaptureMethods>(
+            "methods", "ltm/profile/analytics/traffic-capture/methods");
+    }
+    /** response-codes. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileAnalyticsTrafficCaptureResponseCodes> response_codes() const {
+        return block_<::bigip::model::ltm::ProfileAnalyticsTrafficCaptureResponseCodes>(
+            "response-codes", "ltm/profile/analytics/traffic-capture/response-codes");
+    }
+    /** url-path-prefixes. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileAnalyticsTrafficCaptureUrlPathPrefixes>
+    url_path_prefixes() const {
+        return block_<::bigip::model::ltm::ProfileAnalyticsTrafficCaptureUrlPathPrefixes>(
+            "url-path-prefixes", "ltm/profile/analytics/traffic-capture/url-path-prefixes");
+    }
+    /** user-agent-substrings. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileAnalyticsTrafficCaptureUserAgentSubstrings>
+    user_agent_substrings() const {
+        return block_<::bigip::model::ltm::ProfileAnalyticsTrafficCaptureUserAgentSubstrings>(
+            "user-agent-substrings", "ltm/profile/analytics/traffic-capture/user-agent-substrings");
+    }
+};
+
+/**
+ * ltm/profile/analytics/traffic-capture/methods.
+ *
+ * Kind `ltm/profile/analytics/traffic-capture/methods`. Access: read.
+ */
+class ProfileAnalyticsTrafficCaptureMethods : public ::bigip::model::Typed<ProfileAnalyticsTrafficCaptureMethods> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/analytics/traffic-capture/methods";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileAnalyticsTrafficCaptureMethods(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileAnalyticsTrafficCaptureMethods>(::std::move(view), observation) {}
+    /** method. */
+    ::std::optional<::std::string> method() const { return text_("method"); }
+};
+
+/**
+ * ltm/profile/analytics/traffic-capture/response-codes.
+ *
+ * Kind `ltm/profile/analytics/traffic-capture/response-codes`. Access: read.
+ */
+class ProfileAnalyticsTrafficCaptureResponseCodes
+    : public ::bigip::model::Typed<ProfileAnalyticsTrafficCaptureResponseCodes> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/analytics/traffic-capture/response-codes";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileAnalyticsTrafficCaptureResponseCodes(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileAnalyticsTrafficCaptureResponseCodes>(::std::move(view), observation) {}
+    /** response-code. */
+    ::std::optional<::std::int64_t> response_code() const { return integer_("response-code"); }
+};
+
+/**
+ * ltm/profile/analytics/traffic-capture/url-path-prefixes.
+ *
+ * Kind `ltm/profile/analytics/traffic-capture/url-path-prefixes`. Access: read.
+ */
+class ProfileAnalyticsTrafficCaptureUrlPathPrefixes
+    : public ::bigip::model::Typed<ProfileAnalyticsTrafficCaptureUrlPathPrefixes> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/analytics/traffic-capture/url-path-prefixes";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileAnalyticsTrafficCaptureUrlPathPrefixes(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileAnalyticsTrafficCaptureUrlPathPrefixes>(::std::move(view), observation) {}
+    /** url-path-prefix. */
+    ::std::optional<::std::string> url_path_prefix() const { return text_("url-path-prefix"); }
+};
+
+/**
+ * ltm/profile/analytics/traffic-capture/user-agent-substrings.
+ *
+ * Kind `ltm/profile/analytics/traffic-capture/user-agent-substrings`. Access: read.
+ */
+class ProfileAnalyticsTrafficCaptureUserAgentSubstrings
+    : public ::bigip::model::Typed<ProfileAnalyticsTrafficCaptureUserAgentSubstrings> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/analytics/traffic-capture/user-agent-substrings";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileAnalyticsTrafficCaptureUserAgentSubstrings(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileAnalyticsTrafficCaptureUserAgentSubstrings>(::std::move(view), observation) {}
+    /** user-agent-substring. */
+    ::std::optional<::std::string> user_agent_substring() const { return text_("user-agent-substring"); }
 };
 
 /**
@@ -12575,6 +14572,240 @@ class ProfileDhcpv4 : public ::bigip::model::Typed<ProfileDhcpv4> {
     ::std::optional<::std::int64_t> lease_query_max_retry() const { return integer_("lease-query-max-retry"); }
     /** lease-query-only. */
     ::std::optional<bool> lease_query_only() const { return flag_("lease-query-only"); }
+    /** authentication. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileDhcpv4Authentication> authentication() const {
+        return block_<::bigip::model::ltm::ProfileDhcpv4Authentication>("authentication",
+                                                                        "ltm/profile/dhcpv4/authentication");
+    }
+    /** relay-agent-id. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileDhcpv4RelayAgentId> relay_agent_id() const {
+        return block_<::bigip::model::ltm::ProfileDhcpv4RelayAgentId>("relay-agent-id",
+                                                                      "ltm/profile/dhcpv4/relay-agent-id");
+    }
+    /** subscriber-discovery. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileDhcpv4SubscriberDiscovery> subscriber_discovery() const {
+        return block_<::bigip::model::ltm::ProfileDhcpv4SubscriberDiscovery>("subscriber-discovery",
+                                                                             "ltm/profile/dhcpv4/subscriber-discovery");
+    }
+};
+
+/**
+ * ltm/profile/dhcpv4/authentication.
+ *
+ * Kind `ltm/profile/dhcpv4/authentication`. Access: read.
+ */
+class ProfileDhcpv4Authentication : public ::bigip::model::Typed<ProfileDhcpv4Authentication> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/dhcpv4/authentication";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileDhcpv4Authentication(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileDhcpv4Authentication>(::std::move(view), observation) {}
+    /** enabled. Default: `false`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** virtual. */
+    ::bigip::model::Link<::bigip::model::ltm::Virtual> virtual_() const {
+        return link_<::bigip::model::ltm::Virtual>("virtual");
+    }
+    /** user-name. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileDhcpv4AuthenticationUserName> user_name() const {
+        return block_<::bigip::model::ltm::ProfileDhcpv4AuthenticationUserName>(
+            "user-name", "ltm/profile/dhcpv4/authentication/user-name");
+    }
+};
+
+/** The words of `format` of `ltm/profile/dhcpv4/authentication/user-name`. A field gives them as a bigip::model::Word.
+ */
+enum class ProfileDhcpv4AuthenticationUserNameFormat {
+    mac_address,          /**< `mac-address` */
+    mac_and_relay_option, /**< `mac-and-relay-option` */
+    relay_option,         /**< `relay-option` */
+    tcl_snippet,          /**< `tcl-snippet` */
+    unrecognised          /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(ProfileDhcpv4AuthenticationUserNameFormat) noexcept {
+    return {{"mac-address", "mac-and-relay-option", "relay-option", "tcl-snippet"}};
+}
+
+/**
+ * ltm/profile/dhcpv4/authentication/user-name.
+ *
+ * Kind `ltm/profile/dhcpv4/authentication/user-name`. Access: read.
+ */
+class ProfileDhcpv4AuthenticationUserName : public ::bigip::model::Typed<ProfileDhcpv4AuthenticationUserName> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/dhcpv4/authentication/user-name";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileDhcpv4AuthenticationUserName(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileDhcpv4AuthenticationUserName>(::std::move(view), observation) {}
+    /** format. Default: `mac-address`. */
+    ::std::optional<::bigip::model::Word<ProfileDhcpv4AuthenticationUserNameFormat>> format() const {
+        return word_<ProfileDhcpv4AuthenticationUserNameFormat>("format");
+    }
+    /** separator1. Default: `@`. */
+    ::std::optional<::std::string> separator1() const { return text_("separator1"); }
+    /** separator2. Default: `@`. */
+    ::std::optional<::std::string> separator2() const { return text_("separator2"); }
+    /** suboption-id1. Default: `1`. */
+    ::std::optional<::std::int64_t> suboption_id1() const { return integer_("suboption-id1"); }
+    /** suboption-id2. Default: `2`. */
+    ::std::optional<::std::int64_t> suboption_id2() const { return integer_("suboption-id2"); }
+    /** tcl. */
+    ::std::optional<::std::string> tcl() const { return text_("tcl"); }
+};
+
+/**
+ * ltm/profile/dhcpv4/relay-agent-id.
+ *
+ * Kind `ltm/profile/dhcpv4/relay-agent-id`. Access: read.
+ */
+class ProfileDhcpv4RelayAgentId : public ::bigip::model::Typed<ProfileDhcpv4RelayAgentId> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/dhcpv4/relay-agent-id";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileDhcpv4RelayAgentId(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileDhcpv4RelayAgentId>(::std::move(view), observation) {}
+    /** add. Default: `false`. */
+    ::std::optional<bool> add() const { return flag_("add"); }
+    /** remove. Default: `false`. */
+    ::std::optional<bool> remove() const { return flag_("remove"); }
+    /** suboptions. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileDhcpv4RelayAgentIdSuboptions> suboptions() const {
+        return block_<::bigip::model::ltm::ProfileDhcpv4RelayAgentIdSuboptions>(
+            "suboptions", "ltm/profile/dhcpv4/relay-agent-id/suboptions");
+    }
+    /** suboption. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileDhcpv4RelayAgentIdSuboption> suboption() const {
+        return block_<::bigip::model::ltm::ProfileDhcpv4RelayAgentIdSuboption>(
+            "suboption", "ltm/profile/dhcpv4/relay-agent-id/suboption");
+    }
+};
+
+/**
+ * ltm/profile/dhcpv4/relay-agent-id/suboption.
+ *
+ * Kind `ltm/profile/dhcpv4/relay-agent-id/suboption`. Access: read.
+ */
+class ProfileDhcpv4RelayAgentIdSuboption : public ::bigip::model::Typed<ProfileDhcpv4RelayAgentIdSuboption> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/dhcpv4/relay-agent-id/suboption";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileDhcpv4RelayAgentIdSuboption(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileDhcpv4RelayAgentIdSuboption>(::std::move(view), observation) {}
+    /** id1. */
+    ::std::optional<::std::int64_t> id1() const { return integer_("id1"); }
+    /** id2. */
+    ::std::optional<::std::int64_t> id2() const { return integer_("id2"); }
+    /** value1. */
+    ::std::optional<::std::string> value1() const { return text_("value1"); }
+    /** value2. */
+    ::std::optional<::std::string> value2() const { return text_("value2"); }
+};
+
+/**
+ * ltm/profile/dhcpv4/relay-agent-id/suboptions.
+ *
+ * Kind `ltm/profile/dhcpv4/relay-agent-id/suboptions`. Access: read.
+ */
+class ProfileDhcpv4RelayAgentIdSuboptions : public ::bigip::model::Typed<ProfileDhcpv4RelayAgentIdSuboptions> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/dhcpv4/relay-agent-id/suboptions";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileDhcpv4RelayAgentIdSuboptions(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileDhcpv4RelayAgentIdSuboptions>(::std::move(view), observation) {}
+    /** id1. Default: `1`. */
+    ::std::optional<::std::int64_t> id1() const { return integer_("id1"); }
+    /** id2. */
+    ::std::optional<::std::int64_t> id2() const { return integer_("id2"); }
+    /** value1. Default: `2`. */
+    ::std::optional<::std::string> value1() const { return text_("value1"); }
+    /** value2. */
+    ::std::optional<::std::string> value2() const { return text_("value2"); }
+};
+
+/**
+ * ltm/profile/dhcpv4/subscriber-discovery.
+ *
+ * Kind `ltm/profile/dhcpv4/subscriber-discovery`. Access: read.
+ */
+class ProfileDhcpv4SubscriberDiscovery : public ::bigip::model::Typed<ProfileDhcpv4SubscriberDiscovery> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/dhcpv4/subscriber-discovery";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileDhcpv4SubscriberDiscovery(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileDhcpv4SubscriberDiscovery>(::std::move(view), observation) {}
+    /** enabled. Default: `false`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** subscriber-id. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileDhcpv4SubscriberDiscoverySubscriberId> subscriber_id() const {
+        return block_<::bigip::model::ltm::ProfileDhcpv4SubscriberDiscoverySubscriberId>(
+            "subscriber-id", "ltm/profile/dhcpv4/subscriber-discovery/subscriber-id");
+    }
+};
+
+/** The words of `format` of `ltm/profile/dhcpv4/subscriber-discovery/subscriber-id`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileDhcpv4SubscriberDiscoverySubscriberIdFormat {
+    mac_address,          /**< `mac-address` */
+    mac_and_relay_id,     /**< `mac-and-relay-id` */
+    tcl_snippet,          /**< `tcl-snippet` */
+    mac_and_relay_option, /**< `mac-and-relay-option` */
+    relay_option,         /**< `relay-option` */
+    unrecognised          /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 5>
+catalogue_words(ProfileDhcpv4SubscriberDiscoverySubscriberIdFormat) noexcept {
+    return {{"mac-address", "mac-and-relay-id", "tcl-snippet", "mac-and-relay-option", "relay-option"}};
+}
+
+/**
+ * ltm/profile/dhcpv4/subscriber-discovery/subscriber-id.
+ *
+ * Kind `ltm/profile/dhcpv4/subscriber-discovery/subscriber-id`. Access: read.
+ */
+class ProfileDhcpv4SubscriberDiscoverySubscriberId
+    : public ::bigip::model::Typed<ProfileDhcpv4SubscriberDiscoverySubscriberId> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/dhcpv4/subscriber-discovery/subscriber-id";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileDhcpv4SubscriberDiscoverySubscriberId(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileDhcpv4SubscriberDiscoverySubscriberId>(::std::move(view), observation) {}
+    /** format. Default: `mac-address`. */
+    ::std::optional<::bigip::model::Word<ProfileDhcpv4SubscriberDiscoverySubscriberIdFormat>> format() const {
+        return word_<ProfileDhcpv4SubscriberDiscoverySubscriberIdFormat>("format");
+    }
+    /** separator1. Default: `@`. */
+    ::std::optional<::std::string> separator1() const { return text_("separator1"); }
+    /** separator2. Default: `@`. */
+    ::std::optional<::std::string> separator2() const { return text_("separator2"); }
+    /** suboption-id1. Default: `1`. */
+    ::std::optional<::std::int64_t> suboption_id1() const { return integer_("suboption-id1"); }
+    /** suboption-id2. Default: `2`. */
+    ::std::optional<::std::int64_t> suboption_id2() const { return integer_("suboption-id2"); }
+    /** tcl. */
+    ::std::optional<::std::string> tcl() const { return text_("tcl"); }
 };
 
 /** The words of `mode` of `ltm/profile/dhcpv6`. A field gives them as a bigip::model::Word. */
@@ -12628,6 +14859,214 @@ class ProfileDhcpv6 : public ::bigip::model::Typed<ProfileDhcpv6> {
     ::std::optional<::std::int64_t> lease_query_max_retry() const { return integer_("lease-query-max-retry"); }
     /** lease-query-only. */
     ::std::optional<bool> lease_query_only() const { return flag_("lease-query-only"); }
+    /** authentication. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileDhcpv6Authentication> authentication() const {
+        return block_<::bigip::model::ltm::ProfileDhcpv6Authentication>("authentication",
+                                                                        "ltm/profile/dhcpv6/authentication");
+    }
+    /** remote-id-option. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileDhcpv6RemoteIdOption> remote_id_option() const {
+        return block_<::bigip::model::ltm::ProfileDhcpv6RemoteIdOption>("remote-id-option",
+                                                                        "ltm/profile/dhcpv6/remote-id-option");
+    }
+    /** subscriber-discovery. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileDhcpv6SubscriberDiscovery> subscriber_discovery() const {
+        return block_<::bigip::model::ltm::ProfileDhcpv6SubscriberDiscovery>("subscriber-discovery",
+                                                                             "ltm/profile/dhcpv6/subscriber-discovery");
+    }
+    /** subscriber-id-option. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileDhcpv6SubscriberIdOption> subscriber_id_option() const {
+        return block_<::bigip::model::ltm::ProfileDhcpv6SubscriberIdOption>("subscriber-id-option",
+                                                                            "ltm/profile/dhcpv6/subscriber-id-option");
+    }
+};
+
+/**
+ * ltm/profile/dhcpv6/authentication.
+ *
+ * Kind `ltm/profile/dhcpv6/authentication`. Access: read.
+ */
+class ProfileDhcpv6Authentication : public ::bigip::model::Typed<ProfileDhcpv6Authentication> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/dhcpv6/authentication";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileDhcpv6Authentication(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileDhcpv6Authentication>(::std::move(view), observation) {}
+    /** enabled. Default: `false`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** virtual. */
+    ::bigip::model::Link<::bigip::model::ltm::Virtual> virtual_() const {
+        return link_<::bigip::model::ltm::Virtual>("virtual");
+    }
+    /** user-name. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileDhcpv6AuthenticationUserName> user_name() const {
+        return block_<::bigip::model::ltm::ProfileDhcpv6AuthenticationUserName>(
+            "user-name", "ltm/profile/dhcpv6/authentication/user-name");
+    }
+};
+
+/** The words of `format` of `ltm/profile/dhcpv6/authentication/user-name`. A field gives them as a bigip::model::Word.
+ */
+enum class ProfileDhcpv6AuthenticationUserNameFormat {
+    mac_address,                   /**< `mac-address` */
+    option37,                      /**< `option37` */
+    mac_and_option37,              /**< `mac-and-option37` */
+    option38,                      /**< `option38` */
+    mac_and_option38,              /**< `mac-and-option38` */
+    option37_and_option38,         /**< `option37-and-option38` */
+    mac_and_option37_and_option38, /**< `mac-and-option37-and-option38` */
+    tcl_snippet,                   /**< `tcl-snippet` */
+    unrecognised                   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 8> catalogue_words(ProfileDhcpv6AuthenticationUserNameFormat) noexcept {
+    return {{"mac-address", "option37", "mac-and-option37", "option38", "mac-and-option38", "option37-and-option38",
+             "mac-and-option37-and-option38", "tcl-snippet"}};
+}
+
+/**
+ * ltm/profile/dhcpv6/authentication/user-name.
+ *
+ * Kind `ltm/profile/dhcpv6/authentication/user-name`. Access: read.
+ */
+class ProfileDhcpv6AuthenticationUserName : public ::bigip::model::Typed<ProfileDhcpv6AuthenticationUserName> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/dhcpv6/authentication/user-name";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileDhcpv6AuthenticationUserName(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileDhcpv6AuthenticationUserName>(::std::move(view), observation) {}
+    /** format. Default: `mac-address`. */
+    ::std::optional<::bigip::model::Word<ProfileDhcpv6AuthenticationUserNameFormat>> format() const {
+        return word_<ProfileDhcpv6AuthenticationUserNameFormat>("format");
+    }
+    /** separator1. Default: `@`. */
+    ::std::optional<::std::string> separator1() const { return text_("separator1"); }
+    /** separator2. Default: `@`. */
+    ::std::optional<::std::string> separator2() const { return text_("separator2"); }
+    /** tcl. */
+    ::std::optional<::std::string> tcl() const { return text_("tcl"); }
+};
+
+/**
+ * ltm/profile/dhcpv6/remote-id-option.
+ *
+ * Kind `ltm/profile/dhcpv6/remote-id-option`. Access: read.
+ */
+class ProfileDhcpv6RemoteIdOption : public ::bigip::model::Typed<ProfileDhcpv6RemoteIdOption> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/dhcpv6/remote-id-option";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileDhcpv6RemoteIdOption(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileDhcpv6RemoteIdOption>(::std::move(view), observation) {}
+    /** add. Default: `false`. */
+    ::std::optional<bool> add() const { return flag_("add"); }
+    /** enterprise-number. */
+    ::std::optional<::std::int64_t> enterprise_number() const { return integer_("enterprise-number"); }
+    /** remove. Default: `false`. */
+    ::std::optional<bool> remove() const { return flag_("remove"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
+};
+
+/**
+ * ltm/profile/dhcpv6/subscriber-discovery.
+ *
+ * Kind `ltm/profile/dhcpv6/subscriber-discovery`. Access: read.
+ */
+class ProfileDhcpv6SubscriberDiscovery : public ::bigip::model::Typed<ProfileDhcpv6SubscriberDiscovery> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/dhcpv6/subscriber-discovery";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileDhcpv6SubscriberDiscovery(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileDhcpv6SubscriberDiscovery>(::std::move(view), observation) {}
+    /** enabled. Default: `false`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** subscriber-id. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileDhcpv6SubscriberDiscoverySubscriberId> subscriber_id() const {
+        return block_<::bigip::model::ltm::ProfileDhcpv6SubscriberDiscoverySubscriberId>(
+            "subscriber-id", "ltm/profile/dhcpv6/subscriber-discovery/subscriber-id");
+    }
+};
+
+/** The words of `format` of `ltm/profile/dhcpv6/subscriber-discovery/subscriber-id`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileDhcpv6SubscriberDiscoverySubscriberIdFormat {
+    mac_address,                   /**< `mac-address` */
+    option37,                      /**< `option37` */
+    mac_and_option37,              /**< `mac-and-option37` */
+    option38,                      /**< `option38` */
+    mac_and_option38,              /**< `mac-and-option38` */
+    option37_and_option38,         /**< `option37-and-option38` */
+    mac_and_option37_and_option38, /**< `mac-and-option37-and-option38` */
+    tcl_snippet,                   /**< `tcl-snippet` */
+    unrecognised                   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 8>
+catalogue_words(ProfileDhcpv6SubscriberDiscoverySubscriberIdFormat) noexcept {
+    return {{"mac-address", "option37", "mac-and-option37", "option38", "mac-and-option38", "option37-and-option38",
+             "mac-and-option37-and-option38", "tcl-snippet"}};
+}
+
+/**
+ * ltm/profile/dhcpv6/subscriber-discovery/subscriber-id.
+ *
+ * Kind `ltm/profile/dhcpv6/subscriber-discovery/subscriber-id`. Access: read.
+ */
+class ProfileDhcpv6SubscriberDiscoverySubscriberId
+    : public ::bigip::model::Typed<ProfileDhcpv6SubscriberDiscoverySubscriberId> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/dhcpv6/subscriber-discovery/subscriber-id";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileDhcpv6SubscriberDiscoverySubscriberId(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileDhcpv6SubscriberDiscoverySubscriberId>(::std::move(view), observation) {}
+    /** format. Default: `mac-address`. */
+    ::std::optional<::bigip::model::Word<ProfileDhcpv6SubscriberDiscoverySubscriberIdFormat>> format() const {
+        return word_<ProfileDhcpv6SubscriberDiscoverySubscriberIdFormat>("format");
+    }
+    /** separator1. Default: `@`. */
+    ::std::optional<::std::string> separator1() const { return text_("separator1"); }
+    /** separator2. Default: `@`. */
+    ::std::optional<::std::string> separator2() const { return text_("separator2"); }
+    /** tcl. */
+    ::std::optional<::std::string> tcl() const { return text_("tcl"); }
+};
+
+/**
+ * ltm/profile/dhcpv6/subscriber-id-option.
+ *
+ * Kind `ltm/profile/dhcpv6/subscriber-id-option`. Access: read.
+ */
+class ProfileDhcpv6SubscriberIdOption : public ::bigip::model::Typed<ProfileDhcpv6SubscriberIdOption> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/dhcpv6/subscriber-id-option";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileDhcpv6SubscriberIdOption(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileDhcpv6SubscriberIdOption>(::std::move(view), observation) {}
+    /** add. Default: `false`. */
+    ::std::optional<bool> add() const { return flag_("add"); }
+    /** remove. Default: `false`. */
+    ::std::optional<bool> remove() const { return flag_("remove"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /**
@@ -14451,6 +16890,23 @@ class ProfileHttp : public ::bigip::model::Typed<ProfileHttp> {
     }
     /** oneconnect-status-reuse. */
     ::std::optional<::std::string> oneconnect_status_reuse() const { return text_("oneconnect-status-reuse"); }
+    /** enforcement. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileHttpEnforcement> enforcement() const {
+        return block_<::bigip::model::ltm::ProfileHttpEnforcement>("enforcement", "ltm/profile/http/enforcement");
+    }
+    /** explicit-proxy. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileHttpExplicitProxy> explicit_proxy() const {
+        return block_<::bigip::model::ltm::ProfileHttpExplicitProxy>("explicit-proxy",
+                                                                     "ltm/profile/http/explicit-proxy");
+    }
+    /** hsts. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileHttpHsts> hsts() const {
+        return block_<::bigip::model::ltm::ProfileHttpHsts>("hsts", "ltm/profile/http/hsts");
+    }
+    /** sflow. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileHttpSflow> sflow() const {
+        return block_<::bigip::model::ltm::ProfileHttpSflow>("sflow", "ltm/profile/http/sflow");
+    }
 };
 
 /**
@@ -15102,6 +17558,187 @@ class ProfileHttpProxyConnect : public ::bigip::model::Typed<ProfileHttpProxyCon
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
+};
+
+/** The words of `pipeline` of `ltm/profile/http/enforcement`. A field gives them as a bigip::model::Word. */
+enum class ProfileHttpEnforcementPipeline {
+    allow,        /**< `allow` */
+    pass_through, /**< `pass-through` */
+    reject,       /**< `reject` */
+    unrecognised  /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ProfileHttpEnforcementPipeline) noexcept {
+    return {{"allow", "pass-through", "reject"}};
+}
+
+/** The words of `unknown-method` of `ltm/profile/http/enforcement`. A field gives them as a bigip::model::Word. */
+enum class ProfileHttpEnforcementUnknownMethod {
+    allow,        /**< `allow` */
+    pass_through, /**< `pass-through` */
+    reject,       /**< `reject` */
+    unrecognised  /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ProfileHttpEnforcementUnknownMethod) noexcept {
+    return {{"allow", "pass-through", "reject"}};
+}
+
+/**
+ * ltm/profile/http/enforcement.
+ *
+ * Kind `ltm/profile/http/enforcement`. Access: read.
+ */
+class ProfileHttpEnforcement : public ::bigip::model::Typed<ProfileHttpEnforcement> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/http/enforcement";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileHttpEnforcement(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileHttpEnforcement>(::std::move(view), observation) {}
+    /** excess-client-headers. Default: `reject`. */
+    ::std::optional<::std::string> excess_client_headers() const { return text_("excess-client-headers"); }
+    /** excess-server-headers. Default: `reject`. */
+    ::std::optional<::std::string> excess_server_headers() const { return text_("excess-server-headers"); }
+    /** known-methods. Default: `CONNECT DELETE GET HEAD LOCK OPTIONS POST PROPFIND PUT TRACE UNLOCK`. */
+    ::std::optional<::std::vector<::std::string>> known_methods() const {
+        return list_<::std::string>("known-methods");
+    }
+    /** max-header-count. Default: `64`. */
+    ::std::optional<::std::int64_t> max_header_count() const { return integer_("max-header-count"); }
+    /** max-header-size. Default: `32768`. */
+    ::std::optional<::std::int64_t> max_header_size() const { return integer_("max-header-size"); }
+    /** max-requests. */
+    ::std::optional<::std::int64_t> max_requests() const { return integer_("max-requests"); }
+    /** oversize-client-headers. Default: `reject`. */
+    ::std::optional<::std::string> oversize_client_headers() const { return text_("oversize-client-headers"); }
+    /** oversize-server-headers. Default: `reject`. */
+    ::std::optional<::std::string> oversize_server_headers() const { return text_("oversize-server-headers"); }
+    /** pipeline. Default: `allow`. */
+    ::std::optional<::bigip::model::Word<ProfileHttpEnforcementPipeline>> pipeline() const {
+        return word_<ProfileHttpEnforcementPipeline>("pipeline");
+    }
+    /** truncated-redirects. Default: `disabled`. */
+    ::std::optional<bool> truncated_redirects() const { return flag_("truncated-redirects"); }
+    /** unknown-method. Default: `allow`. */
+    ::std::optional<::bigip::model::Word<ProfileHttpEnforcementUnknownMethod>> unknown_method() const {
+        return word_<ProfileHttpEnforcementUnknownMethod>("unknown-method");
+    }
+    /** allow-ws-header-name. */
+    ::std::optional<bool> allow_ws_header_name() const { return flag_("allow-ws-header-name"); }
+    /** rfc-compliance. */
+    ::std::optional<bool> rfc_compliance() const { return flag_("rfc-compliance"); }
+};
+
+/** The words of `default-connect-handling` of `ltm/profile/http/explicit-proxy`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileHttpExplicitProxyDefaultConnectHandling {
+    deny,        /**< `deny` */
+    allow,       /**< `allow` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ProfileHttpExplicitProxyDefaultConnectHandling) noexcept {
+    return {{"deny", "allow"}};
+}
+
+/**
+ * ltm/profile/http/explicit-proxy.
+ *
+ * Kind `ltm/profile/http/explicit-proxy`. Access: read.
+ */
+class ProfileHttpExplicitProxy : public ::bigip::model::Typed<ProfileHttpExplicitProxy> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/http/explicit-proxy";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileHttpExplicitProxy(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileHttpExplicitProxy>(::std::move(view), observation) {}
+    /** bad-request-message. */
+    ::std::optional<::std::string> bad_request_message() const { return text_("bad-request-message"); }
+    /** bad-response-message. */
+    ::std::optional<::std::string> bad_response_message() const { return text_("bad-response-message"); }
+    /** connect-error-message. */
+    ::std::optional<::std::string> connect_error_message() const { return text_("connect-error-message"); }
+    /** default-connect-handling. Default: `deny`. */
+    ::std::optional<::bigip::model::Word<ProfileHttpExplicitProxyDefaultConnectHandling>>
+    default_connect_handling() const {
+        return word_<ProfileHttpExplicitProxyDefaultConnectHandling>("default-connect-handling");
+    }
+    /** dns-error-message. */
+    ::std::optional<::std::string> dns_error_message() const { return text_("dns-error-message"); }
+    /** dns-resolver. */
+    ::bigip::model::Link<::bigip::model::net::DnsResolver> dns_resolver() const {
+        return link_<::bigip::model::net::DnsResolver>("dns-resolver");
+    }
+    /** host-names. */
+    ::std::optional<::std::vector<::std::string>> host_names() const { return list_<::std::string>("host-names"); }
+    /** route-domain. */
+    ::bigip::model::Link<::bigip::model::net::RouteDomain> route_domain() const {
+        return link_<::bigip::model::net::RouteDomain>("route-domain");
+    }
+    /** tunnel-name. */
+    ::bigip::model::Link<::bigip::model::net::TunnelsTunnel> tunnel_name() const {
+        return link_<::bigip::model::net::TunnelsTunnel>("tunnel-name");
+    }
+    /** enabled. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** ipv6. */
+    ::std::optional<bool> ipv6() const { return flag_("ipv6"); }
+    /** tunnel-on-any-request. */
+    ::std::optional<bool> tunnel_on_any_request() const { return flag_("tunnel-on-any-request"); }
+};
+
+/**
+ * ltm/profile/http/hsts.
+ *
+ * Kind `ltm/profile/http/hsts`. Access: read.
+ */
+class ProfileHttpHsts : public ::bigip::model::Typed<ProfileHttpHsts> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/http/hsts";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileHttpHsts(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileHttpHsts>(::std::move(view), observation) {}
+    /** include-subdomains. Default: `enabled`. */
+    ::std::optional<bool> include_subdomains() const { return flag_("include-subdomains"); }
+    /** maximum-age. Default: `16070400`. */
+    ::std::optional<::std::int64_t> maximum_age() const { return integer_("maximum-age"); }
+    /** mode. Default: `disabled`. */
+    ::std::optional<bool> mode() const { return flag_("mode"); }
+    /** preload. Default: `disabled`. */
+    ::std::optional<bool> preload() const { return flag_("preload"); }
+};
+
+/**
+ * ltm/profile/http/sflow.
+ *
+ * Kind `ltm/profile/http/sflow`. Access: read.
+ */
+class ProfileHttpSflow : public ::bigip::model::Typed<ProfileHttpSflow> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/http/sflow";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileHttpSflow(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileHttpSflow>(::std::move(view), observation) {}
+    /** poll-interval. Default: `0`. */
+    ::std::optional<::std::int64_t> poll_interval() const { return integer_("poll-interval"); }
+    /** poll-interval-global. Default: `yes`. */
+    ::std::optional<bool> poll_interval_global() const { return flag_("poll-interval-global"); }
+    /** sampling-rate. Default: `0`. */
+    ::std::optional<::std::int64_t> sampling_rate() const { return integer_("sampling-rate"); }
+    /** sampling-rate-global. Default: `yes`. */
+    ::std::optional<bool> sampling_rate_global() const { return flag_("sampling-rate-global"); }
 };
 
 /** The words of `activation-modes` of `ltm/profile/http2`. A field gives them as a bigip::model::Word. */
@@ -15847,6 +18484,16 @@ class ProfileMrRatelimit : public ::bigip::model::Typed<ProfileMrRatelimit> {
     ::std::optional<::std::int64_t> ingress_msg_rate_threshold_per_conn() const {
         return integer_("ingress-msg-rate-threshold-per-conn");
     }
+    /** action-egress. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileMrRatelimitActionEgress> action_egress() const {
+        return block_<::bigip::model::ltm::ProfileMrRatelimitActionEgress>("action-egress",
+                                                                           "ltm/profile/mr-ratelimit/action-egress");
+    }
+    /** action-ingress. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileMrRatelimitActionIngress> action_ingress() const {
+        return block_<::bigip::model::ltm::ProfileMrRatelimitActionIngress>("action-ingress",
+                                                                            "ltm/profile/mr-ratelimit/action-ingress");
+    }
 };
 
 /** The words of `priority-1` of `ltm/profile/mr-ratelimit-action`. A field gives them as a bigip::model::Word. */
@@ -15964,6 +18611,1038 @@ class ProfileMrRatelimitAction : public ::bigip::model::Typed<ProfileMrRatelimit
     /** priority-4. */
     ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionPriority4>> priority_4() const {
         return word_<ProfileMrRatelimitActionPriority4>("priority-4");
+    }
+};
+
+/**
+ * ltm/profile/mr-ratelimit/action-egress.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-egress`. Access: read.
+ */
+class ProfileMrRatelimitActionEgress : public ::bigip::model::Typed<ProfileMrRatelimitActionEgress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/mr-ratelimit/action-egress";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileMrRatelimitActionEgress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileMrRatelimitActionEgress>(::std::move(view), observation) {}
+    /** limit-100. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileMrRatelimitActionEgressLimit100> limit_100() const {
+        return block_<::bigip::model::ltm::ProfileMrRatelimitActionEgressLimit100>(
+            "limit-100", "ltm/profile/mr-ratelimit/action-egress/limit-100");
+    }
+    /** limit-50. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileMrRatelimitActionEgressLimit50> limit_50() const {
+        return block_<::bigip::model::ltm::ProfileMrRatelimitActionEgressLimit50>(
+            "limit-50", "ltm/profile/mr-ratelimit/action-egress/limit-50");
+    }
+    /** limit-75. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileMrRatelimitActionEgressLimit75> limit_75() const {
+        return block_<::bigip::model::ltm::ProfileMrRatelimitActionEgressLimit75>(
+            "limit-75", "ltm/profile/mr-ratelimit/action-egress/limit-75");
+    }
+    /** limit-90. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileMrRatelimitActionEgressLimit90> limit_90() const {
+        return block_<::bigip::model::ltm::ProfileMrRatelimitActionEgressLimit90>(
+            "limit-90", "ltm/profile/mr-ratelimit/action-egress/limit-90");
+    }
+};
+
+/** The words of `priority-1` of `ltm/profile/mr-ratelimit/action-egress/limit-100`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionEgressLimit100Priority1 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionEgressLimit100Priority1) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/** The words of `priority-2` of `ltm/profile/mr-ratelimit/action-egress/limit-100`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionEgressLimit100Priority2 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionEgressLimit100Priority2) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/** The words of `priority-3` of `ltm/profile/mr-ratelimit/action-egress/limit-100`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionEgressLimit100Priority3 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionEgressLimit100Priority3) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/** The words of `priority-4` of `ltm/profile/mr-ratelimit/action-egress/limit-100`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionEgressLimit100Priority4 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionEgressLimit100Priority4) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/**
+ * ltm/profile/mr-ratelimit/action-egress/limit-100.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-egress/limit-100`. Access: read.
+ */
+class ProfileMrRatelimitActionEgressLimit100 : public ::bigip::model::Typed<ProfileMrRatelimitActionEgressLimit100> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/mr-ratelimit/action-egress/limit-100";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileMrRatelimitActionEgressLimit100(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileMrRatelimitActionEgressLimit100>(::std::move(view), observation) {}
+    /** priority-1. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionEgressLimit100Priority1>> priority_1() const {
+        return word_<ProfileMrRatelimitActionEgressLimit100Priority1>("priority-1");
+    }
+    /** priority-2. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionEgressLimit100Priority2>> priority_2() const {
+        return word_<ProfileMrRatelimitActionEgressLimit100Priority2>("priority-2");
+    }
+    /** priority-3. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionEgressLimit100Priority3>> priority_3() const {
+        return word_<ProfileMrRatelimitActionEgressLimit100Priority3>("priority-3");
+    }
+    /** priority-4. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionEgressLimit100Priority4>> priority_4() const {
+        return word_<ProfileMrRatelimitActionEgressLimit100Priority4>("priority-4");
+    }
+};
+
+/** The words of `priority-1` of `ltm/profile/mr-ratelimit/action-egress/limit-50`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionEgressLimit50Priority1 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionEgressLimit50Priority1) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/** The words of `priority-2` of `ltm/profile/mr-ratelimit/action-egress/limit-50`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionEgressLimit50Priority2 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionEgressLimit50Priority2) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/** The words of `priority-3` of `ltm/profile/mr-ratelimit/action-egress/limit-50`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionEgressLimit50Priority3 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionEgressLimit50Priority3) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/** The words of `priority-4` of `ltm/profile/mr-ratelimit/action-egress/limit-50`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionEgressLimit50Priority4 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionEgressLimit50Priority4) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/**
+ * ltm/profile/mr-ratelimit/action-egress/limit-50.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-egress/limit-50`. Access: read.
+ */
+class ProfileMrRatelimitActionEgressLimit50 : public ::bigip::model::Typed<ProfileMrRatelimitActionEgressLimit50> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/mr-ratelimit/action-egress/limit-50";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileMrRatelimitActionEgressLimit50(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileMrRatelimitActionEgressLimit50>(::std::move(view), observation) {}
+    /** priority-1. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionEgressLimit50Priority1>> priority_1() const {
+        return word_<ProfileMrRatelimitActionEgressLimit50Priority1>("priority-1");
+    }
+    /** priority-2. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionEgressLimit50Priority2>> priority_2() const {
+        return word_<ProfileMrRatelimitActionEgressLimit50Priority2>("priority-2");
+    }
+    /** priority-3. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionEgressLimit50Priority3>> priority_3() const {
+        return word_<ProfileMrRatelimitActionEgressLimit50Priority3>("priority-3");
+    }
+    /** priority-4. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionEgressLimit50Priority4>> priority_4() const {
+        return word_<ProfileMrRatelimitActionEgressLimit50Priority4>("priority-4");
+    }
+};
+
+/** The words of `priority-1` of `ltm/profile/mr-ratelimit/action-egress/limit-75`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionEgressLimit75Priority1 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionEgressLimit75Priority1) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/** The words of `priority-2` of `ltm/profile/mr-ratelimit/action-egress/limit-75`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionEgressLimit75Priority2 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionEgressLimit75Priority2) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/** The words of `priority-3` of `ltm/profile/mr-ratelimit/action-egress/limit-75`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionEgressLimit75Priority3 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionEgressLimit75Priority3) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/** The words of `priority-4` of `ltm/profile/mr-ratelimit/action-egress/limit-75`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionEgressLimit75Priority4 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionEgressLimit75Priority4) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/**
+ * ltm/profile/mr-ratelimit/action-egress/limit-75.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-egress/limit-75`. Access: read.
+ */
+class ProfileMrRatelimitActionEgressLimit75 : public ::bigip::model::Typed<ProfileMrRatelimitActionEgressLimit75> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/mr-ratelimit/action-egress/limit-75";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileMrRatelimitActionEgressLimit75(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileMrRatelimitActionEgressLimit75>(::std::move(view), observation) {}
+    /** priority-1. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionEgressLimit75Priority1>> priority_1() const {
+        return word_<ProfileMrRatelimitActionEgressLimit75Priority1>("priority-1");
+    }
+    /** priority-2. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionEgressLimit75Priority2>> priority_2() const {
+        return word_<ProfileMrRatelimitActionEgressLimit75Priority2>("priority-2");
+    }
+    /** priority-3. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionEgressLimit75Priority3>> priority_3() const {
+        return word_<ProfileMrRatelimitActionEgressLimit75Priority3>("priority-3");
+    }
+    /** priority-4. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionEgressLimit75Priority4>> priority_4() const {
+        return word_<ProfileMrRatelimitActionEgressLimit75Priority4>("priority-4");
+    }
+};
+
+/** The words of `priority-1` of `ltm/profile/mr-ratelimit/action-egress/limit-90`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionEgressLimit90Priority1 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionEgressLimit90Priority1) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/** The words of `priority-2` of `ltm/profile/mr-ratelimit/action-egress/limit-90`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionEgressLimit90Priority2 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionEgressLimit90Priority2) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/** The words of `priority-3` of `ltm/profile/mr-ratelimit/action-egress/limit-90`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionEgressLimit90Priority3 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionEgressLimit90Priority3) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/** The words of `priority-4` of `ltm/profile/mr-ratelimit/action-egress/limit-90`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionEgressLimit90Priority4 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionEgressLimit90Priority4) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/**
+ * ltm/profile/mr-ratelimit/action-egress/limit-90.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-egress/limit-90`. Access: read.
+ */
+class ProfileMrRatelimitActionEgressLimit90 : public ::bigip::model::Typed<ProfileMrRatelimitActionEgressLimit90> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/mr-ratelimit/action-egress/limit-90";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileMrRatelimitActionEgressLimit90(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileMrRatelimitActionEgressLimit90>(::std::move(view), observation) {}
+    /** priority-1. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionEgressLimit90Priority1>> priority_1() const {
+        return word_<ProfileMrRatelimitActionEgressLimit90Priority1>("priority-1");
+    }
+    /** priority-2. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionEgressLimit90Priority2>> priority_2() const {
+        return word_<ProfileMrRatelimitActionEgressLimit90Priority2>("priority-2");
+    }
+    /** priority-3. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionEgressLimit90Priority3>> priority_3() const {
+        return word_<ProfileMrRatelimitActionEgressLimit90Priority3>("priority-3");
+    }
+    /** priority-4. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionEgressLimit90Priority4>> priority_4() const {
+        return word_<ProfileMrRatelimitActionEgressLimit90Priority4>("priority-4");
+    }
+};
+
+/**
+ * ltm/profile/mr-ratelimit/action-ingress.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-ingress`. Access: read.
+ */
+class ProfileMrRatelimitActionIngress : public ::bigip::model::Typed<ProfileMrRatelimitActionIngress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/mr-ratelimit/action-ingress";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileMrRatelimitActionIngress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileMrRatelimitActionIngress>(::std::move(view), observation) {}
+    /** limit-100. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileMrRatelimitActionIngressLimit100> limit_100() const {
+        return block_<::bigip::model::ltm::ProfileMrRatelimitActionIngressLimit100>(
+            "limit-100", "ltm/profile/mr-ratelimit/action-ingress/limit-100");
+    }
+    /** limit-50. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileMrRatelimitActionIngressLimit50> limit_50() const {
+        return block_<::bigip::model::ltm::ProfileMrRatelimitActionIngressLimit50>(
+            "limit-50", "ltm/profile/mr-ratelimit/action-ingress/limit-50");
+    }
+    /** limit-75. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileMrRatelimitActionIngressLimit75> limit_75() const {
+        return block_<::bigip::model::ltm::ProfileMrRatelimitActionIngressLimit75>(
+            "limit-75", "ltm/profile/mr-ratelimit/action-ingress/limit-75");
+    }
+    /** limit-90. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileMrRatelimitActionIngressLimit90> limit_90() const {
+        return block_<::bigip::model::ltm::ProfileMrRatelimitActionIngressLimit90>(
+            "limit-90", "ltm/profile/mr-ratelimit/action-ingress/limit-90");
+    }
+};
+
+/** The words of `priority-1` of `ltm/profile/mr-ratelimit/action-ingress/limit-100`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionIngressLimit100Priority1 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionIngressLimit100Priority1) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/** The words of `priority-2` of `ltm/profile/mr-ratelimit/action-ingress/limit-100`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionIngressLimit100Priority2 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionIngressLimit100Priority2) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/** The words of `priority-3` of `ltm/profile/mr-ratelimit/action-ingress/limit-100`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionIngressLimit100Priority3 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionIngressLimit100Priority3) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/** The words of `priority-4` of `ltm/profile/mr-ratelimit/action-ingress/limit-100`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionIngressLimit100Priority4 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionIngressLimit100Priority4) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/**
+ * ltm/profile/mr-ratelimit/action-ingress/limit-100.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-ingress/limit-100`. Access: read.
+ */
+class ProfileMrRatelimitActionIngressLimit100 : public ::bigip::model::Typed<ProfileMrRatelimitActionIngressLimit100> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/mr-ratelimit/action-ingress/limit-100";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileMrRatelimitActionIngressLimit100(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileMrRatelimitActionIngressLimit100>(::std::move(view), observation) {}
+    /** priority-1. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionIngressLimit100Priority1>> priority_1() const {
+        return word_<ProfileMrRatelimitActionIngressLimit100Priority1>("priority-1");
+    }
+    /** priority-2. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionIngressLimit100Priority2>> priority_2() const {
+        return word_<ProfileMrRatelimitActionIngressLimit100Priority2>("priority-2");
+    }
+    /** priority-3. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionIngressLimit100Priority3>> priority_3() const {
+        return word_<ProfileMrRatelimitActionIngressLimit100Priority3>("priority-3");
+    }
+    /** priority-4. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionIngressLimit100Priority4>> priority_4() const {
+        return word_<ProfileMrRatelimitActionIngressLimit100Priority4>("priority-4");
+    }
+};
+
+/** The words of `priority-1` of `ltm/profile/mr-ratelimit/action-ingress/limit-50`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionIngressLimit50Priority1 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionIngressLimit50Priority1) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/** The words of `priority-2` of `ltm/profile/mr-ratelimit/action-ingress/limit-50`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionIngressLimit50Priority2 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionIngressLimit50Priority2) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/** The words of `priority-3` of `ltm/profile/mr-ratelimit/action-ingress/limit-50`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionIngressLimit50Priority3 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionIngressLimit50Priority3) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/** The words of `priority-4` of `ltm/profile/mr-ratelimit/action-ingress/limit-50`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionIngressLimit50Priority4 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionIngressLimit50Priority4) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/**
+ * ltm/profile/mr-ratelimit/action-ingress/limit-50.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-ingress/limit-50`. Access: read.
+ */
+class ProfileMrRatelimitActionIngressLimit50 : public ::bigip::model::Typed<ProfileMrRatelimitActionIngressLimit50> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/mr-ratelimit/action-ingress/limit-50";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileMrRatelimitActionIngressLimit50(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileMrRatelimitActionIngressLimit50>(::std::move(view), observation) {}
+    /** priority-1. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionIngressLimit50Priority1>> priority_1() const {
+        return word_<ProfileMrRatelimitActionIngressLimit50Priority1>("priority-1");
+    }
+    /** priority-2. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionIngressLimit50Priority2>> priority_2() const {
+        return word_<ProfileMrRatelimitActionIngressLimit50Priority2>("priority-2");
+    }
+    /** priority-3. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionIngressLimit50Priority3>> priority_3() const {
+        return word_<ProfileMrRatelimitActionIngressLimit50Priority3>("priority-3");
+    }
+    /** priority-4. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionIngressLimit50Priority4>> priority_4() const {
+        return word_<ProfileMrRatelimitActionIngressLimit50Priority4>("priority-4");
+    }
+};
+
+/** The words of `priority-1` of `ltm/profile/mr-ratelimit/action-ingress/limit-75`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionIngressLimit75Priority1 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionIngressLimit75Priority1) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/** The words of `priority-2` of `ltm/profile/mr-ratelimit/action-ingress/limit-75`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionIngressLimit75Priority2 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionIngressLimit75Priority2) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/** The words of `priority-3` of `ltm/profile/mr-ratelimit/action-ingress/limit-75`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionIngressLimit75Priority3 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionIngressLimit75Priority3) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/** The words of `priority-4` of `ltm/profile/mr-ratelimit/action-ingress/limit-75`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionIngressLimit75Priority4 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionIngressLimit75Priority4) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/**
+ * ltm/profile/mr-ratelimit/action-ingress/limit-75.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-ingress/limit-75`. Access: read.
+ */
+class ProfileMrRatelimitActionIngressLimit75 : public ::bigip::model::Typed<ProfileMrRatelimitActionIngressLimit75> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/mr-ratelimit/action-ingress/limit-75";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileMrRatelimitActionIngressLimit75(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileMrRatelimitActionIngressLimit75>(::std::move(view), observation) {}
+    /** priority-1. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionIngressLimit75Priority1>> priority_1() const {
+        return word_<ProfileMrRatelimitActionIngressLimit75Priority1>("priority-1");
+    }
+    /** priority-2. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionIngressLimit75Priority2>> priority_2() const {
+        return word_<ProfileMrRatelimitActionIngressLimit75Priority2>("priority-2");
+    }
+    /** priority-3. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionIngressLimit75Priority3>> priority_3() const {
+        return word_<ProfileMrRatelimitActionIngressLimit75Priority3>("priority-3");
+    }
+    /** priority-4. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionIngressLimit75Priority4>> priority_4() const {
+        return word_<ProfileMrRatelimitActionIngressLimit75Priority4>("priority-4");
+    }
+};
+
+/** The words of `priority-1` of `ltm/profile/mr-ratelimit/action-ingress/limit-90`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionIngressLimit90Priority1 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionIngressLimit90Priority1) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/** The words of `priority-2` of `ltm/profile/mr-ratelimit/action-ingress/limit-90`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionIngressLimit90Priority2 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionIngressLimit90Priority2) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/** The words of `priority-3` of `ltm/profile/mr-ratelimit/action-ingress/limit-90`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionIngressLimit90Priority3 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionIngressLimit90Priority3) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/** The words of `priority-4` of `ltm/profile/mr-ratelimit/action-ingress/limit-90`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileMrRatelimitActionIngressLimit90Priority4 {
+    none,        /**< `none` */
+    delay_25,    /**< `delay-25` */
+    delay_50,    /**< `delay-50` */
+    delay_100,   /**< `delay-100` */
+    return_25,   /**< `return-25` */
+    return_50,   /**< `return-50` */
+    return_100,  /**< `return-100` */
+    drop_25,     /**< `drop-25` */
+    drop_50,     /**< `drop-50` */
+    drop_100,    /**< `drop-100` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10>
+catalogue_words(ProfileMrRatelimitActionIngressLimit90Priority4) noexcept {
+    return {{"none", "delay-25", "delay-50", "delay-100", "return-25", "return-50", "return-100", "drop-25", "drop-50",
+             "drop-100"}};
+}
+
+/**
+ * ltm/profile/mr-ratelimit/action-ingress/limit-90.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-ingress/limit-90`. Access: read.
+ */
+class ProfileMrRatelimitActionIngressLimit90 : public ::bigip::model::Typed<ProfileMrRatelimitActionIngressLimit90> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/mr-ratelimit/action-ingress/limit-90";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileMrRatelimitActionIngressLimit90(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileMrRatelimitActionIngressLimit90>(::std::move(view), observation) {}
+    /** priority-1. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionIngressLimit90Priority1>> priority_1() const {
+        return word_<ProfileMrRatelimitActionIngressLimit90Priority1>("priority-1");
+    }
+    /** priority-2. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionIngressLimit90Priority2>> priority_2() const {
+        return word_<ProfileMrRatelimitActionIngressLimit90Priority2>("priority-2");
+    }
+    /** priority-3. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionIngressLimit90Priority3>> priority_3() const {
+        return word_<ProfileMrRatelimitActionIngressLimit90Priority3>("priority-3");
+    }
+    /** priority-4. */
+    ::std::optional<::bigip::model::Word<ProfileMrRatelimitActionIngressLimit90Priority4>> priority_4() const {
+        return word_<ProfileMrRatelimitActionIngressLimit90Priority4>("priority-4");
     }
 };
 
@@ -17046,6 +20725,133 @@ class ProfileRewrite : public ::bigip::model::Typed<ProfileRewrite> {
     ::bigip::model::Parts<::bigip::model::ltm::ProfileRewriteUriRule> uri_rules() const {
         return parts_<::bigip::model::ltm::ProfileRewriteUriRule>("uri-rules", "ltm/profile/rewrite/uri-rules");
     }
+    /** request. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileRewriteRequest> request() const {
+        return block_<::bigip::model::ltm::ProfileRewriteRequest>("request", "ltm/profile/rewrite/request");
+    }
+    /** response. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileRewriteResponse> response() const {
+        return block_<::bigip::model::ltm::ProfileRewriteResponse>("response", "ltm/profile/rewrite/response");
+    }
+    /** set-cookie-rules. */
+    ::bigip::model::Parts<::bigip::model::ltm::ProfileRewriteSetCookieRule> set_cookie_rules() const {
+        return block_map_<::bigip::model::ltm::ProfileRewriteSetCookieRule>("set-cookie-rules",
+                                                                            "ltm/profile/rewrite/set-cookie-rules");
+    }
+};
+
+/**
+ * ltm/profile/rewrite/request.
+ *
+ * Kind `ltm/profile/rewrite/request`. Access: read.
+ */
+class ProfileRewriteRequest : public ::bigip::model::Typed<ProfileRewriteRequest> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/rewrite/request";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileRewriteRequest(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileRewriteRequest>(::std::move(view), observation) {}
+    /** insert-xforwarded-for. Default: `enabled`. */
+    ::std::optional<bool> insert_xforwarded_for() const { return flag_("insert-xforwarded-for"); }
+    /** insert-xforwarded-host. Default: `disabled`. */
+    ::std::optional<bool> insert_xforwarded_host() const { return flag_("insert-xforwarded-host"); }
+    /** insert-xforwarded-proto. Default: `disabled`. */
+    ::std::optional<bool> insert_xforwarded_proto() const { return flag_("insert-xforwarded-proto"); }
+    /** rewrite-headers. Default: `enabled`. */
+    ::std::optional<bool> rewrite_headers() const { return flag_("rewrite-headers"); }
+};
+
+/**
+ * ltm/profile/rewrite/response.
+ *
+ * Kind `ltm/profile/rewrite/response`. Access: read.
+ */
+class ProfileRewriteResponse : public ::bigip::model::Typed<ProfileRewriteResponse> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/rewrite/response";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileRewriteResponse(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileRewriteResponse>(::std::move(view), observation) {}
+    /** rewrite-content. Default: `enabled`. */
+    ::std::optional<bool> rewrite_content() const { return flag_("rewrite-content"); }
+    /** rewrite-headers. Default: `enabled`. */
+    ::std::optional<bool> rewrite_headers() const { return flag_("rewrite-headers"); }
+};
+
+/**
+ * ltm/profile/rewrite/set-cookie-rules.
+ *
+ * Kind `ltm/profile/rewrite/set-cookie-rules`. Access: read.
+ */
+class ProfileRewriteSetCookieRule : public ::bigip::model::Typed<ProfileRewriteSetCookieRule> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/rewrite/set-cookie-rules";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileRewriteSetCookieRule(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileRewriteSetCookieRule>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** client. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileRewriteSetCookieRuleClient> client() const {
+        return block_<::bigip::model::ltm::ProfileRewriteSetCookieRuleClient>(
+            "client", "ltm/profile/rewrite/set-cookie-rules/client");
+    }
+    /** server. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileRewriteSetCookieRuleServer> server() const {
+        return block_<::bigip::model::ltm::ProfileRewriteSetCookieRuleServer>(
+            "server", "ltm/profile/rewrite/set-cookie-rules/server");
+    }
+};
+
+/**
+ * ltm/profile/rewrite/set-cookie-rules/client.
+ *
+ * Kind `ltm/profile/rewrite/set-cookie-rules/client`. Access: read.
+ */
+class ProfileRewriteSetCookieRuleClient : public ::bigip::model::Typed<ProfileRewriteSetCookieRuleClient> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/rewrite/set-cookie-rules/client";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileRewriteSetCookieRuleClient(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileRewriteSetCookieRuleClient>(::std::move(view), observation) {}
+    /** domain. */
+    ::std::optional<::std::string> domain() const { return text_("domain"); }
+    /** path. */
+    ::std::optional<::std::string> path() const { return text_("path"); }
+};
+
+/**
+ * ltm/profile/rewrite/set-cookie-rules/server.
+ *
+ * Kind `ltm/profile/rewrite/set-cookie-rules/server`. Access: read.
+ */
+class ProfileRewriteSetCookieRuleServer : public ::bigip::model::Typed<ProfileRewriteSetCookieRuleServer> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/rewrite/set-cookie-rules/server";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileRewriteSetCookieRuleServer(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileRewriteSetCookieRuleServer>(::std::move(view), observation) {}
+    /** domain. */
+    ::std::optional<::std::string> domain() const { return text_("domain"); }
+    /** path. */
+    ::std::optional<::std::string> path() const { return text_("path"); }
 };
 
 /** The words of `type` of `ltm/profile/rewrite/uri-rules`. A field gives them as a bigip::model::Word. */
@@ -17078,6 +20884,64 @@ class ProfileRewriteUriRule : public ::bigip::model::Typed<ProfileRewriteUriRule
     ::std::optional<::bigip::model::Word<ProfileRewriteUriRuleType>> type() const {
         return word_<ProfileRewriteUriRuleType>("type");
     }
+    /** client. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileRewriteUriRuleClient> client() const {
+        return block_<::bigip::model::ltm::ProfileRewriteUriRuleClient>("client",
+                                                                        "ltm/profile/rewrite/uri-rules/client");
+    }
+    /** server. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileRewriteUriRuleServer> server() const {
+        return block_<::bigip::model::ltm::ProfileRewriteUriRuleServer>("server",
+                                                                        "ltm/profile/rewrite/uri-rules/server");
+    }
+};
+
+/**
+ * ltm/profile/rewrite/uri-rules/client.
+ *
+ * Kind `ltm/profile/rewrite/uri-rules/client`. Access: read.
+ */
+class ProfileRewriteUriRuleClient : public ::bigip::model::Typed<ProfileRewriteUriRuleClient> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/rewrite/uri-rules/client";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileRewriteUriRuleClient(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileRewriteUriRuleClient>(::std::move(view), observation) {}
+    /** host. */
+    ::std::optional<::std::string> host() const { return text_("host"); }
+    /** path. */
+    ::std::optional<::std::string> path() const { return text_("path"); }
+    /** port. */
+    ::std::optional<::std::int64_t> port() const { return integer_("port"); }
+    /** scheme. */
+    ::std::optional<::std::string> scheme() const { return text_("scheme"); }
+};
+
+/**
+ * ltm/profile/rewrite/uri-rules/server.
+ *
+ * Kind `ltm/profile/rewrite/uri-rules/server`. Access: read.
+ */
+class ProfileRewriteUriRuleServer : public ::bigip::model::Typed<ProfileRewriteUriRuleServer> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/rewrite/uri-rules/server";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileRewriteUriRuleServer(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileRewriteUriRuleServer>(::std::move(view), observation) {}
+    /** host. */
+    ::std::optional<::std::string> host() const { return text_("host"); }
+    /** path. */
+    ::std::optional<::std::string> path() const { return text_("path"); }
+    /** port. */
+    ::std::optional<::std::int64_t> port() const { return integer_("port"); }
+    /** scheme. */
+    ::std::optional<::std::string> scheme() const { return text_("scheme"); }
 };
 
 /** The words of `proxy` of `ltm/profile/rtsp`. A field gives them as a bigip::model::Word. */
@@ -20381,6 +24245,186 @@ class ProfileTdrFilter : public ::bigip::model::Typed<ProfileTdrFilter> {
     ::std::optional<::bigip::model::Word<ProfileTdrFilterTrafficDirection>> traffic_direction() const {
         return word_<ProfileTdrFilterTrafficDirection>("traffic-direction");
     }
+    /** condition-pattern-1. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileTdrFilterConditionPattern1> condition_pattern_1() const {
+        return block_<::bigip::model::ltm::ProfileTdrFilterConditionPattern1>(
+            "condition-pattern-1", "ltm/profile/tdr/filters/condition-pattern-1");
+    }
+    /** condition-pattern-2. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileTdrFilterConditionPattern2> condition_pattern_2() const {
+        return block_<::bigip::model::ltm::ProfileTdrFilterConditionPattern2>(
+            "condition-pattern-2", "ltm/profile/tdr/filters/condition-pattern-2");
+    }
+    /** condition-pattern-3. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileTdrFilterConditionPattern3> condition_pattern_3() const {
+        return block_<::bigip::model::ltm::ProfileTdrFilterConditionPattern3>(
+            "condition-pattern-3", "ltm/profile/tdr/filters/condition-pattern-3");
+    }
+    /** condition-pattern-4. */
+    ::bigip::model::Block<::bigip::model::ltm::ProfileTdrFilterConditionPattern4> condition_pattern_4() const {
+        return block_<::bigip::model::ltm::ProfileTdrFilterConditionPattern4>(
+            "condition-pattern-4", "ltm/profile/tdr/filters/condition-pattern-4");
+    }
+};
+
+/** The words of `cmp-operator` of `ltm/profile/tdr/filters/condition-pattern-1`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileTdrFilterConditionPattern1CmpOperator {
+    contains,    /**< `contains` */
+    ends_with,   /**< `ends-with` */
+    equal,       /**< `equal` */
+    none,        /**< `none` */
+    not_equal,   /**< `not-equal` */
+    starts_with, /**< `starts-with` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 6> catalogue_words(ProfileTdrFilterConditionPattern1CmpOperator) noexcept {
+    return {{"contains", "ends-with", "equal", "none", "not-equal", "starts-with"}};
+}
+
+/**
+ * ltm/profile/tdr/filters/condition-pattern-1.
+ *
+ * Kind `ltm/profile/tdr/filters/condition-pattern-1`. Access: read.
+ */
+class ProfileTdrFilterConditionPattern1 : public ::bigip::model::Typed<ProfileTdrFilterConditionPattern1> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/tdr/filters/condition-pattern-1";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileTdrFilterConditionPattern1(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileTdrFilterConditionPattern1>(::std::move(view), observation) {}
+    /** cmp-operator. */
+    ::std::optional<::bigip::model::Word<ProfileTdrFilterConditionPattern1CmpOperator>> cmp_operator() const {
+        return word_<ProfileTdrFilterConditionPattern1CmpOperator>("cmp-operator");
+    }
+    /** field-name. */
+    ::std::optional<::std::string> field_name() const { return text_("field-name"); }
+    /** field-value. */
+    ::std::optional<::std::string> field_value() const { return text_("field-value"); }
+};
+
+/** The words of `cmp-operator` of `ltm/profile/tdr/filters/condition-pattern-2`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileTdrFilterConditionPattern2CmpOperator {
+    contains,    /**< `contains` */
+    ends_with,   /**< `ends-with` */
+    equal,       /**< `equal` */
+    none,        /**< `none` */
+    not_equal,   /**< `not-equal` */
+    starts_with, /**< `starts-with` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 6> catalogue_words(ProfileTdrFilterConditionPattern2CmpOperator) noexcept {
+    return {{"contains", "ends-with", "equal", "none", "not-equal", "starts-with"}};
+}
+
+/**
+ * ltm/profile/tdr/filters/condition-pattern-2.
+ *
+ * Kind `ltm/profile/tdr/filters/condition-pattern-2`. Access: read.
+ */
+class ProfileTdrFilterConditionPattern2 : public ::bigip::model::Typed<ProfileTdrFilterConditionPattern2> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/tdr/filters/condition-pattern-2";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileTdrFilterConditionPattern2(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileTdrFilterConditionPattern2>(::std::move(view), observation) {}
+    /** cmp-operator. */
+    ::std::optional<::bigip::model::Word<ProfileTdrFilterConditionPattern2CmpOperator>> cmp_operator() const {
+        return word_<ProfileTdrFilterConditionPattern2CmpOperator>("cmp-operator");
+    }
+    /** field-name. */
+    ::std::optional<::std::string> field_name() const { return text_("field-name"); }
+    /** field-value. */
+    ::std::optional<::std::string> field_value() const { return text_("field-value"); }
+};
+
+/** The words of `cmp-operator` of `ltm/profile/tdr/filters/condition-pattern-3`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileTdrFilterConditionPattern3CmpOperator {
+    contains,    /**< `contains` */
+    ends_with,   /**< `ends-with` */
+    equal,       /**< `equal` */
+    none,        /**< `none` */
+    not_equal,   /**< `not-equal` */
+    starts_with, /**< `starts-with` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 6> catalogue_words(ProfileTdrFilterConditionPattern3CmpOperator) noexcept {
+    return {{"contains", "ends-with", "equal", "none", "not-equal", "starts-with"}};
+}
+
+/**
+ * ltm/profile/tdr/filters/condition-pattern-3.
+ *
+ * Kind `ltm/profile/tdr/filters/condition-pattern-3`. Access: read.
+ */
+class ProfileTdrFilterConditionPattern3 : public ::bigip::model::Typed<ProfileTdrFilterConditionPattern3> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/tdr/filters/condition-pattern-3";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileTdrFilterConditionPattern3(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileTdrFilterConditionPattern3>(::std::move(view), observation) {}
+    /** cmp-operator. */
+    ::std::optional<::bigip::model::Word<ProfileTdrFilterConditionPattern3CmpOperator>> cmp_operator() const {
+        return word_<ProfileTdrFilterConditionPattern3CmpOperator>("cmp-operator");
+    }
+    /** field-name. */
+    ::std::optional<::std::string> field_name() const { return text_("field-name"); }
+    /** field-value. */
+    ::std::optional<::std::string> field_value() const { return text_("field-value"); }
+};
+
+/** The words of `cmp-operator` of `ltm/profile/tdr/filters/condition-pattern-4`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProfileTdrFilterConditionPattern4CmpOperator {
+    contains,    /**< `contains` */
+    ends_with,   /**< `ends-with` */
+    equal,       /**< `equal` */
+    none,        /**< `none` */
+    not_equal,   /**< `not-equal` */
+    starts_with, /**< `starts-with` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 6> catalogue_words(ProfileTdrFilterConditionPattern4CmpOperator) noexcept {
+    return {{"contains", "ends-with", "equal", "none", "not-equal", "starts-with"}};
+}
+
+/**
+ * ltm/profile/tdr/filters/condition-pattern-4.
+ *
+ * Kind `ltm/profile/tdr/filters/condition-pattern-4`. Access: read.
+ */
+class ProfileTdrFilterConditionPattern4 : public ::bigip::model::Typed<ProfileTdrFilterConditionPattern4> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/profile/tdr/filters/condition-pattern-4";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileTdrFilterConditionPattern4(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileTdrFilterConditionPattern4>(::std::move(view), observation) {}
+    /** cmp-operator. */
+    ::std::optional<::bigip::model::Word<ProfileTdrFilterConditionPattern4CmpOperator>> cmp_operator() const {
+        return word_<ProfileTdrFilterConditionPattern4CmpOperator>("cmp-operator");
+    }
+    /** field-name. */
+    ::std::optional<::std::string> field_name() const { return text_("field-name"); }
+    /** field-value. */
+    ::std::optional<::std::string> field_value() const { return text_("field-value"); }
 };
 
 /**
@@ -21237,6 +25281,14 @@ class Rule : public ::bigip::model::Typed<Rule> {
     ::std::optional<::std::string> plugin() const { return text_("plugin"); }
     /** public-cert. */
     ::std::optional<::std::string> public_cert() const { return text_("public-cert"); }
+    /** metadata. */
+    ::bigip::model::Parts<::bigip::model::ltm::RuleMetadata> metadata() const {
+        return block_map_<::bigip::model::ltm::RuleMetadata>("metadata", "ltm/rule/metadata");
+    }
+    /** api-raw-values. */
+    ::bigip::model::Block<::bigip::model::ltm::RuleApiRawValues> api_raw_values() const {
+        return block_<::bigip::model::ltm::RuleApiRawValues>("api-raw-values", "ltm/rule/api-raw-values");
+    }
 };
 
 /**
@@ -21397,6 +25449,48 @@ class RuleProfiler : public ::bigip::model::Typed<RuleProfiler> {
     ::std::optional<::std::vector<::std::string>> vs_filter() const { return list_<::std::string>("vs-filter"); }
 };
 
+/**
+ * ltm/rule/api-raw-values.
+ *
+ * Kind `ltm/rule/api-raw-values`. Access: read.
+ */
+class RuleApiRawValues : public ::bigip::model::Typed<RuleApiRawValues> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/rule/api-raw-values";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RuleApiRawValues(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RuleApiRawValues>(::std::move(view), observation) {}
+    /** verification-status. */
+    ::std::optional<::std::string> verification_status() const { return text_("verification-status"); }
+};
+
+/**
+ * ltm/rule/metadata.
+ *
+ * Kind `ltm/rule/metadata`. Access: read.
+ */
+class RuleMetadata : public ::bigip::model::Typed<RuleMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/rule/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RuleMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RuleMetadata>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** persist. Default: `true`. */
+    ::std::optional<bool> persist() const { return flag_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
+};
+
 /** The words of `auto-lasthop` of `ltm/snat`. A field gives them as a bigip::model::Word. */
 enum class SnatAutoLasthop {
     default_,    /**< `default` */
@@ -21482,6 +25576,14 @@ class Snat : public ::bigip::model::Typed<Snat> {
     ::std::optional<bool> vlans_enabled() const { return flag_("vlans-enabled"); }
     /** vlans. */
     ::bigip::model::Links<::bigip::model::Object> vlans() const { return links_<::bigip::model::Object>("vlans"); }
+    /** metadata. */
+    ::bigip::model::Parts<::bigip::model::ltm::SnatMetadata> metadata() const {
+        return block_map_<::bigip::model::ltm::SnatMetadata>("metadata", "ltm/snat/metadata");
+    }
+    /** origins. */
+    ::bigip::model::Parts<::bigip::model::ltm::SnatOrigin> origins() const {
+        return block_map_<::bigip::model::ltm::SnatOrigin>("origins", "ltm/snat/origins");
+    }
 };
 
 /**
@@ -21534,6 +25636,52 @@ class SnatTranslation : public ::bigip::model::Typed<SnatTranslation> {
     ::std::optional<::bigip::model::NumberOrWord> udp_idle_timeout() const { return number_("udp-idle-timeout"); }
     /** unit. Default: `1`. */
     ::std::optional<::std::int64_t> unit() const { return integer_("unit"); }
+};
+
+/**
+ * ltm/snat/metadata.
+ *
+ * Kind `ltm/snat/metadata`. Access: read.
+ */
+class SnatMetadata : public ::bigip::model::Typed<SnatMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/snat/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SnatMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SnatMetadata>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** persist. Default: `true`. */
+    ::std::optional<bool> persist() const { return flag_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
+};
+
+/**
+ * ltm/snat/origins.
+ *
+ * Kind `ltm/snat/origins`. Access: read.
+ */
+class SnatOrigin : public ::bigip::model::Typed<SnatOrigin> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/snat/origins";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SnatOrigin(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SnatOrigin>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** listener-syncookie. */
+    ::std::optional<bool> listener_syncookie() const { return flag_("listener-syncookie"); }
 };
 
 /**
@@ -22233,6 +26381,32 @@ class Virtual : public ::bigip::model::Typed<Virtual> {
     ::std::optional<::bigip::model::Time> last_modified_time() const { return time_("last-modified-time"); }
     /** parent-name. */
     ::std::optional<::std::string> parent_name() const { return text_("parent-name"); }
+    /** security-nat-policy. */
+    ::bigip::model::Block<::bigip::model::ltm::VirtualSecurityNatPolicy> security_nat_policy() const {
+        return block_<::bigip::model::ltm::VirtualSecurityNatPolicy>("security-nat-policy",
+                                                                     "ltm/virtual/security-nat-policy");
+    }
+    /** source-address-translation. */
+    ::bigip::model::Block<::bigip::model::ltm::VirtualSourceAddressTranslation> source_address_translation() const {
+        return block_<::bigip::model::ltm::VirtualSourceAddressTranslation>("source-address-translation",
+                                                                            "ltm/virtual/source-address-translation");
+    }
+    /** clone-pools. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualClonePool> clone_pools() const {
+        return block_map_<::bigip::model::ltm::VirtualClonePool>("clone-pools", "ltm/virtual/clone-pools");
+    }
+    /** metadata. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualMetadata> metadata() const {
+        return block_map_<::bigip::model::ltm::VirtualMetadata>("metadata", "ltm/virtual/metadata");
+    }
+    /** persist. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualPersist> persist() const {
+        return block_map_<::bigip::model::ltm::VirtualPersist>("persist", "ltm/virtual/persist");
+    }
+    /** virtual-persist. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualVirtualPersist> virtual_persist() const {
+        return block_map_<::bigip::model::ltm::VirtualVirtualPersist>("virtual-persist", "ltm/virtual/virtual-persist");
+    }
 };
 
 /**
@@ -23055,6 +27229,65 @@ class VirtualAddress : public ::bigip::model::Typed<VirtualAddress> {
     }
     /** unit. Default: `1`. */
     ::std::optional<::std::int64_t> unit() const { return integer_("unit"); }
+    /** metadata. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualAddressMetadata> metadata() const {
+        return block_map_<::bigip::model::ltm::VirtualAddressMetadata>("metadata", "ltm/virtual-address/metadata");
+    }
+};
+
+/**
+ * ltm/virtual-address/metadata.
+ *
+ * Kind `ltm/virtual-address/metadata`. Access: read.
+ */
+class VirtualAddressMetadata : public ::bigip::model::Typed<VirtualAddressMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual-address/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualAddressMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualAddressMetadata>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** persist. Default: `true`. */
+    ::std::optional<bool> persist() const { return flag_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
+};
+
+/** The words of `context` of `ltm/virtual/clone-pools`. A field gives them as a bigip::model::Word. */
+enum class VirtualClonePoolContext {
+    clientside,  /**< `clientside` */
+    serverside,  /**< `serverside` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(VirtualClonePoolContext) noexcept {
+    return {{"clientside", "serverside"}};
+}
+
+/**
+ * ltm/virtual/clone-pools.
+ *
+ * Kind `ltm/virtual/clone-pools`. Access: read.
+ */
+class VirtualClonePool : public ::bigip::model::Typed<VirtualClonePool> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/clone-pools";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualClonePool(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualClonePool>(::std::move(view), observation) {}
+    /** context. */
+    ::std::optional<::bigip::model::Word<VirtualClonePoolContext>> context() const {
+        return word_<VirtualClonePoolContext>("context");
+    }
 };
 
 /**
@@ -23109,6 +27342,420 @@ class VirtualFwActive : public ::bigip::model::Typed<VirtualFwActive> {
     ::bigip::model::Link<::bigip::model::ltm::Virtual> virtual_server() const {
         return link_<::bigip::model::ltm::Virtual>("virtual-server");
     }
+    /** destination. */
+    ::bigip::model::Block<::bigip::model::ltm::VirtualFwActiveDestination> destination() const {
+        return block_<::bigip::model::ltm::VirtualFwActiveDestination>("destination",
+                                                                       "ltm/virtual/fw-active/destination");
+    }
+    /** source. */
+    ::bigip::model::Block<::bigip::model::ltm::VirtualFwActiveSource> source() const {
+        return block_<::bigip::model::ltm::VirtualFwActiveSource>("source", "ltm/virtual/fw-active/source");
+    }
+    /** icmp. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwActiveIcmp> icmp() const {
+        return block_map_<::bigip::model::ltm::VirtualFwActiveIcmp>("icmp", "ltm/virtual/fw-active/icmp");
+    }
+};
+
+/**
+ * ltm/virtual/fw-active/destination.
+ *
+ * Kind `ltm/virtual/fw-active/destination`. Access: read.
+ */
+class VirtualFwActiveDestination : public ::bigip::model::Typed<VirtualFwActiveDestination> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-active/destination";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwActiveDestination(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwActiveDestination>(::std::move(view), observation) {}
+    /** address-lists. */
+    ::bigip::model::Links<::bigip::model::Object> address_lists() const {
+        return links_<::bigip::model::Object>("address-lists");
+    }
+    /** port-lists. */
+    ::bigip::model::Links<::bigip::model::Object> port_lists() const {
+        return links_<::bigip::model::Object>("port-lists");
+    }
+    /** addresses. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwActiveDestinationAddress> addresses() const {
+        return block_map_<::bigip::model::ltm::VirtualFwActiveDestinationAddress>(
+            "addresses", "ltm/virtual/fw-active/destination/addresses");
+    }
+    /** fqdns. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwActiveDestinationFqdns> fqdns() const {
+        return block_map_<::bigip::model::ltm::VirtualFwActiveDestinationFqdns>(
+            "fqdns", "ltm/virtual/fw-active/destination/fqdns");
+    }
+    /** geo. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwActiveDestinationGeo> geo() const {
+        return block_map_<::bigip::model::ltm::VirtualFwActiveDestinationGeo>("geo",
+                                                                              "ltm/virtual/fw-active/destination/geo");
+    }
+    /** ports. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwActiveDestinationPort> ports() const {
+        return block_map_<::bigip::model::ltm::VirtualFwActiveDestinationPort>(
+            "ports", "ltm/virtual/fw-active/destination/ports");
+    }
+};
+
+/**
+ * ltm/virtual/fw-active/destination/addresses.
+ *
+ * Kind `ltm/virtual/fw-active/destination/addresses`. Access: read.
+ */
+class VirtualFwActiveDestinationAddress : public ::bigip::model::Typed<VirtualFwActiveDestinationAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-active/destination/addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwActiveDestinationAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwActiveDestinationAddress>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-active/destination/fqdns.
+ *
+ * Kind `ltm/virtual/fw-active/destination/fqdns`. Access: read.
+ */
+class VirtualFwActiveDestinationFqdns : public ::bigip::model::Typed<VirtualFwActiveDestinationFqdns> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-active/destination/fqdns";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwActiveDestinationFqdns(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwActiveDestinationFqdns>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-active/destination/geo.
+ *
+ * Kind `ltm/virtual/fw-active/destination/geo`. Access: read.
+ */
+class VirtualFwActiveDestinationGeo : public ::bigip::model::Typed<VirtualFwActiveDestinationGeo> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-active/destination/geo";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwActiveDestinationGeo(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwActiveDestinationGeo>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-active/destination/ports.
+ *
+ * Kind `ltm/virtual/fw-active/destination/ports`. Access: read.
+ */
+class VirtualFwActiveDestinationPort : public ::bigip::model::Typed<VirtualFwActiveDestinationPort> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-active/destination/ports";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwActiveDestinationPort(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwActiveDestinationPort>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-active/icmp.
+ *
+ * Kind `ltm/virtual/fw-active/icmp`. Access: read.
+ */
+class VirtualFwActiveIcmp : public ::bigip::model::Typed<VirtualFwActiveIcmp> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-active/icmp";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwActiveIcmp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwActiveIcmp>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-active/source.
+ *
+ * Kind `ltm/virtual/fw-active/source`. Access: read.
+ */
+class VirtualFwActiveSource : public ::bigip::model::Typed<VirtualFwActiveSource> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-active/source";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwActiveSource(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwActiveSource>(::std::move(view), observation) {}
+    /** address-lists. */
+    ::bigip::model::Links<::bigip::model::Object> address_lists() const {
+        return links_<::bigip::model::Object>("address-lists");
+    }
+    /** port-lists. */
+    ::bigip::model::Links<::bigip::model::Object> port_lists() const {
+        return links_<::bigip::model::Object>("port-lists");
+    }
+    /** vlans. */
+    ::bigip::model::Links<::bigip::model::Object> vlans() const { return links_<::bigip::model::Object>("vlans"); }
+    /** addresses. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwActiveSourceAddress> addresses() const {
+        return block_map_<::bigip::model::ltm::VirtualFwActiveSourceAddress>("addresses",
+                                                                             "ltm/virtual/fw-active/source/addresses");
+    }
+    /** fqdns. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwActiveSourceFqdns> fqdns() const {
+        return block_map_<::bigip::model::ltm::VirtualFwActiveSourceFqdns>("fqdns",
+                                                                           "ltm/virtual/fw-active/source/fqdns");
+    }
+    /** geo. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwActiveSourceGeo> geo() const {
+        return block_map_<::bigip::model::ltm::VirtualFwActiveSourceGeo>("geo", "ltm/virtual/fw-active/source/geo");
+    }
+    /** ports. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwActiveSourcePort> ports() const {
+        return block_map_<::bigip::model::ltm::VirtualFwActiveSourcePort>("ports",
+                                                                          "ltm/virtual/fw-active/source/ports");
+    }
+    /** identity. */
+    ::bigip::model::Block<::bigip::model::ltm::VirtualFwActiveSourceIdentity> identity() const {
+        return block_<::bigip::model::ltm::VirtualFwActiveSourceIdentity>("identity",
+                                                                          "ltm/virtual/fw-active/source/identity");
+    }
+};
+
+/**
+ * ltm/virtual/fw-active/source/addresses.
+ *
+ * Kind `ltm/virtual/fw-active/source/addresses`. Access: read.
+ */
+class VirtualFwActiveSourceAddress : public ::bigip::model::Typed<VirtualFwActiveSourceAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-active/source/addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwActiveSourceAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwActiveSourceAddress>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-active/source/fqdns.
+ *
+ * Kind `ltm/virtual/fw-active/source/fqdns`. Access: read.
+ */
+class VirtualFwActiveSourceFqdns : public ::bigip::model::Typed<VirtualFwActiveSourceFqdns> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-active/source/fqdns";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwActiveSourceFqdns(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwActiveSourceFqdns>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-active/source/geo.
+ *
+ * Kind `ltm/virtual/fw-active/source/geo`. Access: read.
+ */
+class VirtualFwActiveSourceGeo : public ::bigip::model::Typed<VirtualFwActiveSourceGeo> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-active/source/geo";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwActiveSourceGeo(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwActiveSourceGeo>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-active/source/identity.
+ *
+ * Kind `ltm/virtual/fw-active/source/identity`. Access: read.
+ */
+class VirtualFwActiveSourceIdentity : public ::bigip::model::Typed<VirtualFwActiveSourceIdentity> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-active/source/identity";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwActiveSourceIdentity(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwActiveSourceIdentity>(::std::move(view), observation) {}
+    /** subscriber-groups. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwActiveSourceIdentitySubscriberGroup> subscriber_groups() const {
+        return block_map_<::bigip::model::ltm::VirtualFwActiveSourceIdentitySubscriberGroup>(
+            "subscriber-groups", "ltm/virtual/fw-active/source/identity/subscriber-groups");
+    }
+    /** subscribers. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwActiveSourceIdentitySubscriber> subscribers() const {
+        return block_map_<::bigip::model::ltm::VirtualFwActiveSourceIdentitySubscriber>(
+            "subscribers", "ltm/virtual/fw-active/source/identity/subscribers");
+    }
+    /** user-groups. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwActiveSourceIdentityUserGroup> user_groups() const {
+        return block_map_<::bigip::model::ltm::VirtualFwActiveSourceIdentityUserGroup>(
+            "user-groups", "ltm/virtual/fw-active/source/identity/user-groups");
+    }
+    /** users. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwActiveSourceIdentityUser> users() const {
+        return block_map_<::bigip::model::ltm::VirtualFwActiveSourceIdentityUser>(
+            "users", "ltm/virtual/fw-active/source/identity/users");
+    }
+};
+
+/**
+ * ltm/virtual/fw-active/source/identity/subscriber-groups.
+ *
+ * Kind `ltm/virtual/fw-active/source/identity/subscriber-groups`. Access: read.
+ */
+class VirtualFwActiveSourceIdentitySubscriberGroup
+    : public ::bigip::model::Typed<VirtualFwActiveSourceIdentitySubscriberGroup> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-active/source/identity/subscriber-groups";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwActiveSourceIdentitySubscriberGroup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwActiveSourceIdentitySubscriberGroup>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-active/source/identity/subscribers.
+ *
+ * Kind `ltm/virtual/fw-active/source/identity/subscribers`. Access: read.
+ */
+class VirtualFwActiveSourceIdentitySubscriber : public ::bigip::model::Typed<VirtualFwActiveSourceIdentitySubscriber> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-active/source/identity/subscribers";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwActiveSourceIdentitySubscriber(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwActiveSourceIdentitySubscriber>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-active/source/identity/user-groups.
+ *
+ * Kind `ltm/virtual/fw-active/source/identity/user-groups`. Access: read.
+ */
+class VirtualFwActiveSourceIdentityUserGroup : public ::bigip::model::Typed<VirtualFwActiveSourceIdentityUserGroup> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-active/source/identity/user-groups";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwActiveSourceIdentityUserGroup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwActiveSourceIdentityUserGroup>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-active/source/identity/users.
+ *
+ * Kind `ltm/virtual/fw-active/source/identity/users`. Access: read.
+ */
+class VirtualFwActiveSourceIdentityUser : public ::bigip::model::Typed<VirtualFwActiveSourceIdentityUser> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-active/source/identity/users";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwActiveSourceIdentityUser(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwActiveSourceIdentityUser>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-active/source/ports.
+ *
+ * Kind `ltm/virtual/fw-active/source/ports`. Access: read.
+ */
+class VirtualFwActiveSourcePort : public ::bigip::model::Typed<VirtualFwActiveSourcePort> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-active/source/ports";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwActiveSourcePort(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwActiveSourcePort>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
 /**
@@ -23163,6 +27810,435 @@ class VirtualFwEnforcedPolicyRule : public ::bigip::model::Typed<VirtualFwEnforc
     ::bigip::model::Link<::bigip::model::ltm::Virtual> virtual_server() const {
         return link_<::bigip::model::ltm::Virtual>("virtual-server");
     }
+    /** destination. */
+    ::bigip::model::Block<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleDestination> destination() const {
+        return block_<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleDestination>(
+            "destination", "ltm/virtual/fw-enforced-policy-rules/destination");
+    }
+    /** source. */
+    ::bigip::model::Block<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleSource> source() const {
+        return block_<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleSource>(
+            "source", "ltm/virtual/fw-enforced-policy-rules/source");
+    }
+    /** icmp. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleIcmp> icmp() const {
+        return block_map_<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleIcmp>(
+            "icmp", "ltm/virtual/fw-enforced-policy-rules/icmp");
+    }
+};
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/destination.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/destination`. Access: read.
+ */
+class VirtualFwEnforcedPolicyRuleDestination : public ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleDestination> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-enforced-policy-rules/destination";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwEnforcedPolicyRuleDestination(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleDestination>(::std::move(view), observation) {}
+    /** address-lists. */
+    ::bigip::model::Links<::bigip::model::Object> address_lists() const {
+        return links_<::bigip::model::Object>("address-lists");
+    }
+    /** port-lists. */
+    ::bigip::model::Links<::bigip::model::Object> port_lists() const {
+        return links_<::bigip::model::Object>("port-lists");
+    }
+    /** addresses. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleDestinationAddress> addresses() const {
+        return block_map_<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleDestinationAddress>(
+            "addresses", "ltm/virtual/fw-enforced-policy-rules/destination/addresses");
+    }
+    /** fqdns. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleDestinationFqdns> fqdns() const {
+        return block_map_<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleDestinationFqdns>(
+            "fqdns", "ltm/virtual/fw-enforced-policy-rules/destination/fqdns");
+    }
+    /** geo. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleDestinationGeo> geo() const {
+        return block_map_<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleDestinationGeo>(
+            "geo", "ltm/virtual/fw-enforced-policy-rules/destination/geo");
+    }
+    /** ports. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleDestinationPort> ports() const {
+        return block_map_<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleDestinationPort>(
+            "ports", "ltm/virtual/fw-enforced-policy-rules/destination/ports");
+    }
+};
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/destination/addresses.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/destination/addresses`. Access: read.
+ */
+class VirtualFwEnforcedPolicyRuleDestinationAddress
+    : public ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleDestinationAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-enforced-policy-rules/destination/addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwEnforcedPolicyRuleDestinationAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleDestinationAddress>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/destination/fqdns.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/destination/fqdns`. Access: read.
+ */
+class VirtualFwEnforcedPolicyRuleDestinationFqdns
+    : public ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleDestinationFqdns> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-enforced-policy-rules/destination/fqdns";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwEnforcedPolicyRuleDestinationFqdns(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleDestinationFqdns>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/destination/geo.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/destination/geo`. Access: read.
+ */
+class VirtualFwEnforcedPolicyRuleDestinationGeo
+    : public ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleDestinationGeo> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-enforced-policy-rules/destination/geo";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwEnforcedPolicyRuleDestinationGeo(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleDestinationGeo>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/destination/ports.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/destination/ports`. Access: read.
+ */
+class VirtualFwEnforcedPolicyRuleDestinationPort
+    : public ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleDestinationPort> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-enforced-policy-rules/destination/ports";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwEnforcedPolicyRuleDestinationPort(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleDestinationPort>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/icmp.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/icmp`. Access: read.
+ */
+class VirtualFwEnforcedPolicyRuleIcmp : public ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleIcmp> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-enforced-policy-rules/icmp";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwEnforcedPolicyRuleIcmp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleIcmp>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source`. Access: read.
+ */
+class VirtualFwEnforcedPolicyRuleSource : public ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleSource> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-enforced-policy-rules/source";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwEnforcedPolicyRuleSource(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleSource>(::std::move(view), observation) {}
+    /** address-lists. */
+    ::bigip::model::Links<::bigip::model::Object> address_lists() const {
+        return links_<::bigip::model::Object>("address-lists");
+    }
+    /** port-lists. */
+    ::bigip::model::Links<::bigip::model::Object> port_lists() const {
+        return links_<::bigip::model::Object>("port-lists");
+    }
+    /** vlans. */
+    ::bigip::model::Links<::bigip::model::Object> vlans() const { return links_<::bigip::model::Object>("vlans"); }
+    /** addresses. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleSourceAddress> addresses() const {
+        return block_map_<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleSourceAddress>(
+            "addresses", "ltm/virtual/fw-enforced-policy-rules/source/addresses");
+    }
+    /** fqdns. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleSourceFqdns> fqdns() const {
+        return block_map_<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleSourceFqdns>(
+            "fqdns", "ltm/virtual/fw-enforced-policy-rules/source/fqdns");
+    }
+    /** geo. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleSourceGeo> geo() const {
+        return block_map_<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleSourceGeo>(
+            "geo", "ltm/virtual/fw-enforced-policy-rules/source/geo");
+    }
+    /** ports. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleSourcePort> ports() const {
+        return block_map_<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleSourcePort>(
+            "ports", "ltm/virtual/fw-enforced-policy-rules/source/ports");
+    }
+    /** identity. */
+    ::bigip::model::Block<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleSourceIdentity> identity() const {
+        return block_<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleSourceIdentity>(
+            "identity", "ltm/virtual/fw-enforced-policy-rules/source/identity");
+    }
+};
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/addresses.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/addresses`. Access: read.
+ */
+class VirtualFwEnforcedPolicyRuleSourceAddress
+    : public ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleSourceAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-enforced-policy-rules/source/addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwEnforcedPolicyRuleSourceAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleSourceAddress>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/fqdns.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/fqdns`. Access: read.
+ */
+class VirtualFwEnforcedPolicyRuleSourceFqdns : public ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleSourceFqdns> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-enforced-policy-rules/source/fqdns";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwEnforcedPolicyRuleSourceFqdns(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleSourceFqdns>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/geo.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/geo`. Access: read.
+ */
+class VirtualFwEnforcedPolicyRuleSourceGeo : public ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleSourceGeo> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-enforced-policy-rules/source/geo";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwEnforcedPolicyRuleSourceGeo(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleSourceGeo>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/identity.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/identity`. Access: read.
+ */
+class VirtualFwEnforcedPolicyRuleSourceIdentity
+    : public ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleSourceIdentity> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-enforced-policy-rules/source/identity";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwEnforcedPolicyRuleSourceIdentity(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleSourceIdentity>(::std::move(view), observation) {}
+    /** subscriber-groups. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup>
+    subscriber_groups() const {
+        return block_map_<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup>(
+            "subscriber-groups", "ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups");
+    }
+    /** subscribers. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleSourceIdentitySubscriber>
+    subscribers() const {
+        return block_map_<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleSourceIdentitySubscriber>(
+            "subscribers", "ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers");
+    }
+    /** user-groups. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleSourceIdentityUserGroup> user_groups() const {
+        return block_map_<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleSourceIdentityUserGroup>(
+            "user-groups", "ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups");
+    }
+    /** users. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleSourceIdentityUser> users() const {
+        return block_map_<::bigip::model::ltm::VirtualFwEnforcedPolicyRuleSourceIdentityUser>(
+            "users", "ltm/virtual/fw-enforced-policy-rules/source/identity/users");
+    }
+};
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups`. Access: read.
+ */
+class VirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup
+    : public ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup>(::std::move(view),
+                                                                                          observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers`. Access: read.
+ */
+class VirtualFwEnforcedPolicyRuleSourceIdentitySubscriber
+    : public ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleSourceIdentitySubscriber> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwEnforcedPolicyRuleSourceIdentitySubscriber(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleSourceIdentitySubscriber>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups`. Access: read.
+ */
+class VirtualFwEnforcedPolicyRuleSourceIdentityUserGroup
+    : public ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleSourceIdentityUserGroup> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwEnforcedPolicyRuleSourceIdentityUserGroup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleSourceIdentityUserGroup>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/identity/users.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/identity/users`. Access: read.
+ */
+class VirtualFwEnforcedPolicyRuleSourceIdentityUser
+    : public ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleSourceIdentityUser> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-enforced-policy-rules/source/identity/users";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwEnforcedPolicyRuleSourceIdentityUser(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleSourceIdentityUser>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/ports.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/ports`. Access: read.
+ */
+class VirtualFwEnforcedPolicyRuleSourcePort : public ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleSourcePort> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-enforced-policy-rules/source/ports";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwEnforcedPolicyRuleSourcePort(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwEnforcedPolicyRuleSourcePort>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
 };
 
 /**
@@ -23217,6 +28293,473 @@ class VirtualFwStagedPolicyRule : public ::bigip::model::Typed<VirtualFwStagedPo
     ::bigip::model::Link<::bigip::model::ltm::Virtual> virtual_server() const {
         return link_<::bigip::model::ltm::Virtual>("virtual-server");
     }
+    /** destination. */
+    ::bigip::model::Block<::bigip::model::ltm::VirtualFwStagedPolicyRuleDestination> destination() const {
+        return block_<::bigip::model::ltm::VirtualFwStagedPolicyRuleDestination>(
+            "destination", "ltm/virtual/fw-staged-policy-rules/destination");
+    }
+    /** source. */
+    ::bigip::model::Block<::bigip::model::ltm::VirtualFwStagedPolicyRuleSource> source() const {
+        return block_<::bigip::model::ltm::VirtualFwStagedPolicyRuleSource>(
+            "source", "ltm/virtual/fw-staged-policy-rules/source");
+    }
+    /** icmp. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwStagedPolicyRuleIcmp> icmp() const {
+        return block_map_<::bigip::model::ltm::VirtualFwStagedPolicyRuleIcmp>(
+            "icmp", "ltm/virtual/fw-staged-policy-rules/icmp");
+    }
+};
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/destination.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/destination`. Access: read.
+ */
+class VirtualFwStagedPolicyRuleDestination : public ::bigip::model::Typed<VirtualFwStagedPolicyRuleDestination> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-staged-policy-rules/destination";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwStagedPolicyRuleDestination(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwStagedPolicyRuleDestination>(::std::move(view), observation) {}
+    /** address-lists. */
+    ::bigip::model::Links<::bigip::model::Object> address_lists() const {
+        return links_<::bigip::model::Object>("address-lists");
+    }
+    /** port-lists. */
+    ::bigip::model::Links<::bigip::model::Object> port_lists() const {
+        return links_<::bigip::model::Object>("port-lists");
+    }
+    /** addresses. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwStagedPolicyRuleDestinationAddress> addresses() const {
+        return block_map_<::bigip::model::ltm::VirtualFwStagedPolicyRuleDestinationAddress>(
+            "addresses", "ltm/virtual/fw-staged-policy-rules/destination/addresses");
+    }
+    /** fqdns. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwStagedPolicyRuleDestinationFqdns> fqdns() const {
+        return block_map_<::bigip::model::ltm::VirtualFwStagedPolicyRuleDestinationFqdns>(
+            "fqdns", "ltm/virtual/fw-staged-policy-rules/destination/fqdns");
+    }
+    /** geo. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwStagedPolicyRuleDestinationGeo> geo() const {
+        return block_map_<::bigip::model::ltm::VirtualFwStagedPolicyRuleDestinationGeo>(
+            "geo", "ltm/virtual/fw-staged-policy-rules/destination/geo");
+    }
+    /** ports. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwStagedPolicyRuleDestinationPort> ports() const {
+        return block_map_<::bigip::model::ltm::VirtualFwStagedPolicyRuleDestinationPort>(
+            "ports", "ltm/virtual/fw-staged-policy-rules/destination/ports");
+    }
+};
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/destination/addresses.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/destination/addresses`. Access: read.
+ */
+class VirtualFwStagedPolicyRuleDestinationAddress
+    : public ::bigip::model::Typed<VirtualFwStagedPolicyRuleDestinationAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-staged-policy-rules/destination/addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwStagedPolicyRuleDestinationAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwStagedPolicyRuleDestinationAddress>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/destination/fqdns.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/destination/fqdns`. Access: read.
+ */
+class VirtualFwStagedPolicyRuleDestinationFqdns
+    : public ::bigip::model::Typed<VirtualFwStagedPolicyRuleDestinationFqdns> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-staged-policy-rules/destination/fqdns";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwStagedPolicyRuleDestinationFqdns(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwStagedPolicyRuleDestinationFqdns>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/destination/geo.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/destination/geo`. Access: read.
+ */
+class VirtualFwStagedPolicyRuleDestinationGeo : public ::bigip::model::Typed<VirtualFwStagedPolicyRuleDestinationGeo> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-staged-policy-rules/destination/geo";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwStagedPolicyRuleDestinationGeo(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwStagedPolicyRuleDestinationGeo>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/destination/ports.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/destination/ports`. Access: read.
+ */
+class VirtualFwStagedPolicyRuleDestinationPort
+    : public ::bigip::model::Typed<VirtualFwStagedPolicyRuleDestinationPort> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-staged-policy-rules/destination/ports";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwStagedPolicyRuleDestinationPort(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwStagedPolicyRuleDestinationPort>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/icmp.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/icmp`. Access: read.
+ */
+class VirtualFwStagedPolicyRuleIcmp : public ::bigip::model::Typed<VirtualFwStagedPolicyRuleIcmp> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-staged-policy-rules/icmp";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwStagedPolicyRuleIcmp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwStagedPolicyRuleIcmp>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source`. Access: read.
+ */
+class VirtualFwStagedPolicyRuleSource : public ::bigip::model::Typed<VirtualFwStagedPolicyRuleSource> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-staged-policy-rules/source";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwStagedPolicyRuleSource(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwStagedPolicyRuleSource>(::std::move(view), observation) {}
+    /** address-lists. */
+    ::bigip::model::Links<::bigip::model::Object> address_lists() const {
+        return links_<::bigip::model::Object>("address-lists");
+    }
+    /** port-lists. */
+    ::bigip::model::Links<::bigip::model::Object> port_lists() const {
+        return links_<::bigip::model::Object>("port-lists");
+    }
+    /** vlans. */
+    ::bigip::model::Links<::bigip::model::Object> vlans() const { return links_<::bigip::model::Object>("vlans"); }
+    /** addresses. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwStagedPolicyRuleSourceAddress> addresses() const {
+        return block_map_<::bigip::model::ltm::VirtualFwStagedPolicyRuleSourceAddress>(
+            "addresses", "ltm/virtual/fw-staged-policy-rules/source/addresses");
+    }
+    /** fqdns. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwStagedPolicyRuleSourceFqdns> fqdns() const {
+        return block_map_<::bigip::model::ltm::VirtualFwStagedPolicyRuleSourceFqdns>(
+            "fqdns", "ltm/virtual/fw-staged-policy-rules/source/fqdns");
+    }
+    /** geo. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwStagedPolicyRuleSourceGeo> geo() const {
+        return block_map_<::bigip::model::ltm::VirtualFwStagedPolicyRuleSourceGeo>(
+            "geo", "ltm/virtual/fw-staged-policy-rules/source/geo");
+    }
+    /** ports. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwStagedPolicyRuleSourcePort> ports() const {
+        return block_map_<::bigip::model::ltm::VirtualFwStagedPolicyRuleSourcePort>(
+            "ports", "ltm/virtual/fw-staged-policy-rules/source/ports");
+    }
+    /** identity. */
+    ::bigip::model::Block<::bigip::model::ltm::VirtualFwStagedPolicyRuleSourceIdentity> identity() const {
+        return block_<::bigip::model::ltm::VirtualFwStagedPolicyRuleSourceIdentity>(
+            "identity", "ltm/virtual/fw-staged-policy-rules/source/identity");
+    }
+};
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/addresses.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/addresses`. Access: read.
+ */
+class VirtualFwStagedPolicyRuleSourceAddress : public ::bigip::model::Typed<VirtualFwStagedPolicyRuleSourceAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-staged-policy-rules/source/addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwStagedPolicyRuleSourceAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwStagedPolicyRuleSourceAddress>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/fqdns.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/fqdns`. Access: read.
+ */
+class VirtualFwStagedPolicyRuleSourceFqdns : public ::bigip::model::Typed<VirtualFwStagedPolicyRuleSourceFqdns> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-staged-policy-rules/source/fqdns";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwStagedPolicyRuleSourceFqdns(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwStagedPolicyRuleSourceFqdns>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/geo.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/geo`. Access: read.
+ */
+class VirtualFwStagedPolicyRuleSourceGeo : public ::bigip::model::Typed<VirtualFwStagedPolicyRuleSourceGeo> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-staged-policy-rules/source/geo";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwStagedPolicyRuleSourceGeo(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwStagedPolicyRuleSourceGeo>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/identity.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/identity`. Access: read.
+ */
+class VirtualFwStagedPolicyRuleSourceIdentity : public ::bigip::model::Typed<VirtualFwStagedPolicyRuleSourceIdentity> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-staged-policy-rules/source/identity";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwStagedPolicyRuleSourceIdentity(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwStagedPolicyRuleSourceIdentity>(::std::move(view), observation) {}
+    /** subscriber-groups. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup>
+    subscriber_groups() const {
+        return block_map_<::bigip::model::ltm::VirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup>(
+            "subscriber-groups", "ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups");
+    }
+    /** subscribers. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwStagedPolicyRuleSourceIdentitySubscriber> subscribers() const {
+        return block_map_<::bigip::model::ltm::VirtualFwStagedPolicyRuleSourceIdentitySubscriber>(
+            "subscribers", "ltm/virtual/fw-staged-policy-rules/source/identity/subscribers");
+    }
+    /** user-groups. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwStagedPolicyRuleSourceIdentityUserGroup> user_groups() const {
+        return block_map_<::bigip::model::ltm::VirtualFwStagedPolicyRuleSourceIdentityUserGroup>(
+            "user-groups", "ltm/virtual/fw-staged-policy-rules/source/identity/user-groups");
+    }
+    /** users. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwStagedPolicyRuleSourceIdentityUser> users() const {
+        return block_map_<::bigip::model::ltm::VirtualFwStagedPolicyRuleSourceIdentityUser>(
+            "users", "ltm/virtual/fw-staged-policy-rules/source/identity/users");
+    }
+};
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups`. Access: read.
+ */
+class VirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup
+    : public ::bigip::model::Typed<VirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup>(::std::move(view),
+                                                                                        observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/identity/subscribers.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/identity/subscribers`. Access: read.
+ */
+class VirtualFwStagedPolicyRuleSourceIdentitySubscriber
+    : public ::bigip::model::Typed<VirtualFwStagedPolicyRuleSourceIdentitySubscriber> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-staged-policy-rules/source/identity/subscribers";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwStagedPolicyRuleSourceIdentitySubscriber(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwStagedPolicyRuleSourceIdentitySubscriber>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/identity/user-groups.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/identity/user-groups`. Access: read.
+ */
+class VirtualFwStagedPolicyRuleSourceIdentityUserGroup
+    : public ::bigip::model::Typed<VirtualFwStagedPolicyRuleSourceIdentityUserGroup> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-staged-policy-rules/source/identity/user-groups";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwStagedPolicyRuleSourceIdentityUserGroup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwStagedPolicyRuleSourceIdentityUserGroup>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/identity/users.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/identity/users`. Access: read.
+ */
+class VirtualFwStagedPolicyRuleSourceIdentityUser
+    : public ::bigip::model::Typed<VirtualFwStagedPolicyRuleSourceIdentityUser> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-staged-policy-rules/source/identity/users";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwStagedPolicyRuleSourceIdentityUser(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwStagedPolicyRuleSourceIdentityUser>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/ports.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/ports`. Access: read.
+ */
+class VirtualFwStagedPolicyRuleSourcePort : public ::bigip::model::Typed<VirtualFwStagedPolicyRuleSourcePort> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/fw-staged-policy-rules/source/ports";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualFwStagedPolicyRuleSourcePort(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualFwStagedPolicyRuleSourcePort>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/metadata.
+ *
+ * Kind `ltm/virtual/metadata`. Access: read.
+ */
+class VirtualMetadata : public ::bigip::model::Typed<VirtualMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualMetadata>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** persist. Default: `true`. */
+    ::std::optional<bool> persist() const { return flag_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
+};
+
+/**
+ * ltm/virtual/persist.
+ *
+ * Kind `ltm/virtual/persist`. Access: read.
+ */
+class VirtualPersist : public ::bigip::model::Typed<VirtualPersist> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/persist";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualPersist(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualPersist>(::std::move(view), observation) {}
+    /** default. Default: `no`. */
+    ::std::optional<bool> default_() const { return flag_("default"); }
 };
 
 /**
@@ -23422,6 +28965,30 @@ class VirtualProfileEdit : public ::bigip::model::Edit {
 };
 
 /**
+ * ltm/virtual/security-nat-policy.
+ *
+ * Kind `ltm/virtual/security-nat-policy`. Access: read.
+ */
+class VirtualSecurityNatPolicy : public ::bigip::model::Typed<VirtualSecurityNatPolicy> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/security-nat-policy";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualSecurityNatPolicy(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualSecurityNatPolicy>(::std::move(view), observation) {}
+    /** policy. */
+    ::bigip::model::Link<::bigip::model::security::NatPolicy> policy() const {
+        return link_<::bigip::model::security::NatPolicy>("policy");
+    }
+    /** use-device-policy. Default: `no`. */
+    ::std::optional<bool> use_device_policy() const { return flag_("use-device-policy"); }
+    /** use-route-domain-policy. Default: `no`. */
+    ::std::optional<bool> use_route_domain_policy() const { return flag_("use-route-domain-policy"); }
+};
+
+/**
  * ltm/virtual/security-nat-rules.
  *
  * Kind `ltm/virtual/security-nat-rules`. Access: read.
@@ -23451,6 +29018,259 @@ class VirtualSecurityNatRule : public ::bigip::model::Typed<VirtualSecurityNatRu
     ::std::optional<::std::string> place_before() const { return text_("place-before"); }
     /** status. Default: `enabled`. */
     ::std::optional<::std::string> status() const { return text_("status"); }
+    /** destination. */
+    ::bigip::model::Block<::bigip::model::ltm::VirtualSecurityNatRuleDestination> destination() const {
+        return block_<::bigip::model::ltm::VirtualSecurityNatRuleDestination>(
+            "destination", "ltm/virtual/security-nat-rules/destination");
+    }
+    /** source. */
+    ::bigip::model::Block<::bigip::model::ltm::VirtualSecurityNatRuleSource> source() const {
+        return block_<::bigip::model::ltm::VirtualSecurityNatRuleSource>("source",
+                                                                         "ltm/virtual/security-nat-rules/source");
+    }
+    /** translation. */
+    ::bigip::model::Block<::bigip::model::ltm::VirtualSecurityNatRuleTranslation> translation() const {
+        return block_<::bigip::model::ltm::VirtualSecurityNatRuleTranslation>(
+            "translation", "ltm/virtual/security-nat-rules/translation");
+    }
+};
+
+/**
+ * ltm/virtual/security-nat-rules/destination.
+ *
+ * Kind `ltm/virtual/security-nat-rules/destination`. Access: read.
+ */
+class VirtualSecurityNatRuleDestination : public ::bigip::model::Typed<VirtualSecurityNatRuleDestination> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/security-nat-rules/destination";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualSecurityNatRuleDestination(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualSecurityNatRuleDestination>(::std::move(view), observation) {}
+    /** address-lists. */
+    ::bigip::model::Links<::bigip::model::Object> address_lists() const {
+        return links_<::bigip::model::Object>("address-lists");
+    }
+    /** port-lists. */
+    ::bigip::model::Links<::bigip::model::Object> port_lists() const {
+        return links_<::bigip::model::Object>("port-lists");
+    }
+    /** addresses. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualSecurityNatRuleDestinationAddress> addresses() const {
+        return block_map_<::bigip::model::ltm::VirtualSecurityNatRuleDestinationAddress>(
+            "addresses", "ltm/virtual/security-nat-rules/destination/addresses");
+    }
+    /** ports. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualSecurityNatRuleDestinationPort> ports() const {
+        return block_map_<::bigip::model::ltm::VirtualSecurityNatRuleDestinationPort>(
+            "ports", "ltm/virtual/security-nat-rules/destination/ports");
+    }
+};
+
+/**
+ * ltm/virtual/security-nat-rules/destination/addresses.
+ *
+ * Kind `ltm/virtual/security-nat-rules/destination/addresses`. Access: read.
+ */
+class VirtualSecurityNatRuleDestinationAddress
+    : public ::bigip::model::Typed<VirtualSecurityNatRuleDestinationAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/security-nat-rules/destination/addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualSecurityNatRuleDestinationAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualSecurityNatRuleDestinationAddress>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/security-nat-rules/destination/ports.
+ *
+ * Kind `ltm/virtual/security-nat-rules/destination/ports`. Access: read.
+ */
+class VirtualSecurityNatRuleDestinationPort : public ::bigip::model::Typed<VirtualSecurityNatRuleDestinationPort> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/security-nat-rules/destination/ports";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualSecurityNatRuleDestinationPort(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualSecurityNatRuleDestinationPort>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/security-nat-rules/source.
+ *
+ * Kind `ltm/virtual/security-nat-rules/source`. Access: read.
+ */
+class VirtualSecurityNatRuleSource : public ::bigip::model::Typed<VirtualSecurityNatRuleSource> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/security-nat-rules/source";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualSecurityNatRuleSource(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualSecurityNatRuleSource>(::std::move(view), observation) {}
+    /** address-lists. */
+    ::bigip::model::Links<::bigip::model::Object> address_lists() const {
+        return links_<::bigip::model::Object>("address-lists");
+    }
+    /** port-lists. */
+    ::bigip::model::Links<::bigip::model::Object> port_lists() const {
+        return links_<::bigip::model::Object>("port-lists");
+    }
+    /** vlans. */
+    ::bigip::model::Links<::bigip::model::Object> vlans() const { return links_<::bigip::model::Object>("vlans"); }
+    /** addresses. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualSecurityNatRuleSourceAddress> addresses() const {
+        return block_map_<::bigip::model::ltm::VirtualSecurityNatRuleSourceAddress>(
+            "addresses", "ltm/virtual/security-nat-rules/source/addresses");
+    }
+    /** ports. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualSecurityNatRuleSourcePort> ports() const {
+        return block_map_<::bigip::model::ltm::VirtualSecurityNatRuleSourcePort>(
+            "ports", "ltm/virtual/security-nat-rules/source/ports");
+    }
+};
+
+/**
+ * ltm/virtual/security-nat-rules/source/addresses.
+ *
+ * Kind `ltm/virtual/security-nat-rules/source/addresses`. Access: read.
+ */
+class VirtualSecurityNatRuleSourceAddress : public ::bigip::model::Typed<VirtualSecurityNatRuleSourceAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/security-nat-rules/source/addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualSecurityNatRuleSourceAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualSecurityNatRuleSourceAddress>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/security-nat-rules/source/ports.
+ *
+ * Kind `ltm/virtual/security-nat-rules/source/ports`. Access: read.
+ */
+class VirtualSecurityNatRuleSourcePort : public ::bigip::model::Typed<VirtualSecurityNatRuleSourcePort> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/security-nat-rules/source/ports";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualSecurityNatRuleSourcePort(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualSecurityNatRuleSourcePort>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * ltm/virtual/security-nat-rules/translation.
+ *
+ * Kind `ltm/virtual/security-nat-rules/translation`. Access: read.
+ */
+class VirtualSecurityNatRuleTranslation : public ::bigip::model::Typed<VirtualSecurityNatRuleTranslation> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/security-nat-rules/translation";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualSecurityNatRuleTranslation(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualSecurityNatRuleTranslation>(::std::move(view), observation) {}
+    /** destination. */
+    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    /** source. */
+    ::std::optional<::std::string> source() const { return text_("source"); }
+};
+
+/** The words of `type` of `ltm/virtual/source-address-translation`. A field gives them as a bigip::model::Word. */
+enum class VirtualSourceAddressTranslationType {
+    automap,     /**< `automap` */
+    lsn,         /**< `lsn` */
+    snat,        /**< `snat` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(VirtualSourceAddressTranslationType) noexcept {
+    return {{"automap", "lsn", "snat", "none"}};
+}
+
+/**
+ * ltm/virtual/source-address-translation.
+ *
+ * Kind `ltm/virtual/source-address-translation`. Access: read.
+ */
+class VirtualSourceAddressTranslation : public ::bigip::model::Typed<VirtualSourceAddressTranslation> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/source-address-translation";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualSourceAddressTranslation(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualSourceAddressTranslation>(::std::move(view), observation) {}
+    /** pool. */
+    ::bigip::model::Link<::bigip::model::Object> pool() const { return link_<::bigip::model::Object>("pool"); }
+    /** type. Default: `none`. */
+    ::std::optional<::bigip::model::Word<VirtualSourceAddressTranslationType>> type() const {
+        return word_<VirtualSourceAddressTranslationType>("type");
+    }
+};
+
+/**
+ * ltm/virtual/virtual-persist.
+ *
+ * Kind `ltm/virtual/virtual-persist`. Access: read.
+ */
+class VirtualVirtualPersist : public ::bigip::model::Typed<VirtualVirtualPersist> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "ltm/virtual/virtual-persist";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    VirtualVirtualPersist(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<VirtualVirtualPersist>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** mode. */
+    ::std::optional<::std::string> mode() const { return text_("mode"); }
+    /** partition. Default: `Common`. */
+    ::std::optional<::std::string> partition() const { return text_("partition"); }
 };
 
 } // namespace bigip::model::ltm

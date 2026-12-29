@@ -162,6 +162,28 @@ public final class TasksBulk extends TypedObject implements Named<TasksBulk> {
         return readFlag("transaction");
     }
 
+    /**
+     * commands.
+     *
+     * @return each block, in the order of the device
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public List<TasksBulkCommand> commands() {
+        return readBlocks("commands", TasksBulkCommand.class);
+    }
+
+    /**
+     * result.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<TasksBulkResult> result() {
+        return readBlock("result", TasksBulkResult.class);
+    }
+
     /** The words of <code>status</code>. */
     public enum Status implements Word {
         /** <code>NEW</code>. */

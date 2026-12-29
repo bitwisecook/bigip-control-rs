@@ -12,7 +12,7 @@ use bigip_object::{
 };
 
 use super::link::{self, Any, Links, User, broken, name_of};
-use super::runtime::{self, Fields, not_loaded, refused};
+use super::runtime::{self, Fields, NOT_RECOGNISED, not_loaded, refused};
 
 /// One link of a field.
 #[derive(Clone, Debug)]
@@ -107,6 +107,9 @@ pub fn link<'v>(object: Object<'v>, field: &'v str) -> Result<Followed<'v>, Erro
 /// # Errors
 /// The source did not give every part.
 pub fn parts<'v>(object: Object<'v>, field: &str, kind: &str) -> Result<Vec<Object<'v>>, Error> {
+    if is_block(object.kind(), field) {
+        return blocks(object, field);
+    }
     let kind = Kind::new(kind);
     let parts: Vec<_> = object.parts().filter(|p| *p.kind() == kind).collect();
     let state = object.observation().and_then(|o| o.fields.get(field));
@@ -123,6 +126,32 @@ pub fn parts<'v>(object: Object<'v>, field: &str, kind: &str) -> Result<Vec<Obje
         return Err(Problem::new(Class::Unsupported, NOT_PROVIDED, text).into());
     }
     Ok(parts)
+}
+
+/// The nested blocks of a field, in the order of the source. A field with one
+/// block gives at most one, and a field that is not set gives none.
+///
+/// # Errors
+/// The source does not give the field, or the load did not read it.
+pub fn blocks<'v>(object: Object<'v>, field: &str) -> Result<Vec<Object<'v>>, Error> {
+    let known = |found: &Observation| found.blocks.contains_key(field);
+    if object.observation().is_some_and(known) {
+        return Ok(object.blocks(field).collect());
+    }
+    if let FieldState::Opaque(_) = state(object, field) {
+        let text = format!("{object} {field}: the value is not a block of the catalogue");
+        return Err(Problem::new(Class::Invalid, NOT_RECOGNISED, text).into());
+    }
+    Fields(object).known(field)?;
+    Ok(vec![])
+}
+
+/// Whether a field of a kind holds nested blocks.
+fn is_block(kind: &Kind, field: &str) -> bool {
+    let known = bigip_adaptor::schema().get(kind);
+    known
+        .and_then(|known| known.get(field))
+        .is_some_and(|field| field.form.block().is_some())
 }
 
 /// Whether a reply without the list of the parts is not a proof that there is none.

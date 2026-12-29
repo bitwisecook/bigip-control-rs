@@ -239,7 +239,18 @@ impl<'i> Source<'i> {
                 self.links(class, field);
                 return;
             }
-            Shape::Parts => {
+            Shape::Block | Shape::BlockList => {
+                let Some(block) = part(self.interface, field) else {
+                    return;
+                };
+                let block = block.class(GO);
+                if shape == Shape::Block {
+                    (format!("({block}, error)"), format!("blockOf[{block}]"))
+                } else {
+                    (format!("([]{block}, error)"), format!("blocksOf[{block}]"))
+                }
+            }
+            Shape::Parts | Shape::BlockMap => {
                 self.parts(
                     class,
                     &name,
@@ -387,9 +398,13 @@ impl<'i> Source<'i> {
                     format!("e.secret(\"{id}\", token)"),
                 )
             }
-            Shape::Text | Shape::Target | Shape::Parts | Shape::Attachments => {
-                ("value string".into(), text("Text(value)"))
-            }
+            Shape::Text
+            | Shape::Target
+            | Shape::Parts
+            | Shape::Attachments
+            | Shape::Block
+            | Shape::BlockList
+            | Shape::BlockMap => ("value string".into(), text("Text(value)")),
             Shape::Integer => ("value int64".into(), text("Integer(value)")),
             Shape::IntegerOrWord => ("value Number".into(), format!("e.number(\"{id}\", value)")),
             Shape::Flag => ("value bool".into(), text("Flag(value)")),

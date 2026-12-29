@@ -35,7 +35,11 @@ namespace bigip::model::pem {
 
 class Pem;
 class ForwardingEndpoint;
+class ForwardingEndpointPersistence;
+class ForwardingEndpointPersistenceHashSettings;
 class GlobalSettingsAnalytics;
+class GlobalSettingsAnalyticsLogging;
+class GlobalSettingsAnalyticsLoggingHsl;
 class GlobalSettingsGx;
 class GlobalSettingsHslFlow;
 class GlobalSettingsHslReport;
@@ -44,24 +48,69 @@ class GlobalSettingsPolicy;
 class GlobalSettingsQuotaMgmt;
 class GlobalSettingsSessionMgmtAttributes;
 class GlobalSettingsSubscriberActivityLog;
+class GlobalSettingsSubscriberActivityLogDynamicSubscriberId;
+class GlobalSettingsSubscriberActivityLogSubscriberIpAddress;
 class InterceptionEndpoint;
 class Irule;
+class IruleMetadata;
 class Listener;
 class Policy;
 class PolicyRule;
+class PolicyRuleClassificationFilter;
+class PolicyRuleDtosTethering;
+class PolicyRuleDtosTetheringReport;
+class PolicyRuleDtosTetheringReportDest;
+class PolicyRuleDtosTetheringReportDestHsl;
 class PolicyRuleFlowInfoFilter;
+class PolicyRuleForwarding;
+class PolicyRuleHttpRedirect;
+class PolicyRuleInsertContent;
+class PolicyRuleModifyHttpHdr;
+class PolicyRuleQoeReporting;
+class PolicyRuleQoeReportingDest;
+class PolicyRuleQoeReportingDestHsl;
+class PolicyRuleQuota;
+class PolicyRuleRanCongestion;
+class PolicyRuleRanCongestionReport;
+class PolicyRuleRanCongestionReportDest;
+class PolicyRuleRanCongestionReportDestHsl;
+class PolicyRuleReporting;
+class PolicyRuleReportingDest;
+class PolicyRuleReportingDestGx;
+class PolicyRuleReportingDestHsl;
+class PolicyRuleReportingDestRadiusAccounting;
+class PolicyRuleReportingDestSd;
+class PolicyRuleReportingTransaction;
+class PolicyRuleReportingTransactionHttp;
+class PolicyRuleReportingVolume;
+class PolicyRuleSfcAction;
+class PolicyRuleUrlCategorizationFilter;
 class ProfileDiameterEndpoint;
+class ProfileDiameterEndpointFatalGraceTime;
 class ProfileRadiusAaa;
 class ProfileSpm;
 class ProfileSubscriberMgmt;
+class ProfileSubscriberMgmtDhcpLeaseQuery;
 class ProtocolDiameterAvp;
 class ProtocolProfileDiameter;
 class ProtocolProfileGx;
+class ProtocolProfileGxMessage;
+class ProtocolProfileGxMessageAvp;
+class ProtocolProfileGxSubscriberId;
 class ProtocolProfileRadius;
+class ProtocolProfileRadiusMessage;
+class ProtocolProfileRadiusMessageAvp;
+class ProtocolProfileRadiusSubscriberId;
 class ProtocolRadiusAvp;
 class QuotaMgmtRatingGroup;
+class QuotaMgmtRatingGroupDefaultQuota;
+class QuotaMgmtRatingGroupDefaultQuotaTime;
+class QuotaMgmtRatingGroupDefaultQuotaVolume;
+class QuotaMgmtRatingGroupInitialQuotaRequest;
+class QuotaMgmtRatingGroupInitialQuotaRequestVolume;
 class ReportingFormatScript;
 class ServiceChainEndpoint;
+class ServiceChainEndpointServiceEndpoint;
 class Sessiondb;
 class SfcMetadataFormat;
 class SfcMetadataFormatEdit;
@@ -149,6 +198,107 @@ class ForwardingEndpoint : public ::bigip::model::Typed<ForwardingEndpoint> {
     ::std::optional<bool> translate_address() const { return flag_("translate-address"); }
     /** translate-service. Default: `disabled`. */
     ::std::optional<bool> translate_service() const { return flag_("translate-service"); }
+    /** persistence. */
+    ::bigip::model::Block<::bigip::model::pem::ForwardingEndpointPersistence> persistence() const {
+        return block_<::bigip::model::pem::ForwardingEndpointPersistence>("persistence",
+                                                                          "pem/forwarding-endpoint/persistence");
+    }
+};
+
+/** The words of `fallback` of `pem/forwarding-endpoint/persistence`. A field gives them as a bigip::model::Word. */
+enum class ForwardingEndpointPersistenceFallback {
+    destination_ip, /**< `destination-ip` */
+    disabled,       /**< `disabled` */
+    source_ip,      /**< `source-ip` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ForwardingEndpointPersistenceFallback) noexcept {
+    return {{"destination-ip", "disabled", "source-ip"}};
+}
+
+/** The words of `type` of `pem/forwarding-endpoint/persistence`. A field gives them as a bigip::model::Word. */
+enum class ForwardingEndpointPersistenceType {
+    destination_ip, /**< `destination-ip` */
+    disabled,       /**< `disabled` */
+    hash,           /**< `hash` */
+    source_ip,      /**< `source-ip` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(ForwardingEndpointPersistenceType) noexcept {
+    return {{"destination-ip", "disabled", "hash", "source-ip"}};
+}
+
+/**
+ * pem/forwarding-endpoint/persistence.
+ *
+ * Kind `pem/forwarding-endpoint/persistence`. Access: read.
+ */
+class ForwardingEndpointPersistence : public ::bigip::model::Typed<ForwardingEndpointPersistence> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/forwarding-endpoint/persistence";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ForwardingEndpointPersistence(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ForwardingEndpointPersistence>(::std::move(view), observation) {}
+    /** fallback. Default: `disabled`. */
+    ::std::optional<::bigip::model::Word<ForwardingEndpointPersistenceFallback>> fallback() const {
+        return word_<ForwardingEndpointPersistenceFallback>("fallback");
+    }
+    /** type. Default: `disabled`. */
+    ::std::optional<::bigip::model::Word<ForwardingEndpointPersistenceType>> type() const {
+        return word_<ForwardingEndpointPersistenceType>("type");
+    }
+    /** hash-settings. */
+    ::bigip::model::Block<::bigip::model::pem::ForwardingEndpointPersistenceHashSettings> hash_settings() const {
+        return block_<::bigip::model::pem::ForwardingEndpointPersistenceHashSettings>(
+            "hash-settings", "pem/forwarding-endpoint/persistence/hash-settings");
+    }
+};
+
+/** The words of `source` of `pem/forwarding-endpoint/persistence/hash-settings`. A field gives them as a
+ * bigip::model::Word. */
+enum class ForwardingEndpointPersistenceHashSettingsSource {
+    tcl_snippet, /**< `tcl-snippet` */
+    uri,         /**< `uri` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(ForwardingEndpointPersistenceHashSettingsSource) noexcept {
+    return {{"tcl-snippet", "uri"}};
+}
+
+/**
+ * pem/forwarding-endpoint/persistence/hash-settings.
+ *
+ * Kind `pem/forwarding-endpoint/persistence/hash-settings`. Access: read.
+ */
+class ForwardingEndpointPersistenceHashSettings
+    : public ::bigip::model::Typed<ForwardingEndpointPersistenceHashSettings> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/forwarding-endpoint/persistence/hash-settings";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ForwardingEndpointPersistenceHashSettings(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ForwardingEndpointPersistenceHashSettings>(::std::move(view), observation) {}
+    /** algorithm. Default: `carp`. */
+    ::std::optional<::std::string> algorithm() const { return text_("algorithm"); }
+    /** length. Default: `1024`. */
+    ::std::optional<::std::int64_t> length() const { return integer_("length"); }
+    /** offset. Default: `0`. */
+    ::std::optional<::std::int64_t> offset() const { return integer_("offset"); }
+    /** source. Default: `uri`. */
+    ::std::optional<::bigip::model::Word<ForwardingEndpointPersistenceHashSettingsSource>> source() const {
+        return word_<ForwardingEndpointPersistenceHashSettingsSource>("source");
+    }
+    /** tcl-value. */
+    ::std::optional<::std::string> tcl_value() const { return text_("tcl-value"); }
 };
 
 /**
@@ -169,6 +319,50 @@ class GlobalSettingsAnalytics : public ::bigip::model::Typed<GlobalSettingsAnaly
     ::std::optional<bool> mode() const { return flag_("mode"); }
     /** subscriber-aware. Default: `disabled`. */
     ::std::optional<bool> subscriber_aware() const { return flag_("subscriber-aware"); }
+    /** logging. */
+    ::bigip::model::Block<::bigip::model::pem::GlobalSettingsAnalyticsLogging> logging() const {
+        return block_<::bigip::model::pem::GlobalSettingsAnalyticsLogging>("logging",
+                                                                           "pem/global-settings/analytics/logging");
+    }
+};
+
+/**
+ * pem/global-settings/analytics/logging.
+ *
+ * Kind `pem/global-settings/analytics/logging`. Access: read.
+ */
+class GlobalSettingsAnalyticsLogging : public ::bigip::model::Typed<GlobalSettingsAnalyticsLogging> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/global-settings/analytics/logging";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    GlobalSettingsAnalyticsLogging(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<GlobalSettingsAnalyticsLogging>(::std::move(view), observation) {}
+    /** hsl. */
+    ::bigip::model::Block<::bigip::model::pem::GlobalSettingsAnalyticsLoggingHsl> hsl() const {
+        return block_<::bigip::model::pem::GlobalSettingsAnalyticsLoggingHsl>(
+            "hsl", "pem/global-settings/analytics/logging/hsl");
+    }
+};
+
+/**
+ * pem/global-settings/analytics/logging/hsl.
+ *
+ * Kind `pem/global-settings/analytics/logging/hsl`. Access: read.
+ */
+class GlobalSettingsAnalyticsLoggingHsl : public ::bigip::model::Typed<GlobalSettingsAnalyticsLoggingHsl> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/global-settings/analytics/logging/hsl";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    GlobalSettingsAnalyticsLoggingHsl(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<GlobalSettingsAnalyticsLoggingHsl>(::std::move(view), observation) {}
+    /** endpoint-id. */
+    ::std::optional<::std::string> endpoint_id() const { return text_("endpoint-id"); }
 };
 
 /**
@@ -335,6 +529,70 @@ class GlobalSettingsSubscriberActivityLog : public ::bigip::model::Typed<GlobalS
     ::bigip::model::Links<::bigip::model::pem::Subscriber> static_subscriber_ids() const {
         return links_<::bigip::model::pem::Subscriber>("static-subscriber-ids");
     }
+    /** dynamic-subscriber-ids. */
+    ::bigip::model::Parts<::bigip::model::pem::GlobalSettingsSubscriberActivityLogDynamicSubscriberId>
+    dynamic_subscriber_ids() const {
+        return block_map_<::bigip::model::pem::GlobalSettingsSubscriberActivityLogDynamicSubscriberId>(
+            "dynamic-subscriber-ids", "pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids");
+    }
+    /** subscriber-ip-addresses. */
+    ::bigip::model::Parts<::bigip::model::pem::GlobalSettingsSubscriberActivityLogSubscriberIpAddress>
+    subscriber_ip_addresses() const {
+        return block_map_<::bigip::model::pem::GlobalSettingsSubscriberActivityLogSubscriberIpAddress>(
+            "subscriber-ip-addresses", "pem/global-settings/subscriber-activity-log/subscriber-ip-addresses");
+    }
+};
+
+/**
+ * pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids.
+ *
+ * Kind `pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids`. Access: read.
+ */
+class GlobalSettingsSubscriberActivityLogDynamicSubscriberId
+    : public ::bigip::model::Typed<GlobalSettingsSubscriberActivityLogDynamicSubscriberId> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    GlobalSettingsSubscriberActivityLogDynamicSubscriberId(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<GlobalSettingsSubscriberActivityLogDynamicSubscriberId>(::std::move(view),
+                                                                                        observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** globals. */
+    ::std::optional<::std::string> globals() const { return text_("globals"); }
+};
+
+/**
+ * pem/global-settings/subscriber-activity-log/subscriber-ip-addresses.
+ *
+ * Kind `pem/global-settings/subscriber-activity-log/subscriber-ip-addresses`. Access: read.
+ */
+class GlobalSettingsSubscriberActivityLogSubscriberIpAddress
+    : public ::bigip::model::Typed<GlobalSettingsSubscriberActivityLogSubscriberIpAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/global-settings/subscriber-activity-log/subscriber-ip-addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    GlobalSettingsSubscriberActivityLogSubscriberIpAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<GlobalSettingsSubscriberActivityLogSubscriberIpAddress>(::std::move(view),
+                                                                                        observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** globals. */
+    ::std::optional<::std::string> globals() const { return text_("globals"); }
 };
 
 /** The words of `persistence` of `pem/interception-endpoint`. A field gives them as a bigip::model::Word. */
@@ -403,6 +661,34 @@ class Irule : public ::bigip::model::Typed<Irule> {
     ::std::optional<::std::string> priority() const { return text_("priority"); }
     /** when. */
     ::std::optional<::std::string> when() const { return text_("when"); }
+    /** metadata. */
+    ::bigip::model::Block<::bigip::model::pem::IruleMetadata> metadata() const {
+        return block_<::bigip::model::pem::IruleMetadata>("metadata", "pem/irule/metadata");
+    }
+};
+
+/**
+ * pem/irule/metadata.
+ *
+ * Kind `pem/irule/metadata`. Access: read.
+ */
+class IruleMetadata : public ::bigip::model::Typed<IruleMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/irule/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    IruleMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<IruleMetadata>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** persist. Default: `true`. */
+    ::std::optional<::std::string> persist() const { return text_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /**
@@ -530,6 +816,189 @@ class PolicyRule : public ::bigip::model::Typed<PolicyRule> {
         return parts_<::bigip::model::pem::PolicyRuleFlowInfoFilter>("flow-info-filters",
                                                                      "pem/policy/rules/flow-info-filters");
     }
+    /** dtos-tethering. */
+    ::bigip::model::Block<::bigip::model::pem::PolicyRuleDtosTethering> dtos_tethering() const {
+        return block_<::bigip::model::pem::PolicyRuleDtosTethering>("dtos-tethering",
+                                                                    "pem/policy/rules/dtos-tethering");
+    }
+    /** forwarding. */
+    ::bigip::model::Block<::bigip::model::pem::PolicyRuleForwarding> forwarding() const {
+        return block_<::bigip::model::pem::PolicyRuleForwarding>("forwarding", "pem/policy/rules/forwarding");
+    }
+    /** http-redirect. */
+    ::bigip::model::Block<::bigip::model::pem::PolicyRuleHttpRedirect> http_redirect() const {
+        return block_<::bigip::model::pem::PolicyRuleHttpRedirect>("http-redirect", "pem/policy/rules/http-redirect");
+    }
+    /** insert-content. */
+    ::bigip::model::Block<::bigip::model::pem::PolicyRuleInsertContent> insert_content() const {
+        return block_<::bigip::model::pem::PolicyRuleInsertContent>("insert-content",
+                                                                    "pem/policy/rules/insert-content");
+    }
+    /** modify-http-hdr. */
+    ::bigip::model::Block<::bigip::model::pem::PolicyRuleModifyHttpHdr> modify_http_hdr() const {
+        return block_<::bigip::model::pem::PolicyRuleModifyHttpHdr>("modify-http-hdr",
+                                                                    "pem/policy/rules/modify-http-hdr");
+    }
+    /** qoe-reporting. */
+    ::bigip::model::Block<::bigip::model::pem::PolicyRuleQoeReporting> qoe_reporting() const {
+        return block_<::bigip::model::pem::PolicyRuleQoeReporting>("qoe-reporting", "pem/policy/rules/qoe-reporting");
+    }
+    /** quota. */
+    ::bigip::model::Block<::bigip::model::pem::PolicyRuleQuota> quota() const {
+        return block_<::bigip::model::pem::PolicyRuleQuota>("quota", "pem/policy/rules/quota");
+    }
+    /** ran-congestion. */
+    ::bigip::model::Block<::bigip::model::pem::PolicyRuleRanCongestion> ran_congestion() const {
+        return block_<::bigip::model::pem::PolicyRuleRanCongestion>("ran-congestion",
+                                                                    "pem/policy/rules/ran-congestion");
+    }
+    /** reporting. */
+    ::bigip::model::Block<::bigip::model::pem::PolicyRuleReporting> reporting() const {
+        return block_<::bigip::model::pem::PolicyRuleReporting>("reporting", "pem/policy/rules/reporting");
+    }
+    /** classification-filters. */
+    ::bigip::model::Parts<::bigip::model::pem::PolicyRuleClassificationFilter> classification_filters() const {
+        return block_map_<::bigip::model::pem::PolicyRuleClassificationFilter>(
+            "classification-filters", "pem/policy/rules/classification-filters");
+    }
+    /** url-categorization-filters. */
+    ::bigip::model::Parts<::bigip::model::pem::PolicyRuleUrlCategorizationFilter> url_categorization_filters() const {
+        return block_map_<::bigip::model::pem::PolicyRuleUrlCategorizationFilter>(
+            "url-categorization-filters", "pem/policy/rules/url-categorization-filters");
+    }
+    /** sfc-action. */
+    ::bigip::model::Block<::bigip::model::pem::PolicyRuleSfcAction> sfc_action() const {
+        return block_<::bigip::model::pem::PolicyRuleSfcAction>("sfc-action", "pem/policy/rules/sfc-action");
+    }
+};
+
+/** The words of `operation` of `pem/policy/rules/classification-filters`. A field gives them as a bigip::model::Word.
+ */
+enum class PolicyRuleClassificationFilterOperation {
+    match,       /**< `match` */
+    nomatch,     /**< `nomatch` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyRuleClassificationFilterOperation) noexcept {
+    return {{"match", "nomatch"}};
+}
+
+/**
+ * pem/policy/rules/classification-filters.
+ *
+ * Kind `pem/policy/rules/classification-filters`. Access: read.
+ */
+class PolicyRuleClassificationFilter : public ::bigip::model::Typed<PolicyRuleClassificationFilter> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/classification-filters";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleClassificationFilter(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleClassificationFilter>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** application. */
+    ::std::optional<::std::string> application() const { return text_("application"); }
+    /** category. */
+    ::std::optional<::std::string> category() const { return text_("category"); }
+    /** operation. Default: `match`. */
+    ::std::optional<::bigip::model::Word<PolicyRuleClassificationFilterOperation>> operation() const {
+        return word_<PolicyRuleClassificationFilterOperation>("operation");
+    }
+};
+
+/**
+ * pem/policy/rules/dtos-tethering.
+ *
+ * Kind `pem/policy/rules/dtos-tethering`. Access: read.
+ */
+class PolicyRuleDtosTethering : public ::bigip::model::Typed<PolicyRuleDtosTethering> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/dtos-tethering";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleDtosTethering(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleDtosTethering>(::std::move(view), observation) {}
+    /** dtos-detect. Default: `disabled`. */
+    ::std::optional<bool> dtos_detect() const { return flag_("dtos-detect"); }
+    /** tethering-detect. Default: `disabled`. */
+    ::std::optional<bool> tethering_detect() const { return flag_("tethering-detect"); }
+    /** report. */
+    ::bigip::model::Block<::bigip::model::pem::PolicyRuleDtosTetheringReport> report() const {
+        return block_<::bigip::model::pem::PolicyRuleDtosTetheringReport>("report",
+                                                                          "pem/policy/rules/dtos-tethering/report");
+    }
+};
+
+/**
+ * pem/policy/rules/dtos-tethering/report.
+ *
+ * Kind `pem/policy/rules/dtos-tethering/report`. Access: read.
+ */
+class PolicyRuleDtosTetheringReport : public ::bigip::model::Typed<PolicyRuleDtosTetheringReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/dtos-tethering/report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleDtosTetheringReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleDtosTetheringReport>(::std::move(view), observation) {}
+    /** dest. */
+    ::bigip::model::Block<::bigip::model::pem::PolicyRuleDtosTetheringReportDest> dest() const {
+        return block_<::bigip::model::pem::PolicyRuleDtosTetheringReportDest>(
+            "dest", "pem/policy/rules/dtos-tethering/report/dest");
+    }
+};
+
+/**
+ * pem/policy/rules/dtos-tethering/report/dest.
+ *
+ * Kind `pem/policy/rules/dtos-tethering/report/dest`. Access: read.
+ */
+class PolicyRuleDtosTetheringReportDest : public ::bigip::model::Typed<PolicyRuleDtosTetheringReportDest> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/dtos-tethering/report/dest";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleDtosTetheringReportDest(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleDtosTetheringReportDest>(::std::move(view), observation) {}
+    /** hsl. */
+    ::bigip::model::Block<::bigip::model::pem::PolicyRuleDtosTetheringReportDestHsl> hsl() const {
+        return block_<::bigip::model::pem::PolicyRuleDtosTetheringReportDestHsl>(
+            "hsl", "pem/policy/rules/dtos-tethering/report/dest/hsl");
+    }
+};
+
+/**
+ * pem/policy/rules/dtos-tethering/report/dest/hsl.
+ *
+ * Kind `pem/policy/rules/dtos-tethering/report/dest/hsl`. Access: read.
+ */
+class PolicyRuleDtosTetheringReportDestHsl : public ::bigip::model::Typed<PolicyRuleDtosTetheringReportDestHsl> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/dtos-tethering/report/dest/hsl";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleDtosTetheringReportDestHsl(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleDtosTetheringReportDestHsl>(::std::move(view), observation) {}
+    /** format-script. */
+    ::std::optional<::std::string> format_script() const { return text_("format-script"); }
+    /** publisher. */
+    ::bigip::model::Link<::bigip::model::sys::LogConfigPublisher> publisher() const {
+        return link_<::bigip::model::sys::LogConfigPublisher>("publisher");
+    }
 };
 
 /** The words of `l2-endpoint` of `pem/policy/rules/flow-info-filters`. A field gives them as a bigip::model::Word. */
@@ -616,6 +1085,682 @@ class PolicyRuleFlowInfoFilter : public ::bigip::model::Typed<PolicyRuleFlowInfo
     ::std::optional<bool> ecn_detection() const { return flag_("ecn-detection"); }
 };
 
+/** The words of `fallback-action` of `pem/policy/rules/forwarding`. A field gives them as a bigip::model::Word. */
+enum class PolicyRuleForwardingFallbackAction {
+    drop,        /**< `drop` */
+    continue_,   /**< `continue` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyRuleForwardingFallbackAction) noexcept {
+    return {{"drop", "continue"}};
+}
+
+/** The words of `icap-type` of `pem/policy/rules/forwarding`. A field gives them as a bigip::model::Word. */
+enum class PolicyRuleForwardingIcapType {
+    request,     /**< `request` */
+    response,    /**< `response` */
+    both,        /**< `both` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(PolicyRuleForwardingIcapType) noexcept {
+    return {{"request", "response", "both", "none"}};
+}
+
+/** The words of `type` of `pem/policy/rules/forwarding`. A field gives them as a bigip::model::Word. */
+enum class PolicyRuleForwardingType {
+    icap,             /**< `icap` */
+    pool,             /**< `pool` */
+    route_to_network, /**< `route-to-network` */
+    none,             /**< `none` */
+    unrecognised      /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(PolicyRuleForwardingType) noexcept {
+    return {{"icap", "pool", "route-to-network", "none"}};
+}
+
+/**
+ * pem/policy/rules/forwarding.
+ *
+ * Kind `pem/policy/rules/forwarding`. Access: read.
+ */
+class PolicyRuleForwarding : public ::bigip::model::Typed<PolicyRuleForwarding> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/forwarding";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleForwarding(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleForwarding>(::std::move(view), observation) {}
+    /** endpoint. */
+    ::std::optional<::std::string> endpoint() const { return text_("endpoint"); }
+    /** fallback-action. Default: `drop`. */
+    ::std::optional<::bigip::model::Word<PolicyRuleForwardingFallbackAction>> fallback_action() const {
+        return word_<PolicyRuleForwardingFallbackAction>("fallback-action");
+    }
+    /** icap-type. Default: `none`. */
+    ::std::optional<::bigip::model::Word<PolicyRuleForwardingIcapType>> icap_type() const {
+        return word_<PolicyRuleForwardingIcapType>("icap-type");
+    }
+    /** internal-virtual. */
+    ::std::optional<::std::string> internal_virtual() const { return text_("internal-virtual"); }
+    /** type. Default: `none`. */
+    ::std::optional<::bigip::model::Word<PolicyRuleForwardingType>> type() const {
+        return word_<PolicyRuleForwardingType>("type");
+    }
+};
+
+/** The words of `fallback-action` of `pem/policy/rules/http-redirect`. A field gives them as a bigip::model::Word. */
+enum class PolicyRuleHttpRedirectFallbackAction {
+    drop,        /**< `drop` */
+    continue_,   /**< `continue` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyRuleHttpRedirectFallbackAction) noexcept {
+    return {{"drop", "continue"}};
+}
+
+/**
+ * pem/policy/rules/http-redirect.
+ *
+ * Kind `pem/policy/rules/http-redirect`. Access: read.
+ */
+class PolicyRuleHttpRedirect : public ::bigip::model::Typed<PolicyRuleHttpRedirect> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/http-redirect";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleHttpRedirect(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleHttpRedirect>(::std::move(view), observation) {}
+    /** fallback-action. Default: `drop`. */
+    ::std::optional<::bigip::model::Word<PolicyRuleHttpRedirectFallbackAction>> fallback_action() const {
+        return word_<PolicyRuleHttpRedirectFallbackAction>("fallback-action");
+    }
+    /** redirect-url. */
+    ::std::optional<::std::string> redirect_url() const { return text_("redirect-url"); }
+};
+
+/** The words of `frequency` of `pem/policy/rules/insert-content`. A field gives them as a bigip::model::Word. */
+enum class PolicyRuleInsertContentFrequency {
+    always,      /**< `always` */
+    once,        /**< `once` */
+    once_every,  /**< `once-every` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(PolicyRuleInsertContentFrequency) noexcept {
+    return {{"always", "once", "once-every"}};
+}
+
+/** The words of `position` of `pem/policy/rules/insert-content`. A field gives them as a bigip::model::Word. */
+enum class PolicyRuleInsertContentPosition {
+    append,      /**< `append` */
+    prepend,     /**< `prepend` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyRuleInsertContentPosition) noexcept {
+    return {{"append", "prepend"}};
+}
+
+/**
+ * pem/policy/rules/insert-content.
+ *
+ * Kind `pem/policy/rules/insert-content`. Access: read.
+ */
+class PolicyRuleInsertContent : public ::bigip::model::Typed<PolicyRuleInsertContent> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/insert-content";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleInsertContent(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleInsertContent>(::std::move(view), observation) {}
+    /** duration. */
+    ::std::optional<::std::int64_t> duration() const { return integer_("duration"); }
+    /** frequency. Default: `always`. */
+    ::std::optional<::bigip::model::Word<PolicyRuleInsertContentFrequency>> frequency() const {
+        return word_<PolicyRuleInsertContentFrequency>("frequency");
+    }
+    /** position. Default: `append`. */
+    ::std::optional<::bigip::model::Word<PolicyRuleInsertContentPosition>> position() const {
+        return word_<PolicyRuleInsertContentPosition>("position");
+    }
+    /** tag-name. */
+    ::std::optional<::std::string> tag_name() const { return text_("tag-name"); }
+    /** value-content. */
+    ::std::optional<::std::string> value_content() const { return text_("value-content"); }
+    /** value-type. Default: `string`. */
+    ::std::optional<::std::string> value_type() const { return text_("value-type"); }
+};
+
+/** The words of `operation` of `pem/policy/rules/modify-http-hdr`. A field gives them as a bigip::model::Word. */
+enum class PolicyRuleModifyHttpHdrOperation {
+    insert,      /**< `insert` */
+    none,        /**< `none` */
+    remove,      /**< `remove` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(PolicyRuleModifyHttpHdrOperation) noexcept {
+    return {{"insert", "none", "remove"}};
+}
+
+/**
+ * pem/policy/rules/modify-http-hdr.
+ *
+ * Kind `pem/policy/rules/modify-http-hdr`. Access: read.
+ */
+class PolicyRuleModifyHttpHdr : public ::bigip::model::Typed<PolicyRuleModifyHttpHdr> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/modify-http-hdr";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleModifyHttpHdr(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleModifyHttpHdr>(::std::move(view), observation) {}
+    /** name. */
+    ::std::optional<::std::string> name_value() const { return text_("name"); }
+    /** operation. Default: `none`. */
+    ::std::optional<::bigip::model::Word<PolicyRuleModifyHttpHdrOperation>> operation() const {
+        return word_<PolicyRuleModifyHttpHdrOperation>("operation");
+    }
+    /** value-content. */
+    ::std::optional<::std::string> value_content() const { return text_("value-content"); }
+    /** value-type. Default: `string`. */
+    ::std::optional<::std::string> value_type() const { return text_("value-type"); }
+};
+
+/**
+ * pem/policy/rules/qoe-reporting.
+ *
+ * Kind `pem/policy/rules/qoe-reporting`. Access: read.
+ */
+class PolicyRuleQoeReporting : public ::bigip::model::Typed<PolicyRuleQoeReporting> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/qoe-reporting";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleQoeReporting(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleQoeReporting>(::std::move(view), observation) {}
+    /** dest. */
+    ::bigip::model::Block<::bigip::model::pem::PolicyRuleQoeReportingDest> dest() const {
+        return block_<::bigip::model::pem::PolicyRuleQoeReportingDest>("dest", "pem/policy/rules/qoe-reporting/dest");
+    }
+};
+
+/**
+ * pem/policy/rules/qoe-reporting/dest.
+ *
+ * Kind `pem/policy/rules/qoe-reporting/dest`. Access: read.
+ */
+class PolicyRuleQoeReportingDest : public ::bigip::model::Typed<PolicyRuleQoeReportingDest> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/qoe-reporting/dest";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleQoeReportingDest(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleQoeReportingDest>(::std::move(view), observation) {}
+    /** hsl. */
+    ::bigip::model::Block<::bigip::model::pem::PolicyRuleQoeReportingDestHsl> hsl() const {
+        return block_<::bigip::model::pem::PolicyRuleQoeReportingDestHsl>("hsl",
+                                                                          "pem/policy/rules/qoe-reporting/dest/hsl");
+    }
+};
+
+/**
+ * pem/policy/rules/qoe-reporting/dest/hsl.
+ *
+ * Kind `pem/policy/rules/qoe-reporting/dest/hsl`. Access: read.
+ */
+class PolicyRuleQoeReportingDestHsl : public ::bigip::model::Typed<PolicyRuleQoeReportingDestHsl> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/qoe-reporting/dest/hsl";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleQoeReportingDestHsl(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleQoeReportingDestHsl>(::std::move(view), observation) {}
+    /** format-script. */
+    ::std::optional<::std::string> format_script() const { return text_("format-script"); }
+    /** publisher. */
+    ::bigip::model::Link<::bigip::model::sys::LogConfigPublisher> publisher() const {
+        return link_<::bigip::model::sys::LogConfigPublisher>("publisher");
+    }
+};
+
+/** The words of `reporting-level` of `pem/policy/rules/quota`. A field gives them as a bigip::model::Word. */
+enum class PolicyRuleQuotaReportingLevel {
+    rating_group, /**< `rating-group` */
+    service_id,   /**< `service-id` */
+    unrecognised  /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyRuleQuotaReportingLevel) noexcept {
+    return {{"rating-group", "service-id"}};
+}
+
+/**
+ * pem/policy/rules/quota.
+ *
+ * Kind `pem/policy/rules/quota`. Access: read.
+ */
+class PolicyRuleQuota : public ::bigip::model::Typed<PolicyRuleQuota> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/quota";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleQuota(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleQuota>(::std::move(view), observation) {}
+    /** rating-group. */
+    ::std::optional<::std::string> rating_group() const { return text_("rating-group"); }
+    /** reporting-level. Default: `rating-group`. */
+    ::std::optional<::bigip::model::Word<PolicyRuleQuotaReportingLevel>> reporting_level() const {
+        return word_<PolicyRuleQuotaReportingLevel>("reporting-level");
+    }
+};
+
+/**
+ * pem/policy/rules/ran-congestion.
+ *
+ * Kind `pem/policy/rules/ran-congestion`. Access: read.
+ */
+class PolicyRuleRanCongestion : public ::bigip::model::Typed<PolicyRuleRanCongestion> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/ran-congestion";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleRanCongestion(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleRanCongestion>(::std::move(view), observation) {}
+    /** detect. Default: `disabled`. */
+    ::std::optional<bool> detect() const { return flag_("detect"); }
+    /** lowerthreshold-bw. Default: `1000`. */
+    ::std::optional<::std::int64_t> lowerthreshold_bw() const { return integer_("lowerthreshold-bw"); }
+    /** report. */
+    ::bigip::model::Block<::bigip::model::pem::PolicyRuleRanCongestionReport> report() const {
+        return block_<::bigip::model::pem::PolicyRuleRanCongestionReport>("report",
+                                                                          "pem/policy/rules/ran-congestion/report");
+    }
+};
+
+/**
+ * pem/policy/rules/ran-congestion/report.
+ *
+ * Kind `pem/policy/rules/ran-congestion/report`. Access: read.
+ */
+class PolicyRuleRanCongestionReport : public ::bigip::model::Typed<PolicyRuleRanCongestionReport> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/ran-congestion/report";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleRanCongestionReport(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleRanCongestionReport>(::std::move(view), observation) {}
+    /** dest. */
+    ::bigip::model::Block<::bigip::model::pem::PolicyRuleRanCongestionReportDest> dest() const {
+        return block_<::bigip::model::pem::PolicyRuleRanCongestionReportDest>(
+            "dest", "pem/policy/rules/ran-congestion/report/dest");
+    }
+};
+
+/**
+ * pem/policy/rules/ran-congestion/report/dest.
+ *
+ * Kind `pem/policy/rules/ran-congestion/report/dest`. Access: read.
+ */
+class PolicyRuleRanCongestionReportDest : public ::bigip::model::Typed<PolicyRuleRanCongestionReportDest> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/ran-congestion/report/dest";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleRanCongestionReportDest(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleRanCongestionReportDest>(::std::move(view), observation) {}
+    /** hsl. */
+    ::bigip::model::Block<::bigip::model::pem::PolicyRuleRanCongestionReportDestHsl> hsl() const {
+        return block_<::bigip::model::pem::PolicyRuleRanCongestionReportDestHsl>(
+            "hsl", "pem/policy/rules/ran-congestion/report/dest/hsl");
+    }
+};
+
+/**
+ * pem/policy/rules/ran-congestion/report/dest/hsl.
+ *
+ * Kind `pem/policy/rules/ran-congestion/report/dest/hsl`. Access: read.
+ */
+class PolicyRuleRanCongestionReportDestHsl : public ::bigip::model::Typed<PolicyRuleRanCongestionReportDestHsl> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/ran-congestion/report/dest/hsl";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleRanCongestionReportDestHsl(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleRanCongestionReportDestHsl>(::std::move(view), observation) {}
+    /** format-script. */
+    ::std::optional<::std::string> format_script() const { return text_("format-script"); }
+    /** publisher. */
+    ::bigip::model::Link<::bigip::model::sys::LogConfigPublisher> publisher() const {
+        return link_<::bigip::model::sys::LogConfigPublisher>("publisher");
+    }
+};
+
+/** The words of `granularity` of `pem/policy/rules/reporting`. A field gives them as a bigip::model::Word. */
+enum class PolicyRuleReportingGranularity {
+    flow,        /**< `flow` */
+    session,     /**< `session` */
+    transaction, /**< `transaction` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(PolicyRuleReportingGranularity) noexcept {
+    return {{"flow", "session", "transaction"}};
+}
+
+/**
+ * pem/policy/rules/reporting.
+ *
+ * Kind `pem/policy/rules/reporting`. Access: read.
+ */
+class PolicyRuleReporting : public ::bigip::model::Typed<PolicyRuleReporting> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/reporting";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleReporting(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleReporting>(::std::move(view), observation) {}
+    /** granularity. Default: `session`. */
+    ::std::optional<::bigip::model::Word<PolicyRuleReportingGranularity>> granularity() const {
+        return word_<PolicyRuleReportingGranularity>("granularity");
+    }
+    /** interval. */
+    ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
+    /** dest. */
+    ::bigip::model::Block<::bigip::model::pem::PolicyRuleReportingDest> dest() const {
+        return block_<::bigip::model::pem::PolicyRuleReportingDest>("dest", "pem/policy/rules/reporting/dest");
+    }
+    /** transaction. */
+    ::bigip::model::Block<::bigip::model::pem::PolicyRuleReportingTransaction> transaction() const {
+        return block_<::bigip::model::pem::PolicyRuleReportingTransaction>("transaction",
+                                                                           "pem/policy/rules/reporting/transaction");
+    }
+    /** volume. */
+    ::bigip::model::Parts<::bigip::model::pem::PolicyRuleReportingVolume> volume() const {
+        return block_map_<::bigip::model::pem::PolicyRuleReportingVolume>("volume",
+                                                                          "pem/policy/rules/reporting/volume");
+    }
+};
+
+/**
+ * pem/policy/rules/reporting/dest.
+ *
+ * Kind `pem/policy/rules/reporting/dest`. Access: read.
+ */
+class PolicyRuleReportingDest : public ::bigip::model::Typed<PolicyRuleReportingDest> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/reporting/dest";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleReportingDest(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleReportingDest>(::std::move(view), observation) {}
+    /** gx. */
+    ::bigip::model::Block<::bigip::model::pem::PolicyRuleReportingDestGx> gx() const {
+        return block_<::bigip::model::pem::PolicyRuleReportingDestGx>("gx", "pem/policy/rules/reporting/dest/gx");
+    }
+    /** hsl. */
+    ::bigip::model::Block<::bigip::model::pem::PolicyRuleReportingDestHsl> hsl() const {
+        return block_<::bigip::model::pem::PolicyRuleReportingDestHsl>("hsl", "pem/policy/rules/reporting/dest/hsl");
+    }
+    /** radius-accounting. */
+    ::bigip::model::Block<::bigip::model::pem::PolicyRuleReportingDestRadiusAccounting> radius_accounting() const {
+        return block_<::bigip::model::pem::PolicyRuleReportingDestRadiusAccounting>(
+            "radius-accounting", "pem/policy/rules/reporting/dest/radius-accounting");
+    }
+    /** sd. */
+    ::bigip::model::Block<::bigip::model::pem::PolicyRuleReportingDestSd> sd() const {
+        return block_<::bigip::model::pem::PolicyRuleReportingDestSd>("sd", "pem/policy/rules/reporting/dest/sd");
+    }
+};
+
+/**
+ * pem/policy/rules/reporting/dest/gx.
+ *
+ * Kind `pem/policy/rules/reporting/dest/gx`. Access: read.
+ */
+class PolicyRuleReportingDestGx : public ::bigip::model::Typed<PolicyRuleReportingDestGx> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/reporting/dest/gx";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleReportingDestGx(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleReportingDestGx>(::std::move(view), observation) {}
+    /** application-reporting. Default: `disabled`. */
+    ::std::optional<bool> application_reporting() const { return flag_("application-reporting"); }
+    /** monitoring-key. */
+    ::std::optional<::std::string> monitoring_key() const { return text_("monitoring-key"); }
+};
+
+/**
+ * pem/policy/rules/reporting/dest/hsl.
+ *
+ * Kind `pem/policy/rules/reporting/dest/hsl`. Access: read.
+ */
+class PolicyRuleReportingDestHsl : public ::bigip::model::Typed<PolicyRuleReportingDestHsl> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/reporting/dest/hsl";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleReportingDestHsl(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleReportingDestHsl>(::std::move(view), observation) {}
+    /** flow-reporting-fields. */
+    ::std::optional<::std::vector<::std::string>> flow_reporting_fields() const {
+        return list_<::std::string>("flow-reporting-fields");
+    }
+    /** format-script. */
+    ::std::optional<::std::string> format_script() const { return text_("format-script"); }
+    /** publisher. */
+    ::std::optional<::std::string> publisher() const { return text_("publisher"); }
+    /** session-reporting-fields. */
+    ::std::optional<::std::vector<::std::string>> session_reporting_fields() const {
+        return list_<::std::string>("session-reporting-fields");
+    }
+    /** transaction-reporting-fields. */
+    ::std::optional<::std::vector<::std::string>> transaction_reporting_fields() const {
+        return list_<::std::string>("transaction-reporting-fields");
+    }
+};
+
+/**
+ * pem/policy/rules/reporting/dest/radius-accounting.
+ *
+ * Kind `pem/policy/rules/reporting/dest/radius-accounting`. Access: read.
+ */
+class PolicyRuleReportingDestRadiusAccounting : public ::bigip::model::Typed<PolicyRuleReportingDestRadiusAccounting> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/reporting/dest/radius-accounting";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleReportingDestRadiusAccounting(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleReportingDestRadiusAccounting>(::std::move(view), observation) {}
+    /** radius-aaa-virtual. */
+    ::std::optional<::std::string> radius_aaa_virtual() const { return text_("radius-aaa-virtual"); }
+};
+
+/**
+ * pem/policy/rules/reporting/dest/sd.
+ *
+ * Kind `pem/policy/rules/reporting/dest/sd`. Access: read.
+ */
+class PolicyRuleReportingDestSd : public ::bigip::model::Typed<PolicyRuleReportingDestSd> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/reporting/dest/sd";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleReportingDestSd(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleReportingDestSd>(::std::move(view), observation) {}
+    /** application-reporting. Default: `disabled`. */
+    ::std::optional<bool> application_reporting() const { return flag_("application-reporting"); }
+    /** monitoring-key. */
+    ::std::optional<::std::string> monitoring_key() const { return text_("monitoring-key"); }
+};
+
+/**
+ * pem/policy/rules/reporting/transaction.
+ *
+ * Kind `pem/policy/rules/reporting/transaction`. Access: read.
+ */
+class PolicyRuleReportingTransaction : public ::bigip::model::Typed<PolicyRuleReportingTransaction> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/reporting/transaction";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleReportingTransaction(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleReportingTransaction>(::std::move(view), observation) {}
+    /** http. */
+    ::bigip::model::Block<::bigip::model::pem::PolicyRuleReportingTransactionHttp> http() const {
+        return block_<::bigip::model::pem::PolicyRuleReportingTransactionHttp>(
+            "http", "pem/policy/rules/reporting/transaction/http");
+    }
+};
+
+/**
+ * pem/policy/rules/reporting/transaction/http.
+ *
+ * Kind `pem/policy/rules/reporting/transaction/http`. Access: read.
+ */
+class PolicyRuleReportingTransactionHttp : public ::bigip::model::Typed<PolicyRuleReportingTransactionHttp> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/reporting/transaction/http";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleReportingTransactionHttp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleReportingTransactionHttp>(::std::move(view), observation) {}
+    /** hostname-len. Default: `0`. */
+    ::std::optional<::std::int64_t> hostname_len() const { return integer_("hostname-len"); }
+    /** uri-len. Default: `256`. */
+    ::std::optional<::std::int64_t> uri_len() const { return integer_("uri-len"); }
+    /** user-agent-len. Default: `0`. */
+    ::std::optional<::std::int64_t> user_agent_len() const { return integer_("user-agent-len"); }
+};
+
+/**
+ * pem/policy/rules/reporting/volume.
+ *
+ * Kind `pem/policy/rules/reporting/volume`. Access: read.
+ */
+class PolicyRuleReportingVolume : public ::bigip::model::Typed<PolicyRuleReportingVolume> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/reporting/volume";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleReportingVolume(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleReportingVolume>(::std::move(view), observation) {}
+    /** downlink. */
+    ::std::optional<::std::int64_t> downlink() const { return integer_("downlink"); }
+    /** total. */
+    ::std::optional<::std::int64_t> total() const { return integer_("total"); }
+    /** uplink. */
+    ::std::optional<::std::int64_t> uplink() const { return integer_("uplink"); }
+};
+
+/**
+ * pem/policy/rules/sfc-action.
+ *
+ * Kind `pem/policy/rules/sfc-action`. Access: read.
+ */
+class PolicyRuleSfcAction : public ::bigip::model::Typed<PolicyRuleSfcAction> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/sfc-action";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleSfcAction(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleSfcAction>(::std::move(view), observation) {}
+    /** metadata-template. */
+    ::std::optional<::std::string> metadata_template() const { return text_("metadata-template"); }
+    /** path-name. */
+    ::std::optional<::std::string> path_name() const { return text_("path-name"); }
+};
+
+/** The words of `operation` of `pem/policy/rules/url-categorization-filters`. A field gives them as a
+ * bigip::model::Word. */
+enum class PolicyRuleUrlCategorizationFilterOperation {
+    match,       /**< `match` */
+    nomatch,     /**< `nomatch` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PolicyRuleUrlCategorizationFilterOperation) noexcept {
+    return {{"match", "nomatch"}};
+}
+
+/**
+ * pem/policy/rules/url-categorization-filters.
+ *
+ * Kind `pem/policy/rules/url-categorization-filters`. Access: read.
+ */
+class PolicyRuleUrlCategorizationFilter : public ::bigip::model::Typed<PolicyRuleUrlCategorizationFilter> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/policy/rules/url-categorization-filters";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PolicyRuleUrlCategorizationFilter(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PolicyRuleUrlCategorizationFilter>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** operation. Default: `match`. */
+    ::std::optional<::bigip::model::Word<PolicyRuleUrlCategorizationFilterOperation>> operation() const {
+        return word_<PolicyRuleUrlCategorizationFilterOperation>("operation");
+    }
+    /** url-category. */
+    ::std::optional<::std::string> url_category() const { return text_("url-category"); }
+    /** category. */
+    ::std::optional<::std::string> category() const { return text_("category"); }
+};
+
 /** The words of `supported-apps` of `pem/profile/diameter-endpoint`. A field gives them as a bigip::model::Word. */
 enum class ProfileDiameterEndpointSupportedApps {
     gx,          /**< `Gx` */
@@ -680,6 +1825,31 @@ class ProfileDiameterEndpoint : public ::bigip::model::Typed<ProfileDiameterEndp
     ::std::optional<::std::string> gy_session_id_prefix() const { return text_("gy-session-id-prefix"); }
     /** sd-session-id-prefix. */
     ::std::optional<::std::string> sd_session_id_prefix() const { return text_("sd-session-id-prefix"); }
+    /** fatal-grace-time. */
+    ::bigip::model::Block<::bigip::model::pem::ProfileDiameterEndpointFatalGraceTime> fatal_grace_time() const {
+        return block_<::bigip::model::pem::ProfileDiameterEndpointFatalGraceTime>(
+            "fatal-grace-time", "pem/profile/diameter-endpoint/fatal-grace-time");
+    }
+};
+
+/**
+ * pem/profile/diameter-endpoint/fatal-grace-time.
+ *
+ * Kind `pem/profile/diameter-endpoint/fatal-grace-time`. Access: read.
+ */
+class ProfileDiameterEndpointFatalGraceTime : public ::bigip::model::Typed<ProfileDiameterEndpointFatalGraceTime> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/profile/diameter-endpoint/fatal-grace-time";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileDiameterEndpointFatalGraceTime(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileDiameterEndpointFatalGraceTime>(::std::move(view), observation) {}
+    /** enabled. Default: `yes`. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** time. Default: `500`. */
+    ::std::optional<::std::int64_t> time() const { return integer_("time"); }
 };
 
 /**
@@ -802,6 +1972,33 @@ class ProfileSubscriberMgmt : public ::bigip::model::Typed<ProfileSubscriberMgmt
     }
     /** sess-creation-from-server-side. Default: `enabled`. */
     ::std::optional<bool> sess_creation_from_server_side() const { return flag_("sess-creation-from-server-side"); }
+    /** dhcp-lease-query. */
+    ::bigip::model::Block<::bigip::model::pem::ProfileSubscriberMgmtDhcpLeaseQuery> dhcp_lease_query() const {
+        return block_<::bigip::model::pem::ProfileSubscriberMgmtDhcpLeaseQuery>(
+            "dhcp-lease-query", "pem/profile/subscriber-mgmt/dhcp-lease-query");
+    }
+};
+
+/**
+ * pem/profile/subscriber-mgmt/dhcp-lease-query.
+ *
+ * Kind `pem/profile/subscriber-mgmt/dhcp-lease-query`. Access: read.
+ */
+class ProfileSubscriberMgmtDhcpLeaseQuery : public ::bigip::model::Typed<ProfileSubscriberMgmtDhcpLeaseQuery> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/profile/subscriber-mgmt/dhcp-lease-query";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProfileSubscriberMgmtDhcpLeaseQuery(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProfileSubscriberMgmtDhcpLeaseQuery>(::std::move(view), observation) {}
+    /** enabled. */
+    ::std::optional<bool> enabled() const { return flag_("enabled"); }
+    /** vs-name. */
+    ::bigip::model::Link<::bigip::model::ltm::Virtual> vs_name() const {
+        return link_<::bigip::model::ltm::Virtual>("vs-name");
+    }
 };
 
 /** The words of `data-type` of `pem/protocol/diameter-avp`. A field gives them as a bigip::model::Word. */
@@ -904,6 +2101,148 @@ class ProtocolProfileGx : public ::bigip::model::Typed<ProtocolProfileGx> {
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
     }
+    /** subscriber-id. */
+    ::bigip::model::Block<::bigip::model::pem::ProtocolProfileGxSubscriberId> subscriber_id() const {
+        return block_<::bigip::model::pem::ProtocolProfileGxSubscriberId>("subscriber-id",
+                                                                          "pem/protocol/profile/gx/subscriber-id");
+    }
+    /** messages. */
+    ::bigip::model::Parts<::bigip::model::pem::ProtocolProfileGxMessage> messages() const {
+        return block_map_<::bigip::model::pem::ProtocolProfileGxMessage>("messages",
+                                                                         "pem/protocol/profile/gx/messages");
+    }
+};
+
+/** The words of `direction` of `pem/protocol/profile/gx/messages`. A field gives them as a bigip::model::Word. */
+enum class ProtocolProfileGxMessageDirection {
+    any,         /**< `any` */
+    in,          /**< `in` */
+    out,         /**< `out` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ProtocolProfileGxMessageDirection) noexcept {
+    return {{"any", "in", "out"}};
+}
+
+/** The words of `message-type` of `pem/protocol/profile/gx/messages`. A field gives them as a bigip::model::Word. */
+enum class ProtocolProfileGxMessageMessageType {
+    ccr_i,       /**< `ccr-i` */
+    cca_i,       /**< `cca-i` */
+    ccr_u,       /**< `ccr-u` */
+    cca_u,       /**< `cca-u` */
+    ccr_t,       /**< `ccr-t` */
+    rar,         /**< `rar` */
+    raa,         /**< `raa` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 7> catalogue_words(ProtocolProfileGxMessageMessageType) noexcept {
+    return {{"ccr-i", "cca-i", "ccr-u", "cca-u", "ccr-t", "rar", "raa"}};
+}
+
+/**
+ * pem/protocol/profile/gx/messages.
+ *
+ * Kind `pem/protocol/profile/gx/messages`. Access: read.
+ */
+class ProtocolProfileGxMessage : public ::bigip::model::Typed<ProtocolProfileGxMessage> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/protocol/profile/gx/messages";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProtocolProfileGxMessage(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProtocolProfileGxMessage>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** direction. Default: `any`. */
+    ::std::optional<::bigip::model::Word<ProtocolProfileGxMessageDirection>> direction() const {
+        return word_<ProtocolProfileGxMessageDirection>("direction");
+    }
+    /** message-type. Default: `ccr-i`. */
+    ::std::optional<::bigip::model::Word<ProtocolProfileGxMessageMessageType>> message_type() const {
+        return word_<ProtocolProfileGxMessageMessageType>("message-type");
+    }
+    /** avps. */
+    ::bigip::model::Parts<::bigip::model::pem::ProtocolProfileGxMessageAvp> avps() const {
+        return block_map_<::bigip::model::pem::ProtocolProfileGxMessageAvp>("avps",
+                                                                            "pem/protocol/profile/gx/messages/avps");
+    }
+};
+
+/**
+ * pem/protocol/profile/gx/messages/avps.
+ *
+ * Kind `pem/protocol/profile/gx/messages/avps`. Access: read.
+ */
+class ProtocolProfileGxMessageAvp : public ::bigip::model::Typed<ProtocolProfileGxMessageAvp> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/protocol/profile/gx/messages/avps";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProtocolProfileGxMessageAvp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProtocolProfileGxMessageAvp>(::std::move(view), observation) {}
+    /** default. */
+    ::std::optional<::std::string> default_() const { return text_("default"); }
+    /** diameter-avp. */
+    ::std::optional<::std::string> diameter_avp() const { return text_("diameter-avp"); }
+    /** flag-mandatory. */
+    ::std::optional<bool> flag_mandatory() const { return flag_("flag-mandatory"); }
+    /** flag-protected. */
+    ::std::optional<bool> flag_protected() const { return flag_("flag-protected"); }
+    /** flag-vendor-specific. */
+    ::std::optional<bool> flag_vendor_specific() const { return flag_("flag-vendor-specific"); }
+    /** interim-message-include. */
+    ::std::optional<bool> interim_message_include() const { return flag_("interim-message-include"); }
+    /** parent-label. */
+    ::std::optional<::std::string> parent_label() const { return text_("parent-label"); }
+    /** reporting-message-include. */
+    ::std::optional<bool> reporting_message_include() const { return flag_("reporting-message-include"); }
+    /** subscriber-attr. */
+    ::std::optional<::std::string> subscriber_attr() const { return text_("subscriber-attr"); }
+};
+
+/** The words of `type` of `pem/protocol/profile/gx/subscriber-id`. A field gives them as a bigip::model::Word. */
+enum class ProtocolProfileGxSubscriberIdType {
+    e164,        /**< `e164` */
+    imsi,        /**< `imsi` */
+    nai,         /**< `nai` */
+    private_,    /**< `private` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(ProtocolProfileGxSubscriberIdType) noexcept {
+    return {{"e164", "imsi", "nai", "private"}};
+}
+
+/**
+ * pem/protocol/profile/gx/subscriber-id.
+ *
+ * Kind `pem/protocol/profile/gx/subscriber-id`. Access: read.
+ */
+class ProtocolProfileGxSubscriberId : public ::bigip::model::Typed<ProtocolProfileGxSubscriberId> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/protocol/profile/gx/subscriber-id";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProtocolProfileGxSubscriberId(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProtocolProfileGxSubscriberId>(::std::move(view), observation) {}
+    /** avp. */
+    ::std::optional<::std::string> avp() const { return text_("avp"); }
+    /** type. Default: `e164`. */
+    ::std::optional<::bigip::model::Word<ProtocolProfileGxSubscriberIdType>> type() const {
+        return word_<ProtocolProfileGxSubscriberIdType>("type");
+    }
+    /** type-avp. */
+    ::std::optional<::std::string> type_avp() const { return text_("type-avp"); }
 };
 
 /** The words of `subscriber-id-type` of `pem/protocol/profile/radius`. A field gives them as a bigip::model::Word. */
@@ -947,6 +2286,140 @@ class ProtocolProfileRadius : public ::bigip::model::Typed<ProtocolProfileRadius
     ::std::optional<::bigip::model::Word<ProtocolProfileRadiusSubscriberIdType>> subscriber_id_type() const {
         return word_<ProtocolProfileRadiusSubscriberIdType>("subscriber-id-type");
     }
+    /** messages. */
+    ::bigip::model::Parts<::bigip::model::pem::ProtocolProfileRadiusMessage> messages() const {
+        return block_map_<::bigip::model::pem::ProtocolProfileRadiusMessage>("messages",
+                                                                             "pem/protocol/profile/radius/messages");
+    }
+    /** subscriber-id. */
+    ::bigip::model::Parts<::bigip::model::pem::ProtocolProfileRadiusSubscriberId> subscriber_id() const {
+        return block_map_<::bigip::model::pem::ProtocolProfileRadiusSubscriberId>(
+            "subscriber-id", "pem/protocol/profile/radius/subscriber-id");
+    }
+};
+
+/** The words of `direction` of `pem/protocol/profile/radius/messages`. A field gives them as a bigip::model::Word. */
+enum class ProtocolProfileRadiusMessageDirection {
+    any,         /**< `any` */
+    in,          /**< `in` */
+    out,         /**< `out` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ProtocolProfileRadiusMessageDirection) noexcept {
+    return {{"any", "in", "out"}};
+}
+
+/** The words of `message-type` of `pem/protocol/profile/radius/messages`. A field gives them as a bigip::model::Word.
+ */
+enum class ProtocolProfileRadiusMessageMessageType {
+    acct_req_start,          /**< `acct-req-start` */
+    acct_req_stop,           /**< `acct-req-stop` */
+    acct_req_interim_update, /**< `acct-req-interim-update` */
+    unrecognised             /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ProtocolProfileRadiusMessageMessageType) noexcept {
+    return {{"acct-req-start", "acct-req-stop", "acct-req-interim-update"}};
+}
+
+/**
+ * pem/protocol/profile/radius/messages.
+ *
+ * Kind `pem/protocol/profile/radius/messages`. Access: read.
+ */
+class ProtocolProfileRadiusMessage : public ::bigip::model::Typed<ProtocolProfileRadiusMessage> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/protocol/profile/radius/messages";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProtocolProfileRadiusMessage(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProtocolProfileRadiusMessage>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** direction. Default: `any`. */
+    ::std::optional<::bigip::model::Word<ProtocolProfileRadiusMessageDirection>> direction() const {
+        return word_<ProtocolProfileRadiusMessageDirection>("direction");
+    }
+    /** message-type. Default: `acct-req-start`. */
+    ::std::optional<::bigip::model::Word<ProtocolProfileRadiusMessageMessageType>> message_type() const {
+        return word_<ProtocolProfileRadiusMessageMessageType>("message-type");
+    }
+    /** avps. */
+    ::bigip::model::Parts<::bigip::model::pem::ProtocolProfileRadiusMessageAvp> avps() const {
+        return block_map_<::bigip::model::pem::ProtocolProfileRadiusMessageAvp>(
+            "avps", "pem/protocol/profile/radius/messages/avps");
+    }
+};
+
+/** The words of `ingress-op` of `pem/protocol/profile/radius/messages/avps`. A field gives them as a
+ * bigip::model::Word. */
+enum class ProtocolProfileRadiusMessageAvpIngressOp {
+    import,      /**< `import` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(ProtocolProfileRadiusMessageAvpIngressOp) noexcept {
+    return {{"import", "none"}};
+}
+
+/**
+ * pem/protocol/profile/radius/messages/avps.
+ *
+ * Kind `pem/protocol/profile/radius/messages/avps`. Access: read.
+ */
+class ProtocolProfileRadiusMessageAvp : public ::bigip::model::Typed<ProtocolProfileRadiusMessageAvp> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/protocol/profile/radius/messages/avps";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProtocolProfileRadiusMessageAvp(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProtocolProfileRadiusMessageAvp>(::std::move(view), observation) {}
+    /** default. */
+    ::std::optional<::std::string> default_() const { return text_("default"); }
+    /** ingress-op. */
+    ::std::optional<::bigip::model::Word<ProtocolProfileRadiusMessageAvpIngressOp>> ingress_op() const {
+        return word_<ProtocolProfileRadiusMessageAvpIngressOp>("ingress-op");
+    }
+    /** radius-avp. */
+    ::std::optional<::std::string> radius_avp() const { return text_("radius-avp"); }
+    /** subscriber-attr. */
+    ::std::optional<::std::string> subscriber_attr() const { return text_("subscriber-attr"); }
+};
+
+/**
+ * pem/protocol/profile/radius/subscriber-id.
+ *
+ * Kind `pem/protocol/profile/radius/subscriber-id`. Access: read.
+ */
+class ProtocolProfileRadiusSubscriberId : public ::bigip::model::Typed<ProtocolProfileRadiusSubscriberId> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/protocol/profile/radius/subscriber-id";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ProtocolProfileRadiusSubscriberId(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ProtocolProfileRadiusSubscriberId>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** order. */
+    ::std::optional<::std::int64_t> order() const { return integer_("order"); }
+    /** prefix. */
+    ::std::optional<::std::string> prefix() const { return text_("prefix"); }
+    /** radius-avp. */
+    ::std::optional<::std::string> radius_avp() const { return text_("radius-avp"); }
+    /** suffix. */
+    ::std::optional<::std::string> suffix() const { return text_("suffix"); }
 };
 
 /** The words of `data-type` of `pem/protocol/radius-avp`. A field gives them as a bigip::model::Word. */
@@ -1065,6 +2538,134 @@ class QuotaMgmtRatingGroup : public ::bigip::model::Typed<QuotaMgmtRatingGroup> 
     ::std::optional<::bigip::model::Word<QuotaMgmtRatingGroupDefaultBreachAction>> default_breach_action() const {
         return word_<QuotaMgmtRatingGroupDefaultBreachAction>("default-breach-action");
     }
+    /** default-quota. */
+    ::bigip::model::Block<::bigip::model::pem::QuotaMgmtRatingGroupDefaultQuota> default_quota() const {
+        return block_<::bigip::model::pem::QuotaMgmtRatingGroupDefaultQuota>(
+            "default-quota", "pem/quota-mgmt/rating-group/default-quota");
+    }
+    /** initial-quota-request. */
+    ::bigip::model::Block<::bigip::model::pem::QuotaMgmtRatingGroupInitialQuotaRequest> initial_quota_request() const {
+        return block_<::bigip::model::pem::QuotaMgmtRatingGroupInitialQuotaRequest>(
+            "initial-quota-request", "pem/quota-mgmt/rating-group/initial-quota-request");
+    }
+};
+
+/**
+ * pem/quota-mgmt/rating-group/default-quota.
+ *
+ * Kind `pem/quota-mgmt/rating-group/default-quota`. Access: read.
+ */
+class QuotaMgmtRatingGroupDefaultQuota : public ::bigip::model::Typed<QuotaMgmtRatingGroupDefaultQuota> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/quota-mgmt/rating-group/default-quota";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    QuotaMgmtRatingGroupDefaultQuota(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<QuotaMgmtRatingGroupDefaultQuota>(::std::move(view), observation) {}
+    /** interval. */
+    ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
+    /** time. */
+    ::bigip::model::Parts<::bigip::model::pem::QuotaMgmtRatingGroupDefaultQuotaTime> time() const {
+        return block_map_<::bigip::model::pem::QuotaMgmtRatingGroupDefaultQuotaTime>(
+            "time", "pem/quota-mgmt/rating-group/default-quota/time");
+    }
+    /** volume. */
+    ::bigip::model::Parts<::bigip::model::pem::QuotaMgmtRatingGroupDefaultQuotaVolume> volume() const {
+        return block_map_<::bigip::model::pem::QuotaMgmtRatingGroupDefaultQuotaVolume>(
+            "volume", "pem/quota-mgmt/rating-group/default-quota/volume");
+    }
+};
+
+/**
+ * pem/quota-mgmt/rating-group/default-quota/time.
+ *
+ * Kind `pem/quota-mgmt/rating-group/default-quota/time`. Access: read.
+ */
+class QuotaMgmtRatingGroupDefaultQuotaTime : public ::bigip::model::Typed<QuotaMgmtRatingGroupDefaultQuotaTime> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/quota-mgmt/rating-group/default-quota/time";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    QuotaMgmtRatingGroupDefaultQuotaTime(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<QuotaMgmtRatingGroupDefaultQuotaTime>(::std::move(view), observation) {}
+    /** consumption-time. Default: `0`. */
+    ::std::optional<::std::int64_t> consumption_time() const { return integer_("consumption-time"); }
+    /** usage-time. Default: `0`. */
+    ::std::optional<::std::int64_t> usage_time() const { return integer_("usage-time"); }
+};
+
+/**
+ * pem/quota-mgmt/rating-group/default-quota/volume.
+ *
+ * Kind `pem/quota-mgmt/rating-group/default-quota/volume`. Access: read.
+ */
+class QuotaMgmtRatingGroupDefaultQuotaVolume : public ::bigip::model::Typed<QuotaMgmtRatingGroupDefaultQuotaVolume> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/quota-mgmt/rating-group/default-quota/volume";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    QuotaMgmtRatingGroupDefaultQuotaVolume(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<QuotaMgmtRatingGroupDefaultQuotaVolume>(::std::move(view), observation) {}
+    /** input-octets. Default: `0`. */
+    ::std::optional<::std::int64_t> input_octets() const { return integer_("input-octets"); }
+    /** output-octets. Default: `0`. */
+    ::std::optional<::std::int64_t> output_octets() const { return integer_("output-octets"); }
+    /** total-octets. Default: `0`. */
+    ::std::optional<::std::int64_t> total_octets() const { return integer_("total-octets"); }
+};
+
+/**
+ * pem/quota-mgmt/rating-group/initial-quota-request.
+ *
+ * Kind `pem/quota-mgmt/rating-group/initial-quota-request`. Access: read.
+ */
+class QuotaMgmtRatingGroupInitialQuotaRequest : public ::bigip::model::Typed<QuotaMgmtRatingGroupInitialQuotaRequest> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/quota-mgmt/rating-group/initial-quota-request";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    QuotaMgmtRatingGroupInitialQuotaRequest(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<QuotaMgmtRatingGroupInitialQuotaRequest>(::std::move(view), observation) {}
+    /** time. Default: `0`. */
+    ::std::optional<::std::int64_t> time() const { return integer_("time"); }
+    /** interval. */
+    ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
+    /** volume. */
+    ::bigip::model::Parts<::bigip::model::pem::QuotaMgmtRatingGroupInitialQuotaRequestVolume> volume() const {
+        return block_map_<::bigip::model::pem::QuotaMgmtRatingGroupInitialQuotaRequestVolume>(
+            "volume", "pem/quota-mgmt/rating-group/initial-quota-request/volume");
+    }
+};
+
+/**
+ * pem/quota-mgmt/rating-group/initial-quota-request/volume.
+ *
+ * Kind `pem/quota-mgmt/rating-group/initial-quota-request/volume`. Access: read.
+ */
+class QuotaMgmtRatingGroupInitialQuotaRequestVolume
+    : public ::bigip::model::Typed<QuotaMgmtRatingGroupInitialQuotaRequestVolume> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/quota-mgmt/rating-group/initial-quota-request/volume";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    QuotaMgmtRatingGroupInitialQuotaRequestVolume(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<QuotaMgmtRatingGroupInitialQuotaRequestVolume>(::std::move(view), observation) {}
+    /** input-octets. Default: `0`. */
+    ::std::optional<::std::int64_t> input_octets() const { return integer_("input-octets"); }
+    /** output-octets. Default: `0`. */
+    ::std::optional<::std::int64_t> output_octets() const { return integer_("output-octets"); }
+    /** total-octets. Default: `0`. */
+    ::std::optional<::std::int64_t> total_octets() const { return integer_("total-octets"); }
 };
 
 /**
@@ -1116,6 +2717,80 @@ class ServiceChainEndpoint : public ::bigip::model::Typed<ServiceChainEndpoint> 
     /** tm-partition. */
     ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
         return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** service-endpoints. */
+    ::bigip::model::Parts<::bigip::model::pem::ServiceChainEndpointServiceEndpoint> service_endpoints() const {
+        return block_map_<::bigip::model::pem::ServiceChainEndpointServiceEndpoint>(
+            "service-endpoints", "pem/service-chain-endpoint/service-endpoints");
+    }
+};
+
+/** The words of `service-option` of `pem/service-chain-endpoint/service-endpoints`. A field gives them as a
+ * bigip::model::Word. */
+enum class ServiceChainEndpointServiceEndpointServiceOption {
+    optional,    /**< `optional` */
+    mandatory,   /**< `mandatory` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2>
+catalogue_words(ServiceChainEndpointServiceEndpointServiceOption) noexcept {
+    return {{"optional", "mandatory"}};
+}
+
+/** The words of `icap-type` of `pem/service-chain-endpoint/service-endpoints`. A field gives them as a
+ * bigip::model::Word. */
+enum class ServiceChainEndpointServiceEndpointIcapType {
+    request,     /**< `request` */
+    response,    /**< `response` */
+    both,        /**< `both` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(ServiceChainEndpointServiceEndpointIcapType) noexcept {
+    return {{"request", "response", "both", "none"}};
+}
+
+/**
+ * pem/service-chain-endpoint/service-endpoints.
+ *
+ * Kind `pem/service-chain-endpoint/service-endpoints`. Access: read.
+ */
+class ServiceChainEndpointServiceEndpoint : public ::bigip::model::Typed<ServiceChainEndpointServiceEndpoint> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "pem/service-chain-endpoint/service-endpoints";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ServiceChainEndpointServiceEndpoint(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ServiceChainEndpointServiceEndpoint>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** from-vlan. */
+    ::bigip::model::Link<::bigip::model::Object> from_vlan() const {
+        return link_<::bigip::model::Object>("from-vlan");
+    }
+    /** order. Default: `0`. */
+    ::std::optional<::std::int64_t> order() const { return integer_("order"); }
+    /** service-option. Default: `optional`. */
+    ::std::optional<::bigip::model::Word<ServiceChainEndpointServiceEndpointServiceOption>> service_option() const {
+        return word_<ServiceChainEndpointServiceEndpointServiceOption>("service-option");
+    }
+    /** steering-policy. */
+    ::std::optional<::std::string> steering_policy() const { return text_("steering-policy"); }
+    /** icap-type. */
+    ::std::optional<::bigip::model::Word<ServiceChainEndpointServiceEndpointIcapType>> icap_type() const {
+        return word_<ServiceChainEndpointServiceEndpointIcapType>("icap-type");
+    }
+    /** internal-virtual. */
+    ::std::optional<::std::string> internal_virtual() const { return text_("internal-virtual"); }
+    /** to-endpoint. */
+    ::bigip::model::Link<::bigip::model::pem::ForwardingEndpoint> to_endpoint() const {
+        return link_<::bigip::model::pem::ForwardingEndpoint>("to-endpoint");
     }
 };
 

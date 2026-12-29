@@ -16,6 +16,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -296,6 +297,17 @@ public final class Guest extends TypedObject implements Named<Guest> {
      */
     public Links<io.github.bitwisecook.bigip.model.net.Vlan> vlans() {
         return readLinks("vlans", null, io.github.bitwisecook.bigip.model.net.Vlan.class);
+    }
+
+    /**
+     * capabilities.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, GuestCapability> capabilities() {
+        return readParts("capabilities", GuestCapability.class);
     }
 
     /** The words of <code>management-ip</code>. */

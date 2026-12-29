@@ -272,4 +272,15 @@ public final class Policy extends TypedObject implements Named<Policy> {
     public Map<String, PolicyRule> rules() {
         return readParts("rules", PolicyRule.class);
     }
+
+    /**
+     * references.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<PolicyReferences> references() {
+        return readBlock("references", PolicyReferences.class);
+    }
 }

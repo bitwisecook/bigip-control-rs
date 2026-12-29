@@ -47,4 +47,103 @@ public final class ProfileConnectivityClientPolicy extends TypedObject
     public Optional<Boolean> locationSpecific() {
         return readFlag("location-specific");
     }
+
+    /**
+     * android-ec.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileConnectivityClientPolicyAndroidEc> androidEc() {
+        return readBlock("android-ec", ProfileConnectivityClientPolicyAndroidEc.class);
+    }
+
+    /**
+     * android-ep.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileConnectivityClientPolicyAndroidEp> androidEp() {
+        return readBlock("android-ep", ProfileConnectivityClientPolicyAndroidEp.class);
+    }
+
+    /**
+     * chromeos-ec.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileConnectivityClientPolicyChromeosEc> chromeosEc() {
+        return readBlock("chromeos-ec", ProfileConnectivityClientPolicyChromeosEc.class);
+    }
+
+    /**
+     * ec.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileConnectivityClientPolicyEc> ec() {
+        return readBlock("ec", ProfileConnectivityClientPolicyEc.class);
+    }
+
+    /**
+     * ios-ec.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileConnectivityClientPolicyIosEc> iosEc() {
+        return readBlock("ios-ec", ProfileConnectivityClientPolicyIosEc.class);
+    }
+
+    /**
+     * ios-ep.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileConnectivityClientPolicyIosEp> iosEp() {
+        return readBlock("ios-ep", ProfileConnectivityClientPolicyIosEp.class);
+    }
+
+    /**
+     * macos-ec.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileConnectivityClientPolicyMacosEc> macosEc() {
+        return readBlock("macos-ec", ProfileConnectivityClientPolicyMacosEc.class);
+    }
+
+    /**
+     * oauth.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileConnectivityClientPolicyOauth> oauth() {
+        return readBlock("oauth", ProfileConnectivityClientPolicyOauth.class);
+    }
+
+    /**
+     * servers.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileConnectivityClientPolicyServers> servers() {
+        return readBlock("servers", ProfileConnectivityClientPolicyServers.class);
+    }
 }

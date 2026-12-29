@@ -297,6 +297,28 @@ public final class WideipSrv extends TypedObject implements Named<WideipSrv> {
     }
 
     /**
+     * metadata.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, WideipSrvMetadata> metadata() {
+        return readParts("metadata", WideipSrvMetadata.class);
+    }
+
+    /**
+     * pools-cname.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, WideipSrvPoolsCname> poolsCname() {
+        return readParts("pools-cname", WideipSrvPoolsCname.class);
+    }
+
+    /**
      * pools.
      *
      * @return each part by its name, in order

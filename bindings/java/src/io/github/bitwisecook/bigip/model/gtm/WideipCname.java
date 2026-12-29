@@ -297,6 +297,17 @@ public final class WideipCname extends TypedObject implements Named<WideipCname>
     }
 
     /**
+     * metadata.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, WideipCnameMetadata> metadata() {
+        return readParts("metadata", WideipCnameMetadata.class);
+    }
+
+    /**
      * pools.
      *
      * @return each part by its name, in order

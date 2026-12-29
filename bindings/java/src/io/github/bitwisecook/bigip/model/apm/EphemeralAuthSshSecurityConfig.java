@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -71,5 +72,49 @@ public final class EphemeralAuthSshSecurityConfig extends TypedObject
      */
     public Optional<String> description() {
         return readText("description");
+    }
+
+    /**
+     * ciphers.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, EphemeralAuthSshSecurityConfigCipher> ciphers() {
+        return readParts("ciphers", EphemeralAuthSshSecurityConfigCipher.class);
+    }
+
+    /**
+     * compressions.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, EphemeralAuthSshSecurityConfigCompression> compressions() {
+        return readParts("compressions", EphemeralAuthSshSecurityConfigCompression.class);
+    }
+
+    /**
+     * hmacs.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, EphemeralAuthSshSecurityConfigHmac> hmacs() {
+        return readParts("hmacs", EphemeralAuthSshSecurityConfigHmac.class);
+    }
+
+    /**
+     * kex-methods.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, EphemeralAuthSshSecurityConfigKexMethod> kexMethods() {
+        return readParts("kex-methods", EphemeralAuthSshSecurityConfigKexMethod.class);
     }
 }

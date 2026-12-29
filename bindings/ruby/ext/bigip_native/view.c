@@ -72,6 +72,16 @@ observation_value(const bigip_observation *observation, const bigip_view *view, 
         rb_hash_aset(parts, str(bigip_observation_part_name(observation, i)),
                      observation_value(bigip_observation_part_at(observation, i), view, owner));
     }
+    VALUE nested = rb_hash_new();
+    const char *name;
+    for (size_t i = 0; (name = bigip_observation_block_field_at(observation, i)) != NULL; ++i) {
+        const bigip_observation *block;
+        VALUE blocks = rb_ary_new();
+        for (size_t j = 0; (block = bigip_observation_block_at(observation, name, j)) != NULL; ++j) {
+            rb_ary_push(blocks, observation_value(block, view, owner));
+        }
+        rb_hash_aset(nested, str(name), rb_obj_freeze(blocks));
+    }
     int32_t presence = bigip_observation_presence(observation);
     uint64_t revision = 0;
     VALUE arguments[] = {
@@ -81,10 +91,11 @@ observation_value(const bigip_observation *observation, const bigip_view *view, 
         bigip_observation_revision(observation, &revision) ? ULL2NUM(revision) : Qnil,
         rb_obj_freeze(fields),
         rb_obj_freeze(parts),
+        rb_obj_freeze(nested),
         rb_obj_freeze(sources),
         rb_obj_freeze(differences),
     };
-    return rb_funcallv(cObservation, id_new, 8, arguments);
+    return rb_funcallv(cObservation, id_new, 9, arguments);
 }
 
 /* Each difference of the view: [key, field, kept source, kept Field or nil, source, Field]. */

@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -114,5 +115,16 @@ public final class Rule extends TypedObject implements Named<Rule> {
      */
     public Optional<String> when() {
         return readText("when");
+    }
+
+    /**
+     * metadata.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, RuleMetadata> metadata() {
+        return readParts("metadata", RuleMetadata.class);
     }
 }

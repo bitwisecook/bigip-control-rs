@@ -377,6 +377,17 @@ public final class AaaEndpointManagementSystem extends TypedObject
         return readText("tenant-id");
     }
 
+    /**
+     * sync-state.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AaaEndpointManagementSystemSyncState> syncState() {
+        return readBlock("sync-state", AaaEndpointManagementSystemSyncState.class);
+    }
+
     /** The words of <code>type</code>. */
     public enum Type implements Word {
         /** <code>airwatch</code>. */

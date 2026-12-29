@@ -16,7 +16,11 @@ public enum Cloud {
         LtmNodeAddresses.self,
         LtmPoolMembers.self,
         LtmPools.self,
+        LtmPoolsStatsContext.self,
+        LtmPoolsStatsContextStat.self,
         LtmVirtualServers.self,
+        LtmVirtualServersStatsContext.self,
+        LtmVirtualServersStatsContextStat.self,
         ServicesIapp.self,
     ]
 }
@@ -114,6 +118,68 @@ extension Cloud {
         public var poolMemberReferences: BigipModel.Links<BigipModel.Cloud.LtmPoolMembers> {
             get throws(BigipErrors.BigipError) { try _links("pool-member-references") }
         }
+
+        /// stats-context.
+        public var statsContext: BigipModel.Cloud.LtmPoolsStatsContext? {
+            get throws(BigipErrors.BigipError) { try _blocks("stats-context").first }
+        }
+    }
+
+    /// cloud/ltm/pools/stats-context.
+    ///
+    /// Kind `cloud/ltm/pools/stats-context`. Access: read.
+    public struct LtmPoolsStatsContext: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "cloud/ltm/pools/stats-context"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// stats.
+        public var stats: BigipModel.Parts<BigipModel.Cloud.LtmPoolsStatsContextStat> {
+            get throws(BigipErrors.BigipError) { try _parts("stats") }
+        }
+    }
+
+    /// cloud/ltm/pools/stats-context/stats.
+    ///
+    /// Kind `cloud/ltm/pools/stats-context/stats`. Access: read.
+    public struct LtmPoolsStatsContextStat: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "cloud/ltm/pools/stats-context/stats"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// last-update-micros.
+        public var lastUpdateMicros: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
+        }
+
+        /// update-type.
+        public var updateType: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("update-type") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
     }
 
     /// cloud/ltm/virtual-servers.
@@ -174,6 +240,68 @@ extension Cloud {
         /// port.
         public var port: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("port") }
+        }
+
+        /// stats-context.
+        public var statsContext: BigipModel.Cloud.LtmVirtualServersStatsContext? {
+            get throws(BigipErrors.BigipError) { try _blocks("stats-context").first }
+        }
+    }
+
+    /// cloud/ltm/virtual-servers/stats-context.
+    ///
+    /// Kind `cloud/ltm/virtual-servers/stats-context`. Access: read.
+    public struct LtmVirtualServersStatsContext: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "cloud/ltm/virtual-servers/stats-context"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// stats.
+        public var stats: BigipModel.Parts<BigipModel.Cloud.LtmVirtualServersStatsContextStat> {
+            get throws(BigipErrors.BigipError) { try _parts("stats") }
+        }
+    }
+
+    /// cloud/ltm/virtual-servers/stats-context/stats.
+    ///
+    /// Kind `cloud/ltm/virtual-servers/stats-context/stats`. Access: read.
+    public struct LtmVirtualServersStatsContextStat: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "cloud/ltm/virtual-servers/stats-context/stats"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// last-update-micros.
+        public var lastUpdateMicros: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("last-update-micros") }
+        }
+
+        /// update-type.
+        public var updateType: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("update-type") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
         }
     }
 

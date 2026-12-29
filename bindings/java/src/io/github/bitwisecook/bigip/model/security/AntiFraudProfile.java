@@ -498,6 +498,149 @@ public final class AntiFraudProfile extends TypedObject implements Named<AntiFra
         return readText("risk-engine-path");
     }
 
+    /**
+     * auto-transactions.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AntiFraudProfileAutoTransactions> autoTransactions() {
+        return readBlock("auto-transactions", AntiFraudProfileAutoTransactions.class);
+    }
+
+    /**
+     * blocking-page.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AntiFraudProfileBlockingPage> blockingPage() {
+        return readBlock("blocking-page", AntiFraudProfileBlockingPage.class);
+    }
+
+    /**
+     * cookies.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AntiFraudProfileCookies> cookies() {
+        return readBlock("cookies", AntiFraudProfileCookies.class);
+    }
+
+    /**
+     * debug.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AntiFraudProfileDebug> debug() {
+        return readBlock("debug", AntiFraudProfileDebug.class);
+    }
+
+    /**
+     * fingerprint.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AntiFraudProfileFingerprint> fingerprint() {
+        return readBlock("fingerprint", AntiFraudProfileFingerprint.class);
+    }
+
+    /**
+     * forensic.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AntiFraudProfileForensic> forensic() {
+        return readBlock("forensic", AntiFraudProfileForensic.class);
+    }
+
+    /**
+     * inject-main-javascript.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, AntiFraudProfileInjectMainJavascript> injectMainJavascript() {
+        return readParts("inject-main-javascript", AntiFraudProfileInjectMainJavascript.class);
+    }
+
+    /**
+     * malware.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AntiFraudProfileMalware> malware() {
+        return readBlock("malware", AntiFraudProfileMalware.class);
+    }
+
+    /**
+     * mobilesafe.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AntiFraudProfileMobilesafe> mobilesafe() {
+        return readBlock("mobilesafe", AntiFraudProfileMobilesafe.class);
+    }
+
+    /**
+     * phishing.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AntiFraudProfilePhishing> phishing() {
+        return readBlock("phishing", AntiFraudProfilePhishing.class);
+    }
+
+    /**
+     * rules.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AntiFraudProfileRules> rules() {
+        return readBlock("rules", AntiFraudProfileRules.class);
+    }
+
+    /**
+     * urls.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, AntiFraudProfileUrl> urls() {
+        return readParts("urls", AntiFraudProfileUrl.class);
+    }
+
+    /**
+     * app-layer-encryption.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AntiFraudProfileAppLayerEncryption> appLayerEncryption() {
+        return readBlock("app-layer-encryption", AntiFraudProfileAppLayerEncryption.class);
+    }
+
     /** The words of <code>trigger-irule</code>. */
     public enum TriggerIrule implements Word {
         /** <code>enabled</code>. */

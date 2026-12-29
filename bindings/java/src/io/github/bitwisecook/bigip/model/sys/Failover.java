@@ -124,4 +124,15 @@ public final class Failover extends TypedObject implements Named<Failover> {
     public Optional<String> trafficGroup() {
         return readText("traffic-group");
     }
+
+    /**
+     * api-raw-values.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<FailoverApiRawValues> apiRawValues() {
+        return readBlock("api-raw-values", FailoverApiRawValues.class);
+    }
 }

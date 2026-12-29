@@ -14,7 +14,10 @@ public enum Gtm {
     static let kinds: [any BigipModel.TypedObject.Type] = [
         Gtm.self,
         Datacenter.self,
+        DatacenterMetadata.self,
         DistributedApp.self,
+        DistributedAppDisabledContext.self,
+        DistributedAppWideip.self,
         GlobalSettingsGeneral.self,
         GlobalSettingsLoadBalancing.self,
         GlobalSettingsMetrics.self,
@@ -22,12 +25,17 @@ public enum Gtm {
         Iquery.self,
         Ldns.self,
         LinkObject.self,
+        LinkRouterAddress.self,
         Listener.self,
         ListenerDohProxy.self,
         ListenerDohProxyProfile.self,
+        ListenerDohProxySourceAddressTranslation.self,
         ListenerDohServer.self,
         ListenerDohServerProfile.self,
+        ListenerDohServerSourceAddressTranslation.self,
+        ListenerPersist.self,
         ListenerProfile.self,
+        ListenerSourceAddressTranslation.self,
         MonitorBigip.self,
         MonitorBigipLink.self,
         MonitorExternal.self,
@@ -64,44 +72,70 @@ public enum Gtm {
         Persist.self,
         PoolA.self,
         PoolAMember.self,
+        PoolAMetadata.self,
         PoolAaaa.self,
         PoolAaaaMember.self,
+        PoolAaaaMetadata.self,
         PoolCname.self,
         PoolCnameMember.self,
+        PoolCnameMetadata.self,
         PoolHttps.self,
         PoolHttpsMember.self,
+        PoolHttpsMetadata.self,
         PoolMx.self,
         PoolMxMember.self,
+        PoolMxMetadata.self,
         PoolNaptr.self,
         PoolNaptrMember.self,
+        PoolNaptrMetadata.self,
         PoolSrv.self,
         PoolSrvMember.self,
+        PoolSrvMetadata.self,
         PoolSvcb.self,
         PoolSvcbMember.self,
+        PoolSvcbMetadata.self,
         ProberPool.self,
         ProberPoolMember.self,
         Region.self,
+        RegionRegionMembers.self,
         Rule.self,
+        RuleMetadata.self,
         Server.self,
+        ServerAddresses.self,
         ServerDevice.self,
+        ServerMetadata.self,
         ServerVirtualServer.self,
+        ServerVirtualServerDependsOn.self,
         Topology.self,
         Traffic.self,
         WideipA.self,
+        WideipAMetadata.self,
         WideipAPool.self,
+        WideipAPoolsCname.self,
         WideipAaaa.self,
+        WideipAaaaMetadata.self,
         WideipAaaaPool.self,
+        WideipAaaaPoolsCname.self,
         WideipCname.self,
+        WideipCnameMetadata.self,
         WideipCnamePool.self,
         WideipHttps.self,
+        WideipHttpsMetadata.self,
         WideipHttpsPool.self,
         WideipMx.self,
+        WideipMxMetadata.self,
         WideipMxPool.self,
+        WideipMxPoolsCname.self,
         WideipNaptr.self,
+        WideipNaptrMetadata.self,
         WideipNaptrPool.self,
+        WideipNaptrPoolsCname.self,
         WideipSrv.self,
+        WideipSrvMetadata.self,
         WideipSrvPool.self,
+        WideipSrvPoolsCname.self,
         WideipSvcb.self,
+        WideipSvcbMetadata.self,
         WideipSvcbPool.self,
     ]
 }
@@ -193,6 +227,11 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try _word("prober-preference") }
         }
 
+        /// metadata.
+        public var metadata: BigipModel.Parts<BigipModel.Gtm.DatacenterMetadata> {
+            get throws(BigipErrors.BigipError) { try _parts("metadata") }
+        }
+
         /// The words of `prober-fallback`.
         public enum ProberFallback: BigipModel.Word {
             /// `any-available`
@@ -270,6 +309,42 @@ extension Gtm {
         }
     }
 
+    /// gtm/datacenter/metadata.
+    ///
+    /// Kind `gtm/datacenter/metadata`. Access: read.
+    public struct DatacenterMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/datacenter/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// persist. Default: `true`.
+        public var persist: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+    }
+
     /// gtm/distributed-app.
     ///
     /// Kind `gtm/distributed-app`. Access: read.
@@ -335,6 +410,16 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try _integer("ttl-persistence") }
         }
 
+        /// disabled-contexts.
+        public var disabledContexts: BigipModel.Parts<BigipModel.Gtm.DistributedAppDisabledContext> {
+            get throws(BigipErrors.BigipError) { try _parts("disabled-contexts") }
+        }
+
+        /// wideips.
+        public var wideips: BigipModel.Parts<BigipModel.Gtm.DistributedAppWideip> {
+            get throws(BigipErrors.BigipError) { try _parts("wideips") }
+        }
+
         /// The words of `dependency-level`.
         public enum DependencyLevel: BigipModel.Word {
             /// `datacenter`
@@ -375,6 +460,58 @@ extension Gtm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// gtm/distributed-app/disabled-contexts.
+    ///
+    /// Kind `gtm/distributed-app/disabled-contexts`. Access: read.
+    public struct DistributedAppDisabledContext: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/distributed-app/disabled-contexts"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+    }
+
+    /// gtm/distributed-app/wideips.
+    ///
+    /// Kind `gtm/distributed-app/wideips`. Access: read.
+    public struct DistributedAppWideip: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/distributed-app/wideips"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
     }
 
@@ -1241,6 +1378,11 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try _texts("of") }
         }
 
+        /// router-addresses.
+        public var routerAddresses: BigipModel.Parts<BigipModel.Gtm.LinkRouterAddress> {
+            get throws(BigipErrors.BigipError) { try _parts("router-addresses") }
+        }
+
         /// The words of `weighting`.
         public enum Weighting: BigipModel.Word {
             /// `price`
@@ -1269,6 +1411,47 @@ extension Gtm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// gtm/link/router-addresses.
+    ///
+    /// Kind `gtm/link/router-addresses`. Access: read.
+    public struct LinkRouterAddress: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/link/router-addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// device-name.
+        public var deviceName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("device-name") }
+        }
+
+        /// translation.
+        public var translation: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("translation") }
         }
     }
 
@@ -1420,6 +1603,16 @@ extension Gtm {
         /// vlans.
         public var vlans: BigipModel.Links<any BigipModel.BigipObject> {
             get throws(BigipErrors.BigipError) { try _links("vlans") }
+        }
+
+        /// source-address-translation.
+        public var sourceAddressTranslation: BigipModel.Gtm.ListenerSourceAddressTranslation? {
+            get throws(BigipErrors.BigipError) { try _blocks("source-address-translation").first }
+        }
+
+        /// persist.
+        public var persist: BigipModel.Parts<BigipModel.Gtm.ListenerPersist> {
+            get throws(BigipErrors.BigipError) { try _parts("persist") }
         }
 
         /// The words of `auto-lasthop`.
@@ -1641,6 +1834,11 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try _links("vlans") }
         }
 
+        /// source-address-translation.
+        public var sourceAddressTranslation: BigipModel.Gtm.ListenerDohProxySourceAddressTranslation? {
+            get throws(BigipErrors.BigipError) { try _blocks("source-address-translation").first }
+        }
+
         /// The words of `auto-lasthop`.
         public enum AutoLasthop: BigipModel.Word {
             /// `default`
@@ -1751,6 +1949,71 @@ extension Gtm {
                 case .all: "all"
                 case .clientside: "clientside"
                 case .serverside: "serverside"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// gtm/listener-doh-proxy/source-address-translation.
+    ///
+    /// Kind `gtm/listener-doh-proxy/source-address-translation`. Access: read.
+    public struct ListenerDohProxySourceAddressTranslation: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/listener-doh-proxy/source-address-translation"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// pool.
+        public var pool: BigipModel.Ltm.Snatpool? {
+            get throws(BigipErrors.BigipError) { try poolLink?.target }
+        }
+
+        /// The link of `pool`, with the name of its target. It does not follow the link.
+        public var poolLink: BigipModel.Link<BigipModel.Ltm.Snatpool>? {
+            get throws(BigipErrors.BigipError) { try _link("pool") }
+        }
+
+        /// type.
+        public var type: TypeObject? {
+            get throws(BigipErrors.BigipError) { try _word("type") }
+        }
+
+        /// The words of `type`.
+        public enum TypeObject: BigipModel.Word {
+            /// `automap`
+            case automap
+            /// `snat`
+            case snat
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "automap": self = .automap
+                case "snat": self = .snat
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .automap: "automap"
+                case .snat: "snat"
+                case .none_: "none"
                 case .unrecognised(let text): text
                 }
             }
@@ -1881,6 +2144,11 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try _links("vlans") }
         }
 
+        /// source-address-translation.
+        public var sourceAddressTranslation: BigipModel.Gtm.ListenerDohServerSourceAddressTranslation? {
+            get throws(BigipErrors.BigipError) { try _blocks("source-address-translation").first }
+        }
+
         /// The words of `auto-lasthop`.
         public enum AutoLasthop: BigipModel.Word {
             /// `default`
@@ -2001,6 +2269,92 @@ extension Gtm {
         }
     }
 
+    /// gtm/listener-doh-server/source-address-translation.
+    ///
+    /// Kind `gtm/listener-doh-server/source-address-translation`. Access: read.
+    public struct ListenerDohServerSourceAddressTranslation: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/listener-doh-server/source-address-translation"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// pool.
+        public var pool: BigipModel.Ltm.Snatpool? {
+            get throws(BigipErrors.BigipError) { try poolLink?.target }
+        }
+
+        /// The link of `pool`, with the name of its target. It does not follow the link.
+        public var poolLink: BigipModel.Link<BigipModel.Ltm.Snatpool>? {
+            get throws(BigipErrors.BigipError) { try _link("pool") }
+        }
+
+        /// type.
+        public var type: TypeObject? {
+            get throws(BigipErrors.BigipError) { try _word("type") }
+        }
+
+        /// The words of `type`.
+        public enum TypeObject: BigipModel.Word {
+            /// `automap`
+            case automap
+            /// `snat`
+            case snat
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "automap": self = .automap
+                case "snat": self = .snat
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .automap: "automap"
+                case .snat: "snat"
+                case .none_: "none"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// gtm/listener/persist.
+    ///
+    /// Kind `gtm/listener/persist`. Access: read.
+    public struct ListenerPersist: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/listener/persist"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// default. Default: `no`.
+        public var default_: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("default") }
+        }
+    }
+
     /// gtm/listener/profiles.
     ///
     /// Kind `gtm/listener/profiles`. Access: read.
@@ -2046,6 +2400,71 @@ extension Gtm {
                 case .all: "all"
                 case .clientside: "clientside"
                 case .serverside: "serverside"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+    }
+
+    /// gtm/listener/source-address-translation.
+    ///
+    /// Kind `gtm/listener/source-address-translation`. Access: read.
+    public struct ListenerSourceAddressTranslation: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/listener/source-address-translation"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// pool.
+        public var pool: BigipModel.Ltm.Snatpool? {
+            get throws(BigipErrors.BigipError) { try poolLink?.target }
+        }
+
+        /// The link of `pool`, with the name of its target. It does not follow the link.
+        public var poolLink: BigipModel.Link<BigipModel.Ltm.Snatpool>? {
+            get throws(BigipErrors.BigipError) { try _link("pool") }
+        }
+
+        /// type. Default: `none`.
+        public var type: TypeObject? {
+            get throws(BigipErrors.BigipError) { try _word("type") }
+        }
+
+        /// The words of `type`.
+        public enum TypeObject: BigipModel.Word {
+            /// `automap`
+            case automap
+            /// `snat`
+            case snat
+            /// `none`
+            case none_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "automap": self = .automap
+                case "snat": self = .snat
+                case "none": self = .none_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .automap: "automap"
+                case .snat: "snat"
+                case .none_: "none"
                 case .unrecognised(let text): text
                 }
             }
@@ -6119,6 +6538,11 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try _integer("require") }
         }
 
+        /// metadata.
+        public var metadata: BigipModel.Parts<BigipModel.Gtm.PoolAMetadata> {
+            get throws(BigipErrors.BigipError) { try _parts("metadata") }
+        }
+
         /// The words of `alternate-mode`.
         public enum AlternateMode: BigipModel.Word {
             /// `drop-packet`
@@ -6453,6 +6877,42 @@ extension Gtm {
         }
     }
 
+    /// gtm/pool/a/metadata.
+    ///
+    /// Kind `gtm/pool/a/metadata`. Access: read.
+    public struct PoolAMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/pool/a/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// persist. Default: `true`.
+        public var persist: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+    }
+
     /// gtm/pool/aaaa.
     ///
     /// Kind `gtm/pool/aaaa`. Access: read.
@@ -6661,6 +7121,11 @@ extension Gtm {
         /// require.
         public var require: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("require") }
+        }
+
+        /// metadata.
+        public var metadata: BigipModel.Parts<BigipModel.Gtm.PoolAaaaMetadata> {
+            get throws(BigipErrors.BigipError) { try _parts("metadata") }
         }
 
         /// The words of `alternate-mode`.
@@ -6967,6 +7432,42 @@ extension Gtm {
         }
     }
 
+    /// gtm/pool/aaaa/metadata.
+    ///
+    /// Kind `gtm/pool/aaaa/metadata`. Access: read.
+    public struct PoolAaaaMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/pool/aaaa/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// persist. Default: `true`.
+        public var persist: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+    }
+
     /// gtm/pool/cname.
     ///
     /// Kind `gtm/pool/cname`. Access: read.
@@ -7110,6 +7611,11 @@ extension Gtm {
         /// ratio.
         public var ratio: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("ratio") }
+        }
+
+        /// metadata.
+        public var metadata: BigipModel.Parts<BigipModel.Gtm.PoolCnameMetadata> {
+            get throws(BigipErrors.BigipError) { try _parts("metadata") }
         }
 
         /// The words of `alternate-mode`.
@@ -7399,6 +7905,42 @@ extension Gtm {
         }
     }
 
+    /// gtm/pool/cname/metadata.
+    ///
+    /// Kind `gtm/pool/cname/metadata`. Access: read.
+    public struct PoolCnameMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/pool/cname/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// persist. Default: `true`.
+        public var persist: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+    }
+
     /// gtm/pool/https.
     ///
     /// Kind `gtm/pool/https`. Access: read.
@@ -7522,6 +8064,11 @@ extension Gtm {
         /// members.
         public var members: BigipModel.Parts<BigipModel.Gtm.PoolHttpsMember> {
             get throws(BigipErrors.BigipError) { try _parts("members") }
+        }
+
+        /// metadata.
+        public var metadata: BigipModel.Parts<BigipModel.Gtm.PoolHttpsMetadata> {
+            get throws(BigipErrors.BigipError) { try _parts("metadata") }
         }
 
         /// The words of `alternate-mode`.
@@ -7853,6 +8400,42 @@ extension Gtm {
         }
     }
 
+    /// gtm/pool/https/metadata.
+    ///
+    /// Kind `gtm/pool/https/metadata`. Access: read.
+    public struct PoolHttpsMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/pool/https/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// persist.
+        public var persist: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+    }
+
     /// gtm/pool/mx.
     ///
     /// Kind `gtm/pool/mx`. Access: read.
@@ -8001,6 +8584,11 @@ extension Gtm {
         /// ratio.
         public var ratio: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("ratio") }
+        }
+
+        /// metadata.
+        public var metadata: BigipModel.Parts<BigipModel.Gtm.PoolMxMetadata> {
+            get throws(BigipErrors.BigipError) { try _parts("metadata") }
         }
 
         /// The words of `alternate-mode`.
@@ -8290,6 +8878,42 @@ extension Gtm {
         }
     }
 
+    /// gtm/pool/mx/metadata.
+    ///
+    /// Kind `gtm/pool/mx/metadata`. Access: read.
+    public struct PoolMxMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/pool/mx/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// persist. Default: `true`.
+        public var persist: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+    }
+
     /// gtm/pool/naptr.
     ///
     /// Kind `gtm/pool/naptr`. Access: read.
@@ -8438,6 +9062,11 @@ extension Gtm {
         /// ratio.
         public var ratio: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("ratio") }
+        }
+
+        /// metadata.
+        public var metadata: BigipModel.Parts<BigipModel.Gtm.PoolNaptrMetadata> {
+            get throws(BigipErrors.BigipError) { try _parts("metadata") }
         }
 
         /// The words of `alternate-mode`.
@@ -8727,6 +9356,42 @@ extension Gtm {
         }
     }
 
+    /// gtm/pool/naptr/metadata.
+    ///
+    /// Kind `gtm/pool/naptr/metadata`. Access: read.
+    public struct PoolNaptrMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/pool/naptr/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// persist. Default: `true`.
+        public var persist: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+    }
+
     /// gtm/pool/srv.
     ///
     /// Kind `gtm/pool/srv`. Access: read.
@@ -8875,6 +9540,11 @@ extension Gtm {
         /// ratio.
         public var ratio: Swift.Bool? {
             get throws(BigipErrors.BigipError) { try _flag("ratio") }
+        }
+
+        /// metadata.
+        public var metadata: BigipModel.Parts<BigipModel.Gtm.PoolSrvMetadata> {
+            get throws(BigipErrors.BigipError) { try _parts("metadata") }
         }
 
         /// The words of `alternate-mode`.
@@ -9164,6 +9834,42 @@ extension Gtm {
         }
     }
 
+    /// gtm/pool/srv/metadata.
+    ///
+    /// Kind `gtm/pool/srv/metadata`. Access: read.
+    public struct PoolSrvMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/pool/srv/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// persist. Default: `true`.
+        public var persist: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+    }
+
     /// gtm/pool/svcb.
     ///
     /// Kind `gtm/pool/svcb`. Access: read.
@@ -9287,6 +9993,11 @@ extension Gtm {
         /// members.
         public var members: BigipModel.Parts<BigipModel.Gtm.PoolSvcbMember> {
             get throws(BigipErrors.BigipError) { try _parts("members") }
+        }
+
+        /// metadata.
+        public var metadata: BigipModel.Parts<BigipModel.Gtm.PoolSvcbMetadata> {
+            get throws(BigipErrors.BigipError) { try _parts("metadata") }
         }
 
         /// The words of `alternate-mode`.
@@ -9618,6 +10329,42 @@ extension Gtm {
         }
     }
 
+    /// gtm/pool/svcb/metadata.
+    ///
+    /// Kind `gtm/pool/svcb/metadata`. Access: read.
+    public struct PoolSvcbMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/pool/svcb/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// persist.
+        public var persist: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+    }
+
     /// gtm/prober-pool.
     ///
     /// Kind `gtm/prober-pool`. Access: read.
@@ -9840,6 +10587,11 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try _text("state") }
         }
 
+        /// region-members.
+        public var regionMembers: BigipModel.Gtm.RegionRegionMembers? {
+            get throws(BigipErrors.BigipError) { try _blocks("region-members").first }
+        }
+
         /// The words of `continent`.
         public enum Continent: BigipModel.Word {
             /// `Africa`
@@ -9987,6 +10739,32 @@ extension Gtm {
         }
     }
 
+    /// gtm/region/region-members.
+    ///
+    /// Kind `gtm/region/region-members`. Access: read.
+    public struct RegionRegionMembers: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/region/region-members"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+    }
+
     /// GTM iRule.
     ///
     /// Kind `gtm/rule`. Access: manage.
@@ -10037,6 +10815,11 @@ extension Gtm {
         public var when: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("when") }
         }
+
+        /// metadata.
+        public var metadata: BigipModel.Parts<BigipModel.Gtm.RuleMetadata> {
+            get throws(BigipErrors.BigipError) { try _parts("metadata") }
+        }
     }
 
     /// The changes to one `gtm/rule`. A property sets a field, and nil gives it its default.
@@ -10074,6 +10857,42 @@ extension Gtm {
         public var when: Swift.String? {
             get { _get("when") }
             nonmutating set { _set("when", newValue) }
+        }
+    }
+
+    /// gtm/rule/metadata.
+    ///
+    /// Kind `gtm/rule/metadata`. Access: read.
+    public struct RuleMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/rule/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// persist. Default: `true`.
+        public var persist: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
         }
     }
 
@@ -10277,6 +11096,16 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try _integer("require") }
         }
 
+        /// addresses.
+        public var addresses: BigipModel.Gtm.ServerAddresses? {
+            get throws(BigipErrors.BigipError) { try _blocks("addresses").first }
+        }
+
+        /// metadata.
+        public var metadata: BigipModel.Parts<BigipModel.Gtm.ServerMetadata> {
+            get throws(BigipErrors.BigipError) { try _parts("metadata") }
+        }
+
         /// The words of `link-discovery`.
         public enum LinkDiscovery: BigipModel.Word {
             /// `disabled`
@@ -10426,6 +11255,52 @@ extension Gtm {
         }
     }
 
+    /// gtm/server/addresses.
+    ///
+    /// Kind `gtm/server/addresses`. Access: read.
+    public struct ServerAddresses: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/server/addresses"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// device-name.
+        public var deviceName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("device-name") }
+        }
+
+        /// explicit-link-name.
+        public var explicitLinkName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("explicit-link-name") }
+        }
+
+        /// translation.
+        public var translation: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("translation") }
+        }
+    }
+
     /// gtm/server/devices.
     ///
     /// Kind `gtm/server/devices`. Access: read.
@@ -10449,6 +11324,42 @@ extension Gtm {
         /// description.
         public var description: Swift.String? {
             get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+    }
+
+    /// gtm/server/metadata.
+    ///
+    /// Kind `gtm/server/metadata`. Access: read.
+    public struct ServerMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/server/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// persist. Default: `true`.
+        public var persist: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
         }
     }
 
@@ -10557,6 +11468,11 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try _integer("translation-port") }
         }
 
+        /// depends-on.
+        public var dependsOn: BigipModel.Parts<BigipModel.Gtm.ServerVirtualServerDependsOn> {
+            get throws(BigipErrors.BigipError) { try _parts("depends-on") }
+        }
+
         /// from.
         public var from: [Swift.String]? {
             get throws(BigipErrors.BigipError) { try _texts("from") }
@@ -10575,6 +11491,32 @@ extension Gtm {
         /// require.
         public var require: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("require") }
+        }
+    }
+
+    /// gtm/server/virtual-servers/depends-on.
+    ///
+    /// Kind `gtm/server/virtual-servers/depends-on`. Access: read.
+    public struct ServerVirtualServerDependsOn: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/server/virtual-servers/depends-on"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
         }
     }
 
@@ -10765,6 +11707,16 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try _flag("topology-prefer-edns0-client-subnet") }
         }
 
+        /// metadata.
+        public var metadata: BigipModel.Parts<BigipModel.Gtm.WideipAMetadata> {
+            get throws(BigipErrors.BigipError) { try _parts("metadata") }
+        }
+
+        /// pools-cname.
+        public var poolsCname: BigipModel.Parts<BigipModel.Gtm.WideipAPoolsCname> {
+            get throws(BigipErrors.BigipError) { try _parts("pools-cname") }
+        }
+
         /// pools.
         public var pools: BigipModel.Parts<BigipModel.Gtm.WideipAPool> {
             get throws(BigipErrors.BigipError) { try _parts("pools") }
@@ -10855,6 +11807,42 @@ extension Gtm {
         }
     }
 
+    /// gtm/wideip/a/metadata.
+    ///
+    /// Kind `gtm/wideip/a/metadata`. Access: read.
+    public struct WideipAMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/wideip/a/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// persist. Default: `true`.
+        public var persist: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+    }
+
     /// gtm/wideip/a/pools.
     ///
     /// Kind `gtm/wideip/a/pools`. Access: read.
@@ -10878,6 +11866,47 @@ extension Gtm {
         /// ratio.
         public var ratio: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("ratio") }
+        }
+    }
+
+    /// gtm/wideip/a/pools-cname.
+    ///
+    /// Kind `gtm/wideip/a/pools-cname`. Access: read.
+    public struct WideipAPoolsCname: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/wideip/a/pools-cname"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// order.
+        public var order: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("order") }
+        }
+
+        /// ratio. Default: `1`.
+        public var ratio: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("ratio") }
+        }
+
+        /// type.
+        public var type: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("type") }
         }
     }
 
@@ -11011,6 +12040,16 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try _flag("topology-prefer-edns0-client-subnet") }
         }
 
+        /// metadata.
+        public var metadata: BigipModel.Parts<BigipModel.Gtm.WideipAaaaMetadata> {
+            get throws(BigipErrors.BigipError) { try _parts("metadata") }
+        }
+
+        /// pools-cname.
+        public var poolsCname: BigipModel.Parts<BigipModel.Gtm.WideipAaaaPoolsCname> {
+            get throws(BigipErrors.BigipError) { try _parts("pools-cname") }
+        }
+
         /// pools.
         public var pools: BigipModel.Parts<BigipModel.Gtm.WideipAaaaPool> {
             get throws(BigipErrors.BigipError) { try _parts("pools") }
@@ -11101,6 +12140,42 @@ extension Gtm {
         }
     }
 
+    /// gtm/wideip/aaaa/metadata.
+    ///
+    /// Kind `gtm/wideip/aaaa/metadata`. Access: read.
+    public struct WideipAaaaMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/wideip/aaaa/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// persist. Default: `true`.
+        public var persist: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+    }
+
     /// gtm/wideip/aaaa/pools.
     ///
     /// Kind `gtm/wideip/aaaa/pools`. Access: read.
@@ -11124,6 +12199,47 @@ extension Gtm {
         /// ratio.
         public var ratio: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("ratio") }
+        }
+    }
+
+    /// gtm/wideip/aaaa/pools-cname.
+    ///
+    /// Kind `gtm/wideip/aaaa/pools-cname`. Access: read.
+    public struct WideipAaaaPoolsCname: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/wideip/aaaa/pools-cname"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// order.
+        public var order: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("order") }
+        }
+
+        /// ratio. Default: `1`.
+        public var ratio: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("ratio") }
+        }
+
+        /// type.
+        public var type: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("type") }
         }
     }
 
@@ -11257,6 +12373,11 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try _flag("topology-prefer-edns0-client-subnet") }
         }
 
+        /// metadata.
+        public var metadata: BigipModel.Parts<BigipModel.Gtm.WideipCnameMetadata> {
+            get throws(BigipErrors.BigipError) { try _parts("metadata") }
+        }
+
         /// pools.
         public var pools: BigipModel.Parts<BigipModel.Gtm.WideipCnamePool> {
             get throws(BigipErrors.BigipError) { try _parts("pools") }
@@ -11344,6 +12465,42 @@ extension Gtm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// gtm/wideip/cname/metadata.
+    ///
+    /// Kind `gtm/wideip/cname/metadata`. Access: read.
+    public struct WideipCnameMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/wideip/cname/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// persist. Default: `true`.
+        public var persist: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
         }
     }
 
@@ -11471,6 +12628,11 @@ extension Gtm {
         /// ttl-persistence.
         public var ttlPersistence: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("ttl-persistence") }
+        }
+
+        /// metadata.
+        public var metadata: BigipModel.Parts<BigipModel.Gtm.WideipHttpsMetadata> {
+            get throws(BigipErrors.BigipError) { try _parts("metadata") }
         }
 
         /// pools.
@@ -11602,6 +12764,32 @@ extension Gtm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// gtm/wideip/https/metadata.
+    ///
+    /// Kind `gtm/wideip/https/metadata`. Access: read.
+    public struct WideipHttpsMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/wideip/https/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// persist.
+        public var persist: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
         }
     }
 
@@ -11761,6 +12949,16 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try _flag("topology-prefer-edns0-client-subnet") }
         }
 
+        /// metadata.
+        public var metadata: BigipModel.Parts<BigipModel.Gtm.WideipMxMetadata> {
+            get throws(BigipErrors.BigipError) { try _parts("metadata") }
+        }
+
+        /// pools-cname.
+        public var poolsCname: BigipModel.Parts<BigipModel.Gtm.WideipMxPoolsCname> {
+            get throws(BigipErrors.BigipError) { try _parts("pools-cname") }
+        }
+
         /// pools.
         public var pools: BigipModel.Parts<BigipModel.Gtm.WideipMxPool> {
             get throws(BigipErrors.BigipError) { try _parts("pools") }
@@ -11851,6 +13049,42 @@ extension Gtm {
         }
     }
 
+    /// gtm/wideip/mx/metadata.
+    ///
+    /// Kind `gtm/wideip/mx/metadata`. Access: read.
+    public struct WideipMxMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/wideip/mx/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// persist. Default: `true`.
+        public var persist: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+    }
+
     /// gtm/wideip/mx/pools.
     ///
     /// Kind `gtm/wideip/mx/pools`. Access: read.
@@ -11874,6 +13108,47 @@ extension Gtm {
         /// ratio.
         public var ratio: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("ratio") }
+        }
+    }
+
+    /// gtm/wideip/mx/pools-cname.
+    ///
+    /// Kind `gtm/wideip/mx/pools-cname`. Access: read.
+    public struct WideipMxPoolsCname: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/wideip/mx/pools-cname"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// order.
+        public var order: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("order") }
+        }
+
+        /// ratio. Default: `1`.
+        public var ratio: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("ratio") }
+        }
+
+        /// type.
+        public var type: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("type") }
         }
     }
 
@@ -12007,6 +13282,16 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try _flag("topology-prefer-edns0-client-subnet") }
         }
 
+        /// metadata.
+        public var metadata: BigipModel.Parts<BigipModel.Gtm.WideipNaptrMetadata> {
+            get throws(BigipErrors.BigipError) { try _parts("metadata") }
+        }
+
+        /// pools-cname.
+        public var poolsCname: BigipModel.Parts<BigipModel.Gtm.WideipNaptrPoolsCname> {
+            get throws(BigipErrors.BigipError) { try _parts("pools-cname") }
+        }
+
         /// pools.
         public var pools: BigipModel.Parts<BigipModel.Gtm.WideipNaptrPool> {
             get throws(BigipErrors.BigipError) { try _parts("pools") }
@@ -12097,6 +13382,42 @@ extension Gtm {
         }
     }
 
+    /// gtm/wideip/naptr/metadata.
+    ///
+    /// Kind `gtm/wideip/naptr/metadata`. Access: read.
+    public struct WideipNaptrMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/wideip/naptr/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// persist. Default: `true`.
+        public var persist: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+    }
+
     /// gtm/wideip/naptr/pools.
     ///
     /// Kind `gtm/wideip/naptr/pools`. Access: read.
@@ -12120,6 +13441,47 @@ extension Gtm {
         /// ratio.
         public var ratio: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("ratio") }
+        }
+    }
+
+    /// gtm/wideip/naptr/pools-cname.
+    ///
+    /// Kind `gtm/wideip/naptr/pools-cname`. Access: read.
+    public struct WideipNaptrPoolsCname: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/wideip/naptr/pools-cname"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// order.
+        public var order: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("order") }
+        }
+
+        /// ratio. Default: `1`.
+        public var ratio: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("ratio") }
+        }
+
+        /// type.
+        public var type: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("type") }
         }
     }
 
@@ -12253,6 +13615,16 @@ extension Gtm {
             get throws(BigipErrors.BigipError) { try _flag("topology-prefer-edns0-client-subnet") }
         }
 
+        /// metadata.
+        public var metadata: BigipModel.Parts<BigipModel.Gtm.WideipSrvMetadata> {
+            get throws(BigipErrors.BigipError) { try _parts("metadata") }
+        }
+
+        /// pools-cname.
+        public var poolsCname: BigipModel.Parts<BigipModel.Gtm.WideipSrvPoolsCname> {
+            get throws(BigipErrors.BigipError) { try _parts("pools-cname") }
+        }
+
         /// pools.
         public var pools: BigipModel.Parts<BigipModel.Gtm.WideipSrvPool> {
             get throws(BigipErrors.BigipError) { try _parts("pools") }
@@ -12343,6 +13715,42 @@ extension Gtm {
         }
     }
 
+    /// gtm/wideip/srv/metadata.
+    ///
+    /// Kind `gtm/wideip/srv/metadata`. Access: read.
+    public struct WideipSrvMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/wideip/srv/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// persist. Default: `true`.
+        public var persist: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
+        }
+    }
+
     /// gtm/wideip/srv/pools.
     ///
     /// Kind `gtm/wideip/srv/pools`. Access: read.
@@ -12366,6 +13774,47 @@ extension Gtm {
         /// ratio.
         public var ratio: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("ratio") }
+        }
+    }
+
+    /// gtm/wideip/srv/pools-cname.
+    ///
+    /// Kind `gtm/wideip/srv/pools-cname`. Access: read.
+    public struct WideipSrvPoolsCname: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/wideip/srv/pools-cname"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// order.
+        public var order: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("order") }
+        }
+
+        /// ratio. Default: `1`.
+        public var ratio: Swift.Int? {
+            get throws(BigipErrors.BigipError) { try _integer("ratio") }
+        }
+
+        /// type.
+        public var type: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("type") }
         }
     }
 
@@ -12467,6 +13916,11 @@ extension Gtm {
         /// ttl-persistence.
         public var ttlPersistence: Swift.Int? {
             get throws(BigipErrors.BigipError) { try _integer("ttl-persistence") }
+        }
+
+        /// metadata.
+        public var metadata: BigipModel.Parts<BigipModel.Gtm.WideipSvcbMetadata> {
+            get throws(BigipErrors.BigipError) { try _parts("metadata") }
         }
 
         /// pools.
@@ -12598,6 +14052,32 @@ extension Gtm {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// gtm/wideip/svcb/metadata.
+    ///
+    /// Kind `gtm/wideip/svcb/metadata`. Access: read.
+    public struct WideipSvcbMetadata: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "gtm/wideip/svcb/metadata"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// persist.
+        public var persist: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("persist") }
+        }
+
+        /// value.
+        public var value: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("value") }
         }
     }
 

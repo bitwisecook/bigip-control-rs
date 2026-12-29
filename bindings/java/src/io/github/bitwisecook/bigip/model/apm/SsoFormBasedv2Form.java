@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -179,6 +180,17 @@ public final class SsoFormBasedv2Form extends TypedObject implements Named<SsoFo
      */
     public Optional<ValueOrText<SuccessMatchType>> successMatchType() {
         return readOpenWord("success-match-type", SuccessMatchType.values());
+    }
+
+    /**
+     * controls.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, SsoFormBasedv2FormControl> controls() {
+        return readParts("controls", SsoFormBasedv2FormControl.class);
     }
 
     /** The words of <code>id-type</code>. */

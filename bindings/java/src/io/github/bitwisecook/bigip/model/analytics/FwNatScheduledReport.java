@@ -127,6 +127,28 @@ public final class FwNatScheduledReport extends TypedObject implements Named<FwN
         return readLink("smtp-config", io.github.bitwisecook.bigip.model.sys.SmtpServer.class);
     }
 
+    /**
+     * email-addresses.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<FwNatScheduledReportEmailAddresses> emailAddresses() {
+        return readBlock("email-addresses", FwNatScheduledReportEmailAddresses.class);
+    }
+
+    /**
+     * multi-leveled-report.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<FwNatScheduledReportMultiLeveledReport> multiLeveledReport() {
+        return readBlock("multi-leveled-report", FwNatScheduledReportMultiLeveledReport.class);
+    }
+
     /** The words of <code>frequency</code>. */
     public enum Frequency implements Word {
         /** <code>every-6-hours</code>. */

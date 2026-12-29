@@ -94,4 +94,26 @@ public final class HtmlRuleTagRemoveAttribute extends TypedObject
     public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
         return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
+
+    /**
+     * action.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<HtmlRuleTagRemoveAttributeAction> action() {
+        return readBlock("action", HtmlRuleTagRemoveAttributeAction.class);
+    }
+
+    /**
+     * match.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<HtmlRuleTagRemoveAttributeMatch> match() {
+        return readBlock("match", HtmlRuleTagRemoveAttributeMatch.class);
+    }
 }

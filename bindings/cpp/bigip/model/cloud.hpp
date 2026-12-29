@@ -25,7 +25,11 @@ class CmDeviceGroup;
 class LtmNodeAddresses;
 class LtmPoolMembers;
 class LtmPools;
+class LtmPoolsStatsContext;
+class LtmPoolsStatsContextStat;
 class LtmVirtualServers;
+class LtmVirtualServersStatsContext;
+class LtmVirtualServersStatsContextStat;
 class ServicesIapp;
 
 /**
@@ -104,6 +108,55 @@ class LtmPools : public ::bigip::model::Typed<LtmPools> {
     ::bigip::model::Links<::bigip::model::cloud::LtmPoolMembers> pool_member_references() const {
         return links_<::bigip::model::cloud::LtmPoolMembers>("pool-member-references");
     }
+    /** stats-context. */
+    ::bigip::model::Block<::bigip::model::cloud::LtmPoolsStatsContext> stats_context() const {
+        return block_<::bigip::model::cloud::LtmPoolsStatsContext>("stats-context", "cloud/ltm/pools/stats-context");
+    }
+};
+
+/**
+ * cloud/ltm/pools/stats-context.
+ *
+ * Kind `cloud/ltm/pools/stats-context`. Access: read.
+ */
+class LtmPoolsStatsContext : public ::bigip::model::Typed<LtmPoolsStatsContext> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "cloud/ltm/pools/stats-context";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LtmPoolsStatsContext(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LtmPoolsStatsContext>(::std::move(view), observation) {}
+    /** stats. */
+    ::bigip::model::Parts<::bigip::model::cloud::LtmPoolsStatsContextStat> stats() const {
+        return block_map_<::bigip::model::cloud::LtmPoolsStatsContextStat>("stats",
+                                                                           "cloud/ltm/pools/stats-context/stats");
+    }
+};
+
+/**
+ * cloud/ltm/pools/stats-context/stats.
+ *
+ * Kind `cloud/ltm/pools/stats-context/stats`. Access: read.
+ */
+class LtmPoolsStatsContextStat : public ::bigip::model::Typed<LtmPoolsStatsContextStat> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "cloud/ltm/pools/stats-context/stats";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LtmPoolsStatsContextStat(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LtmPoolsStatsContextStat>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** last-update-micros. */
+    ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
+    /** update-type. */
+    ::std::optional<::std::string> update_type() const { return text_("update-type"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /**
@@ -138,6 +191,56 @@ class LtmVirtualServers : public ::bigip::model::Typed<LtmVirtualServers> {
     }
     /** port. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
+    /** stats-context. */
+    ::bigip::model::Block<::bigip::model::cloud::LtmVirtualServersStatsContext> stats_context() const {
+        return block_<::bigip::model::cloud::LtmVirtualServersStatsContext>("stats-context",
+                                                                            "cloud/ltm/virtual-servers/stats-context");
+    }
+};
+
+/**
+ * cloud/ltm/virtual-servers/stats-context.
+ *
+ * Kind `cloud/ltm/virtual-servers/stats-context`. Access: read.
+ */
+class LtmVirtualServersStatsContext : public ::bigip::model::Typed<LtmVirtualServersStatsContext> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "cloud/ltm/virtual-servers/stats-context";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LtmVirtualServersStatsContext(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LtmVirtualServersStatsContext>(::std::move(view), observation) {}
+    /** stats. */
+    ::bigip::model::Parts<::bigip::model::cloud::LtmVirtualServersStatsContextStat> stats() const {
+        return block_map_<::bigip::model::cloud::LtmVirtualServersStatsContextStat>(
+            "stats", "cloud/ltm/virtual-servers/stats-context/stats");
+    }
+};
+
+/**
+ * cloud/ltm/virtual-servers/stats-context/stats.
+ *
+ * Kind `cloud/ltm/virtual-servers/stats-context/stats`. Access: read.
+ */
+class LtmVirtualServersStatsContextStat : public ::bigip::model::Typed<LtmVirtualServersStatsContextStat> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "cloud/ltm/virtual-servers/stats-context/stats";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LtmVirtualServersStatsContextStat(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LtmVirtualServersStatsContextStat>(::std::move(view), observation) {}
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** last-update-micros. */
+    ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
+    /** update-type. */
+    ::std::optional<::std::string> update_type() const { return text_("update-type"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /**

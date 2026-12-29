@@ -19,6 +19,16 @@
         last_update_micros {last-update-micros integer 1 {} {} 0 {}}
         object_id {object-id integer 1 {} {} 0 {}}
         pool_member_references {pool-member-references links 1 cloud/ltm/pool-members {} 0 {}}
+        stats_context {stats-context block 0 cloud/ltm/pools/stats-context {} 0 {}}
+    }}
+    LtmPoolsStatsContext {read {
+        stats {stats block-map 0 cloud/ltm/pools/stats-context/stats {} 0 {}}
+    }}
+    LtmPoolsStatsContextStat {read {
+        description {description text 1 {} {} 0 {}}
+        last_update_micros {last-update-micros integer 1 {} {} 0 {}}
+        update_type {update-type text 1 {} BASIC 0 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     LtmVirtualServers {read {
         address {address address 1 {} {} 0 {}}
@@ -28,6 +38,16 @@
         object_id {object-id integer 1 {} {} 0 {}}
         pool_reference {pool-reference link 1 cloud/ltm/pools {} 0 {}}
         port {port integer 1 {} {} 0 {}}
+        stats_context {stats-context block 0 cloud/ltm/virtual-servers/stats-context {} 0 {}}
+    }}
+    LtmVirtualServersStatsContext {read {
+        stats {stats block-map 0 cloud/ltm/virtual-servers/stats-context/stats {} 0 {}}
+    }}
+    LtmVirtualServersStatsContextStat {read {
+        description {description text 1 {} {} 0 {}}
+        last_update_micros {last-update-micros integer 1 {} {} 0 {}}
+        update_type {update-type text 1 {} BASIC 0 {}}
+        value {value text 1 {} {} 0 {}}
     }}
     ServicesIapp {read {
         items {items texts 1 {} {} 0 {}}

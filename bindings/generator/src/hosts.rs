@@ -146,7 +146,7 @@ mod tests {
 
     #[test]
     fn a_host_offers_only_what_the_planner_reads() {
-        let interface = Interface::built().unwrap();
+        let interface = Interface::without_blocks();
         let fields = |id: &str| fields(interface.kind(id).unwrap());
         let find = |id: &str, name: &str| fields(id).into_iter().find(|f| *f.id == *name);
         assert!(find("ltm/pool", "tm-partition").is_none());

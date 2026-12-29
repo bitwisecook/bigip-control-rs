@@ -162,7 +162,12 @@ impl Stub<'_> {
                 let target = link.map_or_else(|| "Object".into(), |link| self.target(link));
                 return Some(format!("Links[{target}]"));
             }
-            Shape::Parts => return self.parts(field),
+            Shape::Parts | Shape::BlockMap => return self.parts(field),
+            Shape::BlockList => {
+                let block = part(self.interface, field)?;
+                return Some(format!("tuple[{}, ...]", self.class(block, "")));
+            }
+            Shape::Block => self.class(part(self.interface, field)?, ""),
         };
         Some(format!("{value} | None"))
     }
@@ -236,7 +241,13 @@ impl Stub<'_> {
                 "MonitorRule | Object | Key[Object] | str".into(),
                 "str".into(),
             ),
-            Shape::Text | Shape::Target | Shape::Attachments | Shape::Parts => same("str"),
+            Shape::Text
+            | Shape::Target
+            | Shape::Attachments
+            | Shape::Parts
+            | Shape::Block
+            | Shape::BlockList
+            | Shape::BlockMap => same("str"),
         }
     }
 

@@ -82,4 +82,59 @@ public final class ClientPackaging extends TypedObject implements Named<ClientPa
     public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
         return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
+
+    /**
+     * mac-ec.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ClientPackagingMacEc> macEc() {
+        return readBlock("mac-ec", ClientPackagingMacEc.class);
+    }
+
+    /**
+     * win-dialup.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ClientPackagingWinDialup> winDialup() {
+        return readBlock("win-dialup", ClientPackagingWinDialup.class);
+    }
+
+    /**
+     * win-ec.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ClientPackagingWinEc> winEc() {
+        return readBlock("win-ec", ClientPackagingWinEc.class);
+    }
+
+    /**
+     * win-feature.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ClientPackagingWinFeature> winFeature() {
+        return readBlock("win-feature", ClientPackagingWinFeature.class);
+    }
+
+    /**
+     * wm-ec.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ClientPackagingWmEc> wmEc() {
+        return readBlock("wm-ec", ClientPackagingWmEc.class);
+    }
 }

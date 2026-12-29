@@ -14,6 +14,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -214,6 +215,17 @@ public final class UrlDbUrlCategory extends TypedObject implements Named<UrlDbUr
      */
     public OptionalLong severityLevel() {
         return readInteger("severity-level");
+    }
+
+    /**
+     * urls.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, UrlDbUrlCategoryUrl> urls() {
+        return readParts("urls", UrlDbUrlCategoryUrl.class);
     }
 
     /** The words of <code>default-action</code>. */

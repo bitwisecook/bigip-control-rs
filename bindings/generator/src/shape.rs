@@ -50,11 +50,32 @@ pub enum Shape {
     Attachments,
     /// The parts of the object, such as the members of a pool.
     Parts,
+    /// One nested block, such as the `explicit-proxy` of an HTTP profile.
+    Block,
+    /// Nested blocks in the order of the source.
+    BlockList,
+    /// Nested blocks by name.
+    BlockMap,
     /// The monitor rule of a pool, a member or a node.
     Monitors,
 }
 
 impl Shape {
+    /// The value has fields of its own, which the class of its kind reads.
+    #[must_use]
+    pub const fn is_nested(self) -> bool {
+        matches!(
+            self,
+            Self::Attachments | Self::Parts | Self::Block | Self::BlockList | Self::BlockMap
+        )
+    }
+
+    /// The value is one nested block, or a list or a map of them.
+    #[must_use]
+    pub const fn is_block(self) -> bool {
+        matches!(self, Self::Block | Self::BlockList | Self::BlockMap)
+    }
+
     /// The name, for a binding that builds its classes at run time.
     #[must_use]
     pub const fn as_str(self) -> &'static str {
@@ -76,6 +97,9 @@ impl Shape {
             Self::List(_) => "list",
             Self::Attachments => "attachments",
             Self::Parts => "parts",
+            Self::Block => "block",
+            Self::BlockList => "block-list",
+            Self::BlockMap => "block-map",
             Self::Monitors => "monitors",
         }
     }
@@ -121,6 +145,9 @@ impl Field {
             Form::List => Shape::List(self.items),
             Form::Parts if self.through.is_some() => Shape::Attachments,
             Form::Parts => Shape::Parts,
+            Form::Block => Shape::Block,
+            Form::Blocks { named: false } => Shape::BlockList,
+            Form::Blocks { named: true } => Shape::BlockMap,
             Form::Text => match words.switch() {
                 Some((on, off)) => Shape::Switch(on, off),
                 None if words.closed || self.names_words() => Shape::Words,

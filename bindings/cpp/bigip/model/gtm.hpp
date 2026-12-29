@@ -20,6 +20,7 @@ class Partition;
 namespace bigip::model::ltm {
 class Pool;
 class Rule;
+class Snatpool;
 } // namespace bigip::model::ltm
 namespace bigip::model::sys {
 class ApplicationService;
@@ -33,7 +34,10 @@ namespace bigip::model::gtm {
 
 class Gtm;
 class Datacenter;
+class DatacenterMetadata;
 class DistributedApp;
+class DistributedAppDisabledContext;
+class DistributedAppWideip;
 class GlobalSettingsGeneral;
 class GlobalSettingsLoadBalancing;
 class GlobalSettingsMetrics;
@@ -41,12 +45,17 @@ class GlobalSettingsMetricsExclusions;
 class Iquery;
 class Ldns;
 class LinkObject;
+class LinkRouterAddress;
 class Listener;
 class ListenerDohProxy;
 class ListenerDohProxyProfile;
+class ListenerDohProxySourceAddressTranslation;
 class ListenerDohServer;
 class ListenerDohServerProfile;
+class ListenerDohServerSourceAddressTranslation;
+class ListenerPersist;
 class ListenerProfile;
+class ListenerSourceAddressTranslation;
 class MonitorBigip;
 class MonitorBigipLink;
 class MonitorExternal;
@@ -83,45 +92,71 @@ class Path;
 class Persist;
 class PoolA;
 class PoolAMember;
+class PoolAMetadata;
 class PoolAaaa;
 class PoolAaaaMember;
+class PoolAaaaMetadata;
 class PoolCname;
 class PoolCnameMember;
+class PoolCnameMetadata;
 class PoolHttps;
 class PoolHttpsMember;
+class PoolHttpsMetadata;
 class PoolMx;
 class PoolMxMember;
+class PoolMxMetadata;
 class PoolNaptr;
 class PoolNaptrMember;
+class PoolNaptrMetadata;
 class PoolSrv;
 class PoolSrvMember;
+class PoolSrvMetadata;
 class PoolSvcb;
 class PoolSvcbMember;
+class PoolSvcbMetadata;
 class ProberPool;
 class ProberPoolMember;
 class Region;
+class RegionRegionMembers;
 class Rule;
 class RuleEdit;
+class RuleMetadata;
 class Server;
+class ServerAddresses;
 class ServerDevice;
+class ServerMetadata;
 class ServerVirtualServer;
+class ServerVirtualServerDependsOn;
 class Topology;
 class Traffic;
 class WideipA;
+class WideipAMetadata;
 class WideipAPool;
+class WideipAPoolsCname;
 class WideipAaaa;
+class WideipAaaaMetadata;
 class WideipAaaaPool;
+class WideipAaaaPoolsCname;
 class WideipCname;
+class WideipCnameMetadata;
 class WideipCnamePool;
 class WideipHttps;
+class WideipHttpsMetadata;
 class WideipHttpsPool;
 class WideipMx;
+class WideipMxMetadata;
 class WideipMxPool;
+class WideipMxPoolsCname;
 class WideipNaptr;
+class WideipNaptrMetadata;
 class WideipNaptrPool;
+class WideipNaptrPoolsCname;
 class WideipSrv;
+class WideipSrvMetadata;
 class WideipSrvPool;
+class WideipSrvPoolsCname;
 class WideipSvcb;
+class WideipSvcbMetadata;
 class WideipSvcbPool;
 
 /**
@@ -206,6 +241,34 @@ class Datacenter : public ::bigip::model::Typed<Datacenter> {
     ::std::optional<::bigip::model::Word<DatacenterProberPreference>> prober_preference() const {
         return word_<DatacenterProberPreference>("prober-preference");
     }
+    /** metadata. */
+    ::bigip::model::Parts<::bigip::model::gtm::DatacenterMetadata> metadata() const {
+        return block_map_<::bigip::model::gtm::DatacenterMetadata>("metadata", "gtm/datacenter/metadata");
+    }
+};
+
+/**
+ * gtm/datacenter/metadata.
+ *
+ * Kind `gtm/datacenter/metadata`. Access: read.
+ */
+class DatacenterMetadata : public ::bigip::model::Typed<DatacenterMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/datacenter/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DatacenterMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DatacenterMetadata>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** persist. Default: `true`. */
+    ::std::optional<bool> persist() const { return flag_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /** The words of `dependency-level` of `gtm/distributed-app`. A field gives them as a bigip::model::Word. */
@@ -258,6 +321,55 @@ class DistributedApp : public ::bigip::model::Typed<DistributedApp> {
     ::std::optional<bool> persistence() const { return flag_("persistence"); }
     /** ttl-persistence. Default: `3600`. */
     ::std::optional<::std::int64_t> ttl_persistence() const { return integer_("ttl-persistence"); }
+    /** disabled-contexts. */
+    ::bigip::model::Parts<::bigip::model::gtm::DistributedAppDisabledContext> disabled_contexts() const {
+        return block_map_<::bigip::model::gtm::DistributedAppDisabledContext>("disabled-contexts",
+                                                                              "gtm/distributed-app/disabled-contexts");
+    }
+    /** wideips. */
+    ::bigip::model::Parts<::bigip::model::gtm::DistributedAppWideip> wideips() const {
+        return block_map_<::bigip::model::gtm::DistributedAppWideip>("wideips", "gtm/distributed-app/wideips");
+    }
+};
+
+/**
+ * gtm/distributed-app/disabled-contexts.
+ *
+ * Kind `gtm/distributed-app/disabled-contexts`. Access: read.
+ */
+class DistributedAppDisabledContext : public ::bigip::model::Typed<DistributedAppDisabledContext> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/distributed-app/disabled-contexts";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DistributedAppDisabledContext(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DistributedAppDisabledContext>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+};
+
+/**
+ * gtm/distributed-app/wideips.
+ *
+ * Kind `gtm/distributed-app/wideips`. Access: read.
+ */
+class DistributedAppWideip : public ::bigip::model::Typed<DistributedAppWideip> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/distributed-app/wideips";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DistributedAppWideip(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DistributedAppWideip>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
 };
 
 /** The words of `domain-name-check` of `gtm/global-settings/general`. A field gives them as a bigip::model::Word. */
@@ -709,6 +821,36 @@ class LinkObject : public ::bigip::model::Typed<LinkObject> {
     ::std::optional<::std::int64_t> min() const { return integer_("min"); }
     /** of. */
     ::std::optional<::std::vector<::std::string>> of() const { return list_<::std::string>("of"); }
+    /** router-addresses. */
+    ::bigip::model::Parts<::bigip::model::gtm::LinkRouterAddress> router_addresses() const {
+        return block_map_<::bigip::model::gtm::LinkRouterAddress>("router-addresses", "gtm/link/router-addresses");
+    }
+};
+
+/**
+ * gtm/link/router-addresses.
+ *
+ * Kind `gtm/link/router-addresses`. Access: read.
+ */
+class LinkRouterAddress : public ::bigip::model::Typed<LinkRouterAddress> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/link/router-addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    LinkRouterAddress(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<LinkRouterAddress>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** device-name. */
+    ::std::optional<::std::string> device_name() const { return text_("device-name"); }
+    /** translation. */
+    ::std::optional<bool> translation() const { return flag_("translation"); }
 };
 
 /** The words of `auto-lasthop` of `gtm/listener`. A field gives them as a bigip::model::Word. */
@@ -820,6 +962,15 @@ class Listener : public ::bigip::model::Typed<Listener> {
     }
     /** vlans. */
     ::bigip::model::Links<::bigip::model::Object> vlans() const { return links_<::bigip::model::Object>("vlans"); }
+    /** source-address-translation. */
+    ::bigip::model::Block<::bigip::model::gtm::ListenerSourceAddressTranslation> source_address_translation() const {
+        return block_<::bigip::model::gtm::ListenerSourceAddressTranslation>("source-address-translation",
+                                                                             "gtm/listener/source-address-translation");
+    }
+    /** persist. */
+    ::bigip::model::Parts<::bigip::model::gtm::ListenerPersist> persist() const {
+        return block_map_<::bigip::model::gtm::ListenerPersist>("persist", "gtm/listener/persist");
+    }
 };
 
 /** The words of `auto-lasthop` of `gtm/listener-doh-proxy`. A field gives them as a bigip::model::Word. */
@@ -907,6 +1058,12 @@ class ListenerDohProxy : public ::bigip::model::Typed<ListenerDohProxy> {
     ::std::optional<bool> translate_port() const { return flag_("translate-port"); }
     /** vlans. */
     ::bigip::model::Links<::bigip::model::Object> vlans() const { return links_<::bigip::model::Object>("vlans"); }
+    /** source-address-translation. */
+    ::bigip::model::Block<::bigip::model::gtm::ListenerDohProxySourceAddressTranslation>
+    source_address_translation() const {
+        return block_<::bigip::model::gtm::ListenerDohProxySourceAddressTranslation>(
+            "source-address-translation", "gtm/listener-doh-proxy/source-address-translation");
+    }
 };
 
 /** The words of `context` of `gtm/listener-doh-proxy/profiles`. A field gives them as a bigip::model::Word. */
@@ -938,6 +1095,44 @@ class ListenerDohProxyProfile : public ::bigip::model::Typed<ListenerDohProxyPro
     /** context. */
     ::std::optional<::bigip::model::Word<ListenerDohProxyProfileContext>> context() const {
         return word_<ListenerDohProxyProfileContext>("context");
+    }
+};
+
+/** The words of `type` of `gtm/listener-doh-proxy/source-address-translation`. A field gives them as a
+ * bigip::model::Word. */
+enum class ListenerDohProxySourceAddressTranslationType {
+    automap,     /**< `automap` */
+    snat,        /**< `snat` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ListenerDohProxySourceAddressTranslationType) noexcept {
+    return {{"automap", "snat", "none"}};
+}
+
+/**
+ * gtm/listener-doh-proxy/source-address-translation.
+ *
+ * Kind `gtm/listener-doh-proxy/source-address-translation`. Access: read.
+ */
+class ListenerDohProxySourceAddressTranslation
+    : public ::bigip::model::Typed<ListenerDohProxySourceAddressTranslation> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/listener-doh-proxy/source-address-translation";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ListenerDohProxySourceAddressTranslation(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ListenerDohProxySourceAddressTranslation>(::std::move(view), observation) {}
+    /** pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Snatpool> pool() const {
+        return link_<::bigip::model::ltm::Snatpool>("pool");
+    }
+    /** type. */
+    ::std::optional<::bigip::model::Word<ListenerDohProxySourceAddressTranslationType>> type() const {
+        return word_<ListenerDohProxySourceAddressTranslationType>("type");
     }
 };
 
@@ -1026,6 +1221,12 @@ class ListenerDohServer : public ::bigip::model::Typed<ListenerDohServer> {
     ::std::optional<bool> translate_port() const { return flag_("translate-port"); }
     /** vlans. */
     ::bigip::model::Links<::bigip::model::Object> vlans() const { return links_<::bigip::model::Object>("vlans"); }
+    /** source-address-translation. */
+    ::bigip::model::Block<::bigip::model::gtm::ListenerDohServerSourceAddressTranslation>
+    source_address_translation() const {
+        return block_<::bigip::model::gtm::ListenerDohServerSourceAddressTranslation>(
+            "source-address-translation", "gtm/listener-doh-server/source-address-translation");
+    }
 };
 
 /** The words of `context` of `gtm/listener-doh-server/profiles`. A field gives them as a bigip::model::Word. */
@@ -1060,6 +1261,62 @@ class ListenerDohServerProfile : public ::bigip::model::Typed<ListenerDohServerP
     }
 };
 
+/** The words of `type` of `gtm/listener-doh-server/source-address-translation`. A field gives them as a
+ * bigip::model::Word. */
+enum class ListenerDohServerSourceAddressTranslationType {
+    automap,     /**< `automap` */
+    snat,        /**< `snat` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ListenerDohServerSourceAddressTranslationType) noexcept {
+    return {{"automap", "snat", "none"}};
+}
+
+/**
+ * gtm/listener-doh-server/source-address-translation.
+ *
+ * Kind `gtm/listener-doh-server/source-address-translation`. Access: read.
+ */
+class ListenerDohServerSourceAddressTranslation
+    : public ::bigip::model::Typed<ListenerDohServerSourceAddressTranslation> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/listener-doh-server/source-address-translation";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ListenerDohServerSourceAddressTranslation(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ListenerDohServerSourceAddressTranslation>(::std::move(view), observation) {}
+    /** pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Snatpool> pool() const {
+        return link_<::bigip::model::ltm::Snatpool>("pool");
+    }
+    /** type. */
+    ::std::optional<::bigip::model::Word<ListenerDohServerSourceAddressTranslationType>> type() const {
+        return word_<ListenerDohServerSourceAddressTranslationType>("type");
+    }
+};
+
+/**
+ * gtm/listener/persist.
+ *
+ * Kind `gtm/listener/persist`. Access: read.
+ */
+class ListenerPersist : public ::bigip::model::Typed<ListenerPersist> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/listener/persist";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ListenerPersist(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ListenerPersist>(::std::move(view), observation) {}
+    /** default. Default: `no`. */
+    ::std::optional<bool> default_() const { return flag_("default"); }
+};
+
 /** The words of `context` of `gtm/listener/profiles`. A field gives them as a bigip::model::Word. */
 enum class ListenerProfileContext {
     all,         /**< `all` */
@@ -1089,6 +1346,42 @@ class ListenerProfile : public ::bigip::model::Typed<ListenerProfile> {
     /** context. Default: `all`. */
     ::std::optional<::bigip::model::Word<ListenerProfileContext>> context() const {
         return word_<ListenerProfileContext>("context");
+    }
+};
+
+/** The words of `type` of `gtm/listener/source-address-translation`. A field gives them as a bigip::model::Word. */
+enum class ListenerSourceAddressTranslationType {
+    automap,     /**< `automap` */
+    snat,        /**< `snat` */
+    none,        /**< `none` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ListenerSourceAddressTranslationType) noexcept {
+    return {{"automap", "snat", "none"}};
+}
+
+/**
+ * gtm/listener/source-address-translation.
+ *
+ * Kind `gtm/listener/source-address-translation`. Access: read.
+ */
+class ListenerSourceAddressTranslation : public ::bigip::model::Typed<ListenerSourceAddressTranslation> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/listener/source-address-translation";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ListenerSourceAddressTranslation(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ListenerSourceAddressTranslation>(::std::move(view), observation) {}
+    /** pool. */
+    ::bigip::model::Link<::bigip::model::ltm::Snatpool> pool() const {
+        return link_<::bigip::model::ltm::Snatpool>("pool");
+    }
+    /** type. Default: `none`. */
+    ::std::optional<::bigip::model::Word<ListenerSourceAddressTranslationType>> type() const {
+        return word_<ListenerSourceAddressTranslationType>("type");
     }
 };
 
@@ -3145,6 +3438,10 @@ class PoolA : public ::bigip::model::Typed<PoolA> {
     ::std::optional<bool> ratio() const { return flag_("ratio"); }
     /** require. */
     ::std::optional<::std::int64_t> require() const { return integer_("require"); }
+    /** metadata. */
+    ::bigip::model::Parts<::bigip::model::gtm::PoolAMetadata> metadata() const {
+        return block_map_<::bigip::model::gtm::PoolAMetadata>("metadata", "gtm/pool/a/metadata");
+    }
 };
 
 /**
@@ -3171,6 +3468,30 @@ class PoolAMember : public ::bigip::model::Typed<PoolAMember> {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** monitor. Default: `default`. */
     ::std::optional<::std::string> monitor() const { return text_("monitor"); }
+};
+
+/**
+ * gtm/pool/a/metadata.
+ *
+ * Kind `gtm/pool/a/metadata`. Access: read.
+ */
+class PoolAMetadata : public ::bigip::model::Typed<PoolAMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/pool/a/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolAMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolAMetadata>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** persist. Default: `true`. */
+    ::std::optional<bool> persist() const { return flag_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /** The words of `alternate-mode` of `gtm/pool/aaaa`. A field gives them as a bigip::model::Word. */
@@ -3356,6 +3677,10 @@ class PoolAaaa : public ::bigip::model::Typed<PoolAaaa> {
     ::std::optional<bool> ratio() const { return flag_("ratio"); }
     /** require. */
     ::std::optional<::std::int64_t> require() const { return integer_("require"); }
+    /** metadata. */
+    ::bigip::model::Parts<::bigip::model::gtm::PoolAaaaMetadata> metadata() const {
+        return block_map_<::bigip::model::gtm::PoolAaaaMetadata>("metadata", "gtm/pool/aaaa/metadata");
+    }
 };
 
 /**
@@ -3382,6 +3707,30 @@ class PoolAaaaMember : public ::bigip::model::Typed<PoolAaaaMember> {
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** monitor. Default: `default`. */
     ::std::optional<::std::string> monitor() const { return text_("monitor"); }
+};
+
+/**
+ * gtm/pool/aaaa/metadata.
+ *
+ * Kind `gtm/pool/aaaa/metadata`. Access: read.
+ */
+class PoolAaaaMetadata : public ::bigip::model::Typed<PoolAaaaMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/pool/aaaa/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolAaaaMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolAaaaMetadata>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** persist. Default: `true`. */
+    ::std::optional<bool> persist() const { return flag_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /** The words of `alternate-mode` of `gtm/pool/cname`. A field gives them as a bigip::model::Word. */
@@ -3538,6 +3887,10 @@ class PoolCname : public ::bigip::model::Typed<PoolCname> {
     }
     /** ratio. */
     ::std::optional<bool> ratio() const { return flag_("ratio"); }
+    /** metadata. */
+    ::bigip::model::Parts<::bigip::model::gtm::PoolCnameMetadata> metadata() const {
+        return block_map_<::bigip::model::gtm::PoolCnameMetadata>("metadata", "gtm/pool/cname/metadata");
+    }
 };
 
 /**
@@ -3562,6 +3915,30 @@ class PoolCnameMember : public ::bigip::model::Typed<PoolCnameMember> {
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * gtm/pool/cname/metadata.
+ *
+ * Kind `gtm/pool/cname/metadata`. Access: read.
+ */
+class PoolCnameMetadata : public ::bigip::model::Typed<PoolCnameMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/pool/cname/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolCnameMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolCnameMetadata>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** persist. Default: `true`. */
+    ::std::optional<bool> persist() const { return flag_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /** The words of `alternate-mode` of `gtm/pool/https`. A field gives them as a bigip::model::Word. */
@@ -3726,6 +4103,10 @@ class PoolHttps : public ::bigip::model::Typed<PoolHttps> {
     ::bigip::model::Parts<::bigip::model::gtm::PoolHttpsMember> members() const {
         return parts_<::bigip::model::gtm::PoolHttpsMember>("members", "gtm/pool/https/members");
     }
+    /** metadata. */
+    ::bigip::model::Parts<::bigip::model::gtm::PoolHttpsMetadata> metadata() const {
+        return block_map_<::bigip::model::gtm::PoolHttpsMetadata>("metadata", "gtm/pool/https/metadata");
+    }
 };
 
 /**
@@ -3750,6 +4131,30 @@ class PoolHttpsMember : public ::bigip::model::Typed<PoolHttpsMember> {
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * gtm/pool/https/metadata.
+ *
+ * Kind `gtm/pool/https/metadata`. Access: read.
+ */
+class PoolHttpsMetadata : public ::bigip::model::Typed<PoolHttpsMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/pool/https/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolHttpsMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolHttpsMetadata>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** persist. */
+    ::std::optional<bool> persist() const { return flag_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /** The words of `alternate-mode` of `gtm/pool/mx`. A field gives them as a bigip::model::Word. */
@@ -3908,6 +4313,10 @@ class PoolMx : public ::bigip::model::Typed<PoolMx> {
     }
     /** ratio. */
     ::std::optional<bool> ratio() const { return flag_("ratio"); }
+    /** metadata. */
+    ::bigip::model::Parts<::bigip::model::gtm::PoolMxMetadata> metadata() const {
+        return block_map_<::bigip::model::gtm::PoolMxMetadata>("metadata", "gtm/pool/mx/metadata");
+    }
 };
 
 /**
@@ -3932,6 +4341,30 @@ class PoolMxMember : public ::bigip::model::Typed<PoolMxMember> {
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * gtm/pool/mx/metadata.
+ *
+ * Kind `gtm/pool/mx/metadata`. Access: read.
+ */
+class PoolMxMetadata : public ::bigip::model::Typed<PoolMxMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/pool/mx/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolMxMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolMxMetadata>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** persist. Default: `true`. */
+    ::std::optional<bool> persist() const { return flag_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /** The words of `alternate-mode` of `gtm/pool/naptr`. A field gives them as a bigip::model::Word. */
@@ -4090,6 +4523,10 @@ class PoolNaptr : public ::bigip::model::Typed<PoolNaptr> {
     }
     /** ratio. */
     ::std::optional<bool> ratio() const { return flag_("ratio"); }
+    /** metadata. */
+    ::bigip::model::Parts<::bigip::model::gtm::PoolNaptrMetadata> metadata() const {
+        return block_map_<::bigip::model::gtm::PoolNaptrMetadata>("metadata", "gtm/pool/naptr/metadata");
+    }
 };
 
 /**
@@ -4114,6 +4551,30 @@ class PoolNaptrMember : public ::bigip::model::Typed<PoolNaptrMember> {
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * gtm/pool/naptr/metadata.
+ *
+ * Kind `gtm/pool/naptr/metadata`. Access: read.
+ */
+class PoolNaptrMetadata : public ::bigip::model::Typed<PoolNaptrMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/pool/naptr/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolNaptrMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolNaptrMetadata>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** persist. Default: `true`. */
+    ::std::optional<bool> persist() const { return flag_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /** The words of `alternate-mode` of `gtm/pool/srv`. A field gives them as a bigip::model::Word. */
@@ -4272,6 +4733,10 @@ class PoolSrv : public ::bigip::model::Typed<PoolSrv> {
     }
     /** ratio. */
     ::std::optional<bool> ratio() const { return flag_("ratio"); }
+    /** metadata. */
+    ::bigip::model::Parts<::bigip::model::gtm::PoolSrvMetadata> metadata() const {
+        return block_map_<::bigip::model::gtm::PoolSrvMetadata>("metadata", "gtm/pool/srv/metadata");
+    }
 };
 
 /**
@@ -4296,6 +4761,30 @@ class PoolSrvMember : public ::bigip::model::Typed<PoolSrvMember> {
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * gtm/pool/srv/metadata.
+ *
+ * Kind `gtm/pool/srv/metadata`. Access: read.
+ */
+class PoolSrvMetadata : public ::bigip::model::Typed<PoolSrvMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/pool/srv/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolSrvMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolSrvMetadata>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** persist. Default: `true`. */
+    ::std::optional<bool> persist() const { return flag_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /** The words of `alternate-mode` of `gtm/pool/svcb`. A field gives them as a bigip::model::Word. */
@@ -4460,6 +4949,10 @@ class PoolSvcb : public ::bigip::model::Typed<PoolSvcb> {
     ::bigip::model::Parts<::bigip::model::gtm::PoolSvcbMember> members() const {
         return parts_<::bigip::model::gtm::PoolSvcbMember>("members", "gtm/pool/svcb/members");
     }
+    /** metadata. */
+    ::bigip::model::Parts<::bigip::model::gtm::PoolSvcbMetadata> metadata() const {
+        return block_map_<::bigip::model::gtm::PoolSvcbMetadata>("metadata", "gtm/pool/svcb/metadata");
+    }
 };
 
 /**
@@ -4484,6 +4977,30 @@ class PoolSvcbMember : public ::bigip::model::Typed<PoolSvcbMember> {
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * gtm/pool/svcb/metadata.
+ *
+ * Kind `gtm/pool/svcb/metadata`. Access: read.
+ */
+class PoolSvcbMetadata : public ::bigip::model::Typed<PoolSvcbMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/pool/svcb/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PoolSvcbMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PoolSvcbMetadata>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** persist. */
+    ::std::optional<bool> persist() const { return flag_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /** The words of `load-balancing-mode` of `gtm/prober-pool`. A field gives them as a bigip::model::Word. */
@@ -4652,6 +5169,30 @@ class Region : public ::bigip::model::Typed<Region> {
     }
     /** state. */
     ::std::optional<::std::string> state() const { return text_("state"); }
+    /** region-members. */
+    ::bigip::model::Block<::bigip::model::gtm::RegionRegionMembers> region_members() const {
+        return block_<::bigip::model::gtm::RegionRegionMembers>("region-members", "gtm/region/region-members");
+    }
+};
+
+/**
+ * gtm/region/region-members.
+ *
+ * Kind `gtm/region/region-members`. Access: read.
+ */
+class RegionRegionMembers : public ::bigip::model::Typed<RegionRegionMembers> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/region/region-members";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RegionRegionMembers(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RegionRegionMembers>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
 };
 
 /**
@@ -4684,6 +5225,10 @@ class Rule : public ::bigip::model::Typed<Rule> {
     }
     /** when. */
     ::std::optional<::std::string> when() const { return text_("when"); }
+    /** metadata. */
+    ::bigip::model::Parts<::bigip::model::gtm::RuleMetadata> metadata() const {
+        return block_map_<::bigip::model::gtm::RuleMetadata>("metadata", "gtm/rule/metadata");
+    }
 };
 
 /**
@@ -4750,6 +5295,30 @@ class RuleEdit : public ::bigip::model::Edit {
         unset_("when");
         return *this;
     }
+};
+
+/**
+ * gtm/rule/metadata.
+ *
+ * Kind `gtm/rule/metadata`. Access: read.
+ */
+class RuleMetadata : public ::bigip::model::Typed<RuleMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/rule/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RuleMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RuleMetadata>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** persist. Default: `true`. */
+    ::std::optional<bool> persist() const { return flag_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /** The words of `link-discovery` of `gtm/server`. A field gives them as a bigip::model::Word. */
@@ -4903,6 +5472,42 @@ class Server : public ::bigip::model::Typed<Server> {
     ::std::optional<::std::vector<::std::string>> of() const { return list_<::std::string>("of"); }
     /** require. */
     ::std::optional<::std::int64_t> require() const { return integer_("require"); }
+    /** addresses. */
+    ::bigip::model::Block<::bigip::model::gtm::ServerAddresses> addresses() const {
+        return block_<::bigip::model::gtm::ServerAddresses>("addresses", "gtm/server/addresses");
+    }
+    /** metadata. */
+    ::bigip::model::Parts<::bigip::model::gtm::ServerMetadata> metadata() const {
+        return block_map_<::bigip::model::gtm::ServerMetadata>("metadata", "gtm/server/metadata");
+    }
+};
+
+/**
+ * gtm/server/addresses.
+ *
+ * Kind `gtm/server/addresses`. Access: read.
+ */
+class ServerAddresses : public ::bigip::model::Typed<ServerAddresses> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/server/addresses";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ServerAddresses(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ServerAddresses>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** description. */
+    ::std::optional<::std::string> description() const { return text_("description"); }
+    /** device-name. */
+    ::std::optional<::std::string> device_name() const { return text_("device-name"); }
+    /** explicit-link-name. */
+    ::std::optional<::std::string> explicit_link_name() const { return text_("explicit-link-name"); }
+    /** translation. */
+    ::std::optional<::std::string> translation() const { return text_("translation"); }
 };
 
 /**
@@ -4923,6 +5528,30 @@ class ServerDevice : public ::bigip::model::Typed<ServerDevice> {
     ::std::optional<::std::string> addresses() const { return text_("addresses"); }
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
+};
+
+/**
+ * gtm/server/metadata.
+ *
+ * Kind `gtm/server/metadata`. Access: read.
+ */
+class ServerMetadata : public ::bigip::model::Typed<ServerMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/server/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ServerMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ServerMetadata>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** persist. Default: `true`. */
+    ::std::optional<bool> persist() const { return flag_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /**
@@ -4975,6 +5604,11 @@ class ServerVirtualServer : public ::bigip::model::Typed<ServerVirtualServer> {
     ::std::optional<::bigip::Address> translation_address() const { return address_("translation-address"); }
     /** translation-port. Default: `0`. */
     ::std::optional<::std::int64_t> translation_port() const { return integer_("translation-port"); }
+    /** depends-on. */
+    ::bigip::model::Parts<::bigip::model::gtm::ServerVirtualServerDependsOn> depends_on() const {
+        return block_map_<::bigip::model::gtm::ServerVirtualServerDependsOn>("depends-on",
+                                                                             "gtm/server/virtual-servers/depends-on");
+    }
     /** from. */
     ::std::optional<::std::vector<::std::string>> from() const { return list_<::std::string>("from"); }
     /** min. */
@@ -4983,6 +5617,26 @@ class ServerVirtualServer : public ::bigip::model::Typed<ServerVirtualServer> {
     ::std::optional<::std::vector<::std::string>> of() const { return list_<::std::string>("of"); }
     /** require. */
     ::std::optional<::std::int64_t> require() const { return integer_("require"); }
+};
+
+/**
+ * gtm/server/virtual-servers/depends-on.
+ *
+ * Kind `gtm/server/virtual-servers/depends-on`. Access: read.
+ */
+class ServerVirtualServerDependsOn : public ::bigip::model::Typed<ServerVirtualServerDependsOn> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/server/virtual-servers/depends-on";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ServerVirtualServerDependsOn(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ServerVirtualServerDependsOn>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
 };
 
 /**
@@ -5125,10 +5779,42 @@ class WideipA : public ::bigip::model::Typed<WideipA> {
     ::std::optional<bool> topology_prefer_edns0_client_subnet() const {
         return flag_("topology-prefer-edns0-client-subnet");
     }
+    /** metadata. */
+    ::bigip::model::Parts<::bigip::model::gtm::WideipAMetadata> metadata() const {
+        return block_map_<::bigip::model::gtm::WideipAMetadata>("metadata", "gtm/wideip/a/metadata");
+    }
+    /** pools-cname. */
+    ::bigip::model::Parts<::bigip::model::gtm::WideipAPoolsCname> pools_cname() const {
+        return block_map_<::bigip::model::gtm::WideipAPoolsCname>("pools-cname", "gtm/wideip/a/pools-cname");
+    }
     /** pools. */
     ::bigip::model::Parts<::bigip::model::gtm::WideipAPool> pools() const {
         return parts_<::bigip::model::gtm::WideipAPool>("pools", "gtm/wideip/a/pools");
     }
+};
+
+/**
+ * gtm/wideip/a/metadata.
+ *
+ * Kind `gtm/wideip/a/metadata`. Access: read.
+ */
+class WideipAMetadata : public ::bigip::model::Typed<WideipAMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/a/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipAMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipAMetadata>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** persist. Default: `true`. */
+    ::std::optional<bool> persist() const { return flag_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /**
@@ -5149,6 +5835,32 @@ class WideipAPool : public ::bigip::model::Typed<WideipAPool> {
     ::std::optional<::std::int64_t> order() const { return integer_("order"); }
     /** ratio. */
     ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+};
+
+/**
+ * gtm/wideip/a/pools-cname.
+ *
+ * Kind `gtm/wideip/a/pools-cname`. Access: read.
+ */
+class WideipAPoolsCname : public ::bigip::model::Typed<WideipAPoolsCname> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/a/pools-cname";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipAPoolsCname(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipAPoolsCname>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** order. */
+    ::std::optional<::std::int64_t> order() const { return integer_("order"); }
+    /** ratio. Default: `1`. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+    /** type. */
+    ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
 /** The words of `failure-rcode` of `gtm/wideip/aaaa`. A field gives them as a bigip::model::Word. */
@@ -5249,10 +5961,42 @@ class WideipAaaa : public ::bigip::model::Typed<WideipAaaa> {
     ::std::optional<bool> topology_prefer_edns0_client_subnet() const {
         return flag_("topology-prefer-edns0-client-subnet");
     }
+    /** metadata. */
+    ::bigip::model::Parts<::bigip::model::gtm::WideipAaaaMetadata> metadata() const {
+        return block_map_<::bigip::model::gtm::WideipAaaaMetadata>("metadata", "gtm/wideip/aaaa/metadata");
+    }
+    /** pools-cname. */
+    ::bigip::model::Parts<::bigip::model::gtm::WideipAaaaPoolsCname> pools_cname() const {
+        return block_map_<::bigip::model::gtm::WideipAaaaPoolsCname>("pools-cname", "gtm/wideip/aaaa/pools-cname");
+    }
     /** pools. */
     ::bigip::model::Parts<::bigip::model::gtm::WideipAaaaPool> pools() const {
         return parts_<::bigip::model::gtm::WideipAaaaPool>("pools", "gtm/wideip/aaaa/pools");
     }
+};
+
+/**
+ * gtm/wideip/aaaa/metadata.
+ *
+ * Kind `gtm/wideip/aaaa/metadata`. Access: read.
+ */
+class WideipAaaaMetadata : public ::bigip::model::Typed<WideipAaaaMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/aaaa/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipAaaaMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipAaaaMetadata>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** persist. Default: `true`. */
+    ::std::optional<bool> persist() const { return flag_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /**
@@ -5273,6 +6017,32 @@ class WideipAaaaPool : public ::bigip::model::Typed<WideipAaaaPool> {
     ::std::optional<::std::int64_t> order() const { return integer_("order"); }
     /** ratio. */
     ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+};
+
+/**
+ * gtm/wideip/aaaa/pools-cname.
+ *
+ * Kind `gtm/wideip/aaaa/pools-cname`. Access: read.
+ */
+class WideipAaaaPoolsCname : public ::bigip::model::Typed<WideipAaaaPoolsCname> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/aaaa/pools-cname";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipAaaaPoolsCname(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipAaaaPoolsCname>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** order. */
+    ::std::optional<::std::int64_t> order() const { return integer_("order"); }
+    /** ratio. Default: `1`. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+    /** type. */
+    ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
 /** The words of `failure-rcode` of `gtm/wideip/cname`. A field gives them as a bigip::model::Word. */
@@ -5373,10 +6143,38 @@ class WideipCname : public ::bigip::model::Typed<WideipCname> {
     ::std::optional<bool> topology_prefer_edns0_client_subnet() const {
         return flag_("topology-prefer-edns0-client-subnet");
     }
+    /** metadata. */
+    ::bigip::model::Parts<::bigip::model::gtm::WideipCnameMetadata> metadata() const {
+        return block_map_<::bigip::model::gtm::WideipCnameMetadata>("metadata", "gtm/wideip/cname/metadata");
+    }
     /** pools. */
     ::bigip::model::Parts<::bigip::model::gtm::WideipCnamePool> pools() const {
         return parts_<::bigip::model::gtm::WideipCnamePool>("pools", "gtm/wideip/cname/pools");
     }
+};
+
+/**
+ * gtm/wideip/cname/metadata.
+ *
+ * Kind `gtm/wideip/cname/metadata`. Access: read.
+ */
+class WideipCnameMetadata : public ::bigip::model::Typed<WideipCnameMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/cname/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipCnameMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipCnameMetadata>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** persist. Default: `true`. */
+    ::std::optional<bool> persist() const { return flag_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /**
@@ -5501,10 +6299,34 @@ class WideipHttps : public ::bigip::model::Typed<WideipHttps> {
     }
     /** ttl-persistence. */
     ::std::optional<::std::int64_t> ttl_persistence() const { return integer_("ttl-persistence"); }
+    /** metadata. */
+    ::bigip::model::Parts<::bigip::model::gtm::WideipHttpsMetadata> metadata() const {
+        return block_map_<::bigip::model::gtm::WideipHttpsMetadata>("metadata", "gtm/wideip/https/metadata");
+    }
     /** pools. */
     ::bigip::model::Parts<::bigip::model::gtm::WideipHttpsPool> pools() const {
         return parts_<::bigip::model::gtm::WideipHttpsPool>("pools", "gtm/wideip/https/pools");
     }
+};
+
+/**
+ * gtm/wideip/https/metadata.
+ *
+ * Kind `gtm/wideip/https/metadata`. Access: read.
+ */
+class WideipHttpsMetadata : public ::bigip::model::Typed<WideipHttpsMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/https/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipHttpsMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipHttpsMetadata>(::std::move(view), observation) {}
+    /** persist. */
+    ::std::optional<bool> persist() const { return flag_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /**
@@ -5625,10 +6447,42 @@ class WideipMx : public ::bigip::model::Typed<WideipMx> {
     ::std::optional<bool> topology_prefer_edns0_client_subnet() const {
         return flag_("topology-prefer-edns0-client-subnet");
     }
+    /** metadata. */
+    ::bigip::model::Parts<::bigip::model::gtm::WideipMxMetadata> metadata() const {
+        return block_map_<::bigip::model::gtm::WideipMxMetadata>("metadata", "gtm/wideip/mx/metadata");
+    }
+    /** pools-cname. */
+    ::bigip::model::Parts<::bigip::model::gtm::WideipMxPoolsCname> pools_cname() const {
+        return block_map_<::bigip::model::gtm::WideipMxPoolsCname>("pools-cname", "gtm/wideip/mx/pools-cname");
+    }
     /** pools. */
     ::bigip::model::Parts<::bigip::model::gtm::WideipMxPool> pools() const {
         return parts_<::bigip::model::gtm::WideipMxPool>("pools", "gtm/wideip/mx/pools");
     }
+};
+
+/**
+ * gtm/wideip/mx/metadata.
+ *
+ * Kind `gtm/wideip/mx/metadata`. Access: read.
+ */
+class WideipMxMetadata : public ::bigip::model::Typed<WideipMxMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/mx/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipMxMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipMxMetadata>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** persist. Default: `true`. */
+    ::std::optional<bool> persist() const { return flag_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /**
@@ -5649,6 +6503,32 @@ class WideipMxPool : public ::bigip::model::Typed<WideipMxPool> {
     ::std::optional<::std::int64_t> order() const { return integer_("order"); }
     /** ratio. */
     ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+};
+
+/**
+ * gtm/wideip/mx/pools-cname.
+ *
+ * Kind `gtm/wideip/mx/pools-cname`. Access: read.
+ */
+class WideipMxPoolsCname : public ::bigip::model::Typed<WideipMxPoolsCname> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/mx/pools-cname";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipMxPoolsCname(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipMxPoolsCname>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** order. */
+    ::std::optional<::std::int64_t> order() const { return integer_("order"); }
+    /** ratio. Default: `1`. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+    /** type. */
+    ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
 /** The words of `failure-rcode` of `gtm/wideip/naptr`. A field gives them as a bigip::model::Word. */
@@ -5749,10 +6629,42 @@ class WideipNaptr : public ::bigip::model::Typed<WideipNaptr> {
     ::std::optional<bool> topology_prefer_edns0_client_subnet() const {
         return flag_("topology-prefer-edns0-client-subnet");
     }
+    /** metadata. */
+    ::bigip::model::Parts<::bigip::model::gtm::WideipNaptrMetadata> metadata() const {
+        return block_map_<::bigip::model::gtm::WideipNaptrMetadata>("metadata", "gtm/wideip/naptr/metadata");
+    }
+    /** pools-cname. */
+    ::bigip::model::Parts<::bigip::model::gtm::WideipNaptrPoolsCname> pools_cname() const {
+        return block_map_<::bigip::model::gtm::WideipNaptrPoolsCname>("pools-cname", "gtm/wideip/naptr/pools-cname");
+    }
     /** pools. */
     ::bigip::model::Parts<::bigip::model::gtm::WideipNaptrPool> pools() const {
         return parts_<::bigip::model::gtm::WideipNaptrPool>("pools", "gtm/wideip/naptr/pools");
     }
+};
+
+/**
+ * gtm/wideip/naptr/metadata.
+ *
+ * Kind `gtm/wideip/naptr/metadata`. Access: read.
+ */
+class WideipNaptrMetadata : public ::bigip::model::Typed<WideipNaptrMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/naptr/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipNaptrMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipNaptrMetadata>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** persist. Default: `true`. */
+    ::std::optional<bool> persist() const { return flag_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /**
@@ -5773,6 +6685,32 @@ class WideipNaptrPool : public ::bigip::model::Typed<WideipNaptrPool> {
     ::std::optional<::std::int64_t> order() const { return integer_("order"); }
     /** ratio. */
     ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+};
+
+/**
+ * gtm/wideip/naptr/pools-cname.
+ *
+ * Kind `gtm/wideip/naptr/pools-cname`. Access: read.
+ */
+class WideipNaptrPoolsCname : public ::bigip::model::Typed<WideipNaptrPoolsCname> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/naptr/pools-cname";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipNaptrPoolsCname(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipNaptrPoolsCname>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** order. */
+    ::std::optional<::std::int64_t> order() const { return integer_("order"); }
+    /** ratio. Default: `1`. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+    /** type. */
+    ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
 /** The words of `failure-rcode` of `gtm/wideip/srv`. A field gives them as a bigip::model::Word. */
@@ -5873,10 +6811,42 @@ class WideipSrv : public ::bigip::model::Typed<WideipSrv> {
     ::std::optional<bool> topology_prefer_edns0_client_subnet() const {
         return flag_("topology-prefer-edns0-client-subnet");
     }
+    /** metadata. */
+    ::bigip::model::Parts<::bigip::model::gtm::WideipSrvMetadata> metadata() const {
+        return block_map_<::bigip::model::gtm::WideipSrvMetadata>("metadata", "gtm/wideip/srv/metadata");
+    }
+    /** pools-cname. */
+    ::bigip::model::Parts<::bigip::model::gtm::WideipSrvPoolsCname> pools_cname() const {
+        return block_map_<::bigip::model::gtm::WideipSrvPoolsCname>("pools-cname", "gtm/wideip/srv/pools-cname");
+    }
     /** pools. */
     ::bigip::model::Parts<::bigip::model::gtm::WideipSrvPool> pools() const {
         return parts_<::bigip::model::gtm::WideipSrvPool>("pools", "gtm/wideip/srv/pools");
     }
+};
+
+/**
+ * gtm/wideip/srv/metadata.
+ *
+ * Kind `gtm/wideip/srv/metadata`. Access: read.
+ */
+class WideipSrvMetadata : public ::bigip::model::Typed<WideipSrvMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/srv/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipSrvMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipSrvMetadata>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** persist. Default: `true`. */
+    ::std::optional<bool> persist() const { return flag_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /**
@@ -5897,6 +6867,32 @@ class WideipSrvPool : public ::bigip::model::Typed<WideipSrvPool> {
     ::std::optional<::std::int64_t> order() const { return integer_("order"); }
     /** ratio. */
     ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+};
+
+/**
+ * gtm/wideip/srv/pools-cname.
+ *
+ * Kind `gtm/wideip/srv/pools-cname`. Access: read.
+ */
+class WideipSrvPoolsCname : public ::bigip::model::Typed<WideipSrvPoolsCname> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/srv/pools-cname";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipSrvPoolsCname(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipSrvPoolsCname>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** order. */
+    ::std::optional<::std::int64_t> order() const { return integer_("order"); }
+    /** ratio. Default: `1`. */
+    ::std::optional<::std::int64_t> ratio() const { return integer_("ratio"); }
+    /** type. */
+    ::std::optional<::std::string> type() const { return text_("type"); }
 };
 
 /** The words of `failure-rcode` of `gtm/wideip/svcb`. A field gives them as a bigip::model::Word. */
@@ -6001,10 +6997,34 @@ class WideipSvcb : public ::bigip::model::Typed<WideipSvcb> {
     }
     /** ttl-persistence. */
     ::std::optional<::std::int64_t> ttl_persistence() const { return integer_("ttl-persistence"); }
+    /** metadata. */
+    ::bigip::model::Parts<::bigip::model::gtm::WideipSvcbMetadata> metadata() const {
+        return block_map_<::bigip::model::gtm::WideipSvcbMetadata>("metadata", "gtm/wideip/svcb/metadata");
+    }
     /** pools. */
     ::bigip::model::Parts<::bigip::model::gtm::WideipSvcbPool> pools() const {
         return parts_<::bigip::model::gtm::WideipSvcbPool>("pools", "gtm/wideip/svcb/pools");
     }
+};
+
+/**
+ * gtm/wideip/svcb/metadata.
+ *
+ * Kind `gtm/wideip/svcb/metadata`. Access: read.
+ */
+class WideipSvcbMetadata : public ::bigip::model::Typed<WideipSvcbMetadata> {
+  public:
+    /** The kind. */
+    static constexpr ::std::string_view kind = "gtm/wideip/svcb/metadata";
+    /** What a program can do with the objects of the kind. */
+    static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WideipSvcbMetadata(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WideipSvcbMetadata>(::std::move(view), observation) {}
+    /** persist. */
+    ::std::optional<bool> persist() const { return flag_("persist"); }
+    /** value. */
+    ::std::optional<::std::string> value() const { return text_("value"); }
 };
 
 /**

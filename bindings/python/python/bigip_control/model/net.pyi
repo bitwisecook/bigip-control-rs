@@ -58,6 +58,33 @@ class AddressList(Object):
     @property
     def fqdns(self) -> tuple[str, ...] | None:
         """fqdns."""
+    @property
+    def address_lists(self) -> Mapping[str, AddressListAddressList]:
+        """address-lists."""
+    @property
+    def addresses(self) -> Mapping[str, AddressListAddress]:
+        """addresses."""
+    @property
+    def geo(self) -> Mapping[str, AddressListGeo]:
+        """geo."""
+
+class AddressListAddressList(Object):
+    """net/address-list/address-lists.
+
+    Kind ``net/address-list/address-lists``. Access: read.
+    """
+
+class AddressListAddress(Object):
+    """net/address-list/addresses.
+
+    Kind ``net/address-list/addresses``. Access: read.
+    """
+
+class AddressListGeo(Object):
+    """net/address-list/geo.
+
+    Kind ``net/address-list/geo``. Access: read.
+    """
 
 class ArpLinks(ObjectLinks):
     """The state of each link of a ``net/arp``."""
@@ -154,6 +181,50 @@ class BwcPolicy(Object):
         """tm-partition."""
     @property
     def traffic_priority_map(self) -> str | None:
+        """traffic-priority-map."""
+    @property
+    def categories(self) -> Mapping[str, BwcPolicyCategory]:
+        """categories."""
+
+class BwcPolicyCategoryLinks(ObjectLinks):
+    """The state of each link of a ``net/bwc/policy/categories``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def traffic_priority_map(self) -> Link[BwcPriorityGroup]:
+        """traffic-priority-map."""
+
+class BwcPolicyCategory(Object):
+    """net/bwc/policy/categories.
+
+    Kind ``net/bwc/policy/categories``. Access: read.
+    """
+
+    @property
+    def links(self) -> BwcPolicyCategoryLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def ip_tos(self) -> int | str | None:
+        """ip-tos. Default: ``255``."""
+    @property
+    def link_qos(self) -> int | str | None:
+        """link-qos. Default: ``255``."""
+    @property
+    def max_cat_rate(self) -> int | None:
+        """max-cat-rate."""
+    @property
+    def max_cat_rate_percentage(self) -> int | None:
+        """max-cat-rate-percentage."""
+    @property
+    def traffic_priority_map(self) -> BwcPriorityGroup | None:
         """traffic-priority-map."""
 
 class BwcPriorityGroupLinks(ObjectLinks):
@@ -255,6 +326,19 @@ class BwcTrafficGroup(Object):
     @property
     def dynamic(self) -> str | None:
         """dynamic."""
+    @property
+    def priority_classes(self) -> Mapping[str, BwcTrafficGroupPriorityClass]:
+        """priority-classes."""
+
+class BwcTrafficGroupPriorityClass(Object):
+    """net/bwc/traffic-group/priority-classes.
+
+    Kind ``net/bwc/traffic-group/priority-classes``. Access: read.
+    """
+
+    @property
+    def weight_percentage(self) -> int | None:
+        """weight-percentage."""
 
 class CloneStats(Object):
     """net/clone-stats.
@@ -292,6 +376,19 @@ class Cmetrics(Object):
     @property
     def tmm(self) -> int | None:
         """tmm."""
+    @property
+    def api_raw_values(self) -> CmetricsApiRawValues | None:
+        """api-raw-values."""
+
+class CmetricsApiRawValues(Object):
+    """net/cmetrics/api-raw-values.
+
+    Kind ``net/cmetrics/api-raw-values``. Access: read.
+    """
+
+    @property
+    def api_anonymous(self) -> str | None:
+        """api-anonymous."""
 
 class CosGlobalSettingsPrecedence(Word):
     """The words of ``CosGlobalSettings.precedence``."""
@@ -549,6 +646,25 @@ class DnsResolver(Object):
     @property
     def qname_minimisation(self) -> DnsResolverQnameMinimisation | None:
         """qname-minimisation. Default: ``no``."""
+    @property
+    def forward_zones(self) -> Mapping[str, DnsResolverForwardZone]:
+        """forward-zones."""
+
+class DnsResolverForwardZone(Object):
+    """net/dns-resolver/forward-zones.
+
+    Kind ``net/dns-resolver/forward-zones``. Access: read.
+    """
+
+    @property
+    def nameservers(self) -> Mapping[str, DnsResolverForwardZoneNameserver]:
+        """nameservers."""
+
+class DnsResolverForwardZoneNameserver(Object):
+    """net/dns-resolver/forward-zones/nameservers.
+
+    Kind ``net/dns-resolver/forward-zones/nameservers``. Access: read.
+    """
 
 class DnsValidatingResolverAnswerDefaultZones(Word):
     """The words of ``DnsValidatingResolver.answer_default_zones``."""
@@ -789,6 +905,44 @@ class FdbVlan(Object):
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def records(self) -> Mapping[str, FdbVlanRecord]:
+        """records."""
+
+class FdbVlanRecordLinks(ObjectLinks):
+    """The state of each link of a ``net/fdb/vlan/records``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+    @property
+    def interface(self) -> Link[Interface]:
+        """interface."""
+    @property
+    def trunk(self) -> Link[Trunk]:
+        """trunk."""
+
+class FdbVlanRecord(Object):
+    """net/fdb/vlan/records.
+
+    Kind ``net/fdb/vlan/records``. Access: read.
+    """
+
+    @property
+    def links(self) -> FdbVlanRecordLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def interface(self) -> Interface | None:
+        """interface."""
+    @property
+    def trunk(self) -> Trunk | None:
+        """trunk."""
 
 class IkeEvtStat(Object):
     """net/ike-evt-stat.
@@ -986,6 +1140,9 @@ class Interface(Object):
     @property
     def span_mode(self) -> bool | None:
         """span-mode."""
+    @property
+    def sflow(self) -> InterfaceSflow | None:
+        """sflow."""
 
 class InterfaceCos(Object):
     """net/interface-cos.
@@ -998,6 +1155,19 @@ class InterfaceDdm(Object):
 
     Kind ``net/interface-ddm``. Access: refer.
     """
+
+class InterfaceSflow(Object):
+    """net/interface/sflow.
+
+    Kind ``net/interface/sflow``. Access: read.
+    """
+
+    @property
+    def poll_interval(self) -> int | None:
+        """poll-interval. Default: ``0``."""
+    @property
+    def poll_interval_global(self) -> bool | None:
+        """poll-interval-global. Default: ``yes``."""
 
 class IpsecStat(Object):
     """net/ipsec-stat.
@@ -1466,6 +1636,19 @@ class IpsecIkeSa(Object):
     @property
     def traffic_selector(self) -> IpsecTrafficSelector | None:
         """traffic-selector."""
+    @property
+    def api_raw_values(self) -> IpsecIkeSaApiRawValues | None:
+        """api-raw-values."""
+
+class IpsecIkeSaApiRawValues(Object):
+    """net/ipsec/ike-sa/api-raw-values.
+
+    Kind ``net/ipsec/ike-sa/api-raw-values``. Access: read.
+    """
+
+    @property
+    def api_anonymous(self) -> str | None:
+        """api-anonymous."""
 
 class IpsecIpsecPolicyIkePhase2AuthAlgorithm(Word):
     """The words of ``IpsecIpsecPolicy.ike_phase2_auth_algorithm``."""
@@ -1643,6 +1826,19 @@ class IpsecIpsecSa(Object):
     @property
     def traffic_selector(self) -> IpsecTrafficSelector | None:
         """traffic-selector."""
+    @property
+    def api_raw_values(self) -> IpsecIpsecSaApiRawValues | None:
+        """api-raw-values."""
+
+class IpsecIpsecSaApiRawValues(Object):
+    """net/ipsec/ipsec-sa/api-raw-values.
+
+    Kind ``net/ipsec/ipsec-sa/api-raw-values``. Access: read.
+    """
+
+    @property
+    def api_anonymous(self) -> str | None:
+        """api-anonymous."""
 
 class IpsecManualSecurityAssociationEncryptAlgorithm(Word):
     """The words of ``IpsecManualSecurityAssociation.encrypt_algorithm``."""
@@ -2090,6 +2286,24 @@ class PortList(Object):
     @property
     def description(self) -> str | None:
         """description."""
+    @property
+    def port_lists(self) -> Mapping[str, PortListPortList]:
+        """port-lists."""
+    @property
+    def ports(self) -> Mapping[str, PortListPort]:
+        """ports."""
+
+class PortListPortList(Object):
+    """net/port-list/port-lists.
+
+    Kind ``net/port-list/port-lists``. Access: read.
+    """
+
+class PortListPort(Object):
+    """net/port-list/ports.
+
+    Kind ``net/port-list/ports``. Access: read.
+    """
 
 class PortMirrorLinks(ObjectLinks):
     """The state of each link of a ``net/port-mirror``."""
@@ -2618,6 +2832,372 @@ class RouteDomainFwActive(Object):
     @property
     def virtual_server(self) -> str | None:
         """virtual-server."""
+    @property
+    def destination(self) -> RouteDomainFwActiveDestination | None:
+        """destination."""
+    @property
+    def source(self) -> RouteDomainFwActiveSource | None:
+        """source."""
+    @property
+    def icmp(self) -> Mapping[str, RouteDomainFwActiveIcmp]:
+        """icmp."""
+
+class RouteDomainFwActiveDestinationLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-active/destination``."""
+
+    @property
+    def address_lists(
+        self,
+    ) -> tuple[Link[AddressList | _security.FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> tuple[Link[PortList | _security.FirewallPortList], ...]:
+        """port-lists."""
+
+class RouteDomainFwActiveDestination(Object):
+    """net/route-domain/fw-active/destination.
+
+    Kind ``net/route-domain/fw-active/destination``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwActiveDestinationLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[AddressList | _security.FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[PortList | _security.FirewallPortList]:
+        """port-lists."""
+    @property
+    def addresses(self) -> Mapping[str, RouteDomainFwActiveDestinationAddress]:
+        """addresses."""
+    @property
+    def fqdns(self) -> Mapping[str, RouteDomainFwActiveDestinationFqdns]:
+        """fqdns."""
+    @property
+    def geo(self) -> Mapping[str, RouteDomainFwActiveDestinationGeo]:
+        """geo."""
+    @property
+    def ports(self) -> Mapping[str, RouteDomainFwActiveDestinationPort]:
+        """ports."""
+
+class RouteDomainFwActiveDestinationAddressLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-active/destination/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwActiveDestinationAddress(Object):
+    """net/route-domain/fw-active/destination/addresses.
+
+    Kind ``net/route-domain/fw-active/destination/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwActiveDestinationAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwActiveDestinationFqdnsLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-active/destination/fqdns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwActiveDestinationFqdns(Object):
+    """net/route-domain/fw-active/destination/fqdns.
+
+    Kind ``net/route-domain/fw-active/destination/fqdns``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwActiveDestinationFqdnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwActiveDestinationGeoLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-active/destination/geo``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwActiveDestinationGeo(Object):
+    """net/route-domain/fw-active/destination/geo.
+
+    Kind ``net/route-domain/fw-active/destination/geo``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwActiveDestinationGeoLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwActiveDestinationPortLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-active/destination/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwActiveDestinationPort(Object):
+    """net/route-domain/fw-active/destination/ports.
+
+    Kind ``net/route-domain/fw-active/destination/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwActiveDestinationPortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwActiveIcmpLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-active/icmp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwActiveIcmp(Object):
+    """net/route-domain/fw-active/icmp.
+
+    Kind ``net/route-domain/fw-active/icmp``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwActiveIcmpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwActiveSourceLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-active/source``."""
+
+    @property
+    def address_lists(
+        self,
+    ) -> tuple[Link[AddressList | _security.FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> tuple[Link[PortList | _security.FirewallPortList], ...]:
+        """port-lists."""
+    @property
+    def vlans(self) -> tuple[Link[TunnelsTunnel | Vlan | VlanGroup], ...]:
+        """vlans."""
+
+class RouteDomainFwActiveSource(Object):
+    """net/route-domain/fw-active/source.
+
+    Kind ``net/route-domain/fw-active/source``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwActiveSourceLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[AddressList | _security.FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[PortList | _security.FirewallPortList]:
+        """port-lists."""
+    @property
+    def vlans(self) -> Links[TunnelsTunnel | Vlan | VlanGroup]:
+        """vlans."""
+    @property
+    def addresses(self) -> Mapping[str, RouteDomainFwActiveSourceAddress]:
+        """addresses."""
+    @property
+    def fqdns(self) -> Mapping[str, RouteDomainFwActiveSourceFqdns]:
+        """fqdns."""
+    @property
+    def geo(self) -> Mapping[str, RouteDomainFwActiveSourceGeo]:
+        """geo."""
+    @property
+    def ports(self) -> Mapping[str, RouteDomainFwActiveSourcePort]:
+        """ports."""
+    @property
+    def identity(self) -> RouteDomainFwActiveSourceIdentity | None:
+        """identity."""
+
+class RouteDomainFwActiveSourceAddressLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-active/source/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwActiveSourceAddress(Object):
+    """net/route-domain/fw-active/source/addresses.
+
+    Kind ``net/route-domain/fw-active/source/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwActiveSourceAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwActiveSourceFqdnsLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-active/source/fqdns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwActiveSourceFqdns(Object):
+    """net/route-domain/fw-active/source/fqdns.
+
+    Kind ``net/route-domain/fw-active/source/fqdns``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwActiveSourceFqdnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwActiveSourceGeoLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-active/source/geo``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwActiveSourceGeo(Object):
+    """net/route-domain/fw-active/source/geo.
+
+    Kind ``net/route-domain/fw-active/source/geo``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwActiveSourceGeoLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwActiveSourceIdentity(Object):
+    """net/route-domain/fw-active/source/identity.
+
+    Kind ``net/route-domain/fw-active/source/identity``. Access: read.
+    """
+
+    @property
+    def subscriber_groups(
+        self,
+    ) -> Mapping[str, RouteDomainFwActiveSourceIdentitySubscriberGroup]:
+        """subscriber-groups."""
+    @property
+    def subscribers(self) -> Mapping[str, RouteDomainFwActiveSourceIdentitySubscriber]:
+        """subscribers."""
+    @property
+    def user_groups(self) -> Mapping[str, RouteDomainFwActiveSourceIdentityUserGroup]:
+        """user-groups."""
+    @property
+    def users(self) -> Mapping[str, RouteDomainFwActiveSourceIdentityUser]:
+        """users."""
+
+class RouteDomainFwActiveSourceIdentitySubscriberGroup(Object):
+    """net/route-domain/fw-active/source/identity/subscriber-groups.
+
+    Kind ``net/route-domain/fw-active/source/identity/subscriber-groups``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwActiveSourceIdentitySubscriber(Object):
+    """net/route-domain/fw-active/source/identity/subscribers.
+
+    Kind ``net/route-domain/fw-active/source/identity/subscribers``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwActiveSourceIdentityUserGroup(Object):
+    """net/route-domain/fw-active/source/identity/user-groups.
+
+    Kind ``net/route-domain/fw-active/source/identity/user-groups``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwActiveSourceIdentityUser(Object):
+    """net/route-domain/fw-active/source/identity/users.
+
+    Kind ``net/route-domain/fw-active/source/identity/users``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwActiveSourcePortLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-active/source/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwActiveSourcePort(Object):
+    """net/route-domain/fw-active/source/ports.
+
+    Kind ``net/route-domain/fw-active/source/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwActiveSourcePortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class RouteDomainFwEnforcedPolicyRuleLinks(ObjectLinks):
     """The state of each link of a ``net/route-domain/fw-enforced-policy-rules``."""
@@ -2677,6 +3257,378 @@ class RouteDomainFwEnforcedPolicyRule(Object):
     @property
     def virtual_server(self) -> str | None:
         """virtual-server."""
+    @property
+    def destination(self) -> RouteDomainFwEnforcedPolicyRuleDestination | None:
+        """destination."""
+    @property
+    def source(self) -> RouteDomainFwEnforcedPolicyRuleSource | None:
+        """source."""
+    @property
+    def icmp(self) -> Mapping[str, RouteDomainFwEnforcedPolicyRuleIcmp]:
+        """icmp."""
+
+class RouteDomainFwEnforcedPolicyRuleDestinationLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-enforced-policy-rules/destination``."""
+
+    @property
+    def address_lists(
+        self,
+    ) -> tuple[Link[AddressList | _security.FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> tuple[Link[PortList | _security.FirewallPortList], ...]:
+        """port-lists."""
+
+class RouteDomainFwEnforcedPolicyRuleDestination(Object):
+    """net/route-domain/fw-enforced-policy-rules/destination.
+
+    Kind ``net/route-domain/fw-enforced-policy-rules/destination``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwEnforcedPolicyRuleDestinationLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[AddressList | _security.FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[PortList | _security.FirewallPortList]:
+        """port-lists."""
+    @property
+    def addresses(
+        self,
+    ) -> Mapping[str, RouteDomainFwEnforcedPolicyRuleDestinationAddress]:
+        """addresses."""
+    @property
+    def fqdns(self) -> Mapping[str, RouteDomainFwEnforcedPolicyRuleDestinationFqdns]:
+        """fqdns."""
+    @property
+    def geo(self) -> Mapping[str, RouteDomainFwEnforcedPolicyRuleDestinationGeo]:
+        """geo."""
+    @property
+    def ports(self) -> Mapping[str, RouteDomainFwEnforcedPolicyRuleDestinationPort]:
+        """ports."""
+
+class RouteDomainFwEnforcedPolicyRuleDestinationAddressLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-enforced-policy-rules/destination/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwEnforcedPolicyRuleDestinationAddress(Object):
+    """net/route-domain/fw-enforced-policy-rules/destination/addresses.
+
+    Kind ``net/route-domain/fw-enforced-policy-rules/destination/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwEnforcedPolicyRuleDestinationAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwEnforcedPolicyRuleDestinationFqdnsLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-enforced-policy-rules/destination/fqdns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwEnforcedPolicyRuleDestinationFqdns(Object):
+    """net/route-domain/fw-enforced-policy-rules/destination/fqdns.
+
+    Kind ``net/route-domain/fw-enforced-policy-rules/destination/fqdns``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwEnforcedPolicyRuleDestinationFqdnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwEnforcedPolicyRuleDestinationGeoLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-enforced-policy-rules/destination/geo``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwEnforcedPolicyRuleDestinationGeo(Object):
+    """net/route-domain/fw-enforced-policy-rules/destination/geo.
+
+    Kind ``net/route-domain/fw-enforced-policy-rules/destination/geo``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwEnforcedPolicyRuleDestinationGeoLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwEnforcedPolicyRuleDestinationPortLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-enforced-policy-rules/destination/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwEnforcedPolicyRuleDestinationPort(Object):
+    """net/route-domain/fw-enforced-policy-rules/destination/ports.
+
+    Kind ``net/route-domain/fw-enforced-policy-rules/destination/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwEnforcedPolicyRuleDestinationPortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwEnforcedPolicyRuleIcmpLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-enforced-policy-rules/icmp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwEnforcedPolicyRuleIcmp(Object):
+    """net/route-domain/fw-enforced-policy-rules/icmp.
+
+    Kind ``net/route-domain/fw-enforced-policy-rules/icmp``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwEnforcedPolicyRuleIcmpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwEnforcedPolicyRuleSourceLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-enforced-policy-rules/source``."""
+
+    @property
+    def address_lists(
+        self,
+    ) -> tuple[Link[AddressList | _security.FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> tuple[Link[PortList | _security.FirewallPortList], ...]:
+        """port-lists."""
+    @property
+    def vlans(self) -> tuple[Link[TunnelsTunnel | Vlan | VlanGroup], ...]:
+        """vlans."""
+
+class RouteDomainFwEnforcedPolicyRuleSource(Object):
+    """net/route-domain/fw-enforced-policy-rules/source.
+
+    Kind ``net/route-domain/fw-enforced-policy-rules/source``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwEnforcedPolicyRuleSourceLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[AddressList | _security.FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[PortList | _security.FirewallPortList]:
+        """port-lists."""
+    @property
+    def vlans(self) -> Links[TunnelsTunnel | Vlan | VlanGroup]:
+        """vlans."""
+    @property
+    def addresses(self) -> Mapping[str, RouteDomainFwEnforcedPolicyRuleSourceAddress]:
+        """addresses."""
+    @property
+    def fqdns(self) -> Mapping[str, RouteDomainFwEnforcedPolicyRuleSourceFqdns]:
+        """fqdns."""
+    @property
+    def geo(self) -> Mapping[str, RouteDomainFwEnforcedPolicyRuleSourceGeo]:
+        """geo."""
+    @property
+    def ports(self) -> Mapping[str, RouteDomainFwEnforcedPolicyRuleSourcePort]:
+        """ports."""
+    @property
+    def identity(self) -> RouteDomainFwEnforcedPolicyRuleSourceIdentity | None:
+        """identity."""
+
+class RouteDomainFwEnforcedPolicyRuleSourceAddressLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-enforced-policy-rules/source/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwEnforcedPolicyRuleSourceAddress(Object):
+    """net/route-domain/fw-enforced-policy-rules/source/addresses.
+
+    Kind ``net/route-domain/fw-enforced-policy-rules/source/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwEnforcedPolicyRuleSourceAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwEnforcedPolicyRuleSourceFqdnsLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-enforced-policy-rules/source/fqdns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwEnforcedPolicyRuleSourceFqdns(Object):
+    """net/route-domain/fw-enforced-policy-rules/source/fqdns.
+
+    Kind ``net/route-domain/fw-enforced-policy-rules/source/fqdns``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwEnforcedPolicyRuleSourceFqdnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwEnforcedPolicyRuleSourceGeoLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-enforced-policy-rules/source/geo``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwEnforcedPolicyRuleSourceGeo(Object):
+    """net/route-domain/fw-enforced-policy-rules/source/geo.
+
+    Kind ``net/route-domain/fw-enforced-policy-rules/source/geo``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwEnforcedPolicyRuleSourceGeoLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwEnforcedPolicyRuleSourceIdentity(Object):
+    """net/route-domain/fw-enforced-policy-rules/source/identity.
+
+    Kind ``net/route-domain/fw-enforced-policy-rules/source/identity``. Access: read.
+    """
+
+    @property
+    def subscriber_groups(
+        self,
+    ) -> Mapping[str, RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup]:
+        """subscriber-groups."""
+    @property
+    def subscribers(
+        self,
+    ) -> Mapping[str, RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber]:
+        """subscribers."""
+    @property
+    def user_groups(
+        self,
+    ) -> Mapping[str, RouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup]:
+        """user-groups."""
+    @property
+    def users(self) -> Mapping[str, RouteDomainFwEnforcedPolicyRuleSourceIdentityUser]:
+        """users."""
+
+class RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup(Object):
+    """net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups.
+
+    Kind ``net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber(Object):
+    """net/route-domain/fw-enforced-policy-rules/source/identity/subscribers.
+
+    Kind ``net/route-domain/fw-enforced-policy-rules/source/identity/subscribers``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup(Object):
+    """net/route-domain/fw-enforced-policy-rules/source/identity/user-groups.
+
+    Kind ``net/route-domain/fw-enforced-policy-rules/source/identity/user-groups``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwEnforcedPolicyRuleSourceIdentityUser(Object):
+    """net/route-domain/fw-enforced-policy-rules/source/identity/users.
+
+    Kind ``net/route-domain/fw-enforced-policy-rules/source/identity/users``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwEnforcedPolicyRuleSourcePortLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-enforced-policy-rules/source/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwEnforcedPolicyRuleSourcePort(Object):
+    """net/route-domain/fw-enforced-policy-rules/source/ports.
+
+    Kind ``net/route-domain/fw-enforced-policy-rules/source/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwEnforcedPolicyRuleSourcePortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class RouteDomainFwStagedPolicyRuleLinks(ObjectLinks):
     """The state of each link of a ``net/route-domain/fw-staged-policy-rules``."""
@@ -2736,6 +3688,378 @@ class RouteDomainFwStagedPolicyRule(Object):
     @property
     def virtual_server(self) -> str | None:
         """virtual-server."""
+    @property
+    def destination(self) -> RouteDomainFwStagedPolicyRuleDestination | None:
+        """destination."""
+    @property
+    def source(self) -> RouteDomainFwStagedPolicyRuleSource | None:
+        """source."""
+    @property
+    def icmp(self) -> Mapping[str, RouteDomainFwStagedPolicyRuleIcmp]:
+        """icmp."""
+
+class RouteDomainFwStagedPolicyRuleDestinationLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-staged-policy-rules/destination``."""
+
+    @property
+    def address_lists(
+        self,
+    ) -> tuple[Link[AddressList | _security.FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> tuple[Link[PortList | _security.FirewallPortList], ...]:
+        """port-lists."""
+
+class RouteDomainFwStagedPolicyRuleDestination(Object):
+    """net/route-domain/fw-staged-policy-rules/destination.
+
+    Kind ``net/route-domain/fw-staged-policy-rules/destination``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwStagedPolicyRuleDestinationLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[AddressList | _security.FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[PortList | _security.FirewallPortList]:
+        """port-lists."""
+    @property
+    def addresses(
+        self,
+    ) -> Mapping[str, RouteDomainFwStagedPolicyRuleDestinationAddress]:
+        """addresses."""
+    @property
+    def fqdns(self) -> Mapping[str, RouteDomainFwStagedPolicyRuleDestinationFqdns]:
+        """fqdns."""
+    @property
+    def geo(self) -> Mapping[str, RouteDomainFwStagedPolicyRuleDestinationGeo]:
+        """geo."""
+    @property
+    def ports(self) -> Mapping[str, RouteDomainFwStagedPolicyRuleDestinationPort]:
+        """ports."""
+
+class RouteDomainFwStagedPolicyRuleDestinationAddressLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-staged-policy-rules/destination/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwStagedPolicyRuleDestinationAddress(Object):
+    """net/route-domain/fw-staged-policy-rules/destination/addresses.
+
+    Kind ``net/route-domain/fw-staged-policy-rules/destination/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwStagedPolicyRuleDestinationAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwStagedPolicyRuleDestinationFqdnsLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-staged-policy-rules/destination/fqdns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwStagedPolicyRuleDestinationFqdns(Object):
+    """net/route-domain/fw-staged-policy-rules/destination/fqdns.
+
+    Kind ``net/route-domain/fw-staged-policy-rules/destination/fqdns``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwStagedPolicyRuleDestinationFqdnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwStagedPolicyRuleDestinationGeoLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-staged-policy-rules/destination/geo``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwStagedPolicyRuleDestinationGeo(Object):
+    """net/route-domain/fw-staged-policy-rules/destination/geo.
+
+    Kind ``net/route-domain/fw-staged-policy-rules/destination/geo``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwStagedPolicyRuleDestinationGeoLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwStagedPolicyRuleDestinationPortLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-staged-policy-rules/destination/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwStagedPolicyRuleDestinationPort(Object):
+    """net/route-domain/fw-staged-policy-rules/destination/ports.
+
+    Kind ``net/route-domain/fw-staged-policy-rules/destination/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwStagedPolicyRuleDestinationPortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwStagedPolicyRuleIcmpLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-staged-policy-rules/icmp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwStagedPolicyRuleIcmp(Object):
+    """net/route-domain/fw-staged-policy-rules/icmp.
+
+    Kind ``net/route-domain/fw-staged-policy-rules/icmp``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwStagedPolicyRuleIcmpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwStagedPolicyRuleSourceLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-staged-policy-rules/source``."""
+
+    @property
+    def address_lists(
+        self,
+    ) -> tuple[Link[AddressList | _security.FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> tuple[Link[PortList | _security.FirewallPortList], ...]:
+        """port-lists."""
+    @property
+    def vlans(self) -> tuple[Link[TunnelsTunnel | Vlan | VlanGroup], ...]:
+        """vlans."""
+
+class RouteDomainFwStagedPolicyRuleSource(Object):
+    """net/route-domain/fw-staged-policy-rules/source.
+
+    Kind ``net/route-domain/fw-staged-policy-rules/source``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwStagedPolicyRuleSourceLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[AddressList | _security.FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[PortList | _security.FirewallPortList]:
+        """port-lists."""
+    @property
+    def vlans(self) -> Links[TunnelsTunnel | Vlan | VlanGroup]:
+        """vlans."""
+    @property
+    def addresses(self) -> Mapping[str, RouteDomainFwStagedPolicyRuleSourceAddress]:
+        """addresses."""
+    @property
+    def fqdns(self) -> Mapping[str, RouteDomainFwStagedPolicyRuleSourceFqdns]:
+        """fqdns."""
+    @property
+    def geo(self) -> Mapping[str, RouteDomainFwStagedPolicyRuleSourceGeo]:
+        """geo."""
+    @property
+    def ports(self) -> Mapping[str, RouteDomainFwStagedPolicyRuleSourcePort]:
+        """ports."""
+    @property
+    def identity(self) -> RouteDomainFwStagedPolicyRuleSourceIdentity | None:
+        """identity."""
+
+class RouteDomainFwStagedPolicyRuleSourceAddressLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-staged-policy-rules/source/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwStagedPolicyRuleSourceAddress(Object):
+    """net/route-domain/fw-staged-policy-rules/source/addresses.
+
+    Kind ``net/route-domain/fw-staged-policy-rules/source/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwStagedPolicyRuleSourceAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwStagedPolicyRuleSourceFqdnsLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-staged-policy-rules/source/fqdns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwStagedPolicyRuleSourceFqdns(Object):
+    """net/route-domain/fw-staged-policy-rules/source/fqdns.
+
+    Kind ``net/route-domain/fw-staged-policy-rules/source/fqdns``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwStagedPolicyRuleSourceFqdnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwStagedPolicyRuleSourceGeoLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-staged-policy-rules/source/geo``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwStagedPolicyRuleSourceGeo(Object):
+    """net/route-domain/fw-staged-policy-rules/source/geo.
+
+    Kind ``net/route-domain/fw-staged-policy-rules/source/geo``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwStagedPolicyRuleSourceGeoLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwStagedPolicyRuleSourceIdentity(Object):
+    """net/route-domain/fw-staged-policy-rules/source/identity.
+
+    Kind ``net/route-domain/fw-staged-policy-rules/source/identity``. Access: read.
+    """
+
+    @property
+    def subscriber_groups(
+        self,
+    ) -> Mapping[str, RouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup]:
+        """subscriber-groups."""
+    @property
+    def subscribers(
+        self,
+    ) -> Mapping[str, RouteDomainFwStagedPolicyRuleSourceIdentitySubscriber]:
+        """subscribers."""
+    @property
+    def user_groups(
+        self,
+    ) -> Mapping[str, RouteDomainFwStagedPolicyRuleSourceIdentityUserGroup]:
+        """user-groups."""
+    @property
+    def users(self) -> Mapping[str, RouteDomainFwStagedPolicyRuleSourceIdentityUser]:
+        """users."""
+
+class RouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup(Object):
+    """net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups.
+
+    Kind ``net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwStagedPolicyRuleSourceIdentitySubscriber(Object):
+    """net/route-domain/fw-staged-policy-rules/source/identity/subscribers.
+
+    Kind ``net/route-domain/fw-staged-policy-rules/source/identity/subscribers``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwStagedPolicyRuleSourceIdentityUserGroup(Object):
+    """net/route-domain/fw-staged-policy-rules/source/identity/user-groups.
+
+    Kind ``net/route-domain/fw-staged-policy-rules/source/identity/user-groups``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwStagedPolicyRuleSourceIdentityUser(Object):
+    """net/route-domain/fw-staged-policy-rules/source/identity/users.
+
+    Kind ``net/route-domain/fw-staged-policy-rules/source/identity/users``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainFwStagedPolicyRuleSourcePortLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/fw-staged-policy-rules/source/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainFwStagedPolicyRuleSourcePort(Object):
+    """net/route-domain/fw-staged-policy-rules/source/ports.
+
+    Kind ``net/route-domain/fw-staged-policy-rules/source/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainFwStagedPolicyRuleSourcePortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class RouteDomainSecurityNatRuleLinks(ObjectLinks):
     """The state of each link of a ``net/route-domain/security-nat-rules``."""
@@ -2774,6 +4098,194 @@ class RouteDomainSecurityNatRule(Object):
     @property
     def status(self) -> str | None:
         """status. Default: ``enabled``."""
+    @property
+    def destination(self) -> RouteDomainSecurityNatRuleDestination | None:
+        """destination."""
+    @property
+    def source(self) -> RouteDomainSecurityNatRuleSource | None:
+        """source."""
+    @property
+    def translation(self) -> RouteDomainSecurityNatRuleTranslation | None:
+        """translation."""
+
+class RouteDomainSecurityNatRuleDestinationLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/security-nat-rules/destination``."""
+
+    @property
+    def address_lists(
+        self,
+    ) -> tuple[Link[AddressList | _security.FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> tuple[Link[PortList | _security.FirewallPortList], ...]:
+        """port-lists."""
+
+class RouteDomainSecurityNatRuleDestination(Object):
+    """net/route-domain/security-nat-rules/destination.
+
+    Kind ``net/route-domain/security-nat-rules/destination``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainSecurityNatRuleDestinationLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[AddressList | _security.FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[PortList | _security.FirewallPortList]:
+        """port-lists."""
+    @property
+    def addresses(self) -> Mapping[str, RouteDomainSecurityNatRuleDestinationAddress]:
+        """addresses."""
+    @property
+    def ports(self) -> Mapping[str, RouteDomainSecurityNatRuleDestinationPort]:
+        """ports."""
+
+class RouteDomainSecurityNatRuleDestinationAddressLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/security-nat-rules/destination/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainSecurityNatRuleDestinationAddress(Object):
+    """net/route-domain/security-nat-rules/destination/addresses.
+
+    Kind ``net/route-domain/security-nat-rules/destination/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainSecurityNatRuleDestinationAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainSecurityNatRuleDestinationPortLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/security-nat-rules/destination/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainSecurityNatRuleDestinationPort(Object):
+    """net/route-domain/security-nat-rules/destination/ports.
+
+    Kind ``net/route-domain/security-nat-rules/destination/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainSecurityNatRuleDestinationPortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainSecurityNatRuleSourceLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/security-nat-rules/source``."""
+
+    @property
+    def address_lists(
+        self,
+    ) -> tuple[Link[AddressList | _security.FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> tuple[Link[PortList | _security.FirewallPortList], ...]:
+        """port-lists."""
+    @property
+    def vlans(self) -> tuple[Link[TunnelsTunnel | Vlan | VlanGroup], ...]:
+        """vlans."""
+
+class RouteDomainSecurityNatRuleSource(Object):
+    """net/route-domain/security-nat-rules/source.
+
+    Kind ``net/route-domain/security-nat-rules/source``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainSecurityNatRuleSourceLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[AddressList | _security.FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[PortList | _security.FirewallPortList]:
+        """port-lists."""
+    @property
+    def vlans(self) -> Links[TunnelsTunnel | Vlan | VlanGroup]:
+        """vlans."""
+    @property
+    def addresses(self) -> Mapping[str, RouteDomainSecurityNatRuleSourceAddress]:
+        """addresses."""
+    @property
+    def ports(self) -> Mapping[str, RouteDomainSecurityNatRuleSourcePort]:
+        """ports."""
+
+class RouteDomainSecurityNatRuleSourceAddressLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/security-nat-rules/source/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainSecurityNatRuleSourceAddress(Object):
+    """net/route-domain/security-nat-rules/source/addresses.
+
+    Kind ``net/route-domain/security-nat-rules/source/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainSecurityNatRuleSourceAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainSecurityNatRuleSourcePortLinks(ObjectLinks):
+    """The state of each link of a ``net/route-domain/security-nat-rules/source/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class RouteDomainSecurityNatRuleSourcePort(Object):
+    """net/route-domain/security-nat-rules/source/ports.
+
+    Kind ``net/route-domain/security-nat-rules/source/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> RouteDomainSecurityNatRuleSourcePortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class RouteDomainSecurityNatRuleTranslation(Object):
+    """net/route-domain/security-nat-rules/translation.
+
+    Kind ``net/route-domain/security-nat-rules/translation``. Access: read.
+    """
+
+    @property
+    def destination(self) -> str | None:
+        """destination."""
+    @property
+    def source(self) -> str | None:
+        """source."""
 
 class RouterAdvertisementLinks(ObjectLinks):
     """The state of each link of a ``net/router-advertisement``."""
@@ -3174,6 +4686,192 @@ class RoutingBgp(Object):
     @property
     def view_value(self) -> bool | None:
         """view. Default: ``disabled``."""
+    @property
+    def address_family(self) -> Mapping[str, RoutingBgpAddressFamily]:
+        """address-family."""
+    @property
+    def bestpath(self) -> RoutingBgpBestpath | None:
+        """bestpath."""
+    @property
+    def confederation(self) -> RoutingBgpConfederation | None:
+        """confederation."""
+    @property
+    def dampening(self) -> RoutingBgpDampening | None:
+        """dampening."""
+    @property
+    def graceful_restart(self) -> RoutingBgpGracefulRestart | None:
+        """graceful-restart."""
+    @property
+    def graceful_shutdown(self) -> RoutingBgpGracefulShutdown | None:
+        """graceful-shutdown."""
+
+class RoutingBgpAddressFamily(Object):
+    """net/routing/bgp/address-family.
+
+    Kind ``net/routing/bgp/address-family``. Access: read.
+    """
+
+    @property
+    def auto_summary(self) -> bool | None:
+        """auto-summary."""
+    @property
+    def network_synchronization(self) -> bool | None:
+        """network-synchronization."""
+    @property
+    def aggregate_address(
+        self,
+    ) -> Mapping[str, RoutingBgpAddressFamilyAggregateAddress]:
+        """aggregate-address."""
+    @property
+    def distance(self) -> RoutingBgpAddressFamilyDistance | None:
+        """distance."""
+    @property
+    def redistribute(self) -> Mapping[str, RoutingBgpAddressFamilyRedistribute]:
+        """redistribute."""
+
+class RoutingBgpAddressFamilyAggregateAddress(Object):
+    """net/routing/bgp/address-family/aggregate-address.
+
+    Kind ``net/routing/bgp/address-family/aggregate-address``. Access: read.
+    """
+
+    @property
+    def as_set(self) -> bool | None:
+        """as-set."""
+    @property
+    def summary_only(self) -> bool | None:
+        """summary-only."""
+
+class RoutingBgpAddressFamilyDistance(Object):
+    """net/routing/bgp/address-family/distance.
+
+    Kind ``net/routing/bgp/address-family/distance``. Access: read.
+    """
+
+    @property
+    def external(self) -> int | None:
+        """external."""
+    @property
+    def internal(self) -> int | None:
+        """internal."""
+    @property
+    def local(self) -> int | None:
+        """local."""
+
+class RoutingBgpAddressFamilyRedistributeLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/bgp/address-family/redistribute``."""
+
+    @property
+    def route_map(self) -> Link[RoutingRouteMap]:
+        """route-map."""
+
+class RoutingBgpAddressFamilyRedistribute(Object):
+    """net/routing/bgp/address-family/redistribute.
+
+    Kind ``net/routing/bgp/address-family/redistribute``. Access: read.
+    """
+
+    @property
+    def links(self) -> RoutingBgpAddressFamilyRedistributeLinks:
+        """Each link of the object with its state."""
+    @property
+    def route_map(self) -> RoutingRouteMap | None:
+        """route-map."""
+
+class RoutingBgpBestpath(Object):
+    """net/routing/bgp/bestpath.
+
+    Kind ``net/routing/bgp/bestpath``. Access: read.
+    """
+
+    @property
+    def as_path_ignore(self) -> bool | None:
+        """as-path-ignore."""
+    @property
+    def compare_confed_aspath(self) -> bool | None:
+        """compare-confed-aspath."""
+    @property
+    def compare_originator_id(self) -> bool | None:
+        """compare-originator-id."""
+    @property
+    def compare_routerid(self) -> bool | None:
+        """compare-routerid."""
+    @property
+    def tie_break_on_age(self) -> bool | None:
+        """tie-break-on-age."""
+    @property
+    def med(self) -> RoutingBgpBestpathMed | None:
+        """med."""
+
+class RoutingBgpBestpathMed(Object):
+    """net/routing/bgp/bestpath/med.
+
+    Kind ``net/routing/bgp/bestpath/med``. Access: read.
+    """
+
+    @property
+    def confed(self) -> bool | None:
+        """confed."""
+    @property
+    def missing_as_worst(self) -> bool | None:
+        """missing-as-worst."""
+    @property
+    def remove_recv_med(self) -> bool | None:
+        """remove-recv-med."""
+    @property
+    def remove_send_med(self) -> bool | None:
+        """remove-send-med."""
+
+class RoutingBgpConfederation(Object):
+    """net/routing/bgp/confederation.
+
+    Kind ``net/routing/bgp/confederation``. Access: read.
+    """
+
+    @property
+    def identifier(self) -> int | None:
+        """identifier."""
+    @property
+    def peers(self) -> tuple[str, ...] | None:
+        """peers."""
+
+class RoutingBgpDampeningLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/bgp/dampening``."""
+
+    @property
+    def route_map(self) -> Link[RoutingRouteMap]:
+        """route-map."""
+
+class RoutingBgpDampening(Object):
+    """net/routing/bgp/dampening.
+
+    Kind ``net/routing/bgp/dampening``. Access: read.
+    """
+
+    @property
+    def links(self) -> RoutingBgpDampeningLinks:
+        """Each link of the object with its state."""
+    @property
+    def reachability_half_life(self) -> int | None:
+        """reachability-half-life."""
+    @property
+    def reuse(self) -> int | None:
+        """reuse."""
+    @property
+    def route_map(self) -> RoutingRouteMap | None:
+        """route-map."""
+    @property
+    def state(self) -> bool | None:
+        """state."""
+    @property
+    def suppress(self) -> int | None:
+        """suppress."""
+    @property
+    def suppress_max(self) -> int | None:
+        """suppress-max."""
+    @property
+    def unreachability_half_life(self) -> int | None:
+        """unreachability-half-life."""
 
 class RoutingBgpDistanceLinks(ObjectLinks):
     """The state of each link of a ``net/routing/bgp/distance``."""
@@ -3197,6 +4895,38 @@ class RoutingBgpDistance(Object):
     @property
     def distance(self) -> int | None:
         """distance."""
+
+class RoutingBgpGracefulRestart(Object):
+    """net/routing/bgp/graceful-restart.
+
+    Kind ``net/routing/bgp/graceful-restart``. Access: read.
+    """
+
+    @property
+    def graceful_reset(self) -> bool | None:
+        """graceful-reset."""
+    @property
+    def restart_time(self) -> int | None:
+        """restart-time."""
+    @property
+    def stalepath_time(self) -> int | None:
+        """stalepath-time."""
+
+class RoutingBgpGracefulShutdown(Object):
+    """net/routing/bgp/graceful-shutdown.
+
+    Kind ``net/routing/bgp/graceful-shutdown``. Access: read.
+    """
+
+    @property
+    def capable(self) -> bool | None:
+        """capable."""
+    @property
+    def local_preference(self) -> int | None:
+        """local-preference."""
+    @property
+    def mode(self) -> bool | None:
+        """mode."""
 
 class RoutingBgpNeighborLinks(ObjectLinks):
     """The state of each link of a ``net/routing/bgp/neighbor``."""
@@ -3277,6 +5007,304 @@ class RoutingBgpNeighbor(Object):
     @property
     def vlan(self) -> Vlan | None:
         """vlan."""
+    @property
+    def address_family(self) -> Mapping[str, RoutingBgpNeighborAddressFamily]:
+        """address-family."""
+    @property
+    def capability(self) -> RoutingBgpNeighborCapability | None:
+        """capability."""
+    @property
+    def capability_negotiate(self) -> RoutingBgpNeighborCapabilityNegotiate | None:
+        """capability-negotiate."""
+    @property
+    def graceful_shutdown(self) -> RoutingBgpNeighborGracefulShutdown | None:
+        """graceful-shutdown."""
+
+class RoutingBgpNeighborAddressFamilyLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/bgp/neighbor/address-family``."""
+
+    @property
+    def unsuppress_map(self) -> Link[RoutingRouteMap]:
+        """unsuppress-map."""
+
+class RoutingBgpNeighborAddressFamily(Object):
+    """net/routing/bgp/neighbor/address-family.
+
+    Kind ``net/routing/bgp/neighbor/address-family``. Access: read.
+    """
+
+    @property
+    def links(self) -> RoutingBgpNeighborAddressFamilyLinks:
+        """Each link of the object with its state."""
+    @property
+    def activate(self) -> bool | None:
+        """activate."""
+    @property
+    def allow_as_in(self) -> str | None:
+        """allow-as-in."""
+    @property
+    def as_override(self) -> bool | None:
+        """as-override."""
+    @property
+    def next_hop_self(self) -> bool | None:
+        """next-hop-self."""
+    @property
+    def remove_private_as(self) -> bool | None:
+        """remove-private-as."""
+    @property
+    def route_reflector_client(self) -> bool | None:
+        """route-reflector-client."""
+    @property
+    def route_server_client(self) -> bool | None:
+        """route-server-client."""
+    @property
+    def soft_reconfiguration_inbound(self) -> bool | None:
+        """soft-reconfiguration-inbound."""
+    @property
+    def unsuppress_map(self) -> RoutingRouteMap | None:
+        """unsuppress-map."""
+    @property
+    def weight(self) -> str | None:
+        """weight."""
+    @property
+    def attribute_unchanged(
+        self,
+    ) -> RoutingBgpNeighborAddressFamilyAttributeUnchanged | None:
+        """attribute-unchanged."""
+    @property
+    def capability(self) -> RoutingBgpNeighborAddressFamilyCapability | None:
+        """capability."""
+    @property
+    def default_originate(
+        self,
+    ) -> RoutingBgpNeighborAddressFamilyDefaultOriginate | None:
+        """default-originate."""
+    @property
+    def distribute_list(self) -> RoutingBgpNeighborAddressFamilyDistributeList | None:
+        """distribute-list."""
+    @property
+    def filter_list(self) -> RoutingBgpNeighborAddressFamilyFilterList | None:
+        """filter-list."""
+    @property
+    def maximum_prefix(self) -> RoutingBgpNeighborAddressFamilyMaximumPrefix | None:
+        """maximum-prefix."""
+    @property
+    def prefix_list(self) -> RoutingBgpNeighborAddressFamilyPrefixList | None:
+        """prefix-list."""
+    @property
+    def route_map(self) -> RoutingBgpNeighborAddressFamilyRouteMap | None:
+        """route-map."""
+
+class RoutingBgpNeighborAddressFamilyAttributeUnchanged(Object):
+    """net/routing/bgp/neighbor/address-family/attribute-unchanged.
+
+    Kind ``net/routing/bgp/neighbor/address-family/attribute-unchanged``. Access: read.
+    """
+
+    @property
+    def as_path(self) -> bool | None:
+        """as-path."""
+    @property
+    def med(self) -> bool | None:
+        """med."""
+    @property
+    def next_hop(self) -> bool | None:
+        """next-hop."""
+
+class RoutingBgpNeighborAddressFamilyCapability(Object):
+    """net/routing/bgp/neighbor/address-family/capability.
+
+    Kind ``net/routing/bgp/neighbor/address-family/capability``. Access: read.
+    """
+
+    @property
+    def graceful_restart(self) -> bool | None:
+        """graceful-restart."""
+    @property
+    def orf(self) -> RoutingBgpNeighborAddressFamilyCapabilityOrf | None:
+        """orf."""
+
+class RoutingBgpNeighborAddressFamilyCapabilityOrf(Object):
+    """net/routing/bgp/neighbor/address-family/capability/orf.
+
+    Kind ``net/routing/bgp/neighbor/address-family/capability/orf``. Access: read.
+    """
+
+    @property
+    def prefix_list(self) -> str | None:
+        """prefix-list."""
+
+class RoutingBgpNeighborAddressFamilyDefaultOriginateLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/bgp/neighbor/address-family/default-originate``."""
+
+    @property
+    def route_map(self) -> Link[RoutingRouteMap]:
+        """route-map."""
+
+class RoutingBgpNeighborAddressFamilyDefaultOriginate(Object):
+    """net/routing/bgp/neighbor/address-family/default-originate.
+
+    Kind ``net/routing/bgp/neighbor/address-family/default-originate``. Access: read.
+    """
+
+    @property
+    def links(self) -> RoutingBgpNeighborAddressFamilyDefaultOriginateLinks:
+        """Each link of the object with its state."""
+    @property
+    def route_map(self) -> RoutingRouteMap | None:
+        """route-map."""
+    @property
+    def state(self) -> bool | None:
+        """state."""
+
+class RoutingBgpNeighborAddressFamilyDistributeListLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/bgp/neighbor/address-family/distribute-list``."""
+
+    @property
+    def in_(self) -> Link[RoutingAccessList]:
+        """in."""
+    @property
+    def out(self) -> Link[RoutingAccessList]:
+        """out."""
+
+class RoutingBgpNeighborAddressFamilyDistributeList(Object):
+    """net/routing/bgp/neighbor/address-family/distribute-list.
+
+    Kind ``net/routing/bgp/neighbor/address-family/distribute-list``. Access: read.
+    """
+
+    @property
+    def links(self) -> RoutingBgpNeighborAddressFamilyDistributeListLinks:
+        """Each link of the object with its state."""
+    @property
+    def in_(self) -> RoutingAccessList | None:
+        """in."""
+    @property
+    def out(self) -> RoutingAccessList | None:
+        """out."""
+
+class RoutingBgpNeighborAddressFamilyFilterList(Object):
+    """net/routing/bgp/neighbor/address-family/filter-list.
+
+    Kind ``net/routing/bgp/neighbor/address-family/filter-list``. Access: read.
+    """
+
+    @property
+    def in_(self) -> str | None:
+        """in."""
+    @property
+    def out(self) -> str | None:
+        """out."""
+
+class RoutingBgpNeighborAddressFamilyMaximumPrefix(Object):
+    """net/routing/bgp/neighbor/address-family/maximum-prefix.
+
+    Kind ``net/routing/bgp/neighbor/address-family/maximum-prefix``. Access: read.
+    """
+
+    @property
+    def threshold(self) -> str | None:
+        """threshold."""
+    @property
+    def value(self) -> int | None:
+        """value."""
+    @property
+    def warning_only(self) -> bool | None:
+        """warning-only."""
+
+class RoutingBgpNeighborAddressFamilyPrefixListLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/bgp/neighbor/address-family/prefix-list``."""
+
+    @property
+    def in_(self) -> Link[RoutingPrefixList]:
+        """in."""
+    @property
+    def out(self) -> Link[RoutingPrefixList]:
+        """out."""
+
+class RoutingBgpNeighborAddressFamilyPrefixList(Object):
+    """net/routing/bgp/neighbor/address-family/prefix-list.
+
+    Kind ``net/routing/bgp/neighbor/address-family/prefix-list``. Access: read.
+    """
+
+    @property
+    def links(self) -> RoutingBgpNeighborAddressFamilyPrefixListLinks:
+        """Each link of the object with its state."""
+    @property
+    def in_(self) -> RoutingPrefixList | None:
+        """in."""
+    @property
+    def out(self) -> RoutingPrefixList | None:
+        """out."""
+
+class RoutingBgpNeighborAddressFamilyRouteMapLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/bgp/neighbor/address-family/route-map``."""
+
+    @property
+    def in_(self) -> Link[RoutingRouteMap]:
+        """in."""
+    @property
+    def out(self) -> Link[RoutingRouteMap]:
+        """out."""
+
+class RoutingBgpNeighborAddressFamilyRouteMap(Object):
+    """net/routing/bgp/neighbor/address-family/route-map.
+
+    Kind ``net/routing/bgp/neighbor/address-family/route-map``. Access: read.
+    """
+
+    @property
+    def links(self) -> RoutingBgpNeighborAddressFamilyRouteMapLinks:
+        """Each link of the object with its state."""
+    @property
+    def in_(self) -> RoutingRouteMap | None:
+        """in."""
+    @property
+    def out(self) -> RoutingRouteMap | None:
+        """out."""
+
+class RoutingBgpNeighborCapability(Object):
+    """net/routing/bgp/neighbor/capability.
+
+    Kind ``net/routing/bgp/neighbor/capability``. Access: read.
+    """
+
+    @property
+    def dynamic(self) -> bool | None:
+        """dynamic."""
+    @property
+    def route_refresh(self) -> bool | None:
+        """route-refresh."""
+
+class RoutingBgpNeighborCapabilityNegotiate(Object):
+    """net/routing/bgp/neighbor/capability-negotiate.
+
+    Kind ``net/routing/bgp/neighbor/capability-negotiate``. Access: read.
+    """
+
+    @property
+    def override(self) -> bool | None:
+        """override."""
+    @property
+    def state(self) -> bool | None:
+        """state."""
+    @property
+    def strict_match(self) -> bool | None:
+        """strict-match."""
+
+class RoutingBgpNeighborGracefulShutdown(Object):
+    """net/routing/bgp/neighbor/graceful-shutdown.
+
+    Kind ``net/routing/bgp/neighbor/graceful-shutdown``. Access: read.
+    """
+
+    @property
+    def mode(self) -> bool | None:
+        """mode."""
+    @property
+    def timer(self) -> int | None:
+        """timer."""
 
 class RoutingBgpNetworkLinks(ObjectLinks):
     """The state of each link of a ``net/routing/bgp/network``."""
@@ -3371,6 +5399,304 @@ class RoutingBgpPeerGroup(Object):
     @property
     def version(self) -> int | None:
         """version."""
+    @property
+    def address_family(self) -> Mapping[str, RoutingBgpPeerGroupAddressFamily]:
+        """address-family."""
+    @property
+    def capability(self) -> RoutingBgpPeerGroupCapability | None:
+        """capability."""
+    @property
+    def capability_negotiate(self) -> RoutingBgpPeerGroupCapabilityNegotiate | None:
+        """capability-negotiate."""
+    @property
+    def graceful_shutdown(self) -> RoutingBgpPeerGroupGracefulShutdown | None:
+        """graceful-shutdown."""
+
+class RoutingBgpPeerGroupAddressFamilyLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/bgp/peer-group/address-family``."""
+
+    @property
+    def unsuppress_map(self) -> Link[RoutingRouteMap]:
+        """unsuppress-map."""
+
+class RoutingBgpPeerGroupAddressFamily(Object):
+    """net/routing/bgp/peer-group/address-family.
+
+    Kind ``net/routing/bgp/peer-group/address-family``. Access: read.
+    """
+
+    @property
+    def links(self) -> RoutingBgpPeerGroupAddressFamilyLinks:
+        """Each link of the object with its state."""
+    @property
+    def activate(self) -> bool | None:
+        """activate."""
+    @property
+    def allow_as_in(self) -> str | None:
+        """allow-as-in."""
+    @property
+    def as_override(self) -> bool | None:
+        """as-override."""
+    @property
+    def next_hop_self(self) -> bool | None:
+        """next-hop-self."""
+    @property
+    def remove_private_as(self) -> bool | None:
+        """remove-private-as."""
+    @property
+    def route_reflector_client(self) -> bool | None:
+        """route-reflector-client."""
+    @property
+    def route_server_client(self) -> bool | None:
+        """route-server-client."""
+    @property
+    def soft_reconfiguration_inbound(self) -> bool | None:
+        """soft-reconfiguration-inbound."""
+    @property
+    def unsuppress_map(self) -> RoutingRouteMap | None:
+        """unsuppress-map."""
+    @property
+    def weight(self) -> str | None:
+        """weight."""
+    @property
+    def attribute_unchanged(
+        self,
+    ) -> RoutingBgpPeerGroupAddressFamilyAttributeUnchanged | None:
+        """attribute-unchanged."""
+    @property
+    def capability(self) -> RoutingBgpPeerGroupAddressFamilyCapability | None:
+        """capability."""
+    @property
+    def default_originate(
+        self,
+    ) -> RoutingBgpPeerGroupAddressFamilyDefaultOriginate | None:
+        """default-originate."""
+    @property
+    def distribute_list(self) -> RoutingBgpPeerGroupAddressFamilyDistributeList | None:
+        """distribute-list."""
+    @property
+    def filter_list(self) -> RoutingBgpPeerGroupAddressFamilyFilterList | None:
+        """filter-list."""
+    @property
+    def maximum_prefix(self) -> RoutingBgpPeerGroupAddressFamilyMaximumPrefix | None:
+        """maximum-prefix."""
+    @property
+    def prefix_list(self) -> RoutingBgpPeerGroupAddressFamilyPrefixList | None:
+        """prefix-list."""
+    @property
+    def route_map(self) -> RoutingBgpPeerGroupAddressFamilyRouteMap | None:
+        """route-map."""
+
+class RoutingBgpPeerGroupAddressFamilyAttributeUnchanged(Object):
+    """net/routing/bgp/peer-group/address-family/attribute-unchanged.
+
+    Kind ``net/routing/bgp/peer-group/address-family/attribute-unchanged``. Access: read.
+    """
+
+    @property
+    def as_path(self) -> bool | None:
+        """as-path."""
+    @property
+    def med(self) -> bool | None:
+        """med."""
+    @property
+    def next_hop(self) -> bool | None:
+        """next-hop."""
+
+class RoutingBgpPeerGroupAddressFamilyCapability(Object):
+    """net/routing/bgp/peer-group/address-family/capability.
+
+    Kind ``net/routing/bgp/peer-group/address-family/capability``. Access: read.
+    """
+
+    @property
+    def graceful_restart(self) -> bool | None:
+        """graceful-restart."""
+    @property
+    def orf(self) -> RoutingBgpPeerGroupAddressFamilyCapabilityOrf | None:
+        """orf."""
+
+class RoutingBgpPeerGroupAddressFamilyCapabilityOrf(Object):
+    """net/routing/bgp/peer-group/address-family/capability/orf.
+
+    Kind ``net/routing/bgp/peer-group/address-family/capability/orf``. Access: read.
+    """
+
+    @property
+    def prefix_list(self) -> str | None:
+        """prefix-list."""
+
+class RoutingBgpPeerGroupAddressFamilyDefaultOriginateLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/bgp/peer-group/address-family/default-originate``."""
+
+    @property
+    def route_map(self) -> Link[RoutingRouteMap]:
+        """route-map."""
+
+class RoutingBgpPeerGroupAddressFamilyDefaultOriginate(Object):
+    """net/routing/bgp/peer-group/address-family/default-originate.
+
+    Kind ``net/routing/bgp/peer-group/address-family/default-originate``. Access: read.
+    """
+
+    @property
+    def links(self) -> RoutingBgpPeerGroupAddressFamilyDefaultOriginateLinks:
+        """Each link of the object with its state."""
+    @property
+    def route_map(self) -> RoutingRouteMap | None:
+        """route-map."""
+    @property
+    def state(self) -> bool | None:
+        """state."""
+
+class RoutingBgpPeerGroupAddressFamilyDistributeListLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/bgp/peer-group/address-family/distribute-list``."""
+
+    @property
+    def in_(self) -> Link[RoutingAccessList]:
+        """in."""
+    @property
+    def out(self) -> Link[RoutingAccessList]:
+        """out."""
+
+class RoutingBgpPeerGroupAddressFamilyDistributeList(Object):
+    """net/routing/bgp/peer-group/address-family/distribute-list.
+
+    Kind ``net/routing/bgp/peer-group/address-family/distribute-list``. Access: read.
+    """
+
+    @property
+    def links(self) -> RoutingBgpPeerGroupAddressFamilyDistributeListLinks:
+        """Each link of the object with its state."""
+    @property
+    def in_(self) -> RoutingAccessList | None:
+        """in."""
+    @property
+    def out(self) -> RoutingAccessList | None:
+        """out."""
+
+class RoutingBgpPeerGroupAddressFamilyFilterList(Object):
+    """net/routing/bgp/peer-group/address-family/filter-list.
+
+    Kind ``net/routing/bgp/peer-group/address-family/filter-list``. Access: read.
+    """
+
+    @property
+    def in_(self) -> str | None:
+        """in."""
+    @property
+    def out(self) -> str | None:
+        """out."""
+
+class RoutingBgpPeerGroupAddressFamilyMaximumPrefix(Object):
+    """net/routing/bgp/peer-group/address-family/maximum-prefix.
+
+    Kind ``net/routing/bgp/peer-group/address-family/maximum-prefix``. Access: read.
+    """
+
+    @property
+    def threshold(self) -> str | None:
+        """threshold."""
+    @property
+    def value(self) -> int | None:
+        """value."""
+    @property
+    def warning_only(self) -> bool | None:
+        """warning-only."""
+
+class RoutingBgpPeerGroupAddressFamilyPrefixListLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/bgp/peer-group/address-family/prefix-list``."""
+
+    @property
+    def in_(self) -> Link[RoutingPrefixList]:
+        """in."""
+    @property
+    def out(self) -> Link[RoutingPrefixList]:
+        """out."""
+
+class RoutingBgpPeerGroupAddressFamilyPrefixList(Object):
+    """net/routing/bgp/peer-group/address-family/prefix-list.
+
+    Kind ``net/routing/bgp/peer-group/address-family/prefix-list``. Access: read.
+    """
+
+    @property
+    def links(self) -> RoutingBgpPeerGroupAddressFamilyPrefixListLinks:
+        """Each link of the object with its state."""
+    @property
+    def in_(self) -> RoutingPrefixList | None:
+        """in."""
+    @property
+    def out(self) -> RoutingPrefixList | None:
+        """out."""
+
+class RoutingBgpPeerGroupAddressFamilyRouteMapLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/bgp/peer-group/address-family/route-map``."""
+
+    @property
+    def in_(self) -> Link[RoutingRouteMap]:
+        """in."""
+    @property
+    def out(self) -> Link[RoutingRouteMap]:
+        """out."""
+
+class RoutingBgpPeerGroupAddressFamilyRouteMap(Object):
+    """net/routing/bgp/peer-group/address-family/route-map.
+
+    Kind ``net/routing/bgp/peer-group/address-family/route-map``. Access: read.
+    """
+
+    @property
+    def links(self) -> RoutingBgpPeerGroupAddressFamilyRouteMapLinks:
+        """Each link of the object with its state."""
+    @property
+    def in_(self) -> RoutingRouteMap | None:
+        """in."""
+    @property
+    def out(self) -> RoutingRouteMap | None:
+        """out."""
+
+class RoutingBgpPeerGroupCapability(Object):
+    """net/routing/bgp/peer-group/capability.
+
+    Kind ``net/routing/bgp/peer-group/capability``. Access: read.
+    """
+
+    @property
+    def dynamic(self) -> bool | None:
+        """dynamic."""
+    @property
+    def route_refresh(self) -> bool | None:
+        """route-refresh."""
+
+class RoutingBgpPeerGroupCapabilityNegotiate(Object):
+    """net/routing/bgp/peer-group/capability-negotiate.
+
+    Kind ``net/routing/bgp/peer-group/capability-negotiate``. Access: read.
+    """
+
+    @property
+    def override(self) -> bool | None:
+        """override."""
+    @property
+    def state(self) -> bool | None:
+        """state."""
+    @property
+    def strict_match(self) -> bool | None:
+        """strict-match."""
+
+class RoutingBgpPeerGroupGracefulShutdown(Object):
+    """net/routing/bgp/peer-group/graceful-shutdown.
+
+    Kind ``net/routing/bgp/peer-group/graceful-shutdown``. Access: read.
+    """
+
+    @property
+    def mode(self) -> bool | None:
+        """mode."""
+    @property
+    def timer(self) -> int | None:
+        """timer."""
 
 class RoutingCommunityListType(Word):
     """The words of ``RoutingCommunityList.type``."""
@@ -3656,6 +5982,54 @@ class RoutingProfileBgp(Object):
     @property
     def router_id(self) -> addresses.Address | None:
         """router-id."""
+    @property
+    def max_paths(self) -> RoutingProfileBgpMaxPaths | None:
+        """max-paths."""
+    @property
+    def nexthop_trigger(self) -> RoutingProfileBgpNexthopTrigger | None:
+        """nexthop-trigger."""
+    @property
+    def rfc1771(self) -> RoutingProfileBgpRfc1771 | None:
+        """rfc1771."""
+
+class RoutingProfileBgpMaxPaths(Object):
+    """net/routing/profile/bgp/max-paths.
+
+    Kind ``net/routing/profile/bgp/max-paths``. Access: read.
+    """
+
+    @property
+    def ebgp(self) -> int | None:
+        """ebgp."""
+    @property
+    def ibgp(self) -> int | None:
+        """ibgp."""
+
+class RoutingProfileBgpNexthopTrigger(Object):
+    """net/routing/profile/bgp/nexthop-trigger.
+
+    Kind ``net/routing/profile/bgp/nexthop-trigger``. Access: read.
+    """
+
+    @property
+    def delay(self) -> int | None:
+        """delay."""
+    @property
+    def state(self) -> bool | None:
+        """state."""
+
+class RoutingProfileBgpRfc1771(Object):
+    """net/routing/profile/bgp/rfc1771.
+
+    Kind ``net/routing/profile/bgp/rfc1771``. Access: read.
+    """
+
+    @property
+    def path_select(self) -> bool | None:
+        """path-select."""
+    @property
+    def strict(self) -> bool | None:
+        """strict."""
 
 class RoutingRouteMapLinks(ObjectLinks):
     """The state of each link of a ``net/routing/route-map``."""
@@ -3698,6 +6072,496 @@ class RoutingRouteMapEntry(Object):
     @property
     def action(self) -> str | None:
         """action."""
+    @property
+    def match(self) -> RoutingRouteMapEntryMatch | None:
+        """match."""
+    @property
+    def set(self) -> RoutingRouteMapEntrySet | None:
+        """set."""
+
+class RoutingRouteMapEntryMatchOrigin(Word):
+    """The words of ``RoutingRouteMapEntryMatch.origin``."""
+
+    EGP = "egp"
+    IGP = "igp"
+    INCOMPLETE = "incomplete"
+    NONE = "none"
+
+class RoutingRouteMapEntryMatchRouteType(Word):
+    """The words of ``RoutingRouteMapEntryMatch.route_type``."""
+
+    EXTERNAL_TYPE_1 = "external-type-1"
+    EXTERNAL_TYPE_2 = "external-type-2"
+    NONE = "none"
+
+class RoutingRouteMapEntryMatchLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/route-map/entries/match``."""
+
+    @property
+    def as_path(self) -> Link[RoutingAsPath]:
+        """as-path."""
+    @property
+    def vlan(self) -> Link[TunnelsTunnel | Vlan | VlanGroup]:
+        """vlan."""
+
+class RoutingRouteMapEntryMatch(Object):
+    """net/routing/route-map/entries/match.
+
+    Kind ``net/routing/route-map/entries/match``. Access: read.
+    """
+
+    @property
+    def links(self) -> RoutingRouteMapEntryMatchLinks:
+        """Each link of the object with its state."""
+    @property
+    def as_path(self) -> RoutingAsPath | None:
+        """as-path."""
+    @property
+    def metric(self) -> int | None:
+        """metric."""
+    @property
+    def origin(self) -> RoutingRouteMapEntryMatchOrigin | None:
+        """origin."""
+    @property
+    def route_type(self) -> RoutingRouteMapEntryMatchRouteType | None:
+        """route-type."""
+    @property
+    def tag(self) -> int | None:
+        """tag."""
+    @property
+    def vlan(self) -> TunnelsTunnel | Vlan | VlanGroup | None:
+        """vlan."""
+    @property
+    def community(self) -> RoutingRouteMapEntryMatchCommunity | None:
+        """community."""
+    @property
+    def extcommunity(self) -> RoutingRouteMapEntryMatchExtcommunity | None:
+        """extcommunity."""
+    @property
+    def ipv4(self) -> RoutingRouteMapEntryMatchIpv4 | None:
+        """ipv4."""
+    @property
+    def ipv6(self) -> RoutingRouteMapEntryMatchIpv6 | None:
+        """ipv6."""
+
+class RoutingRouteMapEntryMatchCommunityLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/route-map/entries/match/community``."""
+
+    @property
+    def list(self) -> Link[RoutingCommunityList]:
+        """list."""
+
+class RoutingRouteMapEntryMatchCommunity(Object):
+    """net/routing/route-map/entries/match/community.
+
+    Kind ``net/routing/route-map/entries/match/community``. Access: read.
+    """
+
+    @property
+    def links(self) -> RoutingRouteMapEntryMatchCommunityLinks:
+        """Each link of the object with its state."""
+    @property
+    def exact_match(self) -> str | None:
+        """exact-match."""
+    @property
+    def list(self) -> RoutingCommunityList | None:
+        """list."""
+
+class RoutingRouteMapEntryMatchExtcommunityLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/route-map/entries/match/extcommunity``."""
+
+    @property
+    def list(self) -> Link[RoutingExtcommunityList]:
+        """list."""
+
+class RoutingRouteMapEntryMatchExtcommunity(Object):
+    """net/routing/route-map/entries/match/extcommunity.
+
+    Kind ``net/routing/route-map/entries/match/extcommunity``. Access: read.
+    """
+
+    @property
+    def links(self) -> RoutingRouteMapEntryMatchExtcommunityLinks:
+        """Each link of the object with its state."""
+    @property
+    def exact_match(self) -> str | None:
+        """exact-match."""
+    @property
+    def list(self) -> RoutingExtcommunityList | None:
+        """list."""
+
+class RoutingRouteMapEntryMatchIpv4(Object):
+    """net/routing/route-map/entries/match/ipv4.
+
+    Kind ``net/routing/route-map/entries/match/ipv4``. Access: read.
+    """
+
+    @property
+    def address(self) -> RoutingRouteMapEntryMatchIpv4Address | None:
+        """address."""
+    @property
+    def next_hop(self) -> RoutingRouteMapEntryMatchIpv4NextHop | None:
+        """next-hop."""
+    @property
+    def peer(self) -> RoutingRouteMapEntryMatchIpv4Peer | None:
+        """peer."""
+
+class RoutingRouteMapEntryMatchIpv4AddressLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/route-map/entries/match/ipv4/address``."""
+
+    @property
+    def access_list(self) -> Link[RoutingAccessList]:
+        """access-list."""
+    @property
+    def prefix_list(self) -> Link[RoutingPrefixList]:
+        """prefix-list."""
+
+class RoutingRouteMapEntryMatchIpv4Address(Object):
+    """net/routing/route-map/entries/match/ipv4/address.
+
+    Kind ``net/routing/route-map/entries/match/ipv4/address``. Access: read.
+    """
+
+    @property
+    def links(self) -> RoutingRouteMapEntryMatchIpv4AddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def access_list(self) -> RoutingAccessList | None:
+        """access-list."""
+    @property
+    def prefix_list(self) -> RoutingPrefixList | None:
+        """prefix-list."""
+
+class RoutingRouteMapEntryMatchIpv4NextHopLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/route-map/entries/match/ipv4/next-hop``."""
+
+    @property
+    def access_list(self) -> Link[RoutingAccessList]:
+        """access-list."""
+    @property
+    def prefix_list(self) -> Link[RoutingPrefixList]:
+        """prefix-list."""
+
+class RoutingRouteMapEntryMatchIpv4NextHop(Object):
+    """net/routing/route-map/entries/match/ipv4/next-hop.
+
+    Kind ``net/routing/route-map/entries/match/ipv4/next-hop``. Access: read.
+    """
+
+    @property
+    def links(self) -> RoutingRouteMapEntryMatchIpv4NextHopLinks:
+        """Each link of the object with its state."""
+    @property
+    def access_list(self) -> RoutingAccessList | None:
+        """access-list."""
+    @property
+    def prefix_list(self) -> RoutingPrefixList | None:
+        """prefix-list."""
+
+class RoutingRouteMapEntryMatchIpv4PeerLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/route-map/entries/match/ipv4/peer``."""
+
+    @property
+    def access_list(self) -> Link[RoutingAccessList]:
+        """access-list."""
+
+class RoutingRouteMapEntryMatchIpv4Peer(Object):
+    """net/routing/route-map/entries/match/ipv4/peer.
+
+    Kind ``net/routing/route-map/entries/match/ipv4/peer``. Access: read.
+    """
+
+    @property
+    def links(self) -> RoutingRouteMapEntryMatchIpv4PeerLinks:
+        """Each link of the object with its state."""
+    @property
+    def access_list(self) -> RoutingAccessList | None:
+        """access-list."""
+
+class RoutingRouteMapEntryMatchIpv6(Object):
+    """net/routing/route-map/entries/match/ipv6.
+
+    Kind ``net/routing/route-map/entries/match/ipv6``. Access: read.
+    """
+
+    @property
+    def address(self) -> RoutingRouteMapEntryMatchIpv6Address | None:
+        """address."""
+    @property
+    def next_hop(self) -> RoutingRouteMapEntryMatchIpv6NextHop | None:
+        """next-hop."""
+    @property
+    def peer(self) -> RoutingRouteMapEntryMatchIpv6Peer | None:
+        """peer."""
+
+class RoutingRouteMapEntryMatchIpv6AddressLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/route-map/entries/match/ipv6/address``."""
+
+    @property
+    def access_list(self) -> Link[RoutingAccessList]:
+        """access-list."""
+    @property
+    def prefix_list(self) -> Link[RoutingPrefixList]:
+        """prefix-list."""
+
+class RoutingRouteMapEntryMatchIpv6Address(Object):
+    """net/routing/route-map/entries/match/ipv6/address.
+
+    Kind ``net/routing/route-map/entries/match/ipv6/address``. Access: read.
+    """
+
+    @property
+    def links(self) -> RoutingRouteMapEntryMatchIpv6AddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def access_list(self) -> RoutingAccessList | None:
+        """access-list."""
+    @property
+    def prefix_list(self) -> RoutingPrefixList | None:
+        """prefix-list."""
+
+class RoutingRouteMapEntryMatchIpv6NextHopLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/route-map/entries/match/ipv6/next-hop``."""
+
+    @property
+    def access_list(self) -> Link[RoutingAccessList]:
+        """access-list."""
+    @property
+    def prefix_list(self) -> Link[RoutingPrefixList]:
+        """prefix-list."""
+
+class RoutingRouteMapEntryMatchIpv6NextHop(Object):
+    """net/routing/route-map/entries/match/ipv6/next-hop.
+
+    Kind ``net/routing/route-map/entries/match/ipv6/next-hop``. Access: read.
+    """
+
+    @property
+    def links(self) -> RoutingRouteMapEntryMatchIpv6NextHopLinks:
+        """Each link of the object with its state."""
+    @property
+    def access_list(self) -> RoutingAccessList | None:
+        """access-list."""
+    @property
+    def prefix_list(self) -> RoutingPrefixList | None:
+        """prefix-list."""
+
+class RoutingRouteMapEntryMatchIpv6PeerLinks(ObjectLinks):
+    """The state of each link of a ``net/routing/route-map/entries/match/ipv6/peer``."""
+
+    @property
+    def access_list(self) -> Link[RoutingAccessList]:
+        """access-list."""
+
+class RoutingRouteMapEntryMatchIpv6Peer(Object):
+    """net/routing/route-map/entries/match/ipv6/peer.
+
+    Kind ``net/routing/route-map/entries/match/ipv6/peer``. Access: read.
+    """
+
+    @property
+    def links(self) -> RoutingRouteMapEntryMatchIpv6PeerLinks:
+        """Each link of the object with its state."""
+    @property
+    def access_list(self) -> RoutingAccessList | None:
+        """access-list."""
+
+class RoutingRouteMapEntrySetLevel(Word):
+    """The words of ``RoutingRouteMapEntrySet.level``."""
+
+    LEVEL_1 = "level-1"
+    LEVEL_1_2 = "level-1-2"
+    LEVEL_2 = "level-2"
+    NONE = "none"
+
+class RoutingRouteMapEntrySetOrigin(Word):
+    """The words of ``RoutingRouteMapEntrySet.origin``."""
+
+    EGP = "egp"
+    IGP = "igp"
+    INCOMPLETE = "incomplete"
+    NONE = "none"
+
+class RoutingRouteMapEntrySet(Object):
+    """net/routing/route-map/entries/set.
+
+    Kind ``net/routing/route-map/entries/set``. Access: read.
+    """
+
+    @property
+    def as_path_prepend(self) -> int | None:
+        """as-path-prepend."""
+    @property
+    def atomic_aggregate(self) -> str | None:
+        """atomic-aggregate."""
+    @property
+    def level(self) -> RoutingRouteMapEntrySetLevel | None:
+        """level."""
+    @property
+    def local_preference(self) -> int | None:
+        """local-preference."""
+    @property
+    def origin(self) -> RoutingRouteMapEntrySetOrigin | None:
+        """origin."""
+    @property
+    def originator_id(self) -> addresses.Address | None:
+        """originator-id."""
+    @property
+    def tag(self) -> int | None:
+        """tag."""
+    @property
+    def weight(self) -> int | None:
+        """weight."""
+    @property
+    def aggregator(self) -> RoutingRouteMapEntrySetAggregator | None:
+        """aggregator."""
+    @property
+    def community(self) -> RoutingRouteMapEntrySetCommunity | None:
+        """community."""
+    @property
+    def dampening(self) -> RoutingRouteMapEntrySetDampening | None:
+        """dampening."""
+    @property
+    def extcommunity(self) -> RoutingRouteMapEntrySetExtcommunity | None:
+        """extcommunity."""
+    @property
+    def ip(self) -> RoutingRouteMapEntrySetIp | None:
+        """ip."""
+    @property
+    def ipv6(self) -> RoutingRouteMapEntrySetIpv6 | None:
+        """ipv6."""
+    @property
+    def metric(self) -> RoutingRouteMapEntrySetMetric | None:
+        """metric."""
+
+class RoutingRouteMapEntrySetAggregator(Object):
+    """net/routing/route-map/entries/set/aggregator.
+
+    Kind ``net/routing/route-map/entries/set/aggregator``. Access: read.
+    """
+
+    @property
+    def address(self) -> addresses.Address | None:
+        """address."""
+    @property
+    def as_(self) -> int | None:
+        """as."""
+
+class RoutingRouteMapEntrySetCommunity(Object):
+    """net/routing/route-map/entries/set/community.
+
+    Kind ``net/routing/route-map/entries/set/community``. Access: read.
+    """
+
+    @property
+    def additive(self) -> str | None:
+        """additive."""
+    @property
+    def exact_set(self) -> str | None:
+        """exact-set."""
+    @property
+    def value(self) -> str | None:
+        """value."""
+
+class RoutingRouteMapEntrySetDampening(Object):
+    """net/routing/route-map/entries/set/dampening.
+
+    Kind ``net/routing/route-map/entries/set/dampening``. Access: read.
+    """
+
+    @property
+    def reachability_half_life(self) -> int | None:
+        """reachability-half-life."""
+    @property
+    def reuse(self) -> int | None:
+        """reuse."""
+    @property
+    def suppress(self) -> int | None:
+        """suppress."""
+    @property
+    def suppress_max(self) -> int | None:
+        """suppress-max."""
+    @property
+    def unreachability_half_life(self) -> int | None:
+        """unreachability-half-life."""
+
+class RoutingRouteMapEntrySetExtcommunity(Object):
+    """net/routing/route-map/entries/set/extcommunity.
+
+    Kind ``net/routing/route-map/entries/set/extcommunity``. Access: read.
+    """
+
+    @property
+    def rt(self) -> str | None:
+        """rt."""
+    @property
+    def soo(self) -> str | None:
+        """soo."""
+
+class RoutingRouteMapEntrySetIp(Object):
+    """net/routing/route-map/entries/set/ip.
+
+    Kind ``net/routing/route-map/entries/set/ip``. Access: read.
+    """
+
+    @property
+    def next_hop(self) -> RoutingRouteMapEntrySetIpNextHop | None:
+        """next-hop."""
+
+class RoutingRouteMapEntrySetIpNextHop(Object):
+    """net/routing/route-map/entries/set/ip/next-hop.
+
+    Kind ``net/routing/route-map/entries/set/ip/next-hop``. Access: read.
+    """
+
+    @property
+    def address(self) -> addresses.Address | None:
+        """address."""
+
+class RoutingRouteMapEntrySetIpv6(Object):
+    """net/routing/route-map/entries/set/ipv6.
+
+    Kind ``net/routing/route-map/entries/set/ipv6``. Access: read.
+    """
+
+    @property
+    def next_hop(self) -> RoutingRouteMapEntrySetIpv6NextHop | None:
+        """next-hop."""
+
+class RoutingRouteMapEntrySetIpv6NextHop(Object):
+    """net/routing/route-map/entries/set/ipv6/next-hop.
+
+    Kind ``net/routing/route-map/entries/set/ipv6/next-hop``. Access: read.
+    """
+
+    @property
+    def address(self) -> addresses.Address | None:
+        """address."""
+    @property
+    def local(self) -> addresses.Address | None:
+        """local."""
+
+class RoutingRouteMapEntrySetMetricType(Word):
+    """The words of ``RoutingRouteMapEntrySetMetric.type``."""
+
+    EXTERNAL = "external"
+    INTERNAL = "internal"
+    NONE = "none"
+    TYPE_1 = "type-1"
+    TYPE_2 = "type-2"
+
+class RoutingRouteMapEntrySetMetric(Object):
+    """net/routing/route-map/entries/set/metric.
+
+    Kind ``net/routing/route-map/entries/set/metric``. Access: read.
+    """
+
+    @property
+    def type(self) -> RoutingRouteMapEntrySetMetricType | None:
+        """type."""
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class RstCause(Object):
     """net/rst-cause.
@@ -3873,6 +6737,372 @@ class SelfFwActive(Object):
     @property
     def virtual_server(self) -> str | None:
         """virtual-server."""
+    @property
+    def destination(self) -> SelfFwActiveDestination | None:
+        """destination."""
+    @property
+    def source(self) -> SelfFwActiveSource | None:
+        """source."""
+    @property
+    def icmp(self) -> Mapping[str, SelfFwActiveIcmp]:
+        """icmp."""
+
+class SelfFwActiveDestinationLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-active/destination``."""
+
+    @property
+    def address_lists(
+        self,
+    ) -> tuple[Link[AddressList | _security.FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> tuple[Link[PortList | _security.FirewallPortList], ...]:
+        """port-lists."""
+
+class SelfFwActiveDestination(Object):
+    """net/self/fw-active/destination.
+
+    Kind ``net/self/fw-active/destination``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwActiveDestinationLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[AddressList | _security.FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[PortList | _security.FirewallPortList]:
+        """port-lists."""
+    @property
+    def addresses(self) -> Mapping[str, SelfFwActiveDestinationAddress]:
+        """addresses."""
+    @property
+    def fqdns(self) -> Mapping[str, SelfFwActiveDestinationFqdns]:
+        """fqdns."""
+    @property
+    def geo(self) -> Mapping[str, SelfFwActiveDestinationGeo]:
+        """geo."""
+    @property
+    def ports(self) -> Mapping[str, SelfFwActiveDestinationPort]:
+        """ports."""
+
+class SelfFwActiveDestinationAddressLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-active/destination/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwActiveDestinationAddress(Object):
+    """net/self/fw-active/destination/addresses.
+
+    Kind ``net/self/fw-active/destination/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwActiveDestinationAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwActiveDestinationFqdnsLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-active/destination/fqdns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwActiveDestinationFqdns(Object):
+    """net/self/fw-active/destination/fqdns.
+
+    Kind ``net/self/fw-active/destination/fqdns``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwActiveDestinationFqdnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwActiveDestinationGeoLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-active/destination/geo``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwActiveDestinationGeo(Object):
+    """net/self/fw-active/destination/geo.
+
+    Kind ``net/self/fw-active/destination/geo``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwActiveDestinationGeoLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwActiveDestinationPortLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-active/destination/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwActiveDestinationPort(Object):
+    """net/self/fw-active/destination/ports.
+
+    Kind ``net/self/fw-active/destination/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwActiveDestinationPortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwActiveIcmpLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-active/icmp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwActiveIcmp(Object):
+    """net/self/fw-active/icmp.
+
+    Kind ``net/self/fw-active/icmp``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwActiveIcmpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwActiveSourceLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-active/source``."""
+
+    @property
+    def address_lists(
+        self,
+    ) -> tuple[Link[AddressList | _security.FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> tuple[Link[PortList | _security.FirewallPortList], ...]:
+        """port-lists."""
+    @property
+    def vlans(self) -> tuple[Link[TunnelsTunnel | Vlan | VlanGroup], ...]:
+        """vlans."""
+
+class SelfFwActiveSource(Object):
+    """net/self/fw-active/source.
+
+    Kind ``net/self/fw-active/source``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwActiveSourceLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[AddressList | _security.FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[PortList | _security.FirewallPortList]:
+        """port-lists."""
+    @property
+    def vlans(self) -> Links[TunnelsTunnel | Vlan | VlanGroup]:
+        """vlans."""
+    @property
+    def addresses(self) -> Mapping[str, SelfFwActiveSourceAddress]:
+        """addresses."""
+    @property
+    def fqdns(self) -> Mapping[str, SelfFwActiveSourceFqdns]:
+        """fqdns."""
+    @property
+    def geo(self) -> Mapping[str, SelfFwActiveSourceGeo]:
+        """geo."""
+    @property
+    def ports(self) -> Mapping[str, SelfFwActiveSourcePort]:
+        """ports."""
+    @property
+    def identity(self) -> SelfFwActiveSourceIdentity | None:
+        """identity."""
+
+class SelfFwActiveSourceAddressLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-active/source/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwActiveSourceAddress(Object):
+    """net/self/fw-active/source/addresses.
+
+    Kind ``net/self/fw-active/source/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwActiveSourceAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwActiveSourceFqdnsLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-active/source/fqdns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwActiveSourceFqdns(Object):
+    """net/self/fw-active/source/fqdns.
+
+    Kind ``net/self/fw-active/source/fqdns``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwActiveSourceFqdnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwActiveSourceGeoLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-active/source/geo``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwActiveSourceGeo(Object):
+    """net/self/fw-active/source/geo.
+
+    Kind ``net/self/fw-active/source/geo``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwActiveSourceGeoLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwActiveSourceIdentity(Object):
+    """net/self/fw-active/source/identity.
+
+    Kind ``net/self/fw-active/source/identity``. Access: read.
+    """
+
+    @property
+    def subscriber_groups(
+        self,
+    ) -> Mapping[str, SelfFwActiveSourceIdentitySubscriberGroup]:
+        """subscriber-groups."""
+    @property
+    def subscribers(self) -> Mapping[str, SelfFwActiveSourceIdentitySubscriber]:
+        """subscribers."""
+    @property
+    def user_groups(self) -> Mapping[str, SelfFwActiveSourceIdentityUserGroup]:
+        """user-groups."""
+    @property
+    def users(self) -> Mapping[str, SelfFwActiveSourceIdentityUser]:
+        """users."""
+
+class SelfFwActiveSourceIdentitySubscriberGroup(Object):
+    """net/self/fw-active/source/identity/subscriber-groups.
+
+    Kind ``net/self/fw-active/source/identity/subscriber-groups``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwActiveSourceIdentitySubscriber(Object):
+    """net/self/fw-active/source/identity/subscribers.
+
+    Kind ``net/self/fw-active/source/identity/subscribers``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwActiveSourceIdentityUserGroup(Object):
+    """net/self/fw-active/source/identity/user-groups.
+
+    Kind ``net/self/fw-active/source/identity/user-groups``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwActiveSourceIdentityUser(Object):
+    """net/self/fw-active/source/identity/users.
+
+    Kind ``net/self/fw-active/source/identity/users``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwActiveSourcePortLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-active/source/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwActiveSourcePort(Object):
+    """net/self/fw-active/source/ports.
+
+    Kind ``net/self/fw-active/source/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwActiveSourcePortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class SelfFwEnforcedPolicyRuleLinks(ObjectLinks):
     """The state of each link of a ``net/self/fw-enforced-policy-rules``."""
@@ -3932,6 +7162,376 @@ class SelfFwEnforcedPolicyRule(Object):
     @property
     def virtual_server(self) -> str | None:
         """virtual-server."""
+    @property
+    def destination(self) -> SelfFwEnforcedPolicyRuleDestination | None:
+        """destination."""
+    @property
+    def source(self) -> SelfFwEnforcedPolicyRuleSource | None:
+        """source."""
+    @property
+    def icmp(self) -> Mapping[str, SelfFwEnforcedPolicyRuleIcmp]:
+        """icmp."""
+
+class SelfFwEnforcedPolicyRuleDestinationLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-enforced-policy-rules/destination``."""
+
+    @property
+    def address_lists(
+        self,
+    ) -> tuple[Link[AddressList | _security.FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> tuple[Link[PortList | _security.FirewallPortList], ...]:
+        """port-lists."""
+
+class SelfFwEnforcedPolicyRuleDestination(Object):
+    """net/self/fw-enforced-policy-rules/destination.
+
+    Kind ``net/self/fw-enforced-policy-rules/destination``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwEnforcedPolicyRuleDestinationLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[AddressList | _security.FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[PortList | _security.FirewallPortList]:
+        """port-lists."""
+    @property
+    def addresses(self) -> Mapping[str, SelfFwEnforcedPolicyRuleDestinationAddress]:
+        """addresses."""
+    @property
+    def fqdns(self) -> Mapping[str, SelfFwEnforcedPolicyRuleDestinationFqdns]:
+        """fqdns."""
+    @property
+    def geo(self) -> Mapping[str, SelfFwEnforcedPolicyRuleDestinationGeo]:
+        """geo."""
+    @property
+    def ports(self) -> Mapping[str, SelfFwEnforcedPolicyRuleDestinationPort]:
+        """ports."""
+
+class SelfFwEnforcedPolicyRuleDestinationAddressLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-enforced-policy-rules/destination/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwEnforcedPolicyRuleDestinationAddress(Object):
+    """net/self/fw-enforced-policy-rules/destination/addresses.
+
+    Kind ``net/self/fw-enforced-policy-rules/destination/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwEnforcedPolicyRuleDestinationAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwEnforcedPolicyRuleDestinationFqdnsLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-enforced-policy-rules/destination/fqdns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwEnforcedPolicyRuleDestinationFqdns(Object):
+    """net/self/fw-enforced-policy-rules/destination/fqdns.
+
+    Kind ``net/self/fw-enforced-policy-rules/destination/fqdns``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwEnforcedPolicyRuleDestinationFqdnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwEnforcedPolicyRuleDestinationGeoLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-enforced-policy-rules/destination/geo``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwEnforcedPolicyRuleDestinationGeo(Object):
+    """net/self/fw-enforced-policy-rules/destination/geo.
+
+    Kind ``net/self/fw-enforced-policy-rules/destination/geo``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwEnforcedPolicyRuleDestinationGeoLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwEnforcedPolicyRuleDestinationPortLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-enforced-policy-rules/destination/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwEnforcedPolicyRuleDestinationPort(Object):
+    """net/self/fw-enforced-policy-rules/destination/ports.
+
+    Kind ``net/self/fw-enforced-policy-rules/destination/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwEnforcedPolicyRuleDestinationPortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwEnforcedPolicyRuleIcmpLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-enforced-policy-rules/icmp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwEnforcedPolicyRuleIcmp(Object):
+    """net/self/fw-enforced-policy-rules/icmp.
+
+    Kind ``net/self/fw-enforced-policy-rules/icmp``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwEnforcedPolicyRuleIcmpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwEnforcedPolicyRuleSourceLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-enforced-policy-rules/source``."""
+
+    @property
+    def address_lists(
+        self,
+    ) -> tuple[Link[AddressList | _security.FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> tuple[Link[PortList | _security.FirewallPortList], ...]:
+        """port-lists."""
+    @property
+    def vlans(self) -> tuple[Link[TunnelsTunnel | Vlan | VlanGroup], ...]:
+        """vlans."""
+
+class SelfFwEnforcedPolicyRuleSource(Object):
+    """net/self/fw-enforced-policy-rules/source.
+
+    Kind ``net/self/fw-enforced-policy-rules/source``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwEnforcedPolicyRuleSourceLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[AddressList | _security.FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[PortList | _security.FirewallPortList]:
+        """port-lists."""
+    @property
+    def vlans(self) -> Links[TunnelsTunnel | Vlan | VlanGroup]:
+        """vlans."""
+    @property
+    def addresses(self) -> Mapping[str, SelfFwEnforcedPolicyRuleSourceAddress]:
+        """addresses."""
+    @property
+    def fqdns(self) -> Mapping[str, SelfFwEnforcedPolicyRuleSourceFqdns]:
+        """fqdns."""
+    @property
+    def geo(self) -> Mapping[str, SelfFwEnforcedPolicyRuleSourceGeo]:
+        """geo."""
+    @property
+    def ports(self) -> Mapping[str, SelfFwEnforcedPolicyRuleSourcePort]:
+        """ports."""
+    @property
+    def identity(self) -> SelfFwEnforcedPolicyRuleSourceIdentity | None:
+        """identity."""
+
+class SelfFwEnforcedPolicyRuleSourceAddressLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-enforced-policy-rules/source/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwEnforcedPolicyRuleSourceAddress(Object):
+    """net/self/fw-enforced-policy-rules/source/addresses.
+
+    Kind ``net/self/fw-enforced-policy-rules/source/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwEnforcedPolicyRuleSourceAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwEnforcedPolicyRuleSourceFqdnsLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-enforced-policy-rules/source/fqdns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwEnforcedPolicyRuleSourceFqdns(Object):
+    """net/self/fw-enforced-policy-rules/source/fqdns.
+
+    Kind ``net/self/fw-enforced-policy-rules/source/fqdns``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwEnforcedPolicyRuleSourceFqdnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwEnforcedPolicyRuleSourceGeoLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-enforced-policy-rules/source/geo``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwEnforcedPolicyRuleSourceGeo(Object):
+    """net/self/fw-enforced-policy-rules/source/geo.
+
+    Kind ``net/self/fw-enforced-policy-rules/source/geo``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwEnforcedPolicyRuleSourceGeoLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwEnforcedPolicyRuleSourceIdentity(Object):
+    """net/self/fw-enforced-policy-rules/source/identity.
+
+    Kind ``net/self/fw-enforced-policy-rules/source/identity``. Access: read.
+    """
+
+    @property
+    def subscriber_groups(
+        self,
+    ) -> Mapping[str, SelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup]:
+        """subscriber-groups."""
+    @property
+    def subscribers(
+        self,
+    ) -> Mapping[str, SelfFwEnforcedPolicyRuleSourceIdentitySubscriber]:
+        """subscribers."""
+    @property
+    def user_groups(
+        self,
+    ) -> Mapping[str, SelfFwEnforcedPolicyRuleSourceIdentityUserGroup]:
+        """user-groups."""
+    @property
+    def users(self) -> Mapping[str, SelfFwEnforcedPolicyRuleSourceIdentityUser]:
+        """users."""
+
+class SelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup(Object):
+    """net/self/fw-enforced-policy-rules/source/identity/subscriber-groups.
+
+    Kind ``net/self/fw-enforced-policy-rules/source/identity/subscriber-groups``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwEnforcedPolicyRuleSourceIdentitySubscriber(Object):
+    """net/self/fw-enforced-policy-rules/source/identity/subscribers.
+
+    Kind ``net/self/fw-enforced-policy-rules/source/identity/subscribers``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwEnforcedPolicyRuleSourceIdentityUserGroup(Object):
+    """net/self/fw-enforced-policy-rules/source/identity/user-groups.
+
+    Kind ``net/self/fw-enforced-policy-rules/source/identity/user-groups``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwEnforcedPolicyRuleSourceIdentityUser(Object):
+    """net/self/fw-enforced-policy-rules/source/identity/users.
+
+    Kind ``net/self/fw-enforced-policy-rules/source/identity/users``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwEnforcedPolicyRuleSourcePortLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-enforced-policy-rules/source/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwEnforcedPolicyRuleSourcePort(Object):
+    """net/self/fw-enforced-policy-rules/source/ports.
+
+    Kind ``net/self/fw-enforced-policy-rules/source/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwEnforcedPolicyRuleSourcePortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class SelfFwStagedPolicyRuleLinks(ObjectLinks):
     """The state of each link of a ``net/self/fw-staged-policy-rules``."""
@@ -3991,6 +7591,376 @@ class SelfFwStagedPolicyRule(Object):
     @property
     def virtual_server(self) -> str | None:
         """virtual-server."""
+    @property
+    def destination(self) -> SelfFwStagedPolicyRuleDestination | None:
+        """destination."""
+    @property
+    def source(self) -> SelfFwStagedPolicyRuleSource | None:
+        """source."""
+    @property
+    def icmp(self) -> Mapping[str, SelfFwStagedPolicyRuleIcmp]:
+        """icmp."""
+
+class SelfFwStagedPolicyRuleDestinationLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-staged-policy-rules/destination``."""
+
+    @property
+    def address_lists(
+        self,
+    ) -> tuple[Link[AddressList | _security.FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> tuple[Link[PortList | _security.FirewallPortList], ...]:
+        """port-lists."""
+
+class SelfFwStagedPolicyRuleDestination(Object):
+    """net/self/fw-staged-policy-rules/destination.
+
+    Kind ``net/self/fw-staged-policy-rules/destination``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwStagedPolicyRuleDestinationLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[AddressList | _security.FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[PortList | _security.FirewallPortList]:
+        """port-lists."""
+    @property
+    def addresses(self) -> Mapping[str, SelfFwStagedPolicyRuleDestinationAddress]:
+        """addresses."""
+    @property
+    def fqdns(self) -> Mapping[str, SelfFwStagedPolicyRuleDestinationFqdns]:
+        """fqdns."""
+    @property
+    def geo(self) -> Mapping[str, SelfFwStagedPolicyRuleDestinationGeo]:
+        """geo."""
+    @property
+    def ports(self) -> Mapping[str, SelfFwStagedPolicyRuleDestinationPort]:
+        """ports."""
+
+class SelfFwStagedPolicyRuleDestinationAddressLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-staged-policy-rules/destination/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwStagedPolicyRuleDestinationAddress(Object):
+    """net/self/fw-staged-policy-rules/destination/addresses.
+
+    Kind ``net/self/fw-staged-policy-rules/destination/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwStagedPolicyRuleDestinationAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwStagedPolicyRuleDestinationFqdnsLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-staged-policy-rules/destination/fqdns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwStagedPolicyRuleDestinationFqdns(Object):
+    """net/self/fw-staged-policy-rules/destination/fqdns.
+
+    Kind ``net/self/fw-staged-policy-rules/destination/fqdns``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwStagedPolicyRuleDestinationFqdnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwStagedPolicyRuleDestinationGeoLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-staged-policy-rules/destination/geo``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwStagedPolicyRuleDestinationGeo(Object):
+    """net/self/fw-staged-policy-rules/destination/geo.
+
+    Kind ``net/self/fw-staged-policy-rules/destination/geo``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwStagedPolicyRuleDestinationGeoLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwStagedPolicyRuleDestinationPortLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-staged-policy-rules/destination/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwStagedPolicyRuleDestinationPort(Object):
+    """net/self/fw-staged-policy-rules/destination/ports.
+
+    Kind ``net/self/fw-staged-policy-rules/destination/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwStagedPolicyRuleDestinationPortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwStagedPolicyRuleIcmpLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-staged-policy-rules/icmp``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwStagedPolicyRuleIcmp(Object):
+    """net/self/fw-staged-policy-rules/icmp.
+
+    Kind ``net/self/fw-staged-policy-rules/icmp``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwStagedPolicyRuleIcmpLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwStagedPolicyRuleSourceLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-staged-policy-rules/source``."""
+
+    @property
+    def address_lists(
+        self,
+    ) -> tuple[Link[AddressList | _security.FirewallAddressList], ...]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> tuple[Link[PortList | _security.FirewallPortList], ...]:
+        """port-lists."""
+    @property
+    def vlans(self) -> tuple[Link[TunnelsTunnel | Vlan | VlanGroup], ...]:
+        """vlans."""
+
+class SelfFwStagedPolicyRuleSource(Object):
+    """net/self/fw-staged-policy-rules/source.
+
+    Kind ``net/self/fw-staged-policy-rules/source``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwStagedPolicyRuleSourceLinks:
+        """Each link of the object with its state."""
+    @property
+    def address_lists(self) -> Links[AddressList | _security.FirewallAddressList]:
+        """address-lists."""
+    @property
+    def port_lists(self) -> Links[PortList | _security.FirewallPortList]:
+        """port-lists."""
+    @property
+    def vlans(self) -> Links[TunnelsTunnel | Vlan | VlanGroup]:
+        """vlans."""
+    @property
+    def addresses(self) -> Mapping[str, SelfFwStagedPolicyRuleSourceAddress]:
+        """addresses."""
+    @property
+    def fqdns(self) -> Mapping[str, SelfFwStagedPolicyRuleSourceFqdns]:
+        """fqdns."""
+    @property
+    def geo(self) -> Mapping[str, SelfFwStagedPolicyRuleSourceGeo]:
+        """geo."""
+    @property
+    def ports(self) -> Mapping[str, SelfFwStagedPolicyRuleSourcePort]:
+        """ports."""
+    @property
+    def identity(self) -> SelfFwStagedPolicyRuleSourceIdentity | None:
+        """identity."""
+
+class SelfFwStagedPolicyRuleSourceAddressLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-staged-policy-rules/source/addresses``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwStagedPolicyRuleSourceAddress(Object):
+    """net/self/fw-staged-policy-rules/source/addresses.
+
+    Kind ``net/self/fw-staged-policy-rules/source/addresses``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwStagedPolicyRuleSourceAddressLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwStagedPolicyRuleSourceFqdnsLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-staged-policy-rules/source/fqdns``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwStagedPolicyRuleSourceFqdns(Object):
+    """net/self/fw-staged-policy-rules/source/fqdns.
+
+    Kind ``net/self/fw-staged-policy-rules/source/fqdns``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwStagedPolicyRuleSourceFqdnsLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwStagedPolicyRuleSourceGeoLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-staged-policy-rules/source/geo``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwStagedPolicyRuleSourceGeo(Object):
+    """net/self/fw-staged-policy-rules/source/geo.
+
+    Kind ``net/self/fw-staged-policy-rules/source/geo``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwStagedPolicyRuleSourceGeoLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwStagedPolicyRuleSourceIdentity(Object):
+    """net/self/fw-staged-policy-rules/source/identity.
+
+    Kind ``net/self/fw-staged-policy-rules/source/identity``. Access: read.
+    """
+
+    @property
+    def subscriber_groups(
+        self,
+    ) -> Mapping[str, SelfFwStagedPolicyRuleSourceIdentitySubscriberGroup]:
+        """subscriber-groups."""
+    @property
+    def subscribers(
+        self,
+    ) -> Mapping[str, SelfFwStagedPolicyRuleSourceIdentitySubscriber]:
+        """subscribers."""
+    @property
+    def user_groups(
+        self,
+    ) -> Mapping[str, SelfFwStagedPolicyRuleSourceIdentityUserGroup]:
+        """user-groups."""
+    @property
+    def users(self) -> Mapping[str, SelfFwStagedPolicyRuleSourceIdentityUser]:
+        """users."""
+
+class SelfFwStagedPolicyRuleSourceIdentitySubscriberGroup(Object):
+    """net/self/fw-staged-policy-rules/source/identity/subscriber-groups.
+
+    Kind ``net/self/fw-staged-policy-rules/source/identity/subscriber-groups``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwStagedPolicyRuleSourceIdentitySubscriber(Object):
+    """net/self/fw-staged-policy-rules/source/identity/subscribers.
+
+    Kind ``net/self/fw-staged-policy-rules/source/identity/subscribers``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwStagedPolicyRuleSourceIdentityUserGroup(Object):
+    """net/self/fw-staged-policy-rules/source/identity/user-groups.
+
+    Kind ``net/self/fw-staged-policy-rules/source/identity/user-groups``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwStagedPolicyRuleSourceIdentityUser(Object):
+    """net/self/fw-staged-policy-rules/source/identity/users.
+
+    Kind ``net/self/fw-staged-policy-rules/source/identity/users``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+
+class SelfFwStagedPolicyRuleSourcePortLinks(ObjectLinks):
+    """The state of each link of a ``net/self/fw-staged-policy-rules/source/ports``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class SelfFwStagedPolicyRuleSourcePort(Object):
+    """net/self/fw-staged-policy-rules/source/ports.
+
+    Kind ``net/self/fw-staged-policy-rules/source/ports``. Access: read.
+    """
+
+    @property
+    def links(self) -> SelfFwStagedPolicyRuleSourcePortLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def description(self) -> str | None:
+        """description."""
 
 class ServicePolicyLinks(ObjectLinks):
     """The state of each link of a ``net/service-policy``."""
@@ -4258,6 +8228,12 @@ class Stp(Object):
     @property
     def vlans(self) -> Links[Vlan]:
         """vlans."""
+    @property
+    def interfaces(self) -> Mapping[str, StpInterface]:
+        """interfaces."""
+    @property
+    def trunks(self) -> Mapping[str, StpTrunk]:
+        """trunks."""
 
 class StpGlobalsMode(Word):
     """The words of ``StpGlobals.mode``."""
@@ -4302,6 +8278,70 @@ class StpGlobals(Object):
     def transmit_hold(self) -> int | None:
         """transmit-hold. Default: ``6``."""
 
+class StpInterfaceLinks(ObjectLinks):
+    """The state of each link of a ``net/stp/interfaces``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class StpInterface(Object):
+    """net/stp/interfaces.
+
+    Kind ``net/stp/interfaces``. Access: read.
+    """
+
+    @property
+    def links(self) -> StpInterfaceLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def external_path_cost(self) -> int | None:
+        """external-path-cost. Default: ``0``."""
+    @property
+    def internal_path_cost(self) -> int | None:
+        """internal-path-cost. Default: ``0``."""
+    @property
+    def priority(self) -> int | None:
+        """priority. Default: ``128``."""
+    @property
+    def type(self) -> str | None:
+        """type. Default: ``interface``."""
+
+class StpTrunkLinks(ObjectLinks):
+    """The state of each link of a ``net/stp/trunks``."""
+
+    @property
+    def app_service(self) -> Link[_sys.ApplicationService]:
+        """app-service."""
+
+class StpTrunk(Object):
+    """net/stp/trunks.
+
+    Kind ``net/stp/trunks``. Access: read.
+    """
+
+    @property
+    def links(self) -> StpTrunkLinks:
+        """Each link of the object with its state."""
+    @property
+    def app_service(self) -> _sys.ApplicationService | None:
+        """app-service."""
+    @property
+    def external_path_cost(self) -> int | None:
+        """external-path-cost. Default: ``0``."""
+    @property
+    def internal_path_cost(self) -> int | None:
+        """internal-path-cost. Default: ``0``."""
+    @property
+    def priority(self) -> int | None:
+        """priority. Default: ``128``."""
+    @property
+    def type(self) -> str | None:
+        """type. Default: ``interface``."""
+
 class TimerPolicyLinks(ObjectLinks):
     """The state of each link of a ``net/timer-policy``."""
 
@@ -4330,6 +8370,38 @@ class TimerPolicy(Object):
     @property
     def tm_partition(self) -> _auth.Partition | None:
         """tm-partition."""
+    @property
+    def rules(self) -> Mapping[str, TimerPolicyRule]:
+        """rules."""
+
+class TimerPolicyRule(Object):
+    """net/timer-policy/rules.
+
+    Kind ``net/timer-policy/rules``. Access: read.
+    """
+
+    @property
+    def description(self) -> str | None:
+        """description."""
+    @property
+    def ip_protocol(self) -> str | None:
+        """ip-protocol. Default: ``0``."""
+    @property
+    def destination_ports(self) -> tuple[str, ...] | None:
+        """destination-ports."""
+    @property
+    def timers(self) -> Mapping[str, TimerPolicyRuleTimer]:
+        """timers."""
+
+class TimerPolicyRuleTimer(Object):
+    """net/timer-policy/rules/timers.
+
+    Kind ``net/timer-policy/rules/timers``. Access: read.
+    """
+
+    @property
+    def value(self) -> str | None:
+        """value."""
 
 class TrunkDistributionHash(Word):
     """The words of ``Trunk.distribution_hash``."""
@@ -5454,6 +9526,9 @@ class Vlan(Object):
     @property
     def nti(self) -> int | None:
         """nti. Default: ``0``."""
+    @property
+    def sflow(self) -> VlanSflow | None:
+        """sflow."""
 
 class VlanAllowed(Object):
     """net/vlan-allowed.
@@ -5585,6 +9660,25 @@ class VlanInterface(Object):
     @property
     def untagged(self) -> bool | None:
         """untagged. Default: ``false``."""
+
+class VlanSflow(Object):
+    """net/vlan/sflow.
+
+    Kind ``net/vlan/sflow``. Access: read.
+    """
+
+    @property
+    def poll_interval(self) -> int | None:
+        """poll-interval. Default: ``0``."""
+    @property
+    def poll_interval_global(self) -> bool | None:
+        """poll-interval-global. Default: ``yes``."""
+    @property
+    def sampling_rate(self) -> int | None:
+        """sampling-rate. Default: ``0``."""
+    @property
+    def sampling_rate_global(self) -> bool | None:
+        """sampling-rate-global. Default: ``yes``."""
 
 class WccpLinks(ObjectLinks):
     """The state of each link of a ``net/wccp``."""
@@ -5731,10 +9825,15 @@ class WccpService(Object):
 
 __all__ = [
     "AddressList",
+    "AddressListAddress",
+    "AddressListAddressList",
+    "AddressListGeo",
     "AddressListLinks",
     "Arp",
     "ArpLinks",
     "BwcPolicy",
+    "BwcPolicyCategory",
+    "BwcPolicyCategoryLinks",
     "BwcPolicyLinks",
     "BwcPriorityGroup",
     "BwcPriorityGroupLinks",
@@ -5743,8 +9842,10 @@ __all__ = [
     "BwcProbeLinks",
     "BwcTrafficGroup",
     "BwcTrafficGroupLinks",
+    "BwcTrafficGroupPriorityClass",
     "CloneStats",
     "Cmetrics",
+    "CmetricsApiRawValues",
     "CosGlobalSettings",
     "CosGlobalSettingsLinks",
     "CosGlobalSettingsPrecedence",
@@ -5759,6 +9860,8 @@ __all__ = [
     "DagGlobalsIcmpMonitorPriority",
     "DagGlobalsRoundRobinMode",
     "DnsResolver",
+    "DnsResolverForwardZone",
+    "DnsResolverForwardZoneNameserver",
     "DnsResolverLinks",
     "DnsResolverQnameMinimisation",
     "DnsValidatingResolver",
@@ -5780,6 +9883,8 @@ __all__ = [
     "FdbTunnelRecordLinks",
     "FdbVlan",
     "FdbVlanLinks",
+    "FdbVlanRecord",
+    "FdbVlanRecordLinks",
     "IkeEvtStat",
     "IkeMsgStat",
     "Interface",
@@ -5794,6 +9899,7 @@ __all__ = [
     "InterfaceMediaSfp",
     "InterfacePortFwdMode",
     "InterfacePreferPort",
+    "InterfaceSflow",
     "InterfaceStpLinkType",
     "IpsecAccessIpsec",
     "IpsecAccessIpsecLinks",
@@ -5816,6 +9922,7 @@ __all__ = [
     "IpsecIkePeerPrf",
     "IpsecIkePeerVersion",
     "IpsecIkeSa",
+    "IpsecIkeSaApiRawValues",
     "IpsecIkeSaLinks",
     "IpsecIpsecPolicy",
     "IpsecIpsecPolicyIkePhase2AuthAlgorithm",
@@ -5827,6 +9934,7 @@ __all__ = [
     "IpsecIpsecPolicyMode",
     "IpsecIpsecPolicyProtocol",
     "IpsecIpsecSa",
+    "IpsecIpsecSaApiRawValues",
     "IpsecIpsecSaLinks",
     "IpsecManualSecurityAssociation",
     "IpsecManualSecurityAssociationEncryptAlgorithm",
@@ -5856,6 +9964,8 @@ __all__ = [
     "PacketTesterSecurity",
     "PortList",
     "PortListLinks",
+    "PortListPort",
+    "PortListPortList",
     "PortMirror",
     "PortMirrorLinks",
     "RateShapingClass",
@@ -5876,14 +9986,108 @@ __all__ = [
     "Route",
     "RouteDomain",
     "RouteDomainFwActive",
+    "RouteDomainFwActiveDestination",
+    "RouteDomainFwActiveDestinationAddress",
+    "RouteDomainFwActiveDestinationAddressLinks",
+    "RouteDomainFwActiveDestinationFqdns",
+    "RouteDomainFwActiveDestinationFqdnsLinks",
+    "RouteDomainFwActiveDestinationGeo",
+    "RouteDomainFwActiveDestinationGeoLinks",
+    "RouteDomainFwActiveDestinationLinks",
+    "RouteDomainFwActiveDestinationPort",
+    "RouteDomainFwActiveDestinationPortLinks",
+    "RouteDomainFwActiveIcmp",
+    "RouteDomainFwActiveIcmpLinks",
     "RouteDomainFwActiveLinks",
+    "RouteDomainFwActiveSource",
+    "RouteDomainFwActiveSourceAddress",
+    "RouteDomainFwActiveSourceAddressLinks",
+    "RouteDomainFwActiveSourceFqdns",
+    "RouteDomainFwActiveSourceFqdnsLinks",
+    "RouteDomainFwActiveSourceGeo",
+    "RouteDomainFwActiveSourceGeoLinks",
+    "RouteDomainFwActiveSourceIdentity",
+    "RouteDomainFwActiveSourceIdentitySubscriber",
+    "RouteDomainFwActiveSourceIdentitySubscriberGroup",
+    "RouteDomainFwActiveSourceIdentityUser",
+    "RouteDomainFwActiveSourceIdentityUserGroup",
+    "RouteDomainFwActiveSourceLinks",
+    "RouteDomainFwActiveSourcePort",
+    "RouteDomainFwActiveSourcePortLinks",
     "RouteDomainFwEnforcedPolicyRule",
+    "RouteDomainFwEnforcedPolicyRuleDestination",
+    "RouteDomainFwEnforcedPolicyRuleDestinationAddress",
+    "RouteDomainFwEnforcedPolicyRuleDestinationAddressLinks",
+    "RouteDomainFwEnforcedPolicyRuleDestinationFqdns",
+    "RouteDomainFwEnforcedPolicyRuleDestinationFqdnsLinks",
+    "RouteDomainFwEnforcedPolicyRuleDestinationGeo",
+    "RouteDomainFwEnforcedPolicyRuleDestinationGeoLinks",
+    "RouteDomainFwEnforcedPolicyRuleDestinationLinks",
+    "RouteDomainFwEnforcedPolicyRuleDestinationPort",
+    "RouteDomainFwEnforcedPolicyRuleDestinationPortLinks",
+    "RouteDomainFwEnforcedPolicyRuleIcmp",
+    "RouteDomainFwEnforcedPolicyRuleIcmpLinks",
     "RouteDomainFwEnforcedPolicyRuleLinks",
+    "RouteDomainFwEnforcedPolicyRuleSource",
+    "RouteDomainFwEnforcedPolicyRuleSourceAddress",
+    "RouteDomainFwEnforcedPolicyRuleSourceAddressLinks",
+    "RouteDomainFwEnforcedPolicyRuleSourceFqdns",
+    "RouteDomainFwEnforcedPolicyRuleSourceFqdnsLinks",
+    "RouteDomainFwEnforcedPolicyRuleSourceGeo",
+    "RouteDomainFwEnforcedPolicyRuleSourceGeoLinks",
+    "RouteDomainFwEnforcedPolicyRuleSourceIdentity",
+    "RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber",
+    "RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup",
+    "RouteDomainFwEnforcedPolicyRuleSourceIdentityUser",
+    "RouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup",
+    "RouteDomainFwEnforcedPolicyRuleSourceLinks",
+    "RouteDomainFwEnforcedPolicyRuleSourcePort",
+    "RouteDomainFwEnforcedPolicyRuleSourcePortLinks",
     "RouteDomainFwStagedPolicyRule",
+    "RouteDomainFwStagedPolicyRuleDestination",
+    "RouteDomainFwStagedPolicyRuleDestinationAddress",
+    "RouteDomainFwStagedPolicyRuleDestinationAddressLinks",
+    "RouteDomainFwStagedPolicyRuleDestinationFqdns",
+    "RouteDomainFwStagedPolicyRuleDestinationFqdnsLinks",
+    "RouteDomainFwStagedPolicyRuleDestinationGeo",
+    "RouteDomainFwStagedPolicyRuleDestinationGeoLinks",
+    "RouteDomainFwStagedPolicyRuleDestinationLinks",
+    "RouteDomainFwStagedPolicyRuleDestinationPort",
+    "RouteDomainFwStagedPolicyRuleDestinationPortLinks",
+    "RouteDomainFwStagedPolicyRuleIcmp",
+    "RouteDomainFwStagedPolicyRuleIcmpLinks",
     "RouteDomainFwStagedPolicyRuleLinks",
+    "RouteDomainFwStagedPolicyRuleSource",
+    "RouteDomainFwStagedPolicyRuleSourceAddress",
+    "RouteDomainFwStagedPolicyRuleSourceAddressLinks",
+    "RouteDomainFwStagedPolicyRuleSourceFqdns",
+    "RouteDomainFwStagedPolicyRuleSourceFqdnsLinks",
+    "RouteDomainFwStagedPolicyRuleSourceGeo",
+    "RouteDomainFwStagedPolicyRuleSourceGeoLinks",
+    "RouteDomainFwStagedPolicyRuleSourceIdentity",
+    "RouteDomainFwStagedPolicyRuleSourceIdentitySubscriber",
+    "RouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup",
+    "RouteDomainFwStagedPolicyRuleSourceIdentityUser",
+    "RouteDomainFwStagedPolicyRuleSourceIdentityUserGroup",
+    "RouteDomainFwStagedPolicyRuleSourceLinks",
+    "RouteDomainFwStagedPolicyRuleSourcePort",
+    "RouteDomainFwStagedPolicyRuleSourcePortLinks",
     "RouteDomainLinks",
     "RouteDomainSecurityNatRule",
+    "RouteDomainSecurityNatRuleDestination",
+    "RouteDomainSecurityNatRuleDestinationAddress",
+    "RouteDomainSecurityNatRuleDestinationAddressLinks",
+    "RouteDomainSecurityNatRuleDestinationLinks",
+    "RouteDomainSecurityNatRuleDestinationPort",
+    "RouteDomainSecurityNatRuleDestinationPortLinks",
     "RouteDomainSecurityNatRuleLinks",
+    "RouteDomainSecurityNatRuleSource",
+    "RouteDomainSecurityNatRuleSourceAddress",
+    "RouteDomainSecurityNatRuleSourceAddressLinks",
+    "RouteDomainSecurityNatRuleSourceLinks",
+    "RouteDomainSecurityNatRuleSourcePort",
+    "RouteDomainSecurityNatRuleSourcePortLinks",
+    "RouteDomainSecurityNatRuleTranslation",
     "RouteLinks",
     "RouterAdvertisement",
     "RouterAdvertisementLinks",
@@ -5900,15 +10104,63 @@ __all__ = [
     "RoutingBfdMultihopPeer",
     "RoutingBfdVlan",
     "RoutingBgp",
+    "RoutingBgpAddressFamily",
+    "RoutingBgpAddressFamilyAggregateAddress",
+    "RoutingBgpAddressFamilyDistance",
+    "RoutingBgpAddressFamilyRedistribute",
+    "RoutingBgpAddressFamilyRedistributeLinks",
+    "RoutingBgpBestpath",
+    "RoutingBgpBestpathMed",
+    "RoutingBgpConfederation",
+    "RoutingBgpDampening",
+    "RoutingBgpDampeningLinks",
     "RoutingBgpDistance",
     "RoutingBgpDistanceLinks",
+    "RoutingBgpGracefulRestart",
+    "RoutingBgpGracefulShutdown",
     "RoutingBgpLinks",
     "RoutingBgpNeighbor",
+    "RoutingBgpNeighborAddressFamily",
+    "RoutingBgpNeighborAddressFamilyAttributeUnchanged",
+    "RoutingBgpNeighborAddressFamilyCapability",
+    "RoutingBgpNeighborAddressFamilyCapabilityOrf",
+    "RoutingBgpNeighborAddressFamilyDefaultOriginate",
+    "RoutingBgpNeighborAddressFamilyDefaultOriginateLinks",
+    "RoutingBgpNeighborAddressFamilyDistributeList",
+    "RoutingBgpNeighborAddressFamilyDistributeListLinks",
+    "RoutingBgpNeighborAddressFamilyFilterList",
+    "RoutingBgpNeighborAddressFamilyLinks",
+    "RoutingBgpNeighborAddressFamilyMaximumPrefix",
+    "RoutingBgpNeighborAddressFamilyPrefixList",
+    "RoutingBgpNeighborAddressFamilyPrefixListLinks",
+    "RoutingBgpNeighborAddressFamilyRouteMap",
+    "RoutingBgpNeighborAddressFamilyRouteMapLinks",
+    "RoutingBgpNeighborCapability",
+    "RoutingBgpNeighborCapabilityNegotiate",
+    "RoutingBgpNeighborGracefulShutdown",
     "RoutingBgpNeighborLinks",
     "RoutingBgpNetwork",
     "RoutingBgpNetworkLinks",
     "RoutingBgpPeerGroup",
+    "RoutingBgpPeerGroupAddressFamily",
+    "RoutingBgpPeerGroupAddressFamilyAttributeUnchanged",
+    "RoutingBgpPeerGroupAddressFamilyCapability",
+    "RoutingBgpPeerGroupAddressFamilyCapabilityOrf",
+    "RoutingBgpPeerGroupAddressFamilyDefaultOriginate",
+    "RoutingBgpPeerGroupAddressFamilyDefaultOriginateLinks",
+    "RoutingBgpPeerGroupAddressFamilyDistributeList",
+    "RoutingBgpPeerGroupAddressFamilyDistributeListLinks",
+    "RoutingBgpPeerGroupAddressFamilyFilterList",
+    "RoutingBgpPeerGroupAddressFamilyLinks",
+    "RoutingBgpPeerGroupAddressFamilyMaximumPrefix",
+    "RoutingBgpPeerGroupAddressFamilyPrefixList",
+    "RoutingBgpPeerGroupAddressFamilyPrefixListLinks",
+    "RoutingBgpPeerGroupAddressFamilyRouteMap",
+    "RoutingBgpPeerGroupAddressFamilyRouteMapLinks",
+    "RoutingBgpPeerGroupCapability",
+    "RoutingBgpPeerGroupCapabilityNegotiate",
     "RoutingBgpPeerGroupFallOver",
+    "RoutingBgpPeerGroupGracefulShutdown",
     "RoutingCommunityList",
     "RoutingCommunityListEntry",
     "RoutingCommunityListLinks",
@@ -5927,8 +10179,46 @@ __all__ = [
     "RoutingPrefixListLinks",
     "RoutingProfileBgp",
     "RoutingProfileBgpLinks",
+    "RoutingProfileBgpMaxPaths",
+    "RoutingProfileBgpNexthopTrigger",
+    "RoutingProfileBgpRfc1771",
     "RoutingRouteMap",
     "RoutingRouteMapEntry",
+    "RoutingRouteMapEntryMatch",
+    "RoutingRouteMapEntryMatchCommunity",
+    "RoutingRouteMapEntryMatchCommunityLinks",
+    "RoutingRouteMapEntryMatchExtcommunity",
+    "RoutingRouteMapEntryMatchExtcommunityLinks",
+    "RoutingRouteMapEntryMatchIpv4",
+    "RoutingRouteMapEntryMatchIpv4Address",
+    "RoutingRouteMapEntryMatchIpv4AddressLinks",
+    "RoutingRouteMapEntryMatchIpv4NextHop",
+    "RoutingRouteMapEntryMatchIpv4NextHopLinks",
+    "RoutingRouteMapEntryMatchIpv4Peer",
+    "RoutingRouteMapEntryMatchIpv4PeerLinks",
+    "RoutingRouteMapEntryMatchIpv6",
+    "RoutingRouteMapEntryMatchIpv6Address",
+    "RoutingRouteMapEntryMatchIpv6AddressLinks",
+    "RoutingRouteMapEntryMatchIpv6NextHop",
+    "RoutingRouteMapEntryMatchIpv6NextHopLinks",
+    "RoutingRouteMapEntryMatchIpv6Peer",
+    "RoutingRouteMapEntryMatchIpv6PeerLinks",
+    "RoutingRouteMapEntryMatchLinks",
+    "RoutingRouteMapEntryMatchOrigin",
+    "RoutingRouteMapEntryMatchRouteType",
+    "RoutingRouteMapEntrySet",
+    "RoutingRouteMapEntrySetAggregator",
+    "RoutingRouteMapEntrySetCommunity",
+    "RoutingRouteMapEntrySetDampening",
+    "RoutingRouteMapEntrySetExtcommunity",
+    "RoutingRouteMapEntrySetIp",
+    "RoutingRouteMapEntrySetIpNextHop",
+    "RoutingRouteMapEntrySetIpv6",
+    "RoutingRouteMapEntrySetIpv6NextHop",
+    "RoutingRouteMapEntrySetLevel",
+    "RoutingRouteMapEntrySetMetric",
+    "RoutingRouteMapEntrySetMetricType",
+    "RoutingRouteMapEntrySetOrigin",
     "RoutingRouteMapLinks",
     "RstCause",
     "Self",
@@ -5936,11 +10226,92 @@ __all__ = [
     "SelfAllow",
     "SelfAllowDefaults",
     "SelfFwActive",
+    "SelfFwActiveDestination",
+    "SelfFwActiveDestinationAddress",
+    "SelfFwActiveDestinationAddressLinks",
+    "SelfFwActiveDestinationFqdns",
+    "SelfFwActiveDestinationFqdnsLinks",
+    "SelfFwActiveDestinationGeo",
+    "SelfFwActiveDestinationGeoLinks",
+    "SelfFwActiveDestinationLinks",
+    "SelfFwActiveDestinationPort",
+    "SelfFwActiveDestinationPortLinks",
+    "SelfFwActiveIcmp",
+    "SelfFwActiveIcmpLinks",
     "SelfFwActiveLinks",
+    "SelfFwActiveSource",
+    "SelfFwActiveSourceAddress",
+    "SelfFwActiveSourceAddressLinks",
+    "SelfFwActiveSourceFqdns",
+    "SelfFwActiveSourceFqdnsLinks",
+    "SelfFwActiveSourceGeo",
+    "SelfFwActiveSourceGeoLinks",
+    "SelfFwActiveSourceIdentity",
+    "SelfFwActiveSourceIdentitySubscriber",
+    "SelfFwActiveSourceIdentitySubscriberGroup",
+    "SelfFwActiveSourceIdentityUser",
+    "SelfFwActiveSourceIdentityUserGroup",
+    "SelfFwActiveSourceLinks",
+    "SelfFwActiveSourcePort",
+    "SelfFwActiveSourcePortLinks",
     "SelfFwEnforcedPolicyRule",
+    "SelfFwEnforcedPolicyRuleDestination",
+    "SelfFwEnforcedPolicyRuleDestinationAddress",
+    "SelfFwEnforcedPolicyRuleDestinationAddressLinks",
+    "SelfFwEnforcedPolicyRuleDestinationFqdns",
+    "SelfFwEnforcedPolicyRuleDestinationFqdnsLinks",
+    "SelfFwEnforcedPolicyRuleDestinationGeo",
+    "SelfFwEnforcedPolicyRuleDestinationGeoLinks",
+    "SelfFwEnforcedPolicyRuleDestinationLinks",
+    "SelfFwEnforcedPolicyRuleDestinationPort",
+    "SelfFwEnforcedPolicyRuleDestinationPortLinks",
+    "SelfFwEnforcedPolicyRuleIcmp",
+    "SelfFwEnforcedPolicyRuleIcmpLinks",
     "SelfFwEnforcedPolicyRuleLinks",
+    "SelfFwEnforcedPolicyRuleSource",
+    "SelfFwEnforcedPolicyRuleSourceAddress",
+    "SelfFwEnforcedPolicyRuleSourceAddressLinks",
+    "SelfFwEnforcedPolicyRuleSourceFqdns",
+    "SelfFwEnforcedPolicyRuleSourceFqdnsLinks",
+    "SelfFwEnforcedPolicyRuleSourceGeo",
+    "SelfFwEnforcedPolicyRuleSourceGeoLinks",
+    "SelfFwEnforcedPolicyRuleSourceIdentity",
+    "SelfFwEnforcedPolicyRuleSourceIdentitySubscriber",
+    "SelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup",
+    "SelfFwEnforcedPolicyRuleSourceIdentityUser",
+    "SelfFwEnforcedPolicyRuleSourceIdentityUserGroup",
+    "SelfFwEnforcedPolicyRuleSourceLinks",
+    "SelfFwEnforcedPolicyRuleSourcePort",
+    "SelfFwEnforcedPolicyRuleSourcePortLinks",
     "SelfFwStagedPolicyRule",
+    "SelfFwStagedPolicyRuleDestination",
+    "SelfFwStagedPolicyRuleDestinationAddress",
+    "SelfFwStagedPolicyRuleDestinationAddressLinks",
+    "SelfFwStagedPolicyRuleDestinationFqdns",
+    "SelfFwStagedPolicyRuleDestinationFqdnsLinks",
+    "SelfFwStagedPolicyRuleDestinationGeo",
+    "SelfFwStagedPolicyRuleDestinationGeoLinks",
+    "SelfFwStagedPolicyRuleDestinationLinks",
+    "SelfFwStagedPolicyRuleDestinationPort",
+    "SelfFwStagedPolicyRuleDestinationPortLinks",
+    "SelfFwStagedPolicyRuleIcmp",
+    "SelfFwStagedPolicyRuleIcmpLinks",
     "SelfFwStagedPolicyRuleLinks",
+    "SelfFwStagedPolicyRuleSource",
+    "SelfFwStagedPolicyRuleSourceAddress",
+    "SelfFwStagedPolicyRuleSourceAddressLinks",
+    "SelfFwStagedPolicyRuleSourceFqdns",
+    "SelfFwStagedPolicyRuleSourceFqdnsLinks",
+    "SelfFwStagedPolicyRuleSourceGeo",
+    "SelfFwStagedPolicyRuleSourceGeoLinks",
+    "SelfFwStagedPolicyRuleSourceIdentity",
+    "SelfFwStagedPolicyRuleSourceIdentitySubscriber",
+    "SelfFwStagedPolicyRuleSourceIdentitySubscriberGroup",
+    "SelfFwStagedPolicyRuleSourceIdentityUser",
+    "SelfFwStagedPolicyRuleSourceIdentityUserGroup",
+    "SelfFwStagedPolicyRuleSourceLinks",
+    "SelfFwStagedPolicyRuleSourcePort",
+    "SelfFwStagedPolicyRuleSourcePortLinks",
     "SelfLinks",
     "ServicePolicy",
     "ServicePolicyLinks",
@@ -5959,9 +10330,15 @@ __all__ = [
     "Stp",
     "StpGlobals",
     "StpGlobalsMode",
+    "StpInterface",
+    "StpInterfaceLinks",
     "StpLinks",
+    "StpTrunk",
+    "StpTrunkLinks",
     "TimerPolicy",
     "TimerPolicyLinks",
+    "TimerPolicyRule",
+    "TimerPolicyRuleTimer",
     "Trunk",
     "TrunkDistributionHash",
     "TrunkLacpMode",
@@ -6029,6 +10406,7 @@ __all__ = [
     "VlanInterfaceTagMode",
     "VlanLearning",
     "VlanLinks",
+    "VlanSflow",
     "Wccp",
     "WccpLinks",
     "WccpService",

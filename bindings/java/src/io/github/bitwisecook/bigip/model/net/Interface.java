@@ -435,6 +435,17 @@ public final class Interface extends TypedObject implements Named<Interface> {
         return readFlag("span-mode");
     }
 
+    /**
+     * sflow.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<InterfaceSflow> sflow() {
+        return readBlock("sflow", InterfaceSflow.class);
+    }
+
     /** The words of <code>bundle</code>. */
     public enum Bundle implements Word {
         /** <code>disabled</code>. */

@@ -949,6 +949,41 @@ func (o ASMEventsIncidents) VirtualServerName() (LTMVirtual, error) {
 	return o.VirtualServerNameLink().Get()
 }
 
+// EnforcementState returns enforcement-state. enforcement-state.
+func (o ASMEventsIncidents) EnforcementState() (ASMEventsIncidentsEnforcementState, error) {
+	return blockOf[ASMEventsIncidentsEnforcementState](o.node, "enforcement-state")
+}
+
+// ASMEventsIncidentsEnforcementState is an object of the kind asm/events/incidents/enforcement-state.
+//
+// asm/events/incidents/enforcement-state.
+//
+// Kind asm/events/incidents/enforcement-state. Access: read.
+type ASMEventsIncidentsEnforcementState struct{ node }
+
+// KindASMEventsIncidentsEnforcementState is the kind of [ASMEventsIncidentsEnforcementState], for a load.
+const KindASMEventsIncidentsEnforcementState = "asm/events/incidents/enforcement-state"
+
+// Kind returns asm/events/incidents/enforcement-state.
+func (ASMEventsIncidentsEnforcementState) Kind() string {
+	return KindASMEventsIncidentsEnforcementState
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMEventsIncidentsEnforcementState) Ref() Ref[ASMEventsIncidentsEnforcementState] {
+	return Ref[ASMEventsIncidentsEnforcementState]{o.NativeKey()}
+}
+
+// AttackTypeReferences returns attack-type-references. attack-type-references.
+func (o ASMEventsIncidentsEnforcementState) AttackTypeReferences() ([]string, error) {
+	return list(o.node, "attack-type-references", asWord[string])
+}
+
+// ViolationReferences returns violation-references. violation-references.
+func (o ASMEventsIncidentsEnforcementState) ViolationReferences() ([]string, error) {
+	return list(o.node, "violation-references", asWord[string])
+}
+
 // ASMEventsRequests is an object of the kind asm/events/requests.
 //
 // asm/events/requests.
@@ -1252,6 +1287,241 @@ func (o ASMEventsRequests) WebSocketMessageType() (string, error) {
 // WebSocketMessageTypeEnums returns web-socket-message-type-enums. web-socket-message-type-enums.
 func (o ASMEventsRequests) WebSocketMessageTypeEnums() ([]string, error) {
 	return list(o.node, "web-socket-message-type-enums", asWord[string])
+}
+
+// EnforcementState returns enforcement-state. enforcement-state.
+func (o ASMEventsRequests) EnforcementState() (ASMEventsRequestsEnforcementState, error) {
+	return blockOf[ASMEventsRequestsEnforcementState](o.node, "enforcement-state")
+}
+
+// RawRequest returns raw-request. raw-request.
+func (o ASMEventsRequests) RawRequest() (ASMEventsRequestsRawRequest, error) {
+	return blockOf[ASMEventsRequestsRawRequest](o.node, "raw-request")
+}
+
+// RawResponse returns raw-response. raw-response.
+func (o ASMEventsRequests) RawResponse() (ASMEventsRequestsRawResponse, error) {
+	return blockOf[ASMEventsRequestsRawResponse](o.node, "raw-response")
+}
+
+// ASMEventsRequestsEnforcementState is an object of the kind asm/events/requests/enforcement-state.
+//
+// asm/events/requests/enforcement-state.
+//
+// Kind asm/events/requests/enforcement-state. Access: read.
+type ASMEventsRequestsEnforcementState struct{ node }
+
+// KindASMEventsRequestsEnforcementState is the kind of [ASMEventsRequestsEnforcementState], for a load.
+const KindASMEventsRequestsEnforcementState = "asm/events/requests/enforcement-state"
+
+// Kind returns asm/events/requests/enforcement-state.
+func (ASMEventsRequestsEnforcementState) Kind() string { return KindASMEventsRequestsEnforcementState }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMEventsRequestsEnforcementState) Ref() Ref[ASMEventsRequestsEnforcementState] {
+	return Ref[ASMEventsRequestsEnforcementState]{o.NativeKey()}
+}
+
+// AttackTypeReferences returns attack-type-references. attack-type-references.
+func (o ASMEventsRequestsEnforcementState) AttackTypeReferences() ([]string, error) {
+	return list(o.node, "attack-type-references", asWord[string])
+}
+
+// HasLikelyFalsePositiveViolations returns has-likely-false-positive-violations. has-likely-false-positive-violations.
+func (o ASMEventsRequestsEnforcementState) HasLikelyFalsePositiveViolations() (bool, error) {
+	return flag(o.node, "has-likely-false-positive-violations")
+}
+
+// HasRequestViolations returns has-request-violations. has-request-violations.
+func (o ASMEventsRequestsEnforcementState) HasRequestViolations() (bool, error) {
+	return flag(o.node, "has-request-violations")
+}
+
+// HasResponseViolations returns has-response-violations. has-response-violations.
+func (o ASMEventsRequestsEnforcementState) HasResponseViolations() (bool, error) {
+	return flag(o.node, "has-response-violations")
+}
+
+// HasStagingViolations returns has-staging-violations. has-staging-violations.
+func (o ASMEventsRequestsEnforcementState) HasStagingViolations() (bool, error) {
+	return flag(o.node, "has-staging-violations")
+}
+
+// HasViolations returns has-violations. has-violations.
+func (o ASMEventsRequestsEnforcementState) HasViolations() (bool, error) {
+	return flag(o.node, "has-violations")
+}
+
+// IsAlarmed returns is-alarmed. is-alarmed.
+func (o ASMEventsRequestsEnforcementState) IsAlarmed() (bool, error) {
+	return flag(o.node, "is-alarmed")
+}
+
+// IsBlocked returns is-blocked. is-blocked.
+func (o ASMEventsRequestsEnforcementState) IsBlocked() (bool, error) {
+	return flag(o.node, "is-blocked")
+}
+
+// IsUnblocked returns is-unblocked. is-unblocked.
+func (o ASMEventsRequestsEnforcementState) IsUnblocked() (bool, error) {
+	return flag(o.node, "is-unblocked")
+}
+
+// Rating returns rating. rating.
+func (o ASMEventsRequestsEnforcementState) Rating() (int64, error) { return integer(o.node, "rating") }
+
+// Severity returns severity. severity.
+func (o ASMEventsRequestsEnforcementState) Severity() (string, error) {
+	return text(o.node, "severity")
+}
+
+// SeverityEnums returns severity-enums. severity-enums.
+func (o ASMEventsRequestsEnforcementState) SeverityEnums() ([]string, error) {
+	return list(o.node, "severity-enums", asWord[string])
+}
+
+// ASMEventsRequestsRawRequest is an object of the kind asm/events/requests/raw-request.
+//
+// asm/events/requests/raw-request.
+//
+// Kind asm/events/requests/raw-request. Access: read.
+type ASMEventsRequestsRawRequest struct{ node }
+
+// KindASMEventsRequestsRawRequest is the kind of [ASMEventsRequestsRawRequest], for a load.
+const KindASMEventsRequestsRawRequest = "asm/events/requests/raw-request"
+
+// Kind returns asm/events/requests/raw-request.
+func (ASMEventsRequestsRawRequest) Kind() string { return KindASMEventsRequestsRawRequest }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMEventsRequestsRawRequest) Ref() Ref[ASMEventsRequestsRawRequest] {
+	return Ref[ASMEventsRequestsRawRequest]{o.NativeKey()}
+}
+
+// ActualSize returns actual-size. actual-size.
+func (o ASMEventsRequestsRawRequest) ActualSize() (int64, error) {
+	return integer(o.node, "actual-size")
+}
+
+// CompressionMethod returns compression-method. compression-method.
+func (o ASMEventsRequestsRawRequest) CompressionMethod() (string, error) {
+	return text(o.node, "compression-method")
+}
+
+// CompressionMethodEnums returns compression-method-enums. compression-method-enums.
+func (o ASMEventsRequestsRawRequest) CompressionMethodEnums() ([]string, error) {
+	return list(o.node, "compression-method-enums", asWord[string])
+}
+
+// HTTPRequest returns http-request. http-request.
+func (o ASMEventsRequestsRawRequest) HTTPRequest() (string, error) {
+	return text(o.node, "http-request")
+}
+
+// HTTPRequestBase64Encoded returns http-request-base64-encoded. http-request-base64-encoded.
+func (o ASMEventsRequestsRawRequest) HTTPRequestBase64Encoded() (bool, error) {
+	return flag(o.node, "http-request-base64-encoded")
+}
+
+// HTTPRequestUnescaped returns http-request-unescaped. http-request-unescaped.
+func (o ASMEventsRequestsRawRequest) HTTPRequestUnescaped() (string, error) {
+	return text(o.node, "http-request-unescaped")
+}
+
+// HTTPRequestUnescapedBase64Encoded returns http-request-unescaped-base64-encoded. http-request-unescaped-base64-encoded.
+func (o ASMEventsRequestsRawRequest) HTTPRequestUnescapedBase64Encoded() (bool, error) {
+	return flag(o.node, "http-request-unescaped-base64-encoded")
+}
+
+// IsBase64Encoded returns is-base64-encoded. is-base64-encoded.
+func (o ASMEventsRequestsRawRequest) IsBase64Encoded() (bool, error) {
+	return flag(o.node, "is-base64-encoded")
+}
+
+// IsTruncated returns is-truncated. is-truncated.
+func (o ASMEventsRequestsRawRequest) IsTruncated() (bool, error) { return flag(o.node, "is-truncated") }
+
+// WasCompressed returns was-compressed. was-compressed.
+func (o ASMEventsRequestsRawRequest) WasCompressed() (bool, error) {
+	return flag(o.node, "was-compressed")
+}
+
+// ASMEventsRequestsRawResponse is an object of the kind asm/events/requests/raw-response.
+//
+// asm/events/requests/raw-response.
+//
+// Kind asm/events/requests/raw-response. Access: read.
+type ASMEventsRequestsRawResponse struct{ node }
+
+// KindASMEventsRequestsRawResponse is the kind of [ASMEventsRequestsRawResponse], for a load.
+const KindASMEventsRequestsRawResponse = "asm/events/requests/raw-response"
+
+// Kind returns asm/events/requests/raw-response.
+func (ASMEventsRequestsRawResponse) Kind() string { return KindASMEventsRequestsRawResponse }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMEventsRequestsRawResponse) Ref() Ref[ASMEventsRequestsRawResponse] {
+	return Ref[ASMEventsRequestsRawResponse]{o.NativeKey()}
+}
+
+// ActualSize returns actual-size. actual-size.
+func (o ASMEventsRequestsRawResponse) ActualSize() (int64, error) {
+	return integer(o.node, "actual-size")
+}
+
+// CompressionMethod returns compression-method. compression-method.
+func (o ASMEventsRequestsRawResponse) CompressionMethod() (string, error) {
+	return text(o.node, "compression-method")
+}
+
+// CompressionMethodEnums returns compression-method-enums. compression-method-enums.
+func (o ASMEventsRequestsRawResponse) CompressionMethodEnums() ([]string, error) {
+	return list(o.node, "compression-method-enums", asWord[string])
+}
+
+// ExclusionReason returns exclusion-reason. exclusion-reason.
+func (o ASMEventsRequestsRawResponse) ExclusionReason() (string, error) {
+	return text(o.node, "exclusion-reason")
+}
+
+// ExclusionReasonEnums returns exclusion-reason-enums. exclusion-reason-enums.
+func (o ASMEventsRequestsRawResponse) ExclusionReasonEnums() ([]string, error) {
+	return list(o.node, "exclusion-reason-enums", asWord[string])
+}
+
+// HTTPResponse returns http-response. http-response.
+func (o ASMEventsRequestsRawResponse) HTTPResponse() (string, error) {
+	return text(o.node, "http-response")
+}
+
+// HTTPResponseBase64Encoded returns http-response-base64-encoded. http-response-base64-encoded.
+func (o ASMEventsRequestsRawResponse) HTTPResponseBase64Encoded() (bool, error) {
+	return flag(o.node, "http-response-base64-encoded")
+}
+
+// HTTPResponseUnescaped returns http-response-unescaped. http-response-unescaped.
+func (o ASMEventsRequestsRawResponse) HTTPResponseUnescaped() (string, error) {
+	return text(o.node, "http-response-unescaped")
+}
+
+// HTTPResponseUnescapedBase64Encoded returns http-response-unescaped-base64-encoded. http-response-unescaped-base64-encoded.
+func (o ASMEventsRequestsRawResponse) HTTPResponseUnescapedBase64Encoded() (bool, error) {
+	return flag(o.node, "http-response-unescaped-base64-encoded")
+}
+
+// IsBase64Encoded returns is-base64-encoded. is-base64-encoded.
+func (o ASMEventsRequestsRawResponse) IsBase64Encoded() (bool, error) {
+	return flag(o.node, "is-base64-encoded")
+}
+
+// IsTruncated returns is-truncated. is-truncated.
+func (o ASMEventsRequestsRawResponse) IsTruncated() (bool, error) {
+	return flag(o.node, "is-truncated")
+}
+
+// WasCompressed returns was-compressed. was-compressed.
+func (o ASMEventsRequestsRawResponse) WasCompressed() (bool, error) {
+	return flag(o.node, "was-compressed")
 }
 
 // ASMFileContentDetectionFormats is an object of the kind asm/file-content-detection-formats.
@@ -1573,6 +1843,114 @@ func (o ASMOwaspPolicyScore) PolicyScore() (int64, error) { return integer(o.nod
 // SignatureStagingEnabled returns signature-staging-enabled. signature-staging-enabled. Default: false.
 func (o ASMOwaspPolicyScore) SignatureStagingEnabled() (bool, error) {
 	return flag(o.node, "signature-staging-enabled")
+}
+
+// SecurityRisks returns the parts security-risks. security-risks.
+func (o ASMOwaspPolicyScore) SecurityRisks() (Parts[ASMOwaspPolicyScoreSecurityRisk], error) {
+	return partsOf[ASMOwaspPolicyScoreSecurityRisk](o.node, "security-risks")
+}
+
+// SignatureScores returns signature-scores. signature-scores.
+func (o ASMOwaspPolicyScore) SignatureScores() (ASMOwaspPolicyScoreSignatureScores, error) {
+	return blockOf[ASMOwaspPolicyScoreSignatureScores](o.node, "signature-scores")
+}
+
+// ASMOwaspPolicyScoreSecurityRisk is an object of the kind asm/owasp/policy-score/security-risks.
+//
+// asm/owasp/policy-score/security-risks.
+//
+// Kind asm/owasp/policy-score/security-risks. Access: read.
+type ASMOwaspPolicyScoreSecurityRisk struct{ node }
+
+// KindASMOwaspPolicyScoreSecurityRisk is the kind of [ASMOwaspPolicyScoreSecurityRisk], for a load.
+const KindASMOwaspPolicyScoreSecurityRisk = "asm/owasp/policy-score/security-risks"
+
+// Kind returns asm/owasp/policy-score/security-risks.
+func (ASMOwaspPolicyScoreSecurityRisk) Kind() string { return KindASMOwaspPolicyScoreSecurityRisk }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMOwaspPolicyScoreSecurityRisk) Ref() Ref[ASMOwaspPolicyScoreSecurityRisk] {
+	return Ref[ASMOwaspPolicyScoreSecurityRisk]{o.NativeKey()}
+}
+
+// SecurityRiskScore returns security-risk-score. security-risk-score.
+func (o ASMOwaspPolicyScoreSecurityRisk) SecurityRiskScore() (int64, error) {
+	return integer(o.node, "security-risk-score")
+}
+
+// ASMOwaspPolicyScoreSignatureScores is an object of the kind asm/owasp/policy-score/signature-scores.
+//
+// asm/owasp/policy-score/signature-scores.
+//
+// Kind asm/owasp/policy-score/signature-scores. Access: read.
+type ASMOwaspPolicyScoreSignatureScores struct{ node }
+
+// KindASMOwaspPolicyScoreSignatureScores is the kind of [ASMOwaspPolicyScoreSignatureScores], for a load.
+const KindASMOwaspPolicyScoreSignatureScores = "asm/owasp/policy-score/signature-scores"
+
+// Kind returns asm/owasp/policy-score/signature-scores.
+func (ASMOwaspPolicyScoreSignatureScores) Kind() string {
+	return KindASMOwaspPolicyScoreSignatureScores
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMOwaspPolicyScoreSignatureScores) Ref() Ref[ASMOwaspPolicyScoreSignatureScores] {
+	return Ref[ASMOwaspPolicyScoreSignatureScores]{o.NativeKey()}
+}
+
+// SQLInjection returns s-q-l--injection. s-q-l--injection.
+func (o ASMOwaspPolicyScoreSignatureScores) SQLInjection() (ASMOwaspPolicyScoreSignatureScoresSQLInjection, error) {
+	return blockOf[ASMOwaspPolicyScoreSignatureScoresSQLInjection](o.node, "s-q-l--injection")
+}
+
+// ASMOwaspPolicyScoreSignatureScoresSQLInjection is an object of the kind asm/owasp/policy-score/signature-scores/s-q-l--injection.
+//
+// asm/owasp/policy-score/signature-scores/s-q-l--injection.
+//
+// Kind asm/owasp/policy-score/signature-scores/s-q-l--injection. Access: read.
+type ASMOwaspPolicyScoreSignatureScoresSQLInjection struct{ node }
+
+// KindASMOwaspPolicyScoreSignatureScoresSQLInjection is the kind of [ASMOwaspPolicyScoreSignatureScoresSQLInjection], for a load.
+const KindASMOwaspPolicyScoreSignatureScoresSQLInjection = "asm/owasp/policy-score/signature-scores/s-q-l--injection"
+
+// Kind returns asm/owasp/policy-score/signature-scores/s-q-l--injection.
+func (ASMOwaspPolicyScoreSignatureScoresSQLInjection) Kind() string {
+	return KindASMOwaspPolicyScoreSignatureScoresSQLInjection
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMOwaspPolicyScoreSignatureScoresSQLInjection) Ref() Ref[ASMOwaspPolicyScoreSignatureScoresSQLInjection] {
+	return Ref[ASMOwaspPolicyScoreSignatureScoresSQLInjection]{o.NativeKey()}
+}
+
+// Enforced returns enforced. enforced.
+func (o ASMOwaspPolicyScoreSignatureScoresSQLInjection) Enforced() (int64, error) {
+	return integer(o.node, "enforced")
+}
+
+// Ignored returns ignored. ignored.
+func (o ASMOwaspPolicyScoreSignatureScoresSQLInjection) Ignored() (bool, error) {
+	return flag(o.node, "ignored")
+}
+
+// NameValue returns name. name.
+func (o ASMOwaspPolicyScoreSignatureScoresSQLInjection) NameValue() (string, error) {
+	return text(o.node, "name")
+}
+
+// Score returns score. score.
+func (o ASMOwaspPolicyScoreSignatureScoresSQLInjection) Score() (int64, error) {
+	return integer(o.node, "score")
+}
+
+// Staging returns staging. staging.
+func (o ASMOwaspPolicyScoreSignatureScoresSQLInjection) Staging() (int64, error) {
+	return integer(o.node, "staging")
+}
+
+// Total returns total. total.
+func (o ASMOwaspPolicyScoreSignatureScoresSQLInjection) Total() (int64, error) {
+	return integer(o.node, "total")
 }
 
 // ASMOwaspPolicySetting is an object of the kind asm/owasp/policy-setting.
@@ -2056,6 +2434,96 @@ func (o ASMPoliciesGraphqlProfile) SignatureOverrides() ([]string, error) {
 	return list(o.node, "signature-overrides", asWord[string])
 }
 
+// DefenseAttributes returns defense-attributes. defense-attributes.
+func (o ASMPoliciesGraphqlProfile) DefenseAttributes() (ASMPoliciesGraphqlProfileDefenseAttributes, error) {
+	return blockOf[ASMPoliciesGraphqlProfileDefenseAttributes](o.node, "defense-attributes")
+}
+
+// ResponseEnforcement returns response-enforcement. response-enforcement.
+func (o ASMPoliciesGraphqlProfile) ResponseEnforcement() (ASMPoliciesGraphqlProfileResponseEnforcement, error) {
+	return blockOf[ASMPoliciesGraphqlProfileResponseEnforcement](o.node, "response-enforcement")
+}
+
+// ASMPoliciesGraphqlProfileDefenseAttributes is an object of the kind asm/policies/graphql-profiles/defense-attributes.
+//
+// asm/policies/graphql-profiles/defense-attributes.
+//
+// Kind asm/policies/graphql-profiles/defense-attributes. Access: read.
+type ASMPoliciesGraphqlProfileDefenseAttributes struct{ node }
+
+// KindASMPoliciesGraphqlProfileDefenseAttributes is the kind of [ASMPoliciesGraphqlProfileDefenseAttributes], for a load.
+const KindASMPoliciesGraphqlProfileDefenseAttributes = "asm/policies/graphql-profiles/defense-attributes"
+
+// Kind returns asm/policies/graphql-profiles/defense-attributes.
+func (ASMPoliciesGraphqlProfileDefenseAttributes) Kind() string {
+	return KindASMPoliciesGraphqlProfileDefenseAttributes
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPoliciesGraphqlProfileDefenseAttributes) Ref() Ref[ASMPoliciesGraphqlProfileDefenseAttributes] {
+	return Ref[ASMPoliciesGraphqlProfileDefenseAttributes]{o.NativeKey()}
+}
+
+// AllowIntrospectionQueries returns allow-introspection-queries. allow-introspection-queries.
+func (o ASMPoliciesGraphqlProfileDefenseAttributes) AllowIntrospectionQueries() (bool, error) {
+	return flag(o.node, "allow-introspection-queries")
+}
+
+// MaximumBatchedQueries returns maximum-batched-queries. maximum-batched-queries.
+func (o ASMPoliciesGraphqlProfileDefenseAttributes) MaximumBatchedQueries() (Number, error) {
+	return number(o.node, "maximum-batched-queries")
+}
+
+// MaximumQueryCost returns maximum-query-cost. maximum-query-cost.
+func (o ASMPoliciesGraphqlProfileDefenseAttributes) MaximumQueryCost() (Number, error) {
+	return number(o.node, "maximum-query-cost")
+}
+
+// MaximumStructureDepth returns maximum-structure-depth. maximum-structure-depth.
+func (o ASMPoliciesGraphqlProfileDefenseAttributes) MaximumStructureDepth() (Number, error) {
+	return number(o.node, "maximum-structure-depth")
+}
+
+// MaximumTotalLength returns maximum-total-length. maximum-total-length.
+func (o ASMPoliciesGraphqlProfileDefenseAttributes) MaximumTotalLength() (Number, error) {
+	return number(o.node, "maximum-total-length")
+}
+
+// MaximumValueLength returns maximum-value-length. maximum-value-length.
+func (o ASMPoliciesGraphqlProfileDefenseAttributes) MaximumValueLength() (Number, error) {
+	return number(o.node, "maximum-value-length")
+}
+
+// TolerateParsingWarnings returns tolerate-parsing-warnings. tolerate-parsing-warnings.
+func (o ASMPoliciesGraphqlProfileDefenseAttributes) TolerateParsingWarnings() (bool, error) {
+	return flag(o.node, "tolerate-parsing-warnings")
+}
+
+// ASMPoliciesGraphqlProfileResponseEnforcement is an object of the kind asm/policies/graphql-profiles/response-enforcement.
+//
+// asm/policies/graphql-profiles/response-enforcement.
+//
+// Kind asm/policies/graphql-profiles/response-enforcement. Access: read.
+type ASMPoliciesGraphqlProfileResponseEnforcement struct{ node }
+
+// KindASMPoliciesGraphqlProfileResponseEnforcement is the kind of [ASMPoliciesGraphqlProfileResponseEnforcement], for a load.
+const KindASMPoliciesGraphqlProfileResponseEnforcement = "asm/policies/graphql-profiles/response-enforcement"
+
+// Kind returns asm/policies/graphql-profiles/response-enforcement.
+func (ASMPoliciesGraphqlProfileResponseEnforcement) Kind() string {
+	return KindASMPoliciesGraphqlProfileResponseEnforcement
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPoliciesGraphqlProfileResponseEnforcement) Ref() Ref[ASMPoliciesGraphqlProfileResponseEnforcement] {
+	return Ref[ASMPoliciesGraphqlProfileResponseEnforcement]{o.NativeKey()}
+}
+
+// BlockDisallowedPatterns returns block-disallowed-patterns. block-disallowed-patterns.
+func (o ASMPoliciesGraphqlProfileResponseEnforcement) BlockDisallowedPatterns() (bool, error) {
+	return flag(o.node, "block-disallowed-patterns")
+}
+
 // ASMPoliciesGwtProfile is an object of the kind asm/policies/gwt-profiles.
 //
 // asm/policies/gwt-profiles.
@@ -2104,6 +2572,46 @@ func (o ASMPoliciesGwtProfile) MetacharOverrides() ([]string, error) {
 // SignatureOverrides returns signature-overrides. signature-overrides.
 func (o ASMPoliciesGwtProfile) SignatureOverrides() ([]string, error) {
 	return list(o.node, "signature-overrides", asWord[string])
+}
+
+// DefenseAttributes returns defense-attributes. defense-attributes.
+func (o ASMPoliciesGwtProfile) DefenseAttributes() (ASMPoliciesGwtProfileDefenseAttributes, error) {
+	return blockOf[ASMPoliciesGwtProfileDefenseAttributes](o.node, "defense-attributes")
+}
+
+// ASMPoliciesGwtProfileDefenseAttributes is an object of the kind asm/policies/gwt-profiles/defense-attributes.
+//
+// asm/policies/gwt-profiles/defense-attributes.
+//
+// Kind asm/policies/gwt-profiles/defense-attributes. Access: read.
+type ASMPoliciesGwtProfileDefenseAttributes struct{ node }
+
+// KindASMPoliciesGwtProfileDefenseAttributes is the kind of [ASMPoliciesGwtProfileDefenseAttributes], for a load.
+const KindASMPoliciesGwtProfileDefenseAttributes = "asm/policies/gwt-profiles/defense-attributes"
+
+// Kind returns asm/policies/gwt-profiles/defense-attributes.
+func (ASMPoliciesGwtProfileDefenseAttributes) Kind() string {
+	return KindASMPoliciesGwtProfileDefenseAttributes
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPoliciesGwtProfileDefenseAttributes) Ref() Ref[ASMPoliciesGwtProfileDefenseAttributes] {
+	return Ref[ASMPoliciesGwtProfileDefenseAttributes]{o.NativeKey()}
+}
+
+// MaximumTotalLengthOfGWTData returns maximum-total-length-of-g-w-t-data. maximum-total-length-of-g-w-t-data.
+func (o ASMPoliciesGwtProfileDefenseAttributes) MaximumTotalLengthOfGWTData() (int64, error) {
+	return integer(o.node, "maximum-total-length-of-g-w-t-data")
+}
+
+// MaximumValueLength returns maximum-value-length. maximum-value-length.
+func (o ASMPoliciesGwtProfileDefenseAttributes) MaximumValueLength() (int64, error) {
+	return integer(o.node, "maximum-value-length")
+}
+
+// TolerateGWTParsingWarnings returns tolerate-g-w-t-parsing-warnings. tolerate-g-w-t-parsing-warnings.
+func (o ASMPoliciesGwtProfileDefenseAttributes) TolerateGWTParsingWarnings() (bool, error) {
+	return flag(o.node, "tolerate-g-w-t-parsing-warnings")
 }
 
 // ASMPoliciesHistoryRevision is an object of the kind asm/policies/history-revisions.
@@ -2251,6 +2759,56 @@ func (o ASMPoliciesJSONProfile) ValidationFiles() ([]string, error) {
 	return list(o.node, "validation-files", asWord[string])
 }
 
+// DefenseAttributes returns defense-attributes. defense-attributes.
+func (o ASMPoliciesJSONProfile) DefenseAttributes() (ASMPoliciesJSONProfileDefenseAttributes, error) {
+	return blockOf[ASMPoliciesJSONProfileDefenseAttributes](o.node, "defense-attributes")
+}
+
+// ASMPoliciesJSONProfileDefenseAttributes is an object of the kind asm/policies/json-profiles/defense-attributes.
+//
+// asm/policies/json-profiles/defense-attributes.
+//
+// Kind asm/policies/json-profiles/defense-attributes. Access: read.
+type ASMPoliciesJSONProfileDefenseAttributes struct{ node }
+
+// KindASMPoliciesJSONProfileDefenseAttributes is the kind of [ASMPoliciesJSONProfileDefenseAttributes], for a load.
+const KindASMPoliciesJSONProfileDefenseAttributes = "asm/policies/json-profiles/defense-attributes"
+
+// Kind returns asm/policies/json-profiles/defense-attributes.
+func (ASMPoliciesJSONProfileDefenseAttributes) Kind() string {
+	return KindASMPoliciesJSONProfileDefenseAttributes
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPoliciesJSONProfileDefenseAttributes) Ref() Ref[ASMPoliciesJSONProfileDefenseAttributes] {
+	return Ref[ASMPoliciesJSONProfileDefenseAttributes]{o.NativeKey()}
+}
+
+// MaximumArrayLength returns maximum-array-length. maximum-array-length.
+func (o ASMPoliciesJSONProfileDefenseAttributes) MaximumArrayLength() (Number, error) {
+	return number(o.node, "maximum-array-length")
+}
+
+// MaximumStructureDepth returns maximum-structure-depth. maximum-structure-depth.
+func (o ASMPoliciesJSONProfileDefenseAttributes) MaximumStructureDepth() (Number, error) {
+	return number(o.node, "maximum-structure-depth")
+}
+
+// MaximumTotalLengthOfJSONData returns maximum-total-length-of-j-s-o-n-data. maximum-total-length-of-j-s-o-n-data.
+func (o ASMPoliciesJSONProfileDefenseAttributes) MaximumTotalLengthOfJSONData() (Number, error) {
+	return number(o.node, "maximum-total-length-of-j-s-o-n-data")
+}
+
+// MaximumValueLength returns maximum-value-length. maximum-value-length.
+func (o ASMPoliciesJSONProfileDefenseAttributes) MaximumValueLength() (Number, error) {
+	return number(o.node, "maximum-value-length")
+}
+
+// TolerateJSONParsingWarnings returns tolerate-j-s-o-n-parsing-warnings. tolerate-j-s-o-n-parsing-warnings.
+func (o ASMPoliciesJSONProfileDefenseAttributes) TolerateJSONParsingWarnings() (bool, error) {
+	return flag(o.node, "tolerate-j-s-o-n-parsing-warnings")
+}
+
 // ASMPoliciesJSONValidationFile is an object of the kind asm/policies/json-validation-files.
 //
 // asm/policies/json-validation-files.
@@ -2353,6 +2911,46 @@ func (o ASMPoliciesPlainTextProfile) MetacharElementCheck() (bool, error) {
 // SignatureOverrides returns signature-overrides. signature-overrides.
 func (o ASMPoliciesPlainTextProfile) SignatureOverrides() ([]string, error) {
 	return list(o.node, "signature-overrides", asWord[string])
+}
+
+// DefenseAttributes returns defense-attributes. defense-attributes.
+func (o ASMPoliciesPlainTextProfile) DefenseAttributes() (ASMPoliciesPlainTextProfileDefenseAttributes, error) {
+	return blockOf[ASMPoliciesPlainTextProfileDefenseAttributes](o.node, "defense-attributes")
+}
+
+// ASMPoliciesPlainTextProfileDefenseAttributes is an object of the kind asm/policies/plain-text-profiles/defense-attributes.
+//
+// asm/policies/plain-text-profiles/defense-attributes.
+//
+// Kind asm/policies/plain-text-profiles/defense-attributes. Access: read.
+type ASMPoliciesPlainTextProfileDefenseAttributes struct{ node }
+
+// KindASMPoliciesPlainTextProfileDefenseAttributes is the kind of [ASMPoliciesPlainTextProfileDefenseAttributes], for a load.
+const KindASMPoliciesPlainTextProfileDefenseAttributes = "asm/policies/plain-text-profiles/defense-attributes"
+
+// Kind returns asm/policies/plain-text-profiles/defense-attributes.
+func (ASMPoliciesPlainTextProfileDefenseAttributes) Kind() string {
+	return KindASMPoliciesPlainTextProfileDefenseAttributes
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPoliciesPlainTextProfileDefenseAttributes) Ref() Ref[ASMPoliciesPlainTextProfileDefenseAttributes] {
+	return Ref[ASMPoliciesPlainTextProfileDefenseAttributes]{o.NativeKey()}
+}
+
+// MaximumLineLength returns maximum-line-length. maximum-line-length.
+func (o ASMPoliciesPlainTextProfileDefenseAttributes) MaximumLineLength() (Number, error) {
+	return number(o.node, "maximum-line-length")
+}
+
+// MaximumTotalLength returns maximum-total-length. maximum-total-length.
+func (o ASMPoliciesPlainTextProfileDefenseAttributes) MaximumTotalLength() (Number, error) {
+	return number(o.node, "maximum-total-length")
+}
+
+// PerformPercentDecoding returns perform-percent-decoding. perform-percent-decoding.
+func (o ASMPoliciesPlainTextProfileDefenseAttributes) PerformPercentDecoding() (bool, error) {
+	return flag(o.node, "perform-percent-decoding")
 }
 
 // ASMPoliciesSensitiveParameter is an object of the kind asm/policies/sensitive-parameters.
@@ -4488,6 +5086,396 @@ func (o ASMPolicyTemplates) TemplateTypeEnums() ([]string, error) {
 
 // Title returns title. title.
 func (o ASMPolicyTemplates) Title() (string, error) { return text(o.node, "title") }
+
+// TemplateDefaults returns template-defaults. template-defaults.
+func (o ASMPolicyTemplates) TemplateDefaults() (ASMPolicyTemplatesTemplateDefaults, error) {
+	return blockOf[ASMPolicyTemplatesTemplateDefaults](o.node, "template-defaults")
+}
+
+// ASMPolicyTemplatesTemplateDefaultsApplicationLanguage is a word of the method ApplicationLanguage of [ASMPolicyTemplatesTemplateDefaults]. A device of a later version
+// can give another word.
+type ASMPolicyTemplatesTemplateDefaultsApplicationLanguage string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyTemplatesTemplateDefaultsApplicationLanguageAutoDetect ASMPolicyTemplatesTemplateDefaultsApplicationLanguage = "auto-detect"
+	ASMPolicyTemplatesTemplateDefaultsApplicationLanguageUtf8       ASMPolicyTemplatesTemplateDefaultsApplicationLanguage = "utf-8"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyTemplatesTemplateDefaultsApplicationLanguage) Known() bool {
+	switch word {
+	case ASMPolicyTemplatesTemplateDefaultsApplicationLanguageAutoDetect, ASMPolicyTemplatesTemplateDefaultsApplicationLanguageUtf8:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyTemplatesTemplateDefaultsEnforcementMode is a word of the method EnforcementMode of [ASMPolicyTemplatesTemplateDefaults]. A device of a later version
+// can give another word.
+type ASMPolicyTemplatesTemplateDefaultsEnforcementMode string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyTemplatesTemplateDefaultsEnforcementModeBlocking    ASMPolicyTemplatesTemplateDefaultsEnforcementMode = "blocking"
+	ASMPolicyTemplatesTemplateDefaultsEnforcementModeTransparent ASMPolicyTemplatesTemplateDefaultsEnforcementMode = "transparent"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyTemplatesTemplateDefaultsEnforcementMode) Known() bool {
+	switch word {
+	case ASMPolicyTemplatesTemplateDefaultsEnforcementModeBlocking, ASMPolicyTemplatesTemplateDefaultsEnforcementModeTransparent:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyTemplatesTemplateDefaultsLearningMode is a word of the method LearningMode of [ASMPolicyTemplatesTemplateDefaults]. A device of a later version
+// can give another word.
+type ASMPolicyTemplatesTemplateDefaultsLearningMode string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyTemplatesTemplateDefaultsLearningModeAutomatic ASMPolicyTemplatesTemplateDefaultsLearningMode = "automatic"
+	ASMPolicyTemplatesTemplateDefaultsLearningModeDisabled  ASMPolicyTemplatesTemplateDefaultsLearningMode = "disabled"
+	ASMPolicyTemplatesTemplateDefaultsLearningModeManual    ASMPolicyTemplatesTemplateDefaultsLearningMode = "manual"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyTemplatesTemplateDefaultsLearningMode) Known() bool {
+	switch word {
+	case ASMPolicyTemplatesTemplateDefaultsLearningModeAutomatic, ASMPolicyTemplatesTemplateDefaultsLearningModeDisabled, ASMPolicyTemplatesTemplateDefaultsLearningModeManual:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyTemplatesTemplateDefaultsMinimumAccuracyForAutoAddedSignatures is a word of the method MinimumAccuracyForAutoAddedSignatures of [ASMPolicyTemplatesTemplateDefaults]. A device of a later version
+// can give another word.
+type ASMPolicyTemplatesTemplateDefaultsMinimumAccuracyForAutoAddedSignatures string
+
+// The words that the catalogue has.
+const (
+	ASMPolicyTemplatesTemplateDefaultsMinimumAccuracyForAutoAddedSignaturesHigh   ASMPolicyTemplatesTemplateDefaultsMinimumAccuracyForAutoAddedSignatures = "high"
+	ASMPolicyTemplatesTemplateDefaultsMinimumAccuracyForAutoAddedSignaturesMedium ASMPolicyTemplatesTemplateDefaultsMinimumAccuracyForAutoAddedSignatures = "medium"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMPolicyTemplatesTemplateDefaultsMinimumAccuracyForAutoAddedSignatures) Known() bool {
+	switch word {
+	case ASMPolicyTemplatesTemplateDefaultsMinimumAccuracyForAutoAddedSignaturesHigh, ASMPolicyTemplatesTemplateDefaultsMinimumAccuracyForAutoAddedSignaturesMedium:
+		return true
+	}
+	return false
+}
+
+// ASMPolicyTemplatesTemplateDefaults is an object of the kind asm/policy-templates/template-defaults.
+//
+// asm/policy-templates/template-defaults.
+//
+// Kind asm/policy-templates/template-defaults. Access: read.
+type ASMPolicyTemplatesTemplateDefaults struct{ node }
+
+// KindASMPolicyTemplatesTemplateDefaults is the kind of [ASMPolicyTemplatesTemplateDefaults], for a load.
+const KindASMPolicyTemplatesTemplateDefaults = "asm/policy-templates/template-defaults"
+
+// Kind returns asm/policy-templates/template-defaults.
+func (ASMPolicyTemplatesTemplateDefaults) Kind() string {
+	return KindASMPolicyTemplatesTemplateDefaults
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicyTemplatesTemplateDefaults) Ref() Ref[ASMPolicyTemplatesTemplateDefaults] {
+	return Ref[ASMPolicyTemplatesTemplateDefaults]{o.NativeKey()}
+}
+
+// ApplicationLanguage returns application-language. application-language.
+func (o ASMPolicyTemplatesTemplateDefaults) ApplicationLanguage() (ASMPolicyTemplatesTemplateDefaultsApplicationLanguage, error) {
+	return word[ASMPolicyTemplatesTemplateDefaultsApplicationLanguage](o.node, "application-language")
+}
+
+// CaseInsensitive returns case-insensitive. case-insensitive.
+func (o ASMPolicyTemplatesTemplateDefaults) CaseInsensitive() (bool, error) {
+	return flag(o.node, "case-insensitive")
+}
+
+// EnableBehavioralEnforcement returns enable-behavioral-enforcement. enable-behavioral-enforcement.
+func (o ASMPolicyTemplatesTemplateDefaults) EnableBehavioralEnforcement() (bool, error) {
+	return flag(o.node, "enable-behavioral-enforcement")
+}
+
+// EnablePassiveMode returns enable-passive-mode. enable-passive-mode.
+func (o ASMPolicyTemplatesTemplateDefaults) EnablePassiveMode() (bool, error) {
+	return flag(o.node, "enable-passive-mode")
+}
+
+// EnforcementMode returns enforcement-mode. enforcement-mode.
+func (o ASMPolicyTemplatesTemplateDefaults) EnforcementMode() (ASMPolicyTemplatesTemplateDefaultsEnforcementMode, error) {
+	return word[ASMPolicyTemplatesTemplateDefaultsEnforcementMode](o.node, "enforcement-mode")
+}
+
+// EnforcementReadinessPeriod returns enforcement-readiness-period. enforcement-readiness-period.
+func (o ASMPolicyTemplatesTemplateDefaults) EnforcementReadinessPeriod() (int64, error) {
+	return integer(o.node, "enforcement-readiness-period")
+}
+
+// FullyAutomatic returns fully-automatic. fully-automatic.
+func (o ASMPolicyTemplatesTemplateDefaults) FullyAutomatic() (bool, error) {
+	return flag(o.node, "fully-automatic")
+}
+
+// LearningMode returns learning-mode. learning-mode.
+func (o ASMPolicyTemplatesTemplateDefaults) LearningMode() (ASMPolicyTemplatesTemplateDefaultsLearningMode, error) {
+	return word[ASMPolicyTemplatesTemplateDefaultsLearningMode](o.node, "learning-mode")
+}
+
+// MinimumAccuracyForAutoAddedSignatures returns minimum-accuracy-for-auto-added-signatures. minimum-accuracy-for-auto-added-signatures.
+func (o ASMPolicyTemplatesTemplateDefaults) MinimumAccuracyForAutoAddedSignatures() (ASMPolicyTemplatesTemplateDefaultsMinimumAccuracyForAutoAddedSignatures, error) {
+	return word[ASMPolicyTemplatesTemplateDefaultsMinimumAccuracyForAutoAddedSignatures](o.node, "minimum-accuracy-for-auto-added-signatures")
+}
+
+// ProtocolIndependent returns protocol-independent. protocol-independent.
+func (o ASMPolicyTemplatesTemplateDefaults) ProtocolIndependent() (bool, error) {
+	return flag(o.node, "protocol-independent")
+}
+
+// ServerTechnologies returns server-technologies. server-technologies.
+func (o ASMPolicyTemplatesTemplateDefaults) ServerTechnologies() ([]string, error) {
+	return list(o.node, "server-technologies", asWord[string])
+}
+
+// SignatureStaging returns signature-staging. signature-staging.
+func (o ASMPolicyTemplatesTemplateDefaults) SignatureStaging() (bool, error) {
+	return flag(o.node, "signature-staging")
+}
+
+// Type returns type. type.
+func (o ASMPolicyTemplatesTemplateDefaults) Type() (string, error) { return text(o.node, "type") }
+
+// LearningSpeed returns learning-speed. learning-speed.
+func (o ASMPolicyTemplatesTemplateDefaults) LearningSpeed() (ASMPolicyTemplatesTemplateDefaultsLearningSpeed, error) {
+	return blockOf[ASMPolicyTemplatesTemplateDefaultsLearningSpeed](o.node, "learning-speed")
+}
+
+// ASMPolicyTemplatesTemplateDefaultsLearningSpeed is an object of the kind asm/policy-templates/template-defaults/learning-speed.
+//
+// asm/policy-templates/template-defaults/learning-speed.
+//
+// Kind asm/policy-templates/template-defaults/learning-speed. Access: read.
+type ASMPolicyTemplatesTemplateDefaultsLearningSpeed struct{ node }
+
+// KindASMPolicyTemplatesTemplateDefaultsLearningSpeed is the kind of [ASMPolicyTemplatesTemplateDefaultsLearningSpeed], for a load.
+const KindASMPolicyTemplatesTemplateDefaultsLearningSpeed = "asm/policy-templates/template-defaults/learning-speed"
+
+// Kind returns asm/policy-templates/template-defaults/learning-speed.
+func (ASMPolicyTemplatesTemplateDefaultsLearningSpeed) Kind() string {
+	return KindASMPolicyTemplatesTemplateDefaultsLearningSpeed
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicyTemplatesTemplateDefaultsLearningSpeed) Ref() Ref[ASMPolicyTemplatesTemplateDefaultsLearningSpeed] {
+	return Ref[ASMPolicyTemplatesTemplateDefaultsLearningSpeed]{o.NativeKey()}
+}
+
+// TrafficTighten returns traffic-tighten. traffic-tighten.
+func (o ASMPolicyTemplatesTemplateDefaultsLearningSpeed) TrafficTighten() (ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten, error) {
+	return blockOf[ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten](o.node, "traffic-tighten")
+}
+
+// TrustedTrafficLoosen returns trusted-traffic-loosen. trusted-traffic-loosen.
+func (o ASMPolicyTemplatesTemplateDefaultsLearningSpeed) TrustedTrafficLoosen() (ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen, error) {
+	return blockOf[ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen](o.node, "trusted-traffic-loosen")
+}
+
+// TrustedTrafficSiteChangeTracking returns trusted-traffic-site-change-tracking. trusted-traffic-site-change-tracking.
+func (o ASMPolicyTemplatesTemplateDefaultsLearningSpeed) TrustedTrafficSiteChangeTracking() (ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking, error) {
+	return blockOf[ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking](o.node, "trusted-traffic-site-change-tracking")
+}
+
+// UntrustedTrafficLoosen returns untrusted-traffic-loosen. untrusted-traffic-loosen.
+func (o ASMPolicyTemplatesTemplateDefaultsLearningSpeed) UntrustedTrafficLoosen() (ASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen, error) {
+	return blockOf[ASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen](o.node, "untrusted-traffic-loosen")
+}
+
+// UntrustedTrafficSiteChangeTracking returns untrusted-traffic-site-change-tracking. untrusted-traffic-site-change-tracking.
+func (o ASMPolicyTemplatesTemplateDefaultsLearningSpeed) UntrustedTrafficSiteChangeTracking() (ASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking, error) {
+	return blockOf[ASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking](o.node, "untrusted-traffic-site-change-tracking")
+}
+
+// ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten is an object of the kind asm/policy-templates/template-defaults/learning-speed/traffic-tighten.
+//
+// asm/policy-templates/template-defaults/learning-speed/traffic-tighten.
+//
+// Kind asm/policy-templates/template-defaults/learning-speed/traffic-tighten. Access: read.
+type ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten struct{ node }
+
+// KindASMPolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten is the kind of [ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten], for a load.
+const KindASMPolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten = "asm/policy-templates/template-defaults/learning-speed/traffic-tighten"
+
+// Kind returns asm/policy-templates/template-defaults/learning-speed/traffic-tighten.
+func (ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten) Kind() string {
+	return KindASMPolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten) Ref() Ref[ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten] {
+	return Ref[ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten]{o.NativeKey()}
+}
+
+// MaxModificationSuggestionScore returns max-modification-suggestion-score. max-modification-suggestion-score.
+func (o ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten) MaxModificationSuggestionScore() (int64, error) {
+	return integer(o.node, "max-modification-suggestion-score")
+}
+
+// MinDaysBetweenSamples returns min-days-between-samples. min-days-between-samples.
+func (o ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten) MinDaysBetweenSamples() (int64, error) {
+	return integer(o.node, "min-days-between-samples")
+}
+
+// TotalRequests returns total-requests. total-requests.
+func (o ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten) TotalRequests() (int64, error) {
+	return integer(o.node, "total-requests")
+}
+
+// ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen is an object of the kind asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen.
+//
+// asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen.
+//
+// Kind asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen. Access: read.
+type ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen struct{ node }
+
+// KindASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen is the kind of [ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen], for a load.
+const KindASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen = "asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen"
+
+// Kind returns asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen.
+func (ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen) Kind() string {
+	return KindASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen) Ref() Ref[ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen] {
+	return Ref[ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen]{o.NativeKey()}
+}
+
+// DifferentSources returns different-sources. different-sources.
+func (o ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen) DifferentSources() (int64, error) {
+	return integer(o.node, "different-sources")
+}
+
+// MaxDaysBetweenSamples returns max-days-between-samples. max-days-between-samples.
+func (o ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen) MaxDaysBetweenSamples() (int64, error) {
+	return integer(o.node, "max-days-between-samples")
+}
+
+// MinHoursBetweenSamples returns min-hours-between-samples. min-hours-between-samples.
+func (o ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen) MinHoursBetweenSamples() (int64, error) {
+	return integer(o.node, "min-hours-between-samples")
+}
+
+// ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking is an object of the kind asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking.
+//
+// asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking.
+//
+// Kind asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking. Access: read.
+type ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking struct{ node }
+
+// KindASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking is the kind of [ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking], for a load.
+const KindASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking = "asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking"
+
+// Kind returns asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking.
+func (ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking) Kind() string {
+	return KindASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking) Ref() Ref[ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking] {
+	return Ref[ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking]{o.NativeKey()}
+}
+
+// DifferentSources returns different-sources. different-sources.
+func (o ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking) DifferentSources() (int64, error) {
+	return integer(o.node, "different-sources")
+}
+
+// MaxDaysBetweenSamples returns max-days-between-samples. max-days-between-samples.
+func (o ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking) MaxDaysBetweenSamples() (int64, error) {
+	return integer(o.node, "max-days-between-samples")
+}
+
+// MinMinutesBetweenSamples returns min-minutes-between-samples. min-minutes-between-samples.
+func (o ASMPolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking) MinMinutesBetweenSamples() (int64, error) {
+	return integer(o.node, "min-minutes-between-samples")
+}
+
+// ASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen is an object of the kind asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen.
+//
+// asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen.
+//
+// Kind asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen. Access: read.
+type ASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen struct{ node }
+
+// KindASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen is the kind of [ASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen], for a load.
+const KindASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen = "asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen"
+
+// Kind returns asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen.
+func (ASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen) Kind() string {
+	return KindASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen) Ref() Ref[ASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen] {
+	return Ref[ASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen]{o.NativeKey()}
+}
+
+// DifferentSources returns different-sources. different-sources.
+func (o ASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen) DifferentSources() (int64, error) {
+	return integer(o.node, "different-sources")
+}
+
+// MaxDaysBetweenSamples returns max-days-between-samples. max-days-between-samples.
+func (o ASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen) MaxDaysBetweenSamples() (int64, error) {
+	return integer(o.node, "max-days-between-samples")
+}
+
+// MinHoursBetweenSamples returns min-hours-between-samples. min-hours-between-samples.
+func (o ASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen) MinHoursBetweenSamples() (int64, error) {
+	return integer(o.node, "min-hours-between-samples")
+}
+
+// ASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking is an object of the kind asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking.
+//
+// asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking.
+//
+// Kind asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking. Access: read.
+type ASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking struct{ node }
+
+// KindASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking is the kind of [ASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking], for a load.
+const KindASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking = "asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking"
+
+// Kind returns asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking.
+func (ASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking) Kind() string {
+	return KindASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking) Ref() Ref[ASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking] {
+	return Ref[ASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking]{o.NativeKey()}
+}
+
+// DifferentSources returns different-sources. different-sources.
+func (o ASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking) DifferentSources() (int64, error) {
+	return integer(o.node, "different-sources")
+}
+
+// MaxDaysBetweenSamples returns max-days-between-samples. max-days-between-samples.
+func (o ASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking) MaxDaysBetweenSamples() (int64, error) {
+	return integer(o.node, "max-days-between-samples")
+}
+
+// MinMinutesBetweenSamples returns min-minutes-between-samples. min-minutes-between-samples.
+func (o ASMPolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking) MinMinutesBetweenSamples() (int64, error) {
+	return integer(o.node, "min-minutes-between-samples")
+}
 
 // ASMPolicyAccessProfileLocationIn is a word of the method LocationIn of [ASMPolicyAccessProfile]. A device of a later version
 // can give another word.
@@ -10586,6 +11574,46 @@ func (o ASMServerTechnologies) ServerTechnologyName() (string, error) {
 	return text(o.node, "server-technology-name")
 }
 
+// ServerTechnologyReferences returns server-technology-references. server-technology-references.
+func (o ASMServerTechnologies) ServerTechnologyReferences() ([]ASMServerTechnologiesServerTechnologyReference, error) {
+	return blocksOf[ASMServerTechnologiesServerTechnologyReference](o.node, "server-technology-references")
+}
+
+// ASMServerTechnologiesServerTechnologyReference is an object of the kind asm/server-technologies/server-technology-references.
+//
+// asm/server-technologies/server-technology-references.
+//
+// Kind asm/server-technologies/server-technology-references. Access: read.
+type ASMServerTechnologiesServerTechnologyReference struct{ node }
+
+// KindASMServerTechnologiesServerTechnologyReference is the kind of [ASMServerTechnologiesServerTechnologyReference], for a load.
+const KindASMServerTechnologiesServerTechnologyReference = "asm/server-technologies/server-technology-references"
+
+// Kind returns asm/server-technologies/server-technology-references.
+func (ASMServerTechnologiesServerTechnologyReference) Kind() string {
+	return KindASMServerTechnologiesServerTechnologyReference
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMServerTechnologiesServerTechnologyReference) Ref() Ref[ASMServerTechnologiesServerTechnologyReference] {
+	return Ref[ASMServerTechnologiesServerTechnologyReference]{o.NativeKey()}
+}
+
+// Link returns link. link.
+func (o ASMServerTechnologiesServerTechnologyReference) Link() (string, error) {
+	return text(o.node, "link")
+}
+
+// ServerTechnologyNameLink returns the link of [ASMServerTechnologiesServerTechnologyReference.ServerTechnologyName] with its state.
+func (o ASMServerTechnologiesServerTechnologyReference) ServerTechnologyNameLink() Link[ASMServerTechnologies] {
+	return linkOf[ASMServerTechnologies](o.node, "server-technology-name")
+}
+
+// ServerTechnologyName follows the link server-technology-name. server-technology-name.
+func (o ASMServerTechnologiesServerTechnologyReference) ServerTechnologyName() (ASMServerTechnologies, error) {
+	return o.ServerTechnologyNameLink().Get()
+}
+
 // ASMSignatureSetsType is a word of the method Type of [ASMSignatureSets]. A device of a later version
 // can give another word.
 type ASMSignatureSetsType string
@@ -10693,6 +11721,11 @@ func (o ASMSignatureSets) SignatureCount() (int64, error) { return integer(o.nod
 // TypeEnums returns type-enums. type-enums.
 func (o ASMSignatureSets) TypeEnums() ([]string, error) {
 	return list(o.node, "type-enums", asWord[string])
+}
+
+// Filter returns filter. filter.
+func (o ASMSignatureSets) Filter() (ASMSignatureSetsFilter, error) {
+	return blockOf[ASMSignatureSetsFilter](o.node, "filter")
 }
 
 // ASMSignatureSetsEdit changes one asm/signature-sets in a transaction. A Set method sets a field, and a
@@ -10873,6 +11906,200 @@ func (e ASMSignatureSetsEdit) ClearSignatures() ASMSignatureSetsEdit {
 	return e
 }
 
+// ASMSignatureSetsFilterAccuracyFilter is a word of the method AccuracyFilter of [ASMSignatureSetsFilter]. A device of a later version
+// can give another word.
+type ASMSignatureSetsFilterAccuracyFilter string
+
+// The words that the catalogue has.
+const (
+	ASMSignatureSetsFilterAccuracyFilterAll ASMSignatureSetsFilterAccuracyFilter = "all"
+	ASMSignatureSetsFilterAccuracyFilterGe  ASMSignatureSetsFilterAccuracyFilter = "ge"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMSignatureSetsFilterAccuracyFilter) Known() bool {
+	switch word {
+	case ASMSignatureSetsFilterAccuracyFilterAll, ASMSignatureSetsFilterAccuracyFilterGe:
+		return true
+	}
+	return false
+}
+
+// ASMSignatureSetsFilterAccuracyValue is a word of the method AccuracyValue of [ASMSignatureSetsFilter]. A device of a later version
+// can give another word.
+type ASMSignatureSetsFilterAccuracyValue string
+
+// The words that the catalogue has.
+const (
+	ASMSignatureSetsFilterAccuracyValueAll    ASMSignatureSetsFilterAccuracyValue = "all"
+	ASMSignatureSetsFilterAccuracyValueHigh   ASMSignatureSetsFilterAccuracyValue = "high"
+	ASMSignatureSetsFilterAccuracyValueLow    ASMSignatureSetsFilterAccuracyValue = "low"
+	ASMSignatureSetsFilterAccuracyValueMedium ASMSignatureSetsFilterAccuracyValue = "medium"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMSignatureSetsFilterAccuracyValue) Known() bool {
+	switch word {
+	case ASMSignatureSetsFilterAccuracyValueAll, ASMSignatureSetsFilterAccuracyValueHigh, ASMSignatureSetsFilterAccuracyValueLow, ASMSignatureSetsFilterAccuracyValueMedium:
+		return true
+	}
+	return false
+}
+
+// ASMSignatureSetsFilterSignatureType is a word of the method SignatureType of [ASMSignatureSetsFilter]. A device of a later version
+// can give another word.
+type ASMSignatureSetsFilterSignatureType string
+
+// The words that the catalogue has.
+const (
+	ASMSignatureSetsFilterSignatureTypeAll      ASMSignatureSetsFilterSignatureType = "all"
+	ASMSignatureSetsFilterSignatureTypeRequest  ASMSignatureSetsFilterSignatureType = "request"
+	ASMSignatureSetsFilterSignatureTypeResponse ASMSignatureSetsFilterSignatureType = "response"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMSignatureSetsFilterSignatureType) Known() bool {
+	switch word {
+	case ASMSignatureSetsFilterSignatureTypeAll, ASMSignatureSetsFilterSignatureTypeRequest, ASMSignatureSetsFilterSignatureTypeResponse:
+		return true
+	}
+	return false
+}
+
+// ASMSignatureSetsFilterTagFilter is a word of the method TagFilter of [ASMSignatureSetsFilter]. A device of a later version
+// can give another word.
+type ASMSignatureSetsFilterTagFilter string
+
+// The words that the catalogue has.
+const (
+	ASMSignatureSetsFilterTagFilterAll      ASMSignatureSetsFilterTagFilter = "all"
+	ASMSignatureSetsFilterTagFilterUntagged ASMSignatureSetsFilterTagFilter = "untagged"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMSignatureSetsFilterTagFilter) Known() bool {
+	switch word {
+	case ASMSignatureSetsFilterTagFilterAll, ASMSignatureSetsFilterTagFilterUntagged:
+		return true
+	}
+	return false
+}
+
+// ASMSignatureSetsFilter is an object of the kind asm/signature-sets/filter.
+//
+// asm/signature-sets/filter.
+//
+// Kind asm/signature-sets/filter. Access: read.
+type ASMSignatureSetsFilter struct{ node }
+
+// KindASMSignatureSetsFilter is the kind of [ASMSignatureSetsFilter], for a load.
+const KindASMSignatureSetsFilter = "asm/signature-sets/filter"
+
+// Kind returns asm/signature-sets/filter.
+func (ASMSignatureSetsFilter) Kind() string { return KindASMSignatureSetsFilter }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMSignatureSetsFilter) Ref() Ref[ASMSignatureSetsFilter] {
+	return Ref[ASMSignatureSetsFilter]{o.NativeKey()}
+}
+
+// AccuracyFilter returns accuracy-filter. accuracy-filter.
+func (o ASMSignatureSetsFilter) AccuracyFilter() (ASMSignatureSetsFilterAccuracyFilter, error) {
+	return word[ASMSignatureSetsFilterAccuracyFilter](o.node, "accuracy-filter")
+}
+
+// AccuracyFilterEnums returns accuracy-filter-enums. accuracy-filter-enums.
+func (o ASMSignatureSetsFilter) AccuracyFilterEnums() ([]string, error) {
+	return list(o.node, "accuracy-filter-enums", asWord[string])
+}
+
+// AccuracyValue returns accuracy-value. accuracy-value.
+func (o ASMSignatureSetsFilter) AccuracyValue() (ASMSignatureSetsFilterAccuracyValue, error) {
+	return word[ASMSignatureSetsFilterAccuracyValue](o.node, "accuracy-value")
+}
+
+// AccuracyValueEnums returns accuracy-value-enums. accuracy-value-enums.
+func (o ASMSignatureSetsFilter) AccuracyValueEnums() ([]string, error) {
+	return list(o.node, "accuracy-value-enums", asWord[string])
+}
+
+// HasCve returns has-cve. has-cve.
+func (o ASMSignatureSetsFilter) HasCve() (string, error) { return text(o.node, "has-cve") }
+
+// HasCveEnums returns has-cve-enums. has-cve-enums.
+func (o ASMSignatureSetsFilter) HasCveEnums() ([]string, error) {
+	return list(o.node, "has-cve-enums", asWord[string])
+}
+
+// LastUpdatedFilter returns last-updated-filter. last-updated-filter.
+func (o ASMSignatureSetsFilter) LastUpdatedFilter() (string, error) {
+	return text(o.node, "last-updated-filter")
+}
+
+// LastUpdatedFilterEnums returns last-updated-filter-enums. last-updated-filter-enums.
+func (o ASMSignatureSetsFilter) LastUpdatedFilterEnums() ([]string, error) {
+	return list(o.node, "last-updated-filter-enums", asWord[string])
+}
+
+// LastUpdatedValue returns last-updated-value. last-updated-value.
+func (o ASMSignatureSetsFilter) LastUpdatedValue() (string, error) {
+	return text(o.node, "last-updated-value")
+}
+
+// RiskFilter returns risk-filter. risk-filter.
+func (o ASMSignatureSetsFilter) RiskFilter() (string, error) { return text(o.node, "risk-filter") }
+
+// RiskFilterEnums returns risk-filter-enums. risk-filter-enums.
+func (o ASMSignatureSetsFilter) RiskFilterEnums() ([]string, error) {
+	return list(o.node, "risk-filter-enums", asWord[string])
+}
+
+// RiskValue returns risk-value. risk-value.
+func (o ASMSignatureSetsFilter) RiskValue() (string, error) { return text(o.node, "risk-value") }
+
+// RiskValueEnums returns risk-value-enums. risk-value-enums.
+func (o ASMSignatureSetsFilter) RiskValueEnums() ([]string, error) {
+	return list(o.node, "risk-value-enums", asWord[string])
+}
+
+// SignatureType returns signature-type. signature-type.
+func (o ASMSignatureSetsFilter) SignatureType() (ASMSignatureSetsFilterSignatureType, error) {
+	return word[ASMSignatureSetsFilterSignatureType](o.node, "signature-type")
+}
+
+// SignatureTypeEnums returns signature-type-enums. signature-type-enums.
+func (o ASMSignatureSetsFilter) SignatureTypeEnums() ([]string, error) {
+	return list(o.node, "signature-type-enums", asWord[string])
+}
+
+// TagFilter returns tag-filter. tag-filter.
+func (o ASMSignatureSetsFilter) TagFilter() (ASMSignatureSetsFilterTagFilter, error) {
+	return word[ASMSignatureSetsFilterTagFilter](o.node, "tag-filter")
+}
+
+// TagFilterEnums returns tag-filter-enums. tag-filter-enums.
+func (o ASMSignatureSetsFilter) TagFilterEnums() ([]string, error) {
+	return list(o.node, "tag-filter-enums", asWord[string])
+}
+
+// TagPolicyValue returns tag-policy-value. tag-policy-value.
+func (o ASMSignatureSetsFilter) TagPolicyValue() (string, error) {
+	return text(o.node, "tag-policy-value")
+}
+
+// TagValue returns tag-value. tag-value.
+func (o ASMSignatureSetsFilter) TagValue() (string, error) { return text(o.node, "tag-value") }
+
+// UserDefinedFilter returns user-defined-filter. user-defined-filter.
+func (o ASMSignatureSetsFilter) UserDefinedFilter() (string, error) {
+	return text(o.node, "user-defined-filter")
+}
+
+// UserDefinedFilterEnums returns user-defined-filter-enums. user-defined-filter-enums.
+func (o ASMSignatureSetsFilter) UserDefinedFilterEnums() ([]string, error) {
+	return list(o.node, "user-defined-filter-enums", asWord[string])
+}
+
 // ASMSignatureStatuses is an object of the kind asm/signature-statuses.
 //
 // asm/signature-statuses.
@@ -11006,6 +12233,36 @@ func (o ASMSignatureSystemGroups) DisplayOrder() (int64, error) {
 
 // ID returns id. id.
 func (o ASMSignatureSystemGroups) ID() (string, error) { return text(o.node, "id") }
+
+// SignatureSystemReferences returns the parts signature-system-references. signature-system-references.
+func (o ASMSignatureSystemGroups) SignatureSystemReferences() (Parts[ASMSignatureSystemGroupsSignatureSystemReference], error) {
+	return partsOf[ASMSignatureSystemGroupsSignatureSystemReference](o.node, "signature-system-references")
+}
+
+// ASMSignatureSystemGroupsSignatureSystemReference is an object of the kind asm/signature-system-groups/signature-system-references.
+//
+// asm/signature-system-groups/signature-system-references.
+//
+// Kind asm/signature-system-groups/signature-system-references. Access: read.
+type ASMSignatureSystemGroupsSignatureSystemReference struct{ node }
+
+// KindASMSignatureSystemGroupsSignatureSystemReference is the kind of [ASMSignatureSystemGroupsSignatureSystemReference], for a load.
+const KindASMSignatureSystemGroupsSignatureSystemReference = "asm/signature-system-groups/signature-system-references"
+
+// Kind returns asm/signature-system-groups/signature-system-references.
+func (ASMSignatureSystemGroupsSignatureSystemReference) Kind() string {
+	return KindASMSignatureSystemGroupsSignatureSystemReference
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMSignatureSystemGroupsSignatureSystemReference) Ref() Ref[ASMSignatureSystemGroupsSignatureSystemReference] {
+	return Ref[ASMSignatureSystemGroupsSignatureSystemReference]{o.NativeKey()}
+}
+
+// Link returns link. link.
+func (o ASMSignatureSystemGroupsSignatureSystemReference) Link() (string, error) {
+	return text(o.node, "link")
+}
 
 // ASMSignatureSystems is an object of the kind asm/signature-systems.
 //
@@ -11214,6 +12471,11 @@ func (o ASMSignatures) SignatureTypeEnums() ([]string, error) {
 // TagPolicy returns tag-policy. tag-policy.
 func (o ASMSignatures) TagPolicy() (string, error) { return text(o.node, "tag-policy") }
 
+// References returns references. references.
+func (o ASMSignatures) References() ([]ASMSignaturesReference, error) {
+	return blocksOf[ASMSignaturesReference](o.node, "references")
+}
+
 // ASMSignaturesEdit changes one asm/signatures in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
 // Preview and its Commit return it.
@@ -11319,6 +12581,51 @@ func (e ASMSignaturesEdit) ClearRule() ASMSignaturesEdit {
 	e.clear("rule")
 	return e
 }
+
+// ASMSignaturesReferenceType is a word of the method Type of [ASMSignaturesReference]. A device of a later version
+// can give another word.
+type ASMSignaturesReferenceType string
+
+// The words that the catalogue has.
+const (
+	ASMSignaturesReferenceTypeCve ASMSignaturesReferenceType = "cve"
+	ASMSignaturesReferenceTypeURL ASMSignaturesReferenceType = "url"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMSignaturesReferenceType) Known() bool {
+	switch word {
+	case ASMSignaturesReferenceTypeCve, ASMSignaturesReferenceTypeURL:
+		return true
+	}
+	return false
+}
+
+// ASMSignaturesReference is an object of the kind asm/signatures/references.
+//
+// asm/signatures/references.
+//
+// Kind asm/signatures/references. Access: read.
+type ASMSignaturesReference struct{ node }
+
+// KindASMSignaturesReference is the kind of [ASMSignaturesReference], for a load.
+const KindASMSignaturesReference = "asm/signatures/references"
+
+// Kind returns asm/signatures/references.
+func (ASMSignaturesReference) Kind() string { return KindASMSignaturesReference }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMSignaturesReference) Ref() Ref[ASMSignaturesReference] {
+	return Ref[ASMSignaturesReference]{o.NativeKey()}
+}
+
+// Type returns type. type.
+func (o ASMSignaturesReference) Type() (ASMSignaturesReferenceType, error) {
+	return word[ASMSignaturesReferenceType](o.node, "type")
+}
+
+// Value returns value. value.
+func (o ASMSignaturesReference) Value() (string, error) { return text(o.node, "value") }
 
 // ASMSubViolationsEvasions is an object of the kind asm/sub-violations/evasions.
 //
@@ -11540,6 +12847,36 @@ func (o ASMTasksAPIProtectionProfileConfig) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
 }
 
+// Result returns result. result.
+func (o ASMTasksAPIProtectionProfileConfig) Result() (ASMTasksAPIProtectionProfileConfigResult, error) {
+	return blockOf[ASMTasksAPIProtectionProfileConfigResult](o.node, "result")
+}
+
+// ASMTasksAPIProtectionProfileConfigResult is an object of the kind asm/tasks/api-protection-profile-config/result.
+//
+// asm/tasks/api-protection-profile-config/result.
+//
+// Kind asm/tasks/api-protection-profile-config/result. Access: read.
+type ASMTasksAPIProtectionProfileConfigResult struct{ node }
+
+// KindASMTasksAPIProtectionProfileConfigResult is the kind of [ASMTasksAPIProtectionProfileConfigResult], for a load.
+const KindASMTasksAPIProtectionProfileConfigResult = "asm/tasks/api-protection-profile-config/result"
+
+// Kind returns asm/tasks/api-protection-profile-config/result.
+func (ASMTasksAPIProtectionProfileConfigResult) Kind() string {
+	return KindASMTasksAPIProtectionProfileConfigResult
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksAPIProtectionProfileConfigResult) Ref() Ref[ASMTasksAPIProtectionProfileConfigResult] {
+	return Ref[ASMTasksAPIProtectionProfileConfigResult]{o.NativeKey()}
+}
+
+// Message returns message. message.
+func (o ASMTasksAPIProtectionProfileConfigResult) Message() (string, error) {
+	return text(o.node, "message")
+}
+
 // ASMTasksApplyPolicyStatus is a word of the method Status of [ASMTasksApplyPolicy]. A device of a later version
 // can give another word.
 type ASMTasksApplyPolicyStatus string
@@ -11601,6 +12938,32 @@ func (o ASMTasksApplyPolicy) Status() (ASMTasksApplyPolicyStatus, error) {
 func (o ASMTasksApplyPolicy) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
 }
+
+// Result returns result. result.
+func (o ASMTasksApplyPolicy) Result() (ASMTasksApplyPolicyResult, error) {
+	return blockOf[ASMTasksApplyPolicyResult](o.node, "result")
+}
+
+// ASMTasksApplyPolicyResult is an object of the kind asm/tasks/apply-policy/result.
+//
+// asm/tasks/apply-policy/result.
+//
+// Kind asm/tasks/apply-policy/result. Access: read.
+type ASMTasksApplyPolicyResult struct{ node }
+
+// KindASMTasksApplyPolicyResult is the kind of [ASMTasksApplyPolicyResult], for a load.
+const KindASMTasksApplyPolicyResult = "asm/tasks/apply-policy/result"
+
+// Kind returns asm/tasks/apply-policy/result.
+func (ASMTasksApplyPolicyResult) Kind() string { return KindASMTasksApplyPolicyResult }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksApplyPolicyResult) Ref() Ref[ASMTasksApplyPolicyResult] {
+	return Ref[ASMTasksApplyPolicyResult]{o.NativeKey()}
+}
+
+// Message returns message. message.
+func (o ASMTasksApplyPolicyResult) Message() (string, error) { return text(o.node, "message") }
 
 // ASMTasksApplyServerTechnologiesStatus is a word of the method Status of [ASMTasksApplyServerTechnologies]. A device of a later version
 // can give another word.
@@ -11688,6 +13051,36 @@ func (o ASMTasksApplyServerTechnologies) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
 }
 
+// Result returns result. result.
+func (o ASMTasksApplyServerTechnologies) Result() (ASMTasksApplyServerTechnologiesResult, error) {
+	return blockOf[ASMTasksApplyServerTechnologiesResult](o.node, "result")
+}
+
+// ASMTasksApplyServerTechnologiesResult is an object of the kind asm/tasks/apply-server-technologies/result.
+//
+// asm/tasks/apply-server-technologies/result.
+//
+// Kind asm/tasks/apply-server-technologies/result. Access: read.
+type ASMTasksApplyServerTechnologiesResult struct{ node }
+
+// KindASMTasksApplyServerTechnologiesResult is the kind of [ASMTasksApplyServerTechnologiesResult], for a load.
+const KindASMTasksApplyServerTechnologiesResult = "asm/tasks/apply-server-technologies/result"
+
+// Kind returns asm/tasks/apply-server-technologies/result.
+func (ASMTasksApplyServerTechnologiesResult) Kind() string {
+	return KindASMTasksApplyServerTechnologiesResult
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksApplyServerTechnologiesResult) Ref() Ref[ASMTasksApplyServerTechnologiesResult] {
+	return Ref[ASMTasksApplyServerTechnologiesResult]{o.NativeKey()}
+}
+
+// Message returns message. message.
+func (o ASMTasksApplyServerTechnologiesResult) Message() (string, error) {
+	return text(o.node, "message")
+}
+
 // ASMTasksAssociateIdlFilesToGraphqlProfileStatus is a word of the method Status of [ASMTasksAssociateIdlFilesToGraphqlProfile]. A device of a later version
 // can give another word.
 type ASMTasksAssociateIdlFilesToGraphqlProfileStatus string
@@ -11759,6 +13152,36 @@ func (o ASMTasksAssociateIdlFilesToGraphqlProfile) Status() (ASMTasksAssociateId
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksAssociateIdlFilesToGraphqlProfile) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// Result returns result. result.
+func (o ASMTasksAssociateIdlFilesToGraphqlProfile) Result() (ASMTasksAssociateIdlFilesToGraphqlProfileResult, error) {
+	return blockOf[ASMTasksAssociateIdlFilesToGraphqlProfileResult](o.node, "result")
+}
+
+// ASMTasksAssociateIdlFilesToGraphqlProfileResult is an object of the kind asm/tasks/associate-idl-files-to-graphql-profile/result.
+//
+// asm/tasks/associate-idl-files-to-graphql-profile/result.
+//
+// Kind asm/tasks/associate-idl-files-to-graphql-profile/result. Access: read.
+type ASMTasksAssociateIdlFilesToGraphqlProfileResult struct{ node }
+
+// KindASMTasksAssociateIdlFilesToGraphqlProfileResult is the kind of [ASMTasksAssociateIdlFilesToGraphqlProfileResult], for a load.
+const KindASMTasksAssociateIdlFilesToGraphqlProfileResult = "asm/tasks/associate-idl-files-to-graphql-profile/result"
+
+// Kind returns asm/tasks/associate-idl-files-to-graphql-profile/result.
+func (ASMTasksAssociateIdlFilesToGraphqlProfileResult) Kind() string {
+	return KindASMTasksAssociateIdlFilesToGraphqlProfileResult
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksAssociateIdlFilesToGraphqlProfileResult) Ref() Ref[ASMTasksAssociateIdlFilesToGraphqlProfileResult] {
+	return Ref[ASMTasksAssociateIdlFilesToGraphqlProfileResult]{o.NativeKey()}
+}
+
+// Message returns message. message.
+func (o ASMTasksAssociateIdlFilesToGraphqlProfileResult) Message() (string, error) {
+	return text(o.node, "message")
 }
 
 // ASMTasksAssociateJSONValidationFilesToJSONProfileStatus is a word of the method Status of [ASMTasksAssociateJSONValidationFilesToJSONProfile]. A device of a later version
@@ -11846,6 +13269,41 @@ func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) StatusEnums() ([]stri
 	return list(o.node, "status-enums", asWord[string])
 }
 
+// Result returns result. result.
+func (o ASMTasksAssociateJSONValidationFilesToJSONProfile) Result() (ASMTasksAssociateJSONValidationFilesToJSONProfileResult, error) {
+	return blockOf[ASMTasksAssociateJSONValidationFilesToJSONProfileResult](o.node, "result")
+}
+
+// ASMTasksAssociateJSONValidationFilesToJSONProfileResult is an object of the kind asm/tasks/associate-json-validation-files-to-json-profile/result.
+//
+// asm/tasks/associate-json-validation-files-to-json-profile/result.
+//
+// Kind asm/tasks/associate-json-validation-files-to-json-profile/result. Access: read.
+type ASMTasksAssociateJSONValidationFilesToJSONProfileResult struct{ node }
+
+// KindASMTasksAssociateJSONValidationFilesToJSONProfileResult is the kind of [ASMTasksAssociateJSONValidationFilesToJSONProfileResult], for a load.
+const KindASMTasksAssociateJSONValidationFilesToJSONProfileResult = "asm/tasks/associate-json-validation-files-to-json-profile/result"
+
+// Kind returns asm/tasks/associate-json-validation-files-to-json-profile/result.
+func (ASMTasksAssociateJSONValidationFilesToJSONProfileResult) Kind() string {
+	return KindASMTasksAssociateJSONValidationFilesToJSONProfileResult
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksAssociateJSONValidationFilesToJSONProfileResult) Ref() Ref[ASMTasksAssociateJSONValidationFilesToJSONProfileResult] {
+	return Ref[ASMTasksAssociateJSONValidationFilesToJSONProfileResult]{o.NativeKey()}
+}
+
+// Message returns message. message.
+func (o ASMTasksAssociateJSONValidationFilesToJSONProfileResult) Message() (string, error) {
+	return text(o.node, "message")
+}
+
+// MissingFiles returns missing-files. missing-files.
+func (o ASMTasksAssociateJSONValidationFilesToJSONProfileResult) MissingFiles() ([]string, error) {
+	return list(o.node, "missing-files", asWord[string])
+}
+
 // ASMTasksAssociateXMLValidationFilesToXMLProfileStatus is a word of the method Status of [ASMTasksAssociateXMLValidationFilesToXMLProfile]. A device of a later version
 // can give another word.
 type ASMTasksAssociateXMLValidationFilesToXMLProfileStatus string
@@ -11931,6 +13389,41 @@ func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) XMLValidationFiles() ([
 	return list(o.node, "xml-validation-files", asWord[string])
 }
 
+// Result returns result. result.
+func (o ASMTasksAssociateXMLValidationFilesToXMLProfile) Result() (ASMTasksAssociateXMLValidationFilesToXMLProfileResult, error) {
+	return blockOf[ASMTasksAssociateXMLValidationFilesToXMLProfileResult](o.node, "result")
+}
+
+// ASMTasksAssociateXMLValidationFilesToXMLProfileResult is an object of the kind asm/tasks/associate-xml-validation-files-to-xml-profile/result.
+//
+// asm/tasks/associate-xml-validation-files-to-xml-profile/result.
+//
+// Kind asm/tasks/associate-xml-validation-files-to-xml-profile/result. Access: read.
+type ASMTasksAssociateXMLValidationFilesToXMLProfileResult struct{ node }
+
+// KindASMTasksAssociateXMLValidationFilesToXMLProfileResult is the kind of [ASMTasksAssociateXMLValidationFilesToXMLProfileResult], for a load.
+const KindASMTasksAssociateXMLValidationFilesToXMLProfileResult = "asm/tasks/associate-xml-validation-files-to-xml-profile/result"
+
+// Kind returns asm/tasks/associate-xml-validation-files-to-xml-profile/result.
+func (ASMTasksAssociateXMLValidationFilesToXMLProfileResult) Kind() string {
+	return KindASMTasksAssociateXMLValidationFilesToXMLProfileResult
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksAssociateXMLValidationFilesToXMLProfileResult) Ref() Ref[ASMTasksAssociateXMLValidationFilesToXMLProfileResult] {
+	return Ref[ASMTasksAssociateXMLValidationFilesToXMLProfileResult]{o.NativeKey()}
+}
+
+// Message returns message. message.
+func (o ASMTasksAssociateXMLValidationFilesToXMLProfileResult) Message() (string, error) {
+	return text(o.node, "message")
+}
+
+// MissingFiles returns missing-files. missing-files.
+func (o ASMTasksAssociateXMLValidationFilesToXMLProfileResult) MissingFiles() ([]string, error) {
+	return list(o.node, "missing-files", asWord[string])
+}
+
 // ASMTasksBulkStatus is a word of the method Status of [ASMTasksBulk]. A device of a later version
 // can give another word.
 type ASMTasksBulkStatus string
@@ -12008,6 +13501,113 @@ func (o ASMTasksBulk) TimeoutSeconds() (int64, error) { return integer(o.node, "
 // Transaction returns transaction. transaction. Default: true.
 func (o ASMTasksBulk) Transaction() (bool, error) { return flag(o.node, "transaction") }
 
+// Commands returns commands. commands.
+func (o ASMTasksBulk) Commands() ([]ASMTasksBulkCommand, error) {
+	return blocksOf[ASMTasksBulkCommand](o.node, "commands")
+}
+
+// Result returns result. result.
+func (o ASMTasksBulk) Result() (ASMTasksBulkResult, error) {
+	return blockOf[ASMTasksBulkResult](o.node, "result")
+}
+
+// ASMTasksBulkCommand is an object of the kind asm/tasks/bulk/commands.
+//
+// asm/tasks/bulk/commands.
+//
+// Kind asm/tasks/bulk/commands. Access: read.
+type ASMTasksBulkCommand struct{ node }
+
+// KindASMTasksBulkCommand is the kind of [ASMTasksBulkCommand], for a load.
+const KindASMTasksBulkCommand = "asm/tasks/bulk/commands"
+
+// Kind returns asm/tasks/bulk/commands.
+func (ASMTasksBulkCommand) Kind() string { return KindASMTasksBulkCommand }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksBulkCommand) Ref() Ref[ASMTasksBulkCommand] {
+	return Ref[ASMTasksBulkCommand]{o.NativeKey()}
+}
+
+// Method returns method. method.
+func (o ASMTasksBulkCommand) Method() (string, error) { return text(o.node, "method") }
+
+// URI returns uri. uri.
+func (o ASMTasksBulkCommand) URI() (string, error) { return text(o.node, "uri") }
+
+// Body returns body. body.
+func (o ASMTasksBulkCommand) Body() (ASMTasksBulkCommandBody, error) {
+	return blockOf[ASMTasksBulkCommandBody](o.node, "body")
+}
+
+// ASMTasksBulkCommandBodyEnforcementMode is a word of the method EnforcementMode of [ASMTasksBulkCommandBody]. A device of a later version
+// can give another word.
+type ASMTasksBulkCommandBodyEnforcementMode string
+
+// The words that the catalogue has.
+const (
+	ASMTasksBulkCommandBodyEnforcementModeBlocking          ASMTasksBulkCommandBodyEnforcementMode = "blocking"
+	ASMTasksBulkCommandBodyEnforcementModeEnforceURLsInList ASMTasksBulkCommandBodyEnforcementMode = "enforce-urls-in-list"
+	ASMTasksBulkCommandBodyEnforcementModeIgnoreURLsInList  ASMTasksBulkCommandBodyEnforcementMode = "ignore-urls-in-list"
+	ASMTasksBulkCommandBodyEnforcementModeTransparent       ASMTasksBulkCommandBodyEnforcementMode = "transparent"
+)
+
+// Known is true for a word that the catalogue has.
+func (word ASMTasksBulkCommandBodyEnforcementMode) Known() bool {
+	switch word {
+	case ASMTasksBulkCommandBodyEnforcementModeBlocking, ASMTasksBulkCommandBodyEnforcementModeEnforceURLsInList, ASMTasksBulkCommandBodyEnforcementModeIgnoreURLsInList, ASMTasksBulkCommandBodyEnforcementModeTransparent:
+		return true
+	}
+	return false
+}
+
+// ASMTasksBulkCommandBody is an object of the kind asm/tasks/bulk/commands/body.
+//
+// asm/tasks/bulk/commands/body.
+//
+// Kind asm/tasks/bulk/commands/body. Access: read.
+type ASMTasksBulkCommandBody struct{ node }
+
+// KindASMTasksBulkCommandBody is the kind of [ASMTasksBulkCommandBody], for a load.
+const KindASMTasksBulkCommandBody = "asm/tasks/bulk/commands/body"
+
+// Kind returns asm/tasks/bulk/commands/body.
+func (ASMTasksBulkCommandBody) Kind() string { return KindASMTasksBulkCommandBody }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksBulkCommandBody) Ref() Ref[ASMTasksBulkCommandBody] {
+	return Ref[ASMTasksBulkCommandBody]{o.NativeKey()}
+}
+
+// EnforcementMode returns enforcement-mode. enforcement-mode.
+func (o ASMTasksBulkCommandBody) EnforcementMode() (ASMTasksBulkCommandBodyEnforcementMode, error) {
+	return word[ASMTasksBulkCommandBodyEnforcementMode](o.node, "enforcement-mode")
+}
+
+// ASMTasksBulkResult is an object of the kind asm/tasks/bulk/result.
+//
+// asm/tasks/bulk/result.
+//
+// Kind asm/tasks/bulk/result. Access: read.
+type ASMTasksBulkResult struct{ node }
+
+// KindASMTasksBulkResult is the kind of [ASMTasksBulkResult], for a load.
+const KindASMTasksBulkResult = "asm/tasks/bulk/result"
+
+// Kind returns asm/tasks/bulk/result.
+func (ASMTasksBulkResult) Kind() string { return KindASMTasksBulkResult }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksBulkResult) Ref() Ref[ASMTasksBulkResult] {
+	return Ref[ASMTasksBulkResult]{o.NativeKey()}
+}
+
+// FileSize returns file-size. file-size.
+func (o ASMTasksBulkResult) FileSize() (int64, error) { return integer(o.node, "file-size") }
+
+// Message returns message. message.
+func (o ASMTasksBulkResult) Message() (string, error) { return text(o.node, "message") }
+
 // ASMTasksCheckSignaturesStatus is a word of the method Status of [ASMTasksCheckSignatures]. A device of a later version
 // can give another word.
 type ASMTasksCheckSignaturesStatus string
@@ -12073,6 +13673,37 @@ func (o ASMTasksCheckSignatures) Status() (ASMTasksCheckSignaturesStatus, error)
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksCheckSignatures) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// Result returns result. result.
+func (o ASMTasksCheckSignatures) Result() (ASMTasksCheckSignaturesResult, error) {
+	return blockOf[ASMTasksCheckSignaturesResult](o.node, "result")
+}
+
+// ASMTasksCheckSignaturesResult is an object of the kind asm/tasks/check-signatures/result.
+//
+// asm/tasks/check-signatures/result.
+//
+// Kind asm/tasks/check-signatures/result. Access: read.
+type ASMTasksCheckSignaturesResult struct{ node }
+
+// KindASMTasksCheckSignaturesResult is the kind of [ASMTasksCheckSignaturesResult], for a load.
+const KindASMTasksCheckSignaturesResult = "asm/tasks/check-signatures/result"
+
+// Kind returns asm/tasks/check-signatures/result.
+func (ASMTasksCheckSignaturesResult) Kind() string { return KindASMTasksCheckSignaturesResult }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksCheckSignaturesResult) Ref() Ref[ASMTasksCheckSignaturesResult] {
+	return Ref[ASMTasksCheckSignaturesResult]{o.NativeKey()}
+}
+
+// Message returns message. message.
+func (o ASMTasksCheckSignaturesResult) Message() (string, error) { return text(o.node, "message") }
+
+// UpdatesAvailable returns updates-available. updates-available.
+func (o ASMTasksCheckSignaturesResult) UpdatesAvailable() (bool, error) {
+	return flag(o.node, "updates-available")
 }
 
 // ASMTasksCheckThreatCampaignsStatus is a word of the method Status of [ASMTasksCheckThreatCampaigns]. A device of a later version
@@ -12142,6 +13773,39 @@ func (o ASMTasksCheckThreatCampaigns) Status() (ASMTasksCheckThreatCampaignsStat
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksCheckThreatCampaigns) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// Result returns result. result.
+func (o ASMTasksCheckThreatCampaigns) Result() (ASMTasksCheckThreatCampaignsResult, error) {
+	return blockOf[ASMTasksCheckThreatCampaignsResult](o.node, "result")
+}
+
+// ASMTasksCheckThreatCampaignsResult is an object of the kind asm/tasks/check-threat-campaigns/result.
+//
+// asm/tasks/check-threat-campaigns/result.
+//
+// Kind asm/tasks/check-threat-campaigns/result. Access: read.
+type ASMTasksCheckThreatCampaignsResult struct{ node }
+
+// KindASMTasksCheckThreatCampaignsResult is the kind of [ASMTasksCheckThreatCampaignsResult], for a load.
+const KindASMTasksCheckThreatCampaignsResult = "asm/tasks/check-threat-campaigns/result"
+
+// Kind returns asm/tasks/check-threat-campaigns/result.
+func (ASMTasksCheckThreatCampaignsResult) Kind() string {
+	return KindASMTasksCheckThreatCampaignsResult
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksCheckThreatCampaignsResult) Ref() Ref[ASMTasksCheckThreatCampaignsResult] {
+	return Ref[ASMTasksCheckThreatCampaignsResult]{o.NativeKey()}
+}
+
+// Message returns message. message.
+func (o ASMTasksCheckThreatCampaignsResult) Message() (string, error) { return text(o.node, "message") }
+
+// UpdatesAvailable returns updates-available. updates-available.
+func (o ASMTasksCheckThreatCampaignsResult) UpdatesAvailable() (bool, error) {
+	return flag(o.node, "updates-available")
 }
 
 // ASMTasksExportDataProtectionStatus is a word of the method Status of [ASMTasksExportDataProtection]. A device of a later version
@@ -12218,6 +13882,42 @@ func (o ASMTasksExportDataProtection) Status() (ASMTasksExportDataProtectionStat
 func (o ASMTasksExportDataProtection) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
 }
+
+// Result returns result. result.
+func (o ASMTasksExportDataProtection) Result() (ASMTasksExportDataProtectionResult, error) {
+	return blockOf[ASMTasksExportDataProtectionResult](o.node, "result")
+}
+
+// ASMTasksExportDataProtectionResult is an object of the kind asm/tasks/export-data-protection/result.
+//
+// asm/tasks/export-data-protection/result.
+//
+// Kind asm/tasks/export-data-protection/result. Access: read.
+type ASMTasksExportDataProtectionResult struct{ node }
+
+// KindASMTasksExportDataProtectionResult is the kind of [ASMTasksExportDataProtectionResult], for a load.
+const KindASMTasksExportDataProtectionResult = "asm/tasks/export-data-protection/result"
+
+// Kind returns asm/tasks/export-data-protection/result.
+func (ASMTasksExportDataProtectionResult) Kind() string {
+	return KindASMTasksExportDataProtectionResult
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksExportDataProtectionResult) Ref() Ref[ASMTasksExportDataProtectionResult] {
+	return Ref[ASMTasksExportDataProtectionResult]{o.NativeKey()}
+}
+
+// File returns file. file.
+func (o ASMTasksExportDataProtectionResult) File() (string, error) { return text(o.node, "file") }
+
+// FileSize returns file-size. file-size.
+func (o ASMTasksExportDataProtectionResult) FileSize() (int64, error) {
+	return integer(o.node, "file-size")
+}
+
+// Message returns message. message.
+func (o ASMTasksExportDataProtectionResult) Message() (string, error) { return text(o.node, "message") }
 
 // ASMTasksExportPolicyStatus is a word of the method Status of [ASMTasksExportPolicy]. A device of a later version
 // can give another word.
@@ -12316,6 +14016,11 @@ func (o ASMTasksExportPolicy) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
 }
 
+// Result returns result. result.
+func (o ASMTasksExportPolicy) Result() (ASMTasksExportPolicyResult, error) {
+	return blockOf[ASMTasksExportPolicyResult](o.node, "result")
+}
+
 // ASMTasksExportPolicyTemplateStatus is a word of the method Status of [ASMTasksExportPolicyTemplate]. A device of a later version
 // can give another word.
 type ASMTasksExportPolicyTemplateStatus string
@@ -12393,6 +14098,69 @@ func (o ASMTasksExportPolicyTemplate) Status() (ASMTasksExportPolicyTemplateStat
 func (o ASMTasksExportPolicyTemplate) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
 }
+
+// Result returns result. result.
+func (o ASMTasksExportPolicyTemplate) Result() (ASMTasksExportPolicyTemplateResult, error) {
+	return blockOf[ASMTasksExportPolicyTemplateResult](o.node, "result")
+}
+
+// ASMTasksExportPolicyTemplateResult is an object of the kind asm/tasks/export-policy-template/result.
+//
+// asm/tasks/export-policy-template/result.
+//
+// Kind asm/tasks/export-policy-template/result. Access: read.
+type ASMTasksExportPolicyTemplateResult struct{ node }
+
+// KindASMTasksExportPolicyTemplateResult is the kind of [ASMTasksExportPolicyTemplateResult], for a load.
+const KindASMTasksExportPolicyTemplateResult = "asm/tasks/export-policy-template/result"
+
+// Kind returns asm/tasks/export-policy-template/result.
+func (ASMTasksExportPolicyTemplateResult) Kind() string {
+	return KindASMTasksExportPolicyTemplateResult
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksExportPolicyTemplateResult) Ref() Ref[ASMTasksExportPolicyTemplateResult] {
+	return Ref[ASMTasksExportPolicyTemplateResult]{o.NativeKey()}
+}
+
+// File returns file. file.
+func (o ASMTasksExportPolicyTemplateResult) File() (string, error) { return text(o.node, "file") }
+
+// FileSize returns file-size. file-size.
+func (o ASMTasksExportPolicyTemplateResult) FileSize() (int64, error) {
+	return integer(o.node, "file-size")
+}
+
+// Message returns message. message.
+func (o ASMTasksExportPolicyTemplateResult) Message() (string, error) { return text(o.node, "message") }
+
+// ASMTasksExportPolicyResult is an object of the kind asm/tasks/export-policy/result.
+//
+// asm/tasks/export-policy/result.
+//
+// Kind asm/tasks/export-policy/result. Access: read.
+type ASMTasksExportPolicyResult struct{ node }
+
+// KindASMTasksExportPolicyResult is the kind of [ASMTasksExportPolicyResult], for a load.
+const KindASMTasksExportPolicyResult = "asm/tasks/export-policy/result"
+
+// Kind returns asm/tasks/export-policy/result.
+func (ASMTasksExportPolicyResult) Kind() string { return KindASMTasksExportPolicyResult }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksExportPolicyResult) Ref() Ref[ASMTasksExportPolicyResult] {
+	return Ref[ASMTasksExportPolicyResult]{o.NativeKey()}
+}
+
+// File returns file. file.
+func (o ASMTasksExportPolicyResult) File() (string, error) { return text(o.node, "file") }
+
+// FileSize returns file-size. file-size.
+func (o ASMTasksExportPolicyResult) FileSize() (int64, error) { return integer(o.node, "file-size") }
+
+// Message returns message. message.
+func (o ASMTasksExportPolicyResult) Message() (string, error) { return text(o.node, "message") }
 
 // ASMTasksExportRequestsStatus is a word of the method Status of [ASMTasksExportRequests]. A device of a later version
 // can give another word.
@@ -12475,6 +14243,35 @@ func (o ASMTasksExportRequests) Status() (ASMTasksExportRequestsStatus, error) {
 func (o ASMTasksExportRequests) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
 }
+
+// Result returns result. result.
+func (o ASMTasksExportRequests) Result() (ASMTasksExportRequestsResult, error) {
+	return blockOf[ASMTasksExportRequestsResult](o.node, "result")
+}
+
+// ASMTasksExportRequestsResult is an object of the kind asm/tasks/export-requests/result.
+//
+// asm/tasks/export-requests/result.
+//
+// Kind asm/tasks/export-requests/result. Access: read.
+type ASMTasksExportRequestsResult struct{ node }
+
+// KindASMTasksExportRequestsResult is the kind of [ASMTasksExportRequestsResult], for a load.
+const KindASMTasksExportRequestsResult = "asm/tasks/export-requests/result"
+
+// Kind returns asm/tasks/export-requests/result.
+func (ASMTasksExportRequestsResult) Kind() string { return KindASMTasksExportRequestsResult }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksExportRequestsResult) Ref() Ref[ASMTasksExportRequestsResult] {
+	return Ref[ASMTasksExportRequestsResult]{o.NativeKey()}
+}
+
+// File returns file. file.
+func (o ASMTasksExportRequestsResult) File() (string, error) { return text(o.node, "file") }
+
+// FileSize returns file-size. file-size.
+func (o ASMTasksExportRequestsResult) FileSize() (int64, error) { return integer(o.node, "file-size") }
 
 // ASMTasksExportSignaturesStatus is a word of the method Status of [ASMTasksExportSignatures]. A device of a later version
 // can give another word.
@@ -12568,6 +14365,40 @@ func (o ASMTasksExportSignatures) StatusEnums() ([]string, error) {
 // Tag returns tag. tag.
 func (o ASMTasksExportSignatures) Tag() (string, error) { return text(o.node, "tag") }
 
+// Result returns result. result.
+func (o ASMTasksExportSignatures) Result() (ASMTasksExportSignaturesResult, error) {
+	return blockOf[ASMTasksExportSignaturesResult](o.node, "result")
+}
+
+// ASMTasksExportSignaturesResult is an object of the kind asm/tasks/export-signatures/result.
+//
+// asm/tasks/export-signatures/result.
+//
+// Kind asm/tasks/export-signatures/result. Access: read.
+type ASMTasksExportSignaturesResult struct{ node }
+
+// KindASMTasksExportSignaturesResult is the kind of [ASMTasksExportSignaturesResult], for a load.
+const KindASMTasksExportSignaturesResult = "asm/tasks/export-signatures/result"
+
+// Kind returns asm/tasks/export-signatures/result.
+func (ASMTasksExportSignaturesResult) Kind() string { return KindASMTasksExportSignaturesResult }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksExportSignaturesResult) Ref() Ref[ASMTasksExportSignaturesResult] {
+	return Ref[ASMTasksExportSignaturesResult]{o.NativeKey()}
+}
+
+// File returns file. file.
+func (o ASMTasksExportSignaturesResult) File() (string, error) { return text(o.node, "file") }
+
+// FileSize returns file-size. file-size.
+func (o ASMTasksExportSignaturesResult) FileSize() (int64, error) {
+	return integer(o.node, "file-size")
+}
+
+// Message returns message. message.
+func (o ASMTasksExportSignaturesResult) Message() (string, error) { return text(o.node, "message") }
+
 // ASMTasksExportSuggestionsStatus is a word of the method Status of [ASMTasksExportSuggestions]. A device of a later version
 // can give another word.
 type ASMTasksExportSuggestionsStatus string
@@ -12639,6 +14470,39 @@ func (o ASMTasksExportSuggestions) Status() (ASMTasksExportSuggestionsStatus, er
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksExportSuggestions) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// Result returns result. result.
+func (o ASMTasksExportSuggestions) Result() (ASMTasksExportSuggestionsResult, error) {
+	return blockOf[ASMTasksExportSuggestionsResult](o.node, "result")
+}
+
+// ASMTasksExportSuggestionsResult is an object of the kind asm/tasks/export-suggestions/result.
+//
+// asm/tasks/export-suggestions/result.
+//
+// Kind asm/tasks/export-suggestions/result. Access: read.
+type ASMTasksExportSuggestionsResult struct{ node }
+
+// KindASMTasksExportSuggestionsResult is the kind of [ASMTasksExportSuggestionsResult], for a load.
+const KindASMTasksExportSuggestionsResult = "asm/tasks/export-suggestions/result"
+
+// Kind returns asm/tasks/export-suggestions/result.
+func (ASMTasksExportSuggestionsResult) Kind() string { return KindASMTasksExportSuggestionsResult }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksExportSuggestionsResult) Ref() Ref[ASMTasksExportSuggestionsResult] {
+	return Ref[ASMTasksExportSuggestionsResult]{o.NativeKey()}
+}
+
+// FileSize returns file-size. file-size.
+func (o ASMTasksExportSuggestionsResult) FileSize() (int64, error) {
+	return integer(o.node, "file-size")
+}
+
+// Suggestions returns suggestions. suggestions.
+func (o ASMTasksExportSuggestionsResult) Suggestions() (string, error) {
+	return text(o.node, "suggestions")
 }
 
 // ASMTasksExportToFileStatus is a word of the method Status of [ASMTasksExportToFile]. A device of a later version
@@ -12731,6 +14595,35 @@ func (o ASMTasksExportToFile) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
 }
 
+// Result returns result. result.
+func (o ASMTasksExportToFile) Result() (ASMTasksExportToFileResult, error) {
+	return blockOf[ASMTasksExportToFileResult](o.node, "result")
+}
+
+// ASMTasksExportToFileResult is an object of the kind asm/tasks/export-to-file/result.
+//
+// asm/tasks/export-to-file/result.
+//
+// Kind asm/tasks/export-to-file/result. Access: read.
+type ASMTasksExportToFileResult struct{ node }
+
+// KindASMTasksExportToFileResult is the kind of [ASMTasksExportToFileResult], for a load.
+const KindASMTasksExportToFileResult = "asm/tasks/export-to-file/result"
+
+// Kind returns asm/tasks/export-to-file/result.
+func (ASMTasksExportToFileResult) Kind() string { return KindASMTasksExportToFileResult }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksExportToFileResult) Ref() Ref[ASMTasksExportToFileResult] {
+	return Ref[ASMTasksExportToFileResult]{o.NativeKey()}
+}
+
+// File returns file. file.
+func (o ASMTasksExportToFileResult) File() (string, error) { return text(o.node, "file") }
+
+// FileSize returns file-size. file-size.
+func (o ASMTasksExportToFileResult) FileSize() (int64, error) { return integer(o.node, "file-size") }
+
 // ASMTasksGetVulnerabilityAssessmentSubscriptionsStatus is a word of the method Status of [ASMTasksGetVulnerabilityAssessmentSubscriptions]. A device of a later version
 // can give another word.
 type ASMTasksGetVulnerabilityAssessmentSubscriptionsStatus string
@@ -12804,6 +14697,41 @@ func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) Status() (ASMTasksGetVu
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// Result returns result. result.
+func (o ASMTasksGetVulnerabilityAssessmentSubscriptions) Result() (ASMTasksGetVulnerabilityAssessmentSubscriptionsResult, error) {
+	return blockOf[ASMTasksGetVulnerabilityAssessmentSubscriptionsResult](o.node, "result")
+}
+
+// ASMTasksGetVulnerabilityAssessmentSubscriptionsResult is an object of the kind asm/tasks/get-vulnerability-assessment-subscriptions/result.
+//
+// asm/tasks/get-vulnerability-assessment-subscriptions/result.
+//
+// Kind asm/tasks/get-vulnerability-assessment-subscriptions/result. Access: read.
+type ASMTasksGetVulnerabilityAssessmentSubscriptionsResult struct{ node }
+
+// KindASMTasksGetVulnerabilityAssessmentSubscriptionsResult is the kind of [ASMTasksGetVulnerabilityAssessmentSubscriptionsResult], for a load.
+const KindASMTasksGetVulnerabilityAssessmentSubscriptionsResult = "asm/tasks/get-vulnerability-assessment-subscriptions/result"
+
+// Kind returns asm/tasks/get-vulnerability-assessment-subscriptions/result.
+func (ASMTasksGetVulnerabilityAssessmentSubscriptionsResult) Kind() string {
+	return KindASMTasksGetVulnerabilityAssessmentSubscriptionsResult
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksGetVulnerabilityAssessmentSubscriptionsResult) Ref() Ref[ASMTasksGetVulnerabilityAssessmentSubscriptionsResult] {
+	return Ref[ASMTasksGetVulnerabilityAssessmentSubscriptionsResult]{o.NativeKey()}
+}
+
+// Message returns message. message.
+func (o ASMTasksGetVulnerabilityAssessmentSubscriptionsResult) Message() (string, error) {
+	return text(o.node, "message")
+}
+
+// Subscriptions returns subscriptions. subscriptions.
+func (o ASMTasksGetVulnerabilityAssessmentSubscriptionsResult) Subscriptions() ([]string, error) {
+	return list(o.node, "subscriptions", asWord[string])
 }
 
 // ASMTasksImportCertificateStatus is a word of the method Status of [ASMTasksImportCertificate]. A device of a later version
@@ -12901,6 +14829,32 @@ func (o ASMTasksImportCertificate) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
 }
 
+// Result returns result. result.
+func (o ASMTasksImportCertificate) Result() (ASMTasksImportCertificateResult, error) {
+	return blockOf[ASMTasksImportCertificateResult](o.node, "result")
+}
+
+// ASMTasksImportCertificateResult is an object of the kind asm/tasks/import-certificate/result.
+//
+// asm/tasks/import-certificate/result.
+//
+// Kind asm/tasks/import-certificate/result. Access: read.
+type ASMTasksImportCertificateResult struct{ node }
+
+// KindASMTasksImportCertificateResult is the kind of [ASMTasksImportCertificateResult], for a load.
+const KindASMTasksImportCertificateResult = "asm/tasks/import-certificate/result"
+
+// Kind returns asm/tasks/import-certificate/result.
+func (ASMTasksImportCertificateResult) Kind() string { return KindASMTasksImportCertificateResult }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksImportCertificateResult) Ref() Ref[ASMTasksImportCertificateResult] {
+	return Ref[ASMTasksImportCertificateResult]{o.NativeKey()}
+}
+
+// Message returns message. message.
+func (o ASMTasksImportCertificateResult) Message() (string, error) { return text(o.node, "message") }
+
 // ASMTasksImportDataProtectionStatus is a word of the method Status of [ASMTasksImportDataProtection]. A device of a later version
 // can give another word.
 type ASMTasksImportDataProtectionStatus string
@@ -12995,6 +14949,34 @@ func (o ASMTasksImportDataProtection) Status() (ASMTasksImportDataProtectionStat
 func (o ASMTasksImportDataProtection) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
 }
+
+// Result returns result. result.
+func (o ASMTasksImportDataProtection) Result() (ASMTasksImportDataProtectionResult, error) {
+	return blockOf[ASMTasksImportDataProtectionResult](o.node, "result")
+}
+
+// ASMTasksImportDataProtectionResult is an object of the kind asm/tasks/import-data-protection/result.
+//
+// asm/tasks/import-data-protection/result.
+//
+// Kind asm/tasks/import-data-protection/result. Access: read.
+type ASMTasksImportDataProtectionResult struct{ node }
+
+// KindASMTasksImportDataProtectionResult is the kind of [ASMTasksImportDataProtectionResult], for a load.
+const KindASMTasksImportDataProtectionResult = "asm/tasks/import-data-protection/result"
+
+// Kind returns asm/tasks/import-data-protection/result.
+func (ASMTasksImportDataProtectionResult) Kind() string {
+	return KindASMTasksImportDataProtectionResult
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksImportDataProtectionResult) Ref() Ref[ASMTasksImportDataProtectionResult] {
+	return Ref[ASMTasksImportDataProtectionResult]{o.NativeKey()}
+}
+
+// Message returns message. message.
+func (o ASMTasksImportDataProtectionResult) Message() (string, error) { return text(o.node, "message") }
 
 // ASMTasksImportOpenAPIStatus is a word of the method Status of [ASMTasksImportOpenAPI]. A device of a later version
 // can give another word.
@@ -13111,6 +15093,32 @@ func (o ASMTasksImportOpenAPI) StatusEnums() ([]string, error) {
 // Username returns username. username.
 func (o ASMTasksImportOpenAPI) Username() (string, error) { return text(o.node, "username") }
 
+// Result returns result. result.
+func (o ASMTasksImportOpenAPI) Result() (ASMTasksImportOpenAPIResult, error) {
+	return blockOf[ASMTasksImportOpenAPIResult](o.node, "result")
+}
+
+// ASMTasksImportOpenAPIResult is an object of the kind asm/tasks/import-open-api/result.
+//
+// asm/tasks/import-open-api/result.
+//
+// Kind asm/tasks/import-open-api/result. Access: read.
+type ASMTasksImportOpenAPIResult struct{ node }
+
+// KindASMTasksImportOpenAPIResult is the kind of [ASMTasksImportOpenAPIResult], for a load.
+const KindASMTasksImportOpenAPIResult = "asm/tasks/import-open-api/result"
+
+// Kind returns asm/tasks/import-open-api/result.
+func (ASMTasksImportOpenAPIResult) Kind() string { return KindASMTasksImportOpenAPIResult }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksImportOpenAPIResult) Ref() Ref[ASMTasksImportOpenAPIResult] {
+	return Ref[ASMTasksImportOpenAPIResult]{o.NativeKey()}
+}
+
+// Message returns message. message.
+func (o ASMTasksImportOpenAPIResult) Message() (string, error) { return text(o.node, "message") }
+
 // ASMTasksImportPolicyStatus is a word of the method Status of [ASMTasksImportPolicy]. A device of a later version
 // can give another word.
 type ASMTasksImportPolicyStatus string
@@ -13215,6 +15223,11 @@ func (o ASMTasksImportPolicy) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
 }
 
+// Result returns result. result.
+func (o ASMTasksImportPolicy) Result() (ASMTasksImportPolicyResult, error) {
+	return blockOf[ASMTasksImportPolicyResult](o.node, "result")
+}
+
 // ASMTasksImportPolicyTemplateStatus is a word of the method Status of [ASMTasksImportPolicyTemplate]. A device of a later version
 // can give another word.
 type ASMTasksImportPolicyTemplateStatus string
@@ -13300,6 +15313,65 @@ func (o ASMTasksImportPolicyTemplate) StatusEnums() ([]string, error) {
 
 // Title returns title. title.
 func (o ASMTasksImportPolicyTemplate) Title() (string, error) { return text(o.node, "title") }
+
+// Result returns result. result.
+func (o ASMTasksImportPolicyTemplate) Result() (ASMTasksImportPolicyTemplateResult, error) {
+	return blockOf[ASMTasksImportPolicyTemplateResult](o.node, "result")
+}
+
+// ASMTasksImportPolicyTemplateResult is an object of the kind asm/tasks/import-policy-template/result.
+//
+// asm/tasks/import-policy-template/result.
+//
+// Kind asm/tasks/import-policy-template/result. Access: read.
+type ASMTasksImportPolicyTemplateResult struct{ node }
+
+// KindASMTasksImportPolicyTemplateResult is the kind of [ASMTasksImportPolicyTemplateResult], for a load.
+const KindASMTasksImportPolicyTemplateResult = "asm/tasks/import-policy-template/result"
+
+// Kind returns asm/tasks/import-policy-template/result.
+func (ASMTasksImportPolicyTemplateResult) Kind() string {
+	return KindASMTasksImportPolicyTemplateResult
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksImportPolicyTemplateResult) Ref() Ref[ASMTasksImportPolicyTemplateResult] {
+	return Ref[ASMTasksImportPolicyTemplateResult]{o.NativeKey()}
+}
+
+// Message returns message. message.
+func (o ASMTasksImportPolicyTemplateResult) Message() (string, error) { return text(o.node, "message") }
+
+// ASMTasksImportPolicyResult is an object of the kind asm/tasks/import-policy/result.
+//
+// asm/tasks/import-policy/result.
+//
+// Kind asm/tasks/import-policy/result. Access: read.
+type ASMTasksImportPolicyResult struct{ node }
+
+// KindASMTasksImportPolicyResult is the kind of [ASMTasksImportPolicyResult], for a load.
+const KindASMTasksImportPolicyResult = "asm/tasks/import-policy/result"
+
+// Kind returns asm/tasks/import-policy/result.
+func (ASMTasksImportPolicyResult) Kind() string { return KindASMTasksImportPolicyResult }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksImportPolicyResult) Ref() Ref[ASMTasksImportPolicyResult] {
+	return Ref[ASMTasksImportPolicyResult]{o.NativeKey()}
+}
+
+// AllowParentPolicy returns allow-parent-policy. allow-parent-policy.
+func (o ASMTasksImportPolicyResult) AllowParentPolicy() (bool, error) {
+	return flag(o.node, "allow-parent-policy")
+}
+
+// Message returns message. message.
+func (o ASMTasksImportPolicyResult) Message() (string, error) { return text(o.node, "message") }
+
+// PolicyAttributes returns policy-attributes. policy-attributes.
+func (o ASMTasksImportPolicyResult) PolicyAttributes() (string, error) {
+	return text(o.node, "policy-attributes")
+}
 
 // ASMTasksImportVulnerabilitiesStatus is a word of the method Status of [ASMTasksImportVulnerabilities]. A device of a later version
 // can give another word.
@@ -13404,6 +15476,46 @@ func (o ASMTasksImportVulnerabilities) SubscriptionID() (string, error) {
 	return text(o.node, "subscription-id")
 }
 
+// Result returns result. result.
+func (o ASMTasksImportVulnerabilities) Result() (ASMTasksImportVulnerabilitiesResult, error) {
+	return blockOf[ASMTasksImportVulnerabilitiesResult](o.node, "result")
+}
+
+// ASMTasksImportVulnerabilitiesResult is an object of the kind asm/tasks/import-vulnerabilities/result.
+//
+// asm/tasks/import-vulnerabilities/result.
+//
+// Kind asm/tasks/import-vulnerabilities/result. Access: read.
+type ASMTasksImportVulnerabilitiesResult struct{ node }
+
+// KindASMTasksImportVulnerabilitiesResult is the kind of [ASMTasksImportVulnerabilitiesResult], for a load.
+const KindASMTasksImportVulnerabilitiesResult = "asm/tasks/import-vulnerabilities/result"
+
+// Kind returns asm/tasks/import-vulnerabilities/result.
+func (ASMTasksImportVulnerabilitiesResult) Kind() string {
+	return KindASMTasksImportVulnerabilitiesResult
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksImportVulnerabilitiesResult) Ref() Ref[ASMTasksImportVulnerabilitiesResult] {
+	return Ref[ASMTasksImportVulnerabilitiesResult]{o.NativeKey()}
+}
+
+// Message returns message. message.
+func (o ASMTasksImportVulnerabilitiesResult) Message() (string, error) {
+	return text(o.node, "message")
+}
+
+// TotalVulnerabilityCount returns total-vulnerability-count. total-vulnerability-count.
+func (o ASMTasksImportVulnerabilitiesResult) TotalVulnerabilityCount() (int64, error) {
+	return integer(o.node, "total-vulnerability-count")
+}
+
+// VulnerableHosts returns vulnerable-hosts. vulnerable-hosts.
+func (o ASMTasksImportVulnerabilitiesResult) VulnerableHosts() ([]string, error) {
+	return list(o.node, "vulnerable-hosts", asWord[string])
+}
+
 // ASMTasksInitiateVulnerabilityAssessmentStatus is a word of the method Status of [ASMTasksInitiateVulnerabilityAssessment]. A device of a later version
 // can give another word.
 type ASMTasksInitiateVulnerabilityAssessmentStatus string
@@ -13482,6 +15594,41 @@ func (o ASMTasksInitiateVulnerabilityAssessment) SubscriptionID() (string, error
 	return text(o.node, "subscription-id")
 }
 
+// Result returns result. result.
+func (o ASMTasksInitiateVulnerabilityAssessment) Result() (ASMTasksInitiateVulnerabilityAssessmentResult, error) {
+	return blockOf[ASMTasksInitiateVulnerabilityAssessmentResult](o.node, "result")
+}
+
+// ASMTasksInitiateVulnerabilityAssessmentResult is an object of the kind asm/tasks/initiate-vulnerability-assessment/result.
+//
+// asm/tasks/initiate-vulnerability-assessment/result.
+//
+// Kind asm/tasks/initiate-vulnerability-assessment/result. Access: read.
+type ASMTasksInitiateVulnerabilityAssessmentResult struct{ node }
+
+// KindASMTasksInitiateVulnerabilityAssessmentResult is the kind of [ASMTasksInitiateVulnerabilityAssessmentResult], for a load.
+const KindASMTasksInitiateVulnerabilityAssessmentResult = "asm/tasks/initiate-vulnerability-assessment/result"
+
+// Kind returns asm/tasks/initiate-vulnerability-assessment/result.
+func (ASMTasksInitiateVulnerabilityAssessmentResult) Kind() string {
+	return KindASMTasksInitiateVulnerabilityAssessmentResult
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksInitiateVulnerabilityAssessmentResult) Ref() Ref[ASMTasksInitiateVulnerabilityAssessmentResult] {
+	return Ref[ASMTasksInitiateVulnerabilityAssessmentResult]{o.NativeKey()}
+}
+
+// Message returns message. message.
+func (o ASMTasksInitiateVulnerabilityAssessmentResult) Message() (string, error) {
+	return text(o.node, "message")
+}
+
+// ScanID returns scan-id. scan-id.
+func (o ASMTasksInitiateVulnerabilityAssessmentResult) ScanID() (string, error) {
+	return text(o.node, "scan-id")
+}
+
 // ASMTasksPolicyDiffStatus is a word of the method Status of [ASMTasksPolicyDiff]. A device of a later version
 // can give another word.
 type ASMTasksPolicyDiffStatus string
@@ -13548,6 +15695,32 @@ func (o ASMTasksPolicyDiff) Status() (ASMTasksPolicyDiffStatus, error) {
 func (o ASMTasksPolicyDiff) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
 }
+
+// Result returns result. result.
+func (o ASMTasksPolicyDiff) Result() (ASMTasksPolicyDiffResult, error) {
+	return blockOf[ASMTasksPolicyDiffResult](o.node, "result")
+}
+
+// ASMTasksPolicyDiffResult is an object of the kind asm/tasks/policy-diff/result.
+//
+// asm/tasks/policy-diff/result.
+//
+// Kind asm/tasks/policy-diff/result. Access: read.
+type ASMTasksPolicyDiffResult struct{ node }
+
+// KindASMTasksPolicyDiffResult is the kind of [ASMTasksPolicyDiffResult], for a load.
+const KindASMTasksPolicyDiffResult = "asm/tasks/policy-diff/result"
+
+// Kind returns asm/tasks/policy-diff/result.
+func (ASMTasksPolicyDiffResult) Kind() string { return KindASMTasksPolicyDiffResult }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksPolicyDiffResult) Ref() Ref[ASMTasksPolicyDiffResult] {
+	return Ref[ASMTasksPolicyDiffResult]{o.NativeKey()}
+}
+
+// Message returns message. message.
+func (o ASMTasksPolicyDiffResult) Message() (string, error) { return text(o.node, "message") }
 
 // ASMTasksPolicyMergeStatus is a word of the method Status of [ASMTasksPolicyMerge]. A device of a later version
 // can give another word.
@@ -13639,6 +15812,32 @@ func (o ASMTasksPolicyMerge) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
 }
 
+// Result returns result. result.
+func (o ASMTasksPolicyMerge) Result() (ASMTasksPolicyMergeResult, error) {
+	return blockOf[ASMTasksPolicyMergeResult](o.node, "result")
+}
+
+// ASMTasksPolicyMergeResult is an object of the kind asm/tasks/policy-merge/result.
+//
+// asm/tasks/policy-merge/result.
+//
+// Kind asm/tasks/policy-merge/result. Access: read.
+type ASMTasksPolicyMergeResult struct{ node }
+
+// KindASMTasksPolicyMergeResult is the kind of [ASMTasksPolicyMergeResult], for a load.
+const KindASMTasksPolicyMergeResult = "asm/tasks/policy-merge/result"
+
+// Kind returns asm/tasks/policy-merge/result.
+func (ASMTasksPolicyMergeResult) Kind() string { return KindASMTasksPolicyMergeResult }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksPolicyMergeResult) Ref() Ref[ASMTasksPolicyMergeResult] {
+	return Ref[ASMTasksPolicyMergeResult]{o.NativeKey()}
+}
+
+// Message returns message. message.
+func (o ASMTasksPolicyMergeResult) Message() (string, error) { return text(o.node, "message") }
+
 // ASMTasksResolveVulnerabilitiesStatus is a word of the method Status of [ASMTasksResolveVulnerabilities]. A device of a later version
 // can give another word.
 type ASMTasksResolveVulnerabilitiesStatus string
@@ -13725,6 +15924,36 @@ func (o ASMTasksResolveVulnerabilities) VulnerabilityReferences() ([]string, err
 	return list(o.node, "vulnerability-references", asWord[string])
 }
 
+// Result returns result. result.
+func (o ASMTasksResolveVulnerabilities) Result() (ASMTasksResolveVulnerabilitiesResult, error) {
+	return blockOf[ASMTasksResolveVulnerabilitiesResult](o.node, "result")
+}
+
+// ASMTasksResolveVulnerabilitiesResult is an object of the kind asm/tasks/resolve-vulnerabilities/result.
+//
+// asm/tasks/resolve-vulnerabilities/result.
+//
+// Kind asm/tasks/resolve-vulnerabilities/result. Access: read.
+type ASMTasksResolveVulnerabilitiesResult struct{ node }
+
+// KindASMTasksResolveVulnerabilitiesResult is the kind of [ASMTasksResolveVulnerabilitiesResult], for a load.
+const KindASMTasksResolveVulnerabilitiesResult = "asm/tasks/resolve-vulnerabilities/result"
+
+// Kind returns asm/tasks/resolve-vulnerabilities/result.
+func (ASMTasksResolveVulnerabilitiesResult) Kind() string {
+	return KindASMTasksResolveVulnerabilitiesResult
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksResolveVulnerabilitiesResult) Ref() Ref[ASMTasksResolveVulnerabilitiesResult] {
+	return Ref[ASMTasksResolveVulnerabilitiesResult]{o.NativeKey()}
+}
+
+// Message returns message. message.
+func (o ASMTasksResolveVulnerabilitiesResult) Message() (string, error) {
+	return text(o.node, "message")
+}
+
 // ASMTasksTerminateVulnerabilityAssessmentStatus is a word of the method Status of [ASMTasksTerminateVulnerabilityAssessment]. A device of a later version
 // can give another word.
 type ASMTasksTerminateVulnerabilityAssessmentStatus string
@@ -13798,6 +16027,36 @@ func (o ASMTasksTerminateVulnerabilityAssessment) StatusEnums() ([]string, error
 	return list(o.node, "status-enums", asWord[string])
 }
 
+// Result returns result. result.
+func (o ASMTasksTerminateVulnerabilityAssessment) Result() (ASMTasksTerminateVulnerabilityAssessmentResult, error) {
+	return blockOf[ASMTasksTerminateVulnerabilityAssessmentResult](o.node, "result")
+}
+
+// ASMTasksTerminateVulnerabilityAssessmentResult is an object of the kind asm/tasks/terminate-vulnerability-assessment/result.
+//
+// asm/tasks/terminate-vulnerability-assessment/result.
+//
+// Kind asm/tasks/terminate-vulnerability-assessment/result. Access: read.
+type ASMTasksTerminateVulnerabilityAssessmentResult struct{ node }
+
+// KindASMTasksTerminateVulnerabilityAssessmentResult is the kind of [ASMTasksTerminateVulnerabilityAssessmentResult], for a load.
+const KindASMTasksTerminateVulnerabilityAssessmentResult = "asm/tasks/terminate-vulnerability-assessment/result"
+
+// Kind returns asm/tasks/terminate-vulnerability-assessment/result.
+func (ASMTasksTerminateVulnerabilityAssessmentResult) Kind() string {
+	return KindASMTasksTerminateVulnerabilityAssessmentResult
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksTerminateVulnerabilityAssessmentResult) Ref() Ref[ASMTasksTerminateVulnerabilityAssessmentResult] {
+	return Ref[ASMTasksTerminateVulnerabilityAssessmentResult]{o.NativeKey()}
+}
+
+// Message returns message. message.
+func (o ASMTasksTerminateVulnerabilityAssessmentResult) Message() (string, error) {
+	return text(o.node, "message")
+}
+
 // ASMTasksUpdateEnforcerStatus is a word of the method Status of [ASMTasksUpdateEnforcer]. A device of a later version
 // can give another word.
 type ASMTasksUpdateEnforcerStatus string
@@ -13864,6 +16123,32 @@ func (o ASMTasksUpdateEnforcer) Status() (ASMTasksUpdateEnforcerStatus, error) {
 func (o ASMTasksUpdateEnforcer) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
 }
+
+// Result returns result. result.
+func (o ASMTasksUpdateEnforcer) Result() (ASMTasksUpdateEnforcerResult, error) {
+	return blockOf[ASMTasksUpdateEnforcerResult](o.node, "result")
+}
+
+// ASMTasksUpdateEnforcerResult is an object of the kind asm/tasks/update-enforcer/result.
+//
+// asm/tasks/update-enforcer/result.
+//
+// Kind asm/tasks/update-enforcer/result. Access: read.
+type ASMTasksUpdateEnforcerResult struct{ node }
+
+// KindASMTasksUpdateEnforcerResult is the kind of [ASMTasksUpdateEnforcerResult], for a load.
+const KindASMTasksUpdateEnforcerResult = "asm/tasks/update-enforcer/result"
+
+// Kind returns asm/tasks/update-enforcer/result.
+func (ASMTasksUpdateEnforcerResult) Kind() string { return KindASMTasksUpdateEnforcerResult }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksUpdateEnforcerResult) Ref() Ref[ASMTasksUpdateEnforcerResult] {
+	return Ref[ASMTasksUpdateEnforcerResult]{o.NativeKey()}
+}
+
+// Message returns message. message.
+func (o ASMTasksUpdateEnforcerResult) Message() (string, error) { return text(o.node, "message") }
 
 // ASMTasksUpdateSignaturesStatus is a word of the method Status of [ASMTasksUpdateSignatures]. A device of a later version
 // can give another word.
@@ -13951,6 +16236,32 @@ func (o ASMTasksUpdateSignatures) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
 }
 
+// Result returns result. result.
+func (o ASMTasksUpdateSignatures) Result() (ASMTasksUpdateSignaturesResult, error) {
+	return blockOf[ASMTasksUpdateSignaturesResult](o.node, "result")
+}
+
+// ASMTasksUpdateSignaturesResult is an object of the kind asm/tasks/update-signatures/result.
+//
+// asm/tasks/update-signatures/result.
+//
+// Kind asm/tasks/update-signatures/result. Access: read.
+type ASMTasksUpdateSignaturesResult struct{ node }
+
+// KindASMTasksUpdateSignaturesResult is the kind of [ASMTasksUpdateSignaturesResult], for a load.
+const KindASMTasksUpdateSignaturesResult = "asm/tasks/update-signatures/result"
+
+// Kind returns asm/tasks/update-signatures/result.
+func (ASMTasksUpdateSignaturesResult) Kind() string { return KindASMTasksUpdateSignaturesResult }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksUpdateSignaturesResult) Ref() Ref[ASMTasksUpdateSignaturesResult] {
+	return Ref[ASMTasksUpdateSignaturesResult]{o.NativeKey()}
+}
+
+// Message returns message. message.
+func (o ASMTasksUpdateSignaturesResult) Message() (string, error) { return text(o.node, "message") }
+
 // ASMTasksUpdateThreatCampaignsStatus is a word of the method Status of [ASMTasksUpdateThreatCampaigns]. A device of a later version
 // can give another word.
 type ASMTasksUpdateThreatCampaignsStatus string
@@ -14034,6 +16345,36 @@ func (o ASMTasksUpdateThreatCampaigns) Status() (ASMTasksUpdateThreatCampaignsSt
 // StatusEnums returns status-enums. status-enums.
 func (o ASMTasksUpdateThreatCampaigns) StatusEnums() ([]string, error) {
 	return list(o.node, "status-enums", asWord[string])
+}
+
+// Result returns result. result.
+func (o ASMTasksUpdateThreatCampaigns) Result() (ASMTasksUpdateThreatCampaignsResult, error) {
+	return blockOf[ASMTasksUpdateThreatCampaignsResult](o.node, "result")
+}
+
+// ASMTasksUpdateThreatCampaignsResult is an object of the kind asm/tasks/update-threat-campaigns/result.
+//
+// asm/tasks/update-threat-campaigns/result.
+//
+// Kind asm/tasks/update-threat-campaigns/result. Access: read.
+type ASMTasksUpdateThreatCampaignsResult struct{ node }
+
+// KindASMTasksUpdateThreatCampaignsResult is the kind of [ASMTasksUpdateThreatCampaignsResult], for a load.
+const KindASMTasksUpdateThreatCampaignsResult = "asm/tasks/update-threat-campaigns/result"
+
+// Kind returns asm/tasks/update-threat-campaigns/result.
+func (ASMTasksUpdateThreatCampaignsResult) Kind() string {
+	return KindASMTasksUpdateThreatCampaignsResult
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o ASMTasksUpdateThreatCampaignsResult) Ref() Ref[ASMTasksUpdateThreatCampaignsResult] {
+	return Ref[ASMTasksUpdateThreatCampaignsResult]{o.NativeKey()}
+}
+
+// Message returns message. message.
+func (o ASMTasksUpdateThreatCampaignsResult) Message() (string, error) {
+	return text(o.node, "message")
 }
 
 // ASMThreatCampaignStatuses is an object of the kind asm/threat-campaign-statuses.

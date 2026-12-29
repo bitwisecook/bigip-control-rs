@@ -66,6 +66,51 @@ impl<'v> AddressList<'v> {
     pub fn fqdns(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("fqdns")
     }
+
+    /// address-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address_lists(&self) -> Result<BTreeMap<&'v str, AddressListAddressList<'v>>, Error> {
+        self.0.block_map("address-lists")
+    }
+
+    /// addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn addresses(&self) -> Result<BTreeMap<&'v str, AddressListAddress<'v>>, Error> {
+        self.0.block_map("addresses")
+    }
+
+    /// geo.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn geo(&self) -> Result<BTreeMap<&'v str, AddressListGeo<'v>>, Error> {
+        self.0.block_map("geo")
+    }
+}
+
+read_kind! {
+    /// net/address-list/address-lists.
+    ///
+    /// Kind `net/address-list/address-lists`. Access: read.
+    AddressListAddressList, "net/address-list/address-lists", Read
+}
+
+read_kind! {
+    /// net/address-list/addresses.
+    ///
+    /// Kind `net/address-list/addresses`. Access: read.
+    AddressListAddress, "net/address-list/addresses", Read
+}
+
+read_kind! {
+    /// net/address-list/geo.
+    ///
+    /// Kind `net/address-list/geo`. Access: read.
+    AddressListGeo, "net/address-list/geo", Read
 }
 
 read_kind! {
@@ -278,6 +323,98 @@ impl<'v> BwcPolicy<'v> {
     pub fn traffic_priority_map(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("traffic-priority-map")
     }
+
+    /// categories.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn categories(&self) -> Result<BTreeMap<&'v str, BwcPolicyCategory<'v>>, Error> {
+        self.0.block_map("categories")
+    }
+}
+
+read_kind! {
+    /// net/bwc/policy/categories.
+    ///
+    /// Kind `net/bwc/policy/categories`. Access: read.
+    BwcPolicyCategory, "net/bwc/policy/categories", Read
+}
+
+impl<'v> BwcPolicyCategory<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// ip-tos. Default: `255`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ip_tos(&self) -> Result<Option<OrKeyword<'v, i64>>, Error> {
+        self.0.integer_or("ip-tos")
+    }
+
+    /// link-qos. Default: `255`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn link_qos(&self) -> Result<Option<OrKeyword<'v, i64>>, Error> {
+        self.0.integer_or("link-qos")
+    }
+
+    /// max-cat-rate.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_cat_rate(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-cat-rate")
+    }
+
+    /// max-cat-rate-percentage.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_cat_rate_percentage(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-cat-rate-percentage")
+    }
+
+    /// traffic-priority-map.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn traffic_priority_map(&self) -> Result<Option<BwcPriorityGroup<'v>>, Error> {
+        self.0.link("traffic-priority-map")
+    }
+
+    /// The full path of the target of [`traffic_priority_map`](Self::traffic_priority_map), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn traffic_priority_map_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("traffic-priority-map")
+    }
 }
 
 read_kind! {
@@ -458,6 +595,33 @@ impl<'v> BwcTrafficGroup<'v> {
     pub fn dynamic(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("dynamic")
     }
+
+    /// priority-classes.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_classes(
+        &self,
+    ) -> Result<BTreeMap<&'v str, BwcTrafficGroupPriorityClass<'v>>, Error> {
+        self.0.block_map("priority-classes")
+    }
+}
+
+read_kind! {
+    /// net/bwc/traffic-group/priority-classes.
+    ///
+    /// Kind `net/bwc/traffic-group/priority-classes`. Access: read.
+    BwcTrafficGroupPriorityClass, "net/bwc/traffic-group/priority-classes", Read
+}
+
+impl BwcTrafficGroupPriorityClass<'_> {
+    /// weight-percentage.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn weight_percentage(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("weight-percentage")
+    }
 }
 
 read_kind! {
@@ -537,6 +701,31 @@ impl<'v> Cmetrics<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn tmm(&self) -> Result<Option<i64>, Error> {
         self.0.integer("tmm")
+    }
+
+    /// api-raw-values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_raw_values(&self) -> Result<Option<CmetricsApiRawValues<'v>>, Error> {
+        self.0.block("api-raw-values")
+    }
+}
+
+read_kind! {
+    /// net/cmetrics/api-raw-values.
+    ///
+    /// Kind `net/cmetrics/api-raw-values`. Access: read.
+    CmetricsApiRawValues, "net/cmetrics/api-raw-values", Read
+}
+
+impl<'v> CmetricsApiRawValues<'v> {
+    /// api-anonymous.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_anonymous(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("api-anonymous")
     }
 }
 
@@ -1022,6 +1211,14 @@ impl<'v> DnsResolver<'v> {
     pub fn qname_minimisation(&self) -> Result<Option<DnsResolverQnameMinimisation>, Error> {
         self.0.word("qname-minimisation")
     }
+
+    /// forward-zones.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn forward_zones(&self) -> Result<BTreeMap<&'v str, DnsResolverForwardZone<'v>>, Error> {
+        self.0.block_map("forward-zones")
+    }
 }
 
 words! {
@@ -1030,6 +1227,32 @@ words! {
         No = "no",
         Yes = "yes",
     }
+}
+
+read_kind! {
+    /// net/dns-resolver/forward-zones.
+    ///
+    /// Kind `net/dns-resolver/forward-zones`. Access: read.
+    DnsResolverForwardZone, "net/dns-resolver/forward-zones", Read
+}
+
+impl<'v> DnsResolverForwardZone<'v> {
+    /// nameservers.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn nameservers(
+        &self,
+    ) -> Result<BTreeMap<&'v str, DnsResolverForwardZoneNameserver<'v>>, Error> {
+        self.0.block_map("nameservers")
+    }
+}
+
+read_kind! {
+    /// net/dns-resolver/forward-zones/nameservers.
+    ///
+    /// Kind `net/dns-resolver/forward-zones/nameservers`. Access: read.
+    DnsResolverForwardZoneNameserver, "net/dns-resolver/forward-zones/nameservers", Read
 }
 
 read_kind! {
@@ -1470,6 +1693,83 @@ impl<'v> FdbVlan<'v> {
     pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
+
+    /// records.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn records(&self) -> Result<BTreeMap<&'v str, FdbVlanRecord<'v>>, Error> {
+        self.0.block_map("records")
+    }
+}
+
+read_kind! {
+    /// net/fdb/vlan/records.
+    ///
+    /// Kind `net/fdb/vlan/records`. Access: read.
+    FdbVlanRecord, "net/fdb/vlan/records", Read
+}
+
+impl<'v> FdbVlanRecord<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// interface.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn interface(&self) -> Result<Option<Interface<'v>>, Error> {
+        self.0.link("interface")
+    }
+
+    /// The full path of the target of [`interface`](Self::interface), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn interface_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("interface")
+    }
+
+    /// trunk.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn trunk(&self) -> Result<Option<Trunk<'v>>, Error> {
+        self.0.link("trunk")
+    }
+
+    /// The full path of the target of [`trunk`](Self::trunk), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn trunk_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("trunk")
+    }
 }
 
 read_kind! {
@@ -1783,6 +2083,14 @@ impl<'v> Interface<'v> {
     pub fn span_mode(&self) -> Result<Option<bool>, Error> {
         self.0.flag("span-mode")
     }
+
+    /// sflow.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sflow(&self) -> Result<Option<InterfaceSflow<'v>>, Error> {
+        self.0.block("sflow")
+    }
 }
 
 words! {
@@ -1887,6 +2195,31 @@ read_kind! {
     ///
     /// Kind `net/interface-ddm`. Access: refer.
     InterfaceDdm, "net/interface-ddm", Refer
+}
+
+read_kind! {
+    /// net/interface/sflow.
+    ///
+    /// Kind `net/interface/sflow`. Access: read.
+    InterfaceSflow, "net/interface/sflow", Read
+}
+
+impl InterfaceSflow<'_> {
+    /// poll-interval. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn poll_interval(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("poll-interval")
+    }
+
+    /// poll-interval-global. Default: `yes`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn poll_interval_global(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("poll-interval-global")
+    }
 }
 
 read_kind! {
@@ -2827,6 +3160,31 @@ impl<'v> IpsecIkeSa<'v> {
     pub fn traffic_selector_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("traffic-selector")
     }
+
+    /// api-raw-values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_raw_values(&self) -> Result<Option<IpsecIkeSaApiRawValues<'v>>, Error> {
+        self.0.block("api-raw-values")
+    }
+}
+
+read_kind! {
+    /// net/ipsec/ike-sa/api-raw-values.
+    ///
+    /// Kind `net/ipsec/ike-sa/api-raw-values`. Access: read.
+    IpsecIkeSaApiRawValues, "net/ipsec/ike-sa/api-raw-values", Read
+}
+
+impl<'v> IpsecIkeSaApiRawValues<'v> {
+    /// api-anonymous.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_anonymous(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("api-anonymous")
+    }
 }
 
 read_kind! {
@@ -3137,6 +3495,31 @@ impl<'v> IpsecIpsecSa<'v> {
     /// The source does not give it, or the load did not read this object.
     pub fn traffic_selector_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("traffic-selector")
+    }
+
+    /// api-raw-values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_raw_values(&self) -> Result<Option<IpsecIpsecSaApiRawValues<'v>>, Error> {
+        self.0.block("api-raw-values")
+    }
+}
+
+read_kind! {
+    /// net/ipsec/ipsec-sa/api-raw-values.
+    ///
+    /// Kind `net/ipsec/ipsec-sa/api-raw-values`. Access: read.
+    IpsecIpsecSaApiRawValues, "net/ipsec/ipsec-sa/api-raw-values", Read
+}
+
+impl<'v> IpsecIpsecSaApiRawValues<'v> {
+    /// api-anonymous.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_anonymous(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("api-anonymous")
     }
 }
 
@@ -4031,6 +4414,36 @@ impl<'v> PortList<'v> {
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
+
+    /// port-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port_lists(&self) -> Result<BTreeMap<&'v str, PortListPortList<'v>>, Error> {
+        self.0.block_map("port-lists")
+    }
+
+    /// ports.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ports(&self) -> Result<BTreeMap<&'v str, PortListPort<'v>>, Error> {
+        self.0.block_map("ports")
+    }
+}
+
+read_kind! {
+    /// net/port-list/port-lists.
+    ///
+    /// Kind `net/port-list/port-lists`. Access: read.
+    PortListPortList, "net/port-list/port-lists", Read
+}
+
+read_kind! {
+    /// net/port-list/ports.
+    ///
+    /// Kind `net/port-list/ports`. Access: read.
+    PortListPort, "net/port-list/ports", Read
 }
 
 read_kind! {
@@ -5172,6 +5585,601 @@ impl<'v> RouteDomainFwActive<'v> {
     pub fn virtual_server(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("virtual-server")
     }
+
+    /// destination.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn destination(&self) -> Result<Option<RouteDomainFwActiveDestination<'v>>, Error> {
+        self.0.block("destination")
+    }
+
+    /// source.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source(&self) -> Result<Option<RouteDomainFwActiveSource<'v>>, Error> {
+        self.0.block("source")
+    }
+
+    /// icmp.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn icmp(&self) -> Result<BTreeMap<&'v str, RouteDomainFwActiveIcmp<'v>>, Error> {
+        self.0.block_map("icmp")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-active/destination.
+    ///
+    /// Kind `net/route-domain/fw-active/destination`. Access: read.
+    RouteDomainFwActiveDestination, "net/route-domain/fw-active/destination", Read
+}
+
+impl<'v> RouteDomainFwActiveDestination<'v> {
+    /// address-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("address-lists")
+    }
+
+    /// port-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("port-lists")
+    }
+
+    /// addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn addresses(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwActiveDestinationAddress<'v>>, Error> {
+        self.0.block_map("addresses")
+    }
+
+    /// fqdns.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn fqdns(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwActiveDestinationFqdns<'v>>, Error> {
+        self.0.block_map("fqdns")
+    }
+
+    /// geo.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn geo(&self) -> Result<BTreeMap<&'v str, RouteDomainFwActiveDestinationGeo<'v>>, Error> {
+        self.0.block_map("geo")
+    }
+
+    /// ports.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ports(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwActiveDestinationPort<'v>>, Error> {
+        self.0.block_map("ports")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-active/destination/addresses.
+    ///
+    /// Kind `net/route-domain/fw-active/destination/addresses`. Access: read.
+    RouteDomainFwActiveDestinationAddress, "net/route-domain/fw-active/destination/addresses", Read
+}
+
+impl<'v> RouteDomainFwActiveDestinationAddress<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-active/destination/fqdns.
+    ///
+    /// Kind `net/route-domain/fw-active/destination/fqdns`. Access: read.
+    RouteDomainFwActiveDestinationFqdns, "net/route-domain/fw-active/destination/fqdns", Read
+}
+
+impl<'v> RouteDomainFwActiveDestinationFqdns<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-active/destination/geo.
+    ///
+    /// Kind `net/route-domain/fw-active/destination/geo`. Access: read.
+    RouteDomainFwActiveDestinationGeo, "net/route-domain/fw-active/destination/geo", Read
+}
+
+impl<'v> RouteDomainFwActiveDestinationGeo<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-active/destination/ports.
+    ///
+    /// Kind `net/route-domain/fw-active/destination/ports`. Access: read.
+    RouteDomainFwActiveDestinationPort, "net/route-domain/fw-active/destination/ports", Read
+}
+
+impl<'v> RouteDomainFwActiveDestinationPort<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-active/icmp.
+    ///
+    /// Kind `net/route-domain/fw-active/icmp`. Access: read.
+    RouteDomainFwActiveIcmp, "net/route-domain/fw-active/icmp", Read
+}
+
+impl<'v> RouteDomainFwActiveIcmp<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-active/source.
+    ///
+    /// Kind `net/route-domain/fw-active/source`. Access: read.
+    RouteDomainFwActiveSource, "net/route-domain/fw-active/source", Read
+}
+
+impl<'v> RouteDomainFwActiveSource<'v> {
+    /// address-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("address-lists")
+    }
+
+    /// port-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("port-lists")
+    }
+
+    /// vlans.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn vlans(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("vlans")
+    }
+
+    /// addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn addresses(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwActiveSourceAddress<'v>>, Error> {
+        self.0.block_map("addresses")
+    }
+
+    /// fqdns.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn fqdns(&self) -> Result<BTreeMap<&'v str, RouteDomainFwActiveSourceFqdns<'v>>, Error> {
+        self.0.block_map("fqdns")
+    }
+
+    /// geo.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn geo(&self) -> Result<BTreeMap<&'v str, RouteDomainFwActiveSourceGeo<'v>>, Error> {
+        self.0.block_map("geo")
+    }
+
+    /// ports.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ports(&self) -> Result<BTreeMap<&'v str, RouteDomainFwActiveSourcePort<'v>>, Error> {
+        self.0.block_map("ports")
+    }
+
+    /// identity.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn identity(&self) -> Result<Option<RouteDomainFwActiveSourceIdentity<'v>>, Error> {
+        self.0.block("identity")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-active/source/addresses.
+    ///
+    /// Kind `net/route-domain/fw-active/source/addresses`. Access: read.
+    RouteDomainFwActiveSourceAddress, "net/route-domain/fw-active/source/addresses", Read
+}
+
+impl<'v> RouteDomainFwActiveSourceAddress<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-active/source/fqdns.
+    ///
+    /// Kind `net/route-domain/fw-active/source/fqdns`. Access: read.
+    RouteDomainFwActiveSourceFqdns, "net/route-domain/fw-active/source/fqdns", Read
+}
+
+impl<'v> RouteDomainFwActiveSourceFqdns<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-active/source/geo.
+    ///
+    /// Kind `net/route-domain/fw-active/source/geo`. Access: read.
+    RouteDomainFwActiveSourceGeo, "net/route-domain/fw-active/source/geo", Read
+}
+
+impl<'v> RouteDomainFwActiveSourceGeo<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-active/source/identity.
+    ///
+    /// Kind `net/route-domain/fw-active/source/identity`. Access: read.
+    RouteDomainFwActiveSourceIdentity, "net/route-domain/fw-active/source/identity", Read
+}
+
+impl<'v> RouteDomainFwActiveSourceIdentity<'v> {
+    /// subscriber-groups.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscriber_groups(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwActiveSourceIdentitySubscriberGroup<'v>>, Error>
+    {
+        self.0.block_map("subscriber-groups")
+    }
+
+    /// subscribers.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscribers(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwActiveSourceIdentitySubscriber<'v>>, Error> {
+        self.0.block_map("subscribers")
+    }
+
+    /// user-groups.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn user_groups(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwActiveSourceIdentityUserGroup<'v>>, Error> {
+        self.0.block_map("user-groups")
+    }
+
+    /// users.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn users(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwActiveSourceIdentityUser<'v>>, Error> {
+        self.0.block_map("users")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-active/source/identity/subscriber-groups.
+    ///
+    /// Kind `net/route-domain/fw-active/source/identity/subscriber-groups`. Access: read.
+    RouteDomainFwActiveSourceIdentitySubscriberGroup, "net/route-domain/fw-active/source/identity/subscriber-groups", Read
+}
+
+impl<'v> RouteDomainFwActiveSourceIdentitySubscriberGroup<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-active/source/identity/subscribers.
+    ///
+    /// Kind `net/route-domain/fw-active/source/identity/subscribers`. Access: read.
+    RouteDomainFwActiveSourceIdentitySubscriber, "net/route-domain/fw-active/source/identity/subscribers", Read
+}
+
+impl<'v> RouteDomainFwActiveSourceIdentitySubscriber<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-active/source/identity/user-groups.
+    ///
+    /// Kind `net/route-domain/fw-active/source/identity/user-groups`. Access: read.
+    RouteDomainFwActiveSourceIdentityUserGroup, "net/route-domain/fw-active/source/identity/user-groups", Read
+}
+
+impl<'v> RouteDomainFwActiveSourceIdentityUserGroup<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-active/source/identity/users.
+    ///
+    /// Kind `net/route-domain/fw-active/source/identity/users`. Access: read.
+    RouteDomainFwActiveSourceIdentityUser, "net/route-domain/fw-active/source/identity/users", Read
+}
+
+impl<'v> RouteDomainFwActiveSourceIdentityUser<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-active/source/ports.
+    ///
+    /// Kind `net/route-domain/fw-active/source/ports`. Access: read.
+    RouteDomainFwActiveSourcePort, "net/route-domain/fw-active/source/ports", Read
+}
+
+impl<'v> RouteDomainFwActiveSourcePort<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
 }
 
 read_kind! {
@@ -5302,6 +6310,621 @@ impl<'v> RouteDomainFwEnforcedPolicyRule<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn virtual_server(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("virtual-server")
+    }
+
+    /// destination.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn destination(
+        &self,
+    ) -> Result<Option<RouteDomainFwEnforcedPolicyRuleDestination<'v>>, Error> {
+        self.0.block("destination")
+    }
+
+    /// source.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source(&self) -> Result<Option<RouteDomainFwEnforcedPolicyRuleSource<'v>>, Error> {
+        self.0.block("source")
+    }
+
+    /// icmp.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn icmp(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwEnforcedPolicyRuleIcmp<'v>>, Error> {
+        self.0.block_map("icmp")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-enforced-policy-rules/destination.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/destination`. Access: read.
+    RouteDomainFwEnforcedPolicyRuleDestination, "net/route-domain/fw-enforced-policy-rules/destination", Read
+}
+
+impl<'v> RouteDomainFwEnforcedPolicyRuleDestination<'v> {
+    /// address-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("address-lists")
+    }
+
+    /// port-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("port-lists")
+    }
+
+    /// addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn addresses(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwEnforcedPolicyRuleDestinationAddress<'v>>, Error>
+    {
+        self.0.block_map("addresses")
+    }
+
+    /// fqdns.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn fqdns(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwEnforcedPolicyRuleDestinationFqdns<'v>>, Error> {
+        self.0.block_map("fqdns")
+    }
+
+    /// geo.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn geo(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwEnforcedPolicyRuleDestinationGeo<'v>>, Error> {
+        self.0.block_map("geo")
+    }
+
+    /// ports.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ports(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwEnforcedPolicyRuleDestinationPort<'v>>, Error> {
+        self.0.block_map("ports")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-enforced-policy-rules/destination/addresses.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/destination/addresses`. Access: read.
+    RouteDomainFwEnforcedPolicyRuleDestinationAddress, "net/route-domain/fw-enforced-policy-rules/destination/addresses", Read
+}
+
+impl<'v> RouteDomainFwEnforcedPolicyRuleDestinationAddress<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-enforced-policy-rules/destination/fqdns.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/destination/fqdns`. Access: read.
+    RouteDomainFwEnforcedPolicyRuleDestinationFqdns, "net/route-domain/fw-enforced-policy-rules/destination/fqdns", Read
+}
+
+impl<'v> RouteDomainFwEnforcedPolicyRuleDestinationFqdns<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-enforced-policy-rules/destination/geo.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/destination/geo`. Access: read.
+    RouteDomainFwEnforcedPolicyRuleDestinationGeo, "net/route-domain/fw-enforced-policy-rules/destination/geo", Read
+}
+
+impl<'v> RouteDomainFwEnforcedPolicyRuleDestinationGeo<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-enforced-policy-rules/destination/ports.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/destination/ports`. Access: read.
+    RouteDomainFwEnforcedPolicyRuleDestinationPort, "net/route-domain/fw-enforced-policy-rules/destination/ports", Read
+}
+
+impl<'v> RouteDomainFwEnforcedPolicyRuleDestinationPort<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-enforced-policy-rules/icmp.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/icmp`. Access: read.
+    RouteDomainFwEnforcedPolicyRuleIcmp, "net/route-domain/fw-enforced-policy-rules/icmp", Read
+}
+
+impl<'v> RouteDomainFwEnforcedPolicyRuleIcmp<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-enforced-policy-rules/source.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/source`. Access: read.
+    RouteDomainFwEnforcedPolicyRuleSource, "net/route-domain/fw-enforced-policy-rules/source", Read
+}
+
+impl<'v> RouteDomainFwEnforcedPolicyRuleSource<'v> {
+    /// address-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("address-lists")
+    }
+
+    /// port-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("port-lists")
+    }
+
+    /// vlans.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn vlans(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("vlans")
+    }
+
+    /// addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn addresses(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwEnforcedPolicyRuleSourceAddress<'v>>, Error> {
+        self.0.block_map("addresses")
+    }
+
+    /// fqdns.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn fqdns(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwEnforcedPolicyRuleSourceFqdns<'v>>, Error> {
+        self.0.block_map("fqdns")
+    }
+
+    /// geo.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn geo(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwEnforcedPolicyRuleSourceGeo<'v>>, Error> {
+        self.0.block_map("geo")
+    }
+
+    /// ports.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ports(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwEnforcedPolicyRuleSourcePort<'v>>, Error> {
+        self.0.block_map("ports")
+    }
+
+    /// identity.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn identity(
+        &self,
+    ) -> Result<Option<RouteDomainFwEnforcedPolicyRuleSourceIdentity<'v>>, Error> {
+        self.0.block("identity")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-enforced-policy-rules/source/addresses.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/source/addresses`. Access: read.
+    RouteDomainFwEnforcedPolicyRuleSourceAddress, "net/route-domain/fw-enforced-policy-rules/source/addresses", Read
+}
+
+impl<'v> RouteDomainFwEnforcedPolicyRuleSourceAddress<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-enforced-policy-rules/source/fqdns.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/source/fqdns`. Access: read.
+    RouteDomainFwEnforcedPolicyRuleSourceFqdns, "net/route-domain/fw-enforced-policy-rules/source/fqdns", Read
+}
+
+impl<'v> RouteDomainFwEnforcedPolicyRuleSourceFqdns<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-enforced-policy-rules/source/geo.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/source/geo`. Access: read.
+    RouteDomainFwEnforcedPolicyRuleSourceGeo, "net/route-domain/fw-enforced-policy-rules/source/geo", Read
+}
+
+impl<'v> RouteDomainFwEnforcedPolicyRuleSourceGeo<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-enforced-policy-rules/source/identity.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/source/identity`. Access: read.
+    RouteDomainFwEnforcedPolicyRuleSourceIdentity, "net/route-domain/fw-enforced-policy-rules/source/identity", Read
+}
+
+impl<'v> RouteDomainFwEnforcedPolicyRuleSourceIdentity<'v> {
+    /// subscriber-groups.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscriber_groups(
+        &self,
+    ) -> Result<
+        BTreeMap<&'v str, RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup<'v>>,
+        Error,
+    > {
+        self.0.block_map("subscriber-groups")
+    }
+
+    /// subscribers.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscribers(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber<'v>>, Error>
+    {
+        self.0.block_map("subscribers")
+    }
+
+    /// user-groups.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn user_groups(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup<'v>>, Error>
+    {
+        self.0.block_map("user-groups")
+    }
+
+    /// users.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn users(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwEnforcedPolicyRuleSourceIdentityUser<'v>>, Error>
+    {
+        self.0.block_map("users")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups`. Access: read.
+    RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup, "net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups", Read
+}
+
+impl<'v> RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-enforced-policy-rules/source/identity/subscribers.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/source/identity/subscribers`. Access: read.
+    RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber, "net/route-domain/fw-enforced-policy-rules/source/identity/subscribers", Read
+}
+
+impl<'v> RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-enforced-policy-rules/source/identity/user-groups.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/source/identity/user-groups`. Access: read.
+    RouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup, "net/route-domain/fw-enforced-policy-rules/source/identity/user-groups", Read
+}
+
+impl<'v> RouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-enforced-policy-rules/source/identity/users.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/source/identity/users`. Access: read.
+    RouteDomainFwEnforcedPolicyRuleSourceIdentityUser, "net/route-domain/fw-enforced-policy-rules/source/identity/users", Read
+}
+
+impl<'v> RouteDomainFwEnforcedPolicyRuleSourceIdentityUser<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-enforced-policy-rules/source/ports.
+    ///
+    /// Kind `net/route-domain/fw-enforced-policy-rules/source/ports`. Access: read.
+    RouteDomainFwEnforcedPolicyRuleSourcePort, "net/route-domain/fw-enforced-policy-rules/source/ports", Read
+}
+
+impl<'v> RouteDomainFwEnforcedPolicyRuleSourcePort<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
     }
 }
 
@@ -5434,6 +7057,617 @@ impl<'v> RouteDomainFwStagedPolicyRule<'v> {
     pub fn virtual_server(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("virtual-server")
     }
+
+    /// destination.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn destination(
+        &self,
+    ) -> Result<Option<RouteDomainFwStagedPolicyRuleDestination<'v>>, Error> {
+        self.0.block("destination")
+    }
+
+    /// source.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source(&self) -> Result<Option<RouteDomainFwStagedPolicyRuleSource<'v>>, Error> {
+        self.0.block("source")
+    }
+
+    /// icmp.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn icmp(&self) -> Result<BTreeMap<&'v str, RouteDomainFwStagedPolicyRuleIcmp<'v>>, Error> {
+        self.0.block_map("icmp")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-staged-policy-rules/destination.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/destination`. Access: read.
+    RouteDomainFwStagedPolicyRuleDestination, "net/route-domain/fw-staged-policy-rules/destination", Read
+}
+
+impl<'v> RouteDomainFwStagedPolicyRuleDestination<'v> {
+    /// address-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("address-lists")
+    }
+
+    /// port-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("port-lists")
+    }
+
+    /// addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn addresses(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwStagedPolicyRuleDestinationAddress<'v>>, Error> {
+        self.0.block_map("addresses")
+    }
+
+    /// fqdns.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn fqdns(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwStagedPolicyRuleDestinationFqdns<'v>>, Error> {
+        self.0.block_map("fqdns")
+    }
+
+    /// geo.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn geo(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwStagedPolicyRuleDestinationGeo<'v>>, Error> {
+        self.0.block_map("geo")
+    }
+
+    /// ports.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ports(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwStagedPolicyRuleDestinationPort<'v>>, Error> {
+        self.0.block_map("ports")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-staged-policy-rules/destination/addresses.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/destination/addresses`. Access: read.
+    RouteDomainFwStagedPolicyRuleDestinationAddress, "net/route-domain/fw-staged-policy-rules/destination/addresses", Read
+}
+
+impl<'v> RouteDomainFwStagedPolicyRuleDestinationAddress<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-staged-policy-rules/destination/fqdns.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/destination/fqdns`. Access: read.
+    RouteDomainFwStagedPolicyRuleDestinationFqdns, "net/route-domain/fw-staged-policy-rules/destination/fqdns", Read
+}
+
+impl<'v> RouteDomainFwStagedPolicyRuleDestinationFqdns<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-staged-policy-rules/destination/geo.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/destination/geo`. Access: read.
+    RouteDomainFwStagedPolicyRuleDestinationGeo, "net/route-domain/fw-staged-policy-rules/destination/geo", Read
+}
+
+impl<'v> RouteDomainFwStagedPolicyRuleDestinationGeo<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-staged-policy-rules/destination/ports.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/destination/ports`. Access: read.
+    RouteDomainFwStagedPolicyRuleDestinationPort, "net/route-domain/fw-staged-policy-rules/destination/ports", Read
+}
+
+impl<'v> RouteDomainFwStagedPolicyRuleDestinationPort<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-staged-policy-rules/icmp.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/icmp`. Access: read.
+    RouteDomainFwStagedPolicyRuleIcmp, "net/route-domain/fw-staged-policy-rules/icmp", Read
+}
+
+impl<'v> RouteDomainFwStagedPolicyRuleIcmp<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-staged-policy-rules/source.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/source`. Access: read.
+    RouteDomainFwStagedPolicyRuleSource, "net/route-domain/fw-staged-policy-rules/source", Read
+}
+
+impl<'v> RouteDomainFwStagedPolicyRuleSource<'v> {
+    /// address-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("address-lists")
+    }
+
+    /// port-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("port-lists")
+    }
+
+    /// vlans.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn vlans(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("vlans")
+    }
+
+    /// addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn addresses(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwStagedPolicyRuleSourceAddress<'v>>, Error> {
+        self.0.block_map("addresses")
+    }
+
+    /// fqdns.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn fqdns(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwStagedPolicyRuleSourceFqdns<'v>>, Error> {
+        self.0.block_map("fqdns")
+    }
+
+    /// geo.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn geo(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwStagedPolicyRuleSourceGeo<'v>>, Error> {
+        self.0.block_map("geo")
+    }
+
+    /// ports.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ports(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwStagedPolicyRuleSourcePort<'v>>, Error> {
+        self.0.block_map("ports")
+    }
+
+    /// identity.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn identity(
+        &self,
+    ) -> Result<Option<RouteDomainFwStagedPolicyRuleSourceIdentity<'v>>, Error> {
+        self.0.block("identity")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-staged-policy-rules/source/addresses.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/source/addresses`. Access: read.
+    RouteDomainFwStagedPolicyRuleSourceAddress, "net/route-domain/fw-staged-policy-rules/source/addresses", Read
+}
+
+impl<'v> RouteDomainFwStagedPolicyRuleSourceAddress<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-staged-policy-rules/source/fqdns.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/source/fqdns`. Access: read.
+    RouteDomainFwStagedPolicyRuleSourceFqdns, "net/route-domain/fw-staged-policy-rules/source/fqdns", Read
+}
+
+impl<'v> RouteDomainFwStagedPolicyRuleSourceFqdns<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-staged-policy-rules/source/geo.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/source/geo`. Access: read.
+    RouteDomainFwStagedPolicyRuleSourceGeo, "net/route-domain/fw-staged-policy-rules/source/geo", Read
+}
+
+impl<'v> RouteDomainFwStagedPolicyRuleSourceGeo<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-staged-policy-rules/source/identity.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/source/identity`. Access: read.
+    RouteDomainFwStagedPolicyRuleSourceIdentity, "net/route-domain/fw-staged-policy-rules/source/identity", Read
+}
+
+impl<'v> RouteDomainFwStagedPolicyRuleSourceIdentity<'v> {
+    /// subscriber-groups.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscriber_groups(
+        &self,
+    ) -> Result<
+        BTreeMap<&'v str, RouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup<'v>>,
+        Error,
+    > {
+        self.0.block_map("subscriber-groups")
+    }
+
+    /// subscribers.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscribers(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwStagedPolicyRuleSourceIdentitySubscriber<'v>>, Error>
+    {
+        self.0.block_map("subscribers")
+    }
+
+    /// user-groups.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn user_groups(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwStagedPolicyRuleSourceIdentityUserGroup<'v>>, Error>
+    {
+        self.0.block_map("user-groups")
+    }
+
+    /// users.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn users(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwStagedPolicyRuleSourceIdentityUser<'v>>, Error> {
+        self.0.block_map("users")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups`. Access: read.
+    RouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup, "net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups", Read
+}
+
+impl<'v> RouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-staged-policy-rules/source/identity/subscribers.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/source/identity/subscribers`. Access: read.
+    RouteDomainFwStagedPolicyRuleSourceIdentitySubscriber, "net/route-domain/fw-staged-policy-rules/source/identity/subscribers", Read
+}
+
+impl<'v> RouteDomainFwStagedPolicyRuleSourceIdentitySubscriber<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-staged-policy-rules/source/identity/user-groups.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/source/identity/user-groups`. Access: read.
+    RouteDomainFwStagedPolicyRuleSourceIdentityUserGroup, "net/route-domain/fw-staged-policy-rules/source/identity/user-groups", Read
+}
+
+impl<'v> RouteDomainFwStagedPolicyRuleSourceIdentityUserGroup<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-staged-policy-rules/source/identity/users.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/source/identity/users`. Access: read.
+    RouteDomainFwStagedPolicyRuleSourceIdentityUser, "net/route-domain/fw-staged-policy-rules/source/identity/users", Read
+}
+
+impl<'v> RouteDomainFwStagedPolicyRuleSourceIdentityUser<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/fw-staged-policy-rules/source/ports.
+    ///
+    /// Kind `net/route-domain/fw-staged-policy-rules/source/ports`. Access: read.
+    RouteDomainFwStagedPolicyRuleSourcePort, "net/route-domain/fw-staged-policy-rules/source/ports", Read
+}
+
+impl<'v> RouteDomainFwStagedPolicyRuleSourcePort<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
 }
 
 read_kind! {
@@ -5508,6 +7742,293 @@ impl<'v> RouteDomainSecurityNatRule<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("status")
+    }
+
+    /// destination.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn destination(&self) -> Result<Option<RouteDomainSecurityNatRuleDestination<'v>>, Error> {
+        self.0.block("destination")
+    }
+
+    /// source.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source(&self) -> Result<Option<RouteDomainSecurityNatRuleSource<'v>>, Error> {
+        self.0.block("source")
+    }
+
+    /// translation.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn translation(&self) -> Result<Option<RouteDomainSecurityNatRuleTranslation<'v>>, Error> {
+        self.0.block("translation")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/security-nat-rules/destination.
+    ///
+    /// Kind `net/route-domain/security-nat-rules/destination`. Access: read.
+    RouteDomainSecurityNatRuleDestination, "net/route-domain/security-nat-rules/destination", Read
+}
+
+impl<'v> RouteDomainSecurityNatRuleDestination<'v> {
+    /// address-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("address-lists")
+    }
+
+    /// port-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("port-lists")
+    }
+
+    /// addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn addresses(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainSecurityNatRuleDestinationAddress<'v>>, Error> {
+        self.0.block_map("addresses")
+    }
+
+    /// ports.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ports(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainSecurityNatRuleDestinationPort<'v>>, Error> {
+        self.0.block_map("ports")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/security-nat-rules/destination/addresses.
+    ///
+    /// Kind `net/route-domain/security-nat-rules/destination/addresses`. Access: read.
+    RouteDomainSecurityNatRuleDestinationAddress, "net/route-domain/security-nat-rules/destination/addresses", Read
+}
+
+impl<'v> RouteDomainSecurityNatRuleDestinationAddress<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/security-nat-rules/destination/ports.
+    ///
+    /// Kind `net/route-domain/security-nat-rules/destination/ports`. Access: read.
+    RouteDomainSecurityNatRuleDestinationPort, "net/route-domain/security-nat-rules/destination/ports", Read
+}
+
+impl<'v> RouteDomainSecurityNatRuleDestinationPort<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/security-nat-rules/source.
+    ///
+    /// Kind `net/route-domain/security-nat-rules/source`. Access: read.
+    RouteDomainSecurityNatRuleSource, "net/route-domain/security-nat-rules/source", Read
+}
+
+impl<'v> RouteDomainSecurityNatRuleSource<'v> {
+    /// address-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("address-lists")
+    }
+
+    /// port-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("port-lists")
+    }
+
+    /// vlans.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn vlans(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("vlans")
+    }
+
+    /// addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn addresses(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainSecurityNatRuleSourceAddress<'v>>, Error> {
+        self.0.block_map("addresses")
+    }
+
+    /// ports.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ports(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainSecurityNatRuleSourcePort<'v>>, Error> {
+        self.0.block_map("ports")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/security-nat-rules/source/addresses.
+    ///
+    /// Kind `net/route-domain/security-nat-rules/source/addresses`. Access: read.
+    RouteDomainSecurityNatRuleSourceAddress, "net/route-domain/security-nat-rules/source/addresses", Read
+}
+
+impl<'v> RouteDomainSecurityNatRuleSourceAddress<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/security-nat-rules/source/ports.
+    ///
+    /// Kind `net/route-domain/security-nat-rules/source/ports`. Access: read.
+    RouteDomainSecurityNatRuleSourcePort, "net/route-domain/security-nat-rules/source/ports", Read
+}
+
+impl<'v> RouteDomainSecurityNatRuleSourcePort<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/route-domain/security-nat-rules/translation.
+    ///
+    /// Kind `net/route-domain/security-nat-rules/translation`. Access: read.
+    RouteDomainSecurityNatRuleTranslation, "net/route-domain/security-nat-rules/translation", Read
+}
+
+impl<'v> RouteDomainSecurityNatRuleTranslation<'v> {
+    /// destination.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("destination")
+    }
+
+    /// source.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("source")
     }
 }
 
@@ -6369,6 +8890,388 @@ impl<'v> RoutingBgp<'v> {
     pub fn view_value(&self) -> Result<Option<bool>, Error> {
         self.0.flag("view")
     }
+
+    /// address-family.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address_family(&self) -> Result<BTreeMap<&'v str, RoutingBgpAddressFamily<'v>>, Error> {
+        self.0.block_map("address-family")
+    }
+
+    /// bestpath.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bestpath(&self) -> Result<Option<RoutingBgpBestpath<'v>>, Error> {
+        self.0.block("bestpath")
+    }
+
+    /// confederation.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn confederation(&self) -> Result<Option<RoutingBgpConfederation<'v>>, Error> {
+        self.0.block("confederation")
+    }
+
+    /// dampening.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn dampening(&self) -> Result<Option<RoutingBgpDampening<'v>>, Error> {
+        self.0.block("dampening")
+    }
+
+    /// graceful-restart.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn graceful_restart(&self) -> Result<Option<RoutingBgpGracefulRestart<'v>>, Error> {
+        self.0.block("graceful-restart")
+    }
+
+    /// graceful-shutdown.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn graceful_shutdown(&self) -> Result<Option<RoutingBgpGracefulShutdown<'v>>, Error> {
+        self.0.block("graceful-shutdown")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/address-family.
+    ///
+    /// Kind `net/routing/bgp/address-family`. Access: read.
+    RoutingBgpAddressFamily, "net/routing/bgp/address-family", Read
+}
+
+impl<'v> RoutingBgpAddressFamily<'v> {
+    /// auto-summary.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn auto_summary(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("auto-summary")
+    }
+
+    /// network-synchronization.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn network_synchronization(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("network-synchronization")
+    }
+
+    /// aggregate-address.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn aggregate_address(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RoutingBgpAddressFamilyAggregateAddress<'v>>, Error> {
+        self.0.block_map("aggregate-address")
+    }
+
+    /// distance.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn distance(&self) -> Result<Option<RoutingBgpAddressFamilyDistance<'v>>, Error> {
+        self.0.block("distance")
+    }
+
+    /// redistribute.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn redistribute(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RoutingBgpAddressFamilyRedistribute<'v>>, Error> {
+        self.0.block_map("redistribute")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/address-family/aggregate-address.
+    ///
+    /// Kind `net/routing/bgp/address-family/aggregate-address`. Access: read.
+    RoutingBgpAddressFamilyAggregateAddress, "net/routing/bgp/address-family/aggregate-address", Read
+}
+
+impl RoutingBgpAddressFamilyAggregateAddress<'_> {
+    /// as-set.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn as_set(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("as-set")
+    }
+
+    /// summary-only.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn summary_only(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("summary-only")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/address-family/distance.
+    ///
+    /// Kind `net/routing/bgp/address-family/distance`. Access: read.
+    RoutingBgpAddressFamilyDistance, "net/routing/bgp/address-family/distance", Read
+}
+
+impl RoutingBgpAddressFamilyDistance<'_> {
+    /// external.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn external(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("external")
+    }
+
+    /// internal.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn internal(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("internal")
+    }
+
+    /// local.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn local(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("local")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/address-family/redistribute.
+    ///
+    /// Kind `net/routing/bgp/address-family/redistribute`. Access: read.
+    RoutingBgpAddressFamilyRedistribute, "net/routing/bgp/address-family/redistribute", Read
+}
+
+impl<'v> RoutingBgpAddressFamilyRedistribute<'v> {
+    /// route-map.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn route_map(&self) -> Result<Option<RoutingRouteMap<'v>>, Error> {
+        self.0.link("route-map")
+    }
+
+    /// The full path of the target of [`route_map`](Self::route_map), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn route_map_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("route-map")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/bestpath.
+    ///
+    /// Kind `net/routing/bgp/bestpath`. Access: read.
+    RoutingBgpBestpath, "net/routing/bgp/bestpath", Read
+}
+
+impl<'v> RoutingBgpBestpath<'v> {
+    /// as-path-ignore.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn as_path_ignore(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("as-path-ignore")
+    }
+
+    /// compare-confed-aspath.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn compare_confed_aspath(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("compare-confed-aspath")
+    }
+
+    /// compare-originator-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn compare_originator_id(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("compare-originator-id")
+    }
+
+    /// compare-routerid.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn compare_routerid(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("compare-routerid")
+    }
+
+    /// tie-break-on-age.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tie_break_on_age(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("tie-break-on-age")
+    }
+
+    /// med.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn med(&self) -> Result<Option<RoutingBgpBestpathMed<'v>>, Error> {
+        self.0.block("med")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/bestpath/med.
+    ///
+    /// Kind `net/routing/bgp/bestpath/med`. Access: read.
+    RoutingBgpBestpathMed, "net/routing/bgp/bestpath/med", Read
+}
+
+impl RoutingBgpBestpathMed<'_> {
+    /// confed.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn confed(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("confed")
+    }
+
+    /// missing-as-worst.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn missing_as_worst(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("missing-as-worst")
+    }
+
+    /// remove-recv-med.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn remove_recv_med(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("remove-recv-med")
+    }
+
+    /// remove-send-med.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn remove_send_med(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("remove-send-med")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/confederation.
+    ///
+    /// Kind `net/routing/bgp/confederation`. Access: read.
+    RoutingBgpConfederation, "net/routing/bgp/confederation", Read
+}
+
+impl<'v> RoutingBgpConfederation<'v> {
+    /// identifier.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn identifier(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("identifier")
+    }
+
+    /// peers.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn peers(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("peers")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/dampening.
+    ///
+    /// Kind `net/routing/bgp/dampening`. Access: read.
+    RoutingBgpDampening, "net/routing/bgp/dampening", Read
+}
+
+impl<'v> RoutingBgpDampening<'v> {
+    /// reachability-half-life.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn reachability_half_life(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("reachability-half-life")
+    }
+
+    /// reuse.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn reuse(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("reuse")
+    }
+
+    /// route-map.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn route_map(&self) -> Result<Option<RoutingRouteMap<'v>>, Error> {
+        self.0.link("route-map")
+    }
+
+    /// The full path of the target of [`route_map`](Self::route_map), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn route_map_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("route-map")
+    }
+
+    /// state.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn state(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("state")
+    }
+
+    /// suppress.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn suppress(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("suppress")
+    }
+
+    /// suppress-max.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn suppress_max(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("suppress-max")
+    }
+
+    /// unreachability-half-life.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn unreachability_half_life(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("unreachability-half-life")
+    }
 }
 
 read_kind! {
@@ -6402,6 +9305,72 @@ impl<'v> RoutingBgpDistance<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn distance(&self) -> Result<Option<i64>, Error> {
         self.0.integer("distance")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/graceful-restart.
+    ///
+    /// Kind `net/routing/bgp/graceful-restart`. Access: read.
+    RoutingBgpGracefulRestart, "net/routing/bgp/graceful-restart", Read
+}
+
+impl RoutingBgpGracefulRestart<'_> {
+    /// graceful-reset.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn graceful_reset(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("graceful-reset")
+    }
+
+    /// restart-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn restart_time(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("restart-time")
+    }
+
+    /// stalepath-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn stalepath_time(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("stalepath-time")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/graceful-shutdown.
+    ///
+    /// Kind `net/routing/bgp/graceful-shutdown`. Access: read.
+    RoutingBgpGracefulShutdown, "net/routing/bgp/graceful-shutdown", Read
+}
+
+impl RoutingBgpGracefulShutdown<'_> {
+    /// capable.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn capable(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("capable")
+    }
+
+    /// local-preference.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn local_preference(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("local-preference")
+    }
+
+    /// mode.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mode(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("mode")
     }
 }
 
@@ -6588,6 +9557,599 @@ impl<'v> RoutingBgpNeighbor<'v> {
     /// The source does not give it, or the load did not read this object.
     pub fn vlan_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("vlan")
+    }
+
+    /// address-family.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address_family(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RoutingBgpNeighborAddressFamily<'v>>, Error> {
+        self.0.block_map("address-family")
+    }
+
+    /// capability.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn capability(&self) -> Result<Option<RoutingBgpNeighborCapability<'v>>, Error> {
+        self.0.block("capability")
+    }
+
+    /// capability-negotiate.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn capability_negotiate(
+        &self,
+    ) -> Result<Option<RoutingBgpNeighborCapabilityNegotiate<'v>>, Error> {
+        self.0.block("capability-negotiate")
+    }
+
+    /// graceful-shutdown.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn graceful_shutdown(
+        &self,
+    ) -> Result<Option<RoutingBgpNeighborGracefulShutdown<'v>>, Error> {
+        self.0.block("graceful-shutdown")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/neighbor/address-family.
+    ///
+    /// Kind `net/routing/bgp/neighbor/address-family`. Access: read.
+    RoutingBgpNeighborAddressFamily, "net/routing/bgp/neighbor/address-family", Read
+}
+
+impl<'v> RoutingBgpNeighborAddressFamily<'v> {
+    /// activate.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn activate(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("activate")
+    }
+
+    /// allow-as-in.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_as_in(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("allow-as-in")
+    }
+
+    /// as-override.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn as_override(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("as-override")
+    }
+
+    /// next-hop-self.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn next_hop_self(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("next-hop-self")
+    }
+
+    /// remove-private-as.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn remove_private_as(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("remove-private-as")
+    }
+
+    /// route-reflector-client.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn route_reflector_client(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("route-reflector-client")
+    }
+
+    /// route-server-client.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn route_server_client(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("route-server-client")
+    }
+
+    /// soft-reconfiguration-inbound.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn soft_reconfiguration_inbound(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("soft-reconfiguration-inbound")
+    }
+
+    /// unsuppress-map.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn unsuppress_map(&self) -> Result<Option<RoutingRouteMap<'v>>, Error> {
+        self.0.link("unsuppress-map")
+    }
+
+    /// The full path of the target of [`unsuppress_map`](Self::unsuppress_map), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn unsuppress_map_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("unsuppress-map")
+    }
+
+    /// weight.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn weight(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("weight")
+    }
+
+    /// attribute-unchanged.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attribute_unchanged(
+        &self,
+    ) -> Result<Option<RoutingBgpNeighborAddressFamilyAttributeUnchanged<'v>>, Error> {
+        self.0.block("attribute-unchanged")
+    }
+
+    /// capability.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn capability(
+        &self,
+    ) -> Result<Option<RoutingBgpNeighborAddressFamilyCapability<'v>>, Error> {
+        self.0.block("capability")
+    }
+
+    /// default-originate.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn default_originate(
+        &self,
+    ) -> Result<Option<RoutingBgpNeighborAddressFamilyDefaultOriginate<'v>>, Error> {
+        self.0.block("default-originate")
+    }
+
+    /// distribute-list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn distribute_list(
+        &self,
+    ) -> Result<Option<RoutingBgpNeighborAddressFamilyDistributeList<'v>>, Error> {
+        self.0.block("distribute-list")
+    }
+
+    /// filter-list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filter_list(
+        &self,
+    ) -> Result<Option<RoutingBgpNeighborAddressFamilyFilterList<'v>>, Error> {
+        self.0.block("filter-list")
+    }
+
+    /// maximum-prefix.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn maximum_prefix(
+        &self,
+    ) -> Result<Option<RoutingBgpNeighborAddressFamilyMaximumPrefix<'v>>, Error> {
+        self.0.block("maximum-prefix")
+    }
+
+    /// prefix-list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn prefix_list(
+        &self,
+    ) -> Result<Option<RoutingBgpNeighborAddressFamilyPrefixList<'v>>, Error> {
+        self.0.block("prefix-list")
+    }
+
+    /// route-map.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn route_map(&self) -> Result<Option<RoutingBgpNeighborAddressFamilyRouteMap<'v>>, Error> {
+        self.0.block("route-map")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/neighbor/address-family/attribute-unchanged.
+    ///
+    /// Kind `net/routing/bgp/neighbor/address-family/attribute-unchanged`. Access: read.
+    RoutingBgpNeighborAddressFamilyAttributeUnchanged, "net/routing/bgp/neighbor/address-family/attribute-unchanged", Read
+}
+
+impl RoutingBgpNeighborAddressFamilyAttributeUnchanged<'_> {
+    /// as-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn as_path(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("as-path")
+    }
+
+    /// med.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn med(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("med")
+    }
+
+    /// next-hop.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn next_hop(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("next-hop")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/neighbor/address-family/capability.
+    ///
+    /// Kind `net/routing/bgp/neighbor/address-family/capability`. Access: read.
+    RoutingBgpNeighborAddressFamilyCapability, "net/routing/bgp/neighbor/address-family/capability", Read
+}
+
+impl<'v> RoutingBgpNeighborAddressFamilyCapability<'v> {
+    /// graceful-restart.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn graceful_restart(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("graceful-restart")
+    }
+
+    /// orf.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn orf(&self) -> Result<Option<RoutingBgpNeighborAddressFamilyCapabilityOrf<'v>>, Error> {
+        self.0.block("orf")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/neighbor/address-family/capability/orf.
+    ///
+    /// Kind `net/routing/bgp/neighbor/address-family/capability/orf`. Access: read.
+    RoutingBgpNeighborAddressFamilyCapabilityOrf, "net/routing/bgp/neighbor/address-family/capability/orf", Read
+}
+
+impl<'v> RoutingBgpNeighborAddressFamilyCapabilityOrf<'v> {
+    /// prefix-list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn prefix_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("prefix-list")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/neighbor/address-family/default-originate.
+    ///
+    /// Kind `net/routing/bgp/neighbor/address-family/default-originate`. Access: read.
+    RoutingBgpNeighborAddressFamilyDefaultOriginate, "net/routing/bgp/neighbor/address-family/default-originate", Read
+}
+
+impl<'v> RoutingBgpNeighborAddressFamilyDefaultOriginate<'v> {
+    /// route-map.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn route_map(&self) -> Result<Option<RoutingRouteMap<'v>>, Error> {
+        self.0.link("route-map")
+    }
+
+    /// The full path of the target of [`route_map`](Self::route_map), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn route_map_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("route-map")
+    }
+
+    /// state.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn state(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("state")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/neighbor/address-family/distribute-list.
+    ///
+    /// Kind `net/routing/bgp/neighbor/address-family/distribute-list`. Access: read.
+    RoutingBgpNeighborAddressFamilyDistributeList, "net/routing/bgp/neighbor/address-family/distribute-list", Read
+}
+
+impl<'v> RoutingBgpNeighborAddressFamilyDistributeList<'v> {
+    /// in.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn in_(&self) -> Result<Option<RoutingAccessList<'v>>, Error> {
+        self.0.link("in")
+    }
+
+    /// The full path of the target of [`in_`](Self::in_), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn in_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("in")
+    }
+
+    /// out.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn out(&self) -> Result<Option<RoutingAccessList<'v>>, Error> {
+        self.0.link("out")
+    }
+
+    /// The full path of the target of [`out`](Self::out), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn out_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("out")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/neighbor/address-family/filter-list.
+    ///
+    /// Kind `net/routing/bgp/neighbor/address-family/filter-list`. Access: read.
+    RoutingBgpNeighborAddressFamilyFilterList, "net/routing/bgp/neighbor/address-family/filter-list", Read
+}
+
+impl<'v> RoutingBgpNeighborAddressFamilyFilterList<'v> {
+    /// in.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn in_(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("in")
+    }
+
+    /// out.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn out(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("out")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/neighbor/address-family/maximum-prefix.
+    ///
+    /// Kind `net/routing/bgp/neighbor/address-family/maximum-prefix`. Access: read.
+    RoutingBgpNeighborAddressFamilyMaximumPrefix, "net/routing/bgp/neighbor/address-family/maximum-prefix", Read
+}
+
+impl<'v> RoutingBgpNeighborAddressFamilyMaximumPrefix<'v> {
+    /// threshold.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn threshold(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("threshold")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("value")
+    }
+
+    /// warning-only.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn warning_only(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("warning-only")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/neighbor/address-family/prefix-list.
+    ///
+    /// Kind `net/routing/bgp/neighbor/address-family/prefix-list`. Access: read.
+    RoutingBgpNeighborAddressFamilyPrefixList, "net/routing/bgp/neighbor/address-family/prefix-list", Read
+}
+
+impl<'v> RoutingBgpNeighborAddressFamilyPrefixList<'v> {
+    /// in.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn in_(&self) -> Result<Option<RoutingPrefixList<'v>>, Error> {
+        self.0.link("in")
+    }
+
+    /// The full path of the target of [`in_`](Self::in_), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn in_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("in")
+    }
+
+    /// out.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn out(&self) -> Result<Option<RoutingPrefixList<'v>>, Error> {
+        self.0.link("out")
+    }
+
+    /// The full path of the target of [`out`](Self::out), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn out_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("out")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/neighbor/address-family/route-map.
+    ///
+    /// Kind `net/routing/bgp/neighbor/address-family/route-map`. Access: read.
+    RoutingBgpNeighborAddressFamilyRouteMap, "net/routing/bgp/neighbor/address-family/route-map", Read
+}
+
+impl<'v> RoutingBgpNeighborAddressFamilyRouteMap<'v> {
+    /// in.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn in_(&self) -> Result<Option<RoutingRouteMap<'v>>, Error> {
+        self.0.link("in")
+    }
+
+    /// The full path of the target of [`in_`](Self::in_), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn in_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("in")
+    }
+
+    /// out.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn out(&self) -> Result<Option<RoutingRouteMap<'v>>, Error> {
+        self.0.link("out")
+    }
+
+    /// The full path of the target of [`out`](Self::out), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn out_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("out")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/neighbor/capability.
+    ///
+    /// Kind `net/routing/bgp/neighbor/capability`. Access: read.
+    RoutingBgpNeighborCapability, "net/routing/bgp/neighbor/capability", Read
+}
+
+impl RoutingBgpNeighborCapability<'_> {
+    /// dynamic.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn dynamic(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("dynamic")
+    }
+
+    /// route-refresh.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn route_refresh(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("route-refresh")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/neighbor/capability-negotiate.
+    ///
+    /// Kind `net/routing/bgp/neighbor/capability-negotiate`. Access: read.
+    RoutingBgpNeighborCapabilityNegotiate, "net/routing/bgp/neighbor/capability-negotiate", Read
+}
+
+impl RoutingBgpNeighborCapabilityNegotiate<'_> {
+    /// override.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn override_(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("override")
+    }
+
+    /// state.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn state(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("state")
+    }
+
+    /// strict-match.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn strict_match(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("strict-match")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/neighbor/graceful-shutdown.
+    ///
+    /// Kind `net/routing/bgp/neighbor/graceful-shutdown`. Access: read.
+    RoutingBgpNeighborGracefulShutdown, "net/routing/bgp/neighbor/graceful-shutdown", Read
+}
+
+impl RoutingBgpNeighborGracefulShutdown<'_> {
+    /// mode.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mode(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("mode")
+    }
+
+    /// timer.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn timer(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("timer")
     }
 }
 
@@ -6784,6 +10346,44 @@ impl<'v> RoutingBgpPeerGroup<'v> {
     pub fn version(&self) -> Result<Option<i64>, Error> {
         self.0.integer("version")
     }
+
+    /// address-family.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address_family(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RoutingBgpPeerGroupAddressFamily<'v>>, Error> {
+        self.0.block_map("address-family")
+    }
+
+    /// capability.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn capability(&self) -> Result<Option<RoutingBgpPeerGroupCapability<'v>>, Error> {
+        self.0.block("capability")
+    }
+
+    /// capability-negotiate.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn capability_negotiate(
+        &self,
+    ) -> Result<Option<RoutingBgpPeerGroupCapabilityNegotiate<'v>>, Error> {
+        self.0.block("capability-negotiate")
+    }
+
+    /// graceful-shutdown.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn graceful_shutdown(
+        &self,
+    ) -> Result<Option<RoutingBgpPeerGroupGracefulShutdown<'v>>, Error> {
+        self.0.block("graceful-shutdown")
+    }
 }
 
 words! {
@@ -6792,6 +10392,561 @@ words! {
         Bfd = "bfd",
         BfdMultihop = "bfd-multihop",
         None = "none",
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/peer-group/address-family.
+    ///
+    /// Kind `net/routing/bgp/peer-group/address-family`. Access: read.
+    RoutingBgpPeerGroupAddressFamily, "net/routing/bgp/peer-group/address-family", Read
+}
+
+impl<'v> RoutingBgpPeerGroupAddressFamily<'v> {
+    /// activate.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn activate(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("activate")
+    }
+
+    /// allow-as-in.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_as_in(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("allow-as-in")
+    }
+
+    /// as-override.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn as_override(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("as-override")
+    }
+
+    /// next-hop-self.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn next_hop_self(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("next-hop-self")
+    }
+
+    /// remove-private-as.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn remove_private_as(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("remove-private-as")
+    }
+
+    /// route-reflector-client.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn route_reflector_client(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("route-reflector-client")
+    }
+
+    /// route-server-client.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn route_server_client(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("route-server-client")
+    }
+
+    /// soft-reconfiguration-inbound.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn soft_reconfiguration_inbound(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("soft-reconfiguration-inbound")
+    }
+
+    /// unsuppress-map.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn unsuppress_map(&self) -> Result<Option<RoutingRouteMap<'v>>, Error> {
+        self.0.link("unsuppress-map")
+    }
+
+    /// The full path of the target of [`unsuppress_map`](Self::unsuppress_map), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn unsuppress_map_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("unsuppress-map")
+    }
+
+    /// weight.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn weight(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("weight")
+    }
+
+    /// attribute-unchanged.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attribute_unchanged(
+        &self,
+    ) -> Result<Option<RoutingBgpPeerGroupAddressFamilyAttributeUnchanged<'v>>, Error> {
+        self.0.block("attribute-unchanged")
+    }
+
+    /// capability.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn capability(
+        &self,
+    ) -> Result<Option<RoutingBgpPeerGroupAddressFamilyCapability<'v>>, Error> {
+        self.0.block("capability")
+    }
+
+    /// default-originate.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn default_originate(
+        &self,
+    ) -> Result<Option<RoutingBgpPeerGroupAddressFamilyDefaultOriginate<'v>>, Error> {
+        self.0.block("default-originate")
+    }
+
+    /// distribute-list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn distribute_list(
+        &self,
+    ) -> Result<Option<RoutingBgpPeerGroupAddressFamilyDistributeList<'v>>, Error> {
+        self.0.block("distribute-list")
+    }
+
+    /// filter-list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filter_list(
+        &self,
+    ) -> Result<Option<RoutingBgpPeerGroupAddressFamilyFilterList<'v>>, Error> {
+        self.0.block("filter-list")
+    }
+
+    /// maximum-prefix.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn maximum_prefix(
+        &self,
+    ) -> Result<Option<RoutingBgpPeerGroupAddressFamilyMaximumPrefix<'v>>, Error> {
+        self.0.block("maximum-prefix")
+    }
+
+    /// prefix-list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn prefix_list(
+        &self,
+    ) -> Result<Option<RoutingBgpPeerGroupAddressFamilyPrefixList<'v>>, Error> {
+        self.0.block("prefix-list")
+    }
+
+    /// route-map.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn route_map(&self) -> Result<Option<RoutingBgpPeerGroupAddressFamilyRouteMap<'v>>, Error> {
+        self.0.block("route-map")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/peer-group/address-family/attribute-unchanged.
+    ///
+    /// Kind `net/routing/bgp/peer-group/address-family/attribute-unchanged`. Access: read.
+    RoutingBgpPeerGroupAddressFamilyAttributeUnchanged, "net/routing/bgp/peer-group/address-family/attribute-unchanged", Read
+}
+
+impl RoutingBgpPeerGroupAddressFamilyAttributeUnchanged<'_> {
+    /// as-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn as_path(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("as-path")
+    }
+
+    /// med.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn med(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("med")
+    }
+
+    /// next-hop.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn next_hop(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("next-hop")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/peer-group/address-family/capability.
+    ///
+    /// Kind `net/routing/bgp/peer-group/address-family/capability`. Access: read.
+    RoutingBgpPeerGroupAddressFamilyCapability, "net/routing/bgp/peer-group/address-family/capability", Read
+}
+
+impl<'v> RoutingBgpPeerGroupAddressFamilyCapability<'v> {
+    /// graceful-restart.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn graceful_restart(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("graceful-restart")
+    }
+
+    /// orf.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn orf(&self) -> Result<Option<RoutingBgpPeerGroupAddressFamilyCapabilityOrf<'v>>, Error> {
+        self.0.block("orf")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/peer-group/address-family/capability/orf.
+    ///
+    /// Kind `net/routing/bgp/peer-group/address-family/capability/orf`. Access: read.
+    RoutingBgpPeerGroupAddressFamilyCapabilityOrf, "net/routing/bgp/peer-group/address-family/capability/orf", Read
+}
+
+impl<'v> RoutingBgpPeerGroupAddressFamilyCapabilityOrf<'v> {
+    /// prefix-list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn prefix_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("prefix-list")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/peer-group/address-family/default-originate.
+    ///
+    /// Kind `net/routing/bgp/peer-group/address-family/default-originate`. Access: read.
+    RoutingBgpPeerGroupAddressFamilyDefaultOriginate, "net/routing/bgp/peer-group/address-family/default-originate", Read
+}
+
+impl<'v> RoutingBgpPeerGroupAddressFamilyDefaultOriginate<'v> {
+    /// route-map.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn route_map(&self) -> Result<Option<RoutingRouteMap<'v>>, Error> {
+        self.0.link("route-map")
+    }
+
+    /// The full path of the target of [`route_map`](Self::route_map), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn route_map_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("route-map")
+    }
+
+    /// state.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn state(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("state")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/peer-group/address-family/distribute-list.
+    ///
+    /// Kind `net/routing/bgp/peer-group/address-family/distribute-list`. Access: read.
+    RoutingBgpPeerGroupAddressFamilyDistributeList, "net/routing/bgp/peer-group/address-family/distribute-list", Read
+}
+
+impl<'v> RoutingBgpPeerGroupAddressFamilyDistributeList<'v> {
+    /// in.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn in_(&self) -> Result<Option<RoutingAccessList<'v>>, Error> {
+        self.0.link("in")
+    }
+
+    /// The full path of the target of [`in_`](Self::in_), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn in_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("in")
+    }
+
+    /// out.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn out(&self) -> Result<Option<RoutingAccessList<'v>>, Error> {
+        self.0.link("out")
+    }
+
+    /// The full path of the target of [`out`](Self::out), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn out_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("out")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/peer-group/address-family/filter-list.
+    ///
+    /// Kind `net/routing/bgp/peer-group/address-family/filter-list`. Access: read.
+    RoutingBgpPeerGroupAddressFamilyFilterList, "net/routing/bgp/peer-group/address-family/filter-list", Read
+}
+
+impl<'v> RoutingBgpPeerGroupAddressFamilyFilterList<'v> {
+    /// in.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn in_(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("in")
+    }
+
+    /// out.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn out(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("out")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/peer-group/address-family/maximum-prefix.
+    ///
+    /// Kind `net/routing/bgp/peer-group/address-family/maximum-prefix`. Access: read.
+    RoutingBgpPeerGroupAddressFamilyMaximumPrefix, "net/routing/bgp/peer-group/address-family/maximum-prefix", Read
+}
+
+impl<'v> RoutingBgpPeerGroupAddressFamilyMaximumPrefix<'v> {
+    /// threshold.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn threshold(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("threshold")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("value")
+    }
+
+    /// warning-only.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn warning_only(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("warning-only")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/peer-group/address-family/prefix-list.
+    ///
+    /// Kind `net/routing/bgp/peer-group/address-family/prefix-list`. Access: read.
+    RoutingBgpPeerGroupAddressFamilyPrefixList, "net/routing/bgp/peer-group/address-family/prefix-list", Read
+}
+
+impl<'v> RoutingBgpPeerGroupAddressFamilyPrefixList<'v> {
+    /// in.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn in_(&self) -> Result<Option<RoutingPrefixList<'v>>, Error> {
+        self.0.link("in")
+    }
+
+    /// The full path of the target of [`in_`](Self::in_), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn in_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("in")
+    }
+
+    /// out.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn out(&self) -> Result<Option<RoutingPrefixList<'v>>, Error> {
+        self.0.link("out")
+    }
+
+    /// The full path of the target of [`out`](Self::out), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn out_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("out")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/peer-group/address-family/route-map.
+    ///
+    /// Kind `net/routing/bgp/peer-group/address-family/route-map`. Access: read.
+    RoutingBgpPeerGroupAddressFamilyRouteMap, "net/routing/bgp/peer-group/address-family/route-map", Read
+}
+
+impl<'v> RoutingBgpPeerGroupAddressFamilyRouteMap<'v> {
+    /// in.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn in_(&self) -> Result<Option<RoutingRouteMap<'v>>, Error> {
+        self.0.link("in")
+    }
+
+    /// The full path of the target of [`in_`](Self::in_), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn in_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("in")
+    }
+
+    /// out.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn out(&self) -> Result<Option<RoutingRouteMap<'v>>, Error> {
+        self.0.link("out")
+    }
+
+    /// The full path of the target of [`out`](Self::out), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn out_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("out")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/peer-group/capability.
+    ///
+    /// Kind `net/routing/bgp/peer-group/capability`. Access: read.
+    RoutingBgpPeerGroupCapability, "net/routing/bgp/peer-group/capability", Read
+}
+
+impl RoutingBgpPeerGroupCapability<'_> {
+    /// dynamic.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn dynamic(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("dynamic")
+    }
+
+    /// route-refresh.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn route_refresh(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("route-refresh")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/peer-group/capability-negotiate.
+    ///
+    /// Kind `net/routing/bgp/peer-group/capability-negotiate`. Access: read.
+    RoutingBgpPeerGroupCapabilityNegotiate, "net/routing/bgp/peer-group/capability-negotiate", Read
+}
+
+impl RoutingBgpPeerGroupCapabilityNegotiate<'_> {
+    /// override.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn override_(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("override")
+    }
+
+    /// state.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn state(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("state")
+    }
+
+    /// strict-match.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn strict_match(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("strict-match")
+    }
+}
+
+read_kind! {
+    /// net/routing/bgp/peer-group/graceful-shutdown.
+    ///
+    /// Kind `net/routing/bgp/peer-group/graceful-shutdown`. Access: read.
+    RoutingBgpPeerGroupGracefulShutdown, "net/routing/bgp/peer-group/graceful-shutdown", Read
+}
+
+impl RoutingBgpPeerGroupGracefulShutdown<'_> {
+    /// mode.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mode(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("mode")
+    }
+
+    /// timer.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn timer(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("timer")
     }
 }
 
@@ -7313,6 +11468,105 @@ impl<'v> RoutingProfileBgp<'v> {
     pub fn router_id(&self) -> Result<Option<Address>, Error> {
         self.0.address("router-id")
     }
+
+    /// max-paths.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_paths(&self) -> Result<Option<RoutingProfileBgpMaxPaths<'v>>, Error> {
+        self.0.block("max-paths")
+    }
+
+    /// nexthop-trigger.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn nexthop_trigger(&self) -> Result<Option<RoutingProfileBgpNexthopTrigger<'v>>, Error> {
+        self.0.block("nexthop-trigger")
+    }
+
+    /// rfc1771.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn rfc1771(&self) -> Result<Option<RoutingProfileBgpRfc1771<'v>>, Error> {
+        self.0.block("rfc1771")
+    }
+}
+
+read_kind! {
+    /// net/routing/profile/bgp/max-paths.
+    ///
+    /// Kind `net/routing/profile/bgp/max-paths`. Access: read.
+    RoutingProfileBgpMaxPaths, "net/routing/profile/bgp/max-paths", Read
+}
+
+impl RoutingProfileBgpMaxPaths<'_> {
+    /// ebgp.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ebgp(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ebgp")
+    }
+
+    /// ibgp.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ibgp(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("ibgp")
+    }
+}
+
+read_kind! {
+    /// net/routing/profile/bgp/nexthop-trigger.
+    ///
+    /// Kind `net/routing/profile/bgp/nexthop-trigger`. Access: read.
+    RoutingProfileBgpNexthopTrigger, "net/routing/profile/bgp/nexthop-trigger", Read
+}
+
+impl RoutingProfileBgpNexthopTrigger<'_> {
+    /// delay.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn delay(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("delay")
+    }
+
+    /// state.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn state(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("state")
+    }
+}
+
+read_kind! {
+    /// net/routing/profile/bgp/rfc1771.
+    ///
+    /// Kind `net/routing/profile/bgp/rfc1771`. Access: read.
+    RoutingProfileBgpRfc1771, "net/routing/profile/bgp/rfc1771", Read
+}
+
+impl RoutingProfileBgpRfc1771<'_> {
+    /// path-select.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn path_select(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("path-select")
+    }
+
+    /// strict.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn strict(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("strict")
+    }
 }
 
 read_kind! {
@@ -7387,6 +11641,899 @@ impl<'v> RoutingRouteMapEntry<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn action(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("action")
+    }
+
+    /// match.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn match_(&self) -> Result<Option<RoutingRouteMapEntryMatch<'v>>, Error> {
+        self.0.block("match")
+    }
+
+    /// set.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn set(&self) -> Result<Option<RoutingRouteMapEntrySet<'v>>, Error> {
+        self.0.block("set")
+    }
+}
+
+read_kind! {
+    /// net/routing/route-map/entries/match.
+    ///
+    /// Kind `net/routing/route-map/entries/match`. Access: read.
+    RoutingRouteMapEntryMatch, "net/routing/route-map/entries/match", Read
+}
+
+impl<'v> RoutingRouteMapEntryMatch<'v> {
+    /// as-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn as_path(&self) -> Result<Option<RoutingAsPath<'v>>, Error> {
+        self.0.link("as-path")
+    }
+
+    /// The full path of the target of [`as_path`](Self::as_path), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn as_path_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("as-path")
+    }
+
+    /// metric.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metric(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("metric")
+    }
+
+    /// origin.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn origin(&self) -> Result<Option<RoutingRouteMapEntryMatchOrigin>, Error> {
+        self.0.word("origin")
+    }
+
+    /// route-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn route_type(&self) -> Result<Option<RoutingRouteMapEntryMatchRouteType>, Error> {
+        self.0.word("route-type")
+    }
+
+    /// tag.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tag(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("tag")
+    }
+
+    /// vlan.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn vlan(&self) -> Result<Option<Any<'v>>, Error> {
+        self.0.link("vlan")
+    }
+
+    /// The full path of the target of [`vlan`](Self::vlan), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn vlan_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("vlan")
+    }
+
+    /// community.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn community(&self) -> Result<Option<RoutingRouteMapEntryMatchCommunity<'v>>, Error> {
+        self.0.block("community")
+    }
+
+    /// extcommunity.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn extcommunity(&self) -> Result<Option<RoutingRouteMapEntryMatchExtcommunity<'v>>, Error> {
+        self.0.block("extcommunity")
+    }
+
+    /// ipv4.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ipv4(&self) -> Result<Option<RoutingRouteMapEntryMatchIpv4<'v>>, Error> {
+        self.0.block("ipv4")
+    }
+
+    /// ipv6.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ipv6(&self) -> Result<Option<RoutingRouteMapEntryMatchIpv6<'v>>, Error> {
+        self.0.block("ipv6")
+    }
+}
+
+words! {
+    /// The words of `origin` of `net/routing/route-map/entries/match`.
+    RoutingRouteMapEntryMatchOrigin {
+        Egp = "egp",
+        Igp = "igp",
+        Incomplete = "incomplete",
+        None = "none",
+    }
+}
+
+words! {
+    /// The words of `route-type` of `net/routing/route-map/entries/match`.
+    RoutingRouteMapEntryMatchRouteType {
+        ExternalType1 = "external-type-1",
+        ExternalType2 = "external-type-2",
+        None = "none",
+    }
+}
+
+read_kind! {
+    /// net/routing/route-map/entries/match/community.
+    ///
+    /// Kind `net/routing/route-map/entries/match/community`. Access: read.
+    RoutingRouteMapEntryMatchCommunity, "net/routing/route-map/entries/match/community", Read
+}
+
+impl<'v> RoutingRouteMapEntryMatchCommunity<'v> {
+    /// exact-match.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn exact_match(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("exact-match")
+    }
+
+    /// list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn list(&self) -> Result<Option<RoutingCommunityList<'v>>, Error> {
+        self.0.link("list")
+    }
+
+    /// The full path of the target of [`list`](Self::list), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn list_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("list")
+    }
+}
+
+read_kind! {
+    /// net/routing/route-map/entries/match/extcommunity.
+    ///
+    /// Kind `net/routing/route-map/entries/match/extcommunity`. Access: read.
+    RoutingRouteMapEntryMatchExtcommunity, "net/routing/route-map/entries/match/extcommunity", Read
+}
+
+impl<'v> RoutingRouteMapEntryMatchExtcommunity<'v> {
+    /// exact-match.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn exact_match(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("exact-match")
+    }
+
+    /// list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn list(&self) -> Result<Option<RoutingExtcommunityList<'v>>, Error> {
+        self.0.link("list")
+    }
+
+    /// The full path of the target of [`list`](Self::list), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn list_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("list")
+    }
+}
+
+read_kind! {
+    /// net/routing/route-map/entries/match/ipv4.
+    ///
+    /// Kind `net/routing/route-map/entries/match/ipv4`. Access: read.
+    RoutingRouteMapEntryMatchIpv4, "net/routing/route-map/entries/match/ipv4", Read
+}
+
+impl<'v> RoutingRouteMapEntryMatchIpv4<'v> {
+    /// address.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address(&self) -> Result<Option<RoutingRouteMapEntryMatchIpv4Address<'v>>, Error> {
+        self.0.block("address")
+    }
+
+    /// next-hop.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn next_hop(&self) -> Result<Option<RoutingRouteMapEntryMatchIpv4NextHop<'v>>, Error> {
+        self.0.block("next-hop")
+    }
+
+    /// peer.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn peer(&self) -> Result<Option<RoutingRouteMapEntryMatchIpv4Peer<'v>>, Error> {
+        self.0.block("peer")
+    }
+}
+
+read_kind! {
+    /// net/routing/route-map/entries/match/ipv4/address.
+    ///
+    /// Kind `net/routing/route-map/entries/match/ipv4/address`. Access: read.
+    RoutingRouteMapEntryMatchIpv4Address, "net/routing/route-map/entries/match/ipv4/address", Read
+}
+
+impl<'v> RoutingRouteMapEntryMatchIpv4Address<'v> {
+    /// access-list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn access_list(&self) -> Result<Option<RoutingAccessList<'v>>, Error> {
+        self.0.link("access-list")
+    }
+
+    /// The full path of the target of [`access_list`](Self::access_list), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn access_list_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("access-list")
+    }
+
+    /// prefix-list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn prefix_list(&self) -> Result<Option<RoutingPrefixList<'v>>, Error> {
+        self.0.link("prefix-list")
+    }
+
+    /// The full path of the target of [`prefix_list`](Self::prefix_list), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn prefix_list_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("prefix-list")
+    }
+}
+
+read_kind! {
+    /// net/routing/route-map/entries/match/ipv4/next-hop.
+    ///
+    /// Kind `net/routing/route-map/entries/match/ipv4/next-hop`. Access: read.
+    RoutingRouteMapEntryMatchIpv4NextHop, "net/routing/route-map/entries/match/ipv4/next-hop", Read
+}
+
+impl<'v> RoutingRouteMapEntryMatchIpv4NextHop<'v> {
+    /// access-list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn access_list(&self) -> Result<Option<RoutingAccessList<'v>>, Error> {
+        self.0.link("access-list")
+    }
+
+    /// The full path of the target of [`access_list`](Self::access_list), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn access_list_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("access-list")
+    }
+
+    /// prefix-list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn prefix_list(&self) -> Result<Option<RoutingPrefixList<'v>>, Error> {
+        self.0.link("prefix-list")
+    }
+
+    /// The full path of the target of [`prefix_list`](Self::prefix_list), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn prefix_list_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("prefix-list")
+    }
+}
+
+read_kind! {
+    /// net/routing/route-map/entries/match/ipv4/peer.
+    ///
+    /// Kind `net/routing/route-map/entries/match/ipv4/peer`. Access: read.
+    RoutingRouteMapEntryMatchIpv4Peer, "net/routing/route-map/entries/match/ipv4/peer", Read
+}
+
+impl<'v> RoutingRouteMapEntryMatchIpv4Peer<'v> {
+    /// access-list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn access_list(&self) -> Result<Option<RoutingAccessList<'v>>, Error> {
+        self.0.link("access-list")
+    }
+
+    /// The full path of the target of [`access_list`](Self::access_list), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn access_list_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("access-list")
+    }
+}
+
+read_kind! {
+    /// net/routing/route-map/entries/match/ipv6.
+    ///
+    /// Kind `net/routing/route-map/entries/match/ipv6`. Access: read.
+    RoutingRouteMapEntryMatchIpv6, "net/routing/route-map/entries/match/ipv6", Read
+}
+
+impl<'v> RoutingRouteMapEntryMatchIpv6<'v> {
+    /// address.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address(&self) -> Result<Option<RoutingRouteMapEntryMatchIpv6Address<'v>>, Error> {
+        self.0.block("address")
+    }
+
+    /// next-hop.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn next_hop(&self) -> Result<Option<RoutingRouteMapEntryMatchIpv6NextHop<'v>>, Error> {
+        self.0.block("next-hop")
+    }
+
+    /// peer.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn peer(&self) -> Result<Option<RoutingRouteMapEntryMatchIpv6Peer<'v>>, Error> {
+        self.0.block("peer")
+    }
+}
+
+read_kind! {
+    /// net/routing/route-map/entries/match/ipv6/address.
+    ///
+    /// Kind `net/routing/route-map/entries/match/ipv6/address`. Access: read.
+    RoutingRouteMapEntryMatchIpv6Address, "net/routing/route-map/entries/match/ipv6/address", Read
+}
+
+impl<'v> RoutingRouteMapEntryMatchIpv6Address<'v> {
+    /// access-list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn access_list(&self) -> Result<Option<RoutingAccessList<'v>>, Error> {
+        self.0.link("access-list")
+    }
+
+    /// The full path of the target of [`access_list`](Self::access_list), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn access_list_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("access-list")
+    }
+
+    /// prefix-list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn prefix_list(&self) -> Result<Option<RoutingPrefixList<'v>>, Error> {
+        self.0.link("prefix-list")
+    }
+
+    /// The full path of the target of [`prefix_list`](Self::prefix_list), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn prefix_list_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("prefix-list")
+    }
+}
+
+read_kind! {
+    /// net/routing/route-map/entries/match/ipv6/next-hop.
+    ///
+    /// Kind `net/routing/route-map/entries/match/ipv6/next-hop`. Access: read.
+    RoutingRouteMapEntryMatchIpv6NextHop, "net/routing/route-map/entries/match/ipv6/next-hop", Read
+}
+
+impl<'v> RoutingRouteMapEntryMatchIpv6NextHop<'v> {
+    /// access-list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn access_list(&self) -> Result<Option<RoutingAccessList<'v>>, Error> {
+        self.0.link("access-list")
+    }
+
+    /// The full path of the target of [`access_list`](Self::access_list), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn access_list_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("access-list")
+    }
+
+    /// prefix-list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn prefix_list(&self) -> Result<Option<RoutingPrefixList<'v>>, Error> {
+        self.0.link("prefix-list")
+    }
+
+    /// The full path of the target of [`prefix_list`](Self::prefix_list), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn prefix_list_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("prefix-list")
+    }
+}
+
+read_kind! {
+    /// net/routing/route-map/entries/match/ipv6/peer.
+    ///
+    /// Kind `net/routing/route-map/entries/match/ipv6/peer`. Access: read.
+    RoutingRouteMapEntryMatchIpv6Peer, "net/routing/route-map/entries/match/ipv6/peer", Read
+}
+
+impl<'v> RoutingRouteMapEntryMatchIpv6Peer<'v> {
+    /// access-list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn access_list(&self) -> Result<Option<RoutingAccessList<'v>>, Error> {
+        self.0.link("access-list")
+    }
+
+    /// The full path of the target of [`access_list`](Self::access_list), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn access_list_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("access-list")
+    }
+}
+
+read_kind! {
+    /// net/routing/route-map/entries/set.
+    ///
+    /// Kind `net/routing/route-map/entries/set`. Access: read.
+    RoutingRouteMapEntrySet, "net/routing/route-map/entries/set", Read
+}
+
+impl<'v> RoutingRouteMapEntrySet<'v> {
+    /// as-path-prepend.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn as_path_prepend(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("as-path-prepend")
+    }
+
+    /// atomic-aggregate.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn atomic_aggregate(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("atomic-aggregate")
+    }
+
+    /// level.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn level(&self) -> Result<Option<RoutingRouteMapEntrySetLevel>, Error> {
+        self.0.word("level")
+    }
+
+    /// local-preference.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn local_preference(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("local-preference")
+    }
+
+    /// origin.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn origin(&self) -> Result<Option<RoutingRouteMapEntrySetOrigin>, Error> {
+        self.0.word("origin")
+    }
+
+    /// originator-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn originator_id(&self) -> Result<Option<Address>, Error> {
+        self.0.address("originator-id")
+    }
+
+    /// tag.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tag(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("tag")
+    }
+
+    /// weight.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn weight(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("weight")
+    }
+
+    /// aggregator.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn aggregator(&self) -> Result<Option<RoutingRouteMapEntrySetAggregator<'v>>, Error> {
+        self.0.block("aggregator")
+    }
+
+    /// community.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn community(&self) -> Result<Option<RoutingRouteMapEntrySetCommunity<'v>>, Error> {
+        self.0.block("community")
+    }
+
+    /// dampening.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn dampening(&self) -> Result<Option<RoutingRouteMapEntrySetDampening<'v>>, Error> {
+        self.0.block("dampening")
+    }
+
+    /// extcommunity.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn extcommunity(&self) -> Result<Option<RoutingRouteMapEntrySetExtcommunity<'v>>, Error> {
+        self.0.block("extcommunity")
+    }
+
+    /// ip.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ip(&self) -> Result<Option<RoutingRouteMapEntrySetIp<'v>>, Error> {
+        self.0.block("ip")
+    }
+
+    /// ipv6.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ipv6(&self) -> Result<Option<RoutingRouteMapEntrySetIpv6<'v>>, Error> {
+        self.0.block("ipv6")
+    }
+
+    /// metric.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metric(&self) -> Result<Option<RoutingRouteMapEntrySetMetric<'v>>, Error> {
+        self.0.block("metric")
+    }
+}
+
+words! {
+    /// The words of `level` of `net/routing/route-map/entries/set`.
+    RoutingRouteMapEntrySetLevel {
+        Level1 = "level-1",
+        Level12 = "level-1-2",
+        Level2 = "level-2",
+        None = "none",
+    }
+}
+
+words! {
+    /// The words of `origin` of `net/routing/route-map/entries/set`.
+    RoutingRouteMapEntrySetOrigin {
+        Egp = "egp",
+        Igp = "igp",
+        Incomplete = "incomplete",
+        None = "none",
+    }
+}
+
+read_kind! {
+    /// net/routing/route-map/entries/set/aggregator.
+    ///
+    /// Kind `net/routing/route-map/entries/set/aggregator`. Access: read.
+    RoutingRouteMapEntrySetAggregator, "net/routing/route-map/entries/set/aggregator", Read
+}
+
+impl RoutingRouteMapEntrySetAggregator<'_> {
+    /// address.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address(&self) -> Result<Option<Address>, Error> {
+        self.0.address("address")
+    }
+
+    /// as.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn as_(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("as")
+    }
+}
+
+read_kind! {
+    /// net/routing/route-map/entries/set/community.
+    ///
+    /// Kind `net/routing/route-map/entries/set/community`. Access: read.
+    RoutingRouteMapEntrySetCommunity, "net/routing/route-map/entries/set/community", Read
+}
+
+impl<'v> RoutingRouteMapEntrySetCommunity<'v> {
+    /// additive.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn additive(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("additive")
+    }
+
+    /// exact-set.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn exact_set(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("exact-set")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
+    }
+}
+
+read_kind! {
+    /// net/routing/route-map/entries/set/dampening.
+    ///
+    /// Kind `net/routing/route-map/entries/set/dampening`. Access: read.
+    RoutingRouteMapEntrySetDampening, "net/routing/route-map/entries/set/dampening", Read
+}
+
+impl RoutingRouteMapEntrySetDampening<'_> {
+    /// reachability-half-life.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn reachability_half_life(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("reachability-half-life")
+    }
+
+    /// reuse.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn reuse(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("reuse")
+    }
+
+    /// suppress.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn suppress(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("suppress")
+    }
+
+    /// suppress-max.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn suppress_max(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("suppress-max")
+    }
+
+    /// unreachability-half-life.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn unreachability_half_life(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("unreachability-half-life")
+    }
+}
+
+read_kind! {
+    /// net/routing/route-map/entries/set/extcommunity.
+    ///
+    /// Kind `net/routing/route-map/entries/set/extcommunity`. Access: read.
+    RoutingRouteMapEntrySetExtcommunity, "net/routing/route-map/entries/set/extcommunity", Read
+}
+
+impl<'v> RoutingRouteMapEntrySetExtcommunity<'v> {
+    /// rt.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn rt(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("rt")
+    }
+
+    /// soo.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn soo(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("soo")
+    }
+}
+
+read_kind! {
+    /// net/routing/route-map/entries/set/ip.
+    ///
+    /// Kind `net/routing/route-map/entries/set/ip`. Access: read.
+    RoutingRouteMapEntrySetIp, "net/routing/route-map/entries/set/ip", Read
+}
+
+impl<'v> RoutingRouteMapEntrySetIp<'v> {
+    /// next-hop.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn next_hop(&self) -> Result<Option<RoutingRouteMapEntrySetIpNextHop<'v>>, Error> {
+        self.0.block("next-hop")
+    }
+}
+
+read_kind! {
+    /// net/routing/route-map/entries/set/ip/next-hop.
+    ///
+    /// Kind `net/routing/route-map/entries/set/ip/next-hop`. Access: read.
+    RoutingRouteMapEntrySetIpNextHop, "net/routing/route-map/entries/set/ip/next-hop", Read
+}
+
+impl RoutingRouteMapEntrySetIpNextHop<'_> {
+    /// address.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address(&self) -> Result<Option<Address>, Error> {
+        self.0.address("address")
+    }
+}
+
+read_kind! {
+    /// net/routing/route-map/entries/set/ipv6.
+    ///
+    /// Kind `net/routing/route-map/entries/set/ipv6`. Access: read.
+    RoutingRouteMapEntrySetIpv6, "net/routing/route-map/entries/set/ipv6", Read
+}
+
+impl<'v> RoutingRouteMapEntrySetIpv6<'v> {
+    /// next-hop.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn next_hop(&self) -> Result<Option<RoutingRouteMapEntrySetIpv6NextHop<'v>>, Error> {
+        self.0.block("next-hop")
+    }
+}
+
+read_kind! {
+    /// net/routing/route-map/entries/set/ipv6/next-hop.
+    ///
+    /// Kind `net/routing/route-map/entries/set/ipv6/next-hop`. Access: read.
+    RoutingRouteMapEntrySetIpv6NextHop, "net/routing/route-map/entries/set/ipv6/next-hop", Read
+}
+
+impl RoutingRouteMapEntrySetIpv6NextHop<'_> {
+    /// address.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address(&self) -> Result<Option<Address>, Error> {
+        self.0.address("address")
+    }
+
+    /// local.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn local(&self) -> Result<Option<Address>, Error> {
+        self.0.address("local")
+    }
+}
+
+read_kind! {
+    /// net/routing/route-map/entries/set/metric.
+    ///
+    /// Kind `net/routing/route-map/entries/set/metric`. Access: read.
+    RoutingRouteMapEntrySetMetric, "net/routing/route-map/entries/set/metric", Read
+}
+
+impl<'v> RoutingRouteMapEntrySetMetric<'v> {
+    /// type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<RoutingRouteMapEntrySetMetricType>, Error> {
+        self.0.word("type")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
+    }
+}
+
+words! {
+    /// The words of `type` of `net/routing/route-map/entries/set/metric`.
+    RoutingRouteMapEntrySetMetricType {
+        External = "external",
+        Internal = "internal",
+        None = "none",
+        Type1 = "type-1",
+        Type2 = "type-2",
     }
 }
 
@@ -7779,6 +12926,592 @@ impl<'v> SelfFwActive<'v> {
     pub fn virtual_server(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("virtual-server")
     }
+
+    /// destination.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn destination(&self) -> Result<Option<SelfFwActiveDestination<'v>>, Error> {
+        self.0.block("destination")
+    }
+
+    /// source.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source(&self) -> Result<Option<SelfFwActiveSource<'v>>, Error> {
+        self.0.block("source")
+    }
+
+    /// icmp.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn icmp(&self) -> Result<BTreeMap<&'v str, SelfFwActiveIcmp<'v>>, Error> {
+        self.0.block_map("icmp")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-active/destination.
+    ///
+    /// Kind `net/self/fw-active/destination`. Access: read.
+    SelfFwActiveDestination, "net/self/fw-active/destination", Read
+}
+
+impl<'v> SelfFwActiveDestination<'v> {
+    /// address-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("address-lists")
+    }
+
+    /// port-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("port-lists")
+    }
+
+    /// addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn addresses(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SelfFwActiveDestinationAddress<'v>>, Error> {
+        self.0.block_map("addresses")
+    }
+
+    /// fqdns.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn fqdns(&self) -> Result<BTreeMap<&'v str, SelfFwActiveDestinationFqdns<'v>>, Error> {
+        self.0.block_map("fqdns")
+    }
+
+    /// geo.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn geo(&self) -> Result<BTreeMap<&'v str, SelfFwActiveDestinationGeo<'v>>, Error> {
+        self.0.block_map("geo")
+    }
+
+    /// ports.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ports(&self) -> Result<BTreeMap<&'v str, SelfFwActiveDestinationPort<'v>>, Error> {
+        self.0.block_map("ports")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-active/destination/addresses.
+    ///
+    /// Kind `net/self/fw-active/destination/addresses`. Access: read.
+    SelfFwActiveDestinationAddress, "net/self/fw-active/destination/addresses", Read
+}
+
+impl<'v> SelfFwActiveDestinationAddress<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-active/destination/fqdns.
+    ///
+    /// Kind `net/self/fw-active/destination/fqdns`. Access: read.
+    SelfFwActiveDestinationFqdns, "net/self/fw-active/destination/fqdns", Read
+}
+
+impl<'v> SelfFwActiveDestinationFqdns<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-active/destination/geo.
+    ///
+    /// Kind `net/self/fw-active/destination/geo`. Access: read.
+    SelfFwActiveDestinationGeo, "net/self/fw-active/destination/geo", Read
+}
+
+impl<'v> SelfFwActiveDestinationGeo<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-active/destination/ports.
+    ///
+    /// Kind `net/self/fw-active/destination/ports`. Access: read.
+    SelfFwActiveDestinationPort, "net/self/fw-active/destination/ports", Read
+}
+
+impl<'v> SelfFwActiveDestinationPort<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-active/icmp.
+    ///
+    /// Kind `net/self/fw-active/icmp`. Access: read.
+    SelfFwActiveIcmp, "net/self/fw-active/icmp", Read
+}
+
+impl<'v> SelfFwActiveIcmp<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-active/source.
+    ///
+    /// Kind `net/self/fw-active/source`. Access: read.
+    SelfFwActiveSource, "net/self/fw-active/source", Read
+}
+
+impl<'v> SelfFwActiveSource<'v> {
+    /// address-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("address-lists")
+    }
+
+    /// port-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("port-lists")
+    }
+
+    /// vlans.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn vlans(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("vlans")
+    }
+
+    /// addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn addresses(&self) -> Result<BTreeMap<&'v str, SelfFwActiveSourceAddress<'v>>, Error> {
+        self.0.block_map("addresses")
+    }
+
+    /// fqdns.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn fqdns(&self) -> Result<BTreeMap<&'v str, SelfFwActiveSourceFqdns<'v>>, Error> {
+        self.0.block_map("fqdns")
+    }
+
+    /// geo.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn geo(&self) -> Result<BTreeMap<&'v str, SelfFwActiveSourceGeo<'v>>, Error> {
+        self.0.block_map("geo")
+    }
+
+    /// ports.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ports(&self) -> Result<BTreeMap<&'v str, SelfFwActiveSourcePort<'v>>, Error> {
+        self.0.block_map("ports")
+    }
+
+    /// identity.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn identity(&self) -> Result<Option<SelfFwActiveSourceIdentity<'v>>, Error> {
+        self.0.block("identity")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-active/source/addresses.
+    ///
+    /// Kind `net/self/fw-active/source/addresses`. Access: read.
+    SelfFwActiveSourceAddress, "net/self/fw-active/source/addresses", Read
+}
+
+impl<'v> SelfFwActiveSourceAddress<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-active/source/fqdns.
+    ///
+    /// Kind `net/self/fw-active/source/fqdns`. Access: read.
+    SelfFwActiveSourceFqdns, "net/self/fw-active/source/fqdns", Read
+}
+
+impl<'v> SelfFwActiveSourceFqdns<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-active/source/geo.
+    ///
+    /// Kind `net/self/fw-active/source/geo`. Access: read.
+    SelfFwActiveSourceGeo, "net/self/fw-active/source/geo", Read
+}
+
+impl<'v> SelfFwActiveSourceGeo<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-active/source/identity.
+    ///
+    /// Kind `net/self/fw-active/source/identity`. Access: read.
+    SelfFwActiveSourceIdentity, "net/self/fw-active/source/identity", Read
+}
+
+impl<'v> SelfFwActiveSourceIdentity<'v> {
+    /// subscriber-groups.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscriber_groups(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SelfFwActiveSourceIdentitySubscriberGroup<'v>>, Error> {
+        self.0.block_map("subscriber-groups")
+    }
+
+    /// subscribers.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscribers(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SelfFwActiveSourceIdentitySubscriber<'v>>, Error> {
+        self.0.block_map("subscribers")
+    }
+
+    /// user-groups.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn user_groups(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SelfFwActiveSourceIdentityUserGroup<'v>>, Error> {
+        self.0.block_map("user-groups")
+    }
+
+    /// users.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn users(&self) -> Result<BTreeMap<&'v str, SelfFwActiveSourceIdentityUser<'v>>, Error> {
+        self.0.block_map("users")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-active/source/identity/subscriber-groups.
+    ///
+    /// Kind `net/self/fw-active/source/identity/subscriber-groups`. Access: read.
+    SelfFwActiveSourceIdentitySubscriberGroup, "net/self/fw-active/source/identity/subscriber-groups", Read
+}
+
+impl<'v> SelfFwActiveSourceIdentitySubscriberGroup<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-active/source/identity/subscribers.
+    ///
+    /// Kind `net/self/fw-active/source/identity/subscribers`. Access: read.
+    SelfFwActiveSourceIdentitySubscriber, "net/self/fw-active/source/identity/subscribers", Read
+}
+
+impl<'v> SelfFwActiveSourceIdentitySubscriber<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-active/source/identity/user-groups.
+    ///
+    /// Kind `net/self/fw-active/source/identity/user-groups`. Access: read.
+    SelfFwActiveSourceIdentityUserGroup, "net/self/fw-active/source/identity/user-groups", Read
+}
+
+impl<'v> SelfFwActiveSourceIdentityUserGroup<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-active/source/identity/users.
+    ///
+    /// Kind `net/self/fw-active/source/identity/users`. Access: read.
+    SelfFwActiveSourceIdentityUser, "net/self/fw-active/source/identity/users", Read
+}
+
+impl<'v> SelfFwActiveSourceIdentityUser<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-active/source/ports.
+    ///
+    /// Kind `net/self/fw-active/source/ports`. Access: read.
+    SelfFwActiveSourcePort, "net/self/fw-active/source/ports", Read
+}
+
+impl<'v> SelfFwActiveSourcePort<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
 }
 
 read_kind! {
@@ -7910,6 +13643,608 @@ impl<'v> SelfFwEnforcedPolicyRule<'v> {
     pub fn virtual_server(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("virtual-server")
     }
+
+    /// destination.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn destination(&self) -> Result<Option<SelfFwEnforcedPolicyRuleDestination<'v>>, Error> {
+        self.0.block("destination")
+    }
+
+    /// source.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source(&self) -> Result<Option<SelfFwEnforcedPolicyRuleSource<'v>>, Error> {
+        self.0.block("source")
+    }
+
+    /// icmp.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn icmp(&self) -> Result<BTreeMap<&'v str, SelfFwEnforcedPolicyRuleIcmp<'v>>, Error> {
+        self.0.block_map("icmp")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-enforced-policy-rules/destination.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/destination`. Access: read.
+    SelfFwEnforcedPolicyRuleDestination, "net/self/fw-enforced-policy-rules/destination", Read
+}
+
+impl<'v> SelfFwEnforcedPolicyRuleDestination<'v> {
+    /// address-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("address-lists")
+    }
+
+    /// port-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("port-lists")
+    }
+
+    /// addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn addresses(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SelfFwEnforcedPolicyRuleDestinationAddress<'v>>, Error> {
+        self.0.block_map("addresses")
+    }
+
+    /// fqdns.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn fqdns(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SelfFwEnforcedPolicyRuleDestinationFqdns<'v>>, Error> {
+        self.0.block_map("fqdns")
+    }
+
+    /// geo.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn geo(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SelfFwEnforcedPolicyRuleDestinationGeo<'v>>, Error> {
+        self.0.block_map("geo")
+    }
+
+    /// ports.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ports(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SelfFwEnforcedPolicyRuleDestinationPort<'v>>, Error> {
+        self.0.block_map("ports")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-enforced-policy-rules/destination/addresses.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/destination/addresses`. Access: read.
+    SelfFwEnforcedPolicyRuleDestinationAddress, "net/self/fw-enforced-policy-rules/destination/addresses", Read
+}
+
+impl<'v> SelfFwEnforcedPolicyRuleDestinationAddress<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-enforced-policy-rules/destination/fqdns.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/destination/fqdns`. Access: read.
+    SelfFwEnforcedPolicyRuleDestinationFqdns, "net/self/fw-enforced-policy-rules/destination/fqdns", Read
+}
+
+impl<'v> SelfFwEnforcedPolicyRuleDestinationFqdns<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-enforced-policy-rules/destination/geo.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/destination/geo`. Access: read.
+    SelfFwEnforcedPolicyRuleDestinationGeo, "net/self/fw-enforced-policy-rules/destination/geo", Read
+}
+
+impl<'v> SelfFwEnforcedPolicyRuleDestinationGeo<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-enforced-policy-rules/destination/ports.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/destination/ports`. Access: read.
+    SelfFwEnforcedPolicyRuleDestinationPort, "net/self/fw-enforced-policy-rules/destination/ports", Read
+}
+
+impl<'v> SelfFwEnforcedPolicyRuleDestinationPort<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-enforced-policy-rules/icmp.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/icmp`. Access: read.
+    SelfFwEnforcedPolicyRuleIcmp, "net/self/fw-enforced-policy-rules/icmp", Read
+}
+
+impl<'v> SelfFwEnforcedPolicyRuleIcmp<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-enforced-policy-rules/source.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/source`. Access: read.
+    SelfFwEnforcedPolicyRuleSource, "net/self/fw-enforced-policy-rules/source", Read
+}
+
+impl<'v> SelfFwEnforcedPolicyRuleSource<'v> {
+    /// address-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("address-lists")
+    }
+
+    /// port-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("port-lists")
+    }
+
+    /// vlans.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn vlans(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("vlans")
+    }
+
+    /// addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn addresses(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SelfFwEnforcedPolicyRuleSourceAddress<'v>>, Error> {
+        self.0.block_map("addresses")
+    }
+
+    /// fqdns.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn fqdns(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SelfFwEnforcedPolicyRuleSourceFqdns<'v>>, Error> {
+        self.0.block_map("fqdns")
+    }
+
+    /// geo.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn geo(&self) -> Result<BTreeMap<&'v str, SelfFwEnforcedPolicyRuleSourceGeo<'v>>, Error> {
+        self.0.block_map("geo")
+    }
+
+    /// ports.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ports(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SelfFwEnforcedPolicyRuleSourcePort<'v>>, Error> {
+        self.0.block_map("ports")
+    }
+
+    /// identity.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn identity(&self) -> Result<Option<SelfFwEnforcedPolicyRuleSourceIdentity<'v>>, Error> {
+        self.0.block("identity")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-enforced-policy-rules/source/addresses.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/source/addresses`. Access: read.
+    SelfFwEnforcedPolicyRuleSourceAddress, "net/self/fw-enforced-policy-rules/source/addresses", Read
+}
+
+impl<'v> SelfFwEnforcedPolicyRuleSourceAddress<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-enforced-policy-rules/source/fqdns.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/source/fqdns`. Access: read.
+    SelfFwEnforcedPolicyRuleSourceFqdns, "net/self/fw-enforced-policy-rules/source/fqdns", Read
+}
+
+impl<'v> SelfFwEnforcedPolicyRuleSourceFqdns<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-enforced-policy-rules/source/geo.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/source/geo`. Access: read.
+    SelfFwEnforcedPolicyRuleSourceGeo, "net/self/fw-enforced-policy-rules/source/geo", Read
+}
+
+impl<'v> SelfFwEnforcedPolicyRuleSourceGeo<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-enforced-policy-rules/source/identity.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/source/identity`. Access: read.
+    SelfFwEnforcedPolicyRuleSourceIdentity, "net/self/fw-enforced-policy-rules/source/identity", Read
+}
+
+impl<'v> SelfFwEnforcedPolicyRuleSourceIdentity<'v> {
+    /// subscriber-groups.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscriber_groups(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup<'v>>, Error>
+    {
+        self.0.block_map("subscriber-groups")
+    }
+
+    /// subscribers.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscribers(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SelfFwEnforcedPolicyRuleSourceIdentitySubscriber<'v>>, Error>
+    {
+        self.0.block_map("subscribers")
+    }
+
+    /// user-groups.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn user_groups(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SelfFwEnforcedPolicyRuleSourceIdentityUserGroup<'v>>, Error> {
+        self.0.block_map("user-groups")
+    }
+
+    /// users.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn users(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SelfFwEnforcedPolicyRuleSourceIdentityUser<'v>>, Error> {
+        self.0.block_map("users")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-enforced-policy-rules/source/identity/subscriber-groups.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/source/identity/subscriber-groups`. Access: read.
+    SelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup, "net/self/fw-enforced-policy-rules/source/identity/subscriber-groups", Read
+}
+
+impl<'v> SelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-enforced-policy-rules/source/identity/subscribers.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/source/identity/subscribers`. Access: read.
+    SelfFwEnforcedPolicyRuleSourceIdentitySubscriber, "net/self/fw-enforced-policy-rules/source/identity/subscribers", Read
+}
+
+impl<'v> SelfFwEnforcedPolicyRuleSourceIdentitySubscriber<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-enforced-policy-rules/source/identity/user-groups.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/source/identity/user-groups`. Access: read.
+    SelfFwEnforcedPolicyRuleSourceIdentityUserGroup, "net/self/fw-enforced-policy-rules/source/identity/user-groups", Read
+}
+
+impl<'v> SelfFwEnforcedPolicyRuleSourceIdentityUserGroup<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-enforced-policy-rules/source/identity/users.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/source/identity/users`. Access: read.
+    SelfFwEnforcedPolicyRuleSourceIdentityUser, "net/self/fw-enforced-policy-rules/source/identity/users", Read
+}
+
+impl<'v> SelfFwEnforcedPolicyRuleSourceIdentityUser<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-enforced-policy-rules/source/ports.
+    ///
+    /// Kind `net/self/fw-enforced-policy-rules/source/ports`. Access: read.
+    SelfFwEnforcedPolicyRuleSourcePort, "net/self/fw-enforced-policy-rules/source/ports", Read
+}
+
+impl<'v> SelfFwEnforcedPolicyRuleSourcePort<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
 }
 
 read_kind! {
@@ -8040,6 +14375,603 @@ impl<'v> SelfFwStagedPolicyRule<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn virtual_server(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("virtual-server")
+    }
+
+    /// destination.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn destination(&self) -> Result<Option<SelfFwStagedPolicyRuleDestination<'v>>, Error> {
+        self.0.block("destination")
+    }
+
+    /// source.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source(&self) -> Result<Option<SelfFwStagedPolicyRuleSource<'v>>, Error> {
+        self.0.block("source")
+    }
+
+    /// icmp.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn icmp(&self) -> Result<BTreeMap<&'v str, SelfFwStagedPolicyRuleIcmp<'v>>, Error> {
+        self.0.block_map("icmp")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-staged-policy-rules/destination.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/destination`. Access: read.
+    SelfFwStagedPolicyRuleDestination, "net/self/fw-staged-policy-rules/destination", Read
+}
+
+impl<'v> SelfFwStagedPolicyRuleDestination<'v> {
+    /// address-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("address-lists")
+    }
+
+    /// port-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("port-lists")
+    }
+
+    /// addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn addresses(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SelfFwStagedPolicyRuleDestinationAddress<'v>>, Error> {
+        self.0.block_map("addresses")
+    }
+
+    /// fqdns.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn fqdns(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SelfFwStagedPolicyRuleDestinationFqdns<'v>>, Error> {
+        self.0.block_map("fqdns")
+    }
+
+    /// geo.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn geo(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SelfFwStagedPolicyRuleDestinationGeo<'v>>, Error> {
+        self.0.block_map("geo")
+    }
+
+    /// ports.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ports(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SelfFwStagedPolicyRuleDestinationPort<'v>>, Error> {
+        self.0.block_map("ports")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-staged-policy-rules/destination/addresses.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/destination/addresses`. Access: read.
+    SelfFwStagedPolicyRuleDestinationAddress, "net/self/fw-staged-policy-rules/destination/addresses", Read
+}
+
+impl<'v> SelfFwStagedPolicyRuleDestinationAddress<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-staged-policy-rules/destination/fqdns.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/destination/fqdns`. Access: read.
+    SelfFwStagedPolicyRuleDestinationFqdns, "net/self/fw-staged-policy-rules/destination/fqdns", Read
+}
+
+impl<'v> SelfFwStagedPolicyRuleDestinationFqdns<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-staged-policy-rules/destination/geo.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/destination/geo`. Access: read.
+    SelfFwStagedPolicyRuleDestinationGeo, "net/self/fw-staged-policy-rules/destination/geo", Read
+}
+
+impl<'v> SelfFwStagedPolicyRuleDestinationGeo<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-staged-policy-rules/destination/ports.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/destination/ports`. Access: read.
+    SelfFwStagedPolicyRuleDestinationPort, "net/self/fw-staged-policy-rules/destination/ports", Read
+}
+
+impl<'v> SelfFwStagedPolicyRuleDestinationPort<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-staged-policy-rules/icmp.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/icmp`. Access: read.
+    SelfFwStagedPolicyRuleIcmp, "net/self/fw-staged-policy-rules/icmp", Read
+}
+
+impl<'v> SelfFwStagedPolicyRuleIcmp<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-staged-policy-rules/source.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/source`. Access: read.
+    SelfFwStagedPolicyRuleSource, "net/self/fw-staged-policy-rules/source", Read
+}
+
+impl<'v> SelfFwStagedPolicyRuleSource<'v> {
+    /// address-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("address-lists")
+    }
+
+    /// port-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("port-lists")
+    }
+
+    /// vlans.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn vlans(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("vlans")
+    }
+
+    /// addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn addresses(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SelfFwStagedPolicyRuleSourceAddress<'v>>, Error> {
+        self.0.block_map("addresses")
+    }
+
+    /// fqdns.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn fqdns(&self) -> Result<BTreeMap<&'v str, SelfFwStagedPolicyRuleSourceFqdns<'v>>, Error> {
+        self.0.block_map("fqdns")
+    }
+
+    /// geo.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn geo(&self) -> Result<BTreeMap<&'v str, SelfFwStagedPolicyRuleSourceGeo<'v>>, Error> {
+        self.0.block_map("geo")
+    }
+
+    /// ports.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ports(&self) -> Result<BTreeMap<&'v str, SelfFwStagedPolicyRuleSourcePort<'v>>, Error> {
+        self.0.block_map("ports")
+    }
+
+    /// identity.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn identity(&self) -> Result<Option<SelfFwStagedPolicyRuleSourceIdentity<'v>>, Error> {
+        self.0.block("identity")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-staged-policy-rules/source/addresses.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/source/addresses`. Access: read.
+    SelfFwStagedPolicyRuleSourceAddress, "net/self/fw-staged-policy-rules/source/addresses", Read
+}
+
+impl<'v> SelfFwStagedPolicyRuleSourceAddress<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-staged-policy-rules/source/fqdns.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/source/fqdns`. Access: read.
+    SelfFwStagedPolicyRuleSourceFqdns, "net/self/fw-staged-policy-rules/source/fqdns", Read
+}
+
+impl<'v> SelfFwStagedPolicyRuleSourceFqdns<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-staged-policy-rules/source/geo.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/source/geo`. Access: read.
+    SelfFwStagedPolicyRuleSourceGeo, "net/self/fw-staged-policy-rules/source/geo", Read
+}
+
+impl<'v> SelfFwStagedPolicyRuleSourceGeo<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-staged-policy-rules/source/identity.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/source/identity`. Access: read.
+    SelfFwStagedPolicyRuleSourceIdentity, "net/self/fw-staged-policy-rules/source/identity", Read
+}
+
+impl<'v> SelfFwStagedPolicyRuleSourceIdentity<'v> {
+    /// subscriber-groups.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscriber_groups(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SelfFwStagedPolicyRuleSourceIdentitySubscriberGroup<'v>>, Error>
+    {
+        self.0.block_map("subscriber-groups")
+    }
+
+    /// subscribers.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscribers(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SelfFwStagedPolicyRuleSourceIdentitySubscriber<'v>>, Error> {
+        self.0.block_map("subscribers")
+    }
+
+    /// user-groups.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn user_groups(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SelfFwStagedPolicyRuleSourceIdentityUserGroup<'v>>, Error> {
+        self.0.block_map("user-groups")
+    }
+
+    /// users.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn users(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SelfFwStagedPolicyRuleSourceIdentityUser<'v>>, Error> {
+        self.0.block_map("users")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-staged-policy-rules/source/identity/subscriber-groups.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/source/identity/subscriber-groups`. Access: read.
+    SelfFwStagedPolicyRuleSourceIdentitySubscriberGroup, "net/self/fw-staged-policy-rules/source/identity/subscriber-groups", Read
+}
+
+impl<'v> SelfFwStagedPolicyRuleSourceIdentitySubscriberGroup<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-staged-policy-rules/source/identity/subscribers.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/source/identity/subscribers`. Access: read.
+    SelfFwStagedPolicyRuleSourceIdentitySubscriber, "net/self/fw-staged-policy-rules/source/identity/subscribers", Read
+}
+
+impl<'v> SelfFwStagedPolicyRuleSourceIdentitySubscriber<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-staged-policy-rules/source/identity/user-groups.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/source/identity/user-groups`. Access: read.
+    SelfFwStagedPolicyRuleSourceIdentityUserGroup, "net/self/fw-staged-policy-rules/source/identity/user-groups", Read
+}
+
+impl<'v> SelfFwStagedPolicyRuleSourceIdentityUserGroup<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-staged-policy-rules/source/identity/users.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/source/identity/users`. Access: read.
+    SelfFwStagedPolicyRuleSourceIdentityUser, "net/self/fw-staged-policy-rules/source/identity/users", Read
+}
+
+impl<'v> SelfFwStagedPolicyRuleSourceIdentityUser<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// net/self/fw-staged-policy-rules/source/ports.
+    ///
+    /// Kind `net/self/fw-staged-policy-rules/source/ports`. Access: read.
+    SelfFwStagedPolicyRuleSourcePort, "net/self/fw-staged-policy-rules/source/ports", Read
+}
+
+impl<'v> SelfFwStagedPolicyRuleSourcePort<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
     }
 }
 
@@ -8565,6 +15497,22 @@ impl<'v> Stp<'v> {
     pub fn vlans(&self) -> Result<Links<'v, Vlan<'v>>, Error> {
         self.0.links("vlans")
     }
+
+    /// interfaces.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn interfaces(&self) -> Result<BTreeMap<&'v str, StpInterface<'v>>, Error> {
+        self.0.block_map("interfaces")
+    }
+
+    /// trunks.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn trunks(&self) -> Result<BTreeMap<&'v str, StpTrunk<'v>>, Error> {
+        self.0.block_map("trunks")
+    }
 }
 
 read_kind! {
@@ -8660,6 +15608,124 @@ words! {
 }
 
 read_kind! {
+    /// net/stp/interfaces.
+    ///
+    /// Kind `net/stp/interfaces`. Access: read.
+    StpInterface, "net/stp/interfaces", Read
+}
+
+impl<'v> StpInterface<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// external-path-cost. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn external_path_cost(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("external-path-cost")
+    }
+
+    /// internal-path-cost. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn internal_path_cost(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("internal-path-cost")
+    }
+
+    /// priority. Default: `128`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("priority")
+    }
+
+    /// type. Default: `interface`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("type")
+    }
+}
+
+read_kind! {
+    /// net/stp/trunks.
+    ///
+    /// Kind `net/stp/trunks`. Access: read.
+    StpTrunk, "net/stp/trunks", Read
+}
+
+impl<'v> StpTrunk<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// external-path-cost. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn external_path_cost(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("external-path-cost")
+    }
+
+    /// internal-path-cost. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn internal_path_cost(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("internal-path-cost")
+    }
+
+    /// priority. Default: `128`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("priority")
+    }
+
+    /// type. Default: `interface`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("type")
+    }
+}
+
+read_kind! {
     /// net/timer-policy.
     ///
     /// Kind `net/timer-policy`. Access: read.
@@ -8709,6 +15775,72 @@ impl<'v> TimerPolicy<'v> {
     /// The source does not give it, or the load did not read this object.
     pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
+    }
+
+    /// rules.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn rules(&self) -> Result<BTreeMap<&'v str, TimerPolicyRule<'v>>, Error> {
+        self.0.block_map("rules")
+    }
+}
+
+read_kind! {
+    /// net/timer-policy/rules.
+    ///
+    /// Kind `net/timer-policy/rules`. Access: read.
+    TimerPolicyRule, "net/timer-policy/rules", Read
+}
+
+impl<'v> TimerPolicyRule<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// ip-protocol. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ip_protocol(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ip-protocol")
+    }
+
+    /// destination-ports.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn destination_ports(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("destination-ports")
+    }
+
+    /// timers.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn timers(&self) -> Result<BTreeMap<&'v str, TimerPolicyRuleTimer<'v>>, Error> {
+        self.0.block_map("timers")
+    }
+}
+
+read_kind! {
+    /// net/timer-policy/rules/timers.
+    ///
+    /// Kind `net/timer-policy/rules/timers`. Access: read.
+    TimerPolicyRuleTimer, "net/timer-policy/rules/timers", Read
+}
+
+impl<'v> TimerPolicyRuleTimer<'v> {
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
     }
 }
 
@@ -10962,6 +18094,14 @@ impl<'v> Vlan<'v> {
     pub fn nti(&self) -> Result<Option<i64>, Error> {
         self.0.integer("nti")
     }
+
+    /// sflow.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sflow(&self) -> Result<Option<VlanSflow<'v>>, Error> {
+        self.0.block("sflow")
+    }
 }
 
 words! {
@@ -11264,6 +18404,47 @@ words! {
         Customer = "customer",
         Double = "double",
         None = "none",
+    }
+}
+
+read_kind! {
+    /// net/vlan/sflow.
+    ///
+    /// Kind `net/vlan/sflow`. Access: read.
+    VlanSflow, "net/vlan/sflow", Read
+}
+
+impl VlanSflow<'_> {
+    /// poll-interval. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn poll_interval(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("poll-interval")
+    }
+
+    /// poll-interval-global. Default: `yes`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn poll_interval_global(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("poll-interval-global")
+    }
+
+    /// sampling-rate. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sampling_rate(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("sampling-rate")
+    }
+
+    /// sampling-rate-global. Default: `yes`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sampling_rate_global(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("sampling-rate-global")
     }
 }
 

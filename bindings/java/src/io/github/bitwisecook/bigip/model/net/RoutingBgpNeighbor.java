@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -278,5 +279,49 @@ public final class RoutingBgpNeighbor extends TypedObject implements Named<Routi
      */
     public Optional<Link<Vlan>> vlanLink() {
         return readLink("vlan", Vlan.class);
+    }
+
+    /**
+     * address-family.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, RoutingBgpNeighborAddressFamily> addressFamily() {
+        return readParts("address-family", RoutingBgpNeighborAddressFamily.class);
+    }
+
+    /**
+     * capability.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RoutingBgpNeighborCapability> capability() {
+        return readBlock("capability", RoutingBgpNeighborCapability.class);
+    }
+
+    /**
+     * capability-negotiate.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RoutingBgpNeighborCapabilityNegotiate> capabilityNegotiate() {
+        return readBlock("capability-negotiate", RoutingBgpNeighborCapabilityNegotiate.class);
+    }
+
+    /**
+     * graceful-shutdown.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RoutingBgpNeighborGracefulShutdown> gracefulShutdown() {
+        return readBlock("graceful-shutdown", RoutingBgpNeighborGracefulShutdown.class);
     }
 }

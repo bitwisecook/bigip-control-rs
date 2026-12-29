@@ -362,6 +362,16 @@ impl<'v> AfmSweeperScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<AfmSweeperScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -372,6 +382,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/afm-sweeper/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/afm-sweeper/scheduled-report/multi-leveled-report`. Access: read.
+    AfmSweeperScheduledReportMultiLeveledReport, "analytics/afm-sweeper/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> AfmSweeperScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -465,6 +524,65 @@ impl<'v> ApmApiProtectionScheduledReport<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<ApmApiProtectionScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
+}
+
+read_kind! {
+    /// analytics/apm-api-protection/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/apm-api-protection/scheduled-report/multi-leveled-report`. Access: read.
+    ApmApiProtectionScheduledReportMultiLeveledReport, "analytics/apm-api-protection/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> ApmApiProtectionScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -807,6 +925,17 @@ impl<'v> ApplicationSecurityAnomaliesScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport<'v>>, Error>
+    {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -817,6 +946,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/application-security-anomalies/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/application-security-anomalies/scheduled-report/multi-leveled-report`. Access: read.
+    ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport, "analytics/application-security-anomalies/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -1318,6 +1496,17 @@ impl<'v> ApplicationSecurityNetworkScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<ApplicationSecurityNetworkScheduledReportMultiLeveledReport<'v>>, Error>
+    {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -1328,6 +1517,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/application-security-network/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/application-security-network/scheduled-report/multi-leveled-report`. Access: read.
+    ApplicationSecurityNetworkScheduledReportMultiLeveledReport, "analytics/application-security-network/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> ApplicationSecurityNetworkScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -1679,6 +1917,16 @@ impl<'v> ApplicationSecurityScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<ApplicationSecurityScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -1689,6 +1937,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/application-security/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/application-security/scheduled-report/multi-leveled-report`. Access: read.
+    ApplicationSecurityScheduledReportMultiLeveledReport, "analytics/application-security/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> ApplicationSecurityScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -2025,6 +2322,16 @@ impl<'v> AsmBypassScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<AsmBypassScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -2035,6 +2342,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/asm-bypass/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/asm-bypass/scheduled-report/multi-leveled-report`. Access: read.
+    AsmBypassScheduledReportMultiLeveledReport, "analytics/asm-bypass/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> AsmBypassScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -2370,6 +2726,16 @@ impl<'v> AsmCpuScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<AsmCpuScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -2380,6 +2746,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/asm-cpu/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/asm-cpu/scheduled-report/multi-leveled-report`. Access: read.
+    AsmCpuScheduledReportMultiLeveledReport, "analytics/asm-cpu/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> AsmCpuScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -3007,6 +3422,16 @@ impl<'v> AsmMemoryScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<AsmMemoryScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -3017,6 +3442,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/asm-memory/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/asm-memory/scheduled-report/multi-leveled-report`. Access: read.
+    AsmMemoryScheduledReportMultiLeveledReport, "analytics/asm-memory/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> AsmMemoryScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -3288,6 +3762,22 @@ impl<'v> AsmViolationReport<'v> {
     pub fn view_by(&self) -> Result<Option<AsmViolationReportViewBy>, Error> {
         self.0.word("view-by")
     }
+
+    /// drilldown.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn drilldown(&self) -> Result<BTreeMap<&'v str, AsmViolationReportDrilldown<'v>>, Error> {
+        self.0.block_map("drilldown")
+    }
+
+    /// order-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order_by(&self) -> Result<BTreeMap<&'v str, AsmViolationReportOrderBy<'v>>, Error> {
+        self.0.block_map("order-by")
+    }
 }
 
 words! {
@@ -3321,6 +3811,89 @@ words! {
         ViolationRating = "violation-rating",
         Virtual = "virtual",
         Virus = "virus",
+    }
+}
+
+read_kind! {
+    /// analytics/asm-violation/report/drilldown.
+    ///
+    /// Kind `analytics/asm-violation/report/drilldown`. Access: read.
+    AsmViolationReportDrilldown, "analytics/asm-violation/report/drilldown", Read
+}
+
+impl<'v> AsmViolationReportDrilldown<'v> {
+    /// entity.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn entity(&self) -> Result<Option<AsmViolationReportDrilldownEntity>, Error> {
+        self.0.word("entity")
+    }
+
+    /// values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn values(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("values")
+    }
+}
+
+words! {
+    /// The words of `entity` of `analytics/asm-violation/report/drilldown`.
+    AsmViolationReportDrilldownEntity {
+        Application = "application",
+        AttackType = "attack-type",
+        Microservice = "microservice",
+        Policy = "policy",
+        Protocol = "protocol",
+        RequestType = "request-type",
+        Severity = "severity",
+        Violation = "violation",
+        ViolationRating = "violation-rating",
+        Virtual = "virtual",
+        Virus = "virus",
+    }
+}
+
+read_kind! {
+    /// analytics/asm-violation/report/order-by.
+    ///
+    /// Kind `analytics/asm-violation/report/order-by`. Access: read.
+    AsmViolationReportOrderBy, "analytics/asm-violation/report/order-by", Read
+}
+
+impl AsmViolationReportOrderBy<'_> {
+    /// measure.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measure(&self) -> Result<Option<AsmViolationReportOrderByMeasure>, Error> {
+        self.0.word("measure")
+    }
+
+    /// sort-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sort_type(&self) -> Result<Option<AsmViolationReportOrderBySortType>, Error> {
+        self.0.word("sort-type")
+    }
+}
+
+words! {
+    /// The words of `measure` of `analytics/asm-violation/report/order-by`.
+    AsmViolationReportOrderByMeasure {
+        Occurrences = "occurrences",
+        Requests = "requests",
+    }
+}
+
+words! {
+    /// The words of `sort-type` of `analytics/asm-violation/report/order-by`.
+    AsmViolationReportOrderBySortType {
+        Asc = "asc",
+        Desc = "desc",
     }
 }
 
@@ -3417,6 +3990,26 @@ impl<'v> AsmViolationScheduledReport<'v> {
     pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
     }
+
+    /// email-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(
+        &self,
+    ) -> Result<BTreeMap<&'v str, AsmViolationScheduledReportEmailAddress<'v>>, Error> {
+        self.0.block_map("email-addresses")
+    }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<AsmViolationScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -3427,6 +4020,85 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/asm-violation/scheduled-report/email-addresses.
+    ///
+    /// Kind `analytics/asm-violation/scheduled-report/email-addresses`. Access: read.
+    AsmViolationScheduledReportEmailAddress, "analytics/asm-violation/scheduled-report/email-addresses", Read
+}
+
+impl<'v> AsmViolationScheduledReportEmailAddress<'v> {
+    /// email-address.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_address(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("email-address")
+    }
+}
+
+read_kind! {
+    /// analytics/asm-violation/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/asm-violation/scheduled-report/multi-leveled-report`. Access: read.
+    AsmViolationScheduledReportMultiLeveledReport, "analytics/asm-violation/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> AsmViolationScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(
+        &self,
+    ) -> Result<Option<AsmViolationScheduledReportMultiLeveledReportTimeDiff>, Error> {
+        self.0.word("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `time-diff` of `analytics/asm-violation/scheduled-report/multi-leveled-report`.
+    AsmViolationScheduledReportMultiLeveledReportTimeDiff {
+        LastHour = "last-hour",
+        LastDay = "last-day",
+        LastWeek = "last-week",
+        LastMonth = "last-month",
+        LastYear = "last-year",
     }
 }
 
@@ -3543,6 +4215,24 @@ impl<'v> BotDefenseEventReport<'v> {
     pub fn view_by(&self) -> Result<Option<BotDefenseEventReportViewBy>, Error> {
         self.0.word("view-by")
     }
+
+    /// drilldown.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn drilldown(
+        &self,
+    ) -> Result<BTreeMap<&'v str, BotDefenseEventReportDrilldown<'v>>, Error> {
+        self.0.block_map("drilldown")
+    }
+
+    /// order-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order_by(&self) -> Result<BTreeMap<&'v str, BotDefenseEventReportOrderBy<'v>>, Error> {
+        self.0.block_map("order-by")
+    }
 }
 
 words! {
@@ -3576,6 +4266,82 @@ words! {
         Virtual = "virtual",
         MicroServiceName = "micro-service-name",
         MobileAppName = "mobile-app-name",
+    }
+}
+
+read_kind! {
+    /// analytics/bot-defense-event/report/drilldown.
+    ///
+    /// Kind `analytics/bot-defense-event/report/drilldown`. Access: read.
+    BotDefenseEventReportDrilldown, "analytics/bot-defense-event/report/drilldown", Read
+}
+
+impl<'v> BotDefenseEventReportDrilldown<'v> {
+    /// entity.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn entity(&self) -> Result<Option<BotDefenseEventReportDrilldownEntity>, Error> {
+        self.0.word("entity")
+    }
+
+    /// values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn values(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("values")
+    }
+}
+
+words! {
+    /// The words of `entity` of `analytics/bot-defense-event/report/drilldown`.
+    BotDefenseEventReportDrilldownEntity {
+        BotCategory = "bot-category",
+        BotClassification = "bot-classification",
+        ImpliedMitigationAction = "implied-mitigation-action",
+        MicroServiceType = "micro-service-type",
+        MobileAppEmulationMode = "mobile-app-emulation-mode",
+        MobileAppJailbroken = "mobile-app-jailbroken",
+        MobileAppVersion = "mobile-app-version",
+        MobileIsHumanBehavior = "mobile-is-human-behavior",
+        ProfileObject = "profile",
+        Virtual = "virtual",
+        MicroServiceName = "micro-service-name",
+        MobileAppName = "mobile-app-name",
+    }
+}
+
+read_kind! {
+    /// analytics/bot-defense-event/report/order-by.
+    ///
+    /// Kind `analytics/bot-defense-event/report/order-by`. Access: read.
+    BotDefenseEventReportOrderBy, "analytics/bot-defense-event/report/order-by", Read
+}
+
+impl<'v> BotDefenseEventReportOrderBy<'v> {
+    /// measure.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("measure")
+    }
+
+    /// sort-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sort_type(&self) -> Result<Option<BotDefenseEventReportOrderBySortType>, Error> {
+        self.0.word("sort-type")
+    }
+}
+
+words! {
+    /// The words of `sort-type` of `analytics/bot-defense-event/report/order-by`.
+    BotDefenseEventReportOrderBySortType {
+        Asc = "asc",
+        Desc = "desc",
     }
 }
 
@@ -3650,6 +4416,22 @@ impl<'v> CpuPerVipReport<'v> {
     pub fn view_by(&self) -> Result<Option<CpuPerVipReportViewBy>, Error> {
         self.0.word("view-by")
     }
+
+    /// drilldown.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn drilldown(&self) -> Result<BTreeMap<&'v str, CpuPerVipReportDrilldown<'v>>, Error> {
+        self.0.block_map("drilldown")
+    }
+
+    /// order-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order_by(&self) -> Result<BTreeMap<&'v str, CpuPerVipReportOrderBy<'v>>, Error> {
+        self.0.block_map("order-by")
+    }
 }
 
 words! {
@@ -3675,6 +4457,81 @@ words! {
     CpuPerVipReportViewBy {
         Slot = "slot",
         Virtual = "virtual",
+    }
+}
+
+read_kind! {
+    /// analytics/cpu-per-vip/report/drilldown.
+    ///
+    /// Kind `analytics/cpu-per-vip/report/drilldown`. Access: read.
+    CpuPerVipReportDrilldown, "analytics/cpu-per-vip/report/drilldown", Read
+}
+
+impl<'v> CpuPerVipReportDrilldown<'v> {
+    /// entity.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn entity(&self) -> Result<Option<CpuPerVipReportDrilldownEntity>, Error> {
+        self.0.word("entity")
+    }
+
+    /// values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn values(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("values")
+    }
+}
+
+words! {
+    /// The words of `entity` of `analytics/cpu-per-vip/report/drilldown`.
+    CpuPerVipReportDrilldownEntity {
+        Slot = "slot",
+        Virtual = "virtual",
+    }
+}
+
+read_kind! {
+    /// analytics/cpu-per-vip/report/order-by.
+    ///
+    /// Kind `analytics/cpu-per-vip/report/order-by`. Access: read.
+    CpuPerVipReportOrderBy, "analytics/cpu-per-vip/report/order-by", Read
+}
+
+impl CpuPerVipReportOrderBy<'_> {
+    /// measure.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measure(&self) -> Result<Option<CpuPerVipReportOrderByMeasure>, Error> {
+        self.0.word("measure")
+    }
+
+    /// sort-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sort_type(&self) -> Result<Option<CpuPerVipReportOrderBySortType>, Error> {
+        self.0.word("sort-type")
+    }
+}
+
+words! {
+    /// The words of `measure` of `analytics/cpu-per-vip/report/order-by`.
+    CpuPerVipReportOrderByMeasure {
+        Avg1min = "avg-1min",
+        Avg5min = "avg-5min",
+        Avg5sec = "avg-5sec",
+    }
+}
+
+words! {
+    /// The words of `sort-type` of `analytics/cpu-per-vip/report/order-by`.
+    CpuPerVipReportOrderBySortType {
+        Asc = "asc",
+        Desc = "desc",
     }
 }
 
@@ -4011,6 +4868,16 @@ impl<'v> CpuScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<CpuScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -4021,6 +4888,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/cpu/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/cpu/scheduled-report/multi-leveled-report`. Access: read.
+    CpuScheduledReportMultiLeveledReport, "analytics/cpu/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> CpuScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -4095,6 +5011,22 @@ impl<'v> DeviceTrafficReport<'v> {
     pub fn view_by(&self) -> Result<Option<DeviceTrafficReportViewBy>, Error> {
         self.0.word("view-by")
     }
+
+    /// drilldown.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn drilldown(&self) -> Result<BTreeMap<&'v str, DeviceTrafficReportDrilldown<'v>>, Error> {
+        self.0.block_map("drilldown")
+    }
+
+    /// order-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order_by(&self) -> Result<BTreeMap<&'v str, DeviceTrafficReportOrderBy<'v>>, Error> {
+        self.0.block_map("order-by")
+    }
 }
 
 words! {
@@ -4132,6 +5064,93 @@ words! {
     DeviceTrafficReportViewBy {
         CpuNum = "cpu-num",
         SlotId = "slot-id",
+    }
+}
+
+read_kind! {
+    /// analytics/device-traffic/report/drilldown.
+    ///
+    /// Kind `analytics/device-traffic/report/drilldown`. Access: read.
+    DeviceTrafficReportDrilldown, "analytics/device-traffic/report/drilldown", Read
+}
+
+impl<'v> DeviceTrafficReportDrilldown<'v> {
+    /// entity.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn entity(&self) -> Result<Option<DeviceTrafficReportDrilldownEntity>, Error> {
+        self.0.word("entity")
+    }
+
+    /// values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn values(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("values")
+    }
+}
+
+words! {
+    /// The words of `entity` of `analytics/device-traffic/report/drilldown`.
+    DeviceTrafficReportDrilldownEntity {
+        CpuNum = "cpu-num",
+        SlotId = "slot-id",
+    }
+}
+
+read_kind! {
+    /// analytics/device-traffic/report/order-by.
+    ///
+    /// Kind `analytics/device-traffic/report/order-by`. Access: read.
+    DeviceTrafficReportOrderBy, "analytics/device-traffic/report/order-by", Read
+}
+
+impl DeviceTrafficReportOrderBy<'_> {
+    /// measure.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measure(&self) -> Result<Option<DeviceTrafficReportOrderByMeasure>, Error> {
+        self.0.word("measure")
+    }
+
+    /// sort-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sort_type(&self) -> Result<Option<DeviceTrafficReportOrderBySortType>, Error> {
+        self.0.word("sort-type")
+    }
+}
+
+words! {
+    /// The words of `measure` of `analytics/device-traffic/report/order-by`.
+    DeviceTrafficReportOrderByMeasure {
+        AvgClientConcurrentConnections = "avg-client-concurrent-connections",
+        AvgServerConcurrentConnections = "avg-server-concurrent-connections",
+        ClientBitsIn = "client-bits-in",
+        ClientBitsOut = "client-bits-out",
+        ClientConnections = "client-connections",
+        ClientPacketsIn = "client-packets-in",
+        ClientPacketsOut = "client-packets-out",
+        MaxClientConcurrentConnections = "max-client-concurrent-connections",
+        MaxServerConcurrentConnections = "max-server-concurrent-connections",
+        Requests = "requests",
+        ServerBitsIn = "server-bits-in",
+        ServerBitsOut = "server-bits-out",
+        ServerConnections = "server-connections",
+        ServerPacketsIn = "server-packets-in",
+        ServerPacketsOut = "server-packets-out",
+    }
+}
+
+words! {
+    /// The words of `sort-type` of `analytics/device-traffic/report/order-by`.
+    DeviceTrafficReportOrderBySortType {
+        Asc = "asc",
+        Desc = "desc",
     }
 }
 
@@ -4210,6 +5229,26 @@ impl<'v> DeviceTrafficScheduledReport<'v> {
     pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
     }
+
+    /// email-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(
+        &self,
+    ) -> Result<Option<DeviceTrafficScheduledReportEmailAddresses<'v>>, Error> {
+        self.0.block("email-addresses")
+    }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<DeviceTrafficScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -4220,6 +5259,85 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/device-traffic/scheduled-report/email-addresses.
+    ///
+    /// Kind `analytics/device-traffic/scheduled-report/email-addresses`. Access: read.
+    DeviceTrafficScheduledReportEmailAddresses, "analytics/device-traffic/scheduled-report/email-addresses", Read
+}
+
+impl<'v> DeviceTrafficScheduledReportEmailAddresses<'v> {
+    /// email-address.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_address(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("email-address")
+    }
+}
+
+read_kind! {
+    /// analytics/device-traffic/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/device-traffic/scheduled-report/multi-leveled-report`. Access: read.
+    DeviceTrafficScheduledReportMultiLeveledReport, "analytics/device-traffic/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> DeviceTrafficScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(
+        &self,
+    ) -> Result<Option<DeviceTrafficScheduledReportMultiLeveledReportTimeDiff>, Error> {
+        self.0.word("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `time-diff` of `analytics/device-traffic/scheduled-report/multi-leveled-report`.
+    DeviceTrafficScheduledReportMultiLeveledReportTimeDiff {
+        LastHour = "last-hour",
+        LastDay = "last-day",
+        LastWeek = "last-week",
+        LastMonth = "last-month",
+        LastYear = "last-year",
     }
 }
 
@@ -4554,6 +5672,16 @@ impl<'v> DiskInfoScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<DiskInfoScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -4564,6 +5692,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/disk-info/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/disk-info/scheduled-report/multi-leveled-report`. Access: read.
+    DiskInfoScheduledReportMultiLeveledReport, "analytics/disk-info/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> DiskInfoScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -5249,6 +6426,26 @@ impl<'v> DnsProtocolScheduledReport<'v> {
     pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
     }
+
+    /// email-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(
+        &self,
+    ) -> Result<Option<DnsProtocolScheduledReportEmailAddresses<'v>>, Error> {
+        self.0.block("email-addresses")
+    }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<DnsProtocolScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -5259,6 +6456,85 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/dns-protocol/scheduled-report/email-addresses.
+    ///
+    /// Kind `analytics/dns-protocol/scheduled-report/email-addresses`. Access: read.
+    DnsProtocolScheduledReportEmailAddresses, "analytics/dns-protocol/scheduled-report/email-addresses", Read
+}
+
+impl<'v> DnsProtocolScheduledReportEmailAddresses<'v> {
+    /// email-address.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_address(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("email-address")
+    }
+}
+
+read_kind! {
+    /// analytics/dns-protocol/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/dns-protocol/scheduled-report/multi-leveled-report`. Access: read.
+    DnsProtocolScheduledReportMultiLeveledReport, "analytics/dns-protocol/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> DnsProtocolScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(
+        &self,
+    ) -> Result<Option<DnsProtocolScheduledReportMultiLeveledReportTimeDiff>, Error> {
+        self.0.word("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `time-diff` of `analytics/dns-protocol/scheduled-report/multi-leveled-report`.
+    DnsProtocolScheduledReportMultiLeveledReportTimeDiff {
+        LastHour = "last-hour",
+        LastDay = "last-day",
+        LastWeek = "last-week",
+        LastMonth = "last-month",
+        LastYear = "last-year",
     }
 }
 
@@ -5333,6 +6609,22 @@ impl<'v> DnsRpzReport<'v> {
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
     }
+
+    /// drilldown.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn drilldown(&self) -> Result<BTreeMap<&'v str, DnsRpzReportDrilldown<'v>>, Error> {
+        self.0.block_map("drilldown")
+    }
+
+    /// order-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order_by(&self) -> Result<BTreeMap<&'v str, DnsRpzReportOrderBy<'v>>, Error> {
+        self.0.block_map("order-by")
+    }
 }
 
 words! {
@@ -5349,6 +6641,72 @@ words! {
     DnsRpzReportMeasures {
         Queries = "queries",
         RpzQueries = "rpz-queries",
+    }
+}
+
+read_kind! {
+    /// analytics/dns-rpz/report/drilldown.
+    ///
+    /// Kind `analytics/dns-rpz/report/drilldown`. Access: read.
+    DnsRpzReportDrilldown, "analytics/dns-rpz/report/drilldown", Read
+}
+
+impl<'v> DnsRpzReportDrilldown<'v> {
+    /// entity.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn entity(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("entity")
+    }
+
+    /// values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn values(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("values")
+    }
+}
+
+read_kind! {
+    /// analytics/dns-rpz/report/order-by.
+    ///
+    /// Kind `analytics/dns-rpz/report/order-by`. Access: read.
+    DnsRpzReportOrderBy, "analytics/dns-rpz/report/order-by", Read
+}
+
+impl DnsRpzReportOrderBy<'_> {
+    /// measure.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measure(&self) -> Result<Option<DnsRpzReportOrderByMeasure>, Error> {
+        self.0.word("measure")
+    }
+
+    /// sort-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sort_type(&self) -> Result<Option<DnsRpzReportOrderBySortType>, Error> {
+        self.0.word("sort-type")
+    }
+}
+
+words! {
+    /// The words of `measure` of `analytics/dns-rpz/report/order-by`.
+    DnsRpzReportOrderByMeasure {
+        Queries = "queries",
+        RpzQueries = "rpz-queries",
+    }
+}
+
+words! {
+    /// The words of `sort-type` of `analytics/dns-rpz/report/order-by`.
+    DnsRpzReportOrderBySortType {
+        Asc = "asc",
+        Desc = "desc",
     }
 }
 
@@ -5698,6 +7056,16 @@ impl<'v> DnsScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<DnsScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -5708,6 +7076,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/dns/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/dns/scheduled-report/multi-leveled-report`. Access: read.
+    DnsScheduledReportMultiLeveledReport, "analytics/dns/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> DnsScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -6065,6 +7482,16 @@ impl<'v> DosL3ScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<DosL3ScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -6075,6 +7502,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/dos-l3/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/dos-l3/scheduled-report/multi-leveled-report`. Access: read.
+    DosL3ScheduledReportMultiLeveledReport, "analytics/dos-l3/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> DosL3ScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -6894,6 +8370,22 @@ impl<'v> FwNatReport<'v> {
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
     }
+
+    /// drilldown.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn drilldown(&self) -> Result<BTreeMap<&'v str, FwNatReportDrilldown<'v>>, Error> {
+        self.0.block_map("drilldown")
+    }
+
+    /// order-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order_by(&self) -> Result<BTreeMap<&'v str, FwNatReportOrderBy<'v>>, Error> {
+        self.0.block_map("order-by")
+    }
 }
 
 words! {
@@ -6926,6 +8418,88 @@ words! {
         AvgPcpRequest = "avg-pcp-request",
         AvgPcpResponse = "avg-pcp-response",
         AvgPcpError = "avg-pcp-error",
+    }
+}
+
+read_kind! {
+    /// analytics/fw-nat/report/drilldown.
+    ///
+    /// Kind `analytics/fw-nat/report/drilldown`. Access: read.
+    FwNatReportDrilldown, "analytics/fw-nat/report/drilldown", Read
+}
+
+impl<'v> FwNatReportDrilldown<'v> {
+    /// entity.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn entity(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("entity")
+    }
+
+    /// values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn values(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("values")
+    }
+}
+
+read_kind! {
+    /// analytics/fw-nat/report/order-by.
+    ///
+    /// Kind `analytics/fw-nat/report/order-by`. Access: read.
+    FwNatReportOrderBy, "analytics/fw-nat/report/order-by", Read
+}
+
+impl FwNatReportOrderBy<'_> {
+    /// measure.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measure(&self) -> Result<Option<FwNatReportOrderByMeasure>, Error> {
+        self.0.word("measure")
+    }
+
+    /// sort-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sort_type(&self) -> Result<Option<FwNatReportOrderBySortType>, Error> {
+        self.0.word("sort-type")
+    }
+}
+
+words! {
+    /// The words of `measure` of `analytics/fw-nat/report/order-by`.
+    FwNatReportOrderByMeasure {
+        AvgSourceTranslationRequests = "avg-source-translation-requests",
+        AvgSourceTranslationRequestFailures = "avg-source-translation-request-failures",
+        AvgDestinationTranslationRequests = "avg-destination-translation-requests",
+        AvgDestinationTranslationRequestFailures = "avg-destination-translation-request-failures",
+        AvgActiveTranslations = "avg-active-translations",
+        AvgBackupPoolTranslations = "avg-backup-pool-translations",
+        AvgLogAttempts = "avg-log-attempts",
+        AvgLogFailures = "avg-log-failures",
+        AvgActivePortBlocks = "avg-active-port-blocks",
+        AvgPortBlockAllocations = "avg-port-block-allocations",
+        AvgPortBlockDeallocations = "avg-port-block-deallocations",
+        AvgZombiePortBlocksCreated = "avg-zombie-port-blocks-created",
+        AvgZombiePortBlocksDeleted = "avg-zombie-port-blocks-deleted",
+        AvgActiveClientsReachedLimit = "avg-active-clients-reached-limit",
+        AvgClientsReachedLimit = "avg-clients-reached-limit",
+        AvgPcpRequest = "avg-pcp-request",
+        AvgPcpResponse = "avg-pcp-response",
+        AvgPcpError = "avg-pcp-error",
+    }
+}
+
+words! {
+    /// The words of `sort-type` of `analytics/fw-nat/report/order-by`.
+    FwNatReportOrderBySortType {
+        Asc = "asc",
+        Desc = "desc",
     }
 }
 
@@ -7004,6 +8578,24 @@ impl<'v> FwNatScheduledReport<'v> {
     pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
     }
+
+    /// email-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<FwNatScheduledReportEmailAddresses<'v>>, Error> {
+        self.0.block("email-addresses")
+    }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<FwNatScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -7014,6 +8606,85 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/fw-nat/scheduled-report/email-addresses.
+    ///
+    /// Kind `analytics/fw-nat/scheduled-report/email-addresses`. Access: read.
+    FwNatScheduledReportEmailAddresses, "analytics/fw-nat/scheduled-report/email-addresses", Read
+}
+
+impl<'v> FwNatScheduledReportEmailAddresses<'v> {
+    /// email-address.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_address(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("email-address")
+    }
+}
+
+read_kind! {
+    /// analytics/fw-nat/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/fw-nat/scheduled-report/multi-leveled-report`. Access: read.
+    FwNatScheduledReportMultiLeveledReport, "analytics/fw-nat/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> FwNatScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(
+        &self,
+    ) -> Result<Option<FwNatScheduledReportMultiLeveledReportTimeDiff>, Error> {
+        self.0.word("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `time-diff` of `analytics/fw-nat/scheduled-report/multi-leveled-report`.
+    FwNatScheduledReportMultiLeveledReportTimeDiff {
+        LastHour = "last-hour",
+        LastDay = "last-day",
+        LastWeek = "last-week",
+        LastMonth = "last-month",
+        LastYear = "last-year",
     }
 }
 
@@ -7861,6 +9532,16 @@ impl<'v> HttpScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<HttpScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -7871,6 +9552,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/http/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/http/scheduled-report/multi-leveled-report`. Access: read.
+    HttpScheduledReportMultiLeveledReport, "analytics/http/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> HttpScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -8213,6 +9943,16 @@ impl<'v> IpIntelligenceScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<IpIntelligenceScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -8223,6 +9963,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/ip-intelligence/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/ip-intelligence/scheduled-report/multi-leveled-report`. Access: read.
+    IpIntelligenceScheduledReportMultiLeveledReport, "analytics/ip-intelligence/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> IpIntelligenceScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -8563,6 +10352,16 @@ impl<'v> IpLayerScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<IpLayerScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -8573,6 +10372,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/ip-layer/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/ip-layer/scheduled-report/multi-leveled-report`. Access: read.
+    IpLayerScheduledReportMultiLeveledReport, "analytics/ip-layer/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> IpLayerScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -8914,6 +10762,16 @@ impl<'v> LsnPoolScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<LsnPoolScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -8924,6 +10782,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/lsn-pool/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/lsn-pool/scheduled-report/multi-leveled-report`. Access: read.
+    LsnPoolScheduledReportMultiLeveledReport, "analytics/lsn-pool/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> LsnPoolScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -8998,6 +10905,24 @@ impl<'v> MemoryPerProcessReport<'v> {
     pub fn view_by(&self) -> Result<Option<MemoryPerProcessReportViewBy>, Error> {
         self.0.word("view-by")
     }
+
+    /// drilldown.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn drilldown(
+        &self,
+    ) -> Result<BTreeMap<&'v str, MemoryPerProcessReportDrilldown<'v>>, Error> {
+        self.0.block_map("drilldown")
+    }
+
+    /// order-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order_by(&self) -> Result<BTreeMap<&'v str, MemoryPerProcessReportOrderBy<'v>>, Error> {
+        self.0.block_map("order-by")
+    }
 }
 
 words! {
@@ -9023,6 +10948,81 @@ words! {
         Pid = "pid",
         Slot = "slot",
         ProcName = "proc-name",
+    }
+}
+
+read_kind! {
+    /// analytics/memory-per-process/report/drilldown.
+    ///
+    /// Kind `analytics/memory-per-process/report/drilldown`. Access: read.
+    MemoryPerProcessReportDrilldown, "analytics/memory-per-process/report/drilldown", Read
+}
+
+impl<'v> MemoryPerProcessReportDrilldown<'v> {
+    /// entity.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn entity(&self) -> Result<Option<MemoryPerProcessReportDrilldownEntity>, Error> {
+        self.0.word("entity")
+    }
+
+    /// values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn values(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("values")
+    }
+}
+
+words! {
+    /// The words of `entity` of `analytics/memory-per-process/report/drilldown`.
+    MemoryPerProcessReportDrilldownEntity {
+        Pid = "pid",
+        Slot = "slot",
+        ProcName = "proc-name",
+    }
+}
+
+read_kind! {
+    /// analytics/memory-per-process/report/order-by.
+    ///
+    /// Kind `analytics/memory-per-process/report/order-by`. Access: read.
+    MemoryPerProcessReportOrderBy, "analytics/memory-per-process/report/order-by", Read
+}
+
+impl MemoryPerProcessReportOrderBy<'_> {
+    /// measure.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measure(&self) -> Result<Option<MemoryPerProcessReportOrderByMeasure>, Error> {
+        self.0.word("measure")
+    }
+
+    /// sort-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sort_type(&self) -> Result<Option<MemoryPerProcessReportOrderBySortType>, Error> {
+        self.0.word("sort-type")
+    }
+}
+
+words! {
+    /// The words of `measure` of `analytics/memory-per-process/report/order-by`.
+    MemoryPerProcessReportOrderByMeasure {
+        Rss = "rss",
+        Vsz = "vsz",
+    }
+}
+
+words! {
+    /// The words of `sort-type` of `analytics/memory-per-process/report/order-by`.
+    MemoryPerProcessReportOrderBySortType {
+        Asc = "asc",
+        Desc = "desc",
     }
 }
 
@@ -9342,6 +11342,16 @@ impl<'v> MemoryScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<MemoryScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -9352,6 +11362,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/memory/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/memory/scheduled-report/multi-leveled-report`. Access: read.
+    MemoryScheduledReportMultiLeveledReport, "analytics/memory/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> MemoryScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -9729,6 +11788,16 @@ impl<'v> NetworkScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<NetworkScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -9739,6 +11808,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/network/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/network/scheduled-report/multi-leveled-report`. Access: read.
+    NetworkScheduledReportMultiLeveledReport, "analytics/network/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> NetworkScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -10144,6 +12262,16 @@ impl<'v> PemScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<PemScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -10154,6 +12282,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/pem/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/pem/scheduled-report/multi-leveled-report`. Access: read.
+    PemScheduledReportMultiLeveledReport, "analytics/pem/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> PemScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -10494,6 +12671,16 @@ impl<'v> PoolTrafficScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<PoolTrafficScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -10504,6 +12691,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/pool-traffic/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/pool-traffic/scheduled-report/multi-leveled-report`. Access: read.
+    PoolTrafficScheduledReportMultiLeveledReport, "analytics/pool-traffic/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> PoolTrafficScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -11004,6 +13240,16 @@ impl<'v> ProcCpuScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<ProcCpuScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -11014,6 +13260,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/proc-cpu/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/proc-cpu/scheduled-report/multi-leveled-report`. Access: read.
+    ProcCpuScheduledReportMultiLeveledReport, "analytics/proc-cpu/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> ProcCpuScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -11088,6 +13383,26 @@ impl<'v> ProtocolInspectionReport<'v> {
     pub fn view_by(&self) -> Result<Option<ProtocolInspectionReportViewBy>, Error> {
         self.0.word("view-by")
     }
+
+    /// drilldown.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn drilldown(
+        &self,
+    ) -> Result<BTreeMap<&'v str, ProtocolInspectionReportDrilldown<'v>>, Error> {
+        self.0.block_map("drilldown")
+    }
+
+    /// order-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order_by(
+        &self,
+    ) -> Result<BTreeMap<&'v str, ProtocolInspectionReportOrderBy<'v>>, Error> {
+        self.0.block_map("order-by")
+    }
 }
 
 words! {
@@ -11132,6 +13447,100 @@ words! {
         Virtual = "virtual",
         Vlan = "vlan",
         InspectionName = "inspection-name",
+    }
+}
+
+read_kind! {
+    /// analytics/protocol-inspection/report/drilldown.
+    ///
+    /// Kind `analytics/protocol-inspection/report/drilldown`. Access: read.
+    ProtocolInspectionReportDrilldown, "analytics/protocol-inspection/report/drilldown", Read
+}
+
+impl<'v> ProtocolInspectionReportDrilldown<'v> {
+    /// entity.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn entity(&self) -> Result<Option<ProtocolInspectionReportDrilldownEntity>, Error> {
+        self.0.word("entity")
+    }
+
+    /// values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn values(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("values")
+    }
+}
+
+words! {
+    /// The words of `entity` of `analytics/protocol-inspection/report/drilldown`.
+    ProtocolInspectionReportDrilldownEntity {
+        Accuracy = "accuracy",
+        Action = "action",
+        AttackType = "attack-type",
+        DestIp = "dest-ip",
+        DestPort = "dest-port",
+        InspectionId = "inspection-id",
+        Perfimpact = "perfimpact",
+        ProfileObject = "profile",
+        Protocol = "protocol",
+        Reference = "reference",
+        Risk = "risk",
+        Service = "service",
+        SourceCountry = "source-country",
+        SrcIp = "src-ip",
+        Subscriber = "subscriber",
+        SupportId = "support-id",
+        Virtual = "virtual",
+        Vlan = "vlan",
+        InspectionName = "inspection-name",
+    }
+}
+
+read_kind! {
+    /// analytics/protocol-inspection/report/order-by.
+    ///
+    /// Kind `analytics/protocol-inspection/report/order-by`. Access: read.
+    ProtocolInspectionReportOrderBy, "analytics/protocol-inspection/report/order-by", Read
+}
+
+impl ProtocolInspectionReportOrderBy<'_> {
+    /// measure.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measure(&self) -> Result<Option<ProtocolInspectionReportOrderByMeasure>, Error> {
+        self.0.word("measure")
+    }
+
+    /// sort-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sort_type(&self) -> Result<Option<ProtocolInspectionReportOrderBySortType>, Error> {
+        self.0.word("sort-type")
+    }
+}
+
+words! {
+    /// The words of `measure` of `analytics/protocol-inspection/report/order-by`.
+    ProtocolInspectionReportOrderByMeasure {
+        DestIpCount = "dest-ip-count",
+        LastUpdated = "last-updated",
+        Occurrences = "occurrences",
+        SourceIpCount = "source-ip-count",
+        VirtualCount = "virtual-count",
+    }
+}
+
+words! {
+    /// The words of `sort-type` of `analytics/protocol-inspection/report/order-by`.
+    ProtocolInspectionReportOrderBySortType {
+        Asc = "asc",
+        Desc = "desc",
     }
 }
 
@@ -11471,6 +13880,16 @@ impl<'v> ProtocolSecurityHttpScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<ProtocolSecurityHttpScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -11481,6 +13900,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/protocol-security-http/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/protocol-security-http/scheduled-report/multi-leveled-report`. Access: read.
+    ProtocolSecurityHttpScheduledReportMultiLeveledReport, "analytics/protocol-security-http/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> ProtocolSecurityHttpScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -11820,6 +14288,16 @@ impl<'v> ProtocolSecurityScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<ProtocolSecurityScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -11830,6 +14308,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/protocol-security/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/protocol-security/scheduled-report/multi-leveled-report`. Access: read.
+    ProtocolSecurityScheduledReportMultiLeveledReport, "analytics/protocol-security/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> ProtocolSecurityScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -12400,6 +14927,16 @@ impl<'v> SipDosScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<SipDosScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -12410,6 +14947,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/sip-dos/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/sip-dos/scheduled-report/multi-leveled-report`. Access: read.
+    SipDosScheduledReportMultiLeveledReport, "analytics/sip-dos/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> SipDosScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -12761,6 +15347,16 @@ impl<'v> SipScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<SipScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -12771,6 +15367,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/sip/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/sip/scheduled-report/multi-leveled-report`. Access: read.
+    SipScheduledReportMultiLeveledReport, "analytics/sip/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> SipScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -12847,6 +15492,26 @@ impl<'v> SslOrchestratorServiceVirtualReport<'v> {
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
     }
+
+    /// drilldown.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn drilldown(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SslOrchestratorServiceVirtualReportDrilldown<'v>>, Error> {
+        self.0.block_map("drilldown")
+    }
+
+    /// order-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order_by(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SslOrchestratorServiceVirtualReportOrderBy<'v>>, Error> {
+        self.0.block_map("order-by")
+    }
 }
 
 words! {
@@ -12866,6 +15531,79 @@ words! {
         ServerSideBitsIn = "server-side-bits-in",
         ServerSideBitsOut = "server-side-bits-out",
         ServerSideConns = "server-side-conns",
+    }
+}
+
+read_kind! {
+    /// analytics/ssl-orchestrator-service-virtual/report/drilldown.
+    ///
+    /// Kind `analytics/ssl-orchestrator-service-virtual/report/drilldown`. Access: read.
+    SslOrchestratorServiceVirtualReportDrilldown, "analytics/ssl-orchestrator-service-virtual/report/drilldown", Read
+}
+
+impl<'v> SslOrchestratorServiceVirtualReportDrilldown<'v> {
+    /// entity.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn entity(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("entity")
+    }
+
+    /// values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn values(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("values")
+    }
+}
+
+read_kind! {
+    /// analytics/ssl-orchestrator-service-virtual/report/order-by.
+    ///
+    /// Kind `analytics/ssl-orchestrator-service-virtual/report/order-by`. Access: read.
+    SslOrchestratorServiceVirtualReportOrderBy, "analytics/ssl-orchestrator-service-virtual/report/order-by", Read
+}
+
+impl SslOrchestratorServiceVirtualReportOrderBy<'_> {
+    /// measure.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measure(
+        &self,
+    ) -> Result<Option<SslOrchestratorServiceVirtualReportOrderByMeasure>, Error> {
+        self.0.word("measure")
+    }
+
+    /// sort-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sort_type(
+        &self,
+    ) -> Result<Option<SslOrchestratorServiceVirtualReportOrderBySortType>, Error> {
+        self.0.word("sort-type")
+    }
+}
+
+words! {
+    /// The words of `measure` of `analytics/ssl-orchestrator-service-virtual/report/order-by`.
+    SslOrchestratorServiceVirtualReportOrderByMeasure {
+        AvgServerSideConcurrentConns = "avg-server-side-concurrent-conns",
+        MaxServerSideConcurrentConns = "max-server-side-concurrent-conns",
+        ServerSideBitsIn = "server-side-bits-in",
+        ServerSideBitsOut = "server-side-bits-out",
+        ServerSideConns = "server-side-conns",
+    }
+}
+
+words! {
+    /// The words of `sort-type` of `analytics/ssl-orchestrator-service-virtual/report/order-by`.
+    SslOrchestratorServiceVirtualReportOrderBySortType {
+        Asc = "asc",
+        Desc = "desc",
     }
 }
 
@@ -12946,6 +15684,27 @@ impl<'v> SslOrchestratorServiceVirtualScheduledReport<'v> {
     pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
     }
+
+    /// email-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(
+        &self,
+    ) -> Result<Option<SslOrchestratorServiceVirtualScheduledReportEmailAddresses<'v>>, Error> {
+        self.0.block("email-addresses")
+    }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport<'v>>, Error>
+    {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -12956,6 +15715,86 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses.
+    ///
+    /// Kind `analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses`. Access: read.
+    SslOrchestratorServiceVirtualScheduledReportEmailAddresses, "analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses", Read
+}
+
+impl<'v> SslOrchestratorServiceVirtualScheduledReportEmailAddresses<'v> {
+    /// email-address.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_address(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("email-address")
+    }
+}
+
+read_kind! {
+    /// analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report`. Access: read.
+    SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport, "analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(
+        &self,
+    ) -> Result<Option<SslOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiff>, Error>
+    {
+        self.0.word("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `time-diff` of `analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report`.
+    SslOrchestratorServiceVirtualScheduledReportMultiLeveledReportTimeDiff {
+        LastHour = "last-hour",
+        LastDay = "last-day",
+        LastWeek = "last-week",
+        LastMonth = "last-month",
+        LastYear = "last-year",
     }
 }
 
@@ -13313,6 +16152,16 @@ impl<'v> SslOrchestratorScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<SslOrchestratorScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -13323,6 +16172,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/ssl-orchestrator/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/ssl-orchestrator/scheduled-report/multi-leveled-report`. Access: read.
+    SslOrchestratorScheduledReportMultiLeveledReport, "analytics/ssl-orchestrator/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> SslOrchestratorScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -13664,6 +16562,16 @@ impl<'v> SwgBlockedScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<SwgBlockedScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -13674,6 +16582,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/swg-blocked/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/swg-blocked/scheduled-report/multi-leveled-report`. Access: read.
+    SwgBlockedScheduledReportMultiLeveledReport, "analytics/swg-blocked/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> SwgBlockedScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -14015,6 +16972,16 @@ impl<'v> SwgScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<SwgScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -14025,6 +16992,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/swg/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/swg/scheduled-report/multi-leveled-report`. Access: read.
+    SwgScheduledReportMultiLeveledReport, "analytics/swg/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> SwgScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -14553,6 +17569,16 @@ impl<'v> TcpAnalyticsScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<TcpAnalyticsScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -14563,6 +17589,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/tcp-analytics/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/tcp-analytics/scheduled-report/multi-leveled-report`. Access: read.
+    TcpAnalyticsScheduledReportMultiLeveledReport, "analytics/tcp-analytics/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> TcpAnalyticsScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -14913,6 +17988,16 @@ impl<'v> TcpScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<TcpScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -14923,6 +18008,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/tcp/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/tcp/scheduled-report/multi-leveled-report`. Access: read.
+    TcpScheduledReportMultiLeveledReport, "analytics/tcp/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> TcpScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -15442,6 +18576,16 @@ impl<'v> TrafficClassificationScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<TrafficClassificationScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -15452,6 +18596,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/traffic-classification/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/traffic-classification/scheduled-report/multi-leveled-report`. Access: read.
+    TrafficClassificationScheduledReportMultiLeveledReport, "analytics/traffic-classification/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> TrafficClassificationScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -15798,6 +18991,16 @@ impl<'v> UdpScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<UdpScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -15808,6 +19011,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/udp/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/udp/scheduled-report/multi-leveled-report`. Access: read.
+    UdpScheduledReportMultiLeveledReport, "analytics/udp/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> UdpScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -16230,6 +19482,16 @@ impl<'v> VcmpScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<VcmpScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -16240,6 +19502,55 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/vcmp/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/vcmp/scheduled-report/multi-leveled-report`. Access: read.
+    VcmpScheduledReportMultiLeveledReport, "analytics/vcmp/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> VcmpScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }
 
@@ -16584,6 +19895,16 @@ impl<'v> VirtualScheduledReport<'v> {
     pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
+
+    /// multi-leveled-report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn multi_leveled_report(
+        &self,
+    ) -> Result<Option<VirtualScheduledReportMultiLeveledReport<'v>>, Error> {
+        self.0.block("multi-leveled-report")
+    }
 }
 
 words! {
@@ -16594,5 +19915,54 @@ words! {
         Every24Hours = "every-24-hours",
         EveryWeek = "every-week",
         EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/virtual/scheduled-report/multi-leveled-report.
+    ///
+    /// Kind `analytics/virtual/scheduled-report/multi-leveled-report`. Access: read.
+    VirtualScheduledReportMultiLeveledReport, "analytics/virtual/scheduled-report/multi-leveled-report", Read
+}
+
+impl<'v> VirtualScheduledReportMultiLeveledReport<'v> {
+    /// chart-path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn chart_path(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("chart-path")
+    }
+
+    /// limit. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
+    }
+
+    /// time-diff. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time_diff(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("time-diff")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
     }
 }

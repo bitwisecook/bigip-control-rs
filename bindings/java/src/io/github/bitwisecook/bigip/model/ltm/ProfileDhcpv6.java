@@ -185,6 +185,50 @@ public final class ProfileDhcpv6 extends TypedObject implements Named<ProfileDhc
         return readFlag("lease-query-only");
     }
 
+    /**
+     * authentication.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileDhcpv6Authentication> authentication() {
+        return readBlock("authentication", ProfileDhcpv6Authentication.class);
+    }
+
+    /**
+     * remote-id-option.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileDhcpv6RemoteIdOption> remoteIdOption() {
+        return readBlock("remote-id-option", ProfileDhcpv6RemoteIdOption.class);
+    }
+
+    /**
+     * subscriber-discovery.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileDhcpv6SubscriberDiscovery> subscriberDiscovery() {
+        return readBlock("subscriber-discovery", ProfileDhcpv6SubscriberDiscovery.class);
+    }
+
+    /**
+     * subscriber-id-option.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileDhcpv6SubscriberIdOption> subscriberIdOption() {
+        return readBlock("subscriber-id-option", ProfileDhcpv6SubscriberIdOption.class);
+    }
+
     /** The words of <code>mode</code>. */
     public enum Mode implements Word {
         /** <code>relay</code>. */

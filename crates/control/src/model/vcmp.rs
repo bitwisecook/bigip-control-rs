@@ -228,6 +228,14 @@ impl<'v> Guest<'v> {
     pub fn vlans(&self) -> Result<Links<'v, super::net::Vlan<'v>>, Error> {
         self.0.links("vlans")
     }
+
+    /// capabilities.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn capabilities(&self) -> Result<BTreeMap<&'v str, GuestCapability<'v>>, Error> {
+        self.0.block_map("capabilities")
+    }
 }
 
 words! {
@@ -252,6 +260,23 @@ words! {
         Configured = "configured",
         Provisioned = "provisioned",
         Deployed = "deployed",
+    }
+}
+
+read_kind! {
+    /// vcmp/guest/capabilities.
+    ///
+    /// Kind `vcmp/guest/capabilities`. Access: read.
+    GuestCapability, "vcmp/guest/capabilities", Read
+}
+
+impl GuestCapability<'_> {
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("value")
     }
 }
 

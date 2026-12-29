@@ -215,6 +215,65 @@ impl<'v> Plugin<'v> {
     pub fn extensions(&self) -> BTreeMap<&'v str, PluginExtension<'v>> {
         self.0.parts()
     }
+
+    /// directories.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn directories(&self) -> Result<Option<PluginDirectories<'v>>, Error> {
+        self.0.block("directories")
+    }
+
+    /// files.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn files(&self) -> Result<Option<PluginFiles<'v>>, Error> {
+        self.0.block("files")
+    }
+}
+
+read_kind! {
+    /// ilx/plugin/directories.
+    ///
+    /// Kind `ilx/plugin/directories`. Access: read.
+    PluginDirectories, "ilx/plugin/directories", Read
+}
+
+impl<'v> PluginDirectories<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// directory-names. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn directory_names(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("directory-names")
+    }
+
+    /// file-names. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file_names(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file-names")
+    }
 }
 
 read_kind! {
@@ -399,6 +458,49 @@ words! {
 }
 
 read_kind! {
+    /// ilx/plugin/files.
+    ///
+    /// Kind `ilx/plugin/files`. Access: read.
+    PluginFiles, "ilx/plugin/files", Read
+}
+
+impl<'v> PluginFiles<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// directory-names. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn directory_names(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("directory-names")
+    }
+
+    /// file-names. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file_names(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file-names")
+    }
+}
+
+read_kind! {
     /// ilx/workspace.
     ///
     /// Kind `ilx/workspace`. Access: read.
@@ -554,5 +656,110 @@ impl<'v> Workspace<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn rule(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("rule")
+    }
+
+    /// extensions.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn extensions(&self) -> Result<Option<WorkspaceExtensions<'v>>, Error> {
+        self.0.block("extensions")
+    }
+
+    /// files.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn files(&self) -> Result<Option<WorkspaceFiles<'v>>, Error> {
+        self.0.block("files")
+    }
+
+    /// rules.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn rules(&self) -> Result<Option<WorkspaceRules<'v>>, Error> {
+        self.0.block("rules")
+    }
+}
+
+read_kind! {
+    /// ilx/workspace/extensions.
+    ///
+    /// Kind `ilx/workspace/extensions`. Access: read.
+    WorkspaceExtensions, "ilx/workspace/extensions", Read
+}
+
+impl<'v> WorkspaceExtensions<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+}
+
+read_kind! {
+    /// ilx/workspace/files.
+    ///
+    /// Kind `ilx/workspace/files`. Access: read.
+    WorkspaceFiles, "ilx/workspace/files", Read
+}
+
+impl<'v> WorkspaceFiles<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+}
+
+read_kind! {
+    /// ilx/workspace/rules.
+    ///
+    /// Kind `ilx/workspace/rules`. Access: read.
+    WorkspaceRules, "ilx/workspace/rules", Read
+}
+
+impl<'v> WorkspaceRules<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
     }
 }

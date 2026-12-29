@@ -137,4 +137,48 @@ public final class NatPolicyRule extends TypedObject implements Named<NatPolicyR
     public Optional<Boolean> status() {
         return readFlag("status");
     }
+
+    /**
+     * destination.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NatPolicyRuleDestination> destination() {
+        return readBlock("destination", NatPolicyRuleDestination.class);
+    }
+
+    /**
+     * source.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NatPolicyRuleSource> source() {
+        return readBlock("source", NatPolicyRuleSource.class);
+    }
+
+    /**
+     * translation.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NatPolicyRuleTranslation> translation() {
+        return readBlock("translation", NatPolicyRuleTranslation.class);
+    }
+
+    /**
+     * next-hop.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NatPolicyRuleNextHop> nextHop() {
+        return readBlock("next-hop", NatPolicyRuleNextHop.class);
+    }
 }

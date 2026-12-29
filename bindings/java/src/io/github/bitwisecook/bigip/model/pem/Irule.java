@@ -93,4 +93,15 @@ public final class Irule extends TypedObject implements Named<Irule> {
     public Optional<String> when() {
         return readText("when");
     }
+
+    /**
+     * metadata.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<IruleMetadata> metadata() {
+        return readBlock("metadata", IruleMetadata.class);
+    }
 }

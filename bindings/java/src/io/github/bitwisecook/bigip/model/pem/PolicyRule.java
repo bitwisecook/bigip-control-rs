@@ -238,4 +238,136 @@ public final class PolicyRule extends TypedObject implements Named<PolicyRule> {
     public Map<String, PolicyRuleFlowInfoFilter> flowInfoFilters() {
         return readParts("flow-info-filters", PolicyRuleFlowInfoFilter.class);
     }
+
+    /**
+     * dtos-tethering.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<PolicyRuleDtosTethering> dtosTethering() {
+        return readBlock("dtos-tethering", PolicyRuleDtosTethering.class);
+    }
+
+    /**
+     * forwarding.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<PolicyRuleForwarding> forwarding() {
+        return readBlock("forwarding", PolicyRuleForwarding.class);
+    }
+
+    /**
+     * http-redirect.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<PolicyRuleHttpRedirect> httpRedirect() {
+        return readBlock("http-redirect", PolicyRuleHttpRedirect.class);
+    }
+
+    /**
+     * insert-content.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<PolicyRuleInsertContent> insertContent() {
+        return readBlock("insert-content", PolicyRuleInsertContent.class);
+    }
+
+    /**
+     * modify-http-hdr.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<PolicyRuleModifyHttpHdr> modifyHttpHdr() {
+        return readBlock("modify-http-hdr", PolicyRuleModifyHttpHdr.class);
+    }
+
+    /**
+     * qoe-reporting.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<PolicyRuleQoeReporting> qoeReporting() {
+        return readBlock("qoe-reporting", PolicyRuleQoeReporting.class);
+    }
+
+    /**
+     * quota.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<PolicyRuleQuota> quota() {
+        return readBlock("quota", PolicyRuleQuota.class);
+    }
+
+    /**
+     * ran-congestion.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<PolicyRuleRanCongestion> ranCongestion() {
+        return readBlock("ran-congestion", PolicyRuleRanCongestion.class);
+    }
+
+    /**
+     * reporting.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<PolicyRuleReporting> reporting() {
+        return readBlock("reporting", PolicyRuleReporting.class);
+    }
+
+    /**
+     * classification-filters.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyRuleClassificationFilter> classificationFilters() {
+        return readParts("classification-filters", PolicyRuleClassificationFilter.class);
+    }
+
+    /**
+     * url-categorization-filters.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyRuleUrlCategorizationFilter> urlCategorizationFilters() {
+        return readParts("url-categorization-filters", PolicyRuleUrlCategorizationFilter.class);
+    }
+
+    /**
+     * sfc-action.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<PolicyRuleSfcAction> sfcAction() {
+        return readBlock("sfc-action", PolicyRuleSfcAction.class);
+    }
 }

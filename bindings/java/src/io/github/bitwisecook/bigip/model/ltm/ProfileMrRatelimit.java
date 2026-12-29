@@ -138,4 +138,26 @@ public final class ProfileMrRatelimit extends TypedObject implements Named<Profi
     public OptionalLong ingressMsgRateThresholdPerConn() {
         return readInteger("ingress-msg-rate-threshold-per-conn");
     }
+
+    /**
+     * action-egress.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileMrRatelimitActionEgress> actionEgress() {
+        return readBlock("action-egress", ProfileMrRatelimitActionEgress.class);
+    }
+
+    /**
+     * action-ingress.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ProfileMrRatelimitActionIngress> actionIngress() {
+        return readBlock("action-ingress", ProfileMrRatelimitActionIngress.class);
+    }
 }

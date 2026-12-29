@@ -103,6 +103,70 @@ func (o CloudLTMPools) PoolMemberReferences() Links[CloudLTMPoolMembers] {
 	return linksOf[CloudLTMPoolMembers](o.node, "pool-member-references", "")
 }
 
+// StatsContext returns stats-context. stats-context.
+func (o CloudLTMPools) StatsContext() (CloudLTMPoolsStatsContext, error) {
+	return blockOf[CloudLTMPoolsStatsContext](o.node, "stats-context")
+}
+
+// CloudLTMPoolsStatsContext is an object of the kind cloud/ltm/pools/stats-context.
+//
+// cloud/ltm/pools/stats-context.
+//
+// Kind cloud/ltm/pools/stats-context. Access: read.
+type CloudLTMPoolsStatsContext struct{ node }
+
+// KindCloudLTMPoolsStatsContext is the kind of [CloudLTMPoolsStatsContext], for a load.
+const KindCloudLTMPoolsStatsContext = "cloud/ltm/pools/stats-context"
+
+// Kind returns cloud/ltm/pools/stats-context.
+func (CloudLTMPoolsStatsContext) Kind() string { return KindCloudLTMPoolsStatsContext }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o CloudLTMPoolsStatsContext) Ref() Ref[CloudLTMPoolsStatsContext] {
+	return Ref[CloudLTMPoolsStatsContext]{o.NativeKey()}
+}
+
+// Stats returns the parts stats. stats.
+func (o CloudLTMPoolsStatsContext) Stats() (Parts[CloudLTMPoolsStatsContextStat], error) {
+	return partsOf[CloudLTMPoolsStatsContextStat](o.node, "stats")
+}
+
+// CloudLTMPoolsStatsContextStat is an object of the kind cloud/ltm/pools/stats-context/stats.
+//
+// cloud/ltm/pools/stats-context/stats.
+//
+// Kind cloud/ltm/pools/stats-context/stats. Access: read.
+type CloudLTMPoolsStatsContextStat struct{ node }
+
+// KindCloudLTMPoolsStatsContextStat is the kind of [CloudLTMPoolsStatsContextStat], for a load.
+const KindCloudLTMPoolsStatsContextStat = "cloud/ltm/pools/stats-context/stats"
+
+// Kind returns cloud/ltm/pools/stats-context/stats.
+func (CloudLTMPoolsStatsContextStat) Kind() string { return KindCloudLTMPoolsStatsContextStat }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o CloudLTMPoolsStatsContextStat) Ref() Ref[CloudLTMPoolsStatsContextStat] {
+	return Ref[CloudLTMPoolsStatsContextStat]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o CloudLTMPoolsStatsContextStat) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LastUpdateMicros returns last-update-micros. last-update-micros.
+func (o CloudLTMPoolsStatsContextStat) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// UpdateType returns update-type. update-type.
+func (o CloudLTMPoolsStatsContextStat) UpdateType() (string, error) {
+	return text(o.node, "update-type")
+}
+
+// Value returns value. value.
+func (o CloudLTMPoolsStatsContextStat) Value() (string, error) { return text(o.node, "value") }
+
 // CloudLTMVirtualServers is an object of the kind cloud/ltm/virtual-servers.
 //
 // cloud/ltm/virtual-servers.
@@ -157,6 +221,74 @@ func (o CloudLTMVirtualServers) PoolReference() (CloudLTMPools, error) {
 
 // Port returns port. port.
 func (o CloudLTMVirtualServers) Port() (int64, error) { return integer(o.node, "port") }
+
+// StatsContext returns stats-context. stats-context.
+func (o CloudLTMVirtualServers) StatsContext() (CloudLTMVirtualServersStatsContext, error) {
+	return blockOf[CloudLTMVirtualServersStatsContext](o.node, "stats-context")
+}
+
+// CloudLTMVirtualServersStatsContext is an object of the kind cloud/ltm/virtual-servers/stats-context.
+//
+// cloud/ltm/virtual-servers/stats-context.
+//
+// Kind cloud/ltm/virtual-servers/stats-context. Access: read.
+type CloudLTMVirtualServersStatsContext struct{ node }
+
+// KindCloudLTMVirtualServersStatsContext is the kind of [CloudLTMVirtualServersStatsContext], for a load.
+const KindCloudLTMVirtualServersStatsContext = "cloud/ltm/virtual-servers/stats-context"
+
+// Kind returns cloud/ltm/virtual-servers/stats-context.
+func (CloudLTMVirtualServersStatsContext) Kind() string {
+	return KindCloudLTMVirtualServersStatsContext
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o CloudLTMVirtualServersStatsContext) Ref() Ref[CloudLTMVirtualServersStatsContext] {
+	return Ref[CloudLTMVirtualServersStatsContext]{o.NativeKey()}
+}
+
+// Stats returns the parts stats. stats.
+func (o CloudLTMVirtualServersStatsContext) Stats() (Parts[CloudLTMVirtualServersStatsContextStat], error) {
+	return partsOf[CloudLTMVirtualServersStatsContextStat](o.node, "stats")
+}
+
+// CloudLTMVirtualServersStatsContextStat is an object of the kind cloud/ltm/virtual-servers/stats-context/stats.
+//
+// cloud/ltm/virtual-servers/stats-context/stats.
+//
+// Kind cloud/ltm/virtual-servers/stats-context/stats. Access: read.
+type CloudLTMVirtualServersStatsContextStat struct{ node }
+
+// KindCloudLTMVirtualServersStatsContextStat is the kind of [CloudLTMVirtualServersStatsContextStat], for a load.
+const KindCloudLTMVirtualServersStatsContextStat = "cloud/ltm/virtual-servers/stats-context/stats"
+
+// Kind returns cloud/ltm/virtual-servers/stats-context/stats.
+func (CloudLTMVirtualServersStatsContextStat) Kind() string {
+	return KindCloudLTMVirtualServersStatsContextStat
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o CloudLTMVirtualServersStatsContextStat) Ref() Ref[CloudLTMVirtualServersStatsContextStat] {
+	return Ref[CloudLTMVirtualServersStatsContextStat]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o CloudLTMVirtualServersStatsContextStat) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LastUpdateMicros returns last-update-micros. last-update-micros.
+func (o CloudLTMVirtualServersStatsContextStat) LastUpdateMicros() (int64, error) {
+	return integer(o.node, "last-update-micros")
+}
+
+// UpdateType returns update-type. update-type.
+func (o CloudLTMVirtualServersStatsContextStat) UpdateType() (string, error) {
+	return text(o.node, "update-type")
+}
+
+// Value returns value. value.
+func (o CloudLTMVirtualServersStatsContextStat) Value() (string, error) { return text(o.node, "value") }
 
 // CloudServicesIapp is an object of the kind cloud/services/iapp.
 //

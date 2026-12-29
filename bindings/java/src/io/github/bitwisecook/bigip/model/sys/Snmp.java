@@ -286,6 +286,50 @@ public final class Snmp extends TypedObject implements Named<Snmp> {
         return readFlag("snmpv2");
     }
 
+    /**
+     * disk-monitors.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, SnmpDiskMonitor> diskMonitors() {
+        return readParts("disk-monitors", SnmpDiskMonitor.class);
+    }
+
+    /**
+     * process-monitors.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, SnmpProcessMonitor> processMonitors() {
+        return readParts("process-monitors", SnmpProcessMonitor.class);
+    }
+
+    /**
+     * v1-traps.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, SnmpV1Trap> v1Traps() {
+        return readParts("v1-traps", SnmpV1Trap.class);
+    }
+
+    /**
+     * v2-traps.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, SnmpV2Trap> v2Traps() {
+        return readParts("v2-traps", SnmpV2Trap.class);
+    }
+
     /** The words of <code>snmpv1</code>. */
     public enum Snmpv1 implements Word {
         /** <code>enabled</code>. */

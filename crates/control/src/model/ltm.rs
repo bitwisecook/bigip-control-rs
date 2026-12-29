@@ -101,6 +101,203 @@ impl<'v> AlgLogProfile<'v> {
     pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
+
+    /// end-control-channel.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_control_channel(&self) -> Result<Option<AlgLogProfileEndControlChannel<'v>>, Error> {
+        self.0.block("end-control-channel")
+    }
+
+    /// end-data-channel.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_data_channel(&self) -> Result<Option<AlgLogProfileEndDataChannel<'v>>, Error> {
+        self.0.block("end-data-channel")
+    }
+
+    /// inbound-transaction.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn inbound_transaction(
+        &self,
+    ) -> Result<Option<AlgLogProfileInboundTransaction<'v>>, Error> {
+        self.0.block("inbound-transaction")
+    }
+
+    /// start-control-channel.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_control_channel(
+        &self,
+    ) -> Result<Option<AlgLogProfileStartControlChannel<'v>>, Error> {
+        self.0.block("start-control-channel")
+    }
+
+    /// start-data-channel.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_data_channel(&self) -> Result<Option<AlgLogProfileStartDataChannel<'v>>, Error> {
+        self.0.block("start-data-channel")
+    }
+}
+
+read_kind! {
+    /// ltm/alg-log-profile/end-control-channel.
+    ///
+    /// Kind `ltm/alg-log-profile/end-control-channel`. Access: read.
+    AlgLogProfileEndControlChannel, "ltm/alg-log-profile/end-control-channel", Read
+}
+
+impl<'v> AlgLogProfileEndControlChannel<'v> {
+    /// action. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn action(&self) -> Result<Option<AlgLogProfileEndControlChannelAction>, Error> {
+        self.0.word("action")
+    }
+
+    /// elements.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn elements(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("elements")
+    }
+}
+
+words! {
+    /// The words of `action` of `ltm/alg-log-profile/end-control-channel`.
+    AlgLogProfileEndControlChannelAction {
+        Disabled = "disabled",
+        Enabled = "enabled",
+        BackupAllocationOnly = "backup-allocation-only",
+    }
+}
+
+read_kind! {
+    /// ltm/alg-log-profile/end-data-channel.
+    ///
+    /// Kind `ltm/alg-log-profile/end-data-channel`. Access: read.
+    AlgLogProfileEndDataChannel, "ltm/alg-log-profile/end-data-channel", Read
+}
+
+impl<'v> AlgLogProfileEndDataChannel<'v> {
+    /// action. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn action(&self) -> Result<Option<AlgLogProfileEndDataChannelAction>, Error> {
+        self.0.word("action")
+    }
+
+    /// elements.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn elements(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("elements")
+    }
+}
+
+words! {
+    /// The words of `action` of `ltm/alg-log-profile/end-data-channel`.
+    AlgLogProfileEndDataChannelAction {
+        Disabled = "disabled",
+        Enabled = "enabled",
+        BackupAllocationOnly = "backup-allocation-only",
+    }
+}
+
+read_kind! {
+    /// ltm/alg-log-profile/inbound-transaction.
+    ///
+    /// Kind `ltm/alg-log-profile/inbound-transaction`. Access: read.
+    AlgLogProfileInboundTransaction, "ltm/alg-log-profile/inbound-transaction", Read
+}
+
+impl AlgLogProfileInboundTransaction<'_> {
+    /// action. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn action(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("action")
+    }
+}
+
+read_kind! {
+    /// ltm/alg-log-profile/start-control-channel.
+    ///
+    /// Kind `ltm/alg-log-profile/start-control-channel`. Access: read.
+    AlgLogProfileStartControlChannel, "ltm/alg-log-profile/start-control-channel", Read
+}
+
+impl<'v> AlgLogProfileStartControlChannel<'v> {
+    /// action. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn action(&self) -> Result<Option<AlgLogProfileStartControlChannelAction>, Error> {
+        self.0.word("action")
+    }
+
+    /// elements.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn elements(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("elements")
+    }
+}
+
+words! {
+    /// The words of `action` of `ltm/alg-log-profile/start-control-channel`.
+    AlgLogProfileStartControlChannelAction {
+        Disabled = "disabled",
+        Enabled = "enabled",
+        BackupAllocationOnly = "backup-allocation-only",
+    }
+}
+
+read_kind! {
+    /// ltm/alg-log-profile/start-data-channel.
+    ///
+    /// Kind `ltm/alg-log-profile/start-data-channel`. Access: read.
+    AlgLogProfileStartDataChannel, "ltm/alg-log-profile/start-data-channel", Read
+}
+
+impl<'v> AlgLogProfileStartDataChannel<'v> {
+    /// action. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn action(&self) -> Result<Option<AlgLogProfileStartDataChannelAction>, Error> {
+        self.0.word("action")
+    }
+
+    /// elements.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn elements(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("elements")
+    }
+}
+
+words! {
+    /// The words of `action` of `ltm/alg-log-profile/start-data-channel`.
+    AlgLogProfileStartDataChannelAction {
+        Disabled = "disabled",
+        Enabled = "enabled",
+        BackupAllocationOnly = "backup-allocation-only",
+    }
 }
 
 read_kind! {
@@ -3529,6 +3726,14 @@ impl<'v> DataGroupExternal<'v> {
     pub fn type_(&self) -> Result<Option<DataGroupExternalType>, Error> {
         self.0.word("type")
     }
+
+    /// records.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn records(&self) -> Result<Option<DataGroupExternalRecords<'v>>, Error> {
+        self.0.block("records")
+    }
 }
 
 words! {
@@ -3616,6 +3821,41 @@ impl DataGroupExternalEdit<'_> {
     pub fn clear_type(&mut self) -> &mut Self {
         self.0.clear("type");
         self
+    }
+}
+
+read_kind! {
+    /// ltm/data-group/external/records.
+    ///
+    /// Kind `ltm/data-group/external/records`. Access: read.
+    DataGroupExternalRecords, "ltm/data-group/external/records", Read
+}
+
+impl<'v> DataGroupExternalRecords<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// data.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn data(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("data")
     }
 }
 
@@ -4358,6 +4598,26 @@ impl<'v> DnsCacheResolver<'v> {
     pub fn qname_minimisation(&self) -> Result<Option<bool>, Error> {
         self.0.flag("qname-minimisation")
     }
+
+    /// forward-zones.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn forward_zones(
+        &self,
+    ) -> Result<BTreeMap<&'v str, DnsCacheResolverForwardZone<'v>>, Error> {
+        self.0.block_map("forward-zones")
+    }
+
+    /// response-policy-zones.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn response_policy_zones(
+        &self,
+    ) -> Result<BTreeMap<&'v str, DnsCacheResolverResponsePolicyZone<'v>>, Error> {
+        self.0.block_map("response-policy-zones")
+    }
 }
 
 words! {
@@ -4365,6 +4625,88 @@ words! {
     DnsCacheResolverRrsetRotate {
         None = "none",
         QueryId = "query-id",
+    }
+}
+
+read_kind! {
+    /// ltm/dns/cache/resolver/forward-zones.
+    ///
+    /// Kind `ltm/dns/cache/resolver/forward-zones`. Access: read.
+    DnsCacheResolverForwardZone, "ltm/dns/cache/resolver/forward-zones", Read
+}
+
+impl<'v> DnsCacheResolverForwardZone<'v> {
+    /// nameservers.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn nameservers(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("nameservers")
+    }
+}
+
+read_kind! {
+    /// ltm/dns/cache/resolver/response-policy-zones.
+    ///
+    /// Kind `ltm/dns/cache/resolver/response-policy-zones`. Access: read.
+    DnsCacheResolverResponsePolicyZone, "ltm/dns/cache/resolver/response-policy-zones", Read
+}
+
+impl<'v> DnsCacheResolverResponsePolicyZone<'v> {
+    /// action. Default: `donotuse`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn action(&self) -> Result<Option<DnsCacheResolverResponsePolicyZoneAction>, Error> {
+        self.0.word("action")
+    }
+
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// logs-and-stats-only. Default: `no`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn logs_and_stats_only(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("logs-and-stats-only")
+    }
+
+    /// walled-garden.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn walled_garden(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("walled-garden")
+    }
+}
+
+words! {
+    /// The words of `action` of `ltm/dns/cache/resolver/response-policy-zones`.
+    DnsCacheResolverResponsePolicyZoneAction {
+        Donotuse = "donotuse",
+        Nxdomain = "nxdomain",
+        WalledGarden = "walled-garden",
+        Disabled = "disabled",
+        Drop = "drop",
+        Given = "given",
+        Nodata = "nodata",
+        Passthru = "passthru",
     }
 }
 
@@ -4475,6 +4817,16 @@ impl<'v> DnsCacheTransparent<'v> {
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
+
+    /// response-policy-zones.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn response_policy_zones(
+        &self,
+    ) -> Result<BTreeMap<&'v str, DnsCacheTransparentResponsePolicyZone<'v>>, Error> {
+        self.0.block_map("response-policy-zones")
+    }
 }
 
 words! {
@@ -4482,6 +4834,71 @@ words! {
     DnsCacheTransparentRrsetRotate {
         None = "none",
         QueryId = "query-id",
+    }
+}
+
+read_kind! {
+    /// ltm/dns/cache/transparent/response-policy-zones.
+    ///
+    /// Kind `ltm/dns/cache/transparent/response-policy-zones`. Access: read.
+    DnsCacheTransparentResponsePolicyZone, "ltm/dns/cache/transparent/response-policy-zones", Read
+}
+
+impl<'v> DnsCacheTransparentResponsePolicyZone<'v> {
+    /// action. Default: `donotuse`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn action(&self) -> Result<Option<DnsCacheTransparentResponsePolicyZoneAction>, Error> {
+        self.0.word("action")
+    }
+
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// logs-and-stats-only. Default: `no`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn logs_and_stats_only(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("logs-and-stats-only")
+    }
+
+    /// walled-garden.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn walled_garden(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("walled-garden")
+    }
+}
+
+words! {
+    /// The words of `action` of `ltm/dns/cache/transparent/response-policy-zones`.
+    DnsCacheTransparentResponsePolicyZoneAction {
+        Donotuse = "donotuse",
+        Nxdomain = "nxdomain",
+        WalledGarden = "walled-garden",
+        Disabled = "disabled",
+        Drop = "drop",
+        Given = "given",
+        Nodata = "nodata",
+        Passthru = "passthru",
     }
 }
 
@@ -4786,6 +5203,26 @@ impl<'v> DnsCacheValidatingResolver<'v> {
     pub fn qname_minimisation(&self) -> Result<Option<bool>, Error> {
         self.0.flag("qname-minimisation")
     }
+
+    /// forward-zones.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn forward_zones(
+        &self,
+    ) -> Result<BTreeMap<&'v str, DnsCacheValidatingResolverForwardZone<'v>>, Error> {
+        self.0.block_map("forward-zones")
+    }
+
+    /// response-policy-zones.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn response_policy_zones(
+        &self,
+    ) -> Result<BTreeMap<&'v str, DnsCacheValidatingResolverResponsePolicyZone<'v>>, Error> {
+        self.0.block_map("response-policy-zones")
+    }
 }
 
 words! {
@@ -4793,6 +5230,90 @@ words! {
     DnsCacheValidatingResolverRrsetRotate {
         None = "none",
         QueryId = "query-id",
+    }
+}
+
+read_kind! {
+    /// ltm/dns/cache/validating-resolver/forward-zones.
+    ///
+    /// Kind `ltm/dns/cache/validating-resolver/forward-zones`. Access: read.
+    DnsCacheValidatingResolverForwardZone, "ltm/dns/cache/validating-resolver/forward-zones", Read
+}
+
+impl<'v> DnsCacheValidatingResolverForwardZone<'v> {
+    /// nameservers.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn nameservers(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("nameservers")
+    }
+}
+
+read_kind! {
+    /// ltm/dns/cache/validating-resolver/response-policy-zones.
+    ///
+    /// Kind `ltm/dns/cache/validating-resolver/response-policy-zones`. Access: read.
+    DnsCacheValidatingResolverResponsePolicyZone, "ltm/dns/cache/validating-resolver/response-policy-zones", Read
+}
+
+impl<'v> DnsCacheValidatingResolverResponsePolicyZone<'v> {
+    /// action. Default: `donotuse`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn action(
+        &self,
+    ) -> Result<Option<DnsCacheValidatingResolverResponsePolicyZoneAction>, Error> {
+        self.0.word("action")
+    }
+
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// logs-and-stats-only. Default: `no`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn logs_and_stats_only(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("logs-and-stats-only")
+    }
+
+    /// walled-garden.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn walled_garden(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("walled-garden")
+    }
+}
+
+words! {
+    /// The words of `action` of `ltm/dns/cache/validating-resolver/response-policy-zones`.
+    DnsCacheValidatingResolverResponsePolicyZoneAction {
+        Donotuse = "donotuse",
+        Nxdomain = "nxdomain",
+        WalledGarden = "walled-garden",
+        Disabled = "disabled",
+        Drop = "drop",
+        Given = "given",
+        Nodata = "nodata",
+        Passthru = "passthru",
     }
 }
 
@@ -5717,6 +6238,443 @@ impl<'v> EvictionPolicy<'v> {
     pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
+
+    /// slow-flow.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn slow_flow(&self) -> Result<Option<EvictionPolicySlowFlow<'v>>, Error> {
+        self.0.block("slow-flow")
+    }
+
+    /// strategies.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn strategies(&self) -> Result<Option<EvictionPolicyStrategies<'v>>, Error> {
+        self.0.block("strategies")
+    }
+}
+
+read_kind! {
+    /// ltm/eviction-policy/slow-flow.
+    ///
+    /// Kind `ltm/eviction-policy/slow-flow`. Access: read.
+    EvictionPolicySlowFlow, "ltm/eviction-policy/slow-flow", Read
+}
+
+impl EvictionPolicySlowFlow<'_> {
+    /// enabled. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// eviction-type. Default: `percent`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn eviction_type(&self) -> Result<Option<EvictionPolicySlowFlowEvictionType>, Error> {
+        self.0.word("eviction-type")
+    }
+
+    /// grace-period. Default: `10`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn grace_period(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("grace-period")
+    }
+
+    /// maximum. Default: `100`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn maximum(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("maximum")
+    }
+
+    /// threshold-bps. Default: `32`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn threshold_bps(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("threshold-bps")
+    }
+
+    /// throttling. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn throttling(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("throttling")
+    }
+}
+
+words! {
+    /// The words of `eviction-type` of `ltm/eviction-policy/slow-flow`.
+    EvictionPolicySlowFlowEvictionType {
+        Count = "count",
+        Percent = "percent",
+    }
+}
+
+read_kind! {
+    /// ltm/eviction-policy/strategies.
+    ///
+    /// Kind `ltm/eviction-policy/strategies`. Access: read.
+    EvictionPolicyStrategies, "ltm/eviction-policy/strategies", Read
+}
+
+impl<'v> EvictionPolicyStrategies<'v> {
+    /// bias-bytes.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bias_bytes(&self) -> Result<Option<EvictionPolicyStrategiesBiasBytes<'v>>, Error> {
+        self.0.block("bias-bytes")
+    }
+
+    /// bias-fast.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bias_fast(&self) -> Result<Option<EvictionPolicyStrategiesBiasFast<'v>>, Error> {
+        self.0.block("bias-fast")
+    }
+
+    /// bias-idle.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bias_idle(&self) -> Result<Option<EvictionPolicyStrategiesBiasIdle<'v>>, Error> {
+        self.0.block("bias-idle")
+    }
+
+    /// bias-oldest.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bias_oldest(&self) -> Result<Option<EvictionPolicyStrategiesBiasOldest<'v>>, Error> {
+        self.0.block("bias-oldest")
+    }
+
+    /// bias-slow.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bias_slow(&self) -> Result<Option<EvictionPolicyStrategiesBiasSlow<'v>>, Error> {
+        self.0.block("bias-slow")
+    }
+
+    /// low-priority-geographies.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn low_priority_geographies(
+        &self,
+    ) -> Result<Option<EvictionPolicyStrategiesLowPriorityGeographies<'v>>, Error> {
+        self.0.block("low-priority-geographies")
+    }
+
+    /// low-priority-port.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn low_priority_port(
+        &self,
+    ) -> Result<Option<EvictionPolicyStrategiesLowPriorityPort<'v>>, Error> {
+        self.0.block("low-priority-port")
+    }
+
+    /// low-priority-route-domain.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn low_priority_route_domain(
+        &self,
+    ) -> Result<Option<EvictionPolicyStrategiesLowPriorityRouteDomain<'v>>, Error> {
+        self.0.block("low-priority-route-domain")
+    }
+
+    /// low-priority-virtual-server.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn low_priority_virtual_server(
+        &self,
+    ) -> Result<Option<EvictionPolicyStrategiesLowPriorityVirtualServer<'v>>, Error> {
+        self.0.block("low-priority-virtual-server")
+    }
+}
+
+read_kind! {
+    /// ltm/eviction-policy/strategies/bias-bytes.
+    ///
+    /// Kind `ltm/eviction-policy/strategies/bias-bytes`. Access: read.
+    EvictionPolicyStrategiesBiasBytes, "ltm/eviction-policy/strategies/bias-bytes", Read
+}
+
+impl EvictionPolicyStrategiesBiasBytes<'_> {
+    /// delay.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn delay(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("delay")
+    }
+
+    /// enabled. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+}
+
+read_kind! {
+    /// ltm/eviction-policy/strategies/bias-fast.
+    ///
+    /// Kind `ltm/eviction-policy/strategies/bias-fast`. Access: read.
+    EvictionPolicyStrategiesBiasFast, "ltm/eviction-policy/strategies/bias-fast", Read
+}
+
+impl EvictionPolicyStrategiesBiasFast<'_> {
+    /// delay.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn delay(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("delay")
+    }
+
+    /// enabled. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+}
+
+read_kind! {
+    /// ltm/eviction-policy/strategies/bias-idle.
+    ///
+    /// Kind `ltm/eviction-policy/strategies/bias-idle`. Access: read.
+    EvictionPolicyStrategiesBiasIdle, "ltm/eviction-policy/strategies/bias-idle", Read
+}
+
+impl EvictionPolicyStrategiesBiasIdle<'_> {
+    /// enabled. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+}
+
+read_kind! {
+    /// ltm/eviction-policy/strategies/bias-oldest.
+    ///
+    /// Kind `ltm/eviction-policy/strategies/bias-oldest`. Access: read.
+    EvictionPolicyStrategiesBiasOldest, "ltm/eviction-policy/strategies/bias-oldest", Read
+}
+
+impl EvictionPolicyStrategiesBiasOldest<'_> {
+    /// enabled. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+}
+
+read_kind! {
+    /// ltm/eviction-policy/strategies/bias-slow.
+    ///
+    /// Kind `ltm/eviction-policy/strategies/bias-slow`. Access: read.
+    EvictionPolicyStrategiesBiasSlow, "ltm/eviction-policy/strategies/bias-slow", Read
+}
+
+impl EvictionPolicyStrategiesBiasSlow<'_> {
+    /// delay.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn delay(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("delay")
+    }
+
+    /// enabled. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+}
+
+read_kind! {
+    /// ltm/eviction-policy/strategies/low-priority-geographies.
+    ///
+    /// Kind `ltm/eviction-policy/strategies/low-priority-geographies`. Access: read.
+    EvictionPolicyStrategiesLowPriorityGeographies, "ltm/eviction-policy/strategies/low-priority-geographies", Read
+}
+
+impl<'v> EvictionPolicyStrategiesLowPriorityGeographies<'v> {
+    /// countries.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn countries(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("countries")
+    }
+
+    /// enabled. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+}
+
+read_kind! {
+    /// ltm/eviction-policy/strategies/low-priority-port.
+    ///
+    /// Kind `ltm/eviction-policy/strategies/low-priority-port`. Access: read.
+    EvictionPolicyStrategiesLowPriorityPort, "ltm/eviction-policy/strategies/low-priority-port", Read
+}
+
+impl<'v> EvictionPolicyStrategiesLowPriorityPort<'v> {
+    /// enabled. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// ports.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ports(
+        &self,
+    ) -> Result<BTreeMap<&'v str, EvictionPolicyStrategiesLowPriorityPortPort<'v>>, Error> {
+        self.0.block_map("ports")
+    }
+}
+
+read_kind! {
+    /// ltm/eviction-policy/strategies/low-priority-port/ports.
+    ///
+    /// Kind `ltm/eviction-policy/strategies/low-priority-port/ports`. Access: read.
+    EvictionPolicyStrategiesLowPriorityPortPort, "ltm/eviction-policy/strategies/low-priority-port/ports", Read
+}
+
+impl<'v> EvictionPolicyStrategiesLowPriorityPortPort<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// port-number.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port_number(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("port-number")
+    }
+
+    /// protocol.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn protocol(
+        &self,
+    ) -> Result<Option<EvictionPolicyStrategiesLowPriorityPortPortProtocol>, Error> {
+        self.0.word("protocol")
+    }
+}
+
+words! {
+    /// The words of `protocol` of `ltm/eviction-policy/strategies/low-priority-port/ports`.
+    EvictionPolicyStrategiesLowPriorityPortPortProtocol {
+        Any = "any",
+        Sctp = "sctp",
+        Tcp = "tcp",
+        Udp = "udp",
+    }
+}
+
+read_kind! {
+    /// ltm/eviction-policy/strategies/low-priority-route-domain.
+    ///
+    /// Kind `ltm/eviction-policy/strategies/low-priority-route-domain`. Access: read.
+    EvictionPolicyStrategiesLowPriorityRouteDomain, "ltm/eviction-policy/strategies/low-priority-route-domain", Read
+}
+
+impl<'v> EvictionPolicyStrategiesLowPriorityRouteDomain<'v> {
+    /// enabled. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// names.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-net")]
+    pub fn names(&self) -> Result<Links<'v, super::net::RouteDomain<'v>>, Error> {
+        self.0.links("names")
+    }
+}
+
+read_kind! {
+    /// ltm/eviction-policy/strategies/low-priority-virtual-server.
+    ///
+    /// Kind `ltm/eviction-policy/strategies/low-priority-virtual-server`. Access: read.
+    EvictionPolicyStrategiesLowPriorityVirtualServer, "ltm/eviction-policy/strategies/low-priority-virtual-server", Read
+}
+
+impl<'v> EvictionPolicyStrategiesLowPriorityVirtualServer<'v> {
+    /// enabled. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// names.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn names(&self) -> Result<Links<'v, Virtual<'v>>, Error> {
+        self.0.links("names")
+    }
 }
 
 read_kind! {
@@ -6178,6 +7136,72 @@ impl<'v> HtmlRuleTagAppendHtml<'v> {
     pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
+
+    /// action.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn action(&self) -> Result<Option<HtmlRuleTagAppendHtmlAction<'v>>, Error> {
+        self.0.block("action")
+    }
+
+    /// match.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn match_(&self) -> Result<Option<HtmlRuleTagAppendHtmlMatch<'v>>, Error> {
+        self.0.block("match")
+    }
+}
+
+read_kind! {
+    /// ltm/html-rule/tag-append-html/action.
+    ///
+    /// Kind `ltm/html-rule/tag-append-html/action`. Access: read.
+    HtmlRuleTagAppendHtmlAction, "ltm/html-rule/tag-append-html/action", Read
+}
+
+impl<'v> HtmlRuleTagAppendHtmlAction<'v> {
+    /// text.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn text(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("text")
+    }
+}
+
+read_kind! {
+    /// ltm/html-rule/tag-append-html/match.
+    ///
+    /// Kind `ltm/html-rule/tag-append-html/match`. Access: read.
+    HtmlRuleTagAppendHtmlMatch, "ltm/html-rule/tag-append-html/match", Read
+}
+
+impl<'v> HtmlRuleTagAppendHtmlMatch<'v> {
+    /// attribute-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attribute_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("attribute-name")
+    }
+
+    /// attribute-value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attribute_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("attribute-value")
+    }
+
+    /// tag-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tag_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("tag-name")
+    }
 }
 
 read_kind! {
@@ -6230,6 +7254,72 @@ impl<'v> HtmlRuleTagPrependHtml<'v> {
     /// The source does not give it, or the load did not read this object.
     pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
+    }
+
+    /// action.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn action(&self) -> Result<Option<HtmlRuleTagPrependHtmlAction<'v>>, Error> {
+        self.0.block("action")
+    }
+
+    /// match.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn match_(&self) -> Result<Option<HtmlRuleTagPrependHtmlMatch<'v>>, Error> {
+        self.0.block("match")
+    }
+}
+
+read_kind! {
+    /// ltm/html-rule/tag-prepend-html/action.
+    ///
+    /// Kind `ltm/html-rule/tag-prepend-html/action`. Access: read.
+    HtmlRuleTagPrependHtmlAction, "ltm/html-rule/tag-prepend-html/action", Read
+}
+
+impl<'v> HtmlRuleTagPrependHtmlAction<'v> {
+    /// text.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn text(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("text")
+    }
+}
+
+read_kind! {
+    /// ltm/html-rule/tag-prepend-html/match.
+    ///
+    /// Kind `ltm/html-rule/tag-prepend-html/match`. Access: read.
+    HtmlRuleTagPrependHtmlMatch, "ltm/html-rule/tag-prepend-html/match", Read
+}
+
+impl<'v> HtmlRuleTagPrependHtmlMatch<'v> {
+    /// attribute-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attribute_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("attribute-name")
+    }
+
+    /// attribute-value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attribute_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("attribute-value")
+    }
+
+    /// tag-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tag_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("tag-name")
     }
 }
 
@@ -6284,6 +7374,47 @@ impl<'v> HtmlRuleTagRaiseEvent<'v> {
     pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
+
+    /// match.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn match_(&self) -> Result<Option<HtmlRuleTagRaiseEventMatch<'v>>, Error> {
+        self.0.block("match")
+    }
+}
+
+read_kind! {
+    /// ltm/html-rule/tag-raise-event/match.
+    ///
+    /// Kind `ltm/html-rule/tag-raise-event/match`. Access: read.
+    HtmlRuleTagRaiseEventMatch, "ltm/html-rule/tag-raise-event/match", Read
+}
+
+impl<'v> HtmlRuleTagRaiseEventMatch<'v> {
+    /// attribute-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attribute_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("attribute-name")
+    }
+
+    /// attribute-value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attribute_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("attribute-value")
+    }
+
+    /// tag-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tag_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("tag-name")
+    }
 }
 
 read_kind! {
@@ -6337,6 +7468,14 @@ impl<'v> HtmlRuleTagRemove<'v> {
     pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
+
+    /// match.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn match_(&self) -> Result<Option<HtmlRuleTagRemoveMatch<'v>>, Error> {
+        self.0.block("match")
+    }
 }
 
 read_kind! {
@@ -6389,6 +7528,105 @@ impl<'v> HtmlRuleTagRemoveAttribute<'v> {
     /// The source does not give it, or the load did not read this object.
     pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
+    }
+
+    /// action.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn action(&self) -> Result<Option<HtmlRuleTagRemoveAttributeAction<'v>>, Error> {
+        self.0.block("action")
+    }
+
+    /// match.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn match_(&self) -> Result<Option<HtmlRuleTagRemoveAttributeMatch<'v>>, Error> {
+        self.0.block("match")
+    }
+}
+
+read_kind! {
+    /// ltm/html-rule/tag-remove-attribute/action.
+    ///
+    /// Kind `ltm/html-rule/tag-remove-attribute/action`. Access: read.
+    HtmlRuleTagRemoveAttributeAction, "ltm/html-rule/tag-remove-attribute/action", Read
+}
+
+impl<'v> HtmlRuleTagRemoveAttributeAction<'v> {
+    /// attribute-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attribute_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("attribute-name")
+    }
+}
+
+read_kind! {
+    /// ltm/html-rule/tag-remove-attribute/match.
+    ///
+    /// Kind `ltm/html-rule/tag-remove-attribute/match`. Access: read.
+    HtmlRuleTagRemoveAttributeMatch, "ltm/html-rule/tag-remove-attribute/match", Read
+}
+
+impl<'v> HtmlRuleTagRemoveAttributeMatch<'v> {
+    /// attribute-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attribute_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("attribute-name")
+    }
+
+    /// attribute-value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attribute_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("attribute-value")
+    }
+
+    /// tag-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tag_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("tag-name")
+    }
+}
+
+read_kind! {
+    /// ltm/html-rule/tag-remove/match.
+    ///
+    /// Kind `ltm/html-rule/tag-remove/match`. Access: read.
+    HtmlRuleTagRemoveMatch, "ltm/html-rule/tag-remove/match", Read
+}
+
+impl<'v> HtmlRuleTagRemoveMatch<'v> {
+    /// attribute-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attribute_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("attribute-name")
+    }
+
+    /// attribute-value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attribute_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("attribute-value")
+    }
+
+    /// tag-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tag_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("tag-name")
     }
 }
 
@@ -6574,6 +7812,214 @@ impl<'v> LsnLogProfile<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn subscriber_id(&self) -> Result<Option<bool>, Error> {
         self.0.flag("subscriber-id")
+    }
+
+    /// end-inbound-session.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_inbound_session(&self) -> Result<Option<LsnLogProfileEndInboundSession<'v>>, Error> {
+        self.0.block("end-inbound-session")
+    }
+
+    /// end-outbound-session.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn end_outbound_session(
+        &self,
+    ) -> Result<Option<LsnLogProfileEndOutboundSession<'v>>, Error> {
+        self.0.block("end-outbound-session")
+    }
+
+    /// errors.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn errors(&self) -> Result<Option<LsnLogProfileErrors<'v>>, Error> {
+        self.0.block("errors")
+    }
+
+    /// quota-exceeded.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn quota_exceeded(&self) -> Result<Option<LsnLogProfileQuotaExceeded<'v>>, Error> {
+        self.0.block("quota-exceeded")
+    }
+
+    /// start-inbound-session.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_inbound_session(
+        &self,
+    ) -> Result<Option<LsnLogProfileStartInboundSession<'v>>, Error> {
+        self.0.block("start-inbound-session")
+    }
+
+    /// start-outbound-session.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn start_outbound_session(
+        &self,
+    ) -> Result<Option<LsnLogProfileStartOutboundSession<'v>>, Error> {
+        self.0.block("start-outbound-session")
+    }
+}
+
+read_kind! {
+    /// ltm/lsn-log-profile/end-inbound-session.
+    ///
+    /// Kind `ltm/lsn-log-profile/end-inbound-session`. Access: read.
+    LsnLogProfileEndInboundSession, "ltm/lsn-log-profile/end-inbound-session", Read
+}
+
+impl LsnLogProfileEndInboundSession<'_> {
+    /// action. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn action(&self) -> Result<Option<LsnLogProfileEndInboundSessionAction>, Error> {
+        self.0.word("action")
+    }
+}
+
+words! {
+    /// The words of `action` of `ltm/lsn-log-profile/end-inbound-session`.
+    LsnLogProfileEndInboundSessionAction {
+        Disabled = "disabled",
+        Enabled = "enabled",
+        BackupAllocationOnly = "backup-allocation-only",
+    }
+}
+
+read_kind! {
+    /// ltm/lsn-log-profile/end-outbound-session.
+    ///
+    /// Kind `ltm/lsn-log-profile/end-outbound-session`. Access: read.
+    LsnLogProfileEndOutboundSession, "ltm/lsn-log-profile/end-outbound-session", Read
+}
+
+impl<'v> LsnLogProfileEndOutboundSession<'v> {
+    /// action. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn action(&self) -> Result<Option<LsnLogProfileEndOutboundSessionAction>, Error> {
+        self.0.word("action")
+    }
+
+    /// elements.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn elements(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("elements")
+    }
+}
+
+words! {
+    /// The words of `action` of `ltm/lsn-log-profile/end-outbound-session`.
+    LsnLogProfileEndOutboundSessionAction {
+        Disabled = "disabled",
+        Enabled = "enabled",
+        BackupAllocationOnly = "backup-allocation-only",
+    }
+}
+
+read_kind! {
+    /// ltm/lsn-log-profile/errors.
+    ///
+    /// Kind `ltm/lsn-log-profile/errors`. Access: read.
+    LsnLogProfileErrors, "ltm/lsn-log-profile/errors", Read
+}
+
+impl LsnLogProfileErrors<'_> {
+    /// action. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn action(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("action")
+    }
+}
+
+read_kind! {
+    /// ltm/lsn-log-profile/quota-exceeded.
+    ///
+    /// Kind `ltm/lsn-log-profile/quota-exceeded`. Access: read.
+    LsnLogProfileQuotaExceeded, "ltm/lsn-log-profile/quota-exceeded", Read
+}
+
+impl LsnLogProfileQuotaExceeded<'_> {
+    /// action. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn action(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("action")
+    }
+}
+
+read_kind! {
+    /// ltm/lsn-log-profile/start-inbound-session.
+    ///
+    /// Kind `ltm/lsn-log-profile/start-inbound-session`. Access: read.
+    LsnLogProfileStartInboundSession, "ltm/lsn-log-profile/start-inbound-session", Read
+}
+
+impl LsnLogProfileStartInboundSession<'_> {
+    /// action. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn action(&self) -> Result<Option<LsnLogProfileStartInboundSessionAction>, Error> {
+        self.0.word("action")
+    }
+}
+
+words! {
+    /// The words of `action` of `ltm/lsn-log-profile/start-inbound-session`.
+    LsnLogProfileStartInboundSessionAction {
+        Disabled = "disabled",
+        Enabled = "enabled",
+        BackupAllocationOnly = "backup-allocation-only",
+    }
+}
+
+read_kind! {
+    /// ltm/lsn-log-profile/start-outbound-session.
+    ///
+    /// Kind `ltm/lsn-log-profile/start-outbound-session`. Access: read.
+    LsnLogProfileStartOutboundSession, "ltm/lsn-log-profile/start-outbound-session", Read
+}
+
+impl<'v> LsnLogProfileStartOutboundSession<'v> {
+    /// action. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn action(&self) -> Result<Option<LsnLogProfileStartOutboundSessionAction>, Error> {
+        self.0.word("action")
+    }
+
+    /// elements.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn elements(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("elements")
+    }
+}
+
+words! {
+    /// The words of `action` of `ltm/lsn-log-profile/start-outbound-session`.
+    LsnLogProfileStartOutboundSessionAction {
+        Disabled = "disabled",
+        Enabled = "enabled",
+        BackupAllocationOnly = "backup-allocation-only",
     }
 }
 
@@ -6767,6 +8213,30 @@ impl<'v> LsnPool<'v> {
     pub fn members(&self) -> Result<Option<Vec<OrKeyword<'v, Network>>>, Error> {
         self.0.items("members")
     }
+
+    /// pcp.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn pcp(&self) -> Result<Option<LsnPoolPcp<'v>>, Error> {
+        self.0.block("pcp")
+    }
+
+    /// persistence.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persistence(&self) -> Result<Option<LsnPoolPersistence<'v>>, Error> {
+        self.0.block("persistence")
+    }
+
+    /// port-block-allocation.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port_block_allocation(&self) -> Result<Option<LsnPoolPortBlockAllocation<'v>>, Error> {
+        self.0.block("port-block-allocation")
+    }
 }
 
 words! {
@@ -6784,6 +8254,150 @@ words! {
         Deterministic = "deterministic",
         Napt = "napt",
         Pba = "pba",
+    }
+}
+
+read_kind! {
+    /// ltm/lsn-pool/pcp.
+    ///
+    /// Kind `ltm/lsn-pool/pcp`. Access: read.
+    LsnPoolPcp, "ltm/lsn-pool/pcp", Read
+}
+
+impl<'v> LsnPoolPcp<'v> {
+    /// dslite.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-net")]
+    pub fn dslite(&self) -> Result<Option<super::net::TunnelsTunnel<'v>>, Error> {
+        self.0.link("dslite")
+    }
+
+    /// The full path of the target of [`dslite`](Self::dslite), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn dslite_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("dslite")
+    }
+
+    /// profile.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn profile(&self) -> Result<Option<ProfilePcp<'v>>, Error> {
+        self.0.link("profile")
+    }
+
+    /// The full path of the target of [`profile`](Self::profile), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn profile_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("profile")
+    }
+
+    /// selfip.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-net")]
+    pub fn selfip(&self) -> Result<Option<super::net::SelfObject<'v>>, Error> {
+        self.0.link("selfip")
+    }
+
+    /// The full path of the target of [`selfip`](Self::selfip), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn selfip_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("selfip")
+    }
+}
+
+read_kind! {
+    /// ltm/lsn-pool/persistence.
+    ///
+    /// Kind `ltm/lsn-pool/persistence`. Access: read.
+    LsnPoolPersistence, "ltm/lsn-pool/persistence", Read
+}
+
+impl LsnPoolPersistence<'_> {
+    /// mode. Default: `none`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mode(&self) -> Result<Option<LsnPoolPersistenceMode>, Error> {
+        self.0.word("mode")
+    }
+
+    /// timeout. Default: `300`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn timeout(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("timeout")
+    }
+}
+
+words! {
+    /// The words of `mode` of `ltm/lsn-pool/persistence`.
+    LsnPoolPersistenceMode {
+        None = "none",
+        AddressPort = "address-port",
+    }
+}
+
+read_kind! {
+    /// ltm/lsn-pool/port-block-allocation.
+    ///
+    /// Kind `ltm/lsn-pool/port-block-allocation`. Access: read.
+    LsnPoolPortBlockAllocation, "ltm/lsn-pool/port-block-allocation", Read
+}
+
+impl LsnPoolPortBlockAllocation<'_> {
+    /// block-idle-timeout. Default: `3600`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn block_idle_timeout(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("block-idle-timeout")
+    }
+
+    /// block-lifetime. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn block_lifetime(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("block-lifetime")
+    }
+
+    /// block-size. Default: `64`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn block_size(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("block-size")
+    }
+
+    /// client-block-limit. Default: `1`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn client_block_limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("client-block-limit")
+    }
+
+    /// zombie-timeout. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn zombie_timeout(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("zombie-timeout")
     }
 }
 
@@ -7802,6 +9416,17 @@ impl<'v> MessageRoutingDiameterTransportConfig<'v> {
     ) -> Result<Option<MessageRoutingDiameterTransportConfigSourcePortMode>, Error> {
         self.0.word("source-port-mode")
     }
+
+    /// source-address-translation.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source_address_translation(
+        &self,
+    ) -> Result<Option<MessageRoutingDiameterTransportConfigSourceAddressTranslation<'v>>, Error>
+    {
+        self.0.block("source-address-translation")
+    }
 }
 
 words! {
@@ -7838,6 +9463,52 @@ words! {
         All = "all",
         Clientside = "clientside",
         Serverside = "serverside",
+    }
+}
+
+read_kind! {
+    /// ltm/message-routing/diameter/transport-config/source-address-translation.
+    ///
+    /// Kind `ltm/message-routing/diameter/transport-config/source-address-translation`. Access: read.
+    MessageRoutingDiameterTransportConfigSourceAddressTranslation, "ltm/message-routing/diameter/transport-config/source-address-translation", Read
+}
+
+impl<'v> MessageRoutingDiameterTransportConfigSourceAddressTranslation<'v> {
+    /// pool.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn pool(&self) -> Result<Option<Snatpool<'v>>, Error> {
+        self.0.link("pool")
+    }
+
+    /// The full path of the target of [`pool`](Self::pool), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn pool_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("pool")
+    }
+
+    /// type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(
+        &self,
+    ) -> Result<Option<MessageRoutingDiameterTransportConfigSourceAddressTranslationType>, Error>
+    {
+        self.0.word("type")
+    }
+}
+
+words! {
+    /// The words of `type` of `ltm/message-routing/diameter/transport-config/source-address-translation`.
+    MessageRoutingDiameterTransportConfigSourceAddressTranslationType {
+        Automap = "automap",
+        Snat = "snat",
+        None = "none",
     }
 }
 
@@ -8414,6 +10085,17 @@ impl<'v> MessageRoutingGenericTransportConfig<'v> {
     ) -> Result<Option<MessageRoutingGenericTransportConfigSourcePortMode>, Error> {
         self.0.word("source-port-mode")
     }
+
+    /// source-address-translation.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source_address_translation(
+        &self,
+    ) -> Result<Option<MessageRoutingGenericTransportConfigSourceAddressTranslation<'v>>, Error>
+    {
+        self.0.block("source-address-translation")
+    }
 }
 
 words! {
@@ -8450,6 +10132,52 @@ words! {
         All = "all",
         Clientside = "clientside",
         Serverside = "serverside",
+    }
+}
+
+read_kind! {
+    /// ltm/message-routing/generic/transport-config/source-address-translation.
+    ///
+    /// Kind `ltm/message-routing/generic/transport-config/source-address-translation`. Access: read.
+    MessageRoutingGenericTransportConfigSourceAddressTranslation, "ltm/message-routing/generic/transport-config/source-address-translation", Read
+}
+
+impl<'v> MessageRoutingGenericTransportConfigSourceAddressTranslation<'v> {
+    /// pool.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn pool(&self) -> Result<Option<Snatpool<'v>>, Error> {
+        self.0.link("pool")
+    }
+
+    /// The full path of the target of [`pool`](Self::pool), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn pool_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("pool")
+    }
+
+    /// type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(
+        &self,
+    ) -> Result<Option<MessageRoutingGenericTransportConfigSourceAddressTranslationType>, Error>
+    {
+        self.0.word("type")
+    }
+}
+
+words! {
+    /// The words of `type` of `ltm/message-routing/generic/transport-config/source-address-translation`.
+    MessageRoutingGenericTransportConfigSourceAddressTranslationType {
+        Automap = "automap",
+        Snat = "snat",
+        None = "none",
     }
 }
 
@@ -8904,6 +10632,16 @@ impl<'v> MessageRoutingMqttTransportConfig<'v> {
     ) -> Result<Option<MessageRoutingMqttTransportConfigSourcePortMode>, Error> {
         self.0.word("source-port-mode")
     }
+
+    /// source-address-translation.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source_address_translation(
+        &self,
+    ) -> Result<Option<MessageRoutingMqttTransportConfigSourceAddressTranslation<'v>>, Error> {
+        self.0.block("source-address-translation")
+    }
 }
 
 words! {
@@ -8940,6 +10678,51 @@ words! {
         All = "all",
         Clientside = "clientside",
         Serverside = "serverside",
+    }
+}
+
+read_kind! {
+    /// ltm/message-routing/mqtt/transport-config/source-address-translation.
+    ///
+    /// Kind `ltm/message-routing/mqtt/transport-config/source-address-translation`. Access: read.
+    MessageRoutingMqttTransportConfigSourceAddressTranslation, "ltm/message-routing/mqtt/transport-config/source-address-translation", Read
+}
+
+impl<'v> MessageRoutingMqttTransportConfigSourceAddressTranslation<'v> {
+    /// pool.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn pool(&self) -> Result<Option<Snatpool<'v>>, Error> {
+        self.0.link("pool")
+    }
+
+    /// The full path of the target of [`pool`](Self::pool), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn pool_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("pool")
+    }
+
+    /// type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(
+        &self,
+    ) -> Result<Option<MessageRoutingMqttTransportConfigSourceAddressTranslationType>, Error> {
+        self.0.word("type")
+    }
+}
+
+words! {
+    /// The words of `type` of `ltm/message-routing/mqtt/transport-config/source-address-translation`.
+    MessageRoutingMqttTransportConfigSourceAddressTranslationType {
+        Automap = "automap",
+        Snat = "snat",
+        None = "none",
     }
 }
 
@@ -9337,6 +11120,24 @@ impl<'v> MessageRoutingSipProfileRouter<'v> {
     pub fn use_local_connection(&self) -> Result<Option<bool>, Error> {
         self.0.flag("use-local-connection")
     }
+
+    /// media-proxy.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn media_proxy(
+        &self,
+    ) -> Result<Option<MessageRoutingSipProfileRouterMediaProxy<'v>>, Error> {
+        self.0.block("media-proxy")
+    }
+
+    /// session.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn session(&self) -> Result<Option<MessageRoutingSipProfileRouterSession<'v>>, Error> {
+        self.0.block("session")
+    }
 }
 
 words! {
@@ -9344,6 +11145,56 @@ words! {
     MessageRoutingSipProfileRouterOperationMode {
         LoadBalancing = "load-balancing",
         ApplicationLevelGateway = "application-level-gateway",
+    }
+}
+
+read_kind! {
+    /// ltm/message-routing/sip/profile/router/media-proxy.
+    ///
+    /// Kind `ltm/message-routing/sip/profile/router/media-proxy`. Access: read.
+    MessageRoutingSipProfileRouterMediaProxy, "ltm/message-routing/sip/profile/router/media-proxy", Read
+}
+
+impl MessageRoutingSipProfileRouterMediaProxy<'_> {
+    /// max-media-sessions.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_media_sessions(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-media-sessions")
+    }
+
+    /// media-inactivity-timeout.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn media_inactivity_timeout(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("media-inactivity-timeout")
+    }
+}
+
+read_kind! {
+    /// ltm/message-routing/sip/profile/router/session.
+    ///
+    /// Kind `ltm/message-routing/sip/profile/router/session`. Access: read.
+    MessageRoutingSipProfileRouterSession, "ltm/message-routing/sip/profile/router/session", Read
+}
+
+impl MessageRoutingSipProfileRouterSession<'_> {
+    /// max-session-timeout.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_session_timeout(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-session-timeout")
+    }
+
+    /// transaction-timeout.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn transaction_timeout(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("transaction-timeout")
     }
 }
 
@@ -9563,6 +11414,16 @@ impl<'v> MessageRoutingSipProfileSession<'v> {
     pub fn service_port(&self) -> Result<Option<i64>, Error> {
         self.0.integer("service-port")
     }
+
+    /// persistence.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persistence(
+        &self,
+    ) -> Result<Option<MessageRoutingSipProfileSessionPersistence<'v>>, Error> {
+        self.0.block("persistence")
+    }
 }
 
 words! {
@@ -9586,6 +11447,60 @@ words! {
     MessageRoutingSipProfileSessionRecordRouteMode {
         Single = "single",
         Double = "double",
+    }
+}
+
+read_kind! {
+    /// ltm/message-routing/sip/profile/session/persistence.
+    ///
+    /// Kind `ltm/message-routing/sip/profile/session/persistence`. Access: read.
+    MessageRoutingSipProfileSessionPersistence, "ltm/message-routing/sip/profile/session/persistence", Read
+}
+
+impl MessageRoutingSipProfileSessionPersistence<'_> {
+    /// persist-key.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist_key(
+        &self,
+    ) -> Result<Option<MessageRoutingSipProfileSessionPersistencePersistKey>, Error> {
+        self.0.word("persist-key")
+    }
+
+    /// persist-timeout.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist_timeout(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("persist-timeout")
+    }
+
+    /// persist-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist_type(
+        &self,
+    ) -> Result<Option<MessageRoutingSipProfileSessionPersistencePersistType>, Error> {
+        self.0.word("persist-type")
+    }
+}
+
+words! {
+    /// The words of `persist-key` of `ltm/message-routing/sip/profile/session/persistence`.
+    MessageRoutingSipProfileSessionPersistencePersistKey {
+        CallId = "Call-ID",
+        Custom = "Custom",
+        SrcAddr = "Src-Addr",
+    }
+}
+
+words! {
+    /// The words of `persist-type` of `ltm/message-routing/sip/profile/session/persistence`.
+    MessageRoutingSipProfileSessionPersistencePersistType {
+        Session = "session",
+        None = "none",
     }
 }
 
@@ -9756,6 +11671,16 @@ impl<'v> MessageRoutingSipTransportConfig<'v> {
     ) -> Result<Option<MessageRoutingSipTransportConfigSourcePortMode>, Error> {
         self.0.word("source-port-mode")
     }
+
+    /// source-address-translation.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source_address_translation(
+        &self,
+    ) -> Result<Option<MessageRoutingSipTransportConfigSourceAddressTranslation<'v>>, Error> {
+        self.0.block("source-address-translation")
+    }
 }
 
 words! {
@@ -9790,6 +11715,51 @@ words! {
         All = "all",
         Clientside = "clientside",
         Serverside = "serverside",
+    }
+}
+
+read_kind! {
+    /// ltm/message-routing/sip/transport-config/source-address-translation.
+    ///
+    /// Kind `ltm/message-routing/sip/transport-config/source-address-translation`. Access: read.
+    MessageRoutingSipTransportConfigSourceAddressTranslation, "ltm/message-routing/sip/transport-config/source-address-translation", Read
+}
+
+impl<'v> MessageRoutingSipTransportConfigSourceAddressTranslation<'v> {
+    /// pool.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn pool(&self) -> Result<Option<Snatpool<'v>>, Error> {
+        self.0.link("pool")
+    }
+
+    /// The full path of the target of [`pool`](Self::pool), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn pool_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("pool")
+    }
+
+    /// type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(
+        &self,
+    ) -> Result<Option<MessageRoutingSipTransportConfigSourceAddressTranslationType>, Error> {
+        self.0.word("type")
+    }
+}
+
+words! {
+    /// The words of `type` of `ltm/message-routing/sip/transport-config/source-address-translation`.
+    MessageRoutingSipTransportConfigSourceAddressTranslationType {
+        Automap = "automap",
+        Snat = "snat",
+        None = "none",
     }
 }
 
@@ -17671,6 +19641,14 @@ impl<'v> Node<'v> {
         self.0.text("tm-partition")
     }
 
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<BTreeMap<&'v str, NodeMetadata<'v>>, Error> {
+        self.0.block_map("metadata")
+    }
+
     /// fqdn. Default: `none`. Only a replacement of the object changes it.
     ///
     /// # Errors
@@ -17993,6 +19971,49 @@ impl NodeEdit<'_> {
     pub fn clear_fqdn_interval(&mut self) -> &mut Self {
         self.0.clear("fqdn-interval");
         self
+    }
+}
+
+read_kind! {
+    /// ltm/node/metadata.
+    ///
+    /// Kind `ltm/node/metadata`. Access: read.
+    NodeMetadata, "ltm/node/metadata", Read
+}
+
+impl<'v> NodeMetadata<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// persist. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
     }
 }
 
@@ -19838,6 +21859,14 @@ impl<'v> Policy<'v> {
     pub fn rules(&self) -> BTreeMap<&'v str, PolicyRule<'v>> {
         self.0.parts()
     }
+
+    /// references.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn references(&self) -> Result<Option<PolicyReferences<'v>>, Error> {
+        self.0.block("references")
+    }
 }
 
 read_kind! {
@@ -20516,6 +22545,125 @@ impl<'v> PolicyStrategyOperand<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn websocket(&self) -> Result<Option<bool>, Error> {
         self.0.flag("websocket")
+    }
+}
+
+read_kind! {
+    /// ltm/policy/references.
+    ///
+    /// Kind `ltm/policy/references`. Access: read.
+    PolicyReferences, "ltm/policy/references", Read
+}
+
+impl<'v> PolicyReferences<'v> {
+    /// ce-profiles.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ce_profiles(&self) -> Result<Option<PolicyReferencesCeProfiles<'v>>, Error> {
+        self.0.block("ce-profiles")
+    }
+
+    /// virtual-servers.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn virtual_servers(&self) -> Result<Option<PolicyReferencesVirtualServers<'v>>, Error> {
+        self.0.block("virtual-servers")
+    }
+}
+
+read_kind! {
+    /// ltm/policy/references/ce-profiles.
+    ///
+    /// Kind `ltm/policy/references/ce-profiles`. Access: read.
+    PolicyReferencesCeProfiles, "ltm/policy/references/ce-profiles", Read
+}
+
+impl<'v> PolicyReferencesCeProfiles<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// unsupported-controls.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn unsupported_controls(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("unsupported-controls")
+    }
+
+    /// unsupported-requires.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn unsupported_requires(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("unsupported-requires")
+    }
+}
+
+read_kind! {
+    /// ltm/policy/references/virtual-servers.
+    ///
+    /// Kind `ltm/policy/references/virtual-servers`. Access: read.
+    PolicyReferencesVirtualServers, "ltm/policy/references/virtual-servers", Read
+}
+
+impl<'v> PolicyReferencesVirtualServers<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// missing-controls.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn missing_controls(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("missing-controls")
+    }
+
+    /// missing-requires.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn missing_requires(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("missing-requires")
+    }
+
+    /// redundant-controls.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn redundant_controls(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("redundant-controls")
     }
 }
 
@@ -22691,6 +24839,14 @@ impl<'v> Pool<'v> {
     pub fn profiles(&self) -> Result<Links<'v, Any<'v>>, Error> {
         self.0.links("profiles")
     }
+
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<BTreeMap<&'v str, PoolMetadata<'v>>, Error> {
+        self.0.block_map("metadata")
+    }
 }
 
 words! {
@@ -23319,6 +25475,14 @@ impl<'v> PoolMember<'v> {
         self.0.integer("delay-timeout")
     }
 
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<BTreeMap<&'v str, PoolMemberMetadata<'v>>, Error> {
+        self.0.block_map("metadata")
+    }
+
     /// fqdn. Default: `none`. Only a replacement of the object changes it.
     ///
     /// # Errors
@@ -23623,6 +25787,92 @@ impl PoolMemberEdit<'_> {
     pub fn clear_fqdn_autopopulate(&mut self) -> &mut Self {
         self.0.clear("fqdn-autopopulate");
         self
+    }
+}
+
+read_kind! {
+    /// ltm/pool/members/metadata.
+    ///
+    /// Kind `ltm/pool/members/metadata`. Access: read.
+    PoolMemberMetadata, "ltm/pool/members/metadata", Read
+}
+
+impl<'v> PoolMemberMetadata<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// persist. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
+    }
+}
+
+read_kind! {
+    /// ltm/pool/metadata.
+    ///
+    /// Kind `ltm/pool/metadata`. Access: read.
+    PoolMetadata, "ltm/pool/metadata", Read
+}
+
+impl<'v> PoolMetadata<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// persist. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
     }
 }
 
@@ -24046,6 +26296,14 @@ impl<'v> ProfileAnalytics<'v> {
     pub fn urls_for_stat_collection(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("urls-for-stat-collection")
     }
+
+    /// subnet-masks.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subnet_masks(&self) -> Result<BTreeMap<&'v str, ProfileAnalyticsSubnetMask<'v>>, Error> {
+        self.0.block_map("subnet-masks")
+    }
 }
 
 words! {
@@ -24156,6 +26414,41 @@ words! {
     ProfileAnalyticsAlertThresholdRelation {
         Above = "above",
         Below = "below",
+    }
+}
+
+read_kind! {
+    /// ltm/profile/analytics/subnet-masks.
+    ///
+    /// Kind `ltm/profile/analytics/subnet-masks`. Access: read.
+    ProfileAnalyticsSubnetMask, "ltm/profile/analytics/subnet-masks", Read
+}
+
+impl<'v> ProfileAnalyticsSubnetMask<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// subnet.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subnet(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("subnet")
     }
 }
 
@@ -24292,6 +26585,44 @@ impl<'v> ProfileAnalyticsTrafficCapture<'v> {
     pub fn virtual_servers(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("virtual-servers")
     }
+
+    /// methods.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn methods(&self) -> Result<Option<ProfileAnalyticsTrafficCaptureMethods<'v>>, Error> {
+        self.0.block("methods")
+    }
+
+    /// response-codes.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn response_codes(
+        &self,
+    ) -> Result<Option<ProfileAnalyticsTrafficCaptureResponseCodes<'v>>, Error> {
+        self.0.block("response-codes")
+    }
+
+    /// url-path-prefixes.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn url_path_prefixes(
+        &self,
+    ) -> Result<Option<ProfileAnalyticsTrafficCaptureUrlPathPrefixes<'v>>, Error> {
+        self.0.block("url-path-prefixes")
+    }
+
+    /// user-agent-substrings.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn user_agent_substrings(
+        &self,
+    ) -> Result<Option<ProfileAnalyticsTrafficCaptureUserAgentSubstrings<'v>>, Error> {
+        self.0.block("user-agent-substrings")
+    }
 }
 
 words! {
@@ -24358,6 +26689,74 @@ words! {
         All = "all",
         BlackList = "black-list",
         WhiteList = "white-list",
+    }
+}
+
+read_kind! {
+    /// ltm/profile/analytics/traffic-capture/methods.
+    ///
+    /// Kind `ltm/profile/analytics/traffic-capture/methods`. Access: read.
+    ProfileAnalyticsTrafficCaptureMethods, "ltm/profile/analytics/traffic-capture/methods", Read
+}
+
+impl<'v> ProfileAnalyticsTrafficCaptureMethods<'v> {
+    /// method.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn method(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("method")
+    }
+}
+
+read_kind! {
+    /// ltm/profile/analytics/traffic-capture/response-codes.
+    ///
+    /// Kind `ltm/profile/analytics/traffic-capture/response-codes`. Access: read.
+    ProfileAnalyticsTrafficCaptureResponseCodes, "ltm/profile/analytics/traffic-capture/response-codes", Read
+}
+
+impl ProfileAnalyticsTrafficCaptureResponseCodes<'_> {
+    /// response-code.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn response_code(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("response-code")
+    }
+}
+
+read_kind! {
+    /// ltm/profile/analytics/traffic-capture/url-path-prefixes.
+    ///
+    /// Kind `ltm/profile/analytics/traffic-capture/url-path-prefixes`. Access: read.
+    ProfileAnalyticsTrafficCaptureUrlPathPrefixes, "ltm/profile/analytics/traffic-capture/url-path-prefixes", Read
+}
+
+impl<'v> ProfileAnalyticsTrafficCaptureUrlPathPrefixes<'v> {
+    /// url-path-prefix.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn url_path_prefix(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("url-path-prefix")
+    }
+}
+
+read_kind! {
+    /// ltm/profile/analytics/traffic-capture/user-agent-substrings.
+    ///
+    /// Kind `ltm/profile/analytics/traffic-capture/user-agent-substrings`. Access: read.
+    ProfileAnalyticsTrafficCaptureUserAgentSubstrings, "ltm/profile/analytics/traffic-capture/user-agent-substrings", Read
+}
+
+impl<'v> ProfileAnalyticsTrafficCaptureUserAgentSubstrings<'v> {
+    /// user-agent-substring.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn user_agent_substring(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("user-agent-substring")
     }
 }
 
@@ -27446,6 +29845,32 @@ impl<'v> ProfileDhcpv4<'v> {
     pub fn lease_query_only(&self) -> Result<Option<bool>, Error> {
         self.0.flag("lease-query-only")
     }
+
+    /// authentication.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn authentication(&self) -> Result<Option<ProfileDhcpv4Authentication<'v>>, Error> {
+        self.0.block("authentication")
+    }
+
+    /// relay-agent-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn relay_agent_id(&self) -> Result<Option<ProfileDhcpv4RelayAgentId<'v>>, Error> {
+        self.0.block("relay-agent-id")
+    }
+
+    /// subscriber-discovery.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscriber_discovery(
+        &self,
+    ) -> Result<Option<ProfileDhcpv4SubscriberDiscovery<'v>>, Error> {
+        self.0.block("subscriber-discovery")
+    }
 }
 
 words! {
@@ -27463,6 +29888,335 @@ words! {
         By1 = "by-1",
         By2 = "by-2",
         By4 = "by-4",
+    }
+}
+
+read_kind! {
+    /// ltm/profile/dhcpv4/authentication.
+    ///
+    /// Kind `ltm/profile/dhcpv4/authentication`. Access: read.
+    ProfileDhcpv4Authentication, "ltm/profile/dhcpv4/authentication", Read
+}
+
+impl<'v> ProfileDhcpv4Authentication<'v> {
+    /// enabled. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// virtual.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn virtual_(&self) -> Result<Option<Virtual<'v>>, Error> {
+        self.0.link("virtual")
+    }
+
+    /// The full path of the target of [`virtual_`](Self::virtual_), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn virtual_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("virtual")
+    }
+
+    /// user-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn user_name(&self) -> Result<Option<ProfileDhcpv4AuthenticationUserName<'v>>, Error> {
+        self.0.block("user-name")
+    }
+}
+
+read_kind! {
+    /// ltm/profile/dhcpv4/authentication/user-name.
+    ///
+    /// Kind `ltm/profile/dhcpv4/authentication/user-name`. Access: read.
+    ProfileDhcpv4AuthenticationUserName, "ltm/profile/dhcpv4/authentication/user-name", Read
+}
+
+impl<'v> ProfileDhcpv4AuthenticationUserName<'v> {
+    /// format. Default: `mac-address`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<ProfileDhcpv4AuthenticationUserNameFormat>, Error> {
+        self.0.word("format")
+    }
+
+    /// separator1. Default: `@`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn separator1(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("separator1")
+    }
+
+    /// separator2. Default: `@`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn separator2(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("separator2")
+    }
+
+    /// suboption-id1. Default: `1`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn suboption_id1(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("suboption-id1")
+    }
+
+    /// suboption-id2. Default: `2`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn suboption_id2(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("suboption-id2")
+    }
+
+    /// tcl.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tcl(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("tcl")
+    }
+}
+
+words! {
+    /// The words of `format` of `ltm/profile/dhcpv4/authentication/user-name`.
+    ProfileDhcpv4AuthenticationUserNameFormat {
+        MacAddress = "mac-address",
+        MacAndRelayOption = "mac-and-relay-option",
+        RelayOption = "relay-option",
+        TclSnippet = "tcl-snippet",
+    }
+}
+
+read_kind! {
+    /// ltm/profile/dhcpv4/relay-agent-id.
+    ///
+    /// Kind `ltm/profile/dhcpv4/relay-agent-id`. Access: read.
+    ProfileDhcpv4RelayAgentId, "ltm/profile/dhcpv4/relay-agent-id", Read
+}
+
+impl<'v> ProfileDhcpv4RelayAgentId<'v> {
+    /// add. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn add(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("add")
+    }
+
+    /// remove. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn remove(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("remove")
+    }
+
+    /// suboptions.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn suboptions(&self) -> Result<Option<ProfileDhcpv4RelayAgentIdSuboptions<'v>>, Error> {
+        self.0.block("suboptions")
+    }
+
+    /// suboption.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn suboption(&self) -> Result<Option<ProfileDhcpv4RelayAgentIdSuboption<'v>>, Error> {
+        self.0.block("suboption")
+    }
+}
+
+read_kind! {
+    /// ltm/profile/dhcpv4/relay-agent-id/suboption.
+    ///
+    /// Kind `ltm/profile/dhcpv4/relay-agent-id/suboption`. Access: read.
+    ProfileDhcpv4RelayAgentIdSuboption, "ltm/profile/dhcpv4/relay-agent-id/suboption", Read
+}
+
+impl<'v> ProfileDhcpv4RelayAgentIdSuboption<'v> {
+    /// id1.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id1(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("id1")
+    }
+
+    /// id2.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id2(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("id2")
+    }
+
+    /// value1.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value1(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value1")
+    }
+
+    /// value2.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value2(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value2")
+    }
+}
+
+read_kind! {
+    /// ltm/profile/dhcpv4/relay-agent-id/suboptions.
+    ///
+    /// Kind `ltm/profile/dhcpv4/relay-agent-id/suboptions`. Access: read.
+    ProfileDhcpv4RelayAgentIdSuboptions, "ltm/profile/dhcpv4/relay-agent-id/suboptions", Read
+}
+
+impl<'v> ProfileDhcpv4RelayAgentIdSuboptions<'v> {
+    /// id1. Default: `1`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id1(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("id1")
+    }
+
+    /// id2.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn id2(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("id2")
+    }
+
+    /// value1. Default: `2`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value1(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value1")
+    }
+
+    /// value2.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value2(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value2")
+    }
+}
+
+read_kind! {
+    /// ltm/profile/dhcpv4/subscriber-discovery.
+    ///
+    /// Kind `ltm/profile/dhcpv4/subscriber-discovery`. Access: read.
+    ProfileDhcpv4SubscriberDiscovery, "ltm/profile/dhcpv4/subscriber-discovery", Read
+}
+
+impl<'v> ProfileDhcpv4SubscriberDiscovery<'v> {
+    /// enabled. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// subscriber-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscriber_id(
+        &self,
+    ) -> Result<Option<ProfileDhcpv4SubscriberDiscoverySubscriberId<'v>>, Error> {
+        self.0.block("subscriber-id")
+    }
+}
+
+read_kind! {
+    /// ltm/profile/dhcpv4/subscriber-discovery/subscriber-id.
+    ///
+    /// Kind `ltm/profile/dhcpv4/subscriber-discovery/subscriber-id`. Access: read.
+    ProfileDhcpv4SubscriberDiscoverySubscriberId, "ltm/profile/dhcpv4/subscriber-discovery/subscriber-id", Read
+}
+
+impl<'v> ProfileDhcpv4SubscriberDiscoverySubscriberId<'v> {
+    /// format. Default: `mac-address`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format(
+        &self,
+    ) -> Result<Option<ProfileDhcpv4SubscriberDiscoverySubscriberIdFormat>, Error> {
+        self.0.word("format")
+    }
+
+    /// separator1. Default: `@`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn separator1(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("separator1")
+    }
+
+    /// separator2. Default: `@`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn separator2(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("separator2")
+    }
+
+    /// suboption-id1. Default: `1`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn suboption_id1(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("suboption-id1")
+    }
+
+    /// suboption-id2. Default: `2`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn suboption_id2(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("suboption-id2")
+    }
+
+    /// tcl.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tcl(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("tcl")
+    }
+}
+
+words! {
+    /// The words of `format` of `ltm/profile/dhcpv4/subscriber-discovery/subscriber-id`.
+    ProfileDhcpv4SubscriberDiscoverySubscriberIdFormat {
+        MacAddress = "mac-address",
+        MacAndRelayId = "mac-and-relay-id",
+        TclSnippet = "tcl-snippet",
+        MacAndRelayOption = "mac-and-relay-option",
+        RelayOption = "relay-option",
     }
 }
 
@@ -27582,6 +30336,42 @@ impl<'v> ProfileDhcpv6<'v> {
     pub fn lease_query_only(&self) -> Result<Option<bool>, Error> {
         self.0.flag("lease-query-only")
     }
+
+    /// authentication.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn authentication(&self) -> Result<Option<ProfileDhcpv6Authentication<'v>>, Error> {
+        self.0.block("authentication")
+    }
+
+    /// remote-id-option.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn remote_id_option(&self) -> Result<Option<ProfileDhcpv6RemoteIdOption<'v>>, Error> {
+        self.0.block("remote-id-option")
+    }
+
+    /// subscriber-discovery.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscriber_discovery(
+        &self,
+    ) -> Result<Option<ProfileDhcpv6SubscriberDiscovery<'v>>, Error> {
+        self.0.block("subscriber-discovery")
+    }
+
+    /// subscriber-id-option.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscriber_id_option(
+        &self,
+    ) -> Result<Option<ProfileDhcpv6SubscriberIdOption<'v>>, Error> {
+        self.0.block("subscriber-id-option")
+    }
 }
 
 words! {
@@ -27589,6 +30379,261 @@ words! {
     ProfileDhcpv6Mode {
         Relay = "relay",
         Forwarding = "forwarding",
+    }
+}
+
+read_kind! {
+    /// ltm/profile/dhcpv6/authentication.
+    ///
+    /// Kind `ltm/profile/dhcpv6/authentication`. Access: read.
+    ProfileDhcpv6Authentication, "ltm/profile/dhcpv6/authentication", Read
+}
+
+impl<'v> ProfileDhcpv6Authentication<'v> {
+    /// enabled. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// virtual.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn virtual_(&self) -> Result<Option<Virtual<'v>>, Error> {
+        self.0.link("virtual")
+    }
+
+    /// The full path of the target of [`virtual_`](Self::virtual_), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn virtual_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("virtual")
+    }
+
+    /// user-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn user_name(&self) -> Result<Option<ProfileDhcpv6AuthenticationUserName<'v>>, Error> {
+        self.0.block("user-name")
+    }
+}
+
+read_kind! {
+    /// ltm/profile/dhcpv6/authentication/user-name.
+    ///
+    /// Kind `ltm/profile/dhcpv6/authentication/user-name`. Access: read.
+    ProfileDhcpv6AuthenticationUserName, "ltm/profile/dhcpv6/authentication/user-name", Read
+}
+
+impl<'v> ProfileDhcpv6AuthenticationUserName<'v> {
+    /// format. Default: `mac-address`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<ProfileDhcpv6AuthenticationUserNameFormat>, Error> {
+        self.0.word("format")
+    }
+
+    /// separator1. Default: `@`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn separator1(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("separator1")
+    }
+
+    /// separator2. Default: `@`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn separator2(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("separator2")
+    }
+
+    /// tcl.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tcl(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("tcl")
+    }
+}
+
+words! {
+    /// The words of `format` of `ltm/profile/dhcpv6/authentication/user-name`.
+    ProfileDhcpv6AuthenticationUserNameFormat {
+        MacAddress = "mac-address",
+        Option37 = "option37",
+        MacAndOption37 = "mac-and-option37",
+        Option38 = "option38",
+        MacAndOption38 = "mac-and-option38",
+        Option37AndOption38 = "option37-and-option38",
+        MacAndOption37AndOption38 = "mac-and-option37-and-option38",
+        TclSnippet = "tcl-snippet",
+    }
+}
+
+read_kind! {
+    /// ltm/profile/dhcpv6/remote-id-option.
+    ///
+    /// Kind `ltm/profile/dhcpv6/remote-id-option`. Access: read.
+    ProfileDhcpv6RemoteIdOption, "ltm/profile/dhcpv6/remote-id-option", Read
+}
+
+impl<'v> ProfileDhcpv6RemoteIdOption<'v> {
+    /// add. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn add(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("add")
+    }
+
+    /// enterprise-number.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enterprise_number(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("enterprise-number")
+    }
+
+    /// remove. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn remove(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("remove")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
+    }
+}
+
+read_kind! {
+    /// ltm/profile/dhcpv6/subscriber-discovery.
+    ///
+    /// Kind `ltm/profile/dhcpv6/subscriber-discovery`. Access: read.
+    ProfileDhcpv6SubscriberDiscovery, "ltm/profile/dhcpv6/subscriber-discovery", Read
+}
+
+impl<'v> ProfileDhcpv6SubscriberDiscovery<'v> {
+    /// enabled. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// subscriber-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscriber_id(
+        &self,
+    ) -> Result<Option<ProfileDhcpv6SubscriberDiscoverySubscriberId<'v>>, Error> {
+        self.0.block("subscriber-id")
+    }
+}
+
+read_kind! {
+    /// ltm/profile/dhcpv6/subscriber-discovery/subscriber-id.
+    ///
+    /// Kind `ltm/profile/dhcpv6/subscriber-discovery/subscriber-id`. Access: read.
+    ProfileDhcpv6SubscriberDiscoverySubscriberId, "ltm/profile/dhcpv6/subscriber-discovery/subscriber-id", Read
+}
+
+impl<'v> ProfileDhcpv6SubscriberDiscoverySubscriberId<'v> {
+    /// format. Default: `mac-address`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format(
+        &self,
+    ) -> Result<Option<ProfileDhcpv6SubscriberDiscoverySubscriberIdFormat>, Error> {
+        self.0.word("format")
+    }
+
+    /// separator1. Default: `@`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn separator1(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("separator1")
+    }
+
+    /// separator2. Default: `@`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn separator2(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("separator2")
+    }
+
+    /// tcl.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tcl(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("tcl")
+    }
+}
+
+words! {
+    /// The words of `format` of `ltm/profile/dhcpv6/subscriber-discovery/subscriber-id`.
+    ProfileDhcpv6SubscriberDiscoverySubscriberIdFormat {
+        MacAddress = "mac-address",
+        Option37 = "option37",
+        MacAndOption37 = "mac-and-option37",
+        Option38 = "option38",
+        MacAndOption38 = "mac-and-option38",
+        Option37AndOption38 = "option37-and-option38",
+        MacAndOption37AndOption38 = "mac-and-option37-and-option38",
+        TclSnippet = "tcl-snippet",
+    }
+}
+
+read_kind! {
+    /// ltm/profile/dhcpv6/subscriber-id-option.
+    ///
+    /// Kind `ltm/profile/dhcpv6/subscriber-id-option`. Access: read.
+    ProfileDhcpv6SubscriberIdOption, "ltm/profile/dhcpv6/subscriber-id-option", Read
+}
+
+impl<'v> ProfileDhcpv6SubscriberIdOption<'v> {
+    /// add. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn add(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("add")
+    }
+
+    /// remove. Default: `false`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn remove(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("remove")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
     }
 }
 
@@ -31210,6 +34255,38 @@ impl<'v> ProfileHttp<'v> {
     pub fn oneconnect_status_reuse(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("oneconnect-status-reuse")
     }
+
+    /// enforcement.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enforcement(&self) -> Result<Option<ProfileHttpEnforcement<'v>>, Error> {
+        self.0.block("enforcement")
+    }
+
+    /// explicit-proxy.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn explicit_proxy(&self) -> Result<Option<ProfileHttpExplicitProxy<'v>>, Error> {
+        self.0.block("explicit-proxy")
+    }
+
+    /// hsts.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn hsts(&self) -> Result<Option<ProfileHttpHsts<'v>>, Error> {
+        self.0.block("hsts")
+    }
+
+    /// sflow.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sflow(&self) -> Result<Option<ProfileHttpSflow<'v>>, Error> {
+        self.0.block("sflow")
+    }
 }
 
 words! {
@@ -32347,6 +35424,364 @@ impl<'v> ProfileHttpProxyConnect<'v> {
     /// The source does not give it, or the load did not read this object.
     pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
+    }
+}
+
+read_kind! {
+    /// ltm/profile/http/enforcement.
+    ///
+    /// Kind `ltm/profile/http/enforcement`. Access: read.
+    ProfileHttpEnforcement, "ltm/profile/http/enforcement", Read
+}
+
+impl<'v> ProfileHttpEnforcement<'v> {
+    /// excess-client-headers. Default: `reject`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn excess_client_headers(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("excess-client-headers")
+    }
+
+    /// excess-server-headers. Default: `reject`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn excess_server_headers(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("excess-server-headers")
+    }
+
+    /// known-methods. Default: `CONNECT DELETE GET HEAD LOCK OPTIONS POST PROPFIND PUT TRACE UNLOCK`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn known_methods(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("known-methods")
+    }
+
+    /// max-header-count. Default: `64`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_header_count(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-header-count")
+    }
+
+    /// max-header-size. Default: `32768`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_header_size(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-header-size")
+    }
+
+    /// max-requests.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_requests(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("max-requests")
+    }
+
+    /// oversize-client-headers. Default: `reject`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn oversize_client_headers(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("oversize-client-headers")
+    }
+
+    /// oversize-server-headers. Default: `reject`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn oversize_server_headers(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("oversize-server-headers")
+    }
+
+    /// pipeline. Default: `allow`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn pipeline(&self) -> Result<Option<ProfileHttpEnforcementPipeline>, Error> {
+        self.0.word("pipeline")
+    }
+
+    /// truncated-redirects. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn truncated_redirects(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("truncated-redirects")
+    }
+
+    /// unknown-method. Default: `allow`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn unknown_method(&self) -> Result<Option<ProfileHttpEnforcementUnknownMethod>, Error> {
+        self.0.word("unknown-method")
+    }
+
+    /// allow-ws-header-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn allow_ws_header_name(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("allow-ws-header-name")
+    }
+
+    /// rfc-compliance.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn rfc_compliance(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("rfc-compliance")
+    }
+}
+
+words! {
+    /// The words of `pipeline` of `ltm/profile/http/enforcement`.
+    ProfileHttpEnforcementPipeline {
+        Allow = "allow",
+        PassThrough = "pass-through",
+        Reject = "reject",
+    }
+}
+
+words! {
+    /// The words of `unknown-method` of `ltm/profile/http/enforcement`.
+    ProfileHttpEnforcementUnknownMethod {
+        Allow = "allow",
+        PassThrough = "pass-through",
+        Reject = "reject",
+    }
+}
+
+read_kind! {
+    /// ltm/profile/http/explicit-proxy.
+    ///
+    /// Kind `ltm/profile/http/explicit-proxy`. Access: read.
+    ProfileHttpExplicitProxy, "ltm/profile/http/explicit-proxy", Read
+}
+
+impl<'v> ProfileHttpExplicitProxy<'v> {
+    /// bad-request-message.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bad_request_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("bad-request-message")
+    }
+
+    /// bad-response-message.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn bad_response_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("bad-response-message")
+    }
+
+    /// connect-error-message.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn connect_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("connect-error-message")
+    }
+
+    /// default-connect-handling. Default: `deny`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn default_connect_handling(
+        &self,
+    ) -> Result<Option<ProfileHttpExplicitProxyDefaultConnectHandling>, Error> {
+        self.0.word("default-connect-handling")
+    }
+
+    /// dns-error-message.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn dns_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("dns-error-message")
+    }
+
+    /// dns-resolver.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-net")]
+    pub fn dns_resolver(&self) -> Result<Option<super::net::DnsResolver<'v>>, Error> {
+        self.0.link("dns-resolver")
+    }
+
+    /// The full path of the target of [`dns_resolver`](Self::dns_resolver), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn dns_resolver_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("dns-resolver")
+    }
+
+    /// host-names.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn host_names(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("host-names")
+    }
+
+    /// route-domain.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-net")]
+    pub fn route_domain(&self) -> Result<Option<super::net::RouteDomain<'v>>, Error> {
+        self.0.link("route-domain")
+    }
+
+    /// The full path of the target of [`route_domain`](Self::route_domain), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn route_domain_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("route-domain")
+    }
+
+    /// tunnel-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-net")]
+    pub fn tunnel_name(&self) -> Result<Option<super::net::TunnelsTunnel<'v>>, Error> {
+        self.0.link("tunnel-name")
+    }
+
+    /// The full path of the target of [`tunnel_name`](Self::tunnel_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tunnel_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("tunnel-name")
+    }
+
+    /// enabled.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// ipv6.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ipv6(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("ipv6")
+    }
+
+    /// tunnel-on-any-request.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tunnel_on_any_request(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("tunnel-on-any-request")
+    }
+}
+
+words! {
+    /// The words of `default-connect-handling` of `ltm/profile/http/explicit-proxy`.
+    ProfileHttpExplicitProxyDefaultConnectHandling {
+        Deny = "deny",
+        Allow = "allow",
+    }
+}
+
+read_kind! {
+    /// ltm/profile/http/hsts.
+    ///
+    /// Kind `ltm/profile/http/hsts`. Access: read.
+    ProfileHttpHsts, "ltm/profile/http/hsts", Read
+}
+
+impl ProfileHttpHsts<'_> {
+    /// include-subdomains. Default: `enabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn include_subdomains(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-subdomains")
+    }
+
+    /// maximum-age. Default: `16070400`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn maximum_age(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("maximum-age")
+    }
+
+    /// mode. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mode(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("mode")
+    }
+
+    /// preload. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn preload(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("preload")
+    }
+}
+
+read_kind! {
+    /// ltm/profile/http/sflow.
+    ///
+    /// Kind `ltm/profile/http/sflow`. Access: read.
+    ProfileHttpSflow, "ltm/profile/http/sflow", Read
+}
+
+impl ProfileHttpSflow<'_> {
+    /// poll-interval. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn poll_interval(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("poll-interval")
+    }
+
+    /// poll-interval-global. Default: `yes`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn poll_interval_global(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("poll-interval-global")
+    }
+
+    /// sampling-rate. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sampling_rate(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("sampling-rate")
+    }
+
+    /// sampling-rate-global. Default: `yes`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sampling_rate_global(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("sampling-rate-global")
     }
 }
 
@@ -33977,6 +37412,22 @@ impl<'v> ProfileMrRatelimit<'v> {
     pub fn ingress_msg_rate_threshold_per_conn(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ingress-msg-rate-threshold-per-conn")
     }
+
+    /// action-egress.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn action_egress(&self) -> Result<Option<ProfileMrRatelimitActionEgress<'v>>, Error> {
+        self.0.block("action-egress")
+    }
+
+    /// action-ingress.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn action_ingress(&self) -> Result<Option<ProfileMrRatelimitActionIngress<'v>>, Error> {
+        self.0.block("action-ingress")
+    }
 }
 
 read_kind! {
@@ -34096,6 +37547,992 @@ words! {
 words! {
     /// The words of `priority-4` of `ltm/profile/mr-ratelimit-action`.
     ProfileMrRatelimitActionPriority4 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+read_kind! {
+    /// ltm/profile/mr-ratelimit/action-egress.
+    ///
+    /// Kind `ltm/profile/mr-ratelimit/action-egress`. Access: read.
+    ProfileMrRatelimitActionEgress, "ltm/profile/mr-ratelimit/action-egress", Read
+}
+
+impl<'v> ProfileMrRatelimitActionEgress<'v> {
+    /// limit-100.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit_100(&self) -> Result<Option<ProfileMrRatelimitActionEgressLimit100<'v>>, Error> {
+        self.0.block("limit-100")
+    }
+
+    /// limit-50.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit_50(&self) -> Result<Option<ProfileMrRatelimitActionEgressLimit50<'v>>, Error> {
+        self.0.block("limit-50")
+    }
+
+    /// limit-75.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit_75(&self) -> Result<Option<ProfileMrRatelimitActionEgressLimit75<'v>>, Error> {
+        self.0.block("limit-75")
+    }
+
+    /// limit-90.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit_90(&self) -> Result<Option<ProfileMrRatelimitActionEgressLimit90<'v>>, Error> {
+        self.0.block("limit-90")
+    }
+}
+
+read_kind! {
+    /// ltm/profile/mr-ratelimit/action-egress/limit-100.
+    ///
+    /// Kind `ltm/profile/mr-ratelimit/action-egress/limit-100`. Access: read.
+    ProfileMrRatelimitActionEgressLimit100, "ltm/profile/mr-ratelimit/action-egress/limit-100", Read
+}
+
+impl ProfileMrRatelimitActionEgressLimit100<'_> {
+    /// priority-1.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_1(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionEgressLimit100Priority1>, Error> {
+        self.0.word("priority-1")
+    }
+
+    /// priority-2.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_2(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionEgressLimit100Priority2>, Error> {
+        self.0.word("priority-2")
+    }
+
+    /// priority-3.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_3(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionEgressLimit100Priority3>, Error> {
+        self.0.word("priority-3")
+    }
+
+    /// priority-4.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_4(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionEgressLimit100Priority4>, Error> {
+        self.0.word("priority-4")
+    }
+}
+
+words! {
+    /// The words of `priority-1` of `ltm/profile/mr-ratelimit/action-egress/limit-100`.
+    ProfileMrRatelimitActionEgressLimit100Priority1 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+words! {
+    /// The words of `priority-2` of `ltm/profile/mr-ratelimit/action-egress/limit-100`.
+    ProfileMrRatelimitActionEgressLimit100Priority2 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+words! {
+    /// The words of `priority-3` of `ltm/profile/mr-ratelimit/action-egress/limit-100`.
+    ProfileMrRatelimitActionEgressLimit100Priority3 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+words! {
+    /// The words of `priority-4` of `ltm/profile/mr-ratelimit/action-egress/limit-100`.
+    ProfileMrRatelimitActionEgressLimit100Priority4 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+read_kind! {
+    /// ltm/profile/mr-ratelimit/action-egress/limit-50.
+    ///
+    /// Kind `ltm/profile/mr-ratelimit/action-egress/limit-50`. Access: read.
+    ProfileMrRatelimitActionEgressLimit50, "ltm/profile/mr-ratelimit/action-egress/limit-50", Read
+}
+
+impl ProfileMrRatelimitActionEgressLimit50<'_> {
+    /// priority-1.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_1(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionEgressLimit50Priority1>, Error> {
+        self.0.word("priority-1")
+    }
+
+    /// priority-2.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_2(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionEgressLimit50Priority2>, Error> {
+        self.0.word("priority-2")
+    }
+
+    /// priority-3.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_3(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionEgressLimit50Priority3>, Error> {
+        self.0.word("priority-3")
+    }
+
+    /// priority-4.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_4(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionEgressLimit50Priority4>, Error> {
+        self.0.word("priority-4")
+    }
+}
+
+words! {
+    /// The words of `priority-1` of `ltm/profile/mr-ratelimit/action-egress/limit-50`.
+    ProfileMrRatelimitActionEgressLimit50Priority1 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+words! {
+    /// The words of `priority-2` of `ltm/profile/mr-ratelimit/action-egress/limit-50`.
+    ProfileMrRatelimitActionEgressLimit50Priority2 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+words! {
+    /// The words of `priority-3` of `ltm/profile/mr-ratelimit/action-egress/limit-50`.
+    ProfileMrRatelimitActionEgressLimit50Priority3 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+words! {
+    /// The words of `priority-4` of `ltm/profile/mr-ratelimit/action-egress/limit-50`.
+    ProfileMrRatelimitActionEgressLimit50Priority4 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+read_kind! {
+    /// ltm/profile/mr-ratelimit/action-egress/limit-75.
+    ///
+    /// Kind `ltm/profile/mr-ratelimit/action-egress/limit-75`. Access: read.
+    ProfileMrRatelimitActionEgressLimit75, "ltm/profile/mr-ratelimit/action-egress/limit-75", Read
+}
+
+impl ProfileMrRatelimitActionEgressLimit75<'_> {
+    /// priority-1.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_1(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionEgressLimit75Priority1>, Error> {
+        self.0.word("priority-1")
+    }
+
+    /// priority-2.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_2(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionEgressLimit75Priority2>, Error> {
+        self.0.word("priority-2")
+    }
+
+    /// priority-3.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_3(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionEgressLimit75Priority3>, Error> {
+        self.0.word("priority-3")
+    }
+
+    /// priority-4.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_4(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionEgressLimit75Priority4>, Error> {
+        self.0.word("priority-4")
+    }
+}
+
+words! {
+    /// The words of `priority-1` of `ltm/profile/mr-ratelimit/action-egress/limit-75`.
+    ProfileMrRatelimitActionEgressLimit75Priority1 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+words! {
+    /// The words of `priority-2` of `ltm/profile/mr-ratelimit/action-egress/limit-75`.
+    ProfileMrRatelimitActionEgressLimit75Priority2 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+words! {
+    /// The words of `priority-3` of `ltm/profile/mr-ratelimit/action-egress/limit-75`.
+    ProfileMrRatelimitActionEgressLimit75Priority3 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+words! {
+    /// The words of `priority-4` of `ltm/profile/mr-ratelimit/action-egress/limit-75`.
+    ProfileMrRatelimitActionEgressLimit75Priority4 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+read_kind! {
+    /// ltm/profile/mr-ratelimit/action-egress/limit-90.
+    ///
+    /// Kind `ltm/profile/mr-ratelimit/action-egress/limit-90`. Access: read.
+    ProfileMrRatelimitActionEgressLimit90, "ltm/profile/mr-ratelimit/action-egress/limit-90", Read
+}
+
+impl ProfileMrRatelimitActionEgressLimit90<'_> {
+    /// priority-1.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_1(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionEgressLimit90Priority1>, Error> {
+        self.0.word("priority-1")
+    }
+
+    /// priority-2.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_2(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionEgressLimit90Priority2>, Error> {
+        self.0.word("priority-2")
+    }
+
+    /// priority-3.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_3(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionEgressLimit90Priority3>, Error> {
+        self.0.word("priority-3")
+    }
+
+    /// priority-4.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_4(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionEgressLimit90Priority4>, Error> {
+        self.0.word("priority-4")
+    }
+}
+
+words! {
+    /// The words of `priority-1` of `ltm/profile/mr-ratelimit/action-egress/limit-90`.
+    ProfileMrRatelimitActionEgressLimit90Priority1 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+words! {
+    /// The words of `priority-2` of `ltm/profile/mr-ratelimit/action-egress/limit-90`.
+    ProfileMrRatelimitActionEgressLimit90Priority2 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+words! {
+    /// The words of `priority-3` of `ltm/profile/mr-ratelimit/action-egress/limit-90`.
+    ProfileMrRatelimitActionEgressLimit90Priority3 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+words! {
+    /// The words of `priority-4` of `ltm/profile/mr-ratelimit/action-egress/limit-90`.
+    ProfileMrRatelimitActionEgressLimit90Priority4 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+read_kind! {
+    /// ltm/profile/mr-ratelimit/action-ingress.
+    ///
+    /// Kind `ltm/profile/mr-ratelimit/action-ingress`. Access: read.
+    ProfileMrRatelimitActionIngress, "ltm/profile/mr-ratelimit/action-ingress", Read
+}
+
+impl<'v> ProfileMrRatelimitActionIngress<'v> {
+    /// limit-100.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit_100(&self) -> Result<Option<ProfileMrRatelimitActionIngressLimit100<'v>>, Error> {
+        self.0.block("limit-100")
+    }
+
+    /// limit-50.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit_50(&self) -> Result<Option<ProfileMrRatelimitActionIngressLimit50<'v>>, Error> {
+        self.0.block("limit-50")
+    }
+
+    /// limit-75.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit_75(&self) -> Result<Option<ProfileMrRatelimitActionIngressLimit75<'v>>, Error> {
+        self.0.block("limit-75")
+    }
+
+    /// limit-90.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit_90(&self) -> Result<Option<ProfileMrRatelimitActionIngressLimit90<'v>>, Error> {
+        self.0.block("limit-90")
+    }
+}
+
+read_kind! {
+    /// ltm/profile/mr-ratelimit/action-ingress/limit-100.
+    ///
+    /// Kind `ltm/profile/mr-ratelimit/action-ingress/limit-100`. Access: read.
+    ProfileMrRatelimitActionIngressLimit100, "ltm/profile/mr-ratelimit/action-ingress/limit-100", Read
+}
+
+impl ProfileMrRatelimitActionIngressLimit100<'_> {
+    /// priority-1.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_1(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionIngressLimit100Priority1>, Error> {
+        self.0.word("priority-1")
+    }
+
+    /// priority-2.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_2(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionIngressLimit100Priority2>, Error> {
+        self.0.word("priority-2")
+    }
+
+    /// priority-3.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_3(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionIngressLimit100Priority3>, Error> {
+        self.0.word("priority-3")
+    }
+
+    /// priority-4.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_4(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionIngressLimit100Priority4>, Error> {
+        self.0.word("priority-4")
+    }
+}
+
+words! {
+    /// The words of `priority-1` of `ltm/profile/mr-ratelimit/action-ingress/limit-100`.
+    ProfileMrRatelimitActionIngressLimit100Priority1 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+words! {
+    /// The words of `priority-2` of `ltm/profile/mr-ratelimit/action-ingress/limit-100`.
+    ProfileMrRatelimitActionIngressLimit100Priority2 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+words! {
+    /// The words of `priority-3` of `ltm/profile/mr-ratelimit/action-ingress/limit-100`.
+    ProfileMrRatelimitActionIngressLimit100Priority3 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+words! {
+    /// The words of `priority-4` of `ltm/profile/mr-ratelimit/action-ingress/limit-100`.
+    ProfileMrRatelimitActionIngressLimit100Priority4 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+read_kind! {
+    /// ltm/profile/mr-ratelimit/action-ingress/limit-50.
+    ///
+    /// Kind `ltm/profile/mr-ratelimit/action-ingress/limit-50`. Access: read.
+    ProfileMrRatelimitActionIngressLimit50, "ltm/profile/mr-ratelimit/action-ingress/limit-50", Read
+}
+
+impl ProfileMrRatelimitActionIngressLimit50<'_> {
+    /// priority-1.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_1(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionIngressLimit50Priority1>, Error> {
+        self.0.word("priority-1")
+    }
+
+    /// priority-2.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_2(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionIngressLimit50Priority2>, Error> {
+        self.0.word("priority-2")
+    }
+
+    /// priority-3.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_3(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionIngressLimit50Priority3>, Error> {
+        self.0.word("priority-3")
+    }
+
+    /// priority-4.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_4(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionIngressLimit50Priority4>, Error> {
+        self.0.word("priority-4")
+    }
+}
+
+words! {
+    /// The words of `priority-1` of `ltm/profile/mr-ratelimit/action-ingress/limit-50`.
+    ProfileMrRatelimitActionIngressLimit50Priority1 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+words! {
+    /// The words of `priority-2` of `ltm/profile/mr-ratelimit/action-ingress/limit-50`.
+    ProfileMrRatelimitActionIngressLimit50Priority2 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+words! {
+    /// The words of `priority-3` of `ltm/profile/mr-ratelimit/action-ingress/limit-50`.
+    ProfileMrRatelimitActionIngressLimit50Priority3 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+words! {
+    /// The words of `priority-4` of `ltm/profile/mr-ratelimit/action-ingress/limit-50`.
+    ProfileMrRatelimitActionIngressLimit50Priority4 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+read_kind! {
+    /// ltm/profile/mr-ratelimit/action-ingress/limit-75.
+    ///
+    /// Kind `ltm/profile/mr-ratelimit/action-ingress/limit-75`. Access: read.
+    ProfileMrRatelimitActionIngressLimit75, "ltm/profile/mr-ratelimit/action-ingress/limit-75", Read
+}
+
+impl ProfileMrRatelimitActionIngressLimit75<'_> {
+    /// priority-1.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_1(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionIngressLimit75Priority1>, Error> {
+        self.0.word("priority-1")
+    }
+
+    /// priority-2.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_2(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionIngressLimit75Priority2>, Error> {
+        self.0.word("priority-2")
+    }
+
+    /// priority-3.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_3(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionIngressLimit75Priority3>, Error> {
+        self.0.word("priority-3")
+    }
+
+    /// priority-4.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_4(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionIngressLimit75Priority4>, Error> {
+        self.0.word("priority-4")
+    }
+}
+
+words! {
+    /// The words of `priority-1` of `ltm/profile/mr-ratelimit/action-ingress/limit-75`.
+    ProfileMrRatelimitActionIngressLimit75Priority1 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+words! {
+    /// The words of `priority-2` of `ltm/profile/mr-ratelimit/action-ingress/limit-75`.
+    ProfileMrRatelimitActionIngressLimit75Priority2 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+words! {
+    /// The words of `priority-3` of `ltm/profile/mr-ratelimit/action-ingress/limit-75`.
+    ProfileMrRatelimitActionIngressLimit75Priority3 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+words! {
+    /// The words of `priority-4` of `ltm/profile/mr-ratelimit/action-ingress/limit-75`.
+    ProfileMrRatelimitActionIngressLimit75Priority4 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+read_kind! {
+    /// ltm/profile/mr-ratelimit/action-ingress/limit-90.
+    ///
+    /// Kind `ltm/profile/mr-ratelimit/action-ingress/limit-90`. Access: read.
+    ProfileMrRatelimitActionIngressLimit90, "ltm/profile/mr-ratelimit/action-ingress/limit-90", Read
+}
+
+impl ProfileMrRatelimitActionIngressLimit90<'_> {
+    /// priority-1.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_1(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionIngressLimit90Priority1>, Error> {
+        self.0.word("priority-1")
+    }
+
+    /// priority-2.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_2(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionIngressLimit90Priority2>, Error> {
+        self.0.word("priority-2")
+    }
+
+    /// priority-3.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_3(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionIngressLimit90Priority3>, Error> {
+        self.0.word("priority-3")
+    }
+
+    /// priority-4.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priority_4(
+        &self,
+    ) -> Result<Option<ProfileMrRatelimitActionIngressLimit90Priority4>, Error> {
+        self.0.word("priority-4")
+    }
+}
+
+words! {
+    /// The words of `priority-1` of `ltm/profile/mr-ratelimit/action-ingress/limit-90`.
+    ProfileMrRatelimitActionIngressLimit90Priority1 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+words! {
+    /// The words of `priority-2` of `ltm/profile/mr-ratelimit/action-ingress/limit-90`.
+    ProfileMrRatelimitActionIngressLimit90Priority2 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+words! {
+    /// The words of `priority-3` of `ltm/profile/mr-ratelimit/action-ingress/limit-90`.
+    ProfileMrRatelimitActionIngressLimit90Priority3 {
+        None = "none",
+        Delay25 = "delay-25",
+        Delay50 = "delay-50",
+        Delay100 = "delay-100",
+        Return25 = "return-25",
+        Return50 = "return-50",
+        Return100 = "return-100",
+        Drop25 = "drop-25",
+        Drop50 = "drop-50",
+        Drop100 = "drop-100",
+    }
+}
+
+words! {
+    /// The words of `priority-4` of `ltm/profile/mr-ratelimit/action-ingress/limit-90`.
+    ProfileMrRatelimitActionIngressLimit90Priority4 {
         None = "none",
         Delay25 = "delay-25",
         Delay50 = "delay-50",
@@ -36552,6 +40989,32 @@ impl<'v> ProfileRewrite<'v> {
     pub fn uri_rules(&self) -> BTreeMap<&'v str, ProfileRewriteUriRule<'v>> {
         self.0.parts()
     }
+
+    /// request.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn request(&self) -> Result<Option<ProfileRewriteRequest<'v>>, Error> {
+        self.0.block("request")
+    }
+
+    /// response.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn response(&self) -> Result<Option<ProfileRewriteResponse<'v>>, Error> {
+        self.0.block("response")
+    }
+
+    /// set-cookie-rules.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn set_cookie_rules(
+        &self,
+    ) -> Result<BTreeMap<&'v str, ProfileRewriteSetCookieRule<'v>>, Error> {
+        self.0.block_map("set-cookie-rules")
+    }
 }
 
 words! {
@@ -36573,19 +41036,194 @@ words! {
 }
 
 read_kind! {
+    /// ltm/profile/rewrite/request.
+    ///
+    /// Kind `ltm/profile/rewrite/request`. Access: read.
+    ProfileRewriteRequest, "ltm/profile/rewrite/request", Read
+}
+
+impl ProfileRewriteRequest<'_> {
+    /// insert-xforwarded-for. Default: `enabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn insert_xforwarded_for(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("insert-xforwarded-for")
+    }
+
+    /// insert-xforwarded-host. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn insert_xforwarded_host(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("insert-xforwarded-host")
+    }
+
+    /// insert-xforwarded-proto. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn insert_xforwarded_proto(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("insert-xforwarded-proto")
+    }
+
+    /// rewrite-headers. Default: `enabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn rewrite_headers(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("rewrite-headers")
+    }
+}
+
+read_kind! {
+    /// ltm/profile/rewrite/response.
+    ///
+    /// Kind `ltm/profile/rewrite/response`. Access: read.
+    ProfileRewriteResponse, "ltm/profile/rewrite/response", Read
+}
+
+impl ProfileRewriteResponse<'_> {
+    /// rewrite-content. Default: `enabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn rewrite_content(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("rewrite-content")
+    }
+
+    /// rewrite-headers. Default: `enabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn rewrite_headers(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("rewrite-headers")
+    }
+}
+
+read_kind! {
+    /// ltm/profile/rewrite/set-cookie-rules.
+    ///
+    /// Kind `ltm/profile/rewrite/set-cookie-rules`. Access: read.
+    ProfileRewriteSetCookieRule, "ltm/profile/rewrite/set-cookie-rules", Read
+}
+
+impl<'v> ProfileRewriteSetCookieRule<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// client.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn client(&self) -> Result<Option<ProfileRewriteSetCookieRuleClient<'v>>, Error> {
+        self.0.block("client")
+    }
+
+    /// server.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn server(&self) -> Result<Option<ProfileRewriteSetCookieRuleServer<'v>>, Error> {
+        self.0.block("server")
+    }
+}
+
+read_kind! {
+    /// ltm/profile/rewrite/set-cookie-rules/client.
+    ///
+    /// Kind `ltm/profile/rewrite/set-cookie-rules/client`. Access: read.
+    ProfileRewriteSetCookieRuleClient, "ltm/profile/rewrite/set-cookie-rules/client", Read
+}
+
+impl<'v> ProfileRewriteSetCookieRuleClient<'v> {
+    /// domain.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn domain(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("domain")
+    }
+
+    /// path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn path(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("path")
+    }
+}
+
+read_kind! {
+    /// ltm/profile/rewrite/set-cookie-rules/server.
+    ///
+    /// Kind `ltm/profile/rewrite/set-cookie-rules/server`. Access: read.
+    ProfileRewriteSetCookieRuleServer, "ltm/profile/rewrite/set-cookie-rules/server", Read
+}
+
+impl<'v> ProfileRewriteSetCookieRuleServer<'v> {
+    /// domain.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn domain(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("domain")
+    }
+
+    /// path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn path(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("path")
+    }
+}
+
+read_kind! {
     /// ltm/profile/rewrite/uri-rules.
     ///
     /// Kind `ltm/profile/rewrite/uri-rules`. Access: read.
     ProfileRewriteUriRule, "ltm/profile/rewrite/uri-rules", Read
 }
 
-impl ProfileRewriteUriRule<'_> {
+impl<'v> ProfileRewriteUriRule<'v> {
     /// type.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
     pub fn type_(&self) -> Result<Option<ProfileRewriteUriRuleType>, Error> {
         self.0.word("type")
+    }
+
+    /// client.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn client(&self) -> Result<Option<ProfileRewriteUriRuleClient<'v>>, Error> {
+        self.0.block("client")
+    }
+
+    /// server.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn server(&self) -> Result<Option<ProfileRewriteUriRuleServer<'v>>, Error> {
+        self.0.block("server")
     }
 }
 
@@ -36595,6 +41233,88 @@ words! {
         Both = "both",
         Request = "request",
         Response = "response",
+    }
+}
+
+read_kind! {
+    /// ltm/profile/rewrite/uri-rules/client.
+    ///
+    /// Kind `ltm/profile/rewrite/uri-rules/client`. Access: read.
+    ProfileRewriteUriRuleClient, "ltm/profile/rewrite/uri-rules/client", Read
+}
+
+impl<'v> ProfileRewriteUriRuleClient<'v> {
+    /// host.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn host(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("host")
+    }
+
+    /// path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn path(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("path")
+    }
+
+    /// port.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("port")
+    }
+
+    /// scheme.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn scheme(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("scheme")
+    }
+}
+
+read_kind! {
+    /// ltm/profile/rewrite/uri-rules/server.
+    ///
+    /// Kind `ltm/profile/rewrite/uri-rules/server`. Access: read.
+    ProfileRewriteUriRuleServer, "ltm/profile/rewrite/uri-rules/server", Read
+}
+
+impl<'v> ProfileRewriteUriRuleServer<'v> {
+    /// host.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn host(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("host")
+    }
+
+    /// path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn path(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("path")
+    }
+
+    /// port.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("port")
+    }
+
+    /// scheme.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn scheme(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("scheme")
     }
 }
 
@@ -43028,6 +47748,46 @@ impl<'v> ProfileTdrFilter<'v> {
     pub fn traffic_direction(&self) -> Result<Option<ProfileTdrFilterTrafficDirection>, Error> {
         self.0.word("traffic-direction")
     }
+
+    /// condition-pattern-1.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn condition_pattern_1(
+        &self,
+    ) -> Result<Option<ProfileTdrFilterConditionPattern1<'v>>, Error> {
+        self.0.block("condition-pattern-1")
+    }
+
+    /// condition-pattern-2.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn condition_pattern_2(
+        &self,
+    ) -> Result<Option<ProfileTdrFilterConditionPattern2<'v>>, Error> {
+        self.0.block("condition-pattern-2")
+    }
+
+    /// condition-pattern-3.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn condition_pattern_3(
+        &self,
+    ) -> Result<Option<ProfileTdrFilterConditionPattern3<'v>>, Error> {
+        self.0.block("condition-pattern-3")
+    }
+
+    /// condition-pattern-4.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn condition_pattern_4(
+        &self,
+    ) -> Result<Option<ProfileTdrFilterConditionPattern4<'v>>, Error> {
+        self.0.block("condition-pattern-4")
+    }
 }
 
 words! {
@@ -43045,6 +47805,194 @@ words! {
         All = "all",
         Egress = "egress",
         Ingress = "ingress",
+    }
+}
+
+read_kind! {
+    /// ltm/profile/tdr/filters/condition-pattern-1.
+    ///
+    /// Kind `ltm/profile/tdr/filters/condition-pattern-1`. Access: read.
+    ProfileTdrFilterConditionPattern1, "ltm/profile/tdr/filters/condition-pattern-1", Read
+}
+
+impl<'v> ProfileTdrFilterConditionPattern1<'v> {
+    /// cmp-operator.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cmp_operator(
+        &self,
+    ) -> Result<Option<ProfileTdrFilterConditionPattern1CmpOperator>, Error> {
+        self.0.word("cmp-operator")
+    }
+
+    /// field-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn field_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("field-name")
+    }
+
+    /// field-value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn field_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("field-value")
+    }
+}
+
+words! {
+    /// The words of `cmp-operator` of `ltm/profile/tdr/filters/condition-pattern-1`.
+    ProfileTdrFilterConditionPattern1CmpOperator {
+        Contains = "contains",
+        EndsWith = "ends-with",
+        Equal = "equal",
+        None = "none",
+        NotEqual = "not-equal",
+        StartsWith = "starts-with",
+    }
+}
+
+read_kind! {
+    /// ltm/profile/tdr/filters/condition-pattern-2.
+    ///
+    /// Kind `ltm/profile/tdr/filters/condition-pattern-2`. Access: read.
+    ProfileTdrFilterConditionPattern2, "ltm/profile/tdr/filters/condition-pattern-2", Read
+}
+
+impl<'v> ProfileTdrFilterConditionPattern2<'v> {
+    /// cmp-operator.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cmp_operator(
+        &self,
+    ) -> Result<Option<ProfileTdrFilterConditionPattern2CmpOperator>, Error> {
+        self.0.word("cmp-operator")
+    }
+
+    /// field-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn field_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("field-name")
+    }
+
+    /// field-value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn field_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("field-value")
+    }
+}
+
+words! {
+    /// The words of `cmp-operator` of `ltm/profile/tdr/filters/condition-pattern-2`.
+    ProfileTdrFilterConditionPattern2CmpOperator {
+        Contains = "contains",
+        EndsWith = "ends-with",
+        Equal = "equal",
+        None = "none",
+        NotEqual = "not-equal",
+        StartsWith = "starts-with",
+    }
+}
+
+read_kind! {
+    /// ltm/profile/tdr/filters/condition-pattern-3.
+    ///
+    /// Kind `ltm/profile/tdr/filters/condition-pattern-3`. Access: read.
+    ProfileTdrFilterConditionPattern3, "ltm/profile/tdr/filters/condition-pattern-3", Read
+}
+
+impl<'v> ProfileTdrFilterConditionPattern3<'v> {
+    /// cmp-operator.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cmp_operator(
+        &self,
+    ) -> Result<Option<ProfileTdrFilterConditionPattern3CmpOperator>, Error> {
+        self.0.word("cmp-operator")
+    }
+
+    /// field-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn field_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("field-name")
+    }
+
+    /// field-value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn field_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("field-value")
+    }
+}
+
+words! {
+    /// The words of `cmp-operator` of `ltm/profile/tdr/filters/condition-pattern-3`.
+    ProfileTdrFilterConditionPattern3CmpOperator {
+        Contains = "contains",
+        EndsWith = "ends-with",
+        Equal = "equal",
+        None = "none",
+        NotEqual = "not-equal",
+        StartsWith = "starts-with",
+    }
+}
+
+read_kind! {
+    /// ltm/profile/tdr/filters/condition-pattern-4.
+    ///
+    /// Kind `ltm/profile/tdr/filters/condition-pattern-4`. Access: read.
+    ProfileTdrFilterConditionPattern4, "ltm/profile/tdr/filters/condition-pattern-4", Read
+}
+
+impl<'v> ProfileTdrFilterConditionPattern4<'v> {
+    /// cmp-operator.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn cmp_operator(
+        &self,
+    ) -> Result<Option<ProfileTdrFilterConditionPattern4CmpOperator>, Error> {
+        self.0.word("cmp-operator")
+    }
+
+    /// field-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn field_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("field-name")
+    }
+
+    /// field-value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn field_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("field-value")
+    }
+}
+
+words! {
+    /// The words of `cmp-operator` of `ltm/profile/tdr/filters/condition-pattern-4`.
+    ProfileTdrFilterConditionPattern4CmpOperator {
+        Contains = "contains",
+        EndsWith = "ends-with",
+        Equal = "equal",
+        None = "none",
+        NotEqual = "not-equal",
+        StartsWith = "starts-with",
     }
 }
 
@@ -44651,6 +49599,22 @@ impl<'v> Rule<'v> {
     pub fn public_cert(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("public-cert")
     }
+
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<BTreeMap<&'v str, RuleMetadata<'v>>, Error> {
+        self.0.block_map("metadata")
+    }
+
+    /// api-raw-values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_raw_values(&self) -> Result<Option<RuleApiRawValues<'v>>, Error> {
+        self.0.block("api-raw-values")
+    }
 }
 
 edit_kind! {
@@ -44906,6 +49870,66 @@ impl<'v> RuleProfiler<'v> {
 }
 
 read_kind! {
+    /// ltm/rule/api-raw-values.
+    ///
+    /// Kind `ltm/rule/api-raw-values`. Access: read.
+    RuleApiRawValues, "ltm/rule/api-raw-values", Read
+}
+
+impl<'v> RuleApiRawValues<'v> {
+    /// verification-status.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn verification_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("verification-status")
+    }
+}
+
+read_kind! {
+    /// ltm/rule/metadata.
+    ///
+    /// Kind `ltm/rule/metadata`. Access: read.
+    RuleMetadata, "ltm/rule/metadata", Read
+}
+
+impl<'v> RuleMetadata<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// persist. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
+    }
+}
+
+read_kind! {
     /// ltm/snat.
     ///
     /// Kind `ltm/snat`. Access: read.
@@ -45045,6 +50069,22 @@ impl<'v> Snat<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn vlans(&self) -> Result<Links<'v, Any<'v>>, Error> {
         self.0.links("vlans")
+    }
+
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<BTreeMap<&'v str, SnatMetadata<'v>>, Error> {
+        self.0.block_map("metadata")
+    }
+
+    /// origins.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn origins(&self) -> Result<BTreeMap<&'v str, SnatOrigin<'v>>, Error> {
+        self.0.block_map("origins")
     }
 }
 
@@ -45232,6 +50272,84 @@ impl<'v> SnatTranslation<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn unit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("unit")
+    }
+}
+
+read_kind! {
+    /// ltm/snat/metadata.
+    ///
+    /// Kind `ltm/snat/metadata`. Access: read.
+    SnatMetadata, "ltm/snat/metadata", Read
+}
+
+impl<'v> SnatMetadata<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// persist. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
+    }
+}
+
+read_kind! {
+    /// ltm/snat/origins.
+    ///
+    /// Kind `ltm/snat/origins`. Access: read.
+    SnatOrigin, "ltm/snat/origins", Read
+}
+
+impl<'v> SnatOrigin<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// listener-syncookie.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn listener_syncookie(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("listener-syncookie")
     }
 }
 
@@ -46947,6 +52065,56 @@ impl<'v> Virtual<'v> {
     pub fn parent_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("parent-name")
     }
+
+    /// security-nat-policy.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn security_nat_policy(&self) -> Result<Option<VirtualSecurityNatPolicy<'v>>, Error> {
+        self.0.block("security-nat-policy")
+    }
+
+    /// source-address-translation.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source_address_translation(
+        &self,
+    ) -> Result<Option<VirtualSourceAddressTranslation<'v>>, Error> {
+        self.0.block("source-address-translation")
+    }
+
+    /// clone-pools.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn clone_pools(&self) -> Result<BTreeMap<&'v str, VirtualClonePool<'v>>, Error> {
+        self.0.block_map("clone-pools")
+    }
+
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<BTreeMap<&'v str, VirtualMetadata<'v>>, Error> {
+        self.0.block_map("metadata")
+    }
+
+    /// persist.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<BTreeMap<&'v str, VirtualPersist<'v>>, Error> {
+        self.0.block_map("persist")
+    }
+
+    /// virtual-persist.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn virtual_persist(&self) -> Result<BTreeMap<&'v str, VirtualVirtualPersist<'v>>, Error> {
+        self.0.block_map("virtual-persist")
+    }
 }
 
 words! {
@@ -48165,6 +53333,14 @@ impl<'v> VirtualAddress<'v> {
     pub fn unit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("unit")
     }
+
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<BTreeMap<&'v str, VirtualAddressMetadata<'v>>, Error> {
+        self.0.block_map("metadata")
+    }
 }
 
 words! {
@@ -48197,6 +53373,74 @@ words! {
         All = "all",
         Any = "any",
         None = "none",
+    }
+}
+
+read_kind! {
+    /// ltm/virtual-address/metadata.
+    ///
+    /// Kind `ltm/virtual-address/metadata`. Access: read.
+    VirtualAddressMetadata, "ltm/virtual-address/metadata", Read
+}
+
+impl<'v> VirtualAddressMetadata<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// persist. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/clone-pools.
+    ///
+    /// Kind `ltm/virtual/clone-pools`. Access: read.
+    VirtualClonePool, "ltm/virtual/clone-pools", Read
+}
+
+impl VirtualClonePool<'_> {
+    /// context.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn context(&self) -> Result<Option<VirtualClonePoolContext>, Error> {
+        self.0.word("context")
+    }
+}
+
+words! {
+    /// The words of `context` of `ltm/virtual/clone-pools`.
+    VirtualClonePoolContext {
+        Clientside = "clientside",
+        Serverside = "serverside",
     }
 }
 
@@ -48377,6 +53621,592 @@ impl<'v> VirtualFwActive<'v> {
     pub fn virtual_server_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("virtual-server")
     }
+
+    /// destination.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn destination(&self) -> Result<Option<VirtualFwActiveDestination<'v>>, Error> {
+        self.0.block("destination")
+    }
+
+    /// source.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source(&self) -> Result<Option<VirtualFwActiveSource<'v>>, Error> {
+        self.0.block("source")
+    }
+
+    /// icmp.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn icmp(&self) -> Result<BTreeMap<&'v str, VirtualFwActiveIcmp<'v>>, Error> {
+        self.0.block_map("icmp")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-active/destination.
+    ///
+    /// Kind `ltm/virtual/fw-active/destination`. Access: read.
+    VirtualFwActiveDestination, "ltm/virtual/fw-active/destination", Read
+}
+
+impl<'v> VirtualFwActiveDestination<'v> {
+    /// address-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("address-lists")
+    }
+
+    /// port-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("port-lists")
+    }
+
+    /// addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn addresses(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwActiveDestinationAddress<'v>>, Error> {
+        self.0.block_map("addresses")
+    }
+
+    /// fqdns.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn fqdns(&self) -> Result<BTreeMap<&'v str, VirtualFwActiveDestinationFqdns<'v>>, Error> {
+        self.0.block_map("fqdns")
+    }
+
+    /// geo.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn geo(&self) -> Result<BTreeMap<&'v str, VirtualFwActiveDestinationGeo<'v>>, Error> {
+        self.0.block_map("geo")
+    }
+
+    /// ports.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ports(&self) -> Result<BTreeMap<&'v str, VirtualFwActiveDestinationPort<'v>>, Error> {
+        self.0.block_map("ports")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-active/destination/addresses.
+    ///
+    /// Kind `ltm/virtual/fw-active/destination/addresses`. Access: read.
+    VirtualFwActiveDestinationAddress, "ltm/virtual/fw-active/destination/addresses", Read
+}
+
+impl<'v> VirtualFwActiveDestinationAddress<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-active/destination/fqdns.
+    ///
+    /// Kind `ltm/virtual/fw-active/destination/fqdns`. Access: read.
+    VirtualFwActiveDestinationFqdns, "ltm/virtual/fw-active/destination/fqdns", Read
+}
+
+impl<'v> VirtualFwActiveDestinationFqdns<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-active/destination/geo.
+    ///
+    /// Kind `ltm/virtual/fw-active/destination/geo`. Access: read.
+    VirtualFwActiveDestinationGeo, "ltm/virtual/fw-active/destination/geo", Read
+}
+
+impl<'v> VirtualFwActiveDestinationGeo<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-active/destination/ports.
+    ///
+    /// Kind `ltm/virtual/fw-active/destination/ports`. Access: read.
+    VirtualFwActiveDestinationPort, "ltm/virtual/fw-active/destination/ports", Read
+}
+
+impl<'v> VirtualFwActiveDestinationPort<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-active/icmp.
+    ///
+    /// Kind `ltm/virtual/fw-active/icmp`. Access: read.
+    VirtualFwActiveIcmp, "ltm/virtual/fw-active/icmp", Read
+}
+
+impl<'v> VirtualFwActiveIcmp<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-active/source.
+    ///
+    /// Kind `ltm/virtual/fw-active/source`. Access: read.
+    VirtualFwActiveSource, "ltm/virtual/fw-active/source", Read
+}
+
+impl<'v> VirtualFwActiveSource<'v> {
+    /// address-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("address-lists")
+    }
+
+    /// port-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("port-lists")
+    }
+
+    /// vlans.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn vlans(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("vlans")
+    }
+
+    /// addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn addresses(&self) -> Result<BTreeMap<&'v str, VirtualFwActiveSourceAddress<'v>>, Error> {
+        self.0.block_map("addresses")
+    }
+
+    /// fqdns.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn fqdns(&self) -> Result<BTreeMap<&'v str, VirtualFwActiveSourceFqdns<'v>>, Error> {
+        self.0.block_map("fqdns")
+    }
+
+    /// geo.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn geo(&self) -> Result<BTreeMap<&'v str, VirtualFwActiveSourceGeo<'v>>, Error> {
+        self.0.block_map("geo")
+    }
+
+    /// ports.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ports(&self) -> Result<BTreeMap<&'v str, VirtualFwActiveSourcePort<'v>>, Error> {
+        self.0.block_map("ports")
+    }
+
+    /// identity.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn identity(&self) -> Result<Option<VirtualFwActiveSourceIdentity<'v>>, Error> {
+        self.0.block("identity")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-active/source/addresses.
+    ///
+    /// Kind `ltm/virtual/fw-active/source/addresses`. Access: read.
+    VirtualFwActiveSourceAddress, "ltm/virtual/fw-active/source/addresses", Read
+}
+
+impl<'v> VirtualFwActiveSourceAddress<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-active/source/fqdns.
+    ///
+    /// Kind `ltm/virtual/fw-active/source/fqdns`. Access: read.
+    VirtualFwActiveSourceFqdns, "ltm/virtual/fw-active/source/fqdns", Read
+}
+
+impl<'v> VirtualFwActiveSourceFqdns<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-active/source/geo.
+    ///
+    /// Kind `ltm/virtual/fw-active/source/geo`. Access: read.
+    VirtualFwActiveSourceGeo, "ltm/virtual/fw-active/source/geo", Read
+}
+
+impl<'v> VirtualFwActiveSourceGeo<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-active/source/identity.
+    ///
+    /// Kind `ltm/virtual/fw-active/source/identity`. Access: read.
+    VirtualFwActiveSourceIdentity, "ltm/virtual/fw-active/source/identity", Read
+}
+
+impl<'v> VirtualFwActiveSourceIdentity<'v> {
+    /// subscriber-groups.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscriber_groups(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwActiveSourceIdentitySubscriberGroup<'v>>, Error> {
+        self.0.block_map("subscriber-groups")
+    }
+
+    /// subscribers.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscribers(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwActiveSourceIdentitySubscriber<'v>>, Error> {
+        self.0.block_map("subscribers")
+    }
+
+    /// user-groups.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn user_groups(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwActiveSourceIdentityUserGroup<'v>>, Error> {
+        self.0.block_map("user-groups")
+    }
+
+    /// users.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn users(&self) -> Result<BTreeMap<&'v str, VirtualFwActiveSourceIdentityUser<'v>>, Error> {
+        self.0.block_map("users")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-active/source/identity/subscriber-groups.
+    ///
+    /// Kind `ltm/virtual/fw-active/source/identity/subscriber-groups`. Access: read.
+    VirtualFwActiveSourceIdentitySubscriberGroup, "ltm/virtual/fw-active/source/identity/subscriber-groups", Read
+}
+
+impl<'v> VirtualFwActiveSourceIdentitySubscriberGroup<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-active/source/identity/subscribers.
+    ///
+    /// Kind `ltm/virtual/fw-active/source/identity/subscribers`. Access: read.
+    VirtualFwActiveSourceIdentitySubscriber, "ltm/virtual/fw-active/source/identity/subscribers", Read
+}
+
+impl<'v> VirtualFwActiveSourceIdentitySubscriber<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-active/source/identity/user-groups.
+    ///
+    /// Kind `ltm/virtual/fw-active/source/identity/user-groups`. Access: read.
+    VirtualFwActiveSourceIdentityUserGroup, "ltm/virtual/fw-active/source/identity/user-groups", Read
+}
+
+impl<'v> VirtualFwActiveSourceIdentityUserGroup<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-active/source/identity/users.
+    ///
+    /// Kind `ltm/virtual/fw-active/source/identity/users`. Access: read.
+    VirtualFwActiveSourceIdentityUser, "ltm/virtual/fw-active/source/identity/users", Read
+}
+
+impl<'v> VirtualFwActiveSourceIdentityUser<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-active/source/ports.
+    ///
+    /// Kind `ltm/virtual/fw-active/source/ports`. Access: read.
+    VirtualFwActiveSourcePort, "ltm/virtual/fw-active/source/ports", Read
+}
+
+impl<'v> VirtualFwActiveSourcePort<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
 }
 
 read_kind! {
@@ -48555,6 +54385,613 @@ impl<'v> VirtualFwEnforcedPolicyRule<'v> {
     /// The source does not give it, or the load did not read this object.
     pub fn virtual_server_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("virtual-server")
+    }
+
+    /// destination.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn destination(&self) -> Result<Option<VirtualFwEnforcedPolicyRuleDestination<'v>>, Error> {
+        self.0.block("destination")
+    }
+
+    /// source.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source(&self) -> Result<Option<VirtualFwEnforcedPolicyRuleSource<'v>>, Error> {
+        self.0.block("source")
+    }
+
+    /// icmp.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn icmp(&self) -> Result<BTreeMap<&'v str, VirtualFwEnforcedPolicyRuleIcmp<'v>>, Error> {
+        self.0.block_map("icmp")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-enforced-policy-rules/destination.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/destination`. Access: read.
+    VirtualFwEnforcedPolicyRuleDestination, "ltm/virtual/fw-enforced-policy-rules/destination", Read
+}
+
+impl<'v> VirtualFwEnforcedPolicyRuleDestination<'v> {
+    /// address-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("address-lists")
+    }
+
+    /// port-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("port-lists")
+    }
+
+    /// addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn addresses(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwEnforcedPolicyRuleDestinationAddress<'v>>, Error> {
+        self.0.block_map("addresses")
+    }
+
+    /// fqdns.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn fqdns(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwEnforcedPolicyRuleDestinationFqdns<'v>>, Error> {
+        self.0.block_map("fqdns")
+    }
+
+    /// geo.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn geo(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwEnforcedPolicyRuleDestinationGeo<'v>>, Error> {
+        self.0.block_map("geo")
+    }
+
+    /// ports.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ports(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwEnforcedPolicyRuleDestinationPort<'v>>, Error> {
+        self.0.block_map("ports")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-enforced-policy-rules/destination/addresses.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/destination/addresses`. Access: read.
+    VirtualFwEnforcedPolicyRuleDestinationAddress, "ltm/virtual/fw-enforced-policy-rules/destination/addresses", Read
+}
+
+impl<'v> VirtualFwEnforcedPolicyRuleDestinationAddress<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-enforced-policy-rules/destination/fqdns.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/destination/fqdns`. Access: read.
+    VirtualFwEnforcedPolicyRuleDestinationFqdns, "ltm/virtual/fw-enforced-policy-rules/destination/fqdns", Read
+}
+
+impl<'v> VirtualFwEnforcedPolicyRuleDestinationFqdns<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-enforced-policy-rules/destination/geo.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/destination/geo`. Access: read.
+    VirtualFwEnforcedPolicyRuleDestinationGeo, "ltm/virtual/fw-enforced-policy-rules/destination/geo", Read
+}
+
+impl<'v> VirtualFwEnforcedPolicyRuleDestinationGeo<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-enforced-policy-rules/destination/ports.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/destination/ports`. Access: read.
+    VirtualFwEnforcedPolicyRuleDestinationPort, "ltm/virtual/fw-enforced-policy-rules/destination/ports", Read
+}
+
+impl<'v> VirtualFwEnforcedPolicyRuleDestinationPort<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-enforced-policy-rules/icmp.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/icmp`. Access: read.
+    VirtualFwEnforcedPolicyRuleIcmp, "ltm/virtual/fw-enforced-policy-rules/icmp", Read
+}
+
+impl<'v> VirtualFwEnforcedPolicyRuleIcmp<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-enforced-policy-rules/source.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/source`. Access: read.
+    VirtualFwEnforcedPolicyRuleSource, "ltm/virtual/fw-enforced-policy-rules/source", Read
+}
+
+impl<'v> VirtualFwEnforcedPolicyRuleSource<'v> {
+    /// address-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("address-lists")
+    }
+
+    /// port-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("port-lists")
+    }
+
+    /// vlans.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn vlans(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("vlans")
+    }
+
+    /// addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn addresses(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwEnforcedPolicyRuleSourceAddress<'v>>, Error> {
+        self.0.block_map("addresses")
+    }
+
+    /// fqdns.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn fqdns(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwEnforcedPolicyRuleSourceFqdns<'v>>, Error> {
+        self.0.block_map("fqdns")
+    }
+
+    /// geo.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn geo(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwEnforcedPolicyRuleSourceGeo<'v>>, Error> {
+        self.0.block_map("geo")
+    }
+
+    /// ports.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ports(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwEnforcedPolicyRuleSourcePort<'v>>, Error> {
+        self.0.block_map("ports")
+    }
+
+    /// identity.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn identity(&self) -> Result<Option<VirtualFwEnforcedPolicyRuleSourceIdentity<'v>>, Error> {
+        self.0.block("identity")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-enforced-policy-rules/source/addresses.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/source/addresses`. Access: read.
+    VirtualFwEnforcedPolicyRuleSourceAddress, "ltm/virtual/fw-enforced-policy-rules/source/addresses", Read
+}
+
+impl<'v> VirtualFwEnforcedPolicyRuleSourceAddress<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-enforced-policy-rules/source/fqdns.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/source/fqdns`. Access: read.
+    VirtualFwEnforcedPolicyRuleSourceFqdns, "ltm/virtual/fw-enforced-policy-rules/source/fqdns", Read
+}
+
+impl<'v> VirtualFwEnforcedPolicyRuleSourceFqdns<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-enforced-policy-rules/source/geo.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/source/geo`. Access: read.
+    VirtualFwEnforcedPolicyRuleSourceGeo, "ltm/virtual/fw-enforced-policy-rules/source/geo", Read
+}
+
+impl<'v> VirtualFwEnforcedPolicyRuleSourceGeo<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-enforced-policy-rules/source/identity.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/source/identity`. Access: read.
+    VirtualFwEnforcedPolicyRuleSourceIdentity, "ltm/virtual/fw-enforced-policy-rules/source/identity", Read
+}
+
+impl<'v> VirtualFwEnforcedPolicyRuleSourceIdentity<'v> {
+    /// subscriber-groups.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscriber_groups(
+        &self,
+    ) -> Result<
+        BTreeMap<&'v str, VirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup<'v>>,
+        Error,
+    > {
+        self.0.block_map("subscriber-groups")
+    }
+
+    /// subscribers.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscribers(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwEnforcedPolicyRuleSourceIdentitySubscriber<'v>>, Error>
+    {
+        self.0.block_map("subscribers")
+    }
+
+    /// user-groups.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn user_groups(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwEnforcedPolicyRuleSourceIdentityUserGroup<'v>>, Error>
+    {
+        self.0.block_map("user-groups")
+    }
+
+    /// users.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn users(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwEnforcedPolicyRuleSourceIdentityUser<'v>>, Error> {
+        self.0.block_map("users")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups`. Access: read.
+    VirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup, "ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups", Read
+}
+
+impl<'v> VirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers`. Access: read.
+    VirtualFwEnforcedPolicyRuleSourceIdentitySubscriber, "ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers", Read
+}
+
+impl<'v> VirtualFwEnforcedPolicyRuleSourceIdentitySubscriber<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups`. Access: read.
+    VirtualFwEnforcedPolicyRuleSourceIdentityUserGroup, "ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups", Read
+}
+
+impl<'v> VirtualFwEnforcedPolicyRuleSourceIdentityUserGroup<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-enforced-policy-rules/source/identity/users.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/source/identity/users`. Access: read.
+    VirtualFwEnforcedPolicyRuleSourceIdentityUser, "ltm/virtual/fw-enforced-policy-rules/source/identity/users", Read
+}
+
+impl<'v> VirtualFwEnforcedPolicyRuleSourceIdentityUser<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-enforced-policy-rules/source/ports.
+    ///
+    /// Kind `ltm/virtual/fw-enforced-policy-rules/source/ports`. Access: read.
+    VirtualFwEnforcedPolicyRuleSourcePort, "ltm/virtual/fw-enforced-policy-rules/source/ports", Read
+}
+
+impl<'v> VirtualFwEnforcedPolicyRuleSourcePort<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
     }
 }
 
@@ -48735,6 +55172,669 @@ impl<'v> VirtualFwStagedPolicyRule<'v> {
     pub fn virtual_server_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("virtual-server")
     }
+
+    /// destination.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn destination(&self) -> Result<Option<VirtualFwStagedPolicyRuleDestination<'v>>, Error> {
+        self.0.block("destination")
+    }
+
+    /// source.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source(&self) -> Result<Option<VirtualFwStagedPolicyRuleSource<'v>>, Error> {
+        self.0.block("source")
+    }
+
+    /// icmp.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn icmp(&self) -> Result<BTreeMap<&'v str, VirtualFwStagedPolicyRuleIcmp<'v>>, Error> {
+        self.0.block_map("icmp")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-staged-policy-rules/destination.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/destination`. Access: read.
+    VirtualFwStagedPolicyRuleDestination, "ltm/virtual/fw-staged-policy-rules/destination", Read
+}
+
+impl<'v> VirtualFwStagedPolicyRuleDestination<'v> {
+    /// address-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("address-lists")
+    }
+
+    /// port-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("port-lists")
+    }
+
+    /// addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn addresses(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwStagedPolicyRuleDestinationAddress<'v>>, Error> {
+        self.0.block_map("addresses")
+    }
+
+    /// fqdns.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn fqdns(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwStagedPolicyRuleDestinationFqdns<'v>>, Error> {
+        self.0.block_map("fqdns")
+    }
+
+    /// geo.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn geo(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwStagedPolicyRuleDestinationGeo<'v>>, Error> {
+        self.0.block_map("geo")
+    }
+
+    /// ports.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ports(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwStagedPolicyRuleDestinationPort<'v>>, Error> {
+        self.0.block_map("ports")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-staged-policy-rules/destination/addresses.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/destination/addresses`. Access: read.
+    VirtualFwStagedPolicyRuleDestinationAddress, "ltm/virtual/fw-staged-policy-rules/destination/addresses", Read
+}
+
+impl<'v> VirtualFwStagedPolicyRuleDestinationAddress<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-staged-policy-rules/destination/fqdns.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/destination/fqdns`. Access: read.
+    VirtualFwStagedPolicyRuleDestinationFqdns, "ltm/virtual/fw-staged-policy-rules/destination/fqdns", Read
+}
+
+impl<'v> VirtualFwStagedPolicyRuleDestinationFqdns<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-staged-policy-rules/destination/geo.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/destination/geo`. Access: read.
+    VirtualFwStagedPolicyRuleDestinationGeo, "ltm/virtual/fw-staged-policy-rules/destination/geo", Read
+}
+
+impl<'v> VirtualFwStagedPolicyRuleDestinationGeo<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-staged-policy-rules/destination/ports.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/destination/ports`. Access: read.
+    VirtualFwStagedPolicyRuleDestinationPort, "ltm/virtual/fw-staged-policy-rules/destination/ports", Read
+}
+
+impl<'v> VirtualFwStagedPolicyRuleDestinationPort<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-staged-policy-rules/icmp.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/icmp`. Access: read.
+    VirtualFwStagedPolicyRuleIcmp, "ltm/virtual/fw-staged-policy-rules/icmp", Read
+}
+
+impl<'v> VirtualFwStagedPolicyRuleIcmp<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-staged-policy-rules/source.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/source`. Access: read.
+    VirtualFwStagedPolicyRuleSource, "ltm/virtual/fw-staged-policy-rules/source", Read
+}
+
+impl<'v> VirtualFwStagedPolicyRuleSource<'v> {
+    /// address-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("address-lists")
+    }
+
+    /// port-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("port-lists")
+    }
+
+    /// vlans.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn vlans(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("vlans")
+    }
+
+    /// addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn addresses(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwStagedPolicyRuleSourceAddress<'v>>, Error> {
+        self.0.block_map("addresses")
+    }
+
+    /// fqdns.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn fqdns(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwStagedPolicyRuleSourceFqdns<'v>>, Error> {
+        self.0.block_map("fqdns")
+    }
+
+    /// geo.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn geo(&self) -> Result<BTreeMap<&'v str, VirtualFwStagedPolicyRuleSourceGeo<'v>>, Error> {
+        self.0.block_map("geo")
+    }
+
+    /// ports.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ports(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwStagedPolicyRuleSourcePort<'v>>, Error> {
+        self.0.block_map("ports")
+    }
+
+    /// identity.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn identity(&self) -> Result<Option<VirtualFwStagedPolicyRuleSourceIdentity<'v>>, Error> {
+        self.0.block("identity")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-staged-policy-rules/source/addresses.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/source/addresses`. Access: read.
+    VirtualFwStagedPolicyRuleSourceAddress, "ltm/virtual/fw-staged-policy-rules/source/addresses", Read
+}
+
+impl<'v> VirtualFwStagedPolicyRuleSourceAddress<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-staged-policy-rules/source/fqdns.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/source/fqdns`. Access: read.
+    VirtualFwStagedPolicyRuleSourceFqdns, "ltm/virtual/fw-staged-policy-rules/source/fqdns", Read
+}
+
+impl<'v> VirtualFwStagedPolicyRuleSourceFqdns<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-staged-policy-rules/source/geo.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/source/geo`. Access: read.
+    VirtualFwStagedPolicyRuleSourceGeo, "ltm/virtual/fw-staged-policy-rules/source/geo", Read
+}
+
+impl<'v> VirtualFwStagedPolicyRuleSourceGeo<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-staged-policy-rules/source/identity.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/source/identity`. Access: read.
+    VirtualFwStagedPolicyRuleSourceIdentity, "ltm/virtual/fw-staged-policy-rules/source/identity", Read
+}
+
+impl<'v> VirtualFwStagedPolicyRuleSourceIdentity<'v> {
+    /// subscriber-groups.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscriber_groups(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup<'v>>, Error>
+    {
+        self.0.block_map("subscriber-groups")
+    }
+
+    /// subscribers.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscribers(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwStagedPolicyRuleSourceIdentitySubscriber<'v>>, Error>
+    {
+        self.0.block_map("subscribers")
+    }
+
+    /// user-groups.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn user_groups(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwStagedPolicyRuleSourceIdentityUserGroup<'v>>, Error>
+    {
+        self.0.block_map("user-groups")
+    }
+
+    /// users.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn users(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwStagedPolicyRuleSourceIdentityUser<'v>>, Error> {
+        self.0.block_map("users")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups`. Access: read.
+    VirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup, "ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups", Read
+}
+
+impl<'v> VirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-staged-policy-rules/source/identity/subscribers.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/source/identity/subscribers`. Access: read.
+    VirtualFwStagedPolicyRuleSourceIdentitySubscriber, "ltm/virtual/fw-staged-policy-rules/source/identity/subscribers", Read
+}
+
+impl<'v> VirtualFwStagedPolicyRuleSourceIdentitySubscriber<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-staged-policy-rules/source/identity/user-groups.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/source/identity/user-groups`. Access: read.
+    VirtualFwStagedPolicyRuleSourceIdentityUserGroup, "ltm/virtual/fw-staged-policy-rules/source/identity/user-groups", Read
+}
+
+impl<'v> VirtualFwStagedPolicyRuleSourceIdentityUserGroup<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-staged-policy-rules/source/identity/users.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/source/identity/users`. Access: read.
+    VirtualFwStagedPolicyRuleSourceIdentityUser, "ltm/virtual/fw-staged-policy-rules/source/identity/users", Read
+}
+
+impl<'v> VirtualFwStagedPolicyRuleSourceIdentityUser<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/fw-staged-policy-rules/source/ports.
+    ///
+    /// Kind `ltm/virtual/fw-staged-policy-rules/source/ports`. Access: read.
+    VirtualFwStagedPolicyRuleSourcePort, "ltm/virtual/fw-staged-policy-rules/source/ports", Read
+}
+
+impl<'v> VirtualFwStagedPolicyRuleSourcePort<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/metadata.
+    ///
+    /// Kind `ltm/virtual/metadata`. Access: read.
+    VirtualMetadata, "ltm/virtual/metadata", Read
+}
+
+impl<'v> VirtualMetadata<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// persist. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/persist.
+    ///
+    /// Kind `ltm/virtual/persist`. Access: read.
+    VirtualPersist, "ltm/virtual/persist", Read
+}
+
+impl VirtualPersist<'_> {
+    /// default. Default: `no`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn default(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("default")
+    }
 }
 
 read_kind! {
@@ -48831,6 +55931,49 @@ impl VirtualProfileEdit<'_> {
 }
 
 read_kind! {
+    /// ltm/virtual/security-nat-policy.
+    ///
+    /// Kind `ltm/virtual/security-nat-policy`. Access: read.
+    VirtualSecurityNatPolicy, "ltm/virtual/security-nat-policy", Read
+}
+
+impl<'v> VirtualSecurityNatPolicy<'v> {
+    /// policy.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-security")]
+    pub fn policy(&self) -> Result<Option<super::security::NatPolicy<'v>>, Error> {
+        self.0.link("policy")
+    }
+
+    /// The full path of the target of [`policy`](Self::policy), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn policy_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("policy")
+    }
+
+    /// use-device-policy. Default: `no`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn use_device_policy(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("use-device-policy")
+    }
+
+    /// use-route-domain-policy. Default: `no`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn use_route_domain_policy(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("use-route-domain-policy")
+    }
+}
+
+read_kind! {
     /// ltm/virtual/security-nat-rules.
     ///
     /// Kind `ltm/virtual/security-nat-rules`. Access: read.
@@ -48902,5 +56045,377 @@ impl<'v> VirtualSecurityNatRule<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("status")
+    }
+
+    /// destination.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn destination(&self) -> Result<Option<VirtualSecurityNatRuleDestination<'v>>, Error> {
+        self.0.block("destination")
+    }
+
+    /// source.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source(&self) -> Result<Option<VirtualSecurityNatRuleSource<'v>>, Error> {
+        self.0.block("source")
+    }
+
+    /// translation.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn translation(&self) -> Result<Option<VirtualSecurityNatRuleTranslation<'v>>, Error> {
+        self.0.block("translation")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/security-nat-rules/destination.
+    ///
+    /// Kind `ltm/virtual/security-nat-rules/destination`. Access: read.
+    VirtualSecurityNatRuleDestination, "ltm/virtual/security-nat-rules/destination", Read
+}
+
+impl<'v> VirtualSecurityNatRuleDestination<'v> {
+    /// address-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("address-lists")
+    }
+
+    /// port-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("port-lists")
+    }
+
+    /// addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn addresses(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualSecurityNatRuleDestinationAddress<'v>>, Error> {
+        self.0.block_map("addresses")
+    }
+
+    /// ports.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ports(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualSecurityNatRuleDestinationPort<'v>>, Error> {
+        self.0.block_map("ports")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/security-nat-rules/destination/addresses.
+    ///
+    /// Kind `ltm/virtual/security-nat-rules/destination/addresses`. Access: read.
+    VirtualSecurityNatRuleDestinationAddress, "ltm/virtual/security-nat-rules/destination/addresses", Read
+}
+
+impl<'v> VirtualSecurityNatRuleDestinationAddress<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/security-nat-rules/destination/ports.
+    ///
+    /// Kind `ltm/virtual/security-nat-rules/destination/ports`. Access: read.
+    VirtualSecurityNatRuleDestinationPort, "ltm/virtual/security-nat-rules/destination/ports", Read
+}
+
+impl<'v> VirtualSecurityNatRuleDestinationPort<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/security-nat-rules/source.
+    ///
+    /// Kind `ltm/virtual/security-nat-rules/source`. Access: read.
+    VirtualSecurityNatRuleSource, "ltm/virtual/security-nat-rules/source", Read
+}
+
+impl<'v> VirtualSecurityNatRuleSource<'v> {
+    /// address-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("address-lists")
+    }
+
+    /// port-lists.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port_lists(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("port-lists")
+    }
+
+    /// vlans.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn vlans(&self) -> Result<Links<'v, Any<'v>>, Error> {
+        self.0.links("vlans")
+    }
+
+    /// addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn addresses(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualSecurityNatRuleSourceAddress<'v>>, Error> {
+        self.0.block_map("addresses")
+    }
+
+    /// ports.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ports(&self) -> Result<BTreeMap<&'v str, VirtualSecurityNatRuleSourcePort<'v>>, Error> {
+        self.0.block_map("ports")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/security-nat-rules/source/addresses.
+    ///
+    /// Kind `ltm/virtual/security-nat-rules/source/addresses`. Access: read.
+    VirtualSecurityNatRuleSourceAddress, "ltm/virtual/security-nat-rules/source/addresses", Read
+}
+
+impl<'v> VirtualSecurityNatRuleSourceAddress<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/security-nat-rules/source/ports.
+    ///
+    /// Kind `ltm/virtual/security-nat-rules/source/ports`. Access: read.
+    VirtualSecurityNatRuleSourcePort, "ltm/virtual/security-nat-rules/source/ports", Read
+}
+
+impl<'v> VirtualSecurityNatRuleSourcePort<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/security-nat-rules/translation.
+    ///
+    /// Kind `ltm/virtual/security-nat-rules/translation`. Access: read.
+    VirtualSecurityNatRuleTranslation, "ltm/virtual/security-nat-rules/translation", Read
+}
+
+impl<'v> VirtualSecurityNatRuleTranslation<'v> {
+    /// destination.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("destination")
+    }
+
+    /// source.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("source")
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/source-address-translation.
+    ///
+    /// Kind `ltm/virtual/source-address-translation`. Access: read.
+    VirtualSourceAddressTranslation, "ltm/virtual/source-address-translation", Read
+}
+
+impl<'v> VirtualSourceAddressTranslation<'v> {
+    /// pool.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn pool(&self) -> Result<Option<Any<'v>>, Error> {
+        self.0.link("pool")
+    }
+
+    /// The full path of the target of [`pool`](Self::pool), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn pool_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("pool")
+    }
+
+    /// type. Default: `none`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<VirtualSourceAddressTranslationType>, Error> {
+        self.0.word("type")
+    }
+}
+
+words! {
+    /// The words of `type` of `ltm/virtual/source-address-translation`.
+    VirtualSourceAddressTranslationType {
+        Automap = "automap",
+        Lsn = "lsn",
+        Snat = "snat",
+        None = "none",
+    }
+}
+
+read_kind! {
+    /// ltm/virtual/virtual-persist.
+    ///
+    /// Kind `ltm/virtual/virtual-persist`. Access: read.
+    VirtualVirtualPersist, "ltm/virtual/virtual-persist", Read
+}
+
+impl<'v> VirtualVirtualPersist<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// mode.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("mode")
+    }
+
+    /// partition. Default: `Common`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("partition")
     }
 }

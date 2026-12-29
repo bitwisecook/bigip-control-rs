@@ -28,6 +28,7 @@ public enum Auth {
         Source.self,
         Tacacs.self,
         User.self,
+        UserPartitionAccess.self,
     ]
 }
 
@@ -1728,6 +1729,11 @@ extension Auth {
             get throws(BigipErrors.BigipError) { try _text("where") }
         }
 
+        /// partition-access.
+        public var partitionAccess: BigipModel.Parts<BigipModel.Auth.UserPartitionAccess> {
+            get throws(BigipErrors.BigipError) { try _parts("partition-access") }
+        }
+
         /// The words of `shell`.
         public enum Shell: BigipModel.Word {
             /// `bash`
@@ -1760,6 +1766,27 @@ extension Auth {
             public var isKnown: Swift.Bool {
                 if case .unrecognised = self { false } else { true }
             }
+        }
+    }
+
+    /// auth/user/partition-access.
+    ///
+    /// Kind `auth/user/partition-access`. Access: read.
+    public struct UserPartitionAccess: BigipModel.TypedObject {
+        public typealias Object = Self
+        public static let kind = "auth/user/partition-access"
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
+        public let observation: BigipAdaptor.Observation
+
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
+            self.observation = observation
+        }
+
+        /// role. Default: `admin`.
+        public var role: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("role") }
         }
     }
 }

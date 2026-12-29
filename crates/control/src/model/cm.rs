@@ -1324,6 +1324,14 @@ impl<'v> TrafficGroup<'v> {
     pub fn ha_order(&self) -> Result<Links<'v, DeviceObject<'v>>, Error> {
         self.0.links("ha-order")
     }
+
+    /// monitor.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn monitor(&self) -> Result<Option<TrafficGroupMonitor<'v>>, Error> {
+        self.0.block("monitor")
+    }
 }
 
 words! {
@@ -1349,6 +1357,33 @@ words! {
     TrafficGroupIsFloating {
         False = "false",
         True = "true",
+    }
+}
+
+read_kind! {
+    /// cm/traffic-group/monitor.
+    ///
+    /// Kind `cm/traffic-group/monitor`. Access: read.
+    TrafficGroupMonitor, "cm/traffic-group/monitor", Read
+}
+
+impl<'v> TrafficGroupMonitor<'v> {
+    /// ha-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn ha_group(&self) -> Result<Option<super::sys::HaGroup<'v>>, Error> {
+        self.0.link("ha-group")
+    }
+
+    /// The full path of the target of [`ha_group`](Self::ha_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn ha_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ha-group")
     }
 }
 
@@ -1575,6 +1610,14 @@ impl<'v> TrustDomain<'v> {
     pub fn delete(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("delete")
     }
+
+    /// add-device.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn add_device(&self) -> Result<Option<TrustDomainAddDevice<'v>>, Error> {
+        self.0.block("add-device")
+    }
 }
 
 words! {
@@ -1582,6 +1625,71 @@ words! {
     TrustDomainStatus {
         Initialized = "initialized",
         NotSet = "not-set",
+    }
+}
+
+read_kind! {
+    /// cm/trust-domain/add-device.
+    ///
+    /// Kind `cm/trust-domain/add-device`. Access: read.
+    TrustDomainAddDevice, "cm/trust-domain/add-device", Read
+}
+
+impl<'v> TrustDomainAddDevice<'v> {
+    /// ca-device.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ca_device(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("ca-device")
+    }
+
+    /// device-ip.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn device_ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-ip")
+    }
+
+    /// device-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn device_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-name")
+    }
+
+    /// device-port.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn device_port(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-port")
+    }
+
+    /// password.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn password(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("password")
+    }
+
+    /// sha1-fingerprint.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sha1_fingerprint(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("sha1-fingerprint")
+    }
+
+    /// username.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("username")
     }
 }
 

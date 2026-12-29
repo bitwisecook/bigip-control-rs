@@ -40,6 +40,21 @@ module BigIP
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+
+        # end-control-channel.
+        def end_control_channel: () -> ::BigIP::Model::Ltm::AlgLogProfileEndControlChannel?
+
+        # end-data-channel.
+        def end_data_channel: () -> ::BigIP::Model::Ltm::AlgLogProfileEndDataChannel?
+
+        # inbound-transaction.
+        def inbound_transaction: () -> ::BigIP::Model::Ltm::AlgLogProfileInboundTransaction?
+
+        # start-control-channel.
+        def start_control_channel: () -> ::BigIP::Model::Ltm::AlgLogProfileStartControlChannel?
+
+        # start-data-channel.
+        def start_data_channel: () -> ::BigIP::Model::Ltm::AlgLogProfileStartDataChannel?
       end
 
       # The state of each link of a <tt>ltm/alg-log-profile</tt>.
@@ -47,6 +62,74 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::AlgLogProfile]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # ltm/alg-log-profile/end-control-channel.
+      #
+      # Kind <tt>ltm/alg-log-profile/end-control-channel</tt>. Access: read.
+      class AlgLogProfileEndControlChannel < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # action. Default: <tt>disabled</tt>.
+        def action: () -> (:disabled | :enabled | :backup_allocation_only | String)?
+
+        # elements.
+        def elements: () -> Array[String]?
+      end
+
+      # ltm/alg-log-profile/end-data-channel.
+      #
+      # Kind <tt>ltm/alg-log-profile/end-data-channel</tt>. Access: read.
+      class AlgLogProfileEndDataChannel < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # action. Default: <tt>disabled</tt>.
+        def action: () -> (:disabled | :enabled | :backup_allocation_only | String)?
+
+        # elements.
+        def elements: () -> Array[String]?
+      end
+
+      # ltm/alg-log-profile/inbound-transaction.
+      #
+      # Kind <tt>ltm/alg-log-profile/inbound-transaction</tt>. Access: read.
+      class AlgLogProfileInboundTransaction < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # action. Default: <tt>disabled</tt>.
+        def action: () -> bool?
+        def action?: () -> bool
+      end
+
+      # ltm/alg-log-profile/start-control-channel.
+      #
+      # Kind <tt>ltm/alg-log-profile/start-control-channel</tt>. Access: read.
+      class AlgLogProfileStartControlChannel < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # action. Default: <tt>disabled</tt>.
+        def action: () -> (:disabled | :enabled | :backup_allocation_only | String)?
+
+        # elements.
+        def elements: () -> Array[String]?
+      end
+
+      # ltm/alg-log-profile/start-data-channel.
+      #
+      # Kind <tt>ltm/alg-log-profile/start-data-channel</tt>. Access: read.
+      class AlgLogProfileStartDataChannel < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # action. Default: <tt>disabled</tt>.
+        def action: () -> (:disabled | :enabled | :backup_allocation_only | String)?
+
+        # elements.
+        def elements: () -> Array[String]?
       end
 
       # ltm/auth/crldp-server.
@@ -1473,6 +1556,9 @@ module BigIP
 
         # type.
         def `type`: () -> (:integer | :ip | :string | String)?
+
+        # records.
+        def records: () -> ::BigIP::Model::Ltm::DataGroupExternalRecords?
       end
 
       # The state of each link of a <tt>ltm/data-group/external</tt>.
@@ -1511,6 +1597,28 @@ module BigIP
         def `type=`: ((:integer | :ip | :string | ::BigIP::Model::later) value) -> void
         # Gives <tt>type</tt> its default.
         def clear_type: () -> self
+      end
+
+      # ltm/data-group/external/records.
+      #
+      # Kind <tt>ltm/data-group/external/records</tt>. Access: read.
+      class DataGroupExternalRecords < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> DataGroupExternalRecordsLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # data.
+        def data: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/data-group/external/records</tt>.
+      class DataGroupExternalRecordsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # ltm/data-group/internal.
@@ -1865,6 +1973,12 @@ module BigIP
         # qname-minimisation. Default: <tt>no</tt>.
         def qname_minimisation: () -> bool?
         def qname_minimisation?: () -> bool
+
+        # forward-zones.
+        def forward_zones: () -> Hash[String, ::BigIP::Model::Ltm::DnsCacheResolverForwardZone]
+
+        # response-policy-zones.
+        def response_policy_zones: () -> Hash[String, ::BigIP::Model::Ltm::DnsCacheResolverResponsePolicyZone]
       end
 
       # The state of each link of a <tt>ltm/dns/cache/resolver</tt>.
@@ -1872,6 +1986,46 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def route_domain: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RouteDomain]
+      end
+
+      # ltm/dns/cache/resolver/forward-zones.
+      #
+      # Kind <tt>ltm/dns/cache/resolver/forward-zones</tt>. Access: read.
+      class DnsCacheResolverForwardZone < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # nameservers.
+        def nameservers: () -> Array[String]?
+      end
+
+      # ltm/dns/cache/resolver/response-policy-zones.
+      #
+      # Kind <tt>ltm/dns/cache/resolver/response-policy-zones</tt>. Access: read.
+      class DnsCacheResolverResponsePolicyZone < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> DnsCacheResolverResponsePolicyZoneLinks
+
+        # action. Default: <tt>donotuse</tt>.
+        def action: () -> (:donotuse | :nxdomain | :walled_garden | :disabled | :drop | :given | :nodata | :passthru | String)?
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # logs-and-stats-only. Default: <tt>no</tt>.
+        def logs_and_stats_only: () -> bool?
+        def logs_and_stats_only?: () -> bool
+
+        # walled-garden.
+        def walled_garden: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/dns/cache/resolver/response-policy-zones</tt>.
+      class DnsCacheResolverResponsePolicyZoneLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # ltm/dns/cache/transparent.
@@ -1914,12 +2068,44 @@ module BigIP
 
         # description.
         def description: () -> String?
+
+        # response-policy-zones.
+        def response_policy_zones: () -> Hash[String, ::BigIP::Model::Ltm::DnsCacheTransparentResponsePolicyZone]
       end
 
       # The state of each link of a <tt>ltm/dns/cache/transparent</tt>.
       class DnsCacheTransparentLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # ltm/dns/cache/transparent/response-policy-zones.
+      #
+      # Kind <tt>ltm/dns/cache/transparent/response-policy-zones</tt>. Access: read.
+      class DnsCacheTransparentResponsePolicyZone < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> DnsCacheTransparentResponsePolicyZoneLinks
+
+        # action. Default: <tt>donotuse</tt>.
+        def action: () -> (:donotuse | :nxdomain | :walled_garden | :disabled | :drop | :given | :nodata | :passthru | String)?
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # logs-and-stats-only. Default: <tt>no</tt>.
+        def logs_and_stats_only: () -> bool?
+        def logs_and_stats_only?: () -> bool
+
+        # walled-garden.
+        def walled_garden: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/dns/cache/transparent/response-policy-zones</tt>.
+      class DnsCacheTransparentResponsePolicyZoneLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # ltm/dns/cache/validating-resolver.
@@ -2040,6 +2226,12 @@ module BigIP
         # qname-minimisation. Default: <tt>no</tt>.
         def qname_minimisation: () -> bool?
         def qname_minimisation?: () -> bool
+
+        # forward-zones.
+        def forward_zones: () -> Hash[String, ::BigIP::Model::Ltm::DnsCacheValidatingResolverForwardZone]
+
+        # response-policy-zones.
+        def response_policy_zones: () -> Hash[String, ::BigIP::Model::Ltm::DnsCacheValidatingResolverResponsePolicyZone]
       end
 
       # The state of each link of a <tt>ltm/dns/cache/validating-resolver</tt>.
@@ -2047,6 +2239,46 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def route_domain: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RouteDomain]
+      end
+
+      # ltm/dns/cache/validating-resolver/forward-zones.
+      #
+      # Kind <tt>ltm/dns/cache/validating-resolver/forward-zones</tt>. Access: read.
+      class DnsCacheValidatingResolverForwardZone < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # nameservers.
+        def nameservers: () -> Array[String]?
+      end
+
+      # ltm/dns/cache/validating-resolver/response-policy-zones.
+      #
+      # Kind <tt>ltm/dns/cache/validating-resolver/response-policy-zones</tt>. Access: read.
+      class DnsCacheValidatingResolverResponsePolicyZone < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> DnsCacheValidatingResolverResponsePolicyZoneLinks
+
+        # action. Default: <tt>donotuse</tt>.
+        def action: () -> (:donotuse | :nxdomain | :walled_garden | :disabled | :drop | :given | :nodata | :passthru | String)?
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # logs-and-stats-only. Default: <tt>no</tt>.
+        def logs_and_stats_only: () -> bool?
+        def logs_and_stats_only?: () -> bool
+
+        # walled-garden.
+        def walled_garden: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/dns/cache/validating-resolver/response-policy-zones</tt>.
+      class DnsCacheValidatingResolverResponsePolicyZoneLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # ltm/dns/dns-express-db.
@@ -2427,12 +2659,251 @@ module BigIP
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+
+        # slow-flow.
+        def slow_flow: () -> ::BigIP::Model::Ltm::EvictionPolicySlowFlow?
+
+        # strategies.
+        def strategies: () -> ::BigIP::Model::Ltm::EvictionPolicyStrategies?
       end
 
       # The state of each link of a <tt>ltm/eviction-policy</tt>.
       class EvictionPolicyLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # ltm/eviction-policy/slow-flow.
+      #
+      # Kind <tt>ltm/eviction-policy/slow-flow</tt>. Access: read.
+      class EvictionPolicySlowFlow < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # enabled. Default: <tt>false</tt>.
+        def enabled: () -> bool?
+        def enabled?: () -> bool
+
+        # eviction-type. Default: <tt>percent</tt>.
+        def eviction_type: () -> (:count | :percent | String)?
+
+        # grace-period. Default: <tt>10</tt>.
+        def grace_period: () -> Integer?
+
+        # maximum. Default: <tt>100</tt>.
+        def maximum: () -> Integer?
+
+        # threshold-bps. Default: <tt>32</tt>.
+        def threshold_bps: () -> Integer?
+
+        # throttling. Default: <tt>disabled</tt>.
+        def throttling: () -> bool?
+        def throttling?: () -> bool
+      end
+
+      # ltm/eviction-policy/strategies.
+      #
+      # Kind <tt>ltm/eviction-policy/strategies</tt>. Access: read.
+      class EvictionPolicyStrategies < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # bias-bytes.
+        def bias_bytes: () -> ::BigIP::Model::Ltm::EvictionPolicyStrategiesBiasBytes?
+
+        # bias-fast.
+        def bias_fast: () -> ::BigIP::Model::Ltm::EvictionPolicyStrategiesBiasFast?
+
+        # bias-idle.
+        def bias_idle: () -> ::BigIP::Model::Ltm::EvictionPolicyStrategiesBiasIdle?
+
+        # bias-oldest.
+        def bias_oldest: () -> ::BigIP::Model::Ltm::EvictionPolicyStrategiesBiasOldest?
+
+        # bias-slow.
+        def bias_slow: () -> ::BigIP::Model::Ltm::EvictionPolicyStrategiesBiasSlow?
+
+        # low-priority-geographies.
+        def low_priority_geographies: () -> ::BigIP::Model::Ltm::EvictionPolicyStrategiesLowPriorityGeographies?
+
+        # low-priority-port.
+        def low_priority_port: () -> ::BigIP::Model::Ltm::EvictionPolicyStrategiesLowPriorityPort?
+
+        # low-priority-route-domain.
+        def low_priority_route_domain: () -> ::BigIP::Model::Ltm::EvictionPolicyStrategiesLowPriorityRouteDomain?
+
+        # low-priority-virtual-server.
+        def low_priority_virtual_server: () -> ::BigIP::Model::Ltm::EvictionPolicyStrategiesLowPriorityVirtualServer?
+      end
+
+      # ltm/eviction-policy/strategies/bias-bytes.
+      #
+      # Kind <tt>ltm/eviction-policy/strategies/bias-bytes</tt>. Access: read.
+      class EvictionPolicyStrategiesBiasBytes < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # delay.
+        def delay: () -> Integer?
+
+        # enabled. Default: <tt>false</tt>.
+        def enabled: () -> bool?
+        def enabled?: () -> bool
+      end
+
+      # ltm/eviction-policy/strategies/bias-fast.
+      #
+      # Kind <tt>ltm/eviction-policy/strategies/bias-fast</tt>. Access: read.
+      class EvictionPolicyStrategiesBiasFast < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # delay.
+        def delay: () -> Integer?
+
+        # enabled. Default: <tt>false</tt>.
+        def enabled: () -> bool?
+        def enabled?: () -> bool
+      end
+
+      # ltm/eviction-policy/strategies/bias-idle.
+      #
+      # Kind <tt>ltm/eviction-policy/strategies/bias-idle</tt>. Access: read.
+      class EvictionPolicyStrategiesBiasIdle < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # enabled. Default: <tt>false</tt>.
+        def enabled: () -> bool?
+        def enabled?: () -> bool
+      end
+
+      # ltm/eviction-policy/strategies/bias-oldest.
+      #
+      # Kind <tt>ltm/eviction-policy/strategies/bias-oldest</tt>. Access: read.
+      class EvictionPolicyStrategiesBiasOldest < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # enabled. Default: <tt>false</tt>.
+        def enabled: () -> bool?
+        def enabled?: () -> bool
+      end
+
+      # ltm/eviction-policy/strategies/bias-slow.
+      #
+      # Kind <tt>ltm/eviction-policy/strategies/bias-slow</tt>. Access: read.
+      class EvictionPolicyStrategiesBiasSlow < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # delay.
+        def delay: () -> Integer?
+
+        # enabled. Default: <tt>false</tt>.
+        def enabled: () -> bool?
+        def enabled?: () -> bool
+      end
+
+      # ltm/eviction-policy/strategies/low-priority-geographies.
+      #
+      # Kind <tt>ltm/eviction-policy/strategies/low-priority-geographies</tt>. Access: read.
+      class EvictionPolicyStrategiesLowPriorityGeographies < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # countries.
+        def countries: () -> Array[String]?
+
+        # enabled. Default: <tt>false</tt>.
+        def enabled: () -> bool?
+        def enabled?: () -> bool
+      end
+
+      # ltm/eviction-policy/strategies/low-priority-port.
+      #
+      # Kind <tt>ltm/eviction-policy/strategies/low-priority-port</tt>. Access: read.
+      class EvictionPolicyStrategiesLowPriorityPort < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # enabled. Default: <tt>false</tt>.
+        def enabled: () -> bool?
+        def enabled?: () -> bool
+
+        # ports.
+        def ports: () -> Hash[String, ::BigIP::Model::Ltm::EvictionPolicyStrategiesLowPriorityPortPort]
+      end
+
+      # ltm/eviction-policy/strategies/low-priority-port/ports.
+      #
+      # Kind <tt>ltm/eviction-policy/strategies/low-priority-port/ports</tt>. Access: read.
+      class EvictionPolicyStrategiesLowPriorityPortPort < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> EvictionPolicyStrategiesLowPriorityPortPortLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # port-number.
+        def port_number: () -> String?
+
+        # protocol.
+        def protocol: () -> (:any | :sctp | :tcp | :udp | String)?
+      end
+
+      # The state of each link of a <tt>ltm/eviction-policy/strategies/low-priority-port/ports</tt>.
+      class EvictionPolicyStrategiesLowPriorityPortPortLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/eviction-policy/strategies/low-priority-route-domain.
+      #
+      # Kind <tt>ltm/eviction-policy/strategies/low-priority-route-domain</tt>. Access: read.
+      class EvictionPolicyStrategiesLowPriorityRouteDomain < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> EvictionPolicyStrategiesLowPriorityRouteDomainLinks
+
+        # enabled. Default: <tt>false</tt>.
+        def enabled: () -> bool?
+        def enabled?: () -> bool
+
+        # names.
+        def names: () -> ::BigIP::Model::Links[::BigIP::Model::Net::RouteDomain]
+      end
+
+      # The state of each link of a <tt>ltm/eviction-policy/strategies/low-priority-route-domain</tt>.
+      class EvictionPolicyStrategiesLowPriorityRouteDomainLinks < ::BigIP::Model::ObjectLinks
+        def names: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::RouteDomain]]
+      end
+
+      # ltm/eviction-policy/strategies/low-priority-virtual-server.
+      #
+      # Kind <tt>ltm/eviction-policy/strategies/low-priority-virtual-server</tt>. Access: read.
+      class EvictionPolicyStrategiesLowPriorityVirtualServer < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> EvictionPolicyStrategiesLowPriorityVirtualServerLinks
+
+        # enabled. Default: <tt>false</tt>.
+        def enabled: () -> bool?
+        def enabled?: () -> bool
+
+        # names.
+        def names: () -> ::BigIP::Model::Links[::BigIP::Model::Ltm::Virtual]
+      end
+
+      # The state of each link of a <tt>ltm/eviction-policy/strategies/low-priority-virtual-server</tt>.
+      class EvictionPolicyStrategiesLowPriorityVirtualServerLinks < ::BigIP::Model::ObjectLinks
+        def names: () -> Array[::BigIP::Model::Link[::BigIP::Model::Ltm::Virtual]]
       end
 
       # ltm/global-settings/connection.
@@ -2651,12 +3122,46 @@ module BigIP
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+
+        # action.
+        def action: () -> ::BigIP::Model::Ltm::HtmlRuleTagAppendHtmlAction?
+
+        # match.
+        def match: () -> ::BigIP::Model::Ltm::HtmlRuleTagAppendHtmlMatch?
       end
 
       # The state of each link of a <tt>ltm/html-rule/tag-append-html</tt>.
       class HtmlRuleTagAppendHtmlLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # ltm/html-rule/tag-append-html/action.
+      #
+      # Kind <tt>ltm/html-rule/tag-append-html/action</tt>. Access: read.
+      class HtmlRuleTagAppendHtmlAction < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # text.
+        def text: () -> String?
+      end
+
+      # ltm/html-rule/tag-append-html/match.
+      #
+      # Kind <tt>ltm/html-rule/tag-append-html/match</tt>. Access: read.
+      class HtmlRuleTagAppendHtmlMatch < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # attribute-name.
+        def attribute_name: () -> String?
+
+        # attribute-value.
+        def attribute_value: () -> String?
+
+        # tag-name.
+        def tag_name: () -> String?
       end
 
       # ltm/html-rule/tag-prepend-html.
@@ -2677,12 +3182,46 @@ module BigIP
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+
+        # action.
+        def action: () -> ::BigIP::Model::Ltm::HtmlRuleTagPrependHtmlAction?
+
+        # match.
+        def match: () -> ::BigIP::Model::Ltm::HtmlRuleTagPrependHtmlMatch?
       end
 
       # The state of each link of a <tt>ltm/html-rule/tag-prepend-html</tt>.
       class HtmlRuleTagPrependHtmlLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # ltm/html-rule/tag-prepend-html/action.
+      #
+      # Kind <tt>ltm/html-rule/tag-prepend-html/action</tt>. Access: read.
+      class HtmlRuleTagPrependHtmlAction < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # text.
+        def text: () -> String?
+      end
+
+      # ltm/html-rule/tag-prepend-html/match.
+      #
+      # Kind <tt>ltm/html-rule/tag-prepend-html/match</tt>. Access: read.
+      class HtmlRuleTagPrependHtmlMatch < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # attribute-name.
+        def attribute_name: () -> String?
+
+        # attribute-value.
+        def attribute_value: () -> String?
+
+        # tag-name.
+        def tag_name: () -> String?
       end
 
       # ltm/html-rule/tag-raise-event.
@@ -2703,12 +3242,32 @@ module BigIP
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+
+        # match.
+        def match: () -> ::BigIP::Model::Ltm::HtmlRuleTagRaiseEventMatch?
       end
 
       # The state of each link of a <tt>ltm/html-rule/tag-raise-event</tt>.
       class HtmlRuleTagRaiseEventLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # ltm/html-rule/tag-raise-event/match.
+      #
+      # Kind <tt>ltm/html-rule/tag-raise-event/match</tt>. Access: read.
+      class HtmlRuleTagRaiseEventMatch < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # attribute-name.
+        def attribute_name: () -> String?
+
+        # attribute-value.
+        def attribute_value: () -> String?
+
+        # tag-name.
+        def tag_name: () -> String?
       end
 
       # ltm/html-rule/tag-remove.
@@ -2729,6 +3288,9 @@ module BigIP
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+
+        # match.
+        def match: () -> ::BigIP::Model::Ltm::HtmlRuleTagRemoveMatch?
       end
 
       # The state of each link of a <tt>ltm/html-rule/tag-remove</tt>.
@@ -2755,12 +3317,63 @@ module BigIP
 
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
+
+        # action.
+        def action: () -> ::BigIP::Model::Ltm::HtmlRuleTagRemoveAttributeAction?
+
+        # match.
+        def match: () -> ::BigIP::Model::Ltm::HtmlRuleTagRemoveAttributeMatch?
       end
 
       # The state of each link of a <tt>ltm/html-rule/tag-remove-attribute</tt>.
       class HtmlRuleTagRemoveAttributeLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # ltm/html-rule/tag-remove-attribute/action.
+      #
+      # Kind <tt>ltm/html-rule/tag-remove-attribute/action</tt>. Access: read.
+      class HtmlRuleTagRemoveAttributeAction < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # attribute-name.
+        def attribute_name: () -> String?
+      end
+
+      # ltm/html-rule/tag-remove-attribute/match.
+      #
+      # Kind <tt>ltm/html-rule/tag-remove-attribute/match</tt>. Access: read.
+      class HtmlRuleTagRemoveAttributeMatch < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # attribute-name.
+        def attribute_name: () -> String?
+
+        # attribute-value.
+        def attribute_value: () -> String?
+
+        # tag-name.
+        def tag_name: () -> String?
+      end
+
+      # ltm/html-rule/tag-remove/match.
+      #
+      # Kind <tt>ltm/html-rule/tag-remove/match</tt>. Access: read.
+      class HtmlRuleTagRemoveMatch < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # attribute-name.
+        def attribute_name: () -> String?
+
+        # attribute-value.
+        def attribute_value: () -> String?
+
+        # tag-name.
+        def tag_name: () -> String?
       end
 
       # ltm/ifile.
@@ -2854,6 +3467,24 @@ module BigIP
         # subscriber-id.
         def subscriber_id: () -> bool?
         def subscriber_id?: () -> bool
+
+        # end-inbound-session.
+        def end_inbound_session: () -> ::BigIP::Model::Ltm::LsnLogProfileEndInboundSession?
+
+        # end-outbound-session.
+        def end_outbound_session: () -> ::BigIP::Model::Ltm::LsnLogProfileEndOutboundSession?
+
+        # errors.
+        def errors: () -> ::BigIP::Model::Ltm::LsnLogProfileErrors?
+
+        # quota-exceeded.
+        def quota_exceeded: () -> ::BigIP::Model::Ltm::LsnLogProfileQuotaExceeded?
+
+        # start-inbound-session.
+        def start_inbound_session: () -> ::BigIP::Model::Ltm::LsnLogProfileStartInboundSession?
+
+        # start-outbound-session.
+        def start_outbound_session: () -> ::BigIP::Model::Ltm::LsnLogProfileStartOutboundSession?
       end
 
       # The state of each link of a <tt>ltm/lsn-log-profile</tt>.
@@ -2861,6 +3492,80 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::LsnLogProfile]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # ltm/lsn-log-profile/end-inbound-session.
+      #
+      # Kind <tt>ltm/lsn-log-profile/end-inbound-session</tt>. Access: read.
+      class LsnLogProfileEndInboundSession < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # action. Default: <tt>disabled</tt>.
+        def action: () -> (:disabled | :enabled | :backup_allocation_only | String)?
+      end
+
+      # ltm/lsn-log-profile/end-outbound-session.
+      #
+      # Kind <tt>ltm/lsn-log-profile/end-outbound-session</tt>. Access: read.
+      class LsnLogProfileEndOutboundSession < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # action. Default: <tt>disabled</tt>.
+        def action: () -> (:disabled | :enabled | :backup_allocation_only | String)?
+
+        # elements.
+        def elements: () -> Array[String]?
+      end
+
+      # ltm/lsn-log-profile/errors.
+      #
+      # Kind <tt>ltm/lsn-log-profile/errors</tt>. Access: read.
+      class LsnLogProfileErrors < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # action. Default: <tt>disabled</tt>.
+        def action: () -> bool?
+        def action?: () -> bool
+      end
+
+      # ltm/lsn-log-profile/quota-exceeded.
+      #
+      # Kind <tt>ltm/lsn-log-profile/quota-exceeded</tt>. Access: read.
+      class LsnLogProfileQuotaExceeded < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # action. Default: <tt>disabled</tt>.
+        def action: () -> bool?
+        def action?: () -> bool
+      end
+
+      # ltm/lsn-log-profile/start-inbound-session.
+      #
+      # Kind <tt>ltm/lsn-log-profile/start-inbound-session</tt>. Access: read.
+      class LsnLogProfileStartInboundSession < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # action. Default: <tt>disabled</tt>.
+        def action: () -> (:disabled | :enabled | :backup_allocation_only | String)?
+      end
+
+      # ltm/lsn-log-profile/start-outbound-session.
+      #
+      # Kind <tt>ltm/lsn-log-profile/start-outbound-session</tt>. Access: read.
+      class LsnLogProfileStartOutboundSession < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # action. Default: <tt>disabled</tt>.
+        def action: () -> (:disabled | :enabled | :backup_allocation_only | String)?
+
+        # elements.
+        def elements: () -> Array[String]?
       end
 
       # ltm/lsn-pool.
@@ -2931,6 +3636,15 @@ module BigIP
 
         # members.
         def members: () -> Array[::BigIP::Network | String]?
+
+        # pcp.
+        def pcp: () -> ::BigIP::Model::Ltm::LsnPoolPcp?
+
+        # persistence.
+        def persistence: () -> ::BigIP::Model::Ltm::LsnPoolPersistence?
+
+        # port-block-allocation.
+        def port_block_allocation: () -> ::BigIP::Model::Ltm::LsnPoolPortBlockAllocation?
       end
 
       # The state of each link of a <tt>ltm/lsn-pool</tt>.
@@ -2940,6 +3654,70 @@ module BigIP
         def log_publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def egress_interfaces: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]]
+      end
+
+      # ltm/lsn-pool/pcp.
+      #
+      # Kind <tt>ltm/lsn-pool/pcp</tt>. Access: read.
+      class LsnPoolPcp < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> LsnPoolPcpLinks
+
+        # dslite.
+        def dslite: () -> (::BigIP::Model::Net::TunnelsTunnel)?
+
+        # profile.
+        def profile: () -> (::BigIP::Model::Ltm::ProfilePcp)?
+
+        # selfip.
+        def selfip: () -> (::BigIP::Model::Net::Self)?
+      end
+
+      # The state of each link of a <tt>ltm/lsn-pool/pcp</tt>.
+      class LsnPoolPcpLinks < ::BigIP::Model::ObjectLinks
+        def dslite: () -> ::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel]
+        def profile: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfilePcp]
+        def selfip: () -> ::BigIP::Model::Link[::BigIP::Model::Net::Self]
+      end
+
+      # ltm/lsn-pool/persistence.
+      #
+      # Kind <tt>ltm/lsn-pool/persistence</tt>. Access: read.
+      class LsnPoolPersistence < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # mode. Default: <tt>none</tt>.
+        def mode: () -> (:none | :address_port | String)?
+
+        # timeout. Default: <tt>300</tt>.
+        def timeout: () -> Integer?
+      end
+
+      # ltm/lsn-pool/port-block-allocation.
+      #
+      # Kind <tt>ltm/lsn-pool/port-block-allocation</tt>. Access: read.
+      class LsnPoolPortBlockAllocation < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # block-idle-timeout. Default: <tt>3600</tt>.
+        def block_idle_timeout: () -> Integer?
+
+        # block-lifetime. Default: <tt>0</tt>.
+        def block_lifetime: () -> Integer?
+
+        # block-size. Default: <tt>64</tt>.
+        def block_size: () -> Integer?
+
+        # client-block-limit. Default: <tt>1</tt>.
+        def client_block_limit: () -> Integer?
+
+        # zombie-timeout. Default: <tt>0</tt>.
+        def zombie_timeout: () -> Integer?
       end
 
       # ltm/message-routing/diameter/peer.
@@ -3343,6 +4121,9 @@ module BigIP
 
         # source-port-mode. Default: <tt>change</tt>.
         def source_port_mode: () -> (:change | :preserve | :preserve_strict | String)?
+
+        # source-address-translation.
+        def source_address_translation: () -> ::BigIP::Model::Ltm::MessageRoutingDiameterTransportConfigSourceAddressTranslation?
       end
 
       # The state of each link of a <tt>ltm/message-routing/diameter/transport-config</tt>.
@@ -3359,6 +4140,28 @@ module BigIP
 
         # context.
         def context: () -> (:all | :clientside | :serverside | String)?
+      end
+
+      # ltm/message-routing/diameter/transport-config/source-address-translation.
+      #
+      # Kind <tt>ltm/message-routing/diameter/transport-config/source-address-translation</tt>. Access: read.
+      class MessageRoutingDiameterTransportConfigSourceAddressTranslation < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> MessageRoutingDiameterTransportConfigSourceAddressTranslationLinks
+
+        # pool.
+        def pool: () -> (::BigIP::Model::Ltm::Snatpool)?
+
+        # type.
+        def `type`: () -> (:automap | :snat | :none | String)?
+      end
+
+      # The state of each link of a <tt>ltm/message-routing/diameter/transport-config/source-address-translation</tt>.
+      class MessageRoutingDiameterTransportConfigSourceAddressTranslationLinks < ::BigIP::Model::ObjectLinks
+        def pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Snatpool]
       end
 
       # ltm/message-routing/generic/peer.
@@ -3613,6 +4416,9 @@ module BigIP
 
         # source-port-mode. Default: <tt>change</tt>.
         def source_port_mode: () -> (:change | :preserve | :preserve_strict | String)?
+
+        # source-address-translation.
+        def source_address_translation: () -> ::BigIP::Model::Ltm::MessageRoutingGenericTransportConfigSourceAddressTranslation?
       end
 
       # The state of each link of a <tt>ltm/message-routing/generic/transport-config</tt>.
@@ -3629,6 +4435,28 @@ module BigIP
 
         # context.
         def context: () -> (:all | :clientside | :serverside | String)?
+      end
+
+      # ltm/message-routing/generic/transport-config/source-address-translation.
+      #
+      # Kind <tt>ltm/message-routing/generic/transport-config/source-address-translation</tt>. Access: read.
+      class MessageRoutingGenericTransportConfigSourceAddressTranslation < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> MessageRoutingGenericTransportConfigSourceAddressTranslationLinks
+
+        # pool.
+        def pool: () -> (::BigIP::Model::Ltm::Snatpool)?
+
+        # type.
+        def `type`: () -> (:automap | :snat | :none | String)?
+      end
+
+      # The state of each link of a <tt>ltm/message-routing/generic/transport-config/source-address-translation</tt>.
+      class MessageRoutingGenericTransportConfigSourceAddressTranslationLinks < ::BigIP::Model::ObjectLinks
+        def pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Snatpool]
       end
 
       # ltm/message-routing/mqtt/peer.
@@ -3836,6 +4664,9 @@ module BigIP
 
         # source-port-mode. Default: <tt>change</tt>.
         def source_port_mode: () -> (:change | :preserve | :preserve_strict | String)?
+
+        # source-address-translation.
+        def source_address_translation: () -> ::BigIP::Model::Ltm::MessageRoutingMqttTransportConfigSourceAddressTranslation?
       end
 
       # The state of each link of a <tt>ltm/message-routing/mqtt/transport-config</tt>.
@@ -3852,6 +4683,28 @@ module BigIP
 
         # context.
         def context: () -> (:all | :clientside | :serverside | String)?
+      end
+
+      # ltm/message-routing/mqtt/transport-config/source-address-translation.
+      #
+      # Kind <tt>ltm/message-routing/mqtt/transport-config/source-address-translation</tt>. Access: read.
+      class MessageRoutingMqttTransportConfigSourceAddressTranslation < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> MessageRoutingMqttTransportConfigSourceAddressTranslationLinks
+
+        # pool.
+        def pool: () -> (::BigIP::Model::Ltm::Snatpool)?
+
+        # type.
+        def `type`: () -> (:automap | :snat | :none | String)?
+      end
+
+      # The state of each link of a <tt>ltm/message-routing/mqtt/transport-config/source-address-translation</tt>.
+      class MessageRoutingMqttTransportConfigSourceAddressTranslationLinks < ::BigIP::Model::ObjectLinks
+        def pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Snatpool]
       end
 
       # ltm/message-routing/sip/peer.
@@ -4008,6 +4861,12 @@ module BigIP
         # use-local-connection.
         def use_local_connection: () -> bool?
         def use_local_connection?: () -> bool
+
+        # media-proxy.
+        def media_proxy: () -> ::BigIP::Model::Ltm::MessageRoutingSipProfileRouterMediaProxy?
+
+        # session.
+        def session: () -> ::BigIP::Model::Ltm::MessageRoutingSipProfileRouterSession?
       end
 
       # The state of each link of a <tt>ltm/message-routing/sip/profile/router</tt>.
@@ -4018,6 +4877,34 @@ module BigIP
         def log_publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
         def routes: () -> Array[::BigIP::Model::Link[::BigIP::Model::Ltm::MessageRoutingSipRoute]]
         def traffic_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::TrafficGroup]
+      end
+
+      # ltm/message-routing/sip/profile/router/media-proxy.
+      #
+      # Kind <tt>ltm/message-routing/sip/profile/router/media-proxy</tt>. Access: read.
+      class MessageRoutingSipProfileRouterMediaProxy < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # max-media-sessions.
+        def max_media_sessions: () -> Integer?
+
+        # media-inactivity-timeout.
+        def media_inactivity_timeout: () -> Integer?
+      end
+
+      # ltm/message-routing/sip/profile/router/session.
+      #
+      # Kind <tt>ltm/message-routing/sip/profile/router/session</tt>. Access: read.
+      class MessageRoutingSipProfileRouterSession < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # max-session-timeout.
+        def max_session_timeout: () -> Integer?
+
+        # transaction-timeout.
+        def transaction_timeout: () -> Integer?
       end
 
       # ltm/message-routing/sip/profile/session.
@@ -4110,12 +4997,32 @@ module BigIP
 
         # service-port.
         def service_port: () -> Integer?
+
+        # persistence.
+        def persistence: () -> ::BigIP::Model::Ltm::MessageRoutingSipProfileSessionPersistence?
       end
 
       # The state of each link of a <tt>ltm/message-routing/sip/profile/session</tt>.
       class MessageRoutingSipProfileSessionLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::MessageRoutingSipProfileSession]
+      end
+
+      # ltm/message-routing/sip/profile/session/persistence.
+      #
+      # Kind <tt>ltm/message-routing/sip/profile/session/persistence</tt>. Access: read.
+      class MessageRoutingSipProfileSessionPersistence < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # persist-key.
+        def persist_key: () -> (:call_id | :custom | :src_addr | String)?
+
+        # persist-timeout.
+        def persist_timeout: () -> Integer?
+
+        # persist-type.
+        def persist_type: () -> (:session | :none | String)?
       end
 
       # ltm/message-routing/sip/route.
@@ -4187,6 +5094,9 @@ module BigIP
 
         # source-port-mode. Default: <tt>change</tt>.
         def source_port_mode: () -> (:change | :preserve | :preserve_strict | String)?
+
+        # source-address-translation.
+        def source_address_translation: () -> ::BigIP::Model::Ltm::MessageRoutingSipTransportConfigSourceAddressTranslation?
       end
 
       # The state of each link of a <tt>ltm/message-routing/sip/transport-config</tt>.
@@ -4203,6 +5113,28 @@ module BigIP
 
         # context.
         def context: () -> (:all | :clientside | :serverside | String)?
+      end
+
+      # ltm/message-routing/sip/transport-config/source-address-translation.
+      #
+      # Kind <tt>ltm/message-routing/sip/transport-config/source-address-translation</tt>. Access: read.
+      class MessageRoutingSipTransportConfigSourceAddressTranslation < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> MessageRoutingSipTransportConfigSourceAddressTranslationLinks
+
+        # pool.
+        def pool: () -> (::BigIP::Model::Ltm::Snatpool)?
+
+        # type.
+        def `type`: () -> (:automap | :snat | :none | String)?
+      end
+
+      # The state of each link of a <tt>ltm/message-routing/sip/transport-config/source-address-translation</tt>.
+      class MessageRoutingSipTransportConfigSourceAddressTranslationLinks < ::BigIP::Model::ObjectLinks
+        def pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Snatpool]
       end
 
       # ltm/monitor/arp.
@@ -7307,6 +8239,9 @@ module BigIP
         # tm-partition.
         def tm_partition: () -> (::BigIP::Model::Auth::Partition)?
 
+        # metadata.
+        def metadata: () -> Hash[String, ::BigIP::Model::Ltm::NodeMetadata]
+
         # fqdn. Default: <tt>none</tt>. Only a replacement of the object changes it.
         def fqdn: () -> String?
 
@@ -7419,6 +8354,32 @@ module BigIP
         def fqdn_interval=: ((String | ::BigIP::Model::later) value) -> void
         # Gives <tt>fqdn-interval</tt> its default.
         def clear_fqdn_interval: () -> self
+      end
+
+      # ltm/node/metadata.
+      #
+      # Kind <tt>ltm/node/metadata</tt>. Access: read.
+      class NodeMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> NodeMetadataLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # persist. Default: <tt>true</tt>.
+        def persist: () -> bool?
+        def persist?: () -> bool
+
+        # value.
+        def value: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/node/metadata</tt>.
+      class NodeMetadataLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # ltm/persistence/cookie.
@@ -8173,6 +9134,9 @@ module BigIP
 
         # rules.
         def rules: () -> Hash[String, ::BigIP::Model::Ltm::PolicyRule]
+
+        # references.
+        def references: () -> ::BigIP::Model::Ltm::PolicyReferences?
       end
 
       # The state of each link of a <tt>ltm/policy</tt>.
@@ -8522,6 +9486,73 @@ module BigIP
 
       # The state of each link of a <tt>ltm/policy-strategy/operands</tt>.
       class PolicyStrategyOperandLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/policy/references.
+      #
+      # Kind <tt>ltm/policy/references</tt>. Access: read.
+      class PolicyReferences < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # ce-profiles.
+        def ce_profiles: () -> ::BigIP::Model::Ltm::PolicyReferencesCeProfiles?
+
+        # virtual-servers.
+        def virtual_servers: () -> ::BigIP::Model::Ltm::PolicyReferencesVirtualServers?
+      end
+
+      # ltm/policy/references/ce-profiles.
+      #
+      # Kind <tt>ltm/policy/references/ce-profiles</tt>. Access: read.
+      class PolicyReferencesCeProfiles < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PolicyReferencesCeProfilesLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # unsupported-controls.
+        def unsupported_controls: () -> String?
+
+        # unsupported-requires.
+        def unsupported_requires: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/policy/references/ce-profiles</tt>.
+      class PolicyReferencesCeProfilesLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/policy/references/virtual-servers.
+      #
+      # Kind <tt>ltm/policy/references/virtual-servers</tt>. Access: read.
+      class PolicyReferencesVirtualServers < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PolicyReferencesVirtualServersLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # missing-controls.
+        def missing_controls: () -> String?
+
+        # missing-requires.
+        def missing_requires: () -> String?
+
+        # redundant-controls.
+        def redundant_controls: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/policy/references/virtual-servers</tt>.
+      class PolicyReferencesVirtualServersLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
@@ -9511,6 +10542,9 @@ module BigIP
 
         # profiles.
         def profiles: () -> ::BigIP::Model::Links[::BigIP::Model::KindObject]
+
+        # metadata.
+        def metadata: () -> Hash[String, ::BigIP::Model::Ltm::PoolMetadata]
       end
 
       # The state of each link of a <tt>ltm/pool</tt>.
@@ -9728,6 +10762,9 @@ module BigIP
         # delay-timeout.
         def delay_timeout: () -> Integer?
 
+        # metadata.
+        def metadata: () -> Hash[String, ::BigIP::Model::Ltm::PoolMemberMetadata]
+
         # fqdn. Default: <tt>none</tt>. Only a replacement of the object changes it.
         def fqdn: () -> String?
 
@@ -9837,6 +10874,57 @@ module BigIP
         def fqdn_autopopulate=: ((bool | ::BigIP::Model::later) value) -> void
         # Gives <tt>fqdn-autopopulate</tt> its default.
         def clear_fqdn_autopopulate: () -> self
+      end
+
+      # ltm/pool/members/metadata.
+      #
+      # Kind <tt>ltm/pool/members/metadata</tt>. Access: read.
+      class PoolMemberMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PoolMemberMetadataLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # persist. Default: <tt>true</tt>.
+        def persist: () -> String?
+
+        # value.
+        def value: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/pool/members/metadata</tt>.
+      class PoolMemberMetadataLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/pool/metadata.
+      #
+      # Kind <tt>ltm/pool/metadata</tt>. Access: read.
+      class PoolMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> PoolMetadataLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # persist. Default: <tt>true</tt>.
+        def persist: () -> bool?
+        def persist?: () -> bool
+
+        # value.
+        def value: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/pool/metadata</tt>.
+      class PoolMetadataLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # ltm/profile/aimcp.
@@ -10013,6 +11101,9 @@ module BigIP
 
         # urls-for-stat-collection.
         def urls_for_stat_collection: () -> Array[String]?
+
+        # subnet-masks.
+        def subnet_masks: () -> Hash[String, ::BigIP::Model::Ltm::ProfileAnalyticsSubnetMask]
       end
 
       # The state of each link of a <tt>ltm/profile/analytics</tt>.
@@ -10055,6 +11146,28 @@ module BigIP
 
       # The state of each link of a <tt>ltm/profile/analytics/alerts</tt>.
       class ProfileAnalyticsAlertLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/profile/analytics/subnet-masks.
+      #
+      # Kind <tt>ltm/profile/analytics/subnet-masks</tt>. Access: read.
+      class ProfileAnalyticsSubnetMask < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ProfileAnalyticsSubnetMaskLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # subnet.
+        def subnet: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/profile/analytics/subnet-masks</tt>.
+      class ProfileAnalyticsSubnetMaskLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
@@ -10106,11 +11219,67 @@ module BigIP
 
         # virtual-servers.
         def virtual_servers: () -> Array[String]?
+
+        # methods.
+        def methods: () -> ::BigIP::Model::Ltm::ProfileAnalyticsTrafficCaptureMethods?
+
+        # response-codes.
+        def response_codes: () -> ::BigIP::Model::Ltm::ProfileAnalyticsTrafficCaptureResponseCodes?
+
+        # url-path-prefixes.
+        def url_path_prefixes: () -> ::BigIP::Model::Ltm::ProfileAnalyticsTrafficCaptureUrlPathPrefixes?
+
+        # user-agent-substrings.
+        def user_agent_substrings: () -> ::BigIP::Model::Ltm::ProfileAnalyticsTrafficCaptureUserAgentSubstrings?
       end
 
       # The state of each link of a <tt>ltm/profile/analytics/traffic-capture</tt>.
       class ProfileAnalyticsTrafficCaptureLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/profile/analytics/traffic-capture/methods.
+      #
+      # Kind <tt>ltm/profile/analytics/traffic-capture/methods</tt>. Access: read.
+      class ProfileAnalyticsTrafficCaptureMethods < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # method.
+        def method_value: () -> String?
+      end
+
+      # ltm/profile/analytics/traffic-capture/response-codes.
+      #
+      # Kind <tt>ltm/profile/analytics/traffic-capture/response-codes</tt>. Access: read.
+      class ProfileAnalyticsTrafficCaptureResponseCodes < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # response-code.
+        def response_code: () -> Integer?
+      end
+
+      # ltm/profile/analytics/traffic-capture/url-path-prefixes.
+      #
+      # Kind <tt>ltm/profile/analytics/traffic-capture/url-path-prefixes</tt>. Access: read.
+      class ProfileAnalyticsTrafficCaptureUrlPathPrefixes < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # url-path-prefix.
+        def url_path_prefix: () -> String?
+      end
+
+      # ltm/profile/analytics/traffic-capture/user-agent-substrings.
+      #
+      # Kind <tt>ltm/profile/analytics/traffic-capture/user-agent-substrings</tt>. Access: read.
+      class ProfileAnalyticsTrafficCaptureUserAgentSubstrings < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # user-agent-substring.
+        def user_agent_substring: () -> String?
       end
 
       # ltm/profile/certificate-authority.
@@ -11126,6 +12295,15 @@ module BigIP
         # lease-query-only.
         def lease_query_only: () -> bool?
         def lease_query_only?: () -> bool
+
+        # authentication.
+        def authentication: () -> ::BigIP::Model::Ltm::ProfileDhcpv4Authentication?
+
+        # relay-agent-id.
+        def relay_agent_id: () -> ::BigIP::Model::Ltm::ProfileDhcpv4RelayAgentId?
+
+        # subscriber-discovery.
+        def subscriber_discovery: () -> ::BigIP::Model::Ltm::ProfileDhcpv4SubscriberDiscovery?
       end
 
       # The state of each link of a <tt>ltm/profile/dhcpv4</tt>.
@@ -11133,6 +12311,161 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileDhcpv4]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # ltm/profile/dhcpv4/authentication.
+      #
+      # Kind <tt>ltm/profile/dhcpv4/authentication</tt>. Access: read.
+      class ProfileDhcpv4Authentication < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ProfileDhcpv4AuthenticationLinks
+
+        # enabled. Default: <tt>false</tt>.
+        def enabled: () -> bool?
+        def enabled?: () -> bool
+
+        # virtual.
+        def virtual: () -> (::BigIP::Model::Ltm::Virtual)?
+
+        # user-name.
+        def user_name: () -> ::BigIP::Model::Ltm::ProfileDhcpv4AuthenticationUserName?
+      end
+
+      # The state of each link of a <tt>ltm/profile/dhcpv4/authentication</tt>.
+      class ProfileDhcpv4AuthenticationLinks < ::BigIP::Model::ObjectLinks
+        def virtual: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Virtual]
+      end
+
+      # ltm/profile/dhcpv4/authentication/user-name.
+      #
+      # Kind <tt>ltm/profile/dhcpv4/authentication/user-name</tt>. Access: read.
+      class ProfileDhcpv4AuthenticationUserName < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # format. Default: <tt>mac-address</tt>.
+        def format: () -> (:mac_address | :mac_and_relay_option | :relay_option | :tcl_snippet | String)?
+
+        # separator1. Default: <tt>@</tt>.
+        def separator1: () -> String?
+
+        # separator2. Default: <tt>@</tt>.
+        def separator2: () -> String?
+
+        # suboption-id1. Default: <tt>1</tt>.
+        def suboption_id1: () -> Integer?
+
+        # suboption-id2. Default: <tt>2</tt>.
+        def suboption_id2: () -> Integer?
+
+        # tcl.
+        def tcl: () -> String?
+      end
+
+      # ltm/profile/dhcpv4/relay-agent-id.
+      #
+      # Kind <tt>ltm/profile/dhcpv4/relay-agent-id</tt>. Access: read.
+      class ProfileDhcpv4RelayAgentId < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # add. Default: <tt>false</tt>.
+        def add: () -> bool?
+        def add?: () -> bool
+
+        # remove. Default: <tt>false</tt>.
+        def remove: () -> bool?
+        def remove?: () -> bool
+
+        # suboptions.
+        def suboptions: () -> ::BigIP::Model::Ltm::ProfileDhcpv4RelayAgentIdSuboptions?
+
+        # suboption.
+        def suboption: () -> ::BigIP::Model::Ltm::ProfileDhcpv4RelayAgentIdSuboption?
+      end
+
+      # ltm/profile/dhcpv4/relay-agent-id/suboption.
+      #
+      # Kind <tt>ltm/profile/dhcpv4/relay-agent-id/suboption</tt>. Access: read.
+      class ProfileDhcpv4RelayAgentIdSuboption < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # id1.
+        def id1: () -> Integer?
+
+        # id2.
+        def id2: () -> Integer?
+
+        # value1.
+        def value1: () -> String?
+
+        # value2.
+        def value2: () -> String?
+      end
+
+      # ltm/profile/dhcpv4/relay-agent-id/suboptions.
+      #
+      # Kind <tt>ltm/profile/dhcpv4/relay-agent-id/suboptions</tt>. Access: read.
+      class ProfileDhcpv4RelayAgentIdSuboptions < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # id1. Default: <tt>1</tt>.
+        def id1: () -> Integer?
+
+        # id2.
+        def id2: () -> Integer?
+
+        # value1. Default: <tt>2</tt>.
+        def value1: () -> String?
+
+        # value2.
+        def value2: () -> String?
+      end
+
+      # ltm/profile/dhcpv4/subscriber-discovery.
+      #
+      # Kind <tt>ltm/profile/dhcpv4/subscriber-discovery</tt>. Access: read.
+      class ProfileDhcpv4SubscriberDiscovery < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # enabled. Default: <tt>false</tt>.
+        def enabled: () -> bool?
+        def enabled?: () -> bool
+
+        # subscriber-id.
+        def subscriber_id: () -> ::BigIP::Model::Ltm::ProfileDhcpv4SubscriberDiscoverySubscriberId?
+      end
+
+      # ltm/profile/dhcpv4/subscriber-discovery/subscriber-id.
+      #
+      # Kind <tt>ltm/profile/dhcpv4/subscriber-discovery/subscriber-id</tt>. Access: read.
+      class ProfileDhcpv4SubscriberDiscoverySubscriberId < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # format. Default: <tt>mac-address</tt>.
+        def format: () -> (:mac_address | :mac_and_relay_id | :tcl_snippet | :mac_and_relay_option | :relay_option | String)?
+
+        # separator1. Default: <tt>@</tt>.
+        def separator1: () -> String?
+
+        # separator2. Default: <tt>@</tt>.
+        def separator2: () -> String?
+
+        # suboption-id1. Default: <tt>1</tt>.
+        def suboption_id1: () -> Integer?
+
+        # suboption-id2. Default: <tt>2</tt>.
+        def suboption_id2: () -> Integer?
+
+        # tcl.
+        def tcl: () -> String?
       end
 
       # ltm/profile/dhcpv6.
@@ -11175,6 +12508,18 @@ module BigIP
         # lease-query-only.
         def lease_query_only: () -> bool?
         def lease_query_only?: () -> bool
+
+        # authentication.
+        def authentication: () -> ::BigIP::Model::Ltm::ProfileDhcpv6Authentication?
+
+        # remote-id-option.
+        def remote_id_option: () -> ::BigIP::Model::Ltm::ProfileDhcpv6RemoteIdOption?
+
+        # subscriber-discovery.
+        def subscriber_discovery: () -> ::BigIP::Model::Ltm::ProfileDhcpv6SubscriberDiscovery?
+
+        # subscriber-id-option.
+        def subscriber_id_option: () -> ::BigIP::Model::Ltm::ProfileDhcpv6SubscriberIdOption?
       end
 
       # The state of each link of a <tt>ltm/profile/dhcpv6</tt>.
@@ -11182,6 +12527,128 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileDhcpv6]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # ltm/profile/dhcpv6/authentication.
+      #
+      # Kind <tt>ltm/profile/dhcpv6/authentication</tt>. Access: read.
+      class ProfileDhcpv6Authentication < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ProfileDhcpv6AuthenticationLinks
+
+        # enabled. Default: <tt>false</tt>.
+        def enabled: () -> bool?
+        def enabled?: () -> bool
+
+        # virtual.
+        def virtual: () -> (::BigIP::Model::Ltm::Virtual)?
+
+        # user-name.
+        def user_name: () -> ::BigIP::Model::Ltm::ProfileDhcpv6AuthenticationUserName?
+      end
+
+      # The state of each link of a <tt>ltm/profile/dhcpv6/authentication</tt>.
+      class ProfileDhcpv6AuthenticationLinks < ::BigIP::Model::ObjectLinks
+        def virtual: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Virtual]
+      end
+
+      # ltm/profile/dhcpv6/authentication/user-name.
+      #
+      # Kind <tt>ltm/profile/dhcpv6/authentication/user-name</tt>. Access: read.
+      class ProfileDhcpv6AuthenticationUserName < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # format. Default: <tt>mac-address</tt>.
+        def format: () -> (:mac_address | :option37 | :mac_and_option37 | :option38 | :mac_and_option38 | :option37_and_option38 | :mac_and_option37_and_option38 | :tcl_snippet | String)?
+
+        # separator1. Default: <tt>@</tt>.
+        def separator1: () -> String?
+
+        # separator2. Default: <tt>@</tt>.
+        def separator2: () -> String?
+
+        # tcl.
+        def tcl: () -> String?
+      end
+
+      # ltm/profile/dhcpv6/remote-id-option.
+      #
+      # Kind <tt>ltm/profile/dhcpv6/remote-id-option</tt>. Access: read.
+      class ProfileDhcpv6RemoteIdOption < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # add. Default: <tt>false</tt>.
+        def add: () -> bool?
+        def add?: () -> bool
+
+        # enterprise-number.
+        def enterprise_number: () -> Integer?
+
+        # remove. Default: <tt>false</tt>.
+        def remove: () -> bool?
+        def remove?: () -> bool
+
+        # value.
+        def value: () -> String?
+      end
+
+      # ltm/profile/dhcpv6/subscriber-discovery.
+      #
+      # Kind <tt>ltm/profile/dhcpv6/subscriber-discovery</tt>. Access: read.
+      class ProfileDhcpv6SubscriberDiscovery < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # enabled. Default: <tt>false</tt>.
+        def enabled: () -> bool?
+        def enabled?: () -> bool
+
+        # subscriber-id.
+        def subscriber_id: () -> ::BigIP::Model::Ltm::ProfileDhcpv6SubscriberDiscoverySubscriberId?
+      end
+
+      # ltm/profile/dhcpv6/subscriber-discovery/subscriber-id.
+      #
+      # Kind <tt>ltm/profile/dhcpv6/subscriber-discovery/subscriber-id</tt>. Access: read.
+      class ProfileDhcpv6SubscriberDiscoverySubscriberId < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # format. Default: <tt>mac-address</tt>.
+        def format: () -> (:mac_address | :option37 | :mac_and_option37 | :option38 | :mac_and_option38 | :option37_and_option38 | :mac_and_option37_and_option38 | :tcl_snippet | String)?
+
+        # separator1. Default: <tt>@</tt>.
+        def separator1: () -> String?
+
+        # separator2. Default: <tt>@</tt>.
+        def separator2: () -> String?
+
+        # tcl.
+        def tcl: () -> String?
+      end
+
+      # ltm/profile/dhcpv6/subscriber-id-option.
+      #
+      # Kind <tt>ltm/profile/dhcpv6/subscriber-id-option</tt>. Access: read.
+      class ProfileDhcpv6SubscriberIdOption < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # add. Default: <tt>false</tt>.
+        def add: () -> bool?
+        def add?: () -> bool
+
+        # remove. Default: <tt>false</tt>.
+        def remove: () -> bool?
+        def remove?: () -> bool
+
+        # value.
+        def value: () -> String?
       end
 
       # ltm/profile/diameter.
@@ -12491,6 +13958,18 @@ module BigIP
 
         # oneconnect-status-reuse.
         def oneconnect_status_reuse: () -> String?
+
+        # enforcement.
+        def enforcement: () -> ::BigIP::Model::Ltm::ProfileHttpEnforcement?
+
+        # explicit-proxy.
+        def explicit_proxy: () -> ::BigIP::Model::Ltm::ProfileHttpExplicitProxy?
+
+        # hsts.
+        def hsts: () -> ::BigIP::Model::Ltm::ProfileHttpHsts?
+
+        # sflow.
+        def sflow: () -> ::BigIP::Model::Ltm::ProfileHttpSflow?
       end
 
       # The state of each link of a <tt>ltm/profile/http</tt>.
@@ -12881,6 +14360,158 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileHttpProxyConnect]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
+      end
+
+      # ltm/profile/http/enforcement.
+      #
+      # Kind <tt>ltm/profile/http/enforcement</tt>. Access: read.
+      class ProfileHttpEnforcement < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # excess-client-headers. Default: <tt>reject</tt>.
+        def excess_client_headers: () -> String?
+
+        # excess-server-headers. Default: <tt>reject</tt>.
+        def excess_server_headers: () -> String?
+
+        # known-methods. Default: <tt>CONNECT DELETE GET HEAD LOCK OPTIONS POST PROPFIND PUT TRACE UNLOCK</tt>.
+        def known_methods: () -> Array[String]?
+
+        # max-header-count. Default: <tt>64</tt>.
+        def max_header_count: () -> Integer?
+
+        # max-header-size. Default: <tt>32768</tt>.
+        def max_header_size: () -> Integer?
+
+        # max-requests.
+        def max_requests: () -> Integer?
+
+        # oversize-client-headers. Default: <tt>reject</tt>.
+        def oversize_client_headers: () -> String?
+
+        # oversize-server-headers. Default: <tt>reject</tt>.
+        def oversize_server_headers: () -> String?
+
+        # pipeline. Default: <tt>allow</tt>.
+        def pipeline: () -> (:allow | :pass_through | :reject | String)?
+
+        # truncated-redirects. Default: <tt>disabled</tt>.
+        def truncated_redirects: () -> bool?
+        def truncated_redirects?: () -> bool
+
+        # unknown-method. Default: <tt>allow</tt>.
+        def unknown_method: () -> (:allow | :pass_through | :reject | String)?
+
+        # allow-ws-header-name.
+        def allow_ws_header_name: () -> bool?
+        def allow_ws_header_name?: () -> bool
+
+        # rfc-compliance.
+        def rfc_compliance: () -> bool?
+        def rfc_compliance?: () -> bool
+      end
+
+      # ltm/profile/http/explicit-proxy.
+      #
+      # Kind <tt>ltm/profile/http/explicit-proxy</tt>. Access: read.
+      class ProfileHttpExplicitProxy < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ProfileHttpExplicitProxyLinks
+
+        # bad-request-message.
+        def bad_request_message: () -> String?
+
+        # bad-response-message.
+        def bad_response_message: () -> String?
+
+        # connect-error-message.
+        def connect_error_message: () -> String?
+
+        # default-connect-handling. Default: <tt>deny</tt>.
+        def default_connect_handling: () -> (:deny | :allow | String)?
+
+        # dns-error-message.
+        def dns_error_message: () -> String?
+
+        # dns-resolver.
+        def dns_resolver: () -> (::BigIP::Model::Net::DnsResolver)?
+
+        # host-names.
+        def host_names: () -> Array[String]?
+
+        # route-domain.
+        def route_domain: () -> (::BigIP::Model::Net::RouteDomain)?
+
+        # tunnel-name.
+        def tunnel_name: () -> (::BigIP::Model::Net::TunnelsTunnel)?
+
+        # enabled.
+        def enabled: () -> bool?
+        def enabled?: () -> bool
+
+        # ipv6.
+        def ipv6: () -> bool?
+        def ipv6?: () -> bool
+
+        # tunnel-on-any-request.
+        def tunnel_on_any_request: () -> bool?
+        def tunnel_on_any_request?: () -> bool
+      end
+
+      # The state of each link of a <tt>ltm/profile/http/explicit-proxy</tt>.
+      class ProfileHttpExplicitProxyLinks < ::BigIP::Model::ObjectLinks
+        def dns_resolver: () -> ::BigIP::Model::Link[::BigIP::Model::Net::DnsResolver]
+        def route_domain: () -> ::BigIP::Model::Link[::BigIP::Model::Net::RouteDomain]
+        def tunnel_name: () -> ::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel]
+      end
+
+      # ltm/profile/http/hsts.
+      #
+      # Kind <tt>ltm/profile/http/hsts</tt>. Access: read.
+      class ProfileHttpHsts < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # include-subdomains. Default: <tt>enabled</tt>.
+        def include_subdomains: () -> bool?
+        def include_subdomains?: () -> bool
+
+        # maximum-age. Default: <tt>16070400</tt>.
+        def maximum_age: () -> Integer?
+
+        # mode. Default: <tt>disabled</tt>.
+        def mode: () -> bool?
+        def mode?: () -> bool
+
+        # preload. Default: <tt>disabled</tt>.
+        def preload: () -> bool?
+        def preload?: () -> bool
+      end
+
+      # ltm/profile/http/sflow.
+      #
+      # Kind <tt>ltm/profile/http/sflow</tt>. Access: read.
+      class ProfileHttpSflow < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # poll-interval. Default: <tt>0</tt>.
+        def poll_interval: () -> Integer?
+
+        # poll-interval-global. Default: <tt>yes</tt>.
+        def poll_interval_global: () -> bool?
+        def poll_interval_global?: () -> bool
+
+        # sampling-rate. Default: <tt>0</tt>.
+        def sampling_rate: () -> Integer?
+
+        # sampling-rate-global. Default: <tt>yes</tt>.
+        def sampling_rate_global: () -> bool?
+        def sampling_rate_global?: () -> bool
       end
 
       # ltm/profile/http2.
@@ -13543,6 +15174,12 @@ module BigIP
 
         # ingress-msg-rate-threshold-per-conn.
         def ingress_msg_rate_threshold_per_conn: () -> Integer?
+
+        # action-egress.
+        def action_egress: () -> ::BigIP::Model::Ltm::ProfileMrRatelimitActionEgress?
+
+        # action-ingress.
+        def action_ingress: () -> ::BigIP::Model::Ltm::ProfileMrRatelimitActionIngress?
       end
 
       # The state of each link of a <tt>ltm/profile/mr-ratelimit</tt>.
@@ -13583,6 +15220,206 @@ module BigIP
       # The state of each link of a <tt>ltm/profile/mr-ratelimit-action</tt>.
       class ProfileMrRatelimitActionLinks < ::BigIP::Model::ObjectLinks
         def defaults_from: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::ProfileMrRatelimitAction]
+      end
+
+      # ltm/profile/mr-ratelimit/action-egress.
+      #
+      # Kind <tt>ltm/profile/mr-ratelimit/action-egress</tt>. Access: read.
+      class ProfileMrRatelimitActionEgress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # limit-100.
+        def limit_100: () -> ::BigIP::Model::Ltm::ProfileMrRatelimitActionEgressLimit100?
+
+        # limit-50.
+        def limit_50: () -> ::BigIP::Model::Ltm::ProfileMrRatelimitActionEgressLimit50?
+
+        # limit-75.
+        def limit_75: () -> ::BigIP::Model::Ltm::ProfileMrRatelimitActionEgressLimit75?
+
+        # limit-90.
+        def limit_90: () -> ::BigIP::Model::Ltm::ProfileMrRatelimitActionEgressLimit90?
+      end
+
+      # ltm/profile/mr-ratelimit/action-egress/limit-100.
+      #
+      # Kind <tt>ltm/profile/mr-ratelimit/action-egress/limit-100</tt>. Access: read.
+      class ProfileMrRatelimitActionEgressLimit100 < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # priority-1.
+        def priority_1: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+
+        # priority-2.
+        def priority_2: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+
+        # priority-3.
+        def priority_3: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+
+        # priority-4.
+        def priority_4: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+      end
+
+      # ltm/profile/mr-ratelimit/action-egress/limit-50.
+      #
+      # Kind <tt>ltm/profile/mr-ratelimit/action-egress/limit-50</tt>. Access: read.
+      class ProfileMrRatelimitActionEgressLimit50 < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # priority-1.
+        def priority_1: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+
+        # priority-2.
+        def priority_2: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+
+        # priority-3.
+        def priority_3: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+
+        # priority-4.
+        def priority_4: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+      end
+
+      # ltm/profile/mr-ratelimit/action-egress/limit-75.
+      #
+      # Kind <tt>ltm/profile/mr-ratelimit/action-egress/limit-75</tt>. Access: read.
+      class ProfileMrRatelimitActionEgressLimit75 < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # priority-1.
+        def priority_1: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+
+        # priority-2.
+        def priority_2: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+
+        # priority-3.
+        def priority_3: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+
+        # priority-4.
+        def priority_4: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+      end
+
+      # ltm/profile/mr-ratelimit/action-egress/limit-90.
+      #
+      # Kind <tt>ltm/profile/mr-ratelimit/action-egress/limit-90</tt>. Access: read.
+      class ProfileMrRatelimitActionEgressLimit90 < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # priority-1.
+        def priority_1: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+
+        # priority-2.
+        def priority_2: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+
+        # priority-3.
+        def priority_3: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+
+        # priority-4.
+        def priority_4: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+      end
+
+      # ltm/profile/mr-ratelimit/action-ingress.
+      #
+      # Kind <tt>ltm/profile/mr-ratelimit/action-ingress</tt>. Access: read.
+      class ProfileMrRatelimitActionIngress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # limit-100.
+        def limit_100: () -> ::BigIP::Model::Ltm::ProfileMrRatelimitActionIngressLimit100?
+
+        # limit-50.
+        def limit_50: () -> ::BigIP::Model::Ltm::ProfileMrRatelimitActionIngressLimit50?
+
+        # limit-75.
+        def limit_75: () -> ::BigIP::Model::Ltm::ProfileMrRatelimitActionIngressLimit75?
+
+        # limit-90.
+        def limit_90: () -> ::BigIP::Model::Ltm::ProfileMrRatelimitActionIngressLimit90?
+      end
+
+      # ltm/profile/mr-ratelimit/action-ingress/limit-100.
+      #
+      # Kind <tt>ltm/profile/mr-ratelimit/action-ingress/limit-100</tt>. Access: read.
+      class ProfileMrRatelimitActionIngressLimit100 < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # priority-1.
+        def priority_1: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+
+        # priority-2.
+        def priority_2: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+
+        # priority-3.
+        def priority_3: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+
+        # priority-4.
+        def priority_4: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+      end
+
+      # ltm/profile/mr-ratelimit/action-ingress/limit-50.
+      #
+      # Kind <tt>ltm/profile/mr-ratelimit/action-ingress/limit-50</tt>. Access: read.
+      class ProfileMrRatelimitActionIngressLimit50 < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # priority-1.
+        def priority_1: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+
+        # priority-2.
+        def priority_2: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+
+        # priority-3.
+        def priority_3: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+
+        # priority-4.
+        def priority_4: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+      end
+
+      # ltm/profile/mr-ratelimit/action-ingress/limit-75.
+      #
+      # Kind <tt>ltm/profile/mr-ratelimit/action-ingress/limit-75</tt>. Access: read.
+      class ProfileMrRatelimitActionIngressLimit75 < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # priority-1.
+        def priority_1: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+
+        # priority-2.
+        def priority_2: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+
+        # priority-3.
+        def priority_3: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+
+        # priority-4.
+        def priority_4: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+      end
+
+      # ltm/profile/mr-ratelimit/action-ingress/limit-90.
+      #
+      # Kind <tt>ltm/profile/mr-ratelimit/action-ingress/limit-90</tt>. Access: read.
+      class ProfileMrRatelimitActionIngressLimit90 < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # priority-1.
+        def priority_1: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+
+        # priority-2.
+        def priority_2: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+
+        # priority-3.
+        def priority_3: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
+
+        # priority-4.
+        def priority_4: () -> (:none | :delay_25 | :delay_50 | :delay_100 | :return_25 | :return_50 | :return_100 | :drop_25 | :drop_50 | :drop_100 | String)?
       end
 
       # ltm/profile/mssql.
@@ -14513,6 +16350,15 @@ module BigIP
 
         # uri-rules.
         def uri_rules: () -> Hash[String, ::BigIP::Model::Ltm::ProfileRewriteUriRule]
+
+        # request.
+        def request: () -> ::BigIP::Model::Ltm::ProfileRewriteRequest?
+
+        # response.
+        def response: () -> ::BigIP::Model::Ltm::ProfileRewriteResponse?
+
+        # set-cookie-rules.
+        def set_cookie_rules: () -> Hash[String, ::BigIP::Model::Ltm::ProfileRewriteSetCookieRule]
       end
 
       # The state of each link of a <tt>ltm/profile/rewrite</tt>.
@@ -14526,6 +16372,99 @@ module BigIP
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
       end
 
+      # ltm/profile/rewrite/request.
+      #
+      # Kind <tt>ltm/profile/rewrite/request</tt>. Access: read.
+      class ProfileRewriteRequest < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # insert-xforwarded-for. Default: <tt>enabled</tt>.
+        def insert_xforwarded_for: () -> bool?
+        def insert_xforwarded_for?: () -> bool
+
+        # insert-xforwarded-host. Default: <tt>disabled</tt>.
+        def insert_xforwarded_host: () -> bool?
+        def insert_xforwarded_host?: () -> bool
+
+        # insert-xforwarded-proto. Default: <tt>disabled</tt>.
+        def insert_xforwarded_proto: () -> bool?
+        def insert_xforwarded_proto?: () -> bool
+
+        # rewrite-headers. Default: <tt>enabled</tt>.
+        def rewrite_headers: () -> bool?
+        def rewrite_headers?: () -> bool
+      end
+
+      # ltm/profile/rewrite/response.
+      #
+      # Kind <tt>ltm/profile/rewrite/response</tt>. Access: read.
+      class ProfileRewriteResponse < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # rewrite-content. Default: <tt>enabled</tt>.
+        def rewrite_content: () -> bool?
+        def rewrite_content?: () -> bool
+
+        # rewrite-headers. Default: <tt>enabled</tt>.
+        def rewrite_headers: () -> bool?
+        def rewrite_headers?: () -> bool
+      end
+
+      # ltm/profile/rewrite/set-cookie-rules.
+      #
+      # Kind <tt>ltm/profile/rewrite/set-cookie-rules</tt>. Access: read.
+      class ProfileRewriteSetCookieRule < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> ProfileRewriteSetCookieRuleLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # client.
+        def client: () -> ::BigIP::Model::Ltm::ProfileRewriteSetCookieRuleClient?
+
+        # server.
+        def server: () -> ::BigIP::Model::Ltm::ProfileRewriteSetCookieRuleServer?
+      end
+
+      # The state of each link of a <tt>ltm/profile/rewrite/set-cookie-rules</tt>.
+      class ProfileRewriteSetCookieRuleLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/profile/rewrite/set-cookie-rules/client.
+      #
+      # Kind <tt>ltm/profile/rewrite/set-cookie-rules/client</tt>. Access: read.
+      class ProfileRewriteSetCookieRuleClient < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # domain.
+        def domain: () -> String?
+
+        # path.
+        def path: () -> String?
+      end
+
+      # ltm/profile/rewrite/set-cookie-rules/server.
+      #
+      # Kind <tt>ltm/profile/rewrite/set-cookie-rules/server</tt>. Access: read.
+      class ProfileRewriteSetCookieRuleServer < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # domain.
+        def domain: () -> String?
+
+        # path.
+        def path: () -> String?
+      end
+
       # ltm/profile/rewrite/uri-rules.
       #
       # Kind <tt>ltm/profile/rewrite/uri-rules</tt>. Access: read.
@@ -14535,6 +16474,52 @@ module BigIP
 
         # type.
         def `type`: () -> (:both | :request | :response | String)?
+
+        # client.
+        def client: () -> ::BigIP::Model::Ltm::ProfileRewriteUriRuleClient?
+
+        # server.
+        def server: () -> ::BigIP::Model::Ltm::ProfileRewriteUriRuleServer?
+      end
+
+      # ltm/profile/rewrite/uri-rules/client.
+      #
+      # Kind <tt>ltm/profile/rewrite/uri-rules/client</tt>. Access: read.
+      class ProfileRewriteUriRuleClient < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # host.
+        def host: () -> String?
+
+        # path.
+        def path: () -> String?
+
+        # port.
+        def port: () -> Integer?
+
+        # scheme.
+        def scheme: () -> String?
+      end
+
+      # ltm/profile/rewrite/uri-rules/server.
+      #
+      # Kind <tt>ltm/profile/rewrite/uri-rules/server</tt>. Access: read.
+      class ProfileRewriteUriRuleServer < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # host.
+        def host: () -> String?
+
+        # path.
+        def path: () -> String?
+
+        # port.
+        def port: () -> Integer?
+
+        # scheme.
+        def scheme: () -> String?
       end
 
       # ltm/profile/rtsp.
@@ -16826,11 +18811,91 @@ module BigIP
 
         # traffic-direction.
         def traffic_direction: () -> (:all | :egress | :ingress | String)?
+
+        # condition-pattern-1.
+        def condition_pattern_1: () -> ::BigIP::Model::Ltm::ProfileTdrFilterConditionPattern1?
+
+        # condition-pattern-2.
+        def condition_pattern_2: () -> ::BigIP::Model::Ltm::ProfileTdrFilterConditionPattern2?
+
+        # condition-pattern-3.
+        def condition_pattern_3: () -> ::BigIP::Model::Ltm::ProfileTdrFilterConditionPattern3?
+
+        # condition-pattern-4.
+        def condition_pattern_4: () -> ::BigIP::Model::Ltm::ProfileTdrFilterConditionPattern4?
       end
 
       # The state of each link of a <tt>ltm/profile/tdr/filters</tt>.
       class ProfileTdrFilterLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/profile/tdr/filters/condition-pattern-1.
+      #
+      # Kind <tt>ltm/profile/tdr/filters/condition-pattern-1</tt>. Access: read.
+      class ProfileTdrFilterConditionPattern1 < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # cmp-operator.
+        def cmp_operator: () -> (:contains | :ends_with | :equal | :none | :not_equal | :starts_with | String)?
+
+        # field-name.
+        def field_name: () -> String?
+
+        # field-value.
+        def field_value: () -> String?
+      end
+
+      # ltm/profile/tdr/filters/condition-pattern-2.
+      #
+      # Kind <tt>ltm/profile/tdr/filters/condition-pattern-2</tt>. Access: read.
+      class ProfileTdrFilterConditionPattern2 < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # cmp-operator.
+        def cmp_operator: () -> (:contains | :ends_with | :equal | :none | :not_equal | :starts_with | String)?
+
+        # field-name.
+        def field_name: () -> String?
+
+        # field-value.
+        def field_value: () -> String?
+      end
+
+      # ltm/profile/tdr/filters/condition-pattern-3.
+      #
+      # Kind <tt>ltm/profile/tdr/filters/condition-pattern-3</tt>. Access: read.
+      class ProfileTdrFilterConditionPattern3 < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # cmp-operator.
+        def cmp_operator: () -> (:contains | :ends_with | :equal | :none | :not_equal | :starts_with | String)?
+
+        # field-name.
+        def field_name: () -> String?
+
+        # field-value.
+        def field_value: () -> String?
+      end
+
+      # ltm/profile/tdr/filters/condition-pattern-4.
+      #
+      # Kind <tt>ltm/profile/tdr/filters/condition-pattern-4</tt>. Access: read.
+      class ProfileTdrFilterConditionPattern4 < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # cmp-operator.
+        def cmp_operator: () -> (:contains | :ends_with | :equal | :none | :not_equal | :starts_with | String)?
+
+        # field-name.
+        def field_name: () -> String?
+
+        # field-value.
+        def field_value: () -> String?
       end
 
       # ltm/profile/tftp.
@@ -17437,6 +19502,12 @@ module BigIP
 
         # public-cert.
         def public_cert: () -> String?
+
+        # metadata.
+        def metadata: () -> Hash[String, ::BigIP::Model::Ltm::RuleMetadata]
+
+        # api-raw-values.
+        def api_raw_values: () -> ::BigIP::Model::Ltm::RuleApiRawValues?
       end
 
       # The state of each link of a <tt>ltm/rule</tt>.
@@ -17547,6 +19618,43 @@ module BigIP
         def publisher: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::LogConfigPublisher]
       end
 
+      # ltm/rule/api-raw-values.
+      #
+      # Kind <tt>ltm/rule/api-raw-values</tt>. Access: read.
+      class RuleApiRawValues < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # verification-status.
+        def verification_status: () -> String?
+      end
+
+      # ltm/rule/metadata.
+      #
+      # Kind <tt>ltm/rule/metadata</tt>. Access: read.
+      class RuleMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> RuleMetadataLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # persist. Default: <tt>true</tt>.
+        def persist: () -> bool?
+        def persist?: () -> bool
+
+        # value.
+        def value: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/rule/metadata</tt>.
+      class RuleMetadataLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
       # ltm/snat.
       #
       # Kind <tt>ltm/snat</tt>. Access: read.
@@ -17595,6 +19703,12 @@ module BigIP
 
         # vlans.
         def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]
+
+        # metadata.
+        def metadata: () -> Hash[String, ::BigIP::Model::Ltm::SnatMetadata]
+
+        # origins.
+        def origins: () -> Hash[String, ::BigIP::Model::Ltm::SnatOrigin]
       end
 
       # The state of each link of a <tt>ltm/snat</tt>.
@@ -17670,6 +19784,55 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def traffic_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::TrafficGroup]
+      end
+
+      # ltm/snat/metadata.
+      #
+      # Kind <tt>ltm/snat/metadata</tt>. Access: read.
+      class SnatMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SnatMetadataLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # persist. Default: <tt>true</tt>.
+        def persist: () -> bool?
+        def persist?: () -> bool
+
+        # value.
+        def value: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/snat/metadata</tt>.
+      class SnatMetadataLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/snat/origins.
+      #
+      # Kind <tt>ltm/snat/origins</tt>. Access: read.
+      class SnatOrigin < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> SnatOriginLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # listener-syncookie.
+        def listener_syncookie: () -> bool?
+        def listener_syncookie?: () -> bool
+      end
+
+      # The state of each link of a <tt>ltm/snat/origins</tt>.
+      class SnatOriginLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # ltm/snatpool.
@@ -18306,6 +20469,24 @@ module BigIP
 
         # parent-name.
         def parent_name: () -> String?
+
+        # security-nat-policy.
+        def security_nat_policy: () -> ::BigIP::Model::Ltm::VirtualSecurityNatPolicy?
+
+        # source-address-translation.
+        def source_address_translation: () -> ::BigIP::Model::Ltm::VirtualSourceAddressTranslation?
+
+        # clone-pools.
+        def clone_pools: () -> Hash[String, ::BigIP::Model::Ltm::VirtualClonePool]
+
+        # metadata.
+        def metadata: () -> Hash[String, ::BigIP::Model::Ltm::VirtualMetadata]
+
+        # persist.
+        def persist: () -> Hash[String, ::BigIP::Model::Ltm::VirtualPersist]
+
+        # virtual-persist.
+        def virtual_persist: () -> Hash[String, ::BigIP::Model::Ltm::VirtualVirtualPersist]
       end
 
       # The state of each link of a <tt>ltm/virtual</tt>.
@@ -18738,6 +20919,9 @@ module BigIP
 
         # unit. Default: <tt>1</tt>.
         def unit: () -> Integer?
+
+        # metadata.
+        def metadata: () -> Hash[String, ::BigIP::Model::Ltm::VirtualAddressMetadata]
       end
 
       # The state of each link of a <tt>ltm/virtual-address</tt>.
@@ -18745,6 +20929,43 @@ module BigIP
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
         def tm_partition: () -> ::BigIP::Model::Link[::BigIP::Model::Auth::Partition]
         def traffic_group: () -> ::BigIP::Model::Link[::BigIP::Model::Cm::TrafficGroup]
+      end
+
+      # ltm/virtual-address/metadata.
+      #
+      # Kind <tt>ltm/virtual-address/metadata</tt>. Access: read.
+      class VirtualAddressMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualAddressMetadataLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # persist. Default: <tt>true</tt>.
+        def persist: () -> bool?
+        def persist?: () -> bool
+
+        # value.
+        def value: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual-address/metadata</tt>.
+      class VirtualAddressMetadataLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/clone-pools.
+      #
+      # Kind <tt>ltm/virtual/clone-pools</tt>. Access: read.
+      class VirtualClonePool < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # context.
+        def context: () -> (:clientside | :serverside | String)?
       end
 
       # ltm/virtual/fw-active.
@@ -18798,6 +21019,15 @@ module BigIP
 
         # virtual-server.
         def virtual_server: () -> (::BigIP::Model::Ltm::Virtual)?
+
+        # destination.
+        def destination: () -> ::BigIP::Model::Ltm::VirtualFwActiveDestination?
+
+        # source.
+        def source: () -> ::BigIP::Model::Ltm::VirtualFwActiveSource?
+
+        # icmp.
+        def icmp: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwActiveIcmp]
       end
 
       # The state of each link of a <tt>ltm/virtual/fw-active</tt>.
@@ -18808,6 +21038,345 @@ module BigIP
         def schedule: () -> ::BigIP::Model::Link[::BigIP::Model::Security::FirewallSchedule]
         def service_policy: () -> ::BigIP::Model::Link[::BigIP::Model::Net::ServicePolicy]
         def virtual_server: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Virtual]
+      end
+
+      # ltm/virtual/fw-active/destination.
+      #
+      # Kind <tt>ltm/virtual/fw-active/destination</tt>. Access: read.
+      class VirtualFwActiveDestination < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwActiveDestinationLinks
+
+        # address-lists.
+        def address_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
+
+        # port-lists.
+        def port_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]
+
+        # addresses.
+        def addresses: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwActiveDestinationAddress]
+
+        # fqdns.
+        def fqdns: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwActiveDestinationFqdns]
+
+        # geo.
+        def geo: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwActiveDestinationGeo]
+
+        # ports.
+        def ports: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwActiveDestinationPort]
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-active/destination</tt>.
+      class VirtualFwActiveDestinationLinks < ::BigIP::Model::ObjectLinks
+        def address_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]]
+        def port_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]]
+      end
+
+      # ltm/virtual/fw-active/destination/addresses.
+      #
+      # Kind <tt>ltm/virtual/fw-active/destination/addresses</tt>. Access: read.
+      class VirtualFwActiveDestinationAddress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwActiveDestinationAddressLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-active/destination/addresses</tt>.
+      class VirtualFwActiveDestinationAddressLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/fw-active/destination/fqdns.
+      #
+      # Kind <tt>ltm/virtual/fw-active/destination/fqdns</tt>. Access: read.
+      class VirtualFwActiveDestinationFqdns < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwActiveDestinationFqdnsLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-active/destination/fqdns</tt>.
+      class VirtualFwActiveDestinationFqdnsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/fw-active/destination/geo.
+      #
+      # Kind <tt>ltm/virtual/fw-active/destination/geo</tt>. Access: read.
+      class VirtualFwActiveDestinationGeo < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwActiveDestinationGeoLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-active/destination/geo</tt>.
+      class VirtualFwActiveDestinationGeoLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/fw-active/destination/ports.
+      #
+      # Kind <tt>ltm/virtual/fw-active/destination/ports</tt>. Access: read.
+      class VirtualFwActiveDestinationPort < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwActiveDestinationPortLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-active/destination/ports</tt>.
+      class VirtualFwActiveDestinationPortLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/fw-active/icmp.
+      #
+      # Kind <tt>ltm/virtual/fw-active/icmp</tt>. Access: read.
+      class VirtualFwActiveIcmp < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwActiveIcmpLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-active/icmp</tt>.
+      class VirtualFwActiveIcmpLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/fw-active/source.
+      #
+      # Kind <tt>ltm/virtual/fw-active/source</tt>. Access: read.
+      class VirtualFwActiveSource < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwActiveSourceLinks
+
+        # address-lists.
+        def address_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
+
+        # port-lists.
+        def port_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]
+
+        # vlans.
+        def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]
+
+        # addresses.
+        def addresses: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwActiveSourceAddress]
+
+        # fqdns.
+        def fqdns: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwActiveSourceFqdns]
+
+        # geo.
+        def geo: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwActiveSourceGeo]
+
+        # ports.
+        def ports: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwActiveSourcePort]
+
+        # identity.
+        def identity: () -> ::BigIP::Model::Ltm::VirtualFwActiveSourceIdentity?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-active/source</tt>.
+      class VirtualFwActiveSourceLinks < ::BigIP::Model::ObjectLinks
+        def address_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]]
+        def port_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]]
+        def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]]
+      end
+
+      # ltm/virtual/fw-active/source/addresses.
+      #
+      # Kind <tt>ltm/virtual/fw-active/source/addresses</tt>. Access: read.
+      class VirtualFwActiveSourceAddress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwActiveSourceAddressLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-active/source/addresses</tt>.
+      class VirtualFwActiveSourceAddressLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/fw-active/source/fqdns.
+      #
+      # Kind <tt>ltm/virtual/fw-active/source/fqdns</tt>. Access: read.
+      class VirtualFwActiveSourceFqdns < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwActiveSourceFqdnsLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-active/source/fqdns</tt>.
+      class VirtualFwActiveSourceFqdnsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/fw-active/source/geo.
+      #
+      # Kind <tt>ltm/virtual/fw-active/source/geo</tt>. Access: read.
+      class VirtualFwActiveSourceGeo < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwActiveSourceGeoLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-active/source/geo</tt>.
+      class VirtualFwActiveSourceGeoLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/fw-active/source/identity.
+      #
+      # Kind <tt>ltm/virtual/fw-active/source/identity</tt>. Access: read.
+      class VirtualFwActiveSourceIdentity < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # subscriber-groups.
+        def subscriber_groups: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwActiveSourceIdentitySubscriberGroup]
+
+        # subscribers.
+        def subscribers: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwActiveSourceIdentitySubscriber]
+
+        # user-groups.
+        def user_groups: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwActiveSourceIdentityUserGroup]
+
+        # users.
+        def users: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwActiveSourceIdentityUser]
+      end
+
+      # ltm/virtual/fw-active/source/identity/subscriber-groups.
+      #
+      # Kind <tt>ltm/virtual/fw-active/source/identity/subscriber-groups</tt>. Access: read.
+      class VirtualFwActiveSourceIdentitySubscriberGroup < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # ltm/virtual/fw-active/source/identity/subscribers.
+      #
+      # Kind <tt>ltm/virtual/fw-active/source/identity/subscribers</tt>. Access: read.
+      class VirtualFwActiveSourceIdentitySubscriber < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # ltm/virtual/fw-active/source/identity/user-groups.
+      #
+      # Kind <tt>ltm/virtual/fw-active/source/identity/user-groups</tt>. Access: read.
+      class VirtualFwActiveSourceIdentityUserGroup < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # ltm/virtual/fw-active/source/identity/users.
+      #
+      # Kind <tt>ltm/virtual/fw-active/source/identity/users</tt>. Access: read.
+      class VirtualFwActiveSourceIdentityUser < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # ltm/virtual/fw-active/source/ports.
+      #
+      # Kind <tt>ltm/virtual/fw-active/source/ports</tt>. Access: read.
+      class VirtualFwActiveSourcePort < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwActiveSourcePortLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-active/source/ports</tt>.
+      class VirtualFwActiveSourcePortLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # ltm/virtual/fw-enforced-policy-rules.
@@ -18861,6 +21430,15 @@ module BigIP
 
         # virtual-server.
         def virtual_server: () -> (::BigIP::Model::Ltm::Virtual)?
+
+        # destination.
+        def destination: () -> ::BigIP::Model::Ltm::VirtualFwEnforcedPolicyRuleDestination?
+
+        # source.
+        def source: () -> ::BigIP::Model::Ltm::VirtualFwEnforcedPolicyRuleSource?
+
+        # icmp.
+        def icmp: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwEnforcedPolicyRuleIcmp]
       end
 
       # The state of each link of a <tt>ltm/virtual/fw-enforced-policy-rules</tt>.
@@ -18871,6 +21449,345 @@ module BigIP
         def schedule: () -> ::BigIP::Model::Link[::BigIP::Model::Security::FirewallSchedule]
         def service_policy: () -> ::BigIP::Model::Link[::BigIP::Model::Net::ServicePolicy]
         def virtual_server: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Virtual]
+      end
+
+      # ltm/virtual/fw-enforced-policy-rules/destination.
+      #
+      # Kind <tt>ltm/virtual/fw-enforced-policy-rules/destination</tt>. Access: read.
+      class VirtualFwEnforcedPolicyRuleDestination < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwEnforcedPolicyRuleDestinationLinks
+
+        # address-lists.
+        def address_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
+
+        # port-lists.
+        def port_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]
+
+        # addresses.
+        def addresses: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwEnforcedPolicyRuleDestinationAddress]
+
+        # fqdns.
+        def fqdns: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwEnforcedPolicyRuleDestinationFqdns]
+
+        # geo.
+        def geo: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwEnforcedPolicyRuleDestinationGeo]
+
+        # ports.
+        def ports: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwEnforcedPolicyRuleDestinationPort]
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-enforced-policy-rules/destination</tt>.
+      class VirtualFwEnforcedPolicyRuleDestinationLinks < ::BigIP::Model::ObjectLinks
+        def address_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]]
+        def port_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]]
+      end
+
+      # ltm/virtual/fw-enforced-policy-rules/destination/addresses.
+      #
+      # Kind <tt>ltm/virtual/fw-enforced-policy-rules/destination/addresses</tt>. Access: read.
+      class VirtualFwEnforcedPolicyRuleDestinationAddress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwEnforcedPolicyRuleDestinationAddressLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-enforced-policy-rules/destination/addresses</tt>.
+      class VirtualFwEnforcedPolicyRuleDestinationAddressLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/fw-enforced-policy-rules/destination/fqdns.
+      #
+      # Kind <tt>ltm/virtual/fw-enforced-policy-rules/destination/fqdns</tt>. Access: read.
+      class VirtualFwEnforcedPolicyRuleDestinationFqdns < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwEnforcedPolicyRuleDestinationFqdnsLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-enforced-policy-rules/destination/fqdns</tt>.
+      class VirtualFwEnforcedPolicyRuleDestinationFqdnsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/fw-enforced-policy-rules/destination/geo.
+      #
+      # Kind <tt>ltm/virtual/fw-enforced-policy-rules/destination/geo</tt>. Access: read.
+      class VirtualFwEnforcedPolicyRuleDestinationGeo < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwEnforcedPolicyRuleDestinationGeoLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-enforced-policy-rules/destination/geo</tt>.
+      class VirtualFwEnforcedPolicyRuleDestinationGeoLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/fw-enforced-policy-rules/destination/ports.
+      #
+      # Kind <tt>ltm/virtual/fw-enforced-policy-rules/destination/ports</tt>. Access: read.
+      class VirtualFwEnforcedPolicyRuleDestinationPort < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwEnforcedPolicyRuleDestinationPortLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-enforced-policy-rules/destination/ports</tt>.
+      class VirtualFwEnforcedPolicyRuleDestinationPortLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/fw-enforced-policy-rules/icmp.
+      #
+      # Kind <tt>ltm/virtual/fw-enforced-policy-rules/icmp</tt>. Access: read.
+      class VirtualFwEnforcedPolicyRuleIcmp < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwEnforcedPolicyRuleIcmpLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-enforced-policy-rules/icmp</tt>.
+      class VirtualFwEnforcedPolicyRuleIcmpLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/fw-enforced-policy-rules/source.
+      #
+      # Kind <tt>ltm/virtual/fw-enforced-policy-rules/source</tt>. Access: read.
+      class VirtualFwEnforcedPolicyRuleSource < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwEnforcedPolicyRuleSourceLinks
+
+        # address-lists.
+        def address_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
+
+        # port-lists.
+        def port_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]
+
+        # vlans.
+        def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]
+
+        # addresses.
+        def addresses: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwEnforcedPolicyRuleSourceAddress]
+
+        # fqdns.
+        def fqdns: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwEnforcedPolicyRuleSourceFqdns]
+
+        # geo.
+        def geo: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwEnforcedPolicyRuleSourceGeo]
+
+        # ports.
+        def ports: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwEnforcedPolicyRuleSourcePort]
+
+        # identity.
+        def identity: () -> ::BigIP::Model::Ltm::VirtualFwEnforcedPolicyRuleSourceIdentity?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-enforced-policy-rules/source</tt>.
+      class VirtualFwEnforcedPolicyRuleSourceLinks < ::BigIP::Model::ObjectLinks
+        def address_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]]
+        def port_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]]
+        def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]]
+      end
+
+      # ltm/virtual/fw-enforced-policy-rules/source/addresses.
+      #
+      # Kind <tt>ltm/virtual/fw-enforced-policy-rules/source/addresses</tt>. Access: read.
+      class VirtualFwEnforcedPolicyRuleSourceAddress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwEnforcedPolicyRuleSourceAddressLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-enforced-policy-rules/source/addresses</tt>.
+      class VirtualFwEnforcedPolicyRuleSourceAddressLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/fw-enforced-policy-rules/source/fqdns.
+      #
+      # Kind <tt>ltm/virtual/fw-enforced-policy-rules/source/fqdns</tt>. Access: read.
+      class VirtualFwEnforcedPolicyRuleSourceFqdns < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwEnforcedPolicyRuleSourceFqdnsLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-enforced-policy-rules/source/fqdns</tt>.
+      class VirtualFwEnforcedPolicyRuleSourceFqdnsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/fw-enforced-policy-rules/source/geo.
+      #
+      # Kind <tt>ltm/virtual/fw-enforced-policy-rules/source/geo</tt>. Access: read.
+      class VirtualFwEnforcedPolicyRuleSourceGeo < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwEnforcedPolicyRuleSourceGeoLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-enforced-policy-rules/source/geo</tt>.
+      class VirtualFwEnforcedPolicyRuleSourceGeoLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/fw-enforced-policy-rules/source/identity.
+      #
+      # Kind <tt>ltm/virtual/fw-enforced-policy-rules/source/identity</tt>. Access: read.
+      class VirtualFwEnforcedPolicyRuleSourceIdentity < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # subscriber-groups.
+        def subscriber_groups: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup]
+
+        # subscribers.
+        def subscribers: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwEnforcedPolicyRuleSourceIdentitySubscriber]
+
+        # user-groups.
+        def user_groups: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwEnforcedPolicyRuleSourceIdentityUserGroup]
+
+        # users.
+        def users: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwEnforcedPolicyRuleSourceIdentityUser]
+      end
+
+      # ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups.
+      #
+      # Kind <tt>ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups</tt>. Access: read.
+      class VirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers.
+      #
+      # Kind <tt>ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers</tt>. Access: read.
+      class VirtualFwEnforcedPolicyRuleSourceIdentitySubscriber < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups.
+      #
+      # Kind <tt>ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups</tt>. Access: read.
+      class VirtualFwEnforcedPolicyRuleSourceIdentityUserGroup < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # ltm/virtual/fw-enforced-policy-rules/source/identity/users.
+      #
+      # Kind <tt>ltm/virtual/fw-enforced-policy-rules/source/identity/users</tt>. Access: read.
+      class VirtualFwEnforcedPolicyRuleSourceIdentityUser < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # ltm/virtual/fw-enforced-policy-rules/source/ports.
+      #
+      # Kind <tt>ltm/virtual/fw-enforced-policy-rules/source/ports</tt>. Access: read.
+      class VirtualFwEnforcedPolicyRuleSourcePort < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwEnforcedPolicyRuleSourcePortLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-enforced-policy-rules/source/ports</tt>.
+      class VirtualFwEnforcedPolicyRuleSourcePortLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
 
       # ltm/virtual/fw-staged-policy-rules.
@@ -18924,6 +21841,15 @@ module BigIP
 
         # virtual-server.
         def virtual_server: () -> (::BigIP::Model::Ltm::Virtual)?
+
+        # destination.
+        def destination: () -> ::BigIP::Model::Ltm::VirtualFwStagedPolicyRuleDestination?
+
+        # source.
+        def source: () -> ::BigIP::Model::Ltm::VirtualFwStagedPolicyRuleSource?
+
+        # icmp.
+        def icmp: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwStagedPolicyRuleIcmp]
       end
 
       # The state of each link of a <tt>ltm/virtual/fw-staged-policy-rules</tt>.
@@ -18934,6 +21860,383 @@ module BigIP
         def schedule: () -> ::BigIP::Model::Link[::BigIP::Model::Security::FirewallSchedule]
         def service_policy: () -> ::BigIP::Model::Link[::BigIP::Model::Net::ServicePolicy]
         def virtual_server: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::Virtual]
+      end
+
+      # ltm/virtual/fw-staged-policy-rules/destination.
+      #
+      # Kind <tt>ltm/virtual/fw-staged-policy-rules/destination</tt>. Access: read.
+      class VirtualFwStagedPolicyRuleDestination < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwStagedPolicyRuleDestinationLinks
+
+        # address-lists.
+        def address_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
+
+        # port-lists.
+        def port_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]
+
+        # addresses.
+        def addresses: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwStagedPolicyRuleDestinationAddress]
+
+        # fqdns.
+        def fqdns: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwStagedPolicyRuleDestinationFqdns]
+
+        # geo.
+        def geo: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwStagedPolicyRuleDestinationGeo]
+
+        # ports.
+        def ports: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwStagedPolicyRuleDestinationPort]
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-staged-policy-rules/destination</tt>.
+      class VirtualFwStagedPolicyRuleDestinationLinks < ::BigIP::Model::ObjectLinks
+        def address_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]]
+        def port_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]]
+      end
+
+      # ltm/virtual/fw-staged-policy-rules/destination/addresses.
+      #
+      # Kind <tt>ltm/virtual/fw-staged-policy-rules/destination/addresses</tt>. Access: read.
+      class VirtualFwStagedPolicyRuleDestinationAddress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwStagedPolicyRuleDestinationAddressLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-staged-policy-rules/destination/addresses</tt>.
+      class VirtualFwStagedPolicyRuleDestinationAddressLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/fw-staged-policy-rules/destination/fqdns.
+      #
+      # Kind <tt>ltm/virtual/fw-staged-policy-rules/destination/fqdns</tt>. Access: read.
+      class VirtualFwStagedPolicyRuleDestinationFqdns < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwStagedPolicyRuleDestinationFqdnsLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-staged-policy-rules/destination/fqdns</tt>.
+      class VirtualFwStagedPolicyRuleDestinationFqdnsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/fw-staged-policy-rules/destination/geo.
+      #
+      # Kind <tt>ltm/virtual/fw-staged-policy-rules/destination/geo</tt>. Access: read.
+      class VirtualFwStagedPolicyRuleDestinationGeo < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwStagedPolicyRuleDestinationGeoLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-staged-policy-rules/destination/geo</tt>.
+      class VirtualFwStagedPolicyRuleDestinationGeoLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/fw-staged-policy-rules/destination/ports.
+      #
+      # Kind <tt>ltm/virtual/fw-staged-policy-rules/destination/ports</tt>. Access: read.
+      class VirtualFwStagedPolicyRuleDestinationPort < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwStagedPolicyRuleDestinationPortLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-staged-policy-rules/destination/ports</tt>.
+      class VirtualFwStagedPolicyRuleDestinationPortLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/fw-staged-policy-rules/icmp.
+      #
+      # Kind <tt>ltm/virtual/fw-staged-policy-rules/icmp</tt>. Access: read.
+      class VirtualFwStagedPolicyRuleIcmp < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwStagedPolicyRuleIcmpLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-staged-policy-rules/icmp</tt>.
+      class VirtualFwStagedPolicyRuleIcmpLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/fw-staged-policy-rules/source.
+      #
+      # Kind <tt>ltm/virtual/fw-staged-policy-rules/source</tt>. Access: read.
+      class VirtualFwStagedPolicyRuleSource < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwStagedPolicyRuleSourceLinks
+
+        # address-lists.
+        def address_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
+
+        # port-lists.
+        def port_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]
+
+        # vlans.
+        def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]
+
+        # addresses.
+        def addresses: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwStagedPolicyRuleSourceAddress]
+
+        # fqdns.
+        def fqdns: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwStagedPolicyRuleSourceFqdns]
+
+        # geo.
+        def geo: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwStagedPolicyRuleSourceGeo]
+
+        # ports.
+        def ports: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwStagedPolicyRuleSourcePort]
+
+        # identity.
+        def identity: () -> ::BigIP::Model::Ltm::VirtualFwStagedPolicyRuleSourceIdentity?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-staged-policy-rules/source</tt>.
+      class VirtualFwStagedPolicyRuleSourceLinks < ::BigIP::Model::ObjectLinks
+        def address_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]]
+        def port_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]]
+        def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]]
+      end
+
+      # ltm/virtual/fw-staged-policy-rules/source/addresses.
+      #
+      # Kind <tt>ltm/virtual/fw-staged-policy-rules/source/addresses</tt>. Access: read.
+      class VirtualFwStagedPolicyRuleSourceAddress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwStagedPolicyRuleSourceAddressLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-staged-policy-rules/source/addresses</tt>.
+      class VirtualFwStagedPolicyRuleSourceAddressLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/fw-staged-policy-rules/source/fqdns.
+      #
+      # Kind <tt>ltm/virtual/fw-staged-policy-rules/source/fqdns</tt>. Access: read.
+      class VirtualFwStagedPolicyRuleSourceFqdns < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwStagedPolicyRuleSourceFqdnsLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-staged-policy-rules/source/fqdns</tt>.
+      class VirtualFwStagedPolicyRuleSourceFqdnsLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/fw-staged-policy-rules/source/geo.
+      #
+      # Kind <tt>ltm/virtual/fw-staged-policy-rules/source/geo</tt>. Access: read.
+      class VirtualFwStagedPolicyRuleSourceGeo < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwStagedPolicyRuleSourceGeoLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-staged-policy-rules/source/geo</tt>.
+      class VirtualFwStagedPolicyRuleSourceGeoLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/fw-staged-policy-rules/source/identity.
+      #
+      # Kind <tt>ltm/virtual/fw-staged-policy-rules/source/identity</tt>. Access: read.
+      class VirtualFwStagedPolicyRuleSourceIdentity < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # subscriber-groups.
+        def subscriber_groups: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup]
+
+        # subscribers.
+        def subscribers: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwStagedPolicyRuleSourceIdentitySubscriber]
+
+        # user-groups.
+        def user_groups: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwStagedPolicyRuleSourceIdentityUserGroup]
+
+        # users.
+        def users: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwStagedPolicyRuleSourceIdentityUser]
+      end
+
+      # ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups.
+      #
+      # Kind <tt>ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups</tt>. Access: read.
+      class VirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # ltm/virtual/fw-staged-policy-rules/source/identity/subscribers.
+      #
+      # Kind <tt>ltm/virtual/fw-staged-policy-rules/source/identity/subscribers</tt>. Access: read.
+      class VirtualFwStagedPolicyRuleSourceIdentitySubscriber < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # ltm/virtual/fw-staged-policy-rules/source/identity/user-groups.
+      #
+      # Kind <tt>ltm/virtual/fw-staged-policy-rules/source/identity/user-groups</tt>. Access: read.
+      class VirtualFwStagedPolicyRuleSourceIdentityUserGroup < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # ltm/virtual/fw-staged-policy-rules/source/identity/users.
+      #
+      # Kind <tt>ltm/virtual/fw-staged-policy-rules/source/identity/users</tt>. Access: read.
+      class VirtualFwStagedPolicyRuleSourceIdentityUser < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # description.
+        def description: () -> String?
+      end
+
+      # ltm/virtual/fw-staged-policy-rules/source/ports.
+      #
+      # Kind <tt>ltm/virtual/fw-staged-policy-rules/source/ports</tt>. Access: read.
+      class VirtualFwStagedPolicyRuleSourcePort < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualFwStagedPolicyRuleSourcePortLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/fw-staged-policy-rules/source/ports</tt>.
+      class VirtualFwStagedPolicyRuleSourcePortLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/metadata.
+      #
+      # Kind <tt>ltm/virtual/metadata</tt>. Access: read.
+      class VirtualMetadata < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualMetadataLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # persist. Default: <tt>true</tt>.
+        def persist: () -> bool?
+        def persist?: () -> bool
+
+        # value.
+        def value: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/metadata</tt>.
+      class VirtualMetadataLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/persist.
+      #
+      # Kind <tt>ltm/virtual/persist</tt>. Access: read.
+      class VirtualPersist < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # default. Default: <tt>no</tt>.
+        def default: () -> bool?
+        def default?: () -> bool
       end
 
       # ltm/virtual/policies.
@@ -18992,6 +22295,33 @@ module BigIP
         def clear_context: () -> self
       end
 
+      # ltm/virtual/security-nat-policy.
+      #
+      # Kind <tt>ltm/virtual/security-nat-policy</tt>. Access: read.
+      class VirtualSecurityNatPolicy < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualSecurityNatPolicyLinks
+
+        # policy.
+        def policy: () -> (::BigIP::Model::Security::NatPolicy)?
+
+        # use-device-policy. Default: <tt>no</tt>.
+        def use_device_policy: () -> bool?
+        def use_device_policy?: () -> bool
+
+        # use-route-domain-policy. Default: <tt>no</tt>.
+        def use_route_domain_policy: () -> bool?
+        def use_route_domain_policy?: () -> bool
+      end
+
+      # The state of each link of a <tt>ltm/virtual/security-nat-policy</tt>.
+      class VirtualSecurityNatPolicyLinks < ::BigIP::Model::ObjectLinks
+        def policy: () -> ::BigIP::Model::Link[::BigIP::Model::Security::NatPolicy]
+      end
+
       # ltm/virtual/security-nat-rules.
       #
       # Kind <tt>ltm/virtual/security-nat-rules</tt>. Access: read.
@@ -19022,10 +22352,230 @@ module BigIP
 
         # status. Default: <tt>enabled</tt>.
         def status: () -> String?
+
+        # destination.
+        def destination: () -> ::BigIP::Model::Ltm::VirtualSecurityNatRuleDestination?
+
+        # source.
+        def source: () -> ::BigIP::Model::Ltm::VirtualSecurityNatRuleSource?
+
+        # translation.
+        def translation: () -> ::BigIP::Model::Ltm::VirtualSecurityNatRuleTranslation?
       end
 
       # The state of each link of a <tt>ltm/virtual/security-nat-rules</tt>.
       class VirtualSecurityNatRuleLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/security-nat-rules/destination.
+      #
+      # Kind <tt>ltm/virtual/security-nat-rules/destination</tt>. Access: read.
+      class VirtualSecurityNatRuleDestination < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualSecurityNatRuleDestinationLinks
+
+        # address-lists.
+        def address_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
+
+        # port-lists.
+        def port_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]
+
+        # addresses.
+        def addresses: () -> Hash[String, ::BigIP::Model::Ltm::VirtualSecurityNatRuleDestinationAddress]
+
+        # ports.
+        def ports: () -> Hash[String, ::BigIP::Model::Ltm::VirtualSecurityNatRuleDestinationPort]
+      end
+
+      # The state of each link of a <tt>ltm/virtual/security-nat-rules/destination</tt>.
+      class VirtualSecurityNatRuleDestinationLinks < ::BigIP::Model::ObjectLinks
+        def address_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]]
+        def port_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]]
+      end
+
+      # ltm/virtual/security-nat-rules/destination/addresses.
+      #
+      # Kind <tt>ltm/virtual/security-nat-rules/destination/addresses</tt>. Access: read.
+      class VirtualSecurityNatRuleDestinationAddress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualSecurityNatRuleDestinationAddressLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/security-nat-rules/destination/addresses</tt>.
+      class VirtualSecurityNatRuleDestinationAddressLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/security-nat-rules/destination/ports.
+      #
+      # Kind <tt>ltm/virtual/security-nat-rules/destination/ports</tt>. Access: read.
+      class VirtualSecurityNatRuleDestinationPort < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualSecurityNatRuleDestinationPortLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/security-nat-rules/destination/ports</tt>.
+      class VirtualSecurityNatRuleDestinationPortLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/security-nat-rules/source.
+      #
+      # Kind <tt>ltm/virtual/security-nat-rules/source</tt>. Access: read.
+      class VirtualSecurityNatRuleSource < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualSecurityNatRuleSourceLinks
+
+        # address-lists.
+        def address_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]
+
+        # port-lists.
+        def port_lists: () -> ::BigIP::Model::Links[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]
+
+        # vlans.
+        def vlans: () -> ::BigIP::Model::Links[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]
+
+        # addresses.
+        def addresses: () -> Hash[String, ::BigIP::Model::Ltm::VirtualSecurityNatRuleSourceAddress]
+
+        # ports.
+        def ports: () -> Hash[String, ::BigIP::Model::Ltm::VirtualSecurityNatRuleSourcePort]
+      end
+
+      # The state of each link of a <tt>ltm/virtual/security-nat-rules/source</tt>.
+      class VirtualSecurityNatRuleSourceLinks < ::BigIP::Model::ObjectLinks
+        def address_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::AddressList | ::BigIP::Model::Security::FirewallAddressList]]
+        def port_lists: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::PortList | ::BigIP::Model::Security::FirewallPortList]]
+        def vlans: () -> Array[::BigIP::Model::Link[::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup]]
+      end
+
+      # ltm/virtual/security-nat-rules/source/addresses.
+      #
+      # Kind <tt>ltm/virtual/security-nat-rules/source/addresses</tt>. Access: read.
+      class VirtualSecurityNatRuleSourceAddress < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualSecurityNatRuleSourceAddressLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/security-nat-rules/source/addresses</tt>.
+      class VirtualSecurityNatRuleSourceAddressLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/security-nat-rules/source/ports.
+      #
+      # Kind <tt>ltm/virtual/security-nat-rules/source/ports</tt>. Access: read.
+      class VirtualSecurityNatRuleSourcePort < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualSecurityNatRuleSourcePortLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # description.
+        def description: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/security-nat-rules/source/ports</tt>.
+      class VirtualSecurityNatRuleSourcePortLinks < ::BigIP::Model::ObjectLinks
+        def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
+      end
+
+      # ltm/virtual/security-nat-rules/translation.
+      #
+      # Kind <tt>ltm/virtual/security-nat-rules/translation</tt>. Access: read.
+      class VirtualSecurityNatRuleTranslation < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # destination.
+        def destination: () -> String?
+
+        # source.
+        def source: () -> String?
+      end
+
+      # ltm/virtual/source-address-translation.
+      #
+      # Kind <tt>ltm/virtual/source-address-translation</tt>. Access: read.
+      class VirtualSourceAddressTranslation < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualSourceAddressTranslationLinks
+
+        # pool.
+        def pool: () -> (::BigIP::Model::Ltm::LsnPool | ::BigIP::Model::Ltm::Snatpool)?
+
+        # type. Default: <tt>none</tt>.
+        def `type`: () -> (:automap | :lsn | :snat | :none | String)?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/source-address-translation</tt>.
+      class VirtualSourceAddressTranslationLinks < ::BigIP::Model::ObjectLinks
+        def pool: () -> ::BigIP::Model::Link[::BigIP::Model::Ltm::LsnPool | ::BigIP::Model::Ltm::Snatpool]
+      end
+
+      # ltm/virtual/virtual-persist.
+      #
+      # Kind <tt>ltm/virtual/virtual-persist</tt>. Access: read.
+      class VirtualVirtualPersist < ::BigIP::Model::KindObject
+        KIND: String
+        ACCESS: String
+
+        # Each link of the object, with its state.
+        def links: () -> VirtualVirtualPersistLinks
+
+        # app-service.
+        def app_service: () -> (::BigIP::Model::Sys::ApplicationService)?
+
+        # mode.
+        def mode: () -> String?
+
+        # partition. Default: <tt>Common</tt>.
+        def partition: () -> String?
+      end
+
+      # The state of each link of a <tt>ltm/virtual/virtual-persist</tt>.
+      class VirtualVirtualPersistLinks < ::BigIP::Model::ObjectLinks
         def app_service: () -> ::BigIP::Model::Link[::BigIP::Model::Sys::ApplicationService]
       end
     end

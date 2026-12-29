@@ -233,6 +233,20 @@ fn read(interface: &Interface, module: &Module, kind: &Kind, field: &Field) -> R
             (None, Item::Text) => plain("Vec<Cow<'v, str>>", "list"),
             (None, item) => plain(&format!("Vec<OrKeyword<'v, {}>>", item_type(item)), "items"),
         },
+        Shape::Block | Shape::BlockList | Shape::BlockMap => {
+            let block = part(interface, field).expect("a block has its kind");
+            let (path, feature) = reference(module, block, "<'v>");
+            let (result, call) = match field.shape() {
+                Shape::Block => (format!("Option<{path}>"), "block"),
+                Shape::BlockList => (format!("Vec<{path}>"), "block_list"),
+                _ => (format!("BTreeMap<&'v str, {path}>"), "block_map"),
+            };
+            Read {
+                result,
+                call: format!("{call}(\"{id}\")"),
+                feature,
+            }
+        }
         Shape::Attachments | Shape::Parts | Shape::Text | Shape::Target => {
             plain("Cow<'v, str>", "text")
         }
@@ -299,6 +313,8 @@ fn write_form(form: Form) -> (&'static str, &'static str) {
             "links(paths)",
         ),
         Form::Parts
+        | Form::Block
+        | Form::Blocks { .. }
         | Form::List
         | Form::Text
         | Form::Target

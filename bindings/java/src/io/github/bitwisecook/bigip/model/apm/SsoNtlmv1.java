@@ -14,6 +14,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -215,6 +216,17 @@ public final class SsoNtlmv1 extends TypedObject implements Named<SsoNtlmv1> {
      */
     public Optional<ValueOrText<UsernameSource>> usernameSource() {
         return readOpenWord("username-source", UsernameSource.values());
+    }
+
+    /**
+     * headers.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, SsoNtlmv1Header> headers() {
+        return readParts("headers", SsoNtlmv1Header.class);
     }
 
     /** The words of <code>domain-source</code>. */

@@ -715,6 +715,63 @@ impl<'v> ApplicationTemplateAction<'v> {
     pub fn role_acl(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
         self.0.list("role-acl")
     }
+
+    /// definition.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn definition(&self) -> Result<Option<ApplicationTemplateActionDefinition<'v>>, Error> {
+        self.0.block("definition")
+    }
+}
+
+read_kind! {
+    /// sys/application/template/actions/definition.
+    ///
+    /// Kind `sys/application/template/actions/definition`. Access: read.
+    ApplicationTemplateActionDefinition, "sys/application/template/actions/definition", Read
+}
+
+impl<'v> ApplicationTemplateActionDefinition<'v> {
+    /// html-help.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn html_help(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("html-help")
+    }
+
+    /// implementation.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn implementation(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("implementation")
+    }
+
+    /// presentation.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn presentation(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("presentation")
+    }
+
+    /// role-acl.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn role_acl(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("role-acl")
+    }
+
+    /// run-as.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn run_as(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("run-as")
+    }
 }
 
 read_kind! {
@@ -806,7 +863,7 @@ read_kind! {
     Cluster, "sys/cluster", Read
 }
 
-impl Cluster<'_> {
+impl<'v> Cluster<'v> {
     /// address.
     ///
     /// # Errors
@@ -837,6 +894,55 @@ impl Cluster<'_> {
     /// The source does not give it, or the load did not read it.
     pub fn alt_address(&self) -> Result<Option<Network>, Error> {
         self.0.network("alt-address")
+    }
+
+    /// members.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn members(&self) -> Result<BTreeMap<&'v str, ClusterMember<'v>>, Error> {
+        self.0.block_map("members")
+    }
+}
+
+read_kind! {
+    /// sys/cluster/members.
+    ///
+    /// Kind `sys/cluster/members`. Access: read.
+    ClusterMember, "sys/cluster/members", Read
+}
+
+impl ClusterMember<'_> {
+    /// address.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn address(&self) -> Result<Option<Address>, Error> {
+        self.0.address("address")
+    }
+
+    /// enabled. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// priming. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn priming(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("priming")
+    }
+
+    /// alt-address.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn alt_address(&self) -> Result<Option<Address>, Error> {
+        self.0.address("alt-address")
     }
 }
 
@@ -1674,6 +1780,14 @@ impl<'v> CryptoCert<'v> {
     pub fn fingerprint(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("fingerprint")
     }
+
+    /// api-raw-values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_raw_values(&self) -> Result<Option<CryptoCertApiRawValues<'v>>, Error> {
+        self.0.block("api-raw-values")
+    }
 }
 
 words! {
@@ -2150,6 +2264,55 @@ words! {
 }
 
 read_kind! {
+    /// sys/crypto/cert/api-raw-values.
+    ///
+    /// Kind `sys/crypto/cert/api-raw-values`. Access: read.
+    CryptoCertApiRawValues, "sys/crypto/cert/api-raw-values", Read
+}
+
+impl<'v> CryptoCertApiRawValues<'v> {
+    /// certificate-key-curve-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn certificate_key_curve_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("certificate-key-curve-name")
+    }
+
+    /// certificate-key-size.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn certificate_key_size(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("certificate-key-size")
+    }
+
+    /// expiration.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn expiration(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("expiration")
+    }
+
+    /// issuer.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn issuer(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("issuer")
+    }
+
+    /// public-key-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn public_key_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("public-key-type")
+    }
+}
+
+read_kind! {
     /// sys/crypto/cert/cert-validators.
     ///
     /// Kind `sys/crypto/cert/cert-validators`. Access: refer.
@@ -2581,8 +2744,35 @@ words! {
 read_kind! {
     /// sys/crypto/fips/key.
     ///
-    /// Kind `sys/crypto/fips/key`. Access: refer.
-    CryptoFipsKey, "sys/crypto/fips/key", Refer
+    /// Kind `sys/crypto/fips/key`. Access: read.
+    CryptoFipsKey, "sys/crypto/fips/key", Read
+}
+
+impl<'v> CryptoFipsKey<'v> {
+    /// api-raw-values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_raw_values(&self) -> Result<Option<CryptoFipsKeyApiRawValues<'v>>, Error> {
+        self.0.block("api-raw-values")
+    }
+}
+
+read_kind! {
+    /// sys/crypto/fips/key/api-raw-values.
+    ///
+    /// Kind `sys/crypto/fips/key/api-raw-values`. Access: read.
+    CryptoFipsKeyApiRawValues, "sys/crypto/fips/key/api-raw-values", Read
+}
+
+impl<'v> CryptoFipsKeyApiRawValues<'v> {
+    /// api-anonymous.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_anonymous(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("api-anonymous")
+    }
 }
 
 read_kind! {
@@ -2852,8 +3042,35 @@ words! {
 read_kind! {
     /// sys/crypto/key/acme-provider.
     ///
-    /// Kind `sys/crypto/key/acme-provider`. Access: refer.
-    CryptoKeyAcmeProvider, "sys/crypto/key/acme-provider", Refer
+    /// Kind `sys/crypto/key/acme-provider`. Access: read.
+    CryptoKeyAcmeProvider, "sys/crypto/key/acme-provider", Read
+}
+
+impl<'v> CryptoKeyAcmeProvider<'v> {
+    /// api-raw-values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_raw_values(&self) -> Result<Option<CryptoKeyAcmeProviderApiRawValues<'v>>, Error> {
+        self.0.block("api-raw-values")
+    }
+}
+
+read_kind! {
+    /// sys/crypto/key/acme-provider/api-raw-values.
+    ///
+    /// Kind `sys/crypto/key/acme-provider/api-raw-values`. Access: read.
+    CryptoKeyAcmeProviderApiRawValues, "sys/crypto/key/acme-provider/api-raw-values", Read
+}
+
+impl<'v> CryptoKeyAcmeProviderApiRawValues<'v> {
+    /// api-anonymous.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_anonymous(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("api-anonymous")
+    }
 }
 
 read_kind! {
@@ -4085,13 +4302,38 @@ read_kind! {
     DiskDirectory, "sys/disk/directory", Read
 }
 
-impl DiskDirectory<'_> {
+impl<'v> DiskDirectory<'v> {
     /// new-size.
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
     pub fn new_size(&self) -> Result<Option<i64>, Error> {
         self.0.integer("new-size")
+    }
+
+    /// api-raw-values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_raw_values(&self) -> Result<Option<DiskDirectoryApiRawValues<'v>>, Error> {
+        self.0.block("api-raw-values")
+    }
+}
+
+read_kind! {
+    /// sys/disk/directory/api-raw-values.
+    ///
+    /// Kind `sys/disk/directory/api-raw-values`. Access: read.
+    DiskDirectoryApiRawValues, "sys/disk/directory/api-raw-values", Read
+}
+
+impl<'v> DiskDirectoryApiRawValues<'v> {
+    /// api-anonymous.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_anonymous(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("api-anonymous")
     }
 }
 
@@ -4357,6 +4599,50 @@ impl<'v> EcmCloudProvider<'v> {
     /// The source does not give it, or the load did not read this object.
     pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
+    }
+
+    /// property-template.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn property_template(
+        &self,
+    ) -> Result<BTreeMap<&'v str, EcmCloudProviderPropertyTemplate<'v>>, Error> {
+        self.0.block_map("property-template")
+    }
+}
+
+read_kind! {
+    /// sys/ecm/cloud-provider/property-template.
+    ///
+    /// Kind `sys/ecm/cloud-provider/property-template`. Access: read.
+    EcmCloudProviderPropertyTemplate, "sys/ecm/cloud-provider/property-template", Read
+}
+
+impl<'v> EcmCloudProviderPropertyTemplate<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn app_service(&self) -> Result<Option<ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// valid-values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn valid_values(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("valid-values")
     }
 }
 
@@ -4652,6 +4938,31 @@ impl<'v> Failover<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn traffic_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("traffic-group")
+    }
+
+    /// api-raw-values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_raw_values(&self) -> Result<Option<FailoverApiRawValues<'v>>, Error> {
+        self.0.block("api-raw-values")
+    }
+}
+
+read_kind! {
+    /// sys/failover/api-raw-values.
+    ///
+    /// Kind `sys/failover/api-raw-values`. Access: read.
+    FailoverApiRawValues, "sys/failover/api-raw-values", Read
+}
+
+impl<'v> FailoverApiRawValues<'v> {
+    /// api-anonymous.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_anonymous(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("api-anonymous")
     }
 }
 
@@ -8654,6 +8965,14 @@ impl<'v> GlobalSettings<'v> {
     pub fn ssh_session_limit(&self) -> Result<Option<bool>, Error> {
         self.0.flag("ssh-session-limit")
     }
+
+    /// remote-host.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn remote_host(&self) -> Result<BTreeMap<&'v str, GlobalSettingsRemoteHost<'v>>, Error> {
+        self.0.block_map("remote-host")
+    }
 }
 
 words! {
@@ -8683,6 +9002,31 @@ words! {
         Dhcpv6 = "dhcpv6",
         Disabled = "disabled",
         Enabled = "enabled",
+    }
+}
+
+read_kind! {
+    /// sys/global-settings/remote-host.
+    ///
+    /// Kind `sys/global-settings/remote-host`. Access: read.
+    GlobalSettingsRemoteHost, "sys/global-settings/remote-host", Read
+}
+
+impl<'v> GlobalSettingsRemoteHost<'v> {
+    /// addr.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn addr(&self) -> Result<Option<Address>, Error> {
+        self.0.address("addr")
+    }
+
+    /// hostname.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn hostname(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("hostname")
     }
 }
 
@@ -8741,6 +9085,252 @@ impl<'v> HaGroup<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn enabled(&self) -> Result<Option<bool>, Error> {
         self.0.flag("enabled")
+    }
+
+    /// clusters.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn clusters(&self) -> Result<BTreeMap<&'v str, HaGroupCluster<'v>>, Error> {
+        self.0.block_map("clusters")
+    }
+
+    /// pools.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn pools(&self) -> Result<BTreeMap<&'v str, HaGroupPool<'v>>, Error> {
+        self.0.block_map("pools")
+    }
+
+    /// trunks.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn trunks(&self) -> Result<BTreeMap<&'v str, HaGroupTrunk<'v>>, Error> {
+        self.0.block_map("trunks")
+    }
+}
+
+read_kind! {
+    /// sys/ha-group/clusters.
+    ///
+    /// Kind `sys/ha-group/clusters`. Access: read.
+    HaGroupCluster, "sys/ha-group/clusters", Read
+}
+
+impl<'v> HaGroupCluster<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn app_service(&self) -> Result<Option<ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// attribute. Default: `percent-up-members`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attribute(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("attribute")
+    }
+
+    /// minimum-threshold.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn minimum_threshold(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("minimum-threshold")
+    }
+
+    /// percent-up.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn percent_up(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("percent-up")
+    }
+
+    /// sufficient-threshold.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sufficient_threshold(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("sufficient-threshold")
+    }
+
+    /// threshold.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn threshold(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("threshold")
+    }
+
+    /// weight.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn weight(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("weight")
+    }
+}
+
+read_kind! {
+    /// sys/ha-group/pools.
+    ///
+    /// Kind `sys/ha-group/pools`. Access: read.
+    HaGroupPool, "sys/ha-group/pools", Read
+}
+
+impl<'v> HaGroupPool<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn app_service(&self) -> Result<Option<ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// attribute. Default: `percent-up-members`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attribute(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("attribute")
+    }
+
+    /// minimum-threshold.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn minimum_threshold(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("minimum-threshold")
+    }
+
+    /// percent-up.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn percent_up(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("percent-up")
+    }
+
+    /// sufficient-threshold.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sufficient_threshold(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("sufficient-threshold")
+    }
+
+    /// threshold.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn threshold(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("threshold")
+    }
+
+    /// weight.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn weight(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("weight")
+    }
+}
+
+read_kind! {
+    /// sys/ha-group/trunks.
+    ///
+    /// Kind `sys/ha-group/trunks`. Access: read.
+    HaGroupTrunk, "sys/ha-group/trunks", Read
+}
+
+impl<'v> HaGroupTrunk<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn app_service(&self) -> Result<Option<ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// attribute. Default: `percent-up-members`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn attribute(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("attribute")
+    }
+
+    /// minimum-threshold.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn minimum_threshold(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("minimum-threshold")
+    }
+
+    /// percent-up.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn percent_up(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("percent-up")
+    }
+
+    /// sufficient-threshold.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sufficient_threshold(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("sufficient-threshold")
+    }
+
+    /// threshold.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn threshold(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("threshold")
+    }
+
+    /// weight.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn weight(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("weight")
     }
 }
 
@@ -9424,6 +10014,54 @@ impl<'v> IcallHandlerPerpetualSubscription<'v> {
     pub fn event_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("event-name")
     }
+
+    /// filters.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filters(
+        &self,
+    ) -> Result<BTreeMap<&'v str, IcallHandlerPerpetualSubscriptionFilter<'v>>, Error> {
+        self.0.block_map("filters")
+    }
+}
+
+read_kind! {
+    /// sys/icall/handler/perpetual/subscriptions/filters.
+    ///
+    /// Kind `sys/icall/handler/perpetual/subscriptions/filters`. Access: read.
+    IcallHandlerPerpetualSubscriptionFilter, "sys/icall/handler/perpetual/subscriptions/filters", Read
+}
+
+impl<'v> IcallHandlerPerpetualSubscriptionFilter<'v> {
+    /// match-algorithm.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn match_algorithm(
+        &self,
+    ) -> Result<Option<IcallHandlerPerpetualSubscriptionFilterMatchAlgorithm>, Error> {
+        self.0.word("match-algorithm")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
+    }
+}
+
+words! {
+    /// The words of `match-algorithm` of `sys/icall/handler/perpetual/subscriptions/filters`.
+    IcallHandlerPerpetualSubscriptionFilterMatchAlgorithm {
+        AcceptAll = "accept-all",
+        Exact = "exact",
+        Subnet = "subnet",
+        Glob = "glob",
+        Regex = "regex",
+    }
 }
 
 read_kind! {
@@ -9513,6 +10151,54 @@ impl<'v> IcallHandlerTriggeredSubscription<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn event_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("event-name")
+    }
+
+    /// filters.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn filters(
+        &self,
+    ) -> Result<BTreeMap<&'v str, IcallHandlerTriggeredSubscriptionFilter<'v>>, Error> {
+        self.0.block_map("filters")
+    }
+}
+
+read_kind! {
+    /// sys/icall/handler/triggered/subscriptions/filters.
+    ///
+    /// Kind `sys/icall/handler/triggered/subscriptions/filters`. Access: read.
+    IcallHandlerTriggeredSubscriptionFilter, "sys/icall/handler/triggered/subscriptions/filters", Read
+}
+
+impl<'v> IcallHandlerTriggeredSubscriptionFilter<'v> {
+    /// match-algorithm.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn match_algorithm(
+        &self,
+    ) -> Result<Option<IcallHandlerTriggeredSubscriptionFilterMatchAlgorithm>, Error> {
+        self.0.word("match-algorithm")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
+    }
+}
+
+words! {
+    /// The words of `match-algorithm` of `sys/icall/handler/triggered/subscriptions/filters`.
+    IcallHandlerTriggeredSubscriptionFilterMatchAlgorithm {
+        AcceptAll = "accept-all",
+        Exact = "exact",
+        Subnet = "subnet",
+        Glob = "glob",
+        Regex = "regex",
     }
 }
 
@@ -9671,6 +10357,40 @@ impl<'v> IcallScript<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
+    }
+
+    /// events.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn events(&self) -> Result<BTreeMap<&'v str, IcallScriptEvent<'v>>, Error> {
+        self.0.block_map("events")
+    }
+}
+
+read_kind! {
+    /// sys/icall/script/events.
+    ///
+    /// Kind `sys/icall/script/events`. Access: read.
+    IcallScriptEvent, "sys/icall/script/events", Read
+}
+
+impl<'v> IcallScriptEvent<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn app_service(&self) -> Result<Option<ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
     }
 }
 
@@ -10939,6 +11659,23 @@ impl<'v> LogConfigPublisher<'v> {
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
+
+    /// destinations.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn destinations(
+        &self,
+    ) -> Result<BTreeMap<&'v str, LogConfigPublisherDestination<'v>>, Error> {
+        self.0.block_map("destinations")
+    }
+}
+
+read_kind! {
+    /// sys/log-config/publisher/destinations.
+    ///
+    /// Kind `sys/log-config/publisher/destinations`. Access: read.
+    LogConfigPublisherDestination, "sys/log-config/publisher/destinations", Read
 }
 
 read_kind! {
@@ -11342,6 +12079,16 @@ impl<'v> ManagementDhcp<'v> {
     pub fn send_options(&self) -> Result<Option<Vec<ManagementDhcpSendOptions>>, Error> {
         self.0.words("send-options")
     }
+
+    /// supersede-options.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn supersede_options(
+        &self,
+    ) -> Result<BTreeMap<&'v str, ManagementDhcpSupersedeOptions<'v>>, Error> {
+        self.0.block_map("supersede-options")
+    }
 }
 
 words! {
@@ -11361,6 +12108,23 @@ words! {
         Delete = "delete",
         Modify = "modify",
         ReplaceAllWith = "replace-all-with",
+    }
+}
+
+read_kind! {
+    /// sys/management-dhcp/supersede-options.
+    ///
+    /// Kind `sys/management-dhcp/supersede-options`. Access: read.
+    ManagementDhcpSupersedeOptions, "sys/management-dhcp/supersede-options", Read
+}
+
+impl<'v> ManagementDhcpSupersedeOptions<'v> {
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("value")
     }
 }
 
@@ -12347,6 +13111,31 @@ impl<'v> PptpCallInfo<'v> {
     pub fn trans_ip(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("trans-ip")
     }
+
+    /// api-raw-values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_raw_values(&self) -> Result<Option<PptpCallInfoApiRawValues<'v>>, Error> {
+        self.0.block("api-raw-values")
+    }
+}
+
+read_kind! {
+    /// sys/pptp-call-info/api-raw-values.
+    ///
+    /// Kind `sys/pptp-call-info/api-raw-values`. Access: read.
+    PptpCallInfoApiRawValues, "sys/pptp-call-info/api-raw-values", Read
+}
+
+impl<'v> PptpCallInfoApiRawValues<'v> {
+    /// api-anonymous.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_anonymous(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("api-anonymous")
+    }
 }
 
 read_kind! {
@@ -12594,6 +13383,89 @@ impl<'v> Service<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn remove(&self) -> Result<Option<bool>, Error> {
         self.0.flag("remove")
+    }
+
+    /// sys-service-id. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sys_service_id(&self) -> Result<BTreeMap<&'v str, ServiceSysServiceId<'v>>, Error> {
+        self.0.block_map("sys-service-id")
+    }
+
+    /// api-raw-values.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn api_raw_values(&self) -> Result<Option<ServiceApiRawValues<'v>>, Error> {
+        self.0.block("api-raw-values")
+    }
+}
+
+read_kind! {
+    /// sys/service/api-raw-values.
+    ///
+    /// Kind `sys/service/api-raw-values`. Access: read.
+    ServiceApiRawValues, "sys/service/api-raw-values", Read
+}
+
+impl<'v> ServiceApiRawValues<'v> {
+    /// boot.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn boot(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("boot")
+    }
+
+    /// default.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn default(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("default")
+    }
+}
+
+read_kind! {
+    /// sys/service/sys-service-id.
+    ///
+    /// Kind `sys/service/sys-service-id`. Access: read.
+    ServiceSysServiceId, "sys/service/sys-service-id", Read
+}
+
+impl<'v> ServiceSysServiceId<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn app_service(&self) -> Result<Option<ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// boot.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn boot(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("boot")
+    }
+
+    /// default.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn default(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("default")
     }
 }
 
@@ -13247,6 +14119,38 @@ impl<'v> Snmp<'v> {
     pub fn snmpv2(&self) -> Result<Option<bool>, Error> {
         self.0.flag("snmpv2")
     }
+
+    /// disk-monitors.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn disk_monitors(&self) -> Result<BTreeMap<&'v str, SnmpDiskMonitor<'v>>, Error> {
+        self.0.block_map("disk-monitors")
+    }
+
+    /// process-monitors.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn process_monitors(&self) -> Result<BTreeMap<&'v str, SnmpProcessMonitor<'v>>, Error> {
+        self.0.block_map("process-monitors")
+    }
+
+    /// v1-traps.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn v1_traps(&self) -> Result<BTreeMap<&'v str, SnmpV1Trap<'v>>, Error> {
+        self.0.block_map("v1-traps")
+    }
+
+    /// v2-traps.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn v2_traps(&self) -> Result<BTreeMap<&'v str, SnmpV2Trap<'v>>, Error> {
+        self.0.block_map("v2-traps")
+    }
 }
 
 words! {
@@ -13320,6 +14224,96 @@ words! {
     SnmpCommunitiesAccess {
         Ro = "ro",
         Rw = "rw",
+    }
+}
+
+read_kind! {
+    /// sys/snmp/disk-monitors.
+    ///
+    /// Kind `sys/snmp/disk-monitors`. Access: read.
+    SnmpDiskMonitor, "sys/snmp/disk-monitors", Read
+}
+
+impl<'v> SnmpDiskMonitor<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// minspace.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn minspace(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("minspace")
+    }
+
+    /// minspace-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn minspace_type(&self) -> Result<Option<SnmpDiskMonitorMinspaceType>, Error> {
+        self.0.word("minspace-type")
+    }
+
+    /// path.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn path(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("path")
+    }
+}
+
+words! {
+    /// The words of `minspace-type` of `sys/snmp/disk-monitors`.
+    SnmpDiskMonitorMinspaceType {
+        Size = "size",
+        Percent = "percent",
+    }
+}
+
+read_kind! {
+    /// sys/snmp/process-monitors.
+    ///
+    /// Kind `sys/snmp/process-monitors`. Access: read.
+    SnmpProcessMonitor, "sys/snmp/process-monitors", Read
+}
+
+impl<'v> SnmpProcessMonitor<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// max-processes.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn max_processes(&self) -> Result<Option<OrKeyword<'v, i64>>, Error> {
+        self.0.integer_or("max-processes")
+    }
+
+    /// min-processes.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn min_processes(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("min-processes")
+    }
+
+    /// process.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn process(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("process")
     }
 }
 
@@ -13617,6 +14611,88 @@ words! {
         AuthNoPrivacy = "auth-no-privacy",
         AuthPrivacy = "auth-privacy",
         NoAuthNoPrivacy = "no-auth-no-privacy",
+    }
+}
+
+read_kind! {
+    /// sys/snmp/v1-traps.
+    ///
+    /// Kind `sys/snmp/v1-traps`. Access: read.
+    SnmpV1Trap, "sys/snmp/v1-traps", Read
+}
+
+impl<'v> SnmpV1Trap<'v> {
+    /// community.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn community(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("community")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// host.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn host(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("host")
+    }
+
+    /// port.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("port")
+    }
+}
+
+read_kind! {
+    /// sys/snmp/v2-traps.
+    ///
+    /// Kind `sys/snmp/v2-traps`. Access: read.
+    SnmpV2Trap, "sys/snmp/v2-traps", Read
+}
+
+impl<'v> SnmpV2Trap<'v> {
+    /// community.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn community(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("community")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// host.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn host(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("host")
+    }
+
+    /// port.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn port(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("port")
     }
 }
 
@@ -14264,6 +15340,14 @@ impl<'v> SoftwareVolume<'v> {
     pub fn version(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("version")
     }
+
+    /// media.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn media(&self) -> Result<BTreeMap<&'v str, SoftwareVolumeMedia<'v>>, Error> {
+        self.0.block_map("media")
+    }
 }
 
 words! {
@@ -14271,6 +15355,39 @@ words! {
     SoftwareVolumeStatus {
         Complete = "complete",
         Installing = "installing",
+    }
+}
+
+read_kind! {
+    /// sys/software/volume/media.
+    ///
+    /// Kind `sys/software/volume/media`. Access: read.
+    SoftwareVolumeMedia, "sys/software/volume/media", Read
+}
+
+impl<'v> SoftwareVolumeMedia<'v> {
+    /// default-boot-location.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn default_boot_location(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("default-boot-location")
+    }
+
+    /// media.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn media(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("media")
+    }
+
+    /// size.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn size(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("size")
     }
 }
 
@@ -14635,6 +15752,14 @@ impl<'v> Syslog<'v> {
     pub fn clustered_host_name(&self) -> Result<Option<bool>, Error> {
         self.0.flag("clustered-host-name")
     }
+
+    /// remote-servers.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn remote_servers(&self) -> Result<BTreeMap<&'v str, SyslogRemoteServer<'v>>, Error> {
+        self.0.block_map("remote-servers")
+    }
 }
 
 words! {
@@ -14858,6 +15983,47 @@ words! {
         Info = "info",
         Notice = "notice",
         Warning = "warning",
+    }
+}
+
+read_kind! {
+    /// sys/syslog/remote-servers.
+    ///
+    /// Kind `sys/syslog/remote-servers`. Access: read.
+    SyslogRemoteServer, "sys/syslog/remote-servers", Read
+}
+
+impl<'v> SyslogRemoteServer<'v> {
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// host.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn host(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("host")
+    }
+
+    /// local-ip.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn local_ip(&self) -> Result<Option<Address>, Error> {
+        self.0.address("local-ip")
+    }
+
+    /// remote-port.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn remote_port(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("remote-port")
     }
 }
 
@@ -15246,6 +16412,14 @@ impl<'v> UrlDbUrlCategory<'v> {
     pub fn severity_level(&self) -> Result<Option<i64>, Error> {
         self.0.integer("severity-level")
     }
+
+    /// urls.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn urls(&self) -> Result<BTreeMap<&'v str, UrlDbUrlCategoryUrl<'v>>, Error> {
+        self.0.block_map("urls")
+    }
 }
 
 words! {
@@ -15254,6 +16428,40 @@ words! {
         Allow = "allow",
         Block = "block",
         Confirm = "confirm",
+    }
+}
+
+read_kind! {
+    /// sys/url-db/url-category/urls.
+    ///
+    /// Kind `sys/url-db/url-category/urls`. Access: read.
+    UrlDbUrlCategoryUrl, "sys/url-db/url-category/urls", Read
+}
+
+impl<'v> UrlDbUrlCategoryUrl<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn app_service(&self) -> Result<Option<ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// type. Default: `exact-match`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("type")
     }
 }
 

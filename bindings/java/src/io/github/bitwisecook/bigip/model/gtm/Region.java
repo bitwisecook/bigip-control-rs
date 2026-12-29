@@ -218,6 +218,17 @@ public final class Region extends TypedObject implements Named<Region> {
         return readText("state");
     }
 
+    /**
+     * region-members.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RegionRegionMembers> regionMembers() {
+        return readBlock("region-members", RegionRegionMembers.class);
+    }
+
     /** The words of <code>continent</code>. */
     public enum Continent implements Word {
         /** <code>Africa</code>. */

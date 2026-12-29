@@ -234,6 +234,7 @@ type Observation struct {
 	hasRevision bool
 	fields      []Field
 	parts       []Part
+	blocks      map[string][]*Observation
 	sources     map[string]string
 	differences map[string][]SourceField
 }
@@ -319,6 +320,17 @@ func (observation *Observation) attach(differences []SourceDifference) {
 	for _, part := range observation.parts {
 		part.Observation.attach(differences)
 	}
+	for _, blocks := range observation.blocks {
+		for _, block := range blocks {
+			block.attach(differences)
+		}
+	}
+}
+
+// Blocks returns the nested blocks of a field in the order of the source, such
+// as explicit-proxy of an HTTP profile. A field with one block gives at most one.
+func (observation *Observation) Blocks(field string) []*Observation {
+	return slices.Clone(observation.blocks[field])
 }
 
 // Parts returns the parts in name order.
@@ -409,6 +421,11 @@ func (view *View) find(key Key) *Observation {
 			view.byKey[found.key] = found
 			for _, part := range found.parts {
 				add(part.Observation)
+			}
+			for _, blocks := range found.blocks {
+				for _, block := range blocks {
+					add(block)
+				}
 			}
 		}
 		for _, found := range view.observations {

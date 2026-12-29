@@ -84,4 +84,37 @@ public final class LogProfileNetwork extends TypedObject implements Named<LogPro
         return readLink(
                 "publisher", io.github.bitwisecook.bigip.model.sys.LogConfigPublisher.class);
     }
+
+    /**
+     * filter.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LogProfileNetworkFilter> filter() {
+        return readBlock("filter", LogProfileNetworkFilter.class);
+    }
+
+    /**
+     * format.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LogProfileNetworkFormat> format() {
+        return readBlock("format", LogProfileNetworkFormat.class);
+    }
+
+    /**
+     * rate-limit.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<LogProfileNetworkRateLimit> rateLimit() {
+        return readBlock("rate-limit", LogProfileNetworkRateLimit.class);
+    }
 }

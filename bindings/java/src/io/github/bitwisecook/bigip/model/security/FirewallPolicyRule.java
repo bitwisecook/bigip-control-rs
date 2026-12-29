@@ -15,6 +15,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -273,6 +274,39 @@ public final class FirewallPolicyRule extends TypedObject implements Named<Firew
      */
     public Optional<Link<io.github.bitwisecook.bigip.model.ltm.Virtual>> virtualServerLink() {
         return readLink("virtual-server", io.github.bitwisecook.bigip.model.ltm.Virtual.class);
+    }
+
+    /**
+     * destination.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<FirewallPolicyRuleDestination> destination() {
+        return readBlock("destination", FirewallPolicyRuleDestination.class);
+    }
+
+    /**
+     * source.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<FirewallPolicyRuleSource> source() {
+        return readBlock("source", FirewallPolicyRuleSource.class);
+    }
+
+    /**
+     * icmp.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, FirewallPolicyRuleIcmp> icmp() {
+        return readParts("icmp", FirewallPolicyRuleIcmp.class);
     }
 
     /** The words of <code>action</code>. */

@@ -274,6 +274,17 @@ public final class CryptoCert extends TypedObject implements Named<CryptoCert> {
         return readText("fingerprint");
     }
 
+    /**
+     * api-raw-values.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<CryptoCertApiRawValues> apiRawValues() {
+        return readBlock("api-raw-values", CryptoCertApiRawValues.class);
+    }
+
     /** The words of <code>cert-validation-options</code>. */
     public enum CertValidationOptions implements Word {
         /** <code>ocsp</code>. */

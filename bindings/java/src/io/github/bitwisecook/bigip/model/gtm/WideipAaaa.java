@@ -297,6 +297,28 @@ public final class WideipAaaa extends TypedObject implements Named<WideipAaaa> {
     }
 
     /**
+     * metadata.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, WideipAaaaMetadata> metadata() {
+        return readParts("metadata", WideipAaaaMetadata.class);
+    }
+
+    /**
+     * pools-cname.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, WideipAaaaPoolsCname> poolsCname() {
+        return readParts("pools-cname", WideipAaaaPoolsCname.class);
+    }
+
+    /**
      * pools.
      *
      * @return each part by its name, in order

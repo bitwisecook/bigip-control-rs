@@ -265,6 +265,17 @@ public final class PolicyCustomizationGroup extends TypedObject
         return readLink("source", PolicyCustomizationSource.class);
     }
 
+    /**
+     * images.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PolicyCustomizationGroupImage> images() {
+        return readParts("images", PolicyCustomizationGroupImage.class);
+    }
+
     /** The words of <code>type</code>. */
     public enum Type implements Word {
         /** <code>logon</code>. */

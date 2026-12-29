@@ -14,6 +14,7 @@ import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -126,6 +127,28 @@ public final class MemoryPerProcessReport extends TypedObject
      */
     public Optional<ViewBy> viewBy() {
         return readWord("view-by", ViewBy.values());
+    }
+
+    /**
+     * drilldown.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, MemoryPerProcessReportDrilldown> drilldown() {
+        return readParts("drilldown", MemoryPerProcessReportDrilldown.class);
+    }
+
+    /**
+     * order-by.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, MemoryPerProcessReportOrderBy> orderBy() {
+        return readParts("order-by", MemoryPerProcessReportOrderBy.class);
     }
 
     /** The words of <code>format</code>. */

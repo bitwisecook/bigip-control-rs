@@ -60,4 +60,37 @@ public final class SshProfileAuthInfo extends TypedObject implements Named<SshPr
         return readLink(
                 "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
+
+    /**
+     * proxy-client-auth.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<SshProfileAuthInfoProxyClientAuth> proxyClientAuth() {
+        return readBlock("proxy-client-auth", SshProfileAuthInfoProxyClientAuth.class);
+    }
+
+    /**
+     * proxy-server-auth.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<SshProfileAuthInfoProxyServerAuth> proxyServerAuth() {
+        return readBlock("proxy-server-auth", SshProfileAuthInfoProxyServerAuth.class);
+    }
+
+    /**
+     * real-server-auth.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<SshProfileAuthInfoRealServerAuth> realServerAuth() {
+        return readBlock("real-server-auth", SshProfileAuthInfoRealServerAuth.class);
+    }
 }

@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -203,5 +204,38 @@ public final class RouteDomainFwActive extends TypedObject implements Named<Rout
      */
     public Optional<String> virtualServer() {
         return readText("virtual-server");
+    }
+
+    /**
+     * destination.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RouteDomainFwActiveDestination> destination() {
+        return readBlock("destination", RouteDomainFwActiveDestination.class);
+    }
+
+    /**
+     * source.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RouteDomainFwActiveSource> source() {
+        return readBlock("source", RouteDomainFwActiveSource.class);
+    }
+
+    /**
+     * icmp.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, RouteDomainFwActiveIcmp> icmp() {
+        return readParts("icmp", RouteDomainFwActiveIcmp.class);
     }
 }

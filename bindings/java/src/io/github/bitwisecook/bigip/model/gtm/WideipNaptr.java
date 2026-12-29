@@ -297,6 +297,28 @@ public final class WideipNaptr extends TypedObject implements Named<WideipNaptr>
     }
 
     /**
+     * metadata.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, WideipNaptrMetadata> metadata() {
+        return readParts("metadata", WideipNaptrMetadata.class);
+    }
+
+    /**
+     * pools-cname.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, WideipNaptrPoolsCname> poolsCname() {
+        return readParts("pools-cname", WideipNaptrPoolsCname.class);
+    }
+
+    /**
      * pools.
      *
      * @return each part by its name, in order

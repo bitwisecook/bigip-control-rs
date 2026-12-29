@@ -137,4 +137,81 @@ public final class HttpProfile extends TypedObject implements Named<HttpProfile>
     public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
         return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
+
+    /**
+     * evasion-techniques.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<HttpProfileEvasionTechniques> evasionTechniques() {
+        return readBlock("evasion-techniques", HttpProfileEvasionTechniques.class);
+    }
+
+    /**
+     * file-types.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<HttpProfileFileTypes> fileTypes() {
+        return readBlock("file-types", HttpProfileFileTypes.class);
+    }
+
+    /**
+     * http-rfc.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<HttpProfileHttpRfc> httpRfc() {
+        return readBlock("http-rfc", HttpProfileHttpRfc.class);
+    }
+
+    /**
+     * mandatory-headers.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<HttpProfileMandatoryHeaders> mandatoryHeaders() {
+        return readBlock("mandatory-headers", HttpProfileMandatoryHeaders.class);
+    }
+
+    /**
+     * maximum-length.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<HttpProfileMaximumLength> maximumLength() {
+        return readBlock("maximum-length", HttpProfileMaximumLength.class);
+    }
+
+    /**
+     * methods.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<HttpProfileMethods> methods() {
+        return readBlock("methods", HttpProfileMethods.class);
+    }
+
+    /**
+     * response.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<HttpProfileResponse> response() {
+        return readBlock("response", HttpProfileResponse.class);
+    }
 }

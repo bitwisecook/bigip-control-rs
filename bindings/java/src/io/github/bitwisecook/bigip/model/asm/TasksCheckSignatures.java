@@ -118,6 +118,17 @@ public final class TasksCheckSignatures extends TypedObject implements Named<Tas
         return readList("status-enums", text -> text);
     }
 
+    /**
+     * result.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<TasksCheckSignaturesResult> result() {
+        return readBlock("result", TasksCheckSignaturesResult.class);
+    }
+
     /** The words of <code>status</code>. */
     public enum Status implements Word {
         /** <code>NEW</code>. */

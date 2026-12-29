@@ -94,7 +94,10 @@ impl PyNode {
     fn parts(&self, py: Python<'_>, field: &str, kind: &str) -> PyResult<Vec<(String, Self)>> {
         let parts = core(py, dynamic::parts(self.get(), field, kind))?.into_iter();
         Ok(parts
-            .filter_map(|part| Some((part.name()?.to_owned(), Self(part.shared()))))
+            .map(|part| {
+                let name = part.name().unwrap_or_default().to_owned();
+                (name, Self(part.shared()))
+            })
             .collect())
     }
 

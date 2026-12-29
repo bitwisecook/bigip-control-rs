@@ -144,6 +144,14 @@ impl<'v> ForwardingEndpoint<'v> {
     pub fn translate_service(&self) -> Result<Option<bool>, Error> {
         self.0.flag("translate-service")
     }
+
+    /// persistence.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persistence(&self) -> Result<Option<ForwardingEndpointPersistence<'v>>, Error> {
+        self.0.block("persistence")
+    }
 }
 
 words! {
@@ -156,13 +164,124 @@ words! {
 }
 
 read_kind! {
+    /// pem/forwarding-endpoint/persistence.
+    ///
+    /// Kind `pem/forwarding-endpoint/persistence`. Access: read.
+    ForwardingEndpointPersistence, "pem/forwarding-endpoint/persistence", Read
+}
+
+impl<'v> ForwardingEndpointPersistence<'v> {
+    /// fallback. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn fallback(&self) -> Result<Option<ForwardingEndpointPersistenceFallback>, Error> {
+        self.0.word("fallback")
+    }
+
+    /// type. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<ForwardingEndpointPersistenceType>, Error> {
+        self.0.word("type")
+    }
+
+    /// hash-settings.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn hash_settings(
+        &self,
+    ) -> Result<Option<ForwardingEndpointPersistenceHashSettings<'v>>, Error> {
+        self.0.block("hash-settings")
+    }
+}
+
+words! {
+    /// The words of `fallback` of `pem/forwarding-endpoint/persistence`.
+    ForwardingEndpointPersistenceFallback {
+        DestinationIp = "destination-ip",
+        Disabled = "disabled",
+        SourceIp = "source-ip",
+    }
+}
+
+words! {
+    /// The words of `type` of `pem/forwarding-endpoint/persistence`.
+    ForwardingEndpointPersistenceType {
+        DestinationIp = "destination-ip",
+        Disabled = "disabled",
+        Hash = "hash",
+        SourceIp = "source-ip",
+    }
+}
+
+read_kind! {
+    /// pem/forwarding-endpoint/persistence/hash-settings.
+    ///
+    /// Kind `pem/forwarding-endpoint/persistence/hash-settings`. Access: read.
+    ForwardingEndpointPersistenceHashSettings, "pem/forwarding-endpoint/persistence/hash-settings", Read
+}
+
+impl<'v> ForwardingEndpointPersistenceHashSettings<'v> {
+    /// algorithm. Default: `carp`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn algorithm(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("algorithm")
+    }
+
+    /// length. Default: `1024`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn length(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("length")
+    }
+
+    /// offset. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn offset(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("offset")
+    }
+
+    /// source. Default: `uri`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source(&self) -> Result<Option<ForwardingEndpointPersistenceHashSettingsSource>, Error> {
+        self.0.word("source")
+    }
+
+    /// tcl-value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tcl_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("tcl-value")
+    }
+}
+
+words! {
+    /// The words of `source` of `pem/forwarding-endpoint/persistence/hash-settings`.
+    ForwardingEndpointPersistenceHashSettingsSource {
+        TclSnippet = "tcl-snippet",
+        Uri = "uri",
+    }
+}
+
+read_kind! {
     /// pem/global-settings/analytics.
     ///
     /// Kind `pem/global-settings/analytics`. Access: read.
     GlobalSettingsAnalytics, "pem/global-settings/analytics", Read
 }
 
-impl GlobalSettingsAnalytics<'_> {
+impl<'v> GlobalSettingsAnalytics<'v> {
     /// mode. Default: `disabled`.
     ///
     /// # Errors
@@ -177,6 +296,48 @@ impl GlobalSettingsAnalytics<'_> {
     /// The source does not give it, or the load did not read it.
     pub fn subscriber_aware(&self) -> Result<Option<bool>, Error> {
         self.0.flag("subscriber-aware")
+    }
+
+    /// logging.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn logging(&self) -> Result<Option<GlobalSettingsAnalyticsLogging<'v>>, Error> {
+        self.0.block("logging")
+    }
+}
+
+read_kind! {
+    /// pem/global-settings/analytics/logging.
+    ///
+    /// Kind `pem/global-settings/analytics/logging`. Access: read.
+    GlobalSettingsAnalyticsLogging, "pem/global-settings/analytics/logging", Read
+}
+
+impl<'v> GlobalSettingsAnalyticsLogging<'v> {
+    /// hsl.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn hsl(&self) -> Result<Option<GlobalSettingsAnalyticsLoggingHsl<'v>>, Error> {
+        self.0.block("hsl")
+    }
+}
+
+read_kind! {
+    /// pem/global-settings/analytics/logging/hsl.
+    ///
+    /// Kind `pem/global-settings/analytics/logging/hsl`. Access: read.
+    GlobalSettingsAnalyticsLoggingHsl, "pem/global-settings/analytics/logging/hsl", Read
+}
+
+impl<'v> GlobalSettingsAnalyticsLoggingHsl<'v> {
+    /// endpoint-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn endpoint_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("endpoint-id")
     }
 }
 
@@ -396,6 +557,114 @@ impl<'v> GlobalSettingsSubscriberActivityLog<'v> {
     pub fn static_subscriber_ids(&self) -> Result<Links<'v, Subscriber<'v>>, Error> {
         self.0.links("static-subscriber-ids")
     }
+
+    /// dynamic-subscriber-ids.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn dynamic_subscriber_ids(
+        &self,
+    ) -> Result<BTreeMap<&'v str, GlobalSettingsSubscriberActivityLogDynamicSubscriberId<'v>>, Error>
+    {
+        self.0.block_map("dynamic-subscriber-ids")
+    }
+
+    /// subscriber-ip-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscriber_ip_addresses(
+        &self,
+    ) -> Result<BTreeMap<&'v str, GlobalSettingsSubscriberActivityLogSubscriberIpAddress<'v>>, Error>
+    {
+        self.0.block_map("subscriber-ip-addresses")
+    }
+}
+
+read_kind! {
+    /// pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids.
+    ///
+    /// Kind `pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids`. Access: read.
+    GlobalSettingsSubscriberActivityLogDynamicSubscriberId, "pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids", Read
+}
+
+impl<'v> GlobalSettingsSubscriberActivityLogDynamicSubscriberId<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// globals.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn globals(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("globals")
+    }
+}
+
+read_kind! {
+    /// pem/global-settings/subscriber-activity-log/subscriber-ip-addresses.
+    ///
+    /// Kind `pem/global-settings/subscriber-activity-log/subscriber-ip-addresses`. Access: read.
+    GlobalSettingsSubscriberActivityLogSubscriberIpAddress, "pem/global-settings/subscriber-activity-log/subscriber-ip-addresses", Read
+}
+
+impl<'v> GlobalSettingsSubscriberActivityLogSubscriberIpAddress<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// description.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("description")
+    }
+
+    /// globals.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn globals(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("globals")
+    }
 }
 
 read_kind! {
@@ -526,6 +795,57 @@ impl<'v> Irule<'v> {
     /// The source does not give it, or the load did not read it.
     pub fn when(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("when")
+    }
+
+    /// metadata.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata(&self) -> Result<Option<IruleMetadata<'v>>, Error> {
+        self.0.block("metadata")
+    }
+}
+
+read_kind! {
+    /// pem/irule/metadata.
+    ///
+    /// Kind `pem/irule/metadata`. Access: read.
+    IruleMetadata, "pem/irule/metadata", Read
+}
+
+impl<'v> IruleMetadata<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// persist. Default: `true`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn persist(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("persist")
+    }
+
+    /// value.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value")
     }
 }
 
@@ -851,6 +1171,267 @@ impl<'v> PolicyRule<'v> {
     pub fn flow_info_filters(&self) -> BTreeMap<&'v str, PolicyRuleFlowInfoFilter<'v>> {
         self.0.parts()
     }
+
+    /// dtos-tethering.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn dtos_tethering(&self) -> Result<Option<PolicyRuleDtosTethering<'v>>, Error> {
+        self.0.block("dtos-tethering")
+    }
+
+    /// forwarding.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn forwarding(&self) -> Result<Option<PolicyRuleForwarding<'v>>, Error> {
+        self.0.block("forwarding")
+    }
+
+    /// http-redirect.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn http_redirect(&self) -> Result<Option<PolicyRuleHttpRedirect<'v>>, Error> {
+        self.0.block("http-redirect")
+    }
+
+    /// insert-content.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn insert_content(&self) -> Result<Option<PolicyRuleInsertContent<'v>>, Error> {
+        self.0.block("insert-content")
+    }
+
+    /// modify-http-hdr.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn modify_http_hdr(&self) -> Result<Option<PolicyRuleModifyHttpHdr<'v>>, Error> {
+        self.0.block("modify-http-hdr")
+    }
+
+    /// qoe-reporting.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn qoe_reporting(&self) -> Result<Option<PolicyRuleQoeReporting<'v>>, Error> {
+        self.0.block("qoe-reporting")
+    }
+
+    /// quota.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn quota(&self) -> Result<Option<PolicyRuleQuota<'v>>, Error> {
+        self.0.block("quota")
+    }
+
+    /// ran-congestion.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ran_congestion(&self) -> Result<Option<PolicyRuleRanCongestion<'v>>, Error> {
+        self.0.block("ran-congestion")
+    }
+
+    /// reporting.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn reporting(&self) -> Result<Option<PolicyRuleReporting<'v>>, Error> {
+        self.0.block("reporting")
+    }
+
+    /// classification-filters.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn classification_filters(
+        &self,
+    ) -> Result<BTreeMap<&'v str, PolicyRuleClassificationFilter<'v>>, Error> {
+        self.0.block_map("classification-filters")
+    }
+
+    /// url-categorization-filters.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn url_categorization_filters(
+        &self,
+    ) -> Result<BTreeMap<&'v str, PolicyRuleUrlCategorizationFilter<'v>>, Error> {
+        self.0.block_map("url-categorization-filters")
+    }
+
+    /// sfc-action.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sfc_action(&self) -> Result<Option<PolicyRuleSfcAction<'v>>, Error> {
+        self.0.block("sfc-action")
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/classification-filters.
+    ///
+    /// Kind `pem/policy/rules/classification-filters`. Access: read.
+    PolicyRuleClassificationFilter, "pem/policy/rules/classification-filters", Read
+}
+
+impl<'v> PolicyRuleClassificationFilter<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// application.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn application(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("application")
+    }
+
+    /// category.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn category(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("category")
+    }
+
+    /// operation. Default: `match`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn operation(&self) -> Result<Option<PolicyRuleClassificationFilterOperation>, Error> {
+        self.0.word("operation")
+    }
+}
+
+words! {
+    /// The words of `operation` of `pem/policy/rules/classification-filters`.
+    PolicyRuleClassificationFilterOperation {
+        Match = "match",
+        Nomatch = "nomatch",
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/dtos-tethering.
+    ///
+    /// Kind `pem/policy/rules/dtos-tethering`. Access: read.
+    PolicyRuleDtosTethering, "pem/policy/rules/dtos-tethering", Read
+}
+
+impl<'v> PolicyRuleDtosTethering<'v> {
+    /// dtos-detect. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn dtos_detect(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("dtos-detect")
+    }
+
+    /// tethering-detect. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tethering_detect(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("tethering-detect")
+    }
+
+    /// report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn report(&self) -> Result<Option<PolicyRuleDtosTetheringReport<'v>>, Error> {
+        self.0.block("report")
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/dtos-tethering/report.
+    ///
+    /// Kind `pem/policy/rules/dtos-tethering/report`. Access: read.
+    PolicyRuleDtosTetheringReport, "pem/policy/rules/dtos-tethering/report", Read
+}
+
+impl<'v> PolicyRuleDtosTetheringReport<'v> {
+    /// dest.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn dest(&self) -> Result<Option<PolicyRuleDtosTetheringReportDest<'v>>, Error> {
+        self.0.block("dest")
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/dtos-tethering/report/dest.
+    ///
+    /// Kind `pem/policy/rules/dtos-tethering/report/dest`. Access: read.
+    PolicyRuleDtosTetheringReportDest, "pem/policy/rules/dtos-tethering/report/dest", Read
+}
+
+impl<'v> PolicyRuleDtosTetheringReportDest<'v> {
+    /// hsl.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn hsl(&self) -> Result<Option<PolicyRuleDtosTetheringReportDestHsl<'v>>, Error> {
+        self.0.block("hsl")
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/dtos-tethering/report/dest/hsl.
+    ///
+    /// Kind `pem/policy/rules/dtos-tethering/report/dest/hsl`. Access: read.
+    PolicyRuleDtosTetheringReportDestHsl, "pem/policy/rules/dtos-tethering/report/dest/hsl", Read
+}
+
+impl<'v> PolicyRuleDtosTetheringReportDestHsl<'v> {
+    /// format-script.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format_script(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("format-script")
+    }
+
+    /// publisher.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn publisher(&self) -> Result<Option<super::sys::LogConfigPublisher<'v>>, Error> {
+        self.0.link("publisher")
+    }
+
+    /// The full path of the target of [`publisher`](Self::publisher), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn publisher_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("publisher")
+    }
 }
 
 read_kind! {
@@ -999,6 +1580,828 @@ words! {
         Tcp = "tcp",
         Udp = "udp",
         Any = "any",
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/forwarding.
+    ///
+    /// Kind `pem/policy/rules/forwarding`. Access: read.
+    PolicyRuleForwarding, "pem/policy/rules/forwarding", Read
+}
+
+impl<'v> PolicyRuleForwarding<'v> {
+    /// endpoint.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn endpoint(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("endpoint")
+    }
+
+    /// fallback-action. Default: `drop`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn fallback_action(&self) -> Result<Option<PolicyRuleForwardingFallbackAction>, Error> {
+        self.0.word("fallback-action")
+    }
+
+    /// icap-type. Default: `none`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn icap_type(&self) -> Result<Option<PolicyRuleForwardingIcapType>, Error> {
+        self.0.word("icap-type")
+    }
+
+    /// internal-virtual.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn internal_virtual(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("internal-virtual")
+    }
+
+    /// type. Default: `none`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<PolicyRuleForwardingType>, Error> {
+        self.0.word("type")
+    }
+}
+
+words! {
+    /// The words of `fallback-action` of `pem/policy/rules/forwarding`.
+    PolicyRuleForwardingFallbackAction {
+        Drop = "drop",
+        Continue = "continue",
+    }
+}
+
+words! {
+    /// The words of `icap-type` of `pem/policy/rules/forwarding`.
+    PolicyRuleForwardingIcapType {
+        Request = "request",
+        Response = "response",
+        Both = "both",
+        None = "none",
+    }
+}
+
+words! {
+    /// The words of `type` of `pem/policy/rules/forwarding`.
+    PolicyRuleForwardingType {
+        Icap = "icap",
+        Pool = "pool",
+        RouteToNetwork = "route-to-network",
+        None = "none",
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/http-redirect.
+    ///
+    /// Kind `pem/policy/rules/http-redirect`. Access: read.
+    PolicyRuleHttpRedirect, "pem/policy/rules/http-redirect", Read
+}
+
+impl<'v> PolicyRuleHttpRedirect<'v> {
+    /// fallback-action. Default: `drop`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn fallback_action(&self) -> Result<Option<PolicyRuleHttpRedirectFallbackAction>, Error> {
+        self.0.word("fallback-action")
+    }
+
+    /// redirect-url.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn redirect_url(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("redirect-url")
+    }
+}
+
+words! {
+    /// The words of `fallback-action` of `pem/policy/rules/http-redirect`.
+    PolicyRuleHttpRedirectFallbackAction {
+        Drop = "drop",
+        Continue = "continue",
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/insert-content.
+    ///
+    /// Kind `pem/policy/rules/insert-content`. Access: read.
+    PolicyRuleInsertContent, "pem/policy/rules/insert-content", Read
+}
+
+impl<'v> PolicyRuleInsertContent<'v> {
+    /// duration.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn duration(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("duration")
+    }
+
+    /// frequency. Default: `always`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<PolicyRuleInsertContentFrequency>, Error> {
+        self.0.word("frequency")
+    }
+
+    /// position. Default: `append`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn position(&self) -> Result<Option<PolicyRuleInsertContentPosition>, Error> {
+        self.0.word("position")
+    }
+
+    /// tag-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tag_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("tag-name")
+    }
+
+    /// value-content.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value_content(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value-content")
+    }
+
+    /// value-type. Default: `string`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value-type")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `pem/policy/rules/insert-content`.
+    PolicyRuleInsertContentFrequency {
+        Always = "always",
+        Once = "once",
+        OnceEvery = "once-every",
+    }
+}
+
+words! {
+    /// The words of `position` of `pem/policy/rules/insert-content`.
+    PolicyRuleInsertContentPosition {
+        Append = "append",
+        Prepend = "prepend",
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/modify-http-hdr.
+    ///
+    /// Kind `pem/policy/rules/modify-http-hdr`. Access: read.
+    PolicyRuleModifyHttpHdr, "pem/policy/rules/modify-http-hdr", Read
+}
+
+impl<'v> PolicyRuleModifyHttpHdr<'v> {
+    /// name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn name_value(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("name")
+    }
+
+    /// operation. Default: `none`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn operation(&self) -> Result<Option<PolicyRuleModifyHttpHdrOperation>, Error> {
+        self.0.word("operation")
+    }
+
+    /// value-content.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value_content(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value-content")
+    }
+
+    /// value-type. Default: `string`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn value_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("value-type")
+    }
+}
+
+words! {
+    /// The words of `operation` of `pem/policy/rules/modify-http-hdr`.
+    PolicyRuleModifyHttpHdrOperation {
+        Insert = "insert",
+        None = "none",
+        Remove = "remove",
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/qoe-reporting.
+    ///
+    /// Kind `pem/policy/rules/qoe-reporting`. Access: read.
+    PolicyRuleQoeReporting, "pem/policy/rules/qoe-reporting", Read
+}
+
+impl<'v> PolicyRuleQoeReporting<'v> {
+    /// dest.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn dest(&self) -> Result<Option<PolicyRuleQoeReportingDest<'v>>, Error> {
+        self.0.block("dest")
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/qoe-reporting/dest.
+    ///
+    /// Kind `pem/policy/rules/qoe-reporting/dest`. Access: read.
+    PolicyRuleQoeReportingDest, "pem/policy/rules/qoe-reporting/dest", Read
+}
+
+impl<'v> PolicyRuleQoeReportingDest<'v> {
+    /// hsl.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn hsl(&self) -> Result<Option<PolicyRuleQoeReportingDestHsl<'v>>, Error> {
+        self.0.block("hsl")
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/qoe-reporting/dest/hsl.
+    ///
+    /// Kind `pem/policy/rules/qoe-reporting/dest/hsl`. Access: read.
+    PolicyRuleQoeReportingDestHsl, "pem/policy/rules/qoe-reporting/dest/hsl", Read
+}
+
+impl<'v> PolicyRuleQoeReportingDestHsl<'v> {
+    /// format-script.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format_script(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("format-script")
+    }
+
+    /// publisher.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn publisher(&self) -> Result<Option<super::sys::LogConfigPublisher<'v>>, Error> {
+        self.0.link("publisher")
+    }
+
+    /// The full path of the target of [`publisher`](Self::publisher), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn publisher_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("publisher")
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/quota.
+    ///
+    /// Kind `pem/policy/rules/quota`. Access: read.
+    PolicyRuleQuota, "pem/policy/rules/quota", Read
+}
+
+impl<'v> PolicyRuleQuota<'v> {
+    /// rating-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn rating_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("rating-group")
+    }
+
+    /// reporting-level. Default: `rating-group`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn reporting_level(&self) -> Result<Option<PolicyRuleQuotaReportingLevel>, Error> {
+        self.0.word("reporting-level")
+    }
+}
+
+words! {
+    /// The words of `reporting-level` of `pem/policy/rules/quota`.
+    PolicyRuleQuotaReportingLevel {
+        RatingGroup = "rating-group",
+        ServiceId = "service-id",
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/ran-congestion.
+    ///
+    /// Kind `pem/policy/rules/ran-congestion`. Access: read.
+    PolicyRuleRanCongestion, "pem/policy/rules/ran-congestion", Read
+}
+
+impl<'v> PolicyRuleRanCongestion<'v> {
+    /// detect. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn detect(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("detect")
+    }
+
+    /// lowerthreshold-bw. Default: `1000`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn lowerthreshold_bw(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("lowerthreshold-bw")
+    }
+
+    /// report.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn report(&self) -> Result<Option<PolicyRuleRanCongestionReport<'v>>, Error> {
+        self.0.block("report")
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/ran-congestion/report.
+    ///
+    /// Kind `pem/policy/rules/ran-congestion/report`. Access: read.
+    PolicyRuleRanCongestionReport, "pem/policy/rules/ran-congestion/report", Read
+}
+
+impl<'v> PolicyRuleRanCongestionReport<'v> {
+    /// dest.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn dest(&self) -> Result<Option<PolicyRuleRanCongestionReportDest<'v>>, Error> {
+        self.0.block("dest")
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/ran-congestion/report/dest.
+    ///
+    /// Kind `pem/policy/rules/ran-congestion/report/dest`. Access: read.
+    PolicyRuleRanCongestionReportDest, "pem/policy/rules/ran-congestion/report/dest", Read
+}
+
+impl<'v> PolicyRuleRanCongestionReportDest<'v> {
+    /// hsl.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn hsl(&self) -> Result<Option<PolicyRuleRanCongestionReportDestHsl<'v>>, Error> {
+        self.0.block("hsl")
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/ran-congestion/report/dest/hsl.
+    ///
+    /// Kind `pem/policy/rules/ran-congestion/report/dest/hsl`. Access: read.
+    PolicyRuleRanCongestionReportDestHsl, "pem/policy/rules/ran-congestion/report/dest/hsl", Read
+}
+
+impl<'v> PolicyRuleRanCongestionReportDestHsl<'v> {
+    /// format-script.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format_script(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("format-script")
+    }
+
+    /// publisher.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn publisher(&self) -> Result<Option<super::sys::LogConfigPublisher<'v>>, Error> {
+        self.0.link("publisher")
+    }
+
+    /// The full path of the target of [`publisher`](Self::publisher), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn publisher_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("publisher")
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/reporting.
+    ///
+    /// Kind `pem/policy/rules/reporting`. Access: read.
+    PolicyRuleReporting, "pem/policy/rules/reporting", Read
+}
+
+impl<'v> PolicyRuleReporting<'v> {
+    /// granularity. Default: `session`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn granularity(&self) -> Result<Option<PolicyRuleReportingGranularity>, Error> {
+        self.0.word("granularity")
+    }
+
+    /// interval.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn interval(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("interval")
+    }
+
+    /// dest.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn dest(&self) -> Result<Option<PolicyRuleReportingDest<'v>>, Error> {
+        self.0.block("dest")
+    }
+
+    /// transaction.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn transaction(&self) -> Result<Option<PolicyRuleReportingTransaction<'v>>, Error> {
+        self.0.block("transaction")
+    }
+
+    /// volume.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn volume(&self) -> Result<BTreeMap<&'v str, PolicyRuleReportingVolume<'v>>, Error> {
+        self.0.block_map("volume")
+    }
+}
+
+words! {
+    /// The words of `granularity` of `pem/policy/rules/reporting`.
+    PolicyRuleReportingGranularity {
+        Flow = "flow",
+        Session = "session",
+        TransactionObject = "transaction",
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/reporting/dest.
+    ///
+    /// Kind `pem/policy/rules/reporting/dest`. Access: read.
+    PolicyRuleReportingDest, "pem/policy/rules/reporting/dest", Read
+}
+
+impl<'v> PolicyRuleReportingDest<'v> {
+    /// gx.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn gx(&self) -> Result<Option<PolicyRuleReportingDestGx<'v>>, Error> {
+        self.0.block("gx")
+    }
+
+    /// hsl.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn hsl(&self) -> Result<Option<PolicyRuleReportingDestHsl<'v>>, Error> {
+        self.0.block("hsl")
+    }
+
+    /// radius-accounting.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn radius_accounting(
+        &self,
+    ) -> Result<Option<PolicyRuleReportingDestRadiusAccounting<'v>>, Error> {
+        self.0.block("radius-accounting")
+    }
+
+    /// sd.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn sd(&self) -> Result<Option<PolicyRuleReportingDestSd<'v>>, Error> {
+        self.0.block("sd")
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/reporting/dest/gx.
+    ///
+    /// Kind `pem/policy/rules/reporting/dest/gx`. Access: read.
+    PolicyRuleReportingDestGx, "pem/policy/rules/reporting/dest/gx", Read
+}
+
+impl<'v> PolicyRuleReportingDestGx<'v> {
+    /// application-reporting. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn application_reporting(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("application-reporting")
+    }
+
+    /// monitoring-key.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn monitoring_key(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("monitoring-key")
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/reporting/dest/hsl.
+    ///
+    /// Kind `pem/policy/rules/reporting/dest/hsl`. Access: read.
+    PolicyRuleReportingDestHsl, "pem/policy/rules/reporting/dest/hsl", Read
+}
+
+impl<'v> PolicyRuleReportingDestHsl<'v> {
+    /// flow-reporting-fields.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn flow_reporting_fields(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("flow-reporting-fields")
+    }
+
+    /// format-script.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format_script(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("format-script")
+    }
+
+    /// publisher.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn publisher(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("publisher")
+    }
+
+    /// session-reporting-fields.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn session_reporting_fields(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("session-reporting-fields")
+    }
+
+    /// transaction-reporting-fields.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn transaction_reporting_fields(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("transaction-reporting-fields")
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/reporting/dest/radius-accounting.
+    ///
+    /// Kind `pem/policy/rules/reporting/dest/radius-accounting`. Access: read.
+    PolicyRuleReportingDestRadiusAccounting, "pem/policy/rules/reporting/dest/radius-accounting", Read
+}
+
+impl<'v> PolicyRuleReportingDestRadiusAccounting<'v> {
+    /// radius-aaa-virtual.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn radius_aaa_virtual(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("radius-aaa-virtual")
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/reporting/dest/sd.
+    ///
+    /// Kind `pem/policy/rules/reporting/dest/sd`. Access: read.
+    PolicyRuleReportingDestSd, "pem/policy/rules/reporting/dest/sd", Read
+}
+
+impl<'v> PolicyRuleReportingDestSd<'v> {
+    /// application-reporting. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn application_reporting(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("application-reporting")
+    }
+
+    /// monitoring-key.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn monitoring_key(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("monitoring-key")
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/reporting/transaction.
+    ///
+    /// Kind `pem/policy/rules/reporting/transaction`. Access: read.
+    PolicyRuleReportingTransaction, "pem/policy/rules/reporting/transaction", Read
+}
+
+impl<'v> PolicyRuleReportingTransaction<'v> {
+    /// http.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn http(&self) -> Result<Option<PolicyRuleReportingTransactionHttp<'v>>, Error> {
+        self.0.block("http")
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/reporting/transaction/http.
+    ///
+    /// Kind `pem/policy/rules/reporting/transaction/http`. Access: read.
+    PolicyRuleReportingTransactionHttp, "pem/policy/rules/reporting/transaction/http", Read
+}
+
+impl PolicyRuleReportingTransactionHttp<'_> {
+    /// hostname-len. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn hostname_len(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("hostname-len")
+    }
+
+    /// uri-len. Default: `256`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn uri_len(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("uri-len")
+    }
+
+    /// user-agent-len. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn user_agent_len(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("user-agent-len")
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/reporting/volume.
+    ///
+    /// Kind `pem/policy/rules/reporting/volume`. Access: read.
+    PolicyRuleReportingVolume, "pem/policy/rules/reporting/volume", Read
+}
+
+impl PolicyRuleReportingVolume<'_> {
+    /// downlink.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn downlink(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("downlink")
+    }
+
+    /// total.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn total(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("total")
+    }
+
+    /// uplink.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn uplink(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("uplink")
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/sfc-action.
+    ///
+    /// Kind `pem/policy/rules/sfc-action`. Access: read.
+    PolicyRuleSfcAction, "pem/policy/rules/sfc-action", Read
+}
+
+impl<'v> PolicyRuleSfcAction<'v> {
+    /// metadata-template.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn metadata_template(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("metadata-template")
+    }
+
+    /// path-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn path_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("path-name")
+    }
+}
+
+read_kind! {
+    /// pem/policy/rules/url-categorization-filters.
+    ///
+    /// Kind `pem/policy/rules/url-categorization-filters`. Access: read.
+    PolicyRuleUrlCategorizationFilter, "pem/policy/rules/url-categorization-filters", Read
+}
+
+impl<'v> PolicyRuleUrlCategorizationFilter<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// operation. Default: `match`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn operation(&self) -> Result<Option<PolicyRuleUrlCategorizationFilterOperation>, Error> {
+        self.0.word("operation")
+    }
+
+    /// url-category.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn url_category(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("url-category")
+    }
+
+    /// category.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn category(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("category")
+    }
+}
+
+words! {
+    /// The words of `operation` of `pem/policy/rules/url-categorization-filters`.
+    PolicyRuleUrlCategorizationFilterOperation {
+        Match = "match",
+        Nomatch = "nomatch",
     }
 }
 
@@ -1157,6 +2560,16 @@ impl<'v> ProfileDiameterEndpoint<'v> {
     pub fn sd_session_id_prefix(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("sd-session-id-prefix")
     }
+
+    /// fatal-grace-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn fatal_grace_time(
+        &self,
+    ) -> Result<Option<ProfileDiameterEndpointFatalGraceTime<'v>>, Error> {
+        self.0.block("fatal-grace-time")
+    }
 }
 
 words! {
@@ -1165,6 +2578,31 @@ words! {
         Gx = "Gx",
         Gy = "Gy",
         Sd = "Sd",
+    }
+}
+
+read_kind! {
+    /// pem/profile/diameter-endpoint/fatal-grace-time.
+    ///
+    /// Kind `pem/profile/diameter-endpoint/fatal-grace-time`. Access: read.
+    ProfileDiameterEndpointFatalGraceTime, "pem/profile/diameter-endpoint/fatal-grace-time", Read
+}
+
+impl ProfileDiameterEndpointFatalGraceTime<'_> {
+    /// enabled. Default: `yes`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// time. Default: `500`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("time")
     }
 }
 
@@ -1474,6 +2912,51 @@ impl<'v> ProfileSubscriberMgmt<'v> {
     pub fn sess_creation_from_server_side(&self) -> Result<Option<bool>, Error> {
         self.0.flag("sess-creation-from-server-side")
     }
+
+    /// dhcp-lease-query.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn dhcp_lease_query(
+        &self,
+    ) -> Result<Option<ProfileSubscriberMgmtDhcpLeaseQuery<'v>>, Error> {
+        self.0.block("dhcp-lease-query")
+    }
+}
+
+read_kind! {
+    /// pem/profile/subscriber-mgmt/dhcp-lease-query.
+    ///
+    /// Kind `pem/profile/subscriber-mgmt/dhcp-lease-query`. Access: read.
+    ProfileSubscriberMgmtDhcpLeaseQuery, "pem/profile/subscriber-mgmt/dhcp-lease-query", Read
+}
+
+impl<'v> ProfileSubscriberMgmtDhcpLeaseQuery<'v> {
+    /// enabled.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enabled(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("enabled")
+    }
+
+    /// vs-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-ltm")]
+    pub fn vs_name(&self) -> Result<Option<super::ltm::Virtual<'v>>, Error> {
+        self.0.link("vs-name")
+    }
+
+    /// The full path of the target of [`vs_name`](Self::vs_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn vs_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("vs-name")
+    }
 }
 
 read_kind! {
@@ -1645,6 +3128,219 @@ impl<'v> ProtocolProfileGx<'v> {
     pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
+
+    /// subscriber-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscriber_id(&self) -> Result<Option<ProtocolProfileGxSubscriberId<'v>>, Error> {
+        self.0.block("subscriber-id")
+    }
+
+    /// messages.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn messages(&self) -> Result<BTreeMap<&'v str, ProtocolProfileGxMessage<'v>>, Error> {
+        self.0.block_map("messages")
+    }
+}
+
+read_kind! {
+    /// pem/protocol/profile/gx/messages.
+    ///
+    /// Kind `pem/protocol/profile/gx/messages`. Access: read.
+    ProtocolProfileGxMessage, "pem/protocol/profile/gx/messages", Read
+}
+
+impl<'v> ProtocolProfileGxMessage<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// direction. Default: `any`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn direction(&self) -> Result<Option<ProtocolProfileGxMessageDirection>, Error> {
+        self.0.word("direction")
+    }
+
+    /// message-type. Default: `ccr-i`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn message_type(&self) -> Result<Option<ProtocolProfileGxMessageMessageType>, Error> {
+        self.0.word("message-type")
+    }
+
+    /// avps.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn avps(&self) -> Result<BTreeMap<&'v str, ProtocolProfileGxMessageAvp<'v>>, Error> {
+        self.0.block_map("avps")
+    }
+}
+
+words! {
+    /// The words of `direction` of `pem/protocol/profile/gx/messages`.
+    ProtocolProfileGxMessageDirection {
+        Any = "any",
+        In = "in",
+        Out = "out",
+    }
+}
+
+words! {
+    /// The words of `message-type` of `pem/protocol/profile/gx/messages`.
+    ProtocolProfileGxMessageMessageType {
+        CcrI = "ccr-i",
+        CcaI = "cca-i",
+        CcrU = "ccr-u",
+        CcaU = "cca-u",
+        CcrT = "ccr-t",
+        Rar = "rar",
+        Raa = "raa",
+    }
+}
+
+read_kind! {
+    /// pem/protocol/profile/gx/messages/avps.
+    ///
+    /// Kind `pem/protocol/profile/gx/messages/avps`. Access: read.
+    ProtocolProfileGxMessageAvp, "pem/protocol/profile/gx/messages/avps", Read
+}
+
+impl<'v> ProtocolProfileGxMessageAvp<'v> {
+    /// default.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn default(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("default")
+    }
+
+    /// diameter-avp.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn diameter_avp(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("diameter-avp")
+    }
+
+    /// flag-mandatory.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn flag_mandatory(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("flag-mandatory")
+    }
+
+    /// flag-protected.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn flag_protected(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("flag-protected")
+    }
+
+    /// flag-vendor-specific.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn flag_vendor_specific(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("flag-vendor-specific")
+    }
+
+    /// interim-message-include.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn interim_message_include(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("interim-message-include")
+    }
+
+    /// parent-label.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn parent_label(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("parent-label")
+    }
+
+    /// reporting-message-include.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn reporting_message_include(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("reporting-message-include")
+    }
+
+    /// subscriber-attr.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscriber_attr(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("subscriber-attr")
+    }
+}
+
+read_kind! {
+    /// pem/protocol/profile/gx/subscriber-id.
+    ///
+    /// Kind `pem/protocol/profile/gx/subscriber-id`. Access: read.
+    ProtocolProfileGxSubscriberId, "pem/protocol/profile/gx/subscriber-id", Read
+}
+
+impl<'v> ProtocolProfileGxSubscriberId<'v> {
+    /// avp.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn avp(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("avp")
+    }
+
+    /// type. Default: `e164`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_(&self) -> Result<Option<ProtocolProfileGxSubscriberIdType>, Error> {
+        self.0.word("type")
+    }
+
+    /// type-avp.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn type_avp(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("type-avp")
+    }
+}
+
+words! {
+    /// The words of `type` of `pem/protocol/profile/gx/subscriber-id`.
+    ProtocolProfileGxSubscriberIdType {
+        E164 = "e164",
+        Imsi = "imsi",
+        Nai = "nai",
+        Private = "private",
+    }
 }
 
 read_kind! {
@@ -1708,6 +3404,24 @@ impl<'v> ProtocolProfileRadius<'v> {
     ) -> Result<Option<ProtocolProfileRadiusSubscriberIdType>, Error> {
         self.0.word("subscriber-id-type")
     }
+
+    /// messages.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn messages(&self) -> Result<BTreeMap<&'v str, ProtocolProfileRadiusMessage<'v>>, Error> {
+        self.0.block_map("messages")
+    }
+
+    /// subscriber-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscriber_id(
+        &self,
+    ) -> Result<BTreeMap<&'v str, ProtocolProfileRadiusSubscriberId<'v>>, Error> {
+        self.0.block_map("subscriber-id")
+    }
 }
 
 words! {
@@ -1717,6 +3431,183 @@ words! {
         Imsi = "imsi",
         Nai = "nai",
         Private = "private",
+    }
+}
+
+read_kind! {
+    /// pem/protocol/profile/radius/messages.
+    ///
+    /// Kind `pem/protocol/profile/radius/messages`. Access: read.
+    ProtocolProfileRadiusMessage, "pem/protocol/profile/radius/messages", Read
+}
+
+impl<'v> ProtocolProfileRadiusMessage<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// direction. Default: `any`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn direction(&self) -> Result<Option<ProtocolProfileRadiusMessageDirection>, Error> {
+        self.0.word("direction")
+    }
+
+    /// message-type. Default: `acct-req-start`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn message_type(&self) -> Result<Option<ProtocolProfileRadiusMessageMessageType>, Error> {
+        self.0.word("message-type")
+    }
+
+    /// avps.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn avps(&self) -> Result<BTreeMap<&'v str, ProtocolProfileRadiusMessageAvp<'v>>, Error> {
+        self.0.block_map("avps")
+    }
+}
+
+words! {
+    /// The words of `direction` of `pem/protocol/profile/radius/messages`.
+    ProtocolProfileRadiusMessageDirection {
+        Any = "any",
+        In = "in",
+        Out = "out",
+    }
+}
+
+words! {
+    /// The words of `message-type` of `pem/protocol/profile/radius/messages`.
+    ProtocolProfileRadiusMessageMessageType {
+        AcctReqStart = "acct-req-start",
+        AcctReqStop = "acct-req-stop",
+        AcctReqInterimUpdate = "acct-req-interim-update",
+    }
+}
+
+read_kind! {
+    /// pem/protocol/profile/radius/messages/avps.
+    ///
+    /// Kind `pem/protocol/profile/radius/messages/avps`. Access: read.
+    ProtocolProfileRadiusMessageAvp, "pem/protocol/profile/radius/messages/avps", Read
+}
+
+impl<'v> ProtocolProfileRadiusMessageAvp<'v> {
+    /// default.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn default(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("default")
+    }
+
+    /// ingress-op.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn ingress_op(&self) -> Result<Option<ProtocolProfileRadiusMessageAvpIngressOp>, Error> {
+        self.0.word("ingress-op")
+    }
+
+    /// radius-avp.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn radius_avp(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("radius-avp")
+    }
+
+    /// subscriber-attr.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn subscriber_attr(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("subscriber-attr")
+    }
+}
+
+words! {
+    /// The words of `ingress-op` of `pem/protocol/profile/radius/messages/avps`.
+    ProtocolProfileRadiusMessageAvpIngressOp {
+        Import = "import",
+        None = "none",
+    }
+}
+
+read_kind! {
+    /// pem/protocol/profile/radius/subscriber-id.
+    ///
+    /// Kind `pem/protocol/profile/radius/subscriber-id`. Access: read.
+    ProtocolProfileRadiusSubscriberId, "pem/protocol/profile/radius/subscriber-id", Read
+}
+
+impl<'v> ProtocolProfileRadiusSubscriberId<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// order.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("order")
+    }
+
+    /// prefix.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn prefix(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("prefix")
+    }
+
+    /// radius-avp.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn radius_avp(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("radius-avp")
+    }
+
+    /// suffix.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn suffix(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("suffix")
     }
 }
 
@@ -1953,6 +3844,24 @@ impl<'v> QuotaMgmtRatingGroup<'v> {
     ) -> Result<Option<QuotaMgmtRatingGroupDefaultBreachAction>, Error> {
         self.0.word("default-breach-action")
     }
+
+    /// default-quota.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn default_quota(&self) -> Result<Option<QuotaMgmtRatingGroupDefaultQuota<'v>>, Error> {
+        self.0.block("default-quota")
+    }
+
+    /// initial-quota-request.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn initial_quota_request(
+        &self,
+    ) -> Result<Option<QuotaMgmtRatingGroupInitialQuotaRequest<'v>>, Error> {
+        self.0.block("initial-quota-request")
+    }
 }
 
 words! {
@@ -1961,6 +3870,169 @@ words! {
         Terminate = "terminate",
         Allow = "allow",
         Redirect = "redirect",
+    }
+}
+
+read_kind! {
+    /// pem/quota-mgmt/rating-group/default-quota.
+    ///
+    /// Kind `pem/quota-mgmt/rating-group/default-quota`. Access: read.
+    QuotaMgmtRatingGroupDefaultQuota, "pem/quota-mgmt/rating-group/default-quota", Read
+}
+
+impl<'v> QuotaMgmtRatingGroupDefaultQuota<'v> {
+    /// interval.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn interval(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("interval")
+    }
+
+    /// time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time(
+        &self,
+    ) -> Result<BTreeMap<&'v str, QuotaMgmtRatingGroupDefaultQuotaTime<'v>>, Error> {
+        self.0.block_map("time")
+    }
+
+    /// volume.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn volume(
+        &self,
+    ) -> Result<BTreeMap<&'v str, QuotaMgmtRatingGroupDefaultQuotaVolume<'v>>, Error> {
+        self.0.block_map("volume")
+    }
+}
+
+read_kind! {
+    /// pem/quota-mgmt/rating-group/default-quota/time.
+    ///
+    /// Kind `pem/quota-mgmt/rating-group/default-quota/time`. Access: read.
+    QuotaMgmtRatingGroupDefaultQuotaTime, "pem/quota-mgmt/rating-group/default-quota/time", Read
+}
+
+impl QuotaMgmtRatingGroupDefaultQuotaTime<'_> {
+    /// consumption-time. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn consumption_time(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("consumption-time")
+    }
+
+    /// usage-time. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn usage_time(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("usage-time")
+    }
+}
+
+read_kind! {
+    /// pem/quota-mgmt/rating-group/default-quota/volume.
+    ///
+    /// Kind `pem/quota-mgmt/rating-group/default-quota/volume`. Access: read.
+    QuotaMgmtRatingGroupDefaultQuotaVolume, "pem/quota-mgmt/rating-group/default-quota/volume", Read
+}
+
+impl QuotaMgmtRatingGroupDefaultQuotaVolume<'_> {
+    /// input-octets. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn input_octets(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("input-octets")
+    }
+
+    /// output-octets. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn output_octets(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("output-octets")
+    }
+
+    /// total-octets. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn total_octets(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("total-octets")
+    }
+}
+
+read_kind! {
+    /// pem/quota-mgmt/rating-group/initial-quota-request.
+    ///
+    /// Kind `pem/quota-mgmt/rating-group/initial-quota-request`. Access: read.
+    QuotaMgmtRatingGroupInitialQuotaRequest, "pem/quota-mgmt/rating-group/initial-quota-request", Read
+}
+
+impl<'v> QuotaMgmtRatingGroupInitialQuotaRequest<'v> {
+    /// time. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn time(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("time")
+    }
+
+    /// interval.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn interval(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("interval")
+    }
+
+    /// volume.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn volume(
+        &self,
+    ) -> Result<BTreeMap<&'v str, QuotaMgmtRatingGroupInitialQuotaRequestVolume<'v>>, Error> {
+        self.0.block_map("volume")
+    }
+}
+
+read_kind! {
+    /// pem/quota-mgmt/rating-group/initial-quota-request/volume.
+    ///
+    /// Kind `pem/quota-mgmt/rating-group/initial-quota-request/volume`. Access: read.
+    QuotaMgmtRatingGroupInitialQuotaRequestVolume, "pem/quota-mgmt/rating-group/initial-quota-request/volume", Read
+}
+
+impl QuotaMgmtRatingGroupInitialQuotaRequestVolume<'_> {
+    /// input-octets. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn input_octets(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("input-octets")
+    }
+
+    /// output-octets. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn output_octets(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("output-octets")
+    }
+
+    /// total-octets. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn total_octets(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("total-octets")
     }
 }
 
@@ -2067,6 +4139,137 @@ impl<'v> ServiceChainEndpoint<'v> {
     /// The source does not give it, or the load did not read this object.
     pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
+    }
+
+    /// service-endpoints.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn service_endpoints(
+        &self,
+    ) -> Result<BTreeMap<&'v str, ServiceChainEndpointServiceEndpoint<'v>>, Error> {
+        self.0.block_map("service-endpoints")
+    }
+}
+
+read_kind! {
+    /// pem/service-chain-endpoint/service-endpoints.
+    ///
+    /// Kind `pem/service-chain-endpoint/service-endpoints`. Access: read.
+    ServiceChainEndpointServiceEndpoint, "pem/service-chain-endpoint/service-endpoints", Read
+}
+
+impl<'v> ServiceChainEndpointServiceEndpoint<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// from-vlan.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn from_vlan(&self) -> Result<Option<Any<'v>>, Error> {
+        self.0.link("from-vlan")
+    }
+
+    /// The full path of the target of [`from_vlan`](Self::from_vlan), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn from_vlan_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("from-vlan")
+    }
+
+    /// order. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn order(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("order")
+    }
+
+    /// service-option. Default: `optional`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn service_option(
+        &self,
+    ) -> Result<Option<ServiceChainEndpointServiceEndpointServiceOption>, Error> {
+        self.0.word("service-option")
+    }
+
+    /// steering-policy.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn steering_policy(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("steering-policy")
+    }
+
+    /// icap-type.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn icap_type(&self) -> Result<Option<ServiceChainEndpointServiceEndpointIcapType>, Error> {
+        self.0.word("icap-type")
+    }
+
+    /// internal-virtual.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn internal_virtual(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("internal-virtual")
+    }
+
+    /// to-endpoint.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn to_endpoint(&self) -> Result<Option<ForwardingEndpoint<'v>>, Error> {
+        self.0.link("to-endpoint")
+    }
+
+    /// The full path of the target of [`to_endpoint`](Self::to_endpoint), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn to_endpoint_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("to-endpoint")
+    }
+}
+
+words! {
+    /// The words of `service-option` of `pem/service-chain-endpoint/service-endpoints`.
+    ServiceChainEndpointServiceEndpointServiceOption {
+        Optional = "optional",
+        Mandatory = "mandatory",
+    }
+}
+
+words! {
+    /// The words of `icap-type` of `pem/service-chain-endpoint/service-endpoints`.
+    ServiceChainEndpointServiceEndpointIcapType {
+        Request = "request",
+        Response = "response",
+        Both = "both",
+        None = "none",
     }
 }
 

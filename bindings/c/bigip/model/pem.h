@@ -45,6 +45,92 @@ bigip_pem_forwarding_endpoint_source_port_from(const char *text) {
         text, bigip_pem_forwarding_endpoint_source_port_words, 3);
 }
 
+/** The words of `fallback` of `pem/forwarding-endpoint/persistence`. */
+typedef enum bigip_pem_forwarding_endpoint_persistence_fallback {
+    BIGIP_PEM_FORWARDING_ENDPOINT_PERSISTENCE_FALLBACK_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_FORWARDING_ENDPOINT_PERSISTENCE_FALLBACK_DESTINATION_IP, /**< `destination-ip` */
+    BIGIP_PEM_FORWARDING_ENDPOINT_PERSISTENCE_FALLBACK_DISABLED,       /**< `disabled` */
+    BIGIP_PEM_FORWARDING_ENDPOINT_PERSISTENCE_FALLBACK_SOURCE_IP,      /**< `source-ip` */
+} bigip_pem_forwarding_endpoint_persistence_fallback;
+
+static const char *const bigip_pem_forwarding_endpoint_persistence_fallback_words[] = {
+    "destination-ip", "disabled", "source-ip"};
+
+/** The word of a value, or NULL for
+ * BIGIP_PEM_FORWARDING_ENDPOINT_PERSISTENCE_FALLBACK_UNRECOGNISED. */
+static inline const char *bigip_pem_forwarding_endpoint_persistence_fallback_text(
+    bigip_pem_forwarding_endpoint_persistence_fallback value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_pem_forwarding_endpoint_persistence_fallback_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_PEM_FORWARDING_ENDPOINT_PERSISTENCE_FALLBACK_UNRECOGNISED. */
+static inline bigip_pem_forwarding_endpoint_persistence_fallback
+bigip_pem_forwarding_endpoint_persistence_fallback_from(const char *text) {
+    return (bigip_pem_forwarding_endpoint_persistence_fallback)bigip_model_word(
+        text, bigip_pem_forwarding_endpoint_persistence_fallback_words, 3);
+}
+
+/** The words of `type` of `pem/forwarding-endpoint/persistence`. */
+typedef enum bigip_pem_forwarding_endpoint_persistence_type {
+    BIGIP_PEM_FORWARDING_ENDPOINT_PERSISTENCE_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_FORWARDING_ENDPOINT_PERSISTENCE_TYPE_DESTINATION_IP, /**< `destination-ip` */
+    BIGIP_PEM_FORWARDING_ENDPOINT_PERSISTENCE_TYPE_DISABLED,       /**< `disabled` */
+    BIGIP_PEM_FORWARDING_ENDPOINT_PERSISTENCE_TYPE_HASH,           /**< `hash` */
+    BIGIP_PEM_FORWARDING_ENDPOINT_PERSISTENCE_TYPE_SOURCE_IP,      /**< `source-ip` */
+} bigip_pem_forwarding_endpoint_persistence_type;
+
+static const char *const bigip_pem_forwarding_endpoint_persistence_type_words[] = {
+    "destination-ip", "disabled", "hash", "source-ip"};
+
+/** The word of a value, or NULL for BIGIP_PEM_FORWARDING_ENDPOINT_PERSISTENCE_TYPE_UNRECOGNISED. */
+static inline const char *bigip_pem_forwarding_endpoint_persistence_type_text(
+    bigip_pem_forwarding_endpoint_persistence_type value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_pem_forwarding_endpoint_persistence_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_PEM_FORWARDING_ENDPOINT_PERSISTENCE_TYPE_UNRECOGNISED. */
+static inline bigip_pem_forwarding_endpoint_persistence_type
+bigip_pem_forwarding_endpoint_persistence_type_from(const char *text) {
+    return (bigip_pem_forwarding_endpoint_persistence_type)bigip_model_word(
+        text, bigip_pem_forwarding_endpoint_persistence_type_words, 4);
+}
+
+/** The words of `source` of `pem/forwarding-endpoint/persistence/hash-settings`. */
+typedef enum bigip_pem_forwarding_endpoint_persistence_hash_settings_source {
+    BIGIP_PEM_FORWARDING_ENDPOINT_PERSISTENCE_HASH_SETTINGS_SOURCE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_FORWARDING_ENDPOINT_PERSISTENCE_HASH_SETTINGS_SOURCE_TCL_SNIPPET, /**< `tcl-snippet`
+                                                                                 */
+    BIGIP_PEM_FORWARDING_ENDPOINT_PERSISTENCE_HASH_SETTINGS_SOURCE_URI,         /**< `uri` */
+} bigip_pem_forwarding_endpoint_persistence_hash_settings_source;
+
+static const char *const bigip_pem_forwarding_endpoint_persistence_hash_settings_source_words[] = {
+    "tcl-snippet", "uri"};
+
+/** The word of a value, or NULL for
+ * BIGIP_PEM_FORWARDING_ENDPOINT_PERSISTENCE_HASH_SETTINGS_SOURCE_UNRECOGNISED. */
+static inline const char *bigip_pem_forwarding_endpoint_persistence_hash_settings_source_text(
+    bigip_pem_forwarding_endpoint_persistence_hash_settings_source value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_pem_forwarding_endpoint_persistence_hash_settings_source_words[(int)value -
+                                                                                      1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_PEM_FORWARDING_ENDPOINT_PERSISTENCE_HASH_SETTINGS_SOURCE_UNRECOGNISED. */
+static inline bigip_pem_forwarding_endpoint_persistence_hash_settings_source
+bigip_pem_forwarding_endpoint_persistence_hash_settings_source_from(const char *text) {
+    return (bigip_pem_forwarding_endpoint_persistence_hash_settings_source)bigip_model_word(
+        text, bigip_pem_forwarding_endpoint_persistence_hash_settings_source_words, 2);
+}
+
 /** The words of `persistence` of `pem/interception-endpoint`. */
 typedef enum bigip_pem_interception_endpoint_persistence {
     BIGIP_PEM_INTERCEPTION_ENDPOINT_PERSISTENCE_UNRECOGNISED =
@@ -70,6 +156,33 @@ static inline bigip_pem_interception_endpoint_persistence
 bigip_pem_interception_endpoint_persistence_from(const char *text) {
     return (bigip_pem_interception_endpoint_persistence)bigip_model_word(
         text, bigip_pem_interception_endpoint_persistence_words, 3);
+}
+
+/** The words of `operation` of `pem/policy/rules/classification-filters`. */
+typedef enum bigip_pem_policy_rule_classification_filter_operation {
+    BIGIP_PEM_POLICY_RULE_CLASSIFICATION_FILTER_OPERATION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_POLICY_RULE_CLASSIFICATION_FILTER_OPERATION_MATCH,   /**< `match` */
+    BIGIP_PEM_POLICY_RULE_CLASSIFICATION_FILTER_OPERATION_NOMATCH, /**< `nomatch` */
+} bigip_pem_policy_rule_classification_filter_operation;
+
+static const char *const bigip_pem_policy_rule_classification_filter_operation_words[] = {
+    "match", "nomatch"};
+
+/** The word of a value, or NULL for
+ * BIGIP_PEM_POLICY_RULE_CLASSIFICATION_FILTER_OPERATION_UNRECOGNISED. */
+static inline const char *bigip_pem_policy_rule_classification_filter_operation_text(
+    bigip_pem_policy_rule_classification_filter_operation value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_pem_policy_rule_classification_filter_operation_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_PEM_POLICY_RULE_CLASSIFICATION_FILTER_OPERATION_UNRECOGNISED. */
+static inline bigip_pem_policy_rule_classification_filter_operation
+bigip_pem_policy_rule_classification_filter_operation_from(const char *text) {
+    return (bigip_pem_policy_rule_classification_filter_operation)bigip_model_word(
+        text, bigip_pem_policy_rule_classification_filter_operation_words, 2);
 }
 
 /** The words of `l2-endpoint` of `pem/policy/rules/flow-info-filters`. */
@@ -153,6 +266,278 @@ bigip_pem_policy_rule_flow_info_filter_proto_from(const char *text) {
         text, bigip_pem_policy_rule_flow_info_filter_proto_words, 3);
 }
 
+/** The words of `fallback-action` of `pem/policy/rules/forwarding`. */
+typedef enum bigip_pem_policy_rule_forwarding_fallback_action {
+    BIGIP_PEM_POLICY_RULE_FORWARDING_FALLBACK_ACTION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_POLICY_RULE_FORWARDING_FALLBACK_ACTION_DROP,     /**< `drop` */
+    BIGIP_PEM_POLICY_RULE_FORWARDING_FALLBACK_ACTION_CONTINUE, /**< `continue` */
+} bigip_pem_policy_rule_forwarding_fallback_action;
+
+static const char *const bigip_pem_policy_rule_forwarding_fallback_action_words[] = {"drop",
+                                                                                     "continue"};
+
+/** The word of a value, or NULL for BIGIP_PEM_POLICY_RULE_FORWARDING_FALLBACK_ACTION_UNRECOGNISED.
+ */
+static inline const char *bigip_pem_policy_rule_forwarding_fallback_action_text(
+    bigip_pem_policy_rule_forwarding_fallback_action value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_pem_policy_rule_forwarding_fallback_action_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_PEM_POLICY_RULE_FORWARDING_FALLBACK_ACTION_UNRECOGNISED. */
+static inline bigip_pem_policy_rule_forwarding_fallback_action
+bigip_pem_policy_rule_forwarding_fallback_action_from(const char *text) {
+    return (bigip_pem_policy_rule_forwarding_fallback_action)bigip_model_word(
+        text, bigip_pem_policy_rule_forwarding_fallback_action_words, 2);
+}
+
+/** The words of `icap-type` of `pem/policy/rules/forwarding`. */
+typedef enum bigip_pem_policy_rule_forwarding_icap_type {
+    BIGIP_PEM_POLICY_RULE_FORWARDING_ICAP_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_POLICY_RULE_FORWARDING_ICAP_TYPE_REQUEST,  /**< `request` */
+    BIGIP_PEM_POLICY_RULE_FORWARDING_ICAP_TYPE_RESPONSE, /**< `response` */
+    BIGIP_PEM_POLICY_RULE_FORWARDING_ICAP_TYPE_BOTH,     /**< `both` */
+    BIGIP_PEM_POLICY_RULE_FORWARDING_ICAP_TYPE_NONE,     /**< `none` */
+} bigip_pem_policy_rule_forwarding_icap_type;
+
+static const char *const bigip_pem_policy_rule_forwarding_icap_type_words[] = {
+    "request", "response", "both", "none"};
+
+/** The word of a value, or NULL for BIGIP_PEM_POLICY_RULE_FORWARDING_ICAP_TYPE_UNRECOGNISED. */
+static inline const char *
+bigip_pem_policy_rule_forwarding_icap_type_text(bigip_pem_policy_rule_forwarding_icap_type value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_pem_policy_rule_forwarding_icap_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_PEM_POLICY_RULE_FORWARDING_ICAP_TYPE_UNRECOGNISED. */
+static inline bigip_pem_policy_rule_forwarding_icap_type
+bigip_pem_policy_rule_forwarding_icap_type_from(const char *text) {
+    return (bigip_pem_policy_rule_forwarding_icap_type)bigip_model_word(
+        text, bigip_pem_policy_rule_forwarding_icap_type_words, 4);
+}
+
+/** The words of `type` of `pem/policy/rules/forwarding`. */
+typedef enum bigip_pem_policy_rule_forwarding_type {
+    BIGIP_PEM_POLICY_RULE_FORWARDING_TYPE_UNRECOGNISED =
+        0,                                      /**< A word that this version does not know. */
+    BIGIP_PEM_POLICY_RULE_FORWARDING_TYPE_ICAP, /**< `icap` */
+    BIGIP_PEM_POLICY_RULE_FORWARDING_TYPE_POOL, /**< `pool` */
+    BIGIP_PEM_POLICY_RULE_FORWARDING_TYPE_ROUTE_TO_NETWORK, /**< `route-to-network` */
+    BIGIP_PEM_POLICY_RULE_FORWARDING_TYPE_NONE,             /**< `none` */
+} bigip_pem_policy_rule_forwarding_type;
+
+static const char *const bigip_pem_policy_rule_forwarding_type_words[] = {
+    "icap", "pool", "route-to-network", "none"};
+
+/** The word of a value, or NULL for BIGIP_PEM_POLICY_RULE_FORWARDING_TYPE_UNRECOGNISED. */
+static inline const char *
+bigip_pem_policy_rule_forwarding_type_text(bigip_pem_policy_rule_forwarding_type value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_pem_policy_rule_forwarding_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_PEM_POLICY_RULE_FORWARDING_TYPE_UNRECOGNISED. */
+static inline bigip_pem_policy_rule_forwarding_type
+bigip_pem_policy_rule_forwarding_type_from(const char *text) {
+    return (bigip_pem_policy_rule_forwarding_type)bigip_model_word(
+        text, bigip_pem_policy_rule_forwarding_type_words, 4);
+}
+
+/** The words of `fallback-action` of `pem/policy/rules/http-redirect`. */
+typedef enum bigip_pem_policy_rule_http_redirect_fallback_action {
+    BIGIP_PEM_POLICY_RULE_HTTP_REDIRECT_FALLBACK_ACTION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_POLICY_RULE_HTTP_REDIRECT_FALLBACK_ACTION_DROP,     /**< `drop` */
+    BIGIP_PEM_POLICY_RULE_HTTP_REDIRECT_FALLBACK_ACTION_CONTINUE, /**< `continue` */
+} bigip_pem_policy_rule_http_redirect_fallback_action;
+
+static const char *const bigip_pem_policy_rule_http_redirect_fallback_action_words[] = {"drop",
+                                                                                        "continue"};
+
+/** The word of a value, or NULL for
+ * BIGIP_PEM_POLICY_RULE_HTTP_REDIRECT_FALLBACK_ACTION_UNRECOGNISED. */
+static inline const char *bigip_pem_policy_rule_http_redirect_fallback_action_text(
+    bigip_pem_policy_rule_http_redirect_fallback_action value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_pem_policy_rule_http_redirect_fallback_action_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_PEM_POLICY_RULE_HTTP_REDIRECT_FALLBACK_ACTION_UNRECOGNISED. */
+static inline bigip_pem_policy_rule_http_redirect_fallback_action
+bigip_pem_policy_rule_http_redirect_fallback_action_from(const char *text) {
+    return (bigip_pem_policy_rule_http_redirect_fallback_action)bigip_model_word(
+        text, bigip_pem_policy_rule_http_redirect_fallback_action_words, 2);
+}
+
+/** The words of `frequency` of `pem/policy/rules/insert-content`. */
+typedef enum bigip_pem_policy_rule_insert_content_frequency {
+    BIGIP_PEM_POLICY_RULE_INSERT_CONTENT_FREQUENCY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_POLICY_RULE_INSERT_CONTENT_FREQUENCY_ALWAYS,     /**< `always` */
+    BIGIP_PEM_POLICY_RULE_INSERT_CONTENT_FREQUENCY_ONCE,       /**< `once` */
+    BIGIP_PEM_POLICY_RULE_INSERT_CONTENT_FREQUENCY_ONCE_EVERY, /**< `once-every` */
+} bigip_pem_policy_rule_insert_content_frequency;
+
+static const char *const bigip_pem_policy_rule_insert_content_frequency_words[] = {"always", "once",
+                                                                                   "once-every"};
+
+/** The word of a value, or NULL for BIGIP_PEM_POLICY_RULE_INSERT_CONTENT_FREQUENCY_UNRECOGNISED. */
+static inline const char *bigip_pem_policy_rule_insert_content_frequency_text(
+    bigip_pem_policy_rule_insert_content_frequency value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_pem_policy_rule_insert_content_frequency_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_PEM_POLICY_RULE_INSERT_CONTENT_FREQUENCY_UNRECOGNISED. */
+static inline bigip_pem_policy_rule_insert_content_frequency
+bigip_pem_policy_rule_insert_content_frequency_from(const char *text) {
+    return (bigip_pem_policy_rule_insert_content_frequency)bigip_model_word(
+        text, bigip_pem_policy_rule_insert_content_frequency_words, 3);
+}
+
+/** The words of `position` of `pem/policy/rules/insert-content`. */
+typedef enum bigip_pem_policy_rule_insert_content_position {
+    BIGIP_PEM_POLICY_RULE_INSERT_CONTENT_POSITION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_POLICY_RULE_INSERT_CONTENT_POSITION_APPEND,  /**< `append` */
+    BIGIP_PEM_POLICY_RULE_INSERT_CONTENT_POSITION_PREPEND, /**< `prepend` */
+} bigip_pem_policy_rule_insert_content_position;
+
+static const char *const bigip_pem_policy_rule_insert_content_position_words[] = {"append",
+                                                                                  "prepend"};
+
+/** The word of a value, or NULL for BIGIP_PEM_POLICY_RULE_INSERT_CONTENT_POSITION_UNRECOGNISED. */
+static inline const char *bigip_pem_policy_rule_insert_content_position_text(
+    bigip_pem_policy_rule_insert_content_position value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_pem_policy_rule_insert_content_position_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_PEM_POLICY_RULE_INSERT_CONTENT_POSITION_UNRECOGNISED. */
+static inline bigip_pem_policy_rule_insert_content_position
+bigip_pem_policy_rule_insert_content_position_from(const char *text) {
+    return (bigip_pem_policy_rule_insert_content_position)bigip_model_word(
+        text, bigip_pem_policy_rule_insert_content_position_words, 2);
+}
+
+/** The words of `operation` of `pem/policy/rules/modify-http-hdr`. */
+typedef enum bigip_pem_policy_rule_modify_http_hdr_operation {
+    BIGIP_PEM_POLICY_RULE_MODIFY_HTTP_HDR_OPERATION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_POLICY_RULE_MODIFY_HTTP_HDR_OPERATION_INSERT, /**< `insert` */
+    BIGIP_PEM_POLICY_RULE_MODIFY_HTTP_HDR_OPERATION_NONE,   /**< `none` */
+    BIGIP_PEM_POLICY_RULE_MODIFY_HTTP_HDR_OPERATION_REMOVE, /**< `remove` */
+} bigip_pem_policy_rule_modify_http_hdr_operation;
+
+static const char *const bigip_pem_policy_rule_modify_http_hdr_operation_words[] = {
+    "insert", "none", "remove"};
+
+/** The word of a value, or NULL for BIGIP_PEM_POLICY_RULE_MODIFY_HTTP_HDR_OPERATION_UNRECOGNISED.
+ */
+static inline const char *bigip_pem_policy_rule_modify_http_hdr_operation_text(
+    bigip_pem_policy_rule_modify_http_hdr_operation value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_pem_policy_rule_modify_http_hdr_operation_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_PEM_POLICY_RULE_MODIFY_HTTP_HDR_OPERATION_UNRECOGNISED. */
+static inline bigip_pem_policy_rule_modify_http_hdr_operation
+bigip_pem_policy_rule_modify_http_hdr_operation_from(const char *text) {
+    return (bigip_pem_policy_rule_modify_http_hdr_operation)bigip_model_word(
+        text, bigip_pem_policy_rule_modify_http_hdr_operation_words, 3);
+}
+
+/** The words of `reporting-level` of `pem/policy/rules/quota`. */
+typedef enum bigip_pem_policy_rule_quota_reporting_level {
+    BIGIP_PEM_POLICY_RULE_QUOTA_REPORTING_LEVEL_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_POLICY_RULE_QUOTA_REPORTING_LEVEL_RATING_GROUP, /**< `rating-group` */
+    BIGIP_PEM_POLICY_RULE_QUOTA_REPORTING_LEVEL_SERVICE_ID,   /**< `service-id` */
+} bigip_pem_policy_rule_quota_reporting_level;
+
+static const char *const bigip_pem_policy_rule_quota_reporting_level_words[] = {"rating-group",
+                                                                                "service-id"};
+
+/** The word of a value, or NULL for BIGIP_PEM_POLICY_RULE_QUOTA_REPORTING_LEVEL_UNRECOGNISED. */
+static inline const char *bigip_pem_policy_rule_quota_reporting_level_text(
+    bigip_pem_policy_rule_quota_reporting_level value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_pem_policy_rule_quota_reporting_level_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_PEM_POLICY_RULE_QUOTA_REPORTING_LEVEL_UNRECOGNISED. */
+static inline bigip_pem_policy_rule_quota_reporting_level
+bigip_pem_policy_rule_quota_reporting_level_from(const char *text) {
+    return (bigip_pem_policy_rule_quota_reporting_level)bigip_model_word(
+        text, bigip_pem_policy_rule_quota_reporting_level_words, 2);
+}
+
+/** The words of `granularity` of `pem/policy/rules/reporting`. */
+typedef enum bigip_pem_policy_rule_reporting_granularity {
+    BIGIP_PEM_POLICY_RULE_REPORTING_GRANULARITY_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_POLICY_RULE_REPORTING_GRANULARITY_FLOW,        /**< `flow` */
+    BIGIP_PEM_POLICY_RULE_REPORTING_GRANULARITY_SESSION,     /**< `session` */
+    BIGIP_PEM_POLICY_RULE_REPORTING_GRANULARITY_TRANSACTION, /**< `transaction` */
+} bigip_pem_policy_rule_reporting_granularity;
+
+static const char *const bigip_pem_policy_rule_reporting_granularity_words[] = {"flow", "session",
+                                                                                "transaction"};
+
+/** The word of a value, or NULL for BIGIP_PEM_POLICY_RULE_REPORTING_GRANULARITY_UNRECOGNISED. */
+static inline const char *bigip_pem_policy_rule_reporting_granularity_text(
+    bigip_pem_policy_rule_reporting_granularity value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_pem_policy_rule_reporting_granularity_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_PEM_POLICY_RULE_REPORTING_GRANULARITY_UNRECOGNISED. */
+static inline bigip_pem_policy_rule_reporting_granularity
+bigip_pem_policy_rule_reporting_granularity_from(const char *text) {
+    return (bigip_pem_policy_rule_reporting_granularity)bigip_model_word(
+        text, bigip_pem_policy_rule_reporting_granularity_words, 3);
+}
+
+/** The words of `operation` of `pem/policy/rules/url-categorization-filters`. */
+typedef enum bigip_pem_policy_rule_url_categorization_filter_operation {
+    BIGIP_PEM_POLICY_RULE_URL_CATEGORIZATION_FILTER_OPERATION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_POLICY_RULE_URL_CATEGORIZATION_FILTER_OPERATION_MATCH,   /**< `match` */
+    BIGIP_PEM_POLICY_RULE_URL_CATEGORIZATION_FILTER_OPERATION_NOMATCH, /**< `nomatch` */
+} bigip_pem_policy_rule_url_categorization_filter_operation;
+
+static const char *const bigip_pem_policy_rule_url_categorization_filter_operation_words[] = {
+    "match", "nomatch"};
+
+/** The word of a value, or NULL for
+ * BIGIP_PEM_POLICY_RULE_URL_CATEGORIZATION_FILTER_OPERATION_UNRECOGNISED. */
+static inline const char *bigip_pem_policy_rule_url_categorization_filter_operation_text(
+    bigip_pem_policy_rule_url_categorization_filter_operation value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_pem_policy_rule_url_categorization_filter_operation_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_PEM_POLICY_RULE_URL_CATEGORIZATION_FILTER_OPERATION_UNRECOGNISED.
+ */
+static inline bigip_pem_policy_rule_url_categorization_filter_operation
+bigip_pem_policy_rule_url_categorization_filter_operation_from(const char *text) {
+    return (bigip_pem_policy_rule_url_categorization_filter_operation)bigip_model_word(
+        text, bigip_pem_policy_rule_url_categorization_filter_operation_words, 2);
+}
+
 /** The words of `supported-apps` of `pem/profile/diameter-endpoint`. */
 typedef enum bigip_pem_profile_diameter_endpoint_supported_apps {
     BIGIP_PEM_PROFILE_DIAMETER_ENDPOINT_SUPPORTED_APPS_UNRECOGNISED =
@@ -218,6 +603,95 @@ bigip_pem_protocol_diameter_avp_data_type_from(const char *text) {
         text, bigip_pem_protocol_diameter_avp_data_type_words, 12);
 }
 
+/** The words of `direction` of `pem/protocol/profile/gx/messages`. */
+typedef enum bigip_pem_protocol_profile_gx_message_direction {
+    BIGIP_PEM_PROTOCOL_PROFILE_GX_MESSAGE_DIRECTION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_PROTOCOL_PROFILE_GX_MESSAGE_DIRECTION_ANY, /**< `any` */
+    BIGIP_PEM_PROTOCOL_PROFILE_GX_MESSAGE_DIRECTION_IN,  /**< `in` */
+    BIGIP_PEM_PROTOCOL_PROFILE_GX_MESSAGE_DIRECTION_OUT, /**< `out` */
+} bigip_pem_protocol_profile_gx_message_direction;
+
+static const char *const bigip_pem_protocol_profile_gx_message_direction_words[] = {"any", "in",
+                                                                                    "out"};
+
+/** The word of a value, or NULL for BIGIP_PEM_PROTOCOL_PROFILE_GX_MESSAGE_DIRECTION_UNRECOGNISED.
+ */
+static inline const char *bigip_pem_protocol_profile_gx_message_direction_text(
+    bigip_pem_protocol_profile_gx_message_direction value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_pem_protocol_profile_gx_message_direction_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_PEM_PROTOCOL_PROFILE_GX_MESSAGE_DIRECTION_UNRECOGNISED. */
+static inline bigip_pem_protocol_profile_gx_message_direction
+bigip_pem_protocol_profile_gx_message_direction_from(const char *text) {
+    return (bigip_pem_protocol_profile_gx_message_direction)bigip_model_word(
+        text, bigip_pem_protocol_profile_gx_message_direction_words, 3);
+}
+
+/** The words of `message-type` of `pem/protocol/profile/gx/messages`. */
+typedef enum bigip_pem_protocol_profile_gx_message_message_type {
+    BIGIP_PEM_PROTOCOL_PROFILE_GX_MESSAGE_MESSAGE_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_PROTOCOL_PROFILE_GX_MESSAGE_MESSAGE_TYPE_CCR_I, /**< `ccr-i` */
+    BIGIP_PEM_PROTOCOL_PROFILE_GX_MESSAGE_MESSAGE_TYPE_CCA_I, /**< `cca-i` */
+    BIGIP_PEM_PROTOCOL_PROFILE_GX_MESSAGE_MESSAGE_TYPE_CCR_U, /**< `ccr-u` */
+    BIGIP_PEM_PROTOCOL_PROFILE_GX_MESSAGE_MESSAGE_TYPE_CCA_U, /**< `cca-u` */
+    BIGIP_PEM_PROTOCOL_PROFILE_GX_MESSAGE_MESSAGE_TYPE_CCR_T, /**< `ccr-t` */
+    BIGIP_PEM_PROTOCOL_PROFILE_GX_MESSAGE_MESSAGE_TYPE_RAR,   /**< `rar` */
+    BIGIP_PEM_PROTOCOL_PROFILE_GX_MESSAGE_MESSAGE_TYPE_RAA,   /**< `raa` */
+} bigip_pem_protocol_profile_gx_message_message_type;
+
+static const char *const bigip_pem_protocol_profile_gx_message_message_type_words[] = {
+    "ccr-i", "cca-i", "ccr-u", "cca-u", "ccr-t", "rar", "raa"};
+
+/** The word of a value, or NULL for
+ * BIGIP_PEM_PROTOCOL_PROFILE_GX_MESSAGE_MESSAGE_TYPE_UNRECOGNISED. */
+static inline const char *bigip_pem_protocol_profile_gx_message_message_type_text(
+    bigip_pem_protocol_profile_gx_message_message_type value) {
+    return (int)value > 0 && (int)value <= 7
+               ? bigip_pem_protocol_profile_gx_message_message_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_PEM_PROTOCOL_PROFILE_GX_MESSAGE_MESSAGE_TYPE_UNRECOGNISED. */
+static inline bigip_pem_protocol_profile_gx_message_message_type
+bigip_pem_protocol_profile_gx_message_message_type_from(const char *text) {
+    return (bigip_pem_protocol_profile_gx_message_message_type)bigip_model_word(
+        text, bigip_pem_protocol_profile_gx_message_message_type_words, 7);
+}
+
+/** The words of `type` of `pem/protocol/profile/gx/subscriber-id`. */
+typedef enum bigip_pem_protocol_profile_gx_subscriber_id_type {
+    BIGIP_PEM_PROTOCOL_PROFILE_GX_SUBSCRIBER_ID_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_PROTOCOL_PROFILE_GX_SUBSCRIBER_ID_TYPE_E164,    /**< `e164` */
+    BIGIP_PEM_PROTOCOL_PROFILE_GX_SUBSCRIBER_ID_TYPE_IMSI,    /**< `imsi` */
+    BIGIP_PEM_PROTOCOL_PROFILE_GX_SUBSCRIBER_ID_TYPE_NAI,     /**< `nai` */
+    BIGIP_PEM_PROTOCOL_PROFILE_GX_SUBSCRIBER_ID_TYPE_PRIVATE, /**< `private` */
+} bigip_pem_protocol_profile_gx_subscriber_id_type;
+
+static const char *const bigip_pem_protocol_profile_gx_subscriber_id_type_words[] = {
+    "e164", "imsi", "nai", "private"};
+
+/** The word of a value, or NULL for BIGIP_PEM_PROTOCOL_PROFILE_GX_SUBSCRIBER_ID_TYPE_UNRECOGNISED.
+ */
+static inline const char *bigip_pem_protocol_profile_gx_subscriber_id_type_text(
+    bigip_pem_protocol_profile_gx_subscriber_id_type value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_pem_protocol_profile_gx_subscriber_id_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_PEM_PROTOCOL_PROFILE_GX_SUBSCRIBER_ID_TYPE_UNRECOGNISED. */
+static inline bigip_pem_protocol_profile_gx_subscriber_id_type
+bigip_pem_protocol_profile_gx_subscriber_id_type_from(const char *text) {
+    return (bigip_pem_protocol_profile_gx_subscriber_id_type)bigip_model_word(
+        text, bigip_pem_protocol_profile_gx_subscriber_id_type_words, 4);
+}
+
 /** The words of `subscriber-id-type` of `pem/protocol/profile/radius`. */
 typedef enum bigip_pem_protocol_profile_radius_subscriber_id_type {
     BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_SUBSCRIBER_ID_TYPE_UNRECOGNISED =
@@ -245,6 +719,92 @@ static inline bigip_pem_protocol_profile_radius_subscriber_id_type
 bigip_pem_protocol_profile_radius_subscriber_id_type_from(const char *text) {
     return (bigip_pem_protocol_profile_radius_subscriber_id_type)bigip_model_word(
         text, bigip_pem_protocol_profile_radius_subscriber_id_type_words, 4);
+}
+
+/** The words of `direction` of `pem/protocol/profile/radius/messages`. */
+typedef enum bigip_pem_protocol_profile_radius_message_direction {
+    BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_MESSAGE_DIRECTION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_MESSAGE_DIRECTION_ANY, /**< `any` */
+    BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_MESSAGE_DIRECTION_IN,  /**< `in` */
+    BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_MESSAGE_DIRECTION_OUT, /**< `out` */
+} bigip_pem_protocol_profile_radius_message_direction;
+
+static const char *const bigip_pem_protocol_profile_radius_message_direction_words[] = {"any", "in",
+                                                                                        "out"};
+
+/** The word of a value, or NULL for
+ * BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_MESSAGE_DIRECTION_UNRECOGNISED. */
+static inline const char *bigip_pem_protocol_profile_radius_message_direction_text(
+    bigip_pem_protocol_profile_radius_message_direction value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_pem_protocol_profile_radius_message_direction_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_MESSAGE_DIRECTION_UNRECOGNISED. */
+static inline bigip_pem_protocol_profile_radius_message_direction
+bigip_pem_protocol_profile_radius_message_direction_from(const char *text) {
+    return (bigip_pem_protocol_profile_radius_message_direction)bigip_model_word(
+        text, bigip_pem_protocol_profile_radius_message_direction_words, 3);
+}
+
+/** The words of `message-type` of `pem/protocol/profile/radius/messages`. */
+typedef enum bigip_pem_protocol_profile_radius_message_message_type {
+    BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_MESSAGE_MESSAGE_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_MESSAGE_MESSAGE_TYPE_ACCT_REQ_START, /**< `acct-req-start` */
+    BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_MESSAGE_MESSAGE_TYPE_ACCT_REQ_STOP,  /**< `acct-req-stop` */
+    BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_MESSAGE_MESSAGE_TYPE_ACCT_REQ_INTERIM_UPDATE, /**<
+                                                                                       `acct-req-interim-update`
+                                                                                     */
+} bigip_pem_protocol_profile_radius_message_message_type;
+
+static const char *const bigip_pem_protocol_profile_radius_message_message_type_words[] = {
+    "acct-req-start", "acct-req-stop", "acct-req-interim-update"};
+
+/** The word of a value, or NULL for
+ * BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_MESSAGE_MESSAGE_TYPE_UNRECOGNISED. */
+static inline const char *bigip_pem_protocol_profile_radius_message_message_type_text(
+    bigip_pem_protocol_profile_radius_message_message_type value) {
+    return (int)value > 0 && (int)value <= 3
+               ? bigip_pem_protocol_profile_radius_message_message_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_MESSAGE_MESSAGE_TYPE_UNRECOGNISED. */
+static inline bigip_pem_protocol_profile_radius_message_message_type
+bigip_pem_protocol_profile_radius_message_message_type_from(const char *text) {
+    return (bigip_pem_protocol_profile_radius_message_message_type)bigip_model_word(
+        text, bigip_pem_protocol_profile_radius_message_message_type_words, 3);
+}
+
+/** The words of `ingress-op` of `pem/protocol/profile/radius/messages/avps`. */
+typedef enum bigip_pem_protocol_profile_radius_message_avp_ingress_op {
+    BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_MESSAGE_AVP_INGRESS_OP_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_MESSAGE_AVP_INGRESS_OP_IMPORT, /**< `import` */
+    BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_MESSAGE_AVP_INGRESS_OP_NONE,   /**< `none` */
+} bigip_pem_protocol_profile_radius_message_avp_ingress_op;
+
+static const char *const bigip_pem_protocol_profile_radius_message_avp_ingress_op_words[] = {
+    "import", "none"};
+
+/** The word of a value, or NULL for
+ * BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_MESSAGE_AVP_INGRESS_OP_UNRECOGNISED. */
+static inline const char *bigip_pem_protocol_profile_radius_message_avp_ingress_op_text(
+    bigip_pem_protocol_profile_radius_message_avp_ingress_op value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_pem_protocol_profile_radius_message_avp_ingress_op_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_MESSAGE_AVP_INGRESS_OP_UNRECOGNISED.
+ */
+static inline bigip_pem_protocol_profile_radius_message_avp_ingress_op
+bigip_pem_protocol_profile_radius_message_avp_ingress_op_from(const char *text) {
+    return (bigip_pem_protocol_profile_radius_message_avp_ingress_op)bigip_model_word(
+        text, bigip_pem_protocol_profile_radius_message_avp_ingress_op_words, 2);
 }
 
 /** The words of `data-type` of `pem/protocol/radius-avp`. */
@@ -311,6 +871,65 @@ static inline bigip_pem_quota_mgmt_rating_group_default_breach_action
 bigip_pem_quota_mgmt_rating_group_default_breach_action_from(const char *text) {
     return (bigip_pem_quota_mgmt_rating_group_default_breach_action)bigip_model_word(
         text, bigip_pem_quota_mgmt_rating_group_default_breach_action_words, 3);
+}
+
+/** The words of `service-option` of `pem/service-chain-endpoint/service-endpoints`. */
+typedef enum bigip_pem_service_chain_endpoint_service_endpoint_service_option {
+    BIGIP_PEM_SERVICE_CHAIN_ENDPOINT_SERVICE_ENDPOINT_SERVICE_OPTION_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_SERVICE_CHAIN_ENDPOINT_SERVICE_ENDPOINT_SERVICE_OPTION_OPTIONAL,  /**< `optional` */
+    BIGIP_PEM_SERVICE_CHAIN_ENDPOINT_SERVICE_ENDPOINT_SERVICE_OPTION_MANDATORY, /**< `mandatory` */
+} bigip_pem_service_chain_endpoint_service_endpoint_service_option;
+
+static const char *const bigip_pem_service_chain_endpoint_service_endpoint_service_option_words[] =
+    {"optional", "mandatory"};
+
+/** The word of a value, or NULL for
+ * BIGIP_PEM_SERVICE_CHAIN_ENDPOINT_SERVICE_ENDPOINT_SERVICE_OPTION_UNRECOGNISED. */
+static inline const char *bigip_pem_service_chain_endpoint_service_endpoint_service_option_text(
+    bigip_pem_service_chain_endpoint_service_endpoint_service_option value) {
+    return (int)value > 0 && (int)value <= 2
+               ? bigip_pem_service_chain_endpoint_service_endpoint_service_option_words[(int)value -
+                                                                                        1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_PEM_SERVICE_CHAIN_ENDPOINT_SERVICE_ENDPOINT_SERVICE_OPTION_UNRECOGNISED. */
+static inline bigip_pem_service_chain_endpoint_service_endpoint_service_option
+bigip_pem_service_chain_endpoint_service_endpoint_service_option_from(const char *text) {
+    return (bigip_pem_service_chain_endpoint_service_endpoint_service_option)bigip_model_word(
+        text, bigip_pem_service_chain_endpoint_service_endpoint_service_option_words, 2);
+}
+
+/** The words of `icap-type` of `pem/service-chain-endpoint/service-endpoints`. */
+typedef enum bigip_pem_service_chain_endpoint_service_endpoint_icap_type {
+    BIGIP_PEM_SERVICE_CHAIN_ENDPOINT_SERVICE_ENDPOINT_ICAP_TYPE_UNRECOGNISED =
+        0, /**< A word that this version does not know. */
+    BIGIP_PEM_SERVICE_CHAIN_ENDPOINT_SERVICE_ENDPOINT_ICAP_TYPE_REQUEST,  /**< `request` */
+    BIGIP_PEM_SERVICE_CHAIN_ENDPOINT_SERVICE_ENDPOINT_ICAP_TYPE_RESPONSE, /**< `response` */
+    BIGIP_PEM_SERVICE_CHAIN_ENDPOINT_SERVICE_ENDPOINT_ICAP_TYPE_BOTH,     /**< `both` */
+    BIGIP_PEM_SERVICE_CHAIN_ENDPOINT_SERVICE_ENDPOINT_ICAP_TYPE_NONE,     /**< `none` */
+} bigip_pem_service_chain_endpoint_service_endpoint_icap_type;
+
+static const char *const bigip_pem_service_chain_endpoint_service_endpoint_icap_type_words[] = {
+    "request", "response", "both", "none"};
+
+/** The word of a value, or NULL for
+ * BIGIP_PEM_SERVICE_CHAIN_ENDPOINT_SERVICE_ENDPOINT_ICAP_TYPE_UNRECOGNISED. */
+static inline const char *bigip_pem_service_chain_endpoint_service_endpoint_icap_type_text(
+    bigip_pem_service_chain_endpoint_service_endpoint_icap_type value) {
+    return (int)value > 0 && (int)value <= 4
+               ? bigip_pem_service_chain_endpoint_service_endpoint_icap_type_words[(int)value - 1]
+               : NULL;
+}
+
+/** The value of a word, or
+ * BIGIP_PEM_SERVICE_CHAIN_ENDPOINT_SERVICE_ENDPOINT_ICAP_TYPE_UNRECOGNISED. */
+static inline bigip_pem_service_chain_endpoint_service_endpoint_icap_type
+bigip_pem_service_chain_endpoint_service_endpoint_icap_type_from(const char *text) {
+    return (bigip_pem_service_chain_endpoint_service_endpoint_icap_type)bigip_model_word(
+        text, bigip_pem_service_chain_endpoint_service_endpoint_icap_type_words, 4);
 }
 
 /** The changes to one `pem/sfc/metadata-format` in a transaction. */
@@ -524,6 +1143,123 @@ bigip_pem_forwarding_endpoint_get_translate_service(bigip_pem_forwarding_endpoin
                                                     bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "translate-service", value, error);
 }
+/** persistence. */
+static inline bigip_got
+bigip_pem_forwarding_endpoint_get_persistence(bigip_pem_forwarding_endpoint object,
+                                              bigip_pem_forwarding_endpoint_persistence *block,
+                                              bigip_error **error) {
+    return bigip_model_block(object.object, "persistence", "pem/forwarding-endpoint/persistence",
+                             NULL, &block->object, error);
+}
+
+// pem/forwarding-endpoint/persistence
+
+/** The kind `pem/forwarding-endpoint/persistence`. */
+#define BIGIP_PEM_FORWARDING_ENDPOINT_PERSISTENCE_KIND "pem/forwarding-endpoint/persistence"
+/** The access to `pem/forwarding-endpoint/persistence`: `read`. */
+#define BIGIP_PEM_FORWARDING_ENDPOINT_PERSISTENCE_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/forwarding-endpoint/persistence`. */
+static inline bool
+bigip_pem_forwarding_endpoint_persistence_of(bigip_object any,
+                                             bigip_pem_forwarding_endpoint_persistence *object) {
+    return bigip_model_of(any, "pem/forwarding-endpoint/persistence", &object->object);
+}
+/** The word of `fallback`, also one that this version does not know. */
+static inline bigip_got bigip_pem_forwarding_endpoint_persistence_get_fallback_text(
+    bigip_pem_forwarding_endpoint_persistence object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "fallback", value, error);
+}
+/** fallback. Default: `disabled`. */
+static inline bigip_got bigip_pem_forwarding_endpoint_persistence_get_fallback(
+    bigip_pem_forwarding_endpoint_persistence object,
+    bigip_pem_forwarding_endpoint_persistence_fallback *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_pem_forwarding_endpoint_persistence_get_fallback_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_forwarding_endpoint_persistence_fallback_from(text);
+    return got;
+}
+/** The word of `type`, also one that this version does not know. */
+static inline bigip_got bigip_pem_forwarding_endpoint_persistence_get_type_text(
+    bigip_pem_forwarding_endpoint_persistence object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
+}
+/** type. Default: `disabled`. */
+static inline bigip_got bigip_pem_forwarding_endpoint_persistence_get_type(
+    bigip_pem_forwarding_endpoint_persistence object,
+    bigip_pem_forwarding_endpoint_persistence_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_pem_forwarding_endpoint_persistence_get_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_forwarding_endpoint_persistence_type_from(text);
+    return got;
+}
+/** hash-settings. */
+static inline bigip_got bigip_pem_forwarding_endpoint_persistence_get_hash_settings(
+    bigip_pem_forwarding_endpoint_persistence object,
+    bigip_pem_forwarding_endpoint_persistence_hash_settings *block, bigip_error **error) {
+    return bigip_model_block(object.object, "hash-settings",
+                             "pem/forwarding-endpoint/persistence/hash-settings", NULL,
+                             &block->object, error);
+}
+
+// pem/forwarding-endpoint/persistence/hash-settings
+
+/** The kind `pem/forwarding-endpoint/persistence/hash-settings`. */
+#define BIGIP_PEM_FORWARDING_ENDPOINT_PERSISTENCE_HASH_SETTINGS_KIND                               \
+    "pem/forwarding-endpoint/persistence/hash-settings"
+/** The access to `pem/forwarding-endpoint/persistence/hash-settings`: `read`. */
+#define BIGIP_PEM_FORWARDING_ENDPOINT_PERSISTENCE_HASH_SETTINGS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `pem/forwarding-endpoint/persistence/hash-settings`. */
+static inline bool bigip_pem_forwarding_endpoint_persistence_hash_settings_of(
+    bigip_object any, bigip_pem_forwarding_endpoint_persistence_hash_settings *object) {
+    return bigip_model_of(any, "pem/forwarding-endpoint/persistence/hash-settings",
+                          &object->object);
+}
+/** algorithm. Default: `carp`. */
+static inline bigip_got bigip_pem_forwarding_endpoint_persistence_hash_settings_get_algorithm(
+    bigip_pem_forwarding_endpoint_persistence_hash_settings object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "algorithm", value, error);
+}
+/** length. Default: `1024`. */
+static inline bigip_got bigip_pem_forwarding_endpoint_persistence_hash_settings_get_length(
+    bigip_pem_forwarding_endpoint_persistence_hash_settings object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "length", value, error);
+}
+/** offset. Default: `0`. */
+static inline bigip_got bigip_pem_forwarding_endpoint_persistence_hash_settings_get_offset(
+    bigip_pem_forwarding_endpoint_persistence_hash_settings object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "offset", value, error);
+}
+/** The word of `source`, also one that this version does not know. */
+static inline bigip_got bigip_pem_forwarding_endpoint_persistence_hash_settings_get_source_text(
+    bigip_pem_forwarding_endpoint_persistence_hash_settings object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "source", value, error);
+}
+/** source. Default: `uri`. */
+static inline bigip_got bigip_pem_forwarding_endpoint_persistence_hash_settings_get_source(
+    bigip_pem_forwarding_endpoint_persistence_hash_settings object,
+    bigip_pem_forwarding_endpoint_persistence_hash_settings_source *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_pem_forwarding_endpoint_persistence_hash_settings_get_source_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_forwarding_endpoint_persistence_hash_settings_source_from(text);
+    return got;
+}
+/** tcl-value. */
+static inline bigip_got bigip_pem_forwarding_endpoint_persistence_hash_settings_get_tcl_value(
+    bigip_pem_forwarding_endpoint_persistence_hash_settings object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "tcl-value", value, error);
+}
 
 // pem/global-settings/analytics
 
@@ -564,6 +1300,52 @@ static inline bigip_got
 bigip_pem_global_settings_analytics_get_subscriber_aware(bigip_pem_global_settings_analytics object,
                                                          bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "subscriber-aware", value, error);
+}
+/** logging. */
+static inline bigip_got
+bigip_pem_global_settings_analytics_get_logging(bigip_pem_global_settings_analytics object,
+                                                bigip_pem_global_settings_analytics_logging *block,
+                                                bigip_error **error) {
+    return bigip_model_block(object.object, "logging", "pem/global-settings/analytics/logging",
+                             NULL, &block->object, error);
+}
+
+// pem/global-settings/analytics/logging
+
+/** The kind `pem/global-settings/analytics/logging`. */
+#define BIGIP_PEM_GLOBAL_SETTINGS_ANALYTICS_LOGGING_KIND "pem/global-settings/analytics/logging"
+/** The access to `pem/global-settings/analytics/logging`: `read`. */
+#define BIGIP_PEM_GLOBAL_SETTINGS_ANALYTICS_LOGGING_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/global-settings/analytics/logging`. */
+static inline bool bigip_pem_global_settings_analytics_logging_of(
+    bigip_object any, bigip_pem_global_settings_analytics_logging *object) {
+    return bigip_model_of(any, "pem/global-settings/analytics/logging", &object->object);
+}
+/** hsl. */
+static inline bigip_got bigip_pem_global_settings_analytics_logging_get_hsl(
+    bigip_pem_global_settings_analytics_logging object,
+    bigip_pem_global_settings_analytics_logging_hsl *block, bigip_error **error) {
+    return bigip_model_block(object.object, "hsl", "pem/global-settings/analytics/logging/hsl",
+                             NULL, &block->object, error);
+}
+
+// pem/global-settings/analytics/logging/hsl
+
+/** The kind `pem/global-settings/analytics/logging/hsl`. */
+#define BIGIP_PEM_GLOBAL_SETTINGS_ANALYTICS_LOGGING_HSL_KIND                                       \
+    "pem/global-settings/analytics/logging/hsl"
+/** The access to `pem/global-settings/analytics/logging/hsl`: `read`. */
+#define BIGIP_PEM_GLOBAL_SETTINGS_ANALYTICS_LOGGING_HSL_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/global-settings/analytics/logging/hsl`. */
+static inline bool bigip_pem_global_settings_analytics_logging_hsl_of(
+    bigip_object any, bigip_pem_global_settings_analytics_logging_hsl *object) {
+    return bigip_model_of(any, "pem/global-settings/analytics/logging/hsl", &object->object);
+}
+/** endpoint-id. */
+static inline bigip_got bigip_pem_global_settings_analytics_logging_hsl_get_endpoint_id(
+    bigip_pem_global_settings_analytics_logging_hsl object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "endpoint-id", value, error);
 }
 
 // pem/global-settings/gx
@@ -909,6 +1691,139 @@ bigip_pem_global_settings_subscriber_activity_log_next_static_subscriber_ids(
     return bigip_model_next_link(object.object, "static-subscriber-ids", NULL, NULL, cursor,
                                  &target->object, error);
 }
+/** dynamic-subscriber-ids. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_pem_global_settings_subscriber_activity_log_get_dynamic_subscriber_ids(
+    bigip_pem_global_settings_subscriber_activity_log object, const char *name,
+    bigip_pem_global_settings_subscriber_activity_log_dynamic_subscriber_id *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "dynamic-subscriber-ids",
+                             "pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids",
+                             name, &block->object, error);
+}
+/** dynamic-subscriber-ids. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got
+bigip_pem_global_settings_subscriber_activity_log_next_dynamic_subscriber_ids(
+    bigip_pem_global_settings_subscriber_activity_log object, size_t *cursor,
+    bigip_pem_global_settings_subscriber_activity_log_dynamic_subscriber_id *block,
+    bigip_error **error) {
+    return bigip_model_next_block(
+        object.object, "dynamic-subscriber-ids",
+        "pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids", cursor,
+        &block->object, error);
+}
+/** subscriber-ip-addresses. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_pem_global_settings_subscriber_activity_log_get_subscriber_ip_addresses(
+    bigip_pem_global_settings_subscriber_activity_log object, const char *name,
+    bigip_pem_global_settings_subscriber_activity_log_subscriber_ip_address *block,
+    bigip_error **error) {
+    return bigip_model_block(object.object, "subscriber-ip-addresses",
+                             "pem/global-settings/subscriber-activity-log/subscriber-ip-addresses",
+                             name, &block->object, error);
+}
+/** subscriber-ip-addresses. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got
+bigip_pem_global_settings_subscriber_activity_log_next_subscriber_ip_addresses(
+    bigip_pem_global_settings_subscriber_activity_log object, size_t *cursor,
+    bigip_pem_global_settings_subscriber_activity_log_subscriber_ip_address *block,
+    bigip_error **error) {
+    return bigip_model_next_block(
+        object.object, "subscriber-ip-addresses",
+        "pem/global-settings/subscriber-activity-log/subscriber-ip-addresses", cursor,
+        &block->object, error);
+}
+
+// pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids
+
+/** The kind `pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids`. */
+#define BIGIP_PEM_GLOBAL_SETTINGS_SUBSCRIBER_ACTIVITY_LOG_DYNAMIC_SUBSCRIBER_ID_KIND               \
+    "pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids"
+/** The access to `pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids`: `read`. */
+#define BIGIP_PEM_GLOBAL_SETTINGS_SUBSCRIBER_ACTIVITY_LOG_DYNAMIC_SUBSCRIBER_ID_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids`. */
+static inline bool bigip_pem_global_settings_subscriber_activity_log_dynamic_subscriber_id_of(
+    bigip_object any,
+    bigip_pem_global_settings_subscriber_activity_log_dynamic_subscriber_id *object) {
+    return bigip_model_of(any, "pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_pem_global_settings_subscriber_activity_log_dynamic_subscriber_id_get_app_service(
+    bigip_pem_global_settings_subscriber_activity_log_dynamic_subscriber_id object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_pem_global_settings_subscriber_activity_log_dynamic_subscriber_id_get_app_service_name(
+    bigip_pem_global_settings_subscriber_activity_log_dynamic_subscriber_id object,
+    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got
+bigip_pem_global_settings_subscriber_activity_log_dynamic_subscriber_id_get_description(
+    bigip_pem_global_settings_subscriber_activity_log_dynamic_subscriber_id object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** globals. */
+static inline bigip_got
+bigip_pem_global_settings_subscriber_activity_log_dynamic_subscriber_id_get_globals(
+    bigip_pem_global_settings_subscriber_activity_log_dynamic_subscriber_id object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "globals", value, error);
+}
+
+// pem/global-settings/subscriber-activity-log/subscriber-ip-addresses
+
+/** The kind `pem/global-settings/subscriber-activity-log/subscriber-ip-addresses`. */
+#define BIGIP_PEM_GLOBAL_SETTINGS_SUBSCRIBER_ACTIVITY_LOG_SUBSCRIBER_IP_ADDRESS_KIND               \
+    "pem/global-settings/subscriber-activity-log/subscriber-ip-addresses"
+/** The access to `pem/global-settings/subscriber-activity-log/subscriber-ip-addresses`: `read`. */
+#define BIGIP_PEM_GLOBAL_SETTINGS_SUBSCRIBER_ACTIVITY_LOG_SUBSCRIBER_IP_ADDRESS_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `pem/global-settings/subscriber-activity-log/subscriber-ip-addresses`. */
+static inline bool bigip_pem_global_settings_subscriber_activity_log_subscriber_ip_address_of(
+    bigip_object any,
+    bigip_pem_global_settings_subscriber_activity_log_subscriber_ip_address *object) {
+    return bigip_model_of(any,
+                          "pem/global-settings/subscriber-activity-log/subscriber-ip-addresses",
+                          &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_pem_global_settings_subscriber_activity_log_subscriber_ip_address_get_app_service(
+    bigip_pem_global_settings_subscriber_activity_log_subscriber_ip_address object,
+    bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_pem_global_settings_subscriber_activity_log_subscriber_ip_address_get_app_service_name(
+    bigip_pem_global_settings_subscriber_activity_log_subscriber_ip_address object,
+    const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** description. */
+static inline bigip_got
+bigip_pem_global_settings_subscriber_activity_log_subscriber_ip_address_get_description(
+    bigip_pem_global_settings_subscriber_activity_log_subscriber_ip_address object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "description", value, error);
+}
+/** globals. */
+static inline bigip_got
+bigip_pem_global_settings_subscriber_activity_log_subscriber_ip_address_get_globals(
+    bigip_pem_global_settings_subscriber_activity_log_subscriber_ip_address object,
+    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "globals", value, error);
+}
 
 // pem/interception-endpoint
 
@@ -1038,6 +1953,47 @@ static inline bigip_got bigip_pem_irule_get_priority(bigip_pem_irule object, con
 static inline bigip_got bigip_pem_irule_get_when(bigip_pem_irule object, const char **value,
                                                  bigip_error **error) {
     return bigip_model_text(object.object, "when", value, error);
+}
+/** metadata. */
+static inline bigip_got bigip_pem_irule_get_metadata(bigip_pem_irule object,
+                                                     bigip_pem_irule_metadata *block,
+                                                     bigip_error **error) {
+    return bigip_model_block(object.object, "metadata", "pem/irule/metadata", NULL, &block->object,
+                             error);
+}
+
+// pem/irule/metadata
+
+/** The kind `pem/irule/metadata`. */
+#define BIGIP_PEM_IRULE_METADATA_KIND "pem/irule/metadata"
+/** The access to `pem/irule/metadata`: `read`. */
+#define BIGIP_PEM_IRULE_METADATA_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/irule/metadata`. */
+static inline bool bigip_pem_irule_metadata_of(bigip_object any, bigip_pem_irule_metadata *object) {
+    return bigip_model_of(any, "pem/irule/metadata", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_pem_irule_metadata_get_app_service(
+    bigip_pem_irule_metadata object, bigip_sys_application_service *target, bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got
+bigip_pem_irule_metadata_get_app_service_name(bigip_pem_irule_metadata object, const char **value,
+                                              bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** persist. Default: `true`. */
+static inline bigip_got bigip_pem_irule_metadata_get_persist(bigip_pem_irule_metadata object,
+                                                             const char **value,
+                                                             bigip_error **error) {
+    return bigip_model_text(object.object, "persist", value, error);
+}
+/** value. */
+static inline bigip_got bigip_pem_irule_metadata_get_value(bigip_pem_irule_metadata object,
+                                                           const char **value,
+                                                           bigip_error **error) {
+    return bigip_model_text(object.object, "value", value, error);
 }
 
 // pem/listener
@@ -1334,6 +2290,268 @@ bigip_pem_policy_rule_next_flow_info_filters(bigip_pem_policy_rule object, size_
                                  "pem/policy/rules/flow-info-filters", cursor, &part->object,
                                  error);
 }
+/** dtos-tethering. */
+static inline bigip_got
+bigip_pem_policy_rule_get_dtos_tethering(bigip_pem_policy_rule object,
+                                         bigip_pem_policy_rule_dtos_tethering *block,
+                                         bigip_error **error) {
+    return bigip_model_block(object.object, "dtos-tethering", "pem/policy/rules/dtos-tethering",
+                             NULL, &block->object, error);
+}
+/** forwarding. */
+static inline bigip_got
+bigip_pem_policy_rule_get_forwarding(bigip_pem_policy_rule object,
+                                     bigip_pem_policy_rule_forwarding *block, bigip_error **error) {
+    return bigip_model_block(object.object, "forwarding", "pem/policy/rules/forwarding", NULL,
+                             &block->object, error);
+}
+/** http-redirect. */
+static inline bigip_got bigip_pem_policy_rule_get_http_redirect(
+    bigip_pem_policy_rule object, bigip_pem_policy_rule_http_redirect *block, bigip_error **error) {
+    return bigip_model_block(object.object, "http-redirect", "pem/policy/rules/http-redirect", NULL,
+                             &block->object, error);
+}
+/** insert-content. */
+static inline bigip_got
+bigip_pem_policy_rule_get_insert_content(bigip_pem_policy_rule object,
+                                         bigip_pem_policy_rule_insert_content *block,
+                                         bigip_error **error) {
+    return bigip_model_block(object.object, "insert-content", "pem/policy/rules/insert-content",
+                             NULL, &block->object, error);
+}
+/** modify-http-hdr. */
+static inline bigip_got
+bigip_pem_policy_rule_get_modify_http_hdr(bigip_pem_policy_rule object,
+                                          bigip_pem_policy_rule_modify_http_hdr *block,
+                                          bigip_error **error) {
+    return bigip_model_block(object.object, "modify-http-hdr", "pem/policy/rules/modify-http-hdr",
+                             NULL, &block->object, error);
+}
+/** qoe-reporting. */
+static inline bigip_got bigip_pem_policy_rule_get_qoe_reporting(
+    bigip_pem_policy_rule object, bigip_pem_policy_rule_qoe_reporting *block, bigip_error **error) {
+    return bigip_model_block(object.object, "qoe-reporting", "pem/policy/rules/qoe-reporting", NULL,
+                             &block->object, error);
+}
+/** quota. */
+static inline bigip_got bigip_pem_policy_rule_get_quota(bigip_pem_policy_rule object,
+                                                        bigip_pem_policy_rule_quota *block,
+                                                        bigip_error **error) {
+    return bigip_model_block(object.object, "quota", "pem/policy/rules/quota", NULL, &block->object,
+                             error);
+}
+/** ran-congestion. */
+static inline bigip_got
+bigip_pem_policy_rule_get_ran_congestion(bigip_pem_policy_rule object,
+                                         bigip_pem_policy_rule_ran_congestion *block,
+                                         bigip_error **error) {
+    return bigip_model_block(object.object, "ran-congestion", "pem/policy/rules/ran-congestion",
+                             NULL, &block->object, error);
+}
+/** reporting. */
+static inline bigip_got bigip_pem_policy_rule_get_reporting(bigip_pem_policy_rule object,
+                                                            bigip_pem_policy_rule_reporting *block,
+                                                            bigip_error **error) {
+    return bigip_model_block(object.object, "reporting", "pem/policy/rules/reporting", NULL,
+                             &block->object, error);
+}
+/** classification-filters. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_pem_policy_rule_get_classification_filters(bigip_pem_policy_rule object, const char *name,
+                                                 bigip_pem_policy_rule_classification_filter *block,
+                                                 bigip_error **error) {
+    return bigip_model_block(object.object, "classification-filters",
+                             "pem/policy/rules/classification-filters", name, &block->object,
+                             error);
+}
+/** classification-filters. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_pem_policy_rule_next_classification_filters(
+    bigip_pem_policy_rule object, size_t *cursor,
+    bigip_pem_policy_rule_classification_filter *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "classification-filters",
+                                  "pem/policy/rules/classification-filters", cursor, &block->object,
+                                  error);
+}
+/** url-categorization-filters. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none.
+ */
+static inline bigip_got bigip_pem_policy_rule_get_url_categorization_filters(
+    bigip_pem_policy_rule object, const char *name,
+    bigip_pem_policy_rule_url_categorization_filter *block, bigip_error **error) {
+    return bigip_model_block(object.object, "url-categorization-filters",
+                             "pem/policy/rules/url-categorization-filters", name, &block->object,
+                             error);
+}
+/** url-categorization-filters. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_pem_policy_rule_next_url_categorization_filters(
+    bigip_pem_policy_rule object, size_t *cursor,
+    bigip_pem_policy_rule_url_categorization_filter *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "url-categorization-filters",
+                                  "pem/policy/rules/url-categorization-filters", cursor,
+                                  &block->object, error);
+}
+/** sfc-action. */
+static inline bigip_got
+bigip_pem_policy_rule_get_sfc_action(bigip_pem_policy_rule object,
+                                     bigip_pem_policy_rule_sfc_action *block, bigip_error **error) {
+    return bigip_model_block(object.object, "sfc-action", "pem/policy/rules/sfc-action", NULL,
+                             &block->object, error);
+}
+
+// pem/policy/rules/classification-filters
+
+/** The kind `pem/policy/rules/classification-filters`. */
+#define BIGIP_PEM_POLICY_RULE_CLASSIFICATION_FILTER_KIND "pem/policy/rules/classification-filters"
+/** The access to `pem/policy/rules/classification-filters`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_CLASSIFICATION_FILTER_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/policy/rules/classification-filters`. */
+static inline bool bigip_pem_policy_rule_classification_filter_of(
+    bigip_object any, bigip_pem_policy_rule_classification_filter *object) {
+    return bigip_model_of(any, "pem/policy/rules/classification-filters", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_pem_policy_rule_classification_filter_get_app_service(
+    bigip_pem_policy_rule_classification_filter object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_pem_policy_rule_classification_filter_get_app_service_name(
+    bigip_pem_policy_rule_classification_filter object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** application. */
+static inline bigip_got bigip_pem_policy_rule_classification_filter_get_application(
+    bigip_pem_policy_rule_classification_filter object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "application", value, error);
+}
+/** category. */
+static inline bigip_got bigip_pem_policy_rule_classification_filter_get_category(
+    bigip_pem_policy_rule_classification_filter object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "category", value, error);
+}
+/** The word of `operation`, also one that this version does not know. */
+static inline bigip_got bigip_pem_policy_rule_classification_filter_get_operation_text(
+    bigip_pem_policy_rule_classification_filter object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "operation", value, error);
+}
+/** operation. Default: `match`. */
+static inline bigip_got bigip_pem_policy_rule_classification_filter_get_operation(
+    bigip_pem_policy_rule_classification_filter object,
+    bigip_pem_policy_rule_classification_filter_operation *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_pem_policy_rule_classification_filter_get_operation_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_policy_rule_classification_filter_operation_from(text);
+    return got;
+}
+
+// pem/policy/rules/dtos-tethering
+
+/** The kind `pem/policy/rules/dtos-tethering`. */
+#define BIGIP_PEM_POLICY_RULE_DTOS_TETHERING_KIND "pem/policy/rules/dtos-tethering"
+/** The access to `pem/policy/rules/dtos-tethering`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_DTOS_TETHERING_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/policy/rules/dtos-tethering`. */
+static inline bool
+bigip_pem_policy_rule_dtos_tethering_of(bigip_object any,
+                                        bigip_pem_policy_rule_dtos_tethering *object) {
+    return bigip_model_of(any, "pem/policy/rules/dtos-tethering", &object->object);
+}
+/** dtos-detect. Default: `disabled`. */
+static inline bigip_got
+bigip_pem_policy_rule_dtos_tethering_get_dtos_detect(bigip_pem_policy_rule_dtos_tethering object,
+                                                     bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "dtos-detect", value, error);
+}
+/** tethering-detect. Default: `disabled`. */
+static inline bigip_got bigip_pem_policy_rule_dtos_tethering_get_tethering_detect(
+    bigip_pem_policy_rule_dtos_tethering object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "tethering-detect", value, error);
+}
+/** report. */
+static inline bigip_got
+bigip_pem_policy_rule_dtos_tethering_get_report(bigip_pem_policy_rule_dtos_tethering object,
+                                                bigip_pem_policy_rule_dtos_tethering_report *block,
+                                                bigip_error **error) {
+    return bigip_model_block(object.object, "report", "pem/policy/rules/dtos-tethering/report",
+                             NULL, &block->object, error);
+}
+
+// pem/policy/rules/dtos-tethering/report
+
+/** The kind `pem/policy/rules/dtos-tethering/report`. */
+#define BIGIP_PEM_POLICY_RULE_DTOS_TETHERING_REPORT_KIND "pem/policy/rules/dtos-tethering/report"
+/** The access to `pem/policy/rules/dtos-tethering/report`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_DTOS_TETHERING_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/policy/rules/dtos-tethering/report`. */
+static inline bool bigip_pem_policy_rule_dtos_tethering_report_of(
+    bigip_object any, bigip_pem_policy_rule_dtos_tethering_report *object) {
+    return bigip_model_of(any, "pem/policy/rules/dtos-tethering/report", &object->object);
+}
+/** dest. */
+static inline bigip_got bigip_pem_policy_rule_dtos_tethering_report_get_dest(
+    bigip_pem_policy_rule_dtos_tethering_report object,
+    bigip_pem_policy_rule_dtos_tethering_report_dest *block, bigip_error **error) {
+    return bigip_model_block(object.object, "dest", "pem/policy/rules/dtos-tethering/report/dest",
+                             NULL, &block->object, error);
+}
+
+// pem/policy/rules/dtos-tethering/report/dest
+
+/** The kind `pem/policy/rules/dtos-tethering/report/dest`. */
+#define BIGIP_PEM_POLICY_RULE_DTOS_TETHERING_REPORT_DEST_KIND                                      \
+    "pem/policy/rules/dtos-tethering/report/dest"
+/** The access to `pem/policy/rules/dtos-tethering/report/dest`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_DTOS_TETHERING_REPORT_DEST_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/policy/rules/dtos-tethering/report/dest`.
+ */
+static inline bool bigip_pem_policy_rule_dtos_tethering_report_dest_of(
+    bigip_object any, bigip_pem_policy_rule_dtos_tethering_report_dest *object) {
+    return bigip_model_of(any, "pem/policy/rules/dtos-tethering/report/dest", &object->object);
+}
+/** hsl. */
+static inline bigip_got bigip_pem_policy_rule_dtos_tethering_report_dest_get_hsl(
+    bigip_pem_policy_rule_dtos_tethering_report_dest object,
+    bigip_pem_policy_rule_dtos_tethering_report_dest_hsl *block, bigip_error **error) {
+    return bigip_model_block(object.object, "hsl",
+                             "pem/policy/rules/dtos-tethering/report/dest/hsl", NULL,
+                             &block->object, error);
+}
+
+// pem/policy/rules/dtos-tethering/report/dest/hsl
+
+/** The kind `pem/policy/rules/dtos-tethering/report/dest/hsl`. */
+#define BIGIP_PEM_POLICY_RULE_DTOS_TETHERING_REPORT_DEST_HSL_KIND                                  \
+    "pem/policy/rules/dtos-tethering/report/dest/hsl"
+/** The access to `pem/policy/rules/dtos-tethering/report/dest/hsl`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_DTOS_TETHERING_REPORT_DEST_HSL_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `pem/policy/rules/dtos-tethering/report/dest/hsl`. */
+static inline bool bigip_pem_policy_rule_dtos_tethering_report_dest_hsl_of(
+    bigip_object any, bigip_pem_policy_rule_dtos_tethering_report_dest_hsl *object) {
+    return bigip_model_of(any, "pem/policy/rules/dtos-tethering/report/dest/hsl", &object->object);
+}
+/** format-script. */
+static inline bigip_got bigip_pem_policy_rule_dtos_tethering_report_dest_hsl_get_format_script(
+    bigip_pem_policy_rule_dtos_tethering_report_dest_hsl object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "format-script", value, error);
+}
+/** publisher. */
+static inline bigip_got bigip_pem_policy_rule_dtos_tethering_report_dest_hsl_get_publisher(
+    bigip_pem_policy_rule_dtos_tethering_report_dest_hsl object,
+    bigip_sys_log_config_publisher *target, bigip_error **error) {
+    return bigip_model_link(object.object, "publisher", &target->object, error);
+}
+/** The full path that `publisher` gives. */
+static inline bigip_got bigip_pem_policy_rule_dtos_tethering_report_dest_hsl_get_publisher_name(
+    bigip_pem_policy_rule_dtos_tethering_report_dest_hsl object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "publisher", value, error);
+}
 
 // pem/policy/rules/flow-info-filters
 
@@ -1457,6 +2675,820 @@ bigip_pem_policy_rule_flow_info_filter_get_src_port(bigip_pem_policy_rule_flow_i
 static inline bigip_got bigip_pem_policy_rule_flow_info_filter_get_ecn_detection(
     bigip_pem_policy_rule_flow_info_filter object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "ecn-detection", value, error);
+}
+
+// pem/policy/rules/forwarding
+
+/** The kind `pem/policy/rules/forwarding`. */
+#define BIGIP_PEM_POLICY_RULE_FORWARDING_KIND "pem/policy/rules/forwarding"
+/** The access to `pem/policy/rules/forwarding`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_FORWARDING_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/policy/rules/forwarding`. */
+static inline bool bigip_pem_policy_rule_forwarding_of(bigip_object any,
+                                                       bigip_pem_policy_rule_forwarding *object) {
+    return bigip_model_of(any, "pem/policy/rules/forwarding", &object->object);
+}
+/** endpoint. */
+static inline bigip_got
+bigip_pem_policy_rule_forwarding_get_endpoint(bigip_pem_policy_rule_forwarding object,
+                                              const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "endpoint", value, error);
+}
+/** The word of `fallback-action`, also one that this version does not know. */
+static inline bigip_got
+bigip_pem_policy_rule_forwarding_get_fallback_action_text(bigip_pem_policy_rule_forwarding object,
+                                                          const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "fallback-action", value, error);
+}
+/** fallback-action. Default: `drop`. */
+static inline bigip_got bigip_pem_policy_rule_forwarding_get_fallback_action(
+    bigip_pem_policy_rule_forwarding object,
+    bigip_pem_policy_rule_forwarding_fallback_action *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_pem_policy_rule_forwarding_get_fallback_action_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_policy_rule_forwarding_fallback_action_from(text);
+    return got;
+}
+/** The word of `icap-type`, also one that this version does not know. */
+static inline bigip_got
+bigip_pem_policy_rule_forwarding_get_icap_type_text(bigip_pem_policy_rule_forwarding object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "icap-type", value, error);
+}
+/** icap-type. Default: `none`. */
+static inline bigip_got
+bigip_pem_policy_rule_forwarding_get_icap_type(bigip_pem_policy_rule_forwarding object,
+                                               bigip_pem_policy_rule_forwarding_icap_type *value,
+                                               bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_pem_policy_rule_forwarding_get_icap_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_policy_rule_forwarding_icap_type_from(text);
+    return got;
+}
+/** internal-virtual. */
+static inline bigip_got
+bigip_pem_policy_rule_forwarding_get_internal_virtual(bigip_pem_policy_rule_forwarding object,
+                                                      const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "internal-virtual", value, error);
+}
+/** The word of `type`, also one that this version does not know. */
+static inline bigip_got
+bigip_pem_policy_rule_forwarding_get_type_text(bigip_pem_policy_rule_forwarding object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
+}
+/** type. Default: `none`. */
+static inline bigip_got
+bigip_pem_policy_rule_forwarding_get_type(bigip_pem_policy_rule_forwarding object,
+                                          bigip_pem_policy_rule_forwarding_type *value,
+                                          bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_pem_policy_rule_forwarding_get_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_policy_rule_forwarding_type_from(text);
+    return got;
+}
+
+// pem/policy/rules/http-redirect
+
+/** The kind `pem/policy/rules/http-redirect`. */
+#define BIGIP_PEM_POLICY_RULE_HTTP_REDIRECT_KIND "pem/policy/rules/http-redirect"
+/** The access to `pem/policy/rules/http-redirect`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_HTTP_REDIRECT_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/policy/rules/http-redirect`. */
+static inline bool
+bigip_pem_policy_rule_http_redirect_of(bigip_object any,
+                                       bigip_pem_policy_rule_http_redirect *object) {
+    return bigip_model_of(any, "pem/policy/rules/http-redirect", &object->object);
+}
+/** The word of `fallback-action`, also one that this version does not know. */
+static inline bigip_got bigip_pem_policy_rule_http_redirect_get_fallback_action_text(
+    bigip_pem_policy_rule_http_redirect object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "fallback-action", value, error);
+}
+/** fallback-action. Default: `drop`. */
+static inline bigip_got bigip_pem_policy_rule_http_redirect_get_fallback_action(
+    bigip_pem_policy_rule_http_redirect object,
+    bigip_pem_policy_rule_http_redirect_fallback_action *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_pem_policy_rule_http_redirect_get_fallback_action_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_policy_rule_http_redirect_fallback_action_from(text);
+    return got;
+}
+/** redirect-url. */
+static inline bigip_got
+bigip_pem_policy_rule_http_redirect_get_redirect_url(bigip_pem_policy_rule_http_redirect object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "redirect-url", value, error);
+}
+
+// pem/policy/rules/insert-content
+
+/** The kind `pem/policy/rules/insert-content`. */
+#define BIGIP_PEM_POLICY_RULE_INSERT_CONTENT_KIND "pem/policy/rules/insert-content"
+/** The access to `pem/policy/rules/insert-content`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_INSERT_CONTENT_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/policy/rules/insert-content`. */
+static inline bool
+bigip_pem_policy_rule_insert_content_of(bigip_object any,
+                                        bigip_pem_policy_rule_insert_content *object) {
+    return bigip_model_of(any, "pem/policy/rules/insert-content", &object->object);
+}
+/** duration. */
+static inline bigip_got
+bigip_pem_policy_rule_insert_content_get_duration(bigip_pem_policy_rule_insert_content object,
+                                                  int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "duration", value, error);
+}
+/** The word of `frequency`, also one that this version does not know. */
+static inline bigip_got
+bigip_pem_policy_rule_insert_content_get_frequency_text(bigip_pem_policy_rule_insert_content object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "frequency", value, error);
+}
+/** frequency. Default: `always`. */
+static inline bigip_got bigip_pem_policy_rule_insert_content_get_frequency(
+    bigip_pem_policy_rule_insert_content object,
+    bigip_pem_policy_rule_insert_content_frequency *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_pem_policy_rule_insert_content_get_frequency_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_policy_rule_insert_content_frequency_from(text);
+    return got;
+}
+/** The word of `position`, also one that this version does not know. */
+static inline bigip_got
+bigip_pem_policy_rule_insert_content_get_position_text(bigip_pem_policy_rule_insert_content object,
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "position", value, error);
+}
+/** position. Default: `append`. */
+static inline bigip_got bigip_pem_policy_rule_insert_content_get_position(
+    bigip_pem_policy_rule_insert_content object,
+    bigip_pem_policy_rule_insert_content_position *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_pem_policy_rule_insert_content_get_position_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_policy_rule_insert_content_position_from(text);
+    return got;
+}
+/** tag-name. */
+static inline bigip_got
+bigip_pem_policy_rule_insert_content_get_tag_name(bigip_pem_policy_rule_insert_content object,
+                                                  const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "tag-name", value, error);
+}
+/** value-content. */
+static inline bigip_got
+bigip_pem_policy_rule_insert_content_get_value_content(bigip_pem_policy_rule_insert_content object,
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value-content", value, error);
+}
+/** value-type. Default: `string`. */
+static inline bigip_got
+bigip_pem_policy_rule_insert_content_get_value_type(bigip_pem_policy_rule_insert_content object,
+                                                    const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value-type", value, error);
+}
+
+// pem/policy/rules/modify-http-hdr
+
+/** The kind `pem/policy/rules/modify-http-hdr`. */
+#define BIGIP_PEM_POLICY_RULE_MODIFY_HTTP_HDR_KIND "pem/policy/rules/modify-http-hdr"
+/** The access to `pem/policy/rules/modify-http-hdr`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_MODIFY_HTTP_HDR_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/policy/rules/modify-http-hdr`. */
+static inline bool
+bigip_pem_policy_rule_modify_http_hdr_of(bigip_object any,
+                                         bigip_pem_policy_rule_modify_http_hdr *object) {
+    return bigip_model_of(any, "pem/policy/rules/modify-http-hdr", &object->object);
+}
+/** name. */
+static inline bigip_got
+bigip_pem_policy_rule_modify_http_hdr_get_name(bigip_pem_policy_rule_modify_http_hdr object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "name", value, error);
+}
+/** The word of `operation`, also one that this version does not know. */
+static inline bigip_got bigip_pem_policy_rule_modify_http_hdr_get_operation_text(
+    bigip_pem_policy_rule_modify_http_hdr object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "operation", value, error);
+}
+/** operation. Default: `none`. */
+static inline bigip_got bigip_pem_policy_rule_modify_http_hdr_get_operation(
+    bigip_pem_policy_rule_modify_http_hdr object,
+    bigip_pem_policy_rule_modify_http_hdr_operation *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_pem_policy_rule_modify_http_hdr_get_operation_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_policy_rule_modify_http_hdr_operation_from(text);
+    return got;
+}
+/** value-content. */
+static inline bigip_got bigip_pem_policy_rule_modify_http_hdr_get_value_content(
+    bigip_pem_policy_rule_modify_http_hdr object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value-content", value, error);
+}
+/** value-type. Default: `string`. */
+static inline bigip_got
+bigip_pem_policy_rule_modify_http_hdr_get_value_type(bigip_pem_policy_rule_modify_http_hdr object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "value-type", value, error);
+}
+
+// pem/policy/rules/qoe-reporting
+
+/** The kind `pem/policy/rules/qoe-reporting`. */
+#define BIGIP_PEM_POLICY_RULE_QOE_REPORTING_KIND "pem/policy/rules/qoe-reporting"
+/** The access to `pem/policy/rules/qoe-reporting`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_QOE_REPORTING_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/policy/rules/qoe-reporting`. */
+static inline bool
+bigip_pem_policy_rule_qoe_reporting_of(bigip_object any,
+                                       bigip_pem_policy_rule_qoe_reporting *object) {
+    return bigip_model_of(any, "pem/policy/rules/qoe-reporting", &object->object);
+}
+/** dest. */
+static inline bigip_got
+bigip_pem_policy_rule_qoe_reporting_get_dest(bigip_pem_policy_rule_qoe_reporting object,
+                                             bigip_pem_policy_rule_qoe_reporting_dest *block,
+                                             bigip_error **error) {
+    return bigip_model_block(object.object, "dest", "pem/policy/rules/qoe-reporting/dest", NULL,
+                             &block->object, error);
+}
+
+// pem/policy/rules/qoe-reporting/dest
+
+/** The kind `pem/policy/rules/qoe-reporting/dest`. */
+#define BIGIP_PEM_POLICY_RULE_QOE_REPORTING_DEST_KIND "pem/policy/rules/qoe-reporting/dest"
+/** The access to `pem/policy/rules/qoe-reporting/dest`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_QOE_REPORTING_DEST_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/policy/rules/qoe-reporting/dest`. */
+static inline bool
+bigip_pem_policy_rule_qoe_reporting_dest_of(bigip_object any,
+                                            bigip_pem_policy_rule_qoe_reporting_dest *object) {
+    return bigip_model_of(any, "pem/policy/rules/qoe-reporting/dest", &object->object);
+}
+/** hsl. */
+static inline bigip_got bigip_pem_policy_rule_qoe_reporting_dest_get_hsl(
+    bigip_pem_policy_rule_qoe_reporting_dest object,
+    bigip_pem_policy_rule_qoe_reporting_dest_hsl *block, bigip_error **error) {
+    return bigip_model_block(object.object, "hsl", "pem/policy/rules/qoe-reporting/dest/hsl", NULL,
+                             &block->object, error);
+}
+
+// pem/policy/rules/qoe-reporting/dest/hsl
+
+/** The kind `pem/policy/rules/qoe-reporting/dest/hsl`. */
+#define BIGIP_PEM_POLICY_RULE_QOE_REPORTING_DEST_HSL_KIND "pem/policy/rules/qoe-reporting/dest/hsl"
+/** The access to `pem/policy/rules/qoe-reporting/dest/hsl`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_QOE_REPORTING_DEST_HSL_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/policy/rules/qoe-reporting/dest/hsl`. */
+static inline bool bigip_pem_policy_rule_qoe_reporting_dest_hsl_of(
+    bigip_object any, bigip_pem_policy_rule_qoe_reporting_dest_hsl *object) {
+    return bigip_model_of(any, "pem/policy/rules/qoe-reporting/dest/hsl", &object->object);
+}
+/** format-script. */
+static inline bigip_got bigip_pem_policy_rule_qoe_reporting_dest_hsl_get_format_script(
+    bigip_pem_policy_rule_qoe_reporting_dest_hsl object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format-script", value, error);
+}
+/** publisher. */
+static inline bigip_got bigip_pem_policy_rule_qoe_reporting_dest_hsl_get_publisher(
+    bigip_pem_policy_rule_qoe_reporting_dest_hsl object, bigip_sys_log_config_publisher *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "publisher", &target->object, error);
+}
+/** The full path that `publisher` gives. */
+static inline bigip_got bigip_pem_policy_rule_qoe_reporting_dest_hsl_get_publisher_name(
+    bigip_pem_policy_rule_qoe_reporting_dest_hsl object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "publisher", value, error);
+}
+
+// pem/policy/rules/quota
+
+/** The kind `pem/policy/rules/quota`. */
+#define BIGIP_PEM_POLICY_RULE_QUOTA_KIND "pem/policy/rules/quota"
+/** The access to `pem/policy/rules/quota`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_QUOTA_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/policy/rules/quota`. */
+static inline bool bigip_pem_policy_rule_quota_of(bigip_object any,
+                                                  bigip_pem_policy_rule_quota *object) {
+    return bigip_model_of(any, "pem/policy/rules/quota", &object->object);
+}
+/** rating-group. */
+static inline bigip_got
+bigip_pem_policy_rule_quota_get_rating_group(bigip_pem_policy_rule_quota object, const char **value,
+                                             bigip_error **error) {
+    return bigip_model_text(object.object, "rating-group", value, error);
+}
+/** The word of `reporting-level`, also one that this version does not know. */
+static inline bigip_got
+bigip_pem_policy_rule_quota_get_reporting_level_text(bigip_pem_policy_rule_quota object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "reporting-level", value, error);
+}
+/** reporting-level. Default: `rating-group`. */
+static inline bigip_got
+bigip_pem_policy_rule_quota_get_reporting_level(bigip_pem_policy_rule_quota object,
+                                                bigip_pem_policy_rule_quota_reporting_level *value,
+                                                bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_pem_policy_rule_quota_get_reporting_level_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_policy_rule_quota_reporting_level_from(text);
+    return got;
+}
+
+// pem/policy/rules/ran-congestion
+
+/** The kind `pem/policy/rules/ran-congestion`. */
+#define BIGIP_PEM_POLICY_RULE_RAN_CONGESTION_KIND "pem/policy/rules/ran-congestion"
+/** The access to `pem/policy/rules/ran-congestion`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_RAN_CONGESTION_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/policy/rules/ran-congestion`. */
+static inline bool
+bigip_pem_policy_rule_ran_congestion_of(bigip_object any,
+                                        bigip_pem_policy_rule_ran_congestion *object) {
+    return bigip_model_of(any, "pem/policy/rules/ran-congestion", &object->object);
+}
+/** detect. Default: `disabled`. */
+static inline bigip_got
+bigip_pem_policy_rule_ran_congestion_get_detect(bigip_pem_policy_rule_ran_congestion object,
+                                                bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "detect", value, error);
+}
+/** lowerthreshold-bw. Default: `1000`. */
+static inline bigip_got bigip_pem_policy_rule_ran_congestion_get_lowerthreshold_bw(
+    bigip_pem_policy_rule_ran_congestion object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "lowerthreshold-bw", value, error);
+}
+/** report. */
+static inline bigip_got
+bigip_pem_policy_rule_ran_congestion_get_report(bigip_pem_policy_rule_ran_congestion object,
+                                                bigip_pem_policy_rule_ran_congestion_report *block,
+                                                bigip_error **error) {
+    return bigip_model_block(object.object, "report", "pem/policy/rules/ran-congestion/report",
+                             NULL, &block->object, error);
+}
+
+// pem/policy/rules/ran-congestion/report
+
+/** The kind `pem/policy/rules/ran-congestion/report`. */
+#define BIGIP_PEM_POLICY_RULE_RAN_CONGESTION_REPORT_KIND "pem/policy/rules/ran-congestion/report"
+/** The access to `pem/policy/rules/ran-congestion/report`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_RAN_CONGESTION_REPORT_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/policy/rules/ran-congestion/report`. */
+static inline bool bigip_pem_policy_rule_ran_congestion_report_of(
+    bigip_object any, bigip_pem_policy_rule_ran_congestion_report *object) {
+    return bigip_model_of(any, "pem/policy/rules/ran-congestion/report", &object->object);
+}
+/** dest. */
+static inline bigip_got bigip_pem_policy_rule_ran_congestion_report_get_dest(
+    bigip_pem_policy_rule_ran_congestion_report object,
+    bigip_pem_policy_rule_ran_congestion_report_dest *block, bigip_error **error) {
+    return bigip_model_block(object.object, "dest", "pem/policy/rules/ran-congestion/report/dest",
+                             NULL, &block->object, error);
+}
+
+// pem/policy/rules/ran-congestion/report/dest
+
+/** The kind `pem/policy/rules/ran-congestion/report/dest`. */
+#define BIGIP_PEM_POLICY_RULE_RAN_CONGESTION_REPORT_DEST_KIND                                      \
+    "pem/policy/rules/ran-congestion/report/dest"
+/** The access to `pem/policy/rules/ran-congestion/report/dest`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_RAN_CONGESTION_REPORT_DEST_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/policy/rules/ran-congestion/report/dest`.
+ */
+static inline bool bigip_pem_policy_rule_ran_congestion_report_dest_of(
+    bigip_object any, bigip_pem_policy_rule_ran_congestion_report_dest *object) {
+    return bigip_model_of(any, "pem/policy/rules/ran-congestion/report/dest", &object->object);
+}
+/** hsl. */
+static inline bigip_got bigip_pem_policy_rule_ran_congestion_report_dest_get_hsl(
+    bigip_pem_policy_rule_ran_congestion_report_dest object,
+    bigip_pem_policy_rule_ran_congestion_report_dest_hsl *block, bigip_error **error) {
+    return bigip_model_block(object.object, "hsl",
+                             "pem/policy/rules/ran-congestion/report/dest/hsl", NULL,
+                             &block->object, error);
+}
+
+// pem/policy/rules/ran-congestion/report/dest/hsl
+
+/** The kind `pem/policy/rules/ran-congestion/report/dest/hsl`. */
+#define BIGIP_PEM_POLICY_RULE_RAN_CONGESTION_REPORT_DEST_HSL_KIND                                  \
+    "pem/policy/rules/ran-congestion/report/dest/hsl"
+/** The access to `pem/policy/rules/ran-congestion/report/dest/hsl`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_RAN_CONGESTION_REPORT_DEST_HSL_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `pem/policy/rules/ran-congestion/report/dest/hsl`. */
+static inline bool bigip_pem_policy_rule_ran_congestion_report_dest_hsl_of(
+    bigip_object any, bigip_pem_policy_rule_ran_congestion_report_dest_hsl *object) {
+    return bigip_model_of(any, "pem/policy/rules/ran-congestion/report/dest/hsl", &object->object);
+}
+/** format-script. */
+static inline bigip_got bigip_pem_policy_rule_ran_congestion_report_dest_hsl_get_format_script(
+    bigip_pem_policy_rule_ran_congestion_report_dest_hsl object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "format-script", value, error);
+}
+/** publisher. */
+static inline bigip_got bigip_pem_policy_rule_ran_congestion_report_dest_hsl_get_publisher(
+    bigip_pem_policy_rule_ran_congestion_report_dest_hsl object,
+    bigip_sys_log_config_publisher *target, bigip_error **error) {
+    return bigip_model_link(object.object, "publisher", &target->object, error);
+}
+/** The full path that `publisher` gives. */
+static inline bigip_got bigip_pem_policy_rule_ran_congestion_report_dest_hsl_get_publisher_name(
+    bigip_pem_policy_rule_ran_congestion_report_dest_hsl object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "publisher", value, error);
+}
+
+// pem/policy/rules/reporting
+
+/** The kind `pem/policy/rules/reporting`. */
+#define BIGIP_PEM_POLICY_RULE_REPORTING_KIND "pem/policy/rules/reporting"
+/** The access to `pem/policy/rules/reporting`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_REPORTING_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/policy/rules/reporting`. */
+static inline bool bigip_pem_policy_rule_reporting_of(bigip_object any,
+                                                      bigip_pem_policy_rule_reporting *object) {
+    return bigip_model_of(any, "pem/policy/rules/reporting", &object->object);
+}
+/** The word of `granularity`, also one that this version does not know. */
+static inline bigip_got
+bigip_pem_policy_rule_reporting_get_granularity_text(bigip_pem_policy_rule_reporting object,
+                                                     const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "granularity", value, error);
+}
+/** granularity. Default: `session`. */
+static inline bigip_got
+bigip_pem_policy_rule_reporting_get_granularity(bigip_pem_policy_rule_reporting object,
+                                                bigip_pem_policy_rule_reporting_granularity *value,
+                                                bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_pem_policy_rule_reporting_get_granularity_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_policy_rule_reporting_granularity_from(text);
+    return got;
+}
+/** interval. */
+static inline bigip_got
+bigip_pem_policy_rule_reporting_get_interval(bigip_pem_policy_rule_reporting object, int64_t *value,
+                                             bigip_error **error) {
+    return bigip_model_integer(object.object, "interval", value, error);
+}
+/** dest. */
+static inline bigip_got
+bigip_pem_policy_rule_reporting_get_dest(bigip_pem_policy_rule_reporting object,
+                                         bigip_pem_policy_rule_reporting_dest *block,
+                                         bigip_error **error) {
+    return bigip_model_block(object.object, "dest", "pem/policy/rules/reporting/dest", NULL,
+                             &block->object, error);
+}
+/** transaction. */
+static inline bigip_got
+bigip_pem_policy_rule_reporting_get_transaction(bigip_pem_policy_rule_reporting object,
+                                                bigip_pem_policy_rule_reporting_transaction *block,
+                                                bigip_error **error) {
+    return bigip_model_block(object.object, "transaction", "pem/policy/rules/reporting/transaction",
+                             NULL, &block->object, error);
+}
+/** volume. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_pem_policy_rule_reporting_get_volume(bigip_pem_policy_rule_reporting object, const char *name,
+                                           bigip_pem_policy_rule_reporting_volume *block,
+                                           bigip_error **error) {
+    return bigip_model_block(object.object, "volume", "pem/policy/rules/reporting/volume", name,
+                             &block->object, error);
+}
+/** volume. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_pem_policy_rule_reporting_next_volume(bigip_pem_policy_rule_reporting object, size_t *cursor,
+                                            bigip_pem_policy_rule_reporting_volume *block,
+                                            bigip_error **error) {
+    return bigip_model_next_block(object.object, "volume", "pem/policy/rules/reporting/volume",
+                                  cursor, &block->object, error);
+}
+
+// pem/policy/rules/reporting/dest
+
+/** The kind `pem/policy/rules/reporting/dest`. */
+#define BIGIP_PEM_POLICY_RULE_REPORTING_DEST_KIND "pem/policy/rules/reporting/dest"
+/** The access to `pem/policy/rules/reporting/dest`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_REPORTING_DEST_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/policy/rules/reporting/dest`. */
+static inline bool
+bigip_pem_policy_rule_reporting_dest_of(bigip_object any,
+                                        bigip_pem_policy_rule_reporting_dest *object) {
+    return bigip_model_of(any, "pem/policy/rules/reporting/dest", &object->object);
+}
+/** gx. */
+static inline bigip_got
+bigip_pem_policy_rule_reporting_dest_get_gx(bigip_pem_policy_rule_reporting_dest object,
+                                            bigip_pem_policy_rule_reporting_dest_gx *block,
+                                            bigip_error **error) {
+    return bigip_model_block(object.object, "gx", "pem/policy/rules/reporting/dest/gx", NULL,
+                             &block->object, error);
+}
+/** hsl. */
+static inline bigip_got
+bigip_pem_policy_rule_reporting_dest_get_hsl(bigip_pem_policy_rule_reporting_dest object,
+                                             bigip_pem_policy_rule_reporting_dest_hsl *block,
+                                             bigip_error **error) {
+    return bigip_model_block(object.object, "hsl", "pem/policy/rules/reporting/dest/hsl", NULL,
+                             &block->object, error);
+}
+/** radius-accounting. */
+static inline bigip_got bigip_pem_policy_rule_reporting_dest_get_radius_accounting(
+    bigip_pem_policy_rule_reporting_dest object,
+    bigip_pem_policy_rule_reporting_dest_radius_accounting *block, bigip_error **error) {
+    return bigip_model_block(object.object, "radius-accounting",
+                             "pem/policy/rules/reporting/dest/radius-accounting", NULL,
+                             &block->object, error);
+}
+/** sd. */
+static inline bigip_got
+bigip_pem_policy_rule_reporting_dest_get_sd(bigip_pem_policy_rule_reporting_dest object,
+                                            bigip_pem_policy_rule_reporting_dest_sd *block,
+                                            bigip_error **error) {
+    return bigip_model_block(object.object, "sd", "pem/policy/rules/reporting/dest/sd", NULL,
+                             &block->object, error);
+}
+
+// pem/policy/rules/reporting/dest/gx
+
+/** The kind `pem/policy/rules/reporting/dest/gx`. */
+#define BIGIP_PEM_POLICY_RULE_REPORTING_DEST_GX_KIND "pem/policy/rules/reporting/dest/gx"
+/** The access to `pem/policy/rules/reporting/dest/gx`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_REPORTING_DEST_GX_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/policy/rules/reporting/dest/gx`. */
+static inline bool
+bigip_pem_policy_rule_reporting_dest_gx_of(bigip_object any,
+                                           bigip_pem_policy_rule_reporting_dest_gx *object) {
+    return bigip_model_of(any, "pem/policy/rules/reporting/dest/gx", &object->object);
+}
+/** application-reporting. Default: `disabled`. */
+static inline bigip_got bigip_pem_policy_rule_reporting_dest_gx_get_application_reporting(
+    bigip_pem_policy_rule_reporting_dest_gx object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "application-reporting", value, error);
+}
+/** monitoring-key. */
+static inline bigip_got bigip_pem_policy_rule_reporting_dest_gx_get_monitoring_key(
+    bigip_pem_policy_rule_reporting_dest_gx object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "monitoring-key", value, error);
+}
+
+// pem/policy/rules/reporting/dest/hsl
+
+/** The kind `pem/policy/rules/reporting/dest/hsl`. */
+#define BIGIP_PEM_POLICY_RULE_REPORTING_DEST_HSL_KIND "pem/policy/rules/reporting/dest/hsl"
+/** The access to `pem/policy/rules/reporting/dest/hsl`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_REPORTING_DEST_HSL_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/policy/rules/reporting/dest/hsl`. */
+static inline bool
+bigip_pem_policy_rule_reporting_dest_hsl_of(bigip_object any,
+                                            bigip_pem_policy_rule_reporting_dest_hsl *object) {
+    return bigip_model_of(any, "pem/policy/rules/reporting/dest/hsl", &object->object);
+}
+/** flow-reporting-fields. */
+static inline bigip_got bigip_pem_policy_rule_reporting_dest_hsl_get_flow_reporting_fields(
+    bigip_pem_policy_rule_reporting_dest_hsl object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "flow-reporting-fields", value, error);
+}
+/** format-script. */
+static inline bigip_got bigip_pem_policy_rule_reporting_dest_hsl_get_format_script(
+    bigip_pem_policy_rule_reporting_dest_hsl object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "format-script", value, error);
+}
+/** publisher. */
+static inline bigip_got bigip_pem_policy_rule_reporting_dest_hsl_get_publisher(
+    bigip_pem_policy_rule_reporting_dest_hsl object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "publisher", value, error);
+}
+/** session-reporting-fields. */
+static inline bigip_got bigip_pem_policy_rule_reporting_dest_hsl_get_session_reporting_fields(
+    bigip_pem_policy_rule_reporting_dest_hsl object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "session-reporting-fields", value, error);
+}
+/** transaction-reporting-fields. */
+static inline bigip_got bigip_pem_policy_rule_reporting_dest_hsl_get_transaction_reporting_fields(
+    bigip_pem_policy_rule_reporting_dest_hsl object, bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "transaction-reporting-fields", value, error);
+}
+
+// pem/policy/rules/reporting/dest/radius-accounting
+
+/** The kind `pem/policy/rules/reporting/dest/radius-accounting`. */
+#define BIGIP_PEM_POLICY_RULE_REPORTING_DEST_RADIUS_ACCOUNTING_KIND                                \
+    "pem/policy/rules/reporting/dest/radius-accounting"
+/** The access to `pem/policy/rules/reporting/dest/radius-accounting`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_REPORTING_DEST_RADIUS_ACCOUNTING_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `pem/policy/rules/reporting/dest/radius-accounting`. */
+static inline bool bigip_pem_policy_rule_reporting_dest_radius_accounting_of(
+    bigip_object any, bigip_pem_policy_rule_reporting_dest_radius_accounting *object) {
+    return bigip_model_of(any, "pem/policy/rules/reporting/dest/radius-accounting",
+                          &object->object);
+}
+/** radius-aaa-virtual. */
+static inline bigip_got
+bigip_pem_policy_rule_reporting_dest_radius_accounting_get_radius_aaa_virtual(
+    bigip_pem_policy_rule_reporting_dest_radius_accounting object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "radius-aaa-virtual", value, error);
+}
+
+// pem/policy/rules/reporting/dest/sd
+
+/** The kind `pem/policy/rules/reporting/dest/sd`. */
+#define BIGIP_PEM_POLICY_RULE_REPORTING_DEST_SD_KIND "pem/policy/rules/reporting/dest/sd"
+/** The access to `pem/policy/rules/reporting/dest/sd`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_REPORTING_DEST_SD_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/policy/rules/reporting/dest/sd`. */
+static inline bool
+bigip_pem_policy_rule_reporting_dest_sd_of(bigip_object any,
+                                           bigip_pem_policy_rule_reporting_dest_sd *object) {
+    return bigip_model_of(any, "pem/policy/rules/reporting/dest/sd", &object->object);
+}
+/** application-reporting. Default: `disabled`. */
+static inline bigip_got bigip_pem_policy_rule_reporting_dest_sd_get_application_reporting(
+    bigip_pem_policy_rule_reporting_dest_sd object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "application-reporting", value, error);
+}
+/** monitoring-key. */
+static inline bigip_got bigip_pem_policy_rule_reporting_dest_sd_get_monitoring_key(
+    bigip_pem_policy_rule_reporting_dest_sd object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "monitoring-key", value, error);
+}
+
+// pem/policy/rules/reporting/transaction
+
+/** The kind `pem/policy/rules/reporting/transaction`. */
+#define BIGIP_PEM_POLICY_RULE_REPORTING_TRANSACTION_KIND "pem/policy/rules/reporting/transaction"
+/** The access to `pem/policy/rules/reporting/transaction`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_REPORTING_TRANSACTION_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/policy/rules/reporting/transaction`. */
+static inline bool bigip_pem_policy_rule_reporting_transaction_of(
+    bigip_object any, bigip_pem_policy_rule_reporting_transaction *object) {
+    return bigip_model_of(any, "pem/policy/rules/reporting/transaction", &object->object);
+}
+/** http. */
+static inline bigip_got bigip_pem_policy_rule_reporting_transaction_get_http(
+    bigip_pem_policy_rule_reporting_transaction object,
+    bigip_pem_policy_rule_reporting_transaction_http *block, bigip_error **error) {
+    return bigip_model_block(object.object, "http", "pem/policy/rules/reporting/transaction/http",
+                             NULL, &block->object, error);
+}
+
+// pem/policy/rules/reporting/transaction/http
+
+/** The kind `pem/policy/rules/reporting/transaction/http`. */
+#define BIGIP_PEM_POLICY_RULE_REPORTING_TRANSACTION_HTTP_KIND                                      \
+    "pem/policy/rules/reporting/transaction/http"
+/** The access to `pem/policy/rules/reporting/transaction/http`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_REPORTING_TRANSACTION_HTTP_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/policy/rules/reporting/transaction/http`.
+ */
+static inline bool bigip_pem_policy_rule_reporting_transaction_http_of(
+    bigip_object any, bigip_pem_policy_rule_reporting_transaction_http *object) {
+    return bigip_model_of(any, "pem/policy/rules/reporting/transaction/http", &object->object);
+}
+/** hostname-len. Default: `0`. */
+static inline bigip_got bigip_pem_policy_rule_reporting_transaction_http_get_hostname_len(
+    bigip_pem_policy_rule_reporting_transaction_http object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "hostname-len", value, error);
+}
+/** uri-len. Default: `256`. */
+static inline bigip_got bigip_pem_policy_rule_reporting_transaction_http_get_uri_len(
+    bigip_pem_policy_rule_reporting_transaction_http object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "uri-len", value, error);
+}
+/** user-agent-len. Default: `0`. */
+static inline bigip_got bigip_pem_policy_rule_reporting_transaction_http_get_user_agent_len(
+    bigip_pem_policy_rule_reporting_transaction_http object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "user-agent-len", value, error);
+}
+
+// pem/policy/rules/reporting/volume
+
+/** The kind `pem/policy/rules/reporting/volume`. */
+#define BIGIP_PEM_POLICY_RULE_REPORTING_VOLUME_KIND "pem/policy/rules/reporting/volume"
+/** The access to `pem/policy/rules/reporting/volume`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_REPORTING_VOLUME_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/policy/rules/reporting/volume`. */
+static inline bool
+bigip_pem_policy_rule_reporting_volume_of(bigip_object any,
+                                          bigip_pem_policy_rule_reporting_volume *object) {
+    return bigip_model_of(any, "pem/policy/rules/reporting/volume", &object->object);
+}
+/** downlink. */
+static inline bigip_got
+bigip_pem_policy_rule_reporting_volume_get_downlink(bigip_pem_policy_rule_reporting_volume object,
+                                                    int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "downlink", value, error);
+}
+/** total. */
+static inline bigip_got
+bigip_pem_policy_rule_reporting_volume_get_total(bigip_pem_policy_rule_reporting_volume object,
+                                                 int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "total", value, error);
+}
+/** uplink. */
+static inline bigip_got
+bigip_pem_policy_rule_reporting_volume_get_uplink(bigip_pem_policy_rule_reporting_volume object,
+                                                  int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "uplink", value, error);
+}
+
+// pem/policy/rules/sfc-action
+
+/** The kind `pem/policy/rules/sfc-action`. */
+#define BIGIP_PEM_POLICY_RULE_SFC_ACTION_KIND "pem/policy/rules/sfc-action"
+/** The access to `pem/policy/rules/sfc-action`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_SFC_ACTION_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/policy/rules/sfc-action`. */
+static inline bool bigip_pem_policy_rule_sfc_action_of(bigip_object any,
+                                                       bigip_pem_policy_rule_sfc_action *object) {
+    return bigip_model_of(any, "pem/policy/rules/sfc-action", &object->object);
+}
+/** metadata-template. */
+static inline bigip_got
+bigip_pem_policy_rule_sfc_action_get_metadata_template(bigip_pem_policy_rule_sfc_action object,
+                                                       const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "metadata-template", value, error);
+}
+/** path-name. */
+static inline bigip_got
+bigip_pem_policy_rule_sfc_action_get_path_name(bigip_pem_policy_rule_sfc_action object,
+                                               const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "path-name", value, error);
+}
+
+// pem/policy/rules/url-categorization-filters
+
+/** The kind `pem/policy/rules/url-categorization-filters`. */
+#define BIGIP_PEM_POLICY_RULE_URL_CATEGORIZATION_FILTER_KIND                                       \
+    "pem/policy/rules/url-categorization-filters"
+/** The access to `pem/policy/rules/url-categorization-filters`: `read`. */
+#define BIGIP_PEM_POLICY_RULE_URL_CATEGORIZATION_FILTER_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/policy/rules/url-categorization-filters`.
+ */
+static inline bool bigip_pem_policy_rule_url_categorization_filter_of(
+    bigip_object any, bigip_pem_policy_rule_url_categorization_filter *object) {
+    return bigip_model_of(any, "pem/policy/rules/url-categorization-filters", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_pem_policy_rule_url_categorization_filter_get_app_service(
+    bigip_pem_policy_rule_url_categorization_filter object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_pem_policy_rule_url_categorization_filter_get_app_service_name(
+    bigip_pem_policy_rule_url_categorization_filter object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** The word of `operation`, also one that this version does not know. */
+static inline bigip_got bigip_pem_policy_rule_url_categorization_filter_get_operation_text(
+    bigip_pem_policy_rule_url_categorization_filter object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "operation", value, error);
+}
+/** operation. Default: `match`. */
+static inline bigip_got bigip_pem_policy_rule_url_categorization_filter_get_operation(
+    bigip_pem_policy_rule_url_categorization_filter object,
+    bigip_pem_policy_rule_url_categorization_filter_operation *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_pem_policy_rule_url_categorization_filter_get_operation_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_policy_rule_url_categorization_filter_operation_from(text);
+    return got;
+}
+/** url-category. */
+static inline bigip_got bigip_pem_policy_rule_url_categorization_filter_get_url_category(
+    bigip_pem_policy_rule_url_categorization_filter object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "url-category", value, error);
+}
+/** category. */
+static inline bigip_got bigip_pem_policy_rule_url_categorization_filter_get_category(
+    bigip_pem_policy_rule_url_categorization_filter object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "category", value, error);
 }
 
 // pem/profile/diameter-endpoint
@@ -1594,6 +3626,39 @@ static inline bigip_got bigip_pem_profile_diameter_endpoint_get_gy_session_id_pr
 static inline bigip_got bigip_pem_profile_diameter_endpoint_get_sd_session_id_prefix(
     bigip_pem_profile_diameter_endpoint object, const char **value, bigip_error **error) {
     return bigip_model_text(object.object, "sd-session-id-prefix", value, error);
+}
+/** fatal-grace-time. */
+static inline bigip_got bigip_pem_profile_diameter_endpoint_get_fatal_grace_time(
+    bigip_pem_profile_diameter_endpoint object,
+    bigip_pem_profile_diameter_endpoint_fatal_grace_time *block, bigip_error **error) {
+    return bigip_model_block(object.object, "fatal-grace-time",
+                             "pem/profile/diameter-endpoint/fatal-grace-time", NULL, &block->object,
+                             error);
+}
+
+// pem/profile/diameter-endpoint/fatal-grace-time
+
+/** The kind `pem/profile/diameter-endpoint/fatal-grace-time`. */
+#define BIGIP_PEM_PROFILE_DIAMETER_ENDPOINT_FATAL_GRACE_TIME_KIND                                  \
+    "pem/profile/diameter-endpoint/fatal-grace-time"
+/** The access to `pem/profile/diameter-endpoint/fatal-grace-time`: `read`. */
+#define BIGIP_PEM_PROFILE_DIAMETER_ENDPOINT_FATAL_GRACE_TIME_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `pem/profile/diameter-endpoint/fatal-grace-time`. */
+static inline bool bigip_pem_profile_diameter_endpoint_fatal_grace_time_of(
+    bigip_object any, bigip_pem_profile_diameter_endpoint_fatal_grace_time *object) {
+    return bigip_model_of(any, "pem/profile/diameter-endpoint/fatal-grace-time", &object->object);
+}
+/** enabled. Default: `yes`. */
+static inline bigip_got bigip_pem_profile_diameter_endpoint_fatal_grace_time_get_enabled(
+    bigip_pem_profile_diameter_endpoint_fatal_grace_time object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enabled", value, error);
+}
+/** time. Default: `500`. */
+static inline bigip_got bigip_pem_profile_diameter_endpoint_fatal_grace_time_get_time(
+    bigip_pem_profile_diameter_endpoint_fatal_grace_time object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "time", value, error);
 }
 
 // pem/profile/radius-aaa
@@ -1894,6 +3959,45 @@ static inline bigip_got bigip_pem_profile_subscriber_mgmt_get_sess_creation_from
     bigip_pem_profile_subscriber_mgmt object, bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "sess-creation-from-server-side", value, error);
 }
+/** dhcp-lease-query. */
+static inline bigip_got bigip_pem_profile_subscriber_mgmt_get_dhcp_lease_query(
+    bigip_pem_profile_subscriber_mgmt object,
+    bigip_pem_profile_subscriber_mgmt_dhcp_lease_query *block, bigip_error **error) {
+    return bigip_model_block(object.object, "dhcp-lease-query",
+                             "pem/profile/subscriber-mgmt/dhcp-lease-query", NULL, &block->object,
+                             error);
+}
+
+// pem/profile/subscriber-mgmt/dhcp-lease-query
+
+/** The kind `pem/profile/subscriber-mgmt/dhcp-lease-query`. */
+#define BIGIP_PEM_PROFILE_SUBSCRIBER_MGMT_DHCP_LEASE_QUERY_KIND                                    \
+    "pem/profile/subscriber-mgmt/dhcp-lease-query"
+/** The access to `pem/profile/subscriber-mgmt/dhcp-lease-query`: `read`. */
+#define BIGIP_PEM_PROFILE_SUBSCRIBER_MGMT_DHCP_LEASE_QUERY_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/profile/subscriber-mgmt/dhcp-lease-query`.
+ */
+static inline bool bigip_pem_profile_subscriber_mgmt_dhcp_lease_query_of(
+    bigip_object any, bigip_pem_profile_subscriber_mgmt_dhcp_lease_query *object) {
+    return bigip_model_of(any, "pem/profile/subscriber-mgmt/dhcp-lease-query", &object->object);
+}
+/** enabled. */
+static inline bigip_got bigip_pem_profile_subscriber_mgmt_dhcp_lease_query_get_enabled(
+    bigip_pem_profile_subscriber_mgmt_dhcp_lease_query object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "enabled", value, error);
+}
+/** vs-name. */
+static inline bigip_got bigip_pem_profile_subscriber_mgmt_dhcp_lease_query_get_vs_name(
+    bigip_pem_profile_subscriber_mgmt_dhcp_lease_query object, bigip_ltm_virtual *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "vs-name", &target->object, error);
+}
+/** The full path that `vs-name` gives. */
+static inline bigip_got bigip_pem_profile_subscriber_mgmt_dhcp_lease_query_get_vs_name_name(
+    bigip_pem_profile_subscriber_mgmt_dhcp_lease_query object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "vs-name", value, error);
+}
 
 // pem/protocol/diameter-avp
 
@@ -2077,6 +4181,197 @@ bigip_pem_protocol_profile_gx_get_tm_partition_name(bigip_pem_protocol_profile_g
                                                     const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
 }
+/** subscriber-id. */
+static inline bigip_got
+bigip_pem_protocol_profile_gx_get_subscriber_id(bigip_pem_protocol_profile_gx object,
+                                                bigip_pem_protocol_profile_gx_subscriber_id *block,
+                                                bigip_error **error) {
+    return bigip_model_block(object.object, "subscriber-id",
+                             "pem/protocol/profile/gx/subscriber-id", NULL, &block->object, error);
+}
+/** messages. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_pem_protocol_profile_gx_get_messages(bigip_pem_protocol_profile_gx object, const char *name,
+                                           bigip_pem_protocol_profile_gx_message *block,
+                                           bigip_error **error) {
+    return bigip_model_block(object.object, "messages", "pem/protocol/profile/gx/messages", name,
+                             &block->object, error);
+}
+/** messages. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_pem_protocol_profile_gx_next_messages(bigip_pem_protocol_profile_gx object, size_t *cursor,
+                                            bigip_pem_protocol_profile_gx_message *block,
+                                            bigip_error **error) {
+    return bigip_model_next_block(object.object, "messages", "pem/protocol/profile/gx/messages",
+                                  cursor, &block->object, error);
+}
+
+// pem/protocol/profile/gx/messages
+
+/** The kind `pem/protocol/profile/gx/messages`. */
+#define BIGIP_PEM_PROTOCOL_PROFILE_GX_MESSAGE_KIND "pem/protocol/profile/gx/messages"
+/** The access to `pem/protocol/profile/gx/messages`: `read`. */
+#define BIGIP_PEM_PROTOCOL_PROFILE_GX_MESSAGE_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/protocol/profile/gx/messages`. */
+static inline bool
+bigip_pem_protocol_profile_gx_message_of(bigip_object any,
+                                         bigip_pem_protocol_profile_gx_message *object) {
+    return bigip_model_of(any, "pem/protocol/profile/gx/messages", &object->object);
+}
+/** app-service. */
+static inline bigip_got
+bigip_pem_protocol_profile_gx_message_get_app_service(bigip_pem_protocol_profile_gx_message object,
+                                                      bigip_sys_application_service *target,
+                                                      bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_pem_protocol_profile_gx_message_get_app_service_name(
+    bigip_pem_protocol_profile_gx_message object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** The word of `direction`, also one that this version does not know. */
+static inline bigip_got bigip_pem_protocol_profile_gx_message_get_direction_text(
+    bigip_pem_protocol_profile_gx_message object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "direction", value, error);
+}
+/** direction. Default: `any`. */
+static inline bigip_got bigip_pem_protocol_profile_gx_message_get_direction(
+    bigip_pem_protocol_profile_gx_message object,
+    bigip_pem_protocol_profile_gx_message_direction *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_pem_protocol_profile_gx_message_get_direction_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_protocol_profile_gx_message_direction_from(text);
+    return got;
+}
+/** The word of `message-type`, also one that this version does not know. */
+static inline bigip_got bigip_pem_protocol_profile_gx_message_get_message_type_text(
+    bigip_pem_protocol_profile_gx_message object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "message-type", value, error);
+}
+/** message-type. Default: `ccr-i`. */
+static inline bigip_got bigip_pem_protocol_profile_gx_message_get_message_type(
+    bigip_pem_protocol_profile_gx_message object,
+    bigip_pem_protocol_profile_gx_message_message_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_pem_protocol_profile_gx_message_get_message_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_protocol_profile_gx_message_message_type_from(text);
+    return got;
+}
+/** avps. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_pem_protocol_profile_gx_message_get_avps(
+    bigip_pem_protocol_profile_gx_message object, const char *name,
+    bigip_pem_protocol_profile_gx_message_avp *block, bigip_error **error) {
+    return bigip_model_block(object.object, "avps", "pem/protocol/profile/gx/messages/avps", name,
+                             &block->object, error);
+}
+/** avps. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_pem_protocol_profile_gx_message_next_avps(
+    bigip_pem_protocol_profile_gx_message object, size_t *cursor,
+    bigip_pem_protocol_profile_gx_message_avp *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "avps", "pem/protocol/profile/gx/messages/avps",
+                                  cursor, &block->object, error);
+}
+
+// pem/protocol/profile/gx/messages/avps
+
+/** The kind `pem/protocol/profile/gx/messages/avps`. */
+#define BIGIP_PEM_PROTOCOL_PROFILE_GX_MESSAGE_AVP_KIND "pem/protocol/profile/gx/messages/avps"
+/** The access to `pem/protocol/profile/gx/messages/avps`: `read`. */
+#define BIGIP_PEM_PROTOCOL_PROFILE_GX_MESSAGE_AVP_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/protocol/profile/gx/messages/avps`. */
+static inline bool
+bigip_pem_protocol_profile_gx_message_avp_of(bigip_object any,
+                                             bigip_pem_protocol_profile_gx_message_avp *object) {
+    return bigip_model_of(any, "pem/protocol/profile/gx/messages/avps", &object->object);
+}
+/** default. */
+static inline bigip_got bigip_pem_protocol_profile_gx_message_avp_get_default(
+    bigip_pem_protocol_profile_gx_message_avp object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "default", value, error);
+}
+/** diameter-avp. */
+static inline bigip_got bigip_pem_protocol_profile_gx_message_avp_get_diameter_avp(
+    bigip_pem_protocol_profile_gx_message_avp object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "diameter-avp", value, error);
+}
+/** flag-mandatory. */
+static inline bigip_got bigip_pem_protocol_profile_gx_message_avp_get_flag_mandatory(
+    bigip_pem_protocol_profile_gx_message_avp object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "flag-mandatory", value, error);
+}
+/** flag-protected. */
+static inline bigip_got bigip_pem_protocol_profile_gx_message_avp_get_flag_protected(
+    bigip_pem_protocol_profile_gx_message_avp object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "flag-protected", value, error);
+}
+/** flag-vendor-specific. */
+static inline bigip_got bigip_pem_protocol_profile_gx_message_avp_get_flag_vendor_specific(
+    bigip_pem_protocol_profile_gx_message_avp object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "flag-vendor-specific", value, error);
+}
+/** interim-message-include. */
+static inline bigip_got bigip_pem_protocol_profile_gx_message_avp_get_interim_message_include(
+    bigip_pem_protocol_profile_gx_message_avp object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "interim-message-include", value, error);
+}
+/** parent-label. */
+static inline bigip_got bigip_pem_protocol_profile_gx_message_avp_get_parent_label(
+    bigip_pem_protocol_profile_gx_message_avp object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "parent-label", value, error);
+}
+/** reporting-message-include. */
+static inline bigip_got bigip_pem_protocol_profile_gx_message_avp_get_reporting_message_include(
+    bigip_pem_protocol_profile_gx_message_avp object, bool *value, bigip_error **error) {
+    return bigip_model_flag(object.object, "reporting-message-include", value, error);
+}
+/** subscriber-attr. */
+static inline bigip_got bigip_pem_protocol_profile_gx_message_avp_get_subscriber_attr(
+    bigip_pem_protocol_profile_gx_message_avp object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "subscriber-attr", value, error);
+}
+
+// pem/protocol/profile/gx/subscriber-id
+
+/** The kind `pem/protocol/profile/gx/subscriber-id`. */
+#define BIGIP_PEM_PROTOCOL_PROFILE_GX_SUBSCRIBER_ID_KIND "pem/protocol/profile/gx/subscriber-id"
+/** The access to `pem/protocol/profile/gx/subscriber-id`: `read`. */
+#define BIGIP_PEM_PROTOCOL_PROFILE_GX_SUBSCRIBER_ID_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/protocol/profile/gx/subscriber-id`. */
+static inline bool bigip_pem_protocol_profile_gx_subscriber_id_of(
+    bigip_object any, bigip_pem_protocol_profile_gx_subscriber_id *object) {
+    return bigip_model_of(any, "pem/protocol/profile/gx/subscriber-id", &object->object);
+}
+/** avp. */
+static inline bigip_got bigip_pem_protocol_profile_gx_subscriber_id_get_avp(
+    bigip_pem_protocol_profile_gx_subscriber_id object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "avp", value, error);
+}
+/** The word of `type`, also one that this version does not know. */
+static inline bigip_got bigip_pem_protocol_profile_gx_subscriber_id_get_type_text(
+    bigip_pem_protocol_profile_gx_subscriber_id object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "type", value, error);
+}
+/** type. Default: `e164`. */
+static inline bigip_got bigip_pem_protocol_profile_gx_subscriber_id_get_type(
+    bigip_pem_protocol_profile_gx_subscriber_id object,
+    bigip_pem_protocol_profile_gx_subscriber_id_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_pem_protocol_profile_gx_subscriber_id_get_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_protocol_profile_gx_subscriber_id_type_from(text);
+    return got;
+}
+/** type-avp. */
+static inline bigip_got bigip_pem_protocol_profile_gx_subscriber_id_get_type_avp(
+    bigip_pem_protocol_profile_gx_subscriber_id object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "type-avp", value, error);
+}
 
 // pem/protocol/profile/radius
 
@@ -2150,6 +4445,200 @@ static inline bigip_got bigip_pem_protocol_profile_radius_get_subscriber_id_type
     if (got == BIGIP_GOT_VALUE)
         *value = bigip_pem_protocol_profile_radius_subscriber_id_type_from(text);
     return got;
+}
+/** messages. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_pem_protocol_profile_radius_get_messages(
+    bigip_pem_protocol_profile_radius object, const char *name,
+    bigip_pem_protocol_profile_radius_message *block, bigip_error **error) {
+    return bigip_model_block(object.object, "messages", "pem/protocol/profile/radius/messages",
+                             name, &block->object, error);
+}
+/** messages. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_pem_protocol_profile_radius_next_messages(
+    bigip_pem_protocol_profile_radius object, size_t *cursor,
+    bigip_pem_protocol_profile_radius_message *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "messages", "pem/protocol/profile/radius/messages",
+                                  cursor, &block->object, error);
+}
+/** subscriber-id. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_pem_protocol_profile_radius_get_subscriber_id(
+    bigip_pem_protocol_profile_radius object, const char *name,
+    bigip_pem_protocol_profile_radius_subscriber_id *block, bigip_error **error) {
+    return bigip_model_block(object.object, "subscriber-id",
+                             "pem/protocol/profile/radius/subscriber-id", name, &block->object,
+                             error);
+}
+/** subscriber-id. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_pem_protocol_profile_radius_next_subscriber_id(
+    bigip_pem_protocol_profile_radius object, size_t *cursor,
+    bigip_pem_protocol_profile_radius_subscriber_id *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "subscriber-id",
+                                  "pem/protocol/profile/radius/subscriber-id", cursor,
+                                  &block->object, error);
+}
+
+// pem/protocol/profile/radius/messages
+
+/** The kind `pem/protocol/profile/radius/messages`. */
+#define BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_MESSAGE_KIND "pem/protocol/profile/radius/messages"
+/** The access to `pem/protocol/profile/radius/messages`: `read`. */
+#define BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_MESSAGE_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/protocol/profile/radius/messages`. */
+static inline bool
+bigip_pem_protocol_profile_radius_message_of(bigip_object any,
+                                             bigip_pem_protocol_profile_radius_message *object) {
+    return bigip_model_of(any, "pem/protocol/profile/radius/messages", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_pem_protocol_profile_radius_message_get_app_service(
+    bigip_pem_protocol_profile_radius_message object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_pem_protocol_profile_radius_message_get_app_service_name(
+    bigip_pem_protocol_profile_radius_message object, const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** The word of `direction`, also one that this version does not know. */
+static inline bigip_got bigip_pem_protocol_profile_radius_message_get_direction_text(
+    bigip_pem_protocol_profile_radius_message object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "direction", value, error);
+}
+/** direction. Default: `any`. */
+static inline bigip_got bigip_pem_protocol_profile_radius_message_get_direction(
+    bigip_pem_protocol_profile_radius_message object,
+    bigip_pem_protocol_profile_radius_message_direction *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_pem_protocol_profile_radius_message_get_direction_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_protocol_profile_radius_message_direction_from(text);
+    return got;
+}
+/** The word of `message-type`, also one that this version does not know. */
+static inline bigip_got bigip_pem_protocol_profile_radius_message_get_message_type_text(
+    bigip_pem_protocol_profile_radius_message object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "message-type", value, error);
+}
+/** message-type. Default: `acct-req-start`. */
+static inline bigip_got bigip_pem_protocol_profile_radius_message_get_message_type(
+    bigip_pem_protocol_profile_radius_message object,
+    bigip_pem_protocol_profile_radius_message_message_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_pem_protocol_profile_radius_message_get_message_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_protocol_profile_radius_message_message_type_from(text);
+    return got;
+}
+/** avps. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_pem_protocol_profile_radius_message_get_avps(
+    bigip_pem_protocol_profile_radius_message object, const char *name,
+    bigip_pem_protocol_profile_radius_message_avp *block, bigip_error **error) {
+    return bigip_model_block(object.object, "avps", "pem/protocol/profile/radius/messages/avps",
+                             name, &block->object, error);
+}
+/** avps. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_pem_protocol_profile_radius_message_next_avps(
+    bigip_pem_protocol_profile_radius_message object, size_t *cursor,
+    bigip_pem_protocol_profile_radius_message_avp *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "avps",
+                                  "pem/protocol/profile/radius/messages/avps", cursor,
+                                  &block->object, error);
+}
+
+// pem/protocol/profile/radius/messages/avps
+
+/** The kind `pem/protocol/profile/radius/messages/avps`. */
+#define BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_MESSAGE_AVP_KIND                                         \
+    "pem/protocol/profile/radius/messages/avps"
+/** The access to `pem/protocol/profile/radius/messages/avps`: `read`. */
+#define BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_MESSAGE_AVP_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/protocol/profile/radius/messages/avps`. */
+static inline bool bigip_pem_protocol_profile_radius_message_avp_of(
+    bigip_object any, bigip_pem_protocol_profile_radius_message_avp *object) {
+    return bigip_model_of(any, "pem/protocol/profile/radius/messages/avps", &object->object);
+}
+/** default. */
+static inline bigip_got bigip_pem_protocol_profile_radius_message_avp_get_default(
+    bigip_pem_protocol_profile_radius_message_avp object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "default", value, error);
+}
+/** The word of `ingress-op`, also one that this version does not know. */
+static inline bigip_got bigip_pem_protocol_profile_radius_message_avp_get_ingress_op_text(
+    bigip_pem_protocol_profile_radius_message_avp object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "ingress-op", value, error);
+}
+/** ingress-op. */
+static inline bigip_got bigip_pem_protocol_profile_radius_message_avp_get_ingress_op(
+    bigip_pem_protocol_profile_radius_message_avp object,
+    bigip_pem_protocol_profile_radius_message_avp_ingress_op *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_pem_protocol_profile_radius_message_avp_get_ingress_op_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_protocol_profile_radius_message_avp_ingress_op_from(text);
+    return got;
+}
+/** radius-avp. */
+static inline bigip_got bigip_pem_protocol_profile_radius_message_avp_get_radius_avp(
+    bigip_pem_protocol_profile_radius_message_avp object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "radius-avp", value, error);
+}
+/** subscriber-attr. */
+static inline bigip_got bigip_pem_protocol_profile_radius_message_avp_get_subscriber_attr(
+    bigip_pem_protocol_profile_radius_message_avp object, const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "subscriber-attr", value, error);
+}
+
+// pem/protocol/profile/radius/subscriber-id
+
+/** The kind `pem/protocol/profile/radius/subscriber-id`. */
+#define BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_SUBSCRIBER_ID_KIND                                       \
+    "pem/protocol/profile/radius/subscriber-id"
+/** The access to `pem/protocol/profile/radius/subscriber-id`: `read`. */
+#define BIGIP_PEM_PROTOCOL_PROFILE_RADIUS_SUBSCRIBER_ID_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/protocol/profile/radius/subscriber-id`. */
+static inline bool bigip_pem_protocol_profile_radius_subscriber_id_of(
+    bigip_object any, bigip_pem_protocol_profile_radius_subscriber_id *object) {
+    return bigip_model_of(any, "pem/protocol/profile/radius/subscriber-id", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_pem_protocol_profile_radius_subscriber_id_get_app_service(
+    bigip_pem_protocol_profile_radius_subscriber_id object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_pem_protocol_profile_radius_subscriber_id_get_app_service_name(
+    bigip_pem_protocol_profile_radius_subscriber_id object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** order. */
+static inline bigip_got bigip_pem_protocol_profile_radius_subscriber_id_get_order(
+    bigip_pem_protocol_profile_radius_subscriber_id object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "order", value, error);
+}
+/** prefix. */
+static inline bigip_got bigip_pem_protocol_profile_radius_subscriber_id_get_prefix(
+    bigip_pem_protocol_profile_radius_subscriber_id object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "prefix", value, error);
+}
+/** radius-avp. */
+static inline bigip_got bigip_pem_protocol_profile_radius_subscriber_id_get_radius_avp(
+    bigip_pem_protocol_profile_radius_subscriber_id object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "radius-avp", value, error);
+}
+/** suffix. */
+static inline bigip_got bigip_pem_protocol_profile_radius_subscriber_id_get_suffix(
+    bigip_pem_protocol_profile_radius_subscriber_id object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "suffix", value, error);
 }
 
 // pem/protocol/radius-avp
@@ -2367,6 +4856,209 @@ static inline bigip_got bigip_pem_quota_mgmt_rating_group_get_default_breach_act
         *value = bigip_pem_quota_mgmt_rating_group_default_breach_action_from(text);
     return got;
 }
+/** default-quota. */
+static inline bigip_got bigip_pem_quota_mgmt_rating_group_get_default_quota(
+    bigip_pem_quota_mgmt_rating_group object,
+    bigip_pem_quota_mgmt_rating_group_default_quota *block, bigip_error **error) {
+    return bigip_model_block(object.object, "default-quota",
+                             "pem/quota-mgmt/rating-group/default-quota", NULL, &block->object,
+                             error);
+}
+/** initial-quota-request. */
+static inline bigip_got bigip_pem_quota_mgmt_rating_group_get_initial_quota_request(
+    bigip_pem_quota_mgmt_rating_group object,
+    bigip_pem_quota_mgmt_rating_group_initial_quota_request *block, bigip_error **error) {
+    return bigip_model_block(object.object, "initial-quota-request",
+                             "pem/quota-mgmt/rating-group/initial-quota-request", NULL,
+                             &block->object, error);
+}
+
+// pem/quota-mgmt/rating-group/default-quota
+
+/** The kind `pem/quota-mgmt/rating-group/default-quota`. */
+#define BIGIP_PEM_QUOTA_MGMT_RATING_GROUP_DEFAULT_QUOTA_KIND                                       \
+    "pem/quota-mgmt/rating-group/default-quota"
+/** The access to `pem/quota-mgmt/rating-group/default-quota`: `read`. */
+#define BIGIP_PEM_QUOTA_MGMT_RATING_GROUP_DEFAULT_QUOTA_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/quota-mgmt/rating-group/default-quota`. */
+static inline bool bigip_pem_quota_mgmt_rating_group_default_quota_of(
+    bigip_object any, bigip_pem_quota_mgmt_rating_group_default_quota *object) {
+    return bigip_model_of(any, "pem/quota-mgmt/rating-group/default-quota", &object->object);
+}
+/** interval. */
+static inline bigip_got bigip_pem_quota_mgmt_rating_group_default_quota_get_interval(
+    bigip_pem_quota_mgmt_rating_group_default_quota object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "interval", value, error);
+}
+/** time. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_pem_quota_mgmt_rating_group_default_quota_get_time(
+    bigip_pem_quota_mgmt_rating_group_default_quota object, const char *name,
+    bigip_pem_quota_mgmt_rating_group_default_quota_time *block, bigip_error **error) {
+    return bigip_model_block(object.object, "time",
+                             "pem/quota-mgmt/rating-group/default-quota/time", name, &block->object,
+                             error);
+}
+/** time. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_pem_quota_mgmt_rating_group_default_quota_next_time(
+    bigip_pem_quota_mgmt_rating_group_default_quota object, size_t *cursor,
+    bigip_pem_quota_mgmt_rating_group_default_quota_time *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "time",
+                                  "pem/quota-mgmt/rating-group/default-quota/time", cursor,
+                                  &block->object, error);
+}
+/** volume. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_pem_quota_mgmt_rating_group_default_quota_get_volume(
+    bigip_pem_quota_mgmt_rating_group_default_quota object, const char *name,
+    bigip_pem_quota_mgmt_rating_group_default_quota_volume *block, bigip_error **error) {
+    return bigip_model_block(object.object, "volume",
+                             "pem/quota-mgmt/rating-group/default-quota/volume", name,
+                             &block->object, error);
+}
+/** volume. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_pem_quota_mgmt_rating_group_default_quota_next_volume(
+    bigip_pem_quota_mgmt_rating_group_default_quota object, size_t *cursor,
+    bigip_pem_quota_mgmt_rating_group_default_quota_volume *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "volume",
+                                  "pem/quota-mgmt/rating-group/default-quota/volume", cursor,
+                                  &block->object, error);
+}
+
+// pem/quota-mgmt/rating-group/default-quota/time
+
+/** The kind `pem/quota-mgmt/rating-group/default-quota/time`. */
+#define BIGIP_PEM_QUOTA_MGMT_RATING_GROUP_DEFAULT_QUOTA_TIME_KIND                                  \
+    "pem/quota-mgmt/rating-group/default-quota/time"
+/** The access to `pem/quota-mgmt/rating-group/default-quota/time`: `read`. */
+#define BIGIP_PEM_QUOTA_MGMT_RATING_GROUP_DEFAULT_QUOTA_TIME_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `pem/quota-mgmt/rating-group/default-quota/time`. */
+static inline bool bigip_pem_quota_mgmt_rating_group_default_quota_time_of(
+    bigip_object any, bigip_pem_quota_mgmt_rating_group_default_quota_time *object) {
+    return bigip_model_of(any, "pem/quota-mgmt/rating-group/default-quota/time", &object->object);
+}
+/** consumption-time. Default: `0`. */
+static inline bigip_got bigip_pem_quota_mgmt_rating_group_default_quota_time_get_consumption_time(
+    bigip_pem_quota_mgmt_rating_group_default_quota_time object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "consumption-time", value, error);
+}
+/** usage-time. Default: `0`. */
+static inline bigip_got bigip_pem_quota_mgmt_rating_group_default_quota_time_get_usage_time(
+    bigip_pem_quota_mgmt_rating_group_default_quota_time object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "usage-time", value, error);
+}
+
+// pem/quota-mgmt/rating-group/default-quota/volume
+
+/** The kind `pem/quota-mgmt/rating-group/default-quota/volume`. */
+#define BIGIP_PEM_QUOTA_MGMT_RATING_GROUP_DEFAULT_QUOTA_VOLUME_KIND                                \
+    "pem/quota-mgmt/rating-group/default-quota/volume"
+/** The access to `pem/quota-mgmt/rating-group/default-quota/volume`: `read`. */
+#define BIGIP_PEM_QUOTA_MGMT_RATING_GROUP_DEFAULT_QUOTA_VOLUME_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `pem/quota-mgmt/rating-group/default-quota/volume`. */
+static inline bool bigip_pem_quota_mgmt_rating_group_default_quota_volume_of(
+    bigip_object any, bigip_pem_quota_mgmt_rating_group_default_quota_volume *object) {
+    return bigip_model_of(any, "pem/quota-mgmt/rating-group/default-quota/volume", &object->object);
+}
+/** input-octets. Default: `0`. */
+static inline bigip_got bigip_pem_quota_mgmt_rating_group_default_quota_volume_get_input_octets(
+    bigip_pem_quota_mgmt_rating_group_default_quota_volume object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "input-octets", value, error);
+}
+/** output-octets. Default: `0`. */
+static inline bigip_got bigip_pem_quota_mgmt_rating_group_default_quota_volume_get_output_octets(
+    bigip_pem_quota_mgmt_rating_group_default_quota_volume object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "output-octets", value, error);
+}
+/** total-octets. Default: `0`. */
+static inline bigip_got bigip_pem_quota_mgmt_rating_group_default_quota_volume_get_total_octets(
+    bigip_pem_quota_mgmt_rating_group_default_quota_volume object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "total-octets", value, error);
+}
+
+// pem/quota-mgmt/rating-group/initial-quota-request
+
+/** The kind `pem/quota-mgmt/rating-group/initial-quota-request`. */
+#define BIGIP_PEM_QUOTA_MGMT_RATING_GROUP_INITIAL_QUOTA_REQUEST_KIND                               \
+    "pem/quota-mgmt/rating-group/initial-quota-request"
+/** The access to `pem/quota-mgmt/rating-group/initial-quota-request`: `read`. */
+#define BIGIP_PEM_QUOTA_MGMT_RATING_GROUP_INITIAL_QUOTA_REQUEST_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `pem/quota-mgmt/rating-group/initial-quota-request`. */
+static inline bool bigip_pem_quota_mgmt_rating_group_initial_quota_request_of(
+    bigip_object any, bigip_pem_quota_mgmt_rating_group_initial_quota_request *object) {
+    return bigip_model_of(any, "pem/quota-mgmt/rating-group/initial-quota-request",
+                          &object->object);
+}
+/** time. Default: `0`. */
+static inline bigip_got bigip_pem_quota_mgmt_rating_group_initial_quota_request_get_time(
+    bigip_pem_quota_mgmt_rating_group_initial_quota_request object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "time", value, error);
+}
+/** interval. */
+static inline bigip_got bigip_pem_quota_mgmt_rating_group_initial_quota_request_get_interval(
+    bigip_pem_quota_mgmt_rating_group_initial_quota_request object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "interval", value, error);
+}
+/** volume. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_pem_quota_mgmt_rating_group_initial_quota_request_get_volume(
+    bigip_pem_quota_mgmt_rating_group_initial_quota_request object, const char *name,
+    bigip_pem_quota_mgmt_rating_group_initial_quota_request_volume *block, bigip_error **error) {
+    return bigip_model_block(object.object, "volume",
+                             "pem/quota-mgmt/rating-group/initial-quota-request/volume", name,
+                             &block->object, error);
+}
+/** volume. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_pem_quota_mgmt_rating_group_initial_quota_request_next_volume(
+    bigip_pem_quota_mgmt_rating_group_initial_quota_request object, size_t *cursor,
+    bigip_pem_quota_mgmt_rating_group_initial_quota_request_volume *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "volume",
+                                  "pem/quota-mgmt/rating-group/initial-quota-request/volume",
+                                  cursor, &block->object, error);
+}
+
+// pem/quota-mgmt/rating-group/initial-quota-request/volume
+
+/** The kind `pem/quota-mgmt/rating-group/initial-quota-request/volume`. */
+#define BIGIP_PEM_QUOTA_MGMT_RATING_GROUP_INITIAL_QUOTA_REQUEST_VOLUME_KIND                        \
+    "pem/quota-mgmt/rating-group/initial-quota-request/volume"
+/** The access to `pem/quota-mgmt/rating-group/initial-quota-request/volume`: `read`. */
+#define BIGIP_PEM_QUOTA_MGMT_RATING_GROUP_INITIAL_QUOTA_REQUEST_VOLUME_ACCESS "read"
+/** True, and the struct, if an object has the kind
+ * `pem/quota-mgmt/rating-group/initial-quota-request/volume`. */
+static inline bool bigip_pem_quota_mgmt_rating_group_initial_quota_request_volume_of(
+    bigip_object any, bigip_pem_quota_mgmt_rating_group_initial_quota_request_volume *object) {
+    return bigip_model_of(any, "pem/quota-mgmt/rating-group/initial-quota-request/volume",
+                          &object->object);
+}
+/** input-octets. Default: `0`. */
+static inline bigip_got
+bigip_pem_quota_mgmt_rating_group_initial_quota_request_volume_get_input_octets(
+    bigip_pem_quota_mgmt_rating_group_initial_quota_request_volume object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "input-octets", value, error);
+}
+/** output-octets. Default: `0`. */
+static inline bigip_got
+bigip_pem_quota_mgmt_rating_group_initial_quota_request_volume_get_output_octets(
+    bigip_pem_quota_mgmt_rating_group_initial_quota_request_volume object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "output-octets", value, error);
+}
+/** total-octets. Default: `0`. */
+static inline bigip_got
+bigip_pem_quota_mgmt_rating_group_initial_quota_request_volume_get_total_octets(
+    bigip_pem_quota_mgmt_rating_group_initial_quota_request_volume object, int64_t *value,
+    bigip_error **error) {
+    return bigip_model_integer(object.object, "total-octets", value, error);
+}
 
 // pem/reporting/format-script
 
@@ -2482,6 +5174,124 @@ static inline bigip_got
 bigip_pem_service_chain_endpoint_get_tm_partition_name(bigip_pem_service_chain_endpoint object,
                                                        const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "tm-partition", value, error);
+}
+/** service-endpoints. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_pem_service_chain_endpoint_get_service_endpoints(
+    bigip_pem_service_chain_endpoint object, const char *name,
+    bigip_pem_service_chain_endpoint_service_endpoint *block, bigip_error **error) {
+    return bigip_model_block(object.object, "service-endpoints",
+                             "pem/service-chain-endpoint/service-endpoints", name, &block->object,
+                             error);
+}
+/** service-endpoints. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_pem_service_chain_endpoint_next_service_endpoints(
+    bigip_pem_service_chain_endpoint object, size_t *cursor,
+    bigip_pem_service_chain_endpoint_service_endpoint *block, bigip_error **error) {
+    return bigip_model_next_block(object.object, "service-endpoints",
+                                  "pem/service-chain-endpoint/service-endpoints", cursor,
+                                  &block->object, error);
+}
+
+// pem/service-chain-endpoint/service-endpoints
+
+/** The kind `pem/service-chain-endpoint/service-endpoints`. */
+#define BIGIP_PEM_SERVICE_CHAIN_ENDPOINT_SERVICE_ENDPOINT_KIND                                     \
+    "pem/service-chain-endpoint/service-endpoints"
+/** The access to `pem/service-chain-endpoint/service-endpoints`: `read`. */
+#define BIGIP_PEM_SERVICE_CHAIN_ENDPOINT_SERVICE_ENDPOINT_ACCESS "read"
+/** True, and the struct, if an object has the kind `pem/service-chain-endpoint/service-endpoints`.
+ */
+static inline bool bigip_pem_service_chain_endpoint_service_endpoint_of(
+    bigip_object any, bigip_pem_service_chain_endpoint_service_endpoint *object) {
+    return bigip_model_of(any, "pem/service-chain-endpoint/service-endpoints", &object->object);
+}
+/** app-service. */
+static inline bigip_got bigip_pem_service_chain_endpoint_service_endpoint_get_app_service(
+    bigip_pem_service_chain_endpoint_service_endpoint object, bigip_sys_application_service *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "app-service", &target->object, error);
+}
+/** The full path that `app-service` gives. */
+static inline bigip_got bigip_pem_service_chain_endpoint_service_endpoint_get_app_service_name(
+    bigip_pem_service_chain_endpoint_service_endpoint object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "app-service", value, error);
+}
+/** from-vlan. */
+static inline bigip_got bigip_pem_service_chain_endpoint_service_endpoint_get_from_vlan(
+    bigip_pem_service_chain_endpoint_service_endpoint object, bigip_object *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "from-vlan", target, error);
+}
+/** The full path that `from-vlan` gives. */
+static inline bigip_got bigip_pem_service_chain_endpoint_service_endpoint_get_from_vlan_name(
+    bigip_pem_service_chain_endpoint_service_endpoint object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "from-vlan", value, error);
+}
+/** order. Default: `0`. */
+static inline bigip_got bigip_pem_service_chain_endpoint_service_endpoint_get_order(
+    bigip_pem_service_chain_endpoint_service_endpoint object, int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "order", value, error);
+}
+/** The word of `service-option`, also one that this version does not know. */
+static inline bigip_got bigip_pem_service_chain_endpoint_service_endpoint_get_service_option_text(
+    bigip_pem_service_chain_endpoint_service_endpoint object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "service-option", value, error);
+}
+/** service-option. Default: `optional`. */
+static inline bigip_got bigip_pem_service_chain_endpoint_service_endpoint_get_service_option(
+    bigip_pem_service_chain_endpoint_service_endpoint object,
+    bigip_pem_service_chain_endpoint_service_endpoint_service_option *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_pem_service_chain_endpoint_service_endpoint_get_service_option_text(
+        object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_service_chain_endpoint_service_endpoint_service_option_from(text);
+    return got;
+}
+/** steering-policy. */
+static inline bigip_got bigip_pem_service_chain_endpoint_service_endpoint_get_steering_policy(
+    bigip_pem_service_chain_endpoint_service_endpoint object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "steering-policy", value, error);
+}
+/** The word of `icap-type`, also one that this version does not know. */
+static inline bigip_got bigip_pem_service_chain_endpoint_service_endpoint_get_icap_type_text(
+    bigip_pem_service_chain_endpoint_service_endpoint object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "icap-type", value, error);
+}
+/** icap-type. */
+static inline bigip_got bigip_pem_service_chain_endpoint_service_endpoint_get_icap_type(
+    bigip_pem_service_chain_endpoint_service_endpoint object,
+    bigip_pem_service_chain_endpoint_service_endpoint_icap_type *value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got =
+        bigip_pem_service_chain_endpoint_service_endpoint_get_icap_type_text(object, &text, error);
+    if (got == BIGIP_GOT_VALUE)
+        *value = bigip_pem_service_chain_endpoint_service_endpoint_icap_type_from(text);
+    return got;
+}
+/** internal-virtual. */
+static inline bigip_got bigip_pem_service_chain_endpoint_service_endpoint_get_internal_virtual(
+    bigip_pem_service_chain_endpoint_service_endpoint object, const char **value,
+    bigip_error **error) {
+    return bigip_model_text(object.object, "internal-virtual", value, error);
+}
+/** to-endpoint. */
+static inline bigip_got bigip_pem_service_chain_endpoint_service_endpoint_get_to_endpoint(
+    bigip_pem_service_chain_endpoint_service_endpoint object, bigip_pem_forwarding_endpoint *target,
+    bigip_error **error) {
+    return bigip_model_link(object.object, "to-endpoint", &target->object, error);
+}
+/** The full path that `to-endpoint` gives. */
+static inline bigip_got bigip_pem_service_chain_endpoint_service_endpoint_get_to_endpoint_name(
+    bigip_pem_service_chain_endpoint_service_endpoint object, const char **value,
+    bigip_error **error) {
+    return bigip_model_link_name(object.object, "to-endpoint", value, error);
 }
 
 // pem/sessiondb

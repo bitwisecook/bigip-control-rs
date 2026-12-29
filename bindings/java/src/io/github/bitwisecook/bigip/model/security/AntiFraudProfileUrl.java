@@ -15,6 +15,7 @@ import io.github.bitwisecook.bigip.model.ValueOrText;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -173,6 +174,106 @@ public final class AntiFraudProfileUrl extends TypedObject implements Named<Anti
      */
     public Optional<Boolean> fallbackToBaseUrl() {
         return readFlag("fallback-to-base-url");
+    }
+
+    /**
+     * app-layer-encryption.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AntiFraudProfileUrlAppLayerEncryption> appLayerEncryption() {
+        return readBlock("app-layer-encryption", AntiFraudProfileUrlAppLayerEncryption.class);
+    }
+
+    /**
+     * auto-transactions.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AntiFraudProfileUrlAutoTransactions> autoTransactions() {
+        return readBlock("auto-transactions", AntiFraudProfileUrlAutoTransactions.class);
+    }
+
+    /**
+     * custom-alerts.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, AntiFraudProfileUrlCustomAlert> customAlerts() {
+        return readParts("custom-alerts", AntiFraudProfileUrlCustomAlert.class);
+    }
+
+    /**
+     * inject-javascript-removal.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, AntiFraudProfileUrlInjectJavascriptRemoval> injectJavascriptRemoval() {
+        return readParts(
+                "inject-javascript-removal", AntiFraudProfileUrlInjectJavascriptRemoval.class);
+    }
+
+    /**
+     * inject-main-javascript.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, AntiFraudProfileUrlInjectMainJavascript> injectMainJavascript() {
+        return readParts("inject-main-javascript", AntiFraudProfileUrlInjectMainJavascript.class);
+    }
+
+    /**
+     * login-response.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AntiFraudProfileUrlLoginResponse> loginResponse() {
+        return readBlock("login-response", AntiFraudProfileUrlLoginResponse.class);
+    }
+
+    /**
+     * malware.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AntiFraudProfileUrlMalware> malware() {
+        return readBlock("malware", AntiFraudProfileUrlMalware.class);
+    }
+
+    /**
+     * parameters.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, AntiFraudProfileUrlParameter> parameters() {
+        return readParts("parameters", AntiFraudProfileUrlParameter.class);
+    }
+
+    /**
+     * phishing.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AntiFraudProfileUrlPhishing> phishing() {
+        return readBlock("phishing", AntiFraudProfileUrlPhishing.class);
     }
 
     /** The words of <code>include-query-string</code>. */

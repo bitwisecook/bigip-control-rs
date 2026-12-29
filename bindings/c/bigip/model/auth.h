@@ -1943,6 +1943,40 @@ static inline bigip_got bigip_auth_user_get_where(bigip_auth_user object, const 
                                                   bigip_error **error) {
     return bigip_model_text(object.object, "where", value, error);
 }
+/** partition-access. This gives the block of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_auth_user_get_partition_access(bigip_auth_user object, const char *name,
+                                     bigip_auth_user_partition_access *block, bigip_error **error) {
+    return bigip_model_block(object.object, "partition-access", "auth/user/partition-access", name,
+                             &block->object, error);
+}
+/** partition-access. The next block, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_auth_user_next_partition_access(bigip_auth_user object, size_t *cursor,
+                                      bigip_auth_user_partition_access *block,
+                                      bigip_error **error) {
+    return bigip_model_next_block(object.object, "partition-access", "auth/user/partition-access",
+                                  cursor, &block->object, error);
+}
+
+// auth/user/partition-access
+
+/** The kind `auth/user/partition-access`. */
+#define BIGIP_AUTH_USER_PARTITION_ACCESS_KIND "auth/user/partition-access"
+/** The access to `auth/user/partition-access`: `read`. */
+#define BIGIP_AUTH_USER_PARTITION_ACCESS_ACCESS "read"
+/** True, and the struct, if an object has the kind `auth/user/partition-access`. */
+static inline bool bigip_auth_user_partition_access_of(bigip_object any,
+                                                       bigip_auth_user_partition_access *object) {
+    return bigip_model_of(any, "auth/user/partition-access", &object->object);
+}
+/** role. Default: `admin`. */
+static inline bigip_got
+bigip_auth_user_partition_access_get_role(bigip_auth_user_partition_access object,
+                                          const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "role", value, error);
+}
 
 #ifdef __cplusplus
 }

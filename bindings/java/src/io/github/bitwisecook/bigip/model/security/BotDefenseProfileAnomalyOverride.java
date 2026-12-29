@@ -49,6 +49,17 @@ public final class BotDefenseProfileAnomalyOverride extends TypedObject
         return readWord("action", Action.values());
     }
 
+    /**
+     * thresholds.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<BotDefenseProfileAnomalyOverrideThresholds> thresholds() {
+        return readBlock("thresholds", BotDefenseProfileAnomalyOverrideThresholds.class);
+    }
+
     /** The words of <code>action</code>. */
     public enum Action implements Word {
         /** <code>alarm</code>. */

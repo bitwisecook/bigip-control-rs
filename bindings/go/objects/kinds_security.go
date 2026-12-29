@@ -124,6 +124,183 @@ func (o SecurityAnalyticsSettings) SIPCollectStats() (string, error) {
 	return text(o.node, "sip-collect-stats")
 }
 
+// ACLRules returns acl-rules. acl-rules.
+func (o SecurityAnalyticsSettings) ACLRules() (SecurityAnalyticsSettingsACLRules, error) {
+	return blockOf[SecurityAnalyticsSettingsACLRules](o.node, "acl-rules")
+}
+
+// DNS returns dns. dns.
+func (o SecurityAnalyticsSettings) DNS() (SecurityAnalyticsSettingsDNS, error) {
+	return blockOf[SecurityAnalyticsSettingsDNS](o.node, "dns")
+}
+
+// DosL2L4 returns dos-l2-l4. dos-l2-l4.
+func (o SecurityAnalyticsSettings) DosL2L4() (SecurityAnalyticsSettingsDosL2L4, error) {
+	return blockOf[SecurityAnalyticsSettingsDosL2L4](o.node, "dos-l2-l4")
+}
+
+// L3L4Errors returns l3-l4-errors. l3-l4-errors.
+func (o SecurityAnalyticsSettings) L3L4Errors() (SecurityAnalyticsSettingsL3L4Errors, error) {
+	return blockOf[SecurityAnalyticsSettingsL3L4Errors](o.node, "l3-l4-errors")
+}
+
+// StaleRules returns stale-rules. stale-rules.
+func (o SecurityAnalyticsSettings) StaleRules() (SecurityAnalyticsSettingsStaleRules, error) {
+	return blockOf[SecurityAnalyticsSettingsStaleRules](o.node, "stale-rules")
+}
+
+// SecurityAnalyticsSettingsACLRules is an object of the kind security/analytics/settings/acl-rules.
+//
+// security/analytics/settings/acl-rules.
+//
+// Kind security/analytics/settings/acl-rules. Access: read.
+type SecurityAnalyticsSettingsACLRules struct{ node }
+
+// KindSecurityAnalyticsSettingsACLRules is the kind of [SecurityAnalyticsSettingsACLRules], for a load.
+const KindSecurityAnalyticsSettingsACLRules = "security/analytics/settings/acl-rules"
+
+// Kind returns security/analytics/settings/acl-rules.
+func (SecurityAnalyticsSettingsACLRules) Kind() string { return KindSecurityAnalyticsSettingsACLRules }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAnalyticsSettingsACLRules) Ref() Ref[SecurityAnalyticsSettingsACLRules] {
+	return Ref[SecurityAnalyticsSettingsACLRules]{o.NativeKey()}
+}
+
+// CollectClientIP returns collect-client-ip. collect-client-ip. Default: enabled.
+func (o SecurityAnalyticsSettingsACLRules) CollectClientIP() (bool, error) {
+	return flag(o.node, "collect-client-ip")
+}
+
+// CollectClientPort returns collect-client-port. collect-client-port. Default: disabled.
+func (o SecurityAnalyticsSettingsACLRules) CollectClientPort() (bool, error) {
+	return flag(o.node, "collect-client-port")
+}
+
+// CollectDestIP returns collect-dest-ip. collect-dest-ip. Default: enabled.
+func (o SecurityAnalyticsSettingsACLRules) CollectDestIP() (bool, error) {
+	return flag(o.node, "collect-dest-ip")
+}
+
+// CollectDestPort returns collect-dest-port. collect-dest-port. Default: enabled.
+func (o SecurityAnalyticsSettingsACLRules) CollectDestPort() (bool, error) {
+	return flag(o.node, "collect-dest-port")
+}
+
+// CollectServerSideStats returns collect-server-side-stats. collect-server-side-stats. Default: disabled.
+func (o SecurityAnalyticsSettingsACLRules) CollectServerSideStats() (bool, error) {
+	return flag(o.node, "collect-server-side-stats")
+}
+
+// SecurityAnalyticsSettingsDNS is an object of the kind security/analytics/settings/dns.
+//
+// security/analytics/settings/dns.
+//
+// Kind security/analytics/settings/dns. Access: read.
+type SecurityAnalyticsSettingsDNS struct{ node }
+
+// KindSecurityAnalyticsSettingsDNS is the kind of [SecurityAnalyticsSettingsDNS], for a load.
+const KindSecurityAnalyticsSettingsDNS = "security/analytics/settings/dns"
+
+// Kind returns security/analytics/settings/dns.
+func (SecurityAnalyticsSettingsDNS) Kind() string { return KindSecurityAnalyticsSettingsDNS }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAnalyticsSettingsDNS) Ref() Ref[SecurityAnalyticsSettingsDNS] {
+	return Ref[SecurityAnalyticsSettingsDNS]{o.NativeKey()}
+}
+
+// CollectClientIP returns collect-client-ip. collect-client-ip. Default: enabled.
+func (o SecurityAnalyticsSettingsDNS) CollectClientIP() (bool, error) {
+	return flag(o.node, "collect-client-ip")
+}
+
+// CollectDestinationIP returns collect-destination-ip. collect-destination-ip.
+func (o SecurityAnalyticsSettingsDNS) CollectDestinationIP() (string, error) {
+	return text(o.node, "collect-destination-ip")
+}
+
+// SecurityAnalyticsSettingsDosL2L4 is an object of the kind security/analytics/settings/dos-l2-l4.
+//
+// security/analytics/settings/dos-l2-l4.
+//
+// Kind security/analytics/settings/dos-l2-l4. Access: read.
+type SecurityAnalyticsSettingsDosL2L4 struct{ node }
+
+// KindSecurityAnalyticsSettingsDosL2L4 is the kind of [SecurityAnalyticsSettingsDosL2L4], for a load.
+const KindSecurityAnalyticsSettingsDosL2L4 = "security/analytics/settings/dos-l2-l4"
+
+// Kind returns security/analytics/settings/dos-l2-l4.
+func (SecurityAnalyticsSettingsDosL2L4) Kind() string { return KindSecurityAnalyticsSettingsDosL2L4 }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAnalyticsSettingsDosL2L4) Ref() Ref[SecurityAnalyticsSettingsDosL2L4] {
+	return Ref[SecurityAnalyticsSettingsDosL2L4]{o.NativeKey()}
+}
+
+// CollectClientIP returns collect-client-ip. collect-client-ip. Default: enabled.
+func (o SecurityAnalyticsSettingsDosL2L4) CollectClientIP() (bool, error) {
+	return flag(o.node, "collect-client-ip")
+}
+
+// CollectDestGeo returns collect-dest-geo. collect-dest-geo. Default: enabled.
+func (o SecurityAnalyticsSettingsDosL2L4) CollectDestGeo() (string, error) {
+	return text(o.node, "collect-dest-geo")
+}
+
+// SecurityAnalyticsSettingsL3L4Errors is an object of the kind security/analytics/settings/l3-l4-errors.
+//
+// security/analytics/settings/l3-l4-errors.
+//
+// Kind security/analytics/settings/l3-l4-errors. Access: read.
+type SecurityAnalyticsSettingsL3L4Errors struct{ node }
+
+// KindSecurityAnalyticsSettingsL3L4Errors is the kind of [SecurityAnalyticsSettingsL3L4Errors], for a load.
+const KindSecurityAnalyticsSettingsL3L4Errors = "security/analytics/settings/l3-l4-errors"
+
+// Kind returns security/analytics/settings/l3-l4-errors.
+func (SecurityAnalyticsSettingsL3L4Errors) Kind() string {
+	return KindSecurityAnalyticsSettingsL3L4Errors
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAnalyticsSettingsL3L4Errors) Ref() Ref[SecurityAnalyticsSettingsL3L4Errors] {
+	return Ref[SecurityAnalyticsSettingsL3L4Errors]{o.NativeKey()}
+}
+
+// CollectClientIP returns collect-client-ip. collect-client-ip. Default: enabled.
+func (o SecurityAnalyticsSettingsL3L4Errors) CollectClientIP() (bool, error) {
+	return flag(o.node, "collect-client-ip")
+}
+
+// CollectDestIP returns collect-dest-ip. collect-dest-ip. Default: enabled.
+func (o SecurityAnalyticsSettingsL3L4Errors) CollectDestIP() (bool, error) {
+	return flag(o.node, "collect-dest-ip")
+}
+
+// SecurityAnalyticsSettingsStaleRules is an object of the kind security/analytics/settings/stale-rules.
+//
+// security/analytics/settings/stale-rules.
+//
+// Kind security/analytics/settings/stale-rules. Access: read.
+type SecurityAnalyticsSettingsStaleRules struct{ node }
+
+// KindSecurityAnalyticsSettingsStaleRules is the kind of [SecurityAnalyticsSettingsStaleRules], for a load.
+const KindSecurityAnalyticsSettingsStaleRules = "security/analytics/settings/stale-rules"
+
+// Kind returns security/analytics/settings/stale-rules.
+func (SecurityAnalyticsSettingsStaleRules) Kind() string {
+	return KindSecurityAnalyticsSettingsStaleRules
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAnalyticsSettingsStaleRules) Ref() Ref[SecurityAnalyticsSettingsStaleRules] {
+	return Ref[SecurityAnalyticsSettingsStaleRules]{o.NativeKey()}
+}
+
+// Collect returns collect. collect. Default: disabled.
+func (o SecurityAnalyticsSettingsStaleRules) Collect() (bool, error) { return flag(o.node, "collect") }
+
 // SecurityAntiFraudEngineUpdate is an object of the kind security/anti-fraud/engine-update.
 //
 // security/anti-fraud/engine-update.
@@ -428,71 +605,2569 @@ func (o SecurityAntiFraudProfile) RiskEnginePath() (string, error) {
 	return text(o.node, "risk-engine-path")
 }
 
-// SecurityAntiFraudProfileRule is an object of the kind security/anti-fraud/profile/rules.
-//
-// security/anti-fraud/profile/rules.
-//
-// Kind security/anti-fraud/profile/rules. Access: read.
-type SecurityAntiFraudProfileRule struct{ node }
-
-// KindSecurityAntiFraudProfileRule is the kind of [SecurityAntiFraudProfileRule], for a load.
-const KindSecurityAntiFraudProfileRule = "security/anti-fraud/profile/rules"
-
-// Kind returns security/anti-fraud/profile/rules.
-func (SecurityAntiFraudProfileRule) Kind() string { return KindSecurityAntiFraudProfileRule }
-
-// Ref returns the name of the object with its kind, which needs no view.
-func (o SecurityAntiFraudProfileRule) Ref() Ref[SecurityAntiFraudProfileRule] {
-	return Ref[SecurityAntiFraudProfileRule]{o.NativeKey()}
+// AutoTransactions returns auto-transactions. auto-transactions.
+func (o SecurityAntiFraudProfile) AutoTransactions() (SecurityAntiFraudProfileAutoTransactions, error) {
+	return blockOf[SecurityAntiFraudProfileAutoTransactions](o.node, "auto-transactions")
 }
 
-// Action returns action. action. Default: web-service.
-func (o SecurityAntiFraudProfileRule) Action() (string, error) { return text(o.node, "action") }
+// BlockingPage returns blocking-page. blocking-page.
+func (o SecurityAntiFraudProfile) BlockingPage() (SecurityAntiFraudProfileBlockingPage, error) {
+	return blockOf[SecurityAntiFraudProfileBlockingPage](o.node, "blocking-page")
+}
 
-// AppServiceLink returns the link of [SecurityAntiFraudProfileRule.AppService] with its state.
-func (o SecurityAntiFraudProfileRule) AppServiceLink() Link[SysApplicationService] {
+// Cookies returns cookies. cookies.
+func (o SecurityAntiFraudProfile) Cookies() (SecurityAntiFraudProfileCookies, error) {
+	return blockOf[SecurityAntiFraudProfileCookies](o.node, "cookies")
+}
+
+// Debug returns debug. debug.
+func (o SecurityAntiFraudProfile) Debug() (SecurityAntiFraudProfileDebug, error) {
+	return blockOf[SecurityAntiFraudProfileDebug](o.node, "debug")
+}
+
+// Fingerprint returns fingerprint. fingerprint.
+func (o SecurityAntiFraudProfile) Fingerprint() (SecurityAntiFraudProfileFingerprint, error) {
+	return blockOf[SecurityAntiFraudProfileFingerprint](o.node, "fingerprint")
+}
+
+// Forensic returns forensic. forensic.
+func (o SecurityAntiFraudProfile) Forensic() (SecurityAntiFraudProfileForensic, error) {
+	return blockOf[SecurityAntiFraudProfileForensic](o.node, "forensic")
+}
+
+// InjectMainJavascript returns the parts inject-main-javascript. inject-main-javascript.
+func (o SecurityAntiFraudProfile) InjectMainJavascript() (Parts[SecurityAntiFraudProfileInjectMainJavascript], error) {
+	return partsOf[SecurityAntiFraudProfileInjectMainJavascript](o.node, "inject-main-javascript")
+}
+
+// Malware returns malware. malware.
+func (o SecurityAntiFraudProfile) Malware() (SecurityAntiFraudProfileMalware, error) {
+	return blockOf[SecurityAntiFraudProfileMalware](o.node, "malware")
+}
+
+// Mobilesafe returns mobilesafe. mobilesafe.
+func (o SecurityAntiFraudProfile) Mobilesafe() (SecurityAntiFraudProfileMobilesafe, error) {
+	return blockOf[SecurityAntiFraudProfileMobilesafe](o.node, "mobilesafe")
+}
+
+// Phishing returns phishing. phishing.
+func (o SecurityAntiFraudProfile) Phishing() (SecurityAntiFraudProfilePhishing, error) {
+	return blockOf[SecurityAntiFraudProfilePhishing](o.node, "phishing")
+}
+
+// Rules returns rules. rules.
+func (o SecurityAntiFraudProfile) Rules() (SecurityAntiFraudProfileRules, error) {
+	return blockOf[SecurityAntiFraudProfileRules](o.node, "rules")
+}
+
+// URLs returns the parts urls. urls.
+func (o SecurityAntiFraudProfile) URLs() (Parts[SecurityAntiFraudProfileURL], error) {
+	return partsOf[SecurityAntiFraudProfileURL](o.node, "urls")
+}
+
+// AppLayerEncryption returns app-layer-encryption. app-layer-encryption.
+func (o SecurityAntiFraudProfile) AppLayerEncryption() (SecurityAntiFraudProfileAppLayerEncryption, error) {
+	return blockOf[SecurityAntiFraudProfileAppLayerEncryption](o.node, "app-layer-encryption")
+}
+
+// SecurityAntiFraudProfileAppLayerEncryption is an object of the kind security/anti-fraud/profile/app-layer-encryption.
+//
+// security/anti-fraud/profile/app-layer-encryption.
+//
+// Kind security/anti-fraud/profile/app-layer-encryption. Access: read.
+type SecurityAntiFraudProfileAppLayerEncryption struct{ node }
+
+// KindSecurityAntiFraudProfileAppLayerEncryption is the kind of [SecurityAntiFraudProfileAppLayerEncryption], for a load.
+const KindSecurityAntiFraudProfileAppLayerEncryption = "security/anti-fraud/profile/app-layer-encryption"
+
+// Kind returns security/anti-fraud/profile/app-layer-encryption.
+func (SecurityAntiFraudProfileAppLayerEncryption) Kind() string {
+	return KindSecurityAntiFraudProfileAppLayerEncryption
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileAppLayerEncryption) Ref() Ref[SecurityAntiFraudProfileAppLayerEncryption] {
+	return Ref[SecurityAntiFraudProfileAppLayerEncryption]{o.NativeKey()}
+}
+
+// FailOpen returns fail-open. fail-open.
+func (o SecurityAntiFraudProfileAppLayerEncryption) FailOpen() (bool, error) {
+	return flag(o.node, "fail-open")
+}
+
+// SecurityAntiFraudProfileAutoTransactions is an object of the kind security/anti-fraud/profile/auto-transactions.
+//
+// security/anti-fraud/profile/auto-transactions.
+//
+// Kind security/anti-fraud/profile/auto-transactions. Access: read.
+type SecurityAntiFraudProfileAutoTransactions struct{ node }
+
+// KindSecurityAntiFraudProfileAutoTransactions is the kind of [SecurityAntiFraudProfileAutoTransactions], for a load.
+const KindSecurityAntiFraudProfileAutoTransactions = "security/anti-fraud/profile/auto-transactions"
+
+// Kind returns security/anti-fraud/profile/auto-transactions.
+func (SecurityAntiFraudProfileAutoTransactions) Kind() string {
+	return KindSecurityAntiFraudProfileAutoTransactions
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileAutoTransactions) Ref() Ref[SecurityAntiFraudProfileAutoTransactions] {
+	return Ref[SecurityAntiFraudProfileAutoTransactions]{o.NativeKey()}
+}
+
+// BotScore returns bot-score. bot-score. Default: 50.
+func (o SecurityAntiFraudProfileAutoTransactions) BotScore() (int64, error) {
+	return integer(o.node, "bot-score")
+}
+
+// ClickScore returns click-score. click-score. Default: 40.
+func (o SecurityAntiFraudProfileAutoTransactions) ClickScore() (int64, error) {
+	return integer(o.node, "click-score")
+}
+
+// IntegrityFailScore returns integrity-fail-score. integrity-fail-score. Default: 50.
+func (o SecurityAntiFraudProfileAutoTransactions) IntegrityFailScore() (int64, error) {
+	return integer(o.node, "integrity-fail-score")
+}
+
+// MinMouseMoveCount returns min-mouse-move-count. min-mouse-move-count. Default: 5.
+func (o SecurityAntiFraudProfileAutoTransactions) MinMouseMoveCount() (int64, error) {
+	return integer(o.node, "min-mouse-move-count")
+}
+
+// MinMouseOverCount returns min-mouse-over-count. min-mouse-over-count. Default: 2.
+func (o SecurityAntiFraudProfileAutoTransactions) MinMouseOverCount() (int64, error) {
+	return integer(o.node, "min-mouse-over-count")
+}
+
+// MinReportScore returns min-report-score. min-report-score. Default: 50.
+func (o SecurityAntiFraudProfileAutoTransactions) MinReportScore() (int64, error) {
+	return integer(o.node, "min-report-score")
+}
+
+// MinTimeToRequest returns min-time-to-request. min-time-to-request. Default: 2.
+func (o SecurityAntiFraudProfileAutoTransactions) MinTimeToRequest() (int64, error) {
+	return integer(o.node, "min-time-to-request")
+}
+
+// NotHumanScore returns not-human-score. not-human-score. Default: 25.
+func (o SecurityAntiFraudProfileAutoTransactions) NotHumanScore() (int64, error) {
+	return integer(o.node, "not-human-score")
+}
+
+// ScoreTamperedCookie returns score-tampered-cookie. score-tampered-cookie. Default: 50.
+func (o SecurityAntiFraudProfileAutoTransactions) ScoreTamperedCookie() (int64, error) {
+	return integer(o.node, "score-tampered-cookie")
+}
+
+// TamperedCookieScore returns tampered-cookie-score. tampered-cookie-score. Default: 50.
+func (o SecurityAntiFraudProfileAutoTransactions) TamperedCookieScore() (int64, error) {
+	return integer(o.node, "tampered-cookie-score")
+}
+
+// TimeFailScore returns time-fail-score. time-fail-score. Default: 20.
+func (o SecurityAntiFraudProfileAutoTransactions) TimeFailScore() (int64, error) {
+	return integer(o.node, "time-fail-score")
+}
+
+// StrongIntegrity returns strong-integrity. strong-integrity.
+func (o SecurityAntiFraudProfileAutoTransactions) StrongIntegrity() (SecurityAntiFraudProfileAutoTransactionsStrongIntegrity, error) {
+	return blockOf[SecurityAntiFraudProfileAutoTransactionsStrongIntegrity](o.node, "strong-integrity")
+}
+
+// SecurityAntiFraudProfileAutoTransactionsStrongIntegrity is an object of the kind security/anti-fraud/profile/auto-transactions/strong-integrity.
+//
+// security/anti-fraud/profile/auto-transactions/strong-integrity.
+//
+// Kind security/anti-fraud/profile/auto-transactions/strong-integrity. Access: read.
+type SecurityAntiFraudProfileAutoTransactionsStrongIntegrity struct{ node }
+
+// KindSecurityAntiFraudProfileAutoTransactionsStrongIntegrity is the kind of [SecurityAntiFraudProfileAutoTransactionsStrongIntegrity], for a load.
+const KindSecurityAntiFraudProfileAutoTransactionsStrongIntegrity = "security/anti-fraud/profile/auto-transactions/strong-integrity"
+
+// Kind returns security/anti-fraud/profile/auto-transactions/strong-integrity.
+func (SecurityAntiFraudProfileAutoTransactionsStrongIntegrity) Kind() string {
+	return KindSecurityAntiFraudProfileAutoTransactionsStrongIntegrity
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileAutoTransactionsStrongIntegrity) Ref() Ref[SecurityAntiFraudProfileAutoTransactionsStrongIntegrity] {
+	return Ref[SecurityAntiFraudProfileAutoTransactionsStrongIntegrity]{o.NativeKey()}
+}
+
+// HideEncryptedParameters returns hide-encrypted-parameters. hide-encrypted-parameters. Default: disabled.
+func (o SecurityAntiFraudProfileAutoTransactionsStrongIntegrity) HideEncryptedParameters() (bool, error) {
+	return flag(o.node, "hide-encrypted-parameters")
+}
+
+// Parameter returns parameter. parameter. Default: strongintegrity.
+func (o SecurityAntiFraudProfileAutoTransactionsStrongIntegrity) Parameter() (string, error) {
+	return text(o.node, "parameter")
+}
+
+// SecurityAntiFraudProfileBlockingPage is an object of the kind security/anti-fraud/profile/blocking-page.
+//
+// security/anti-fraud/profile/blocking-page.
+//
+// Kind security/anti-fraud/profile/blocking-page. Access: read.
+type SecurityAntiFraudProfileBlockingPage struct{ node }
+
+// KindSecurityAntiFraudProfileBlockingPage is the kind of [SecurityAntiFraudProfileBlockingPage], for a load.
+const KindSecurityAntiFraudProfileBlockingPage = "security/anti-fraud/profile/blocking-page"
+
+// Kind returns security/anti-fraud/profile/blocking-page.
+func (SecurityAntiFraudProfileBlockingPage) Kind() string {
+	return KindSecurityAntiFraudProfileBlockingPage
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileBlockingPage) Ref() Ref[SecurityAntiFraudProfileBlockingPage] {
+	return Ref[SecurityAntiFraudProfileBlockingPage]{o.NativeKey()}
+}
+
+// ResponseBody returns response-body. response-body.
+func (o SecurityAntiFraudProfileBlockingPage) ResponseBody() (string, error) {
+	return text(o.node, "response-body")
+}
+
+// ResponseHeaders returns response-headers. response-headers.
+func (o SecurityAntiFraudProfileBlockingPage) ResponseHeaders() (string, error) {
+	return text(o.node, "response-headers")
+}
+
+// SecurityAntiFraudProfileCookiesSecureMode is a word of the method SecureMode of [SecurityAntiFraudProfileCookies]. A device of a later version
+// can give another word.
+type SecurityAntiFraudProfileCookiesSecureMode string
+
+// The words that the catalogue has.
+const (
+	SecurityAntiFraudProfileCookiesSecureModeAuto     SecurityAntiFraudProfileCookiesSecureMode = "auto"
+	SecurityAntiFraudProfileCookiesSecureModeDisabled SecurityAntiFraudProfileCookiesSecureMode = "disabled"
+	SecurityAntiFraudProfileCookiesSecureModeEnabled  SecurityAntiFraudProfileCookiesSecureMode = "enabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityAntiFraudProfileCookiesSecureMode) Known() bool {
+	switch word {
+	case SecurityAntiFraudProfileCookiesSecureModeAuto, SecurityAntiFraudProfileCookiesSecureModeDisabled, SecurityAntiFraudProfileCookiesSecureModeEnabled:
+		return true
+	}
+	return false
+}
+
+// SecurityAntiFraudProfileCookies is an object of the kind security/anti-fraud/profile/cookies.
+//
+// security/anti-fraud/profile/cookies.
+//
+// Kind security/anti-fraud/profile/cookies. Access: read.
+type SecurityAntiFraudProfileCookies struct{ node }
+
+// KindSecurityAntiFraudProfileCookies is the kind of [SecurityAntiFraudProfileCookies], for a load.
+const KindSecurityAntiFraudProfileCookies = "security/anti-fraud/profile/cookies"
+
+// Kind returns security/anti-fraud/profile/cookies.
+func (SecurityAntiFraudProfileCookies) Kind() string { return KindSecurityAntiFraudProfileCookies }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileCookies) Ref() Ref[SecurityAntiFraudProfileCookies] {
+	return Ref[SecurityAntiFraudProfileCookies]{o.NativeKey()}
+}
+
+// Application returns application. application.
+func (o SecurityAntiFraudProfileCookies) Application() ([]string, error) {
+	return list(o.node, "application", asWord[string])
+}
+
+// ClientSide returns client-side. client-side. Default: jtyrewtazq.
+func (o SecurityAntiFraudProfileCookies) ClientSide() (string, error) {
+	return text(o.node, "client-side")
+}
+
+// ClientSideLifetime returns client-side-lifetime. client-side-lifetime. Default: 43200.
+func (o SecurityAntiFraudProfileCookies) ClientSideLifetime() (Number, error) {
+	return number(o.node, "client-side-lifetime")
+}
+
+// ComponentsState returns components-state. components-state. Default: blsoap.
+func (o SecurityAntiFraudProfileCookies) ComponentsState() (string, error) {
+	return text(o.node, "components-state")
+}
+
+// ComponentsStateLifetime returns components-state-lifetime. components-state-lifetime. Default: 0.
+func (o SecurityAntiFraudProfileCookies) ComponentsStateLifetime() (Number, error) {
+	return number(o.node, "components-state-lifetime")
+}
+
+// ComponentsStateRemovalProtection returns components-state-removal-protection. components-state-removal-protection. Default: enabled.
+func (o SecurityAntiFraudProfileCookies) ComponentsStateRemovalProtection() (bool, error) {
+	return flag(o.node, "components-state-removal-protection")
+}
+
+// EncryptionDisabled returns encryption-disabled. encryption-disabled. Default: RBSENB.
+func (o SecurityAntiFraudProfileCookies) EncryptionDisabled() (string, error) {
+	return text(o.node, "encryption-disabled")
+}
+
+// EncryptionDisabledLifetime returns encryption-disabled-lifetime. encryption-disabled-lifetime. Default: 0.
+func (o SecurityAntiFraudProfileCookies) EncryptionDisabledLifetime() (Number, error) {
+	return number(o.node, "encryption-disabled-lifetime")
+}
+
+// EncryptionDisabledRemovalProtection returns encryption-disabled-removal-protection. encryption-disabled-removal-protection. Default: enabled.
+func (o SecurityAntiFraudProfileCookies) EncryptionDisabledRemovalProtection() (bool, error) {
+	return flag(o.node, "encryption-disabled-removal-protection")
+}
+
+// Fingerprint returns fingerprint. fingerprint. Default: xnnOiqv.
+func (o SecurityAntiFraudProfileCookies) Fingerprint() (string, error) {
+	return text(o.node, "fingerprint")
+}
+
+// FingerprintLifetime returns fingerprint-lifetime. fingerprint-lifetime. Default: 1440.
+func (o SecurityAntiFraudProfileCookies) FingerprintLifetime() (Number, error) {
+	return number(o.node, "fingerprint-lifetime")
+}
+
+// FingerprintRemovalProtection returns fingerprint-removal-protection. fingerprint-removal-protection. Default: enabled.
+func (o SecurityAntiFraudProfileCookies) FingerprintRemovalProtection() (bool, error) {
+	return flag(o.node, "fingerprint-removal-protection")
+}
+
+// HTMLFieldObfuscation returns html-field-obfuscation. html-field-obfuscation. Default: kuwalla.
+func (o SecurityAntiFraudProfileCookies) HTMLFieldObfuscation() (string, error) {
+	return text(o.node, "html-field-obfuscation")
+}
+
+// HTMLFieldObfuscationLifetime returns html-field-obfuscation-lifetime. html-field-obfuscation-lifetime. Default: 1440.
+func (o SecurityAntiFraudProfileCookies) HTMLFieldObfuscationLifetime() (Number, error) {
+	return number(o.node, "html-field-obfuscation-lifetime")
+}
+
+// MalwareCache returns malware-cache. malware-cache. Default: jtyrewtazq.
+func (o SecurityAntiFraudProfileCookies) MalwareCache() (string, error) {
+	return text(o.node, "malware-cache")
+}
+
+// MalwareCacheLifetime returns malware-cache-lifetime. malware-cache-lifetime. Default: 43200.
+func (o SecurityAntiFraudProfileCookies) MalwareCacheLifetime() (string, error) {
+	return text(o.node, "malware-cache-lifetime")
+}
+
+// MalwareCounter returns malware-counter. malware-counter. Default: ctr.
+func (o SecurityAntiFraudProfileCookies) MalwareCounter() (string, error) {
+	return text(o.node, "malware-counter")
+}
+
+// MalwareCounterLifetime returns malware-counter-lifetime. malware-counter-lifetime. Default: 43200.
+func (o SecurityAntiFraudProfileCookies) MalwareCounterLifetime() (string, error) {
+	return text(o.node, "malware-counter-lifetime")
+}
+
+// MalwareForensic returns malware-forensic. malware-forensic. Default: FuicaIWr.
+func (o SecurityAntiFraudProfileCookies) MalwareForensic() (string, error) {
+	return text(o.node, "malware-forensic")
+}
+
+// MalwareForensicLifetime returns malware-forensic-lifetime. malware-forensic-lifetime. Default: 1440.
+func (o SecurityAntiFraudProfileCookies) MalwareForensicLifetime() (Number, error) {
+	return number(o.node, "malware-forensic-lifetime")
+}
+
+// MalwareGuid returns malware-guid. malware-guid. Default: kubdum.
+func (o SecurityAntiFraudProfileCookies) MalwareGuid() (string, error) {
+	return text(o.node, "malware-guid")
+}
+
+// MalwareGuidLifetime returns malware-guid-lifetime. malware-guid-lifetime. Default: 1440.
+func (o SecurityAntiFraudProfileCookies) MalwareGuidLifetime() (Number, error) {
+	return number(o.node, "malware-guid-lifetime")
+}
+
+// MalwareGuidRemovalProtection returns malware-guid-removal-protection. malware-guid-removal-protection. Default: enabled.
+func (o SecurityAntiFraudProfileCookies) MalwareGuidRemovalProtection() (bool, error) {
+	return flag(o.node, "malware-guid-removal-protection")
+}
+
+// PhishingCache returns phishing-cache. phishing-cache. Default: imgtype.
+func (o SecurityAntiFraudProfileCookies) PhishingCache() (string, error) {
+	return text(o.node, "phishing-cache")
+}
+
+// PhishingCacheLifetime returns phishing-cache-lifetime. phishing-cache-lifetime. Default: 43200.
+func (o SecurityAntiFraudProfileCookies) PhishingCacheLifetime() (string, error) {
+	return text(o.node, "phishing-cache-lifetime")
+}
+
+// Rules returns rules. rules. Default: BrrbosUP.
+func (o SecurityAntiFraudProfileCookies) Rules() (string, error) { return text(o.node, "rules") }
+
+// RulesLifetime returns rules-lifetime. rules-lifetime. Default: 1440.
+func (o SecurityAntiFraudProfileCookies) RulesLifetime() (Number, error) {
+	return number(o.node, "rules-lifetime")
+}
+
+// RulesRemovalProtection returns rules-removal-protection. rules-removal-protection. Default: enabled.
+func (o SecurityAntiFraudProfileCookies) RulesRemovalProtection() (bool, error) {
+	return flag(o.node, "rules-removal-protection")
+}
+
+// SecureAlert returns secure-alert. secure-alert. Default: sEcuaL.
+func (o SecurityAntiFraudProfileCookies) SecureAlert() (string, error) {
+	return text(o.node, "secure-alert")
+}
+
+// SecureAlertLifetime returns secure-alert-lifetime. secure-alert-lifetime. Default: 0.
+func (o SecurityAntiFraudProfileCookies) SecureAlertLifetime() (Number, error) {
+	return number(o.node, "secure-alert-lifetime")
+}
+
+// SecureAlertRemovalProtection returns secure-alert-removal-protection. secure-alert-removal-protection. Default: enabled.
+func (o SecurityAntiFraudProfileCookies) SecureAlertRemovalProtection() (bool, error) {
+	return flag(o.node, "secure-alert-removal-protection")
+}
+
+// SecureChannel returns secure-channel. secure-channel. Default: INHEJ.
+func (o SecurityAntiFraudProfileCookies) SecureChannel() (string, error) {
+	return text(o.node, "secure-channel")
+}
+
+// SecureChannelLifetime returns secure-channel-lifetime. secure-channel-lifetime. Default: 1440.
+func (o SecurityAntiFraudProfileCookies) SecureChannelLifetime() (Number, error) {
+	return number(o.node, "secure-channel-lifetime")
+}
+
+// SecureChannelRemovalProtection returns secure-channel-removal-protection. secure-channel-removal-protection. Default: enabled.
+func (o SecurityAntiFraudProfileCookies) SecureChannelRemovalProtection() (bool, error) {
+	return flag(o.node, "secure-channel-removal-protection")
+}
+
+// TransactionData returns transaction-data. transaction-data. Default: PAGELINKS.
+func (o SecurityAntiFraudProfileCookies) TransactionData() (string, error) {
+	return text(o.node, "transaction-data")
+}
+
+// TransactionDataLifetime returns transaction-data-lifetime. transaction-data-lifetime. Default: 1440.
+func (o SecurityAntiFraudProfileCookies) TransactionDataLifetime() (Number, error) {
+	return number(o.node, "transaction-data-lifetime")
+}
+
+// UserInspection returns user-inspection. user-inspection. Default: G3CmE.
+func (o SecurityAntiFraudProfileCookies) UserInspection() (string, error) {
+	return text(o.node, "user-inspection")
+}
+
+// UserName returns user-name. user-name. Default: IkoYTT.
+func (o SecurityAntiFraudProfileCookies) UserName() (string, error) { return text(o.node, "user-name") }
+
+// UserNameLifetime returns user-name-lifetime. user-name-lifetime. Default: 1440.
+func (o SecurityAntiFraudProfileCookies) UserNameLifetime() (Number, error) {
+	return number(o.node, "user-name-lifetime")
+}
+
+// UserNameRemovalProtection returns user-name-removal-protection. user-name-removal-protection. Default: enabled.
+func (o SecurityAntiFraudProfileCookies) UserNameRemovalProtection() (bool, error) {
+	return flag(o.node, "user-name-removal-protection")
+}
+
+// SecureMode returns secure-mode. secure-mode.
+func (o SecurityAntiFraudProfileCookies) SecureMode() (SecurityAntiFraudProfileCookiesSecureMode, error) {
+	return word[SecurityAntiFraudProfileCookiesSecureMode](o.node, "secure-mode")
+}
+
+// BaseDomain returns base-domain. base-domain.
+func (o SecurityAntiFraudProfileCookies) BaseDomain() (SecurityAntiFraudProfileCookiesBaseDomain, error) {
+	return blockOf[SecurityAntiFraudProfileCookiesBaseDomain](o.node, "base-domain")
+}
+
+// SecurityAntiFraudProfileCookiesBaseDomain is an object of the kind security/anti-fraud/profile/cookies/base-domain.
+//
+// security/anti-fraud/profile/cookies/base-domain.
+//
+// Kind security/anti-fraud/profile/cookies/base-domain. Access: read.
+type SecurityAntiFraudProfileCookiesBaseDomain struct{ node }
+
+// KindSecurityAntiFraudProfileCookiesBaseDomain is the kind of [SecurityAntiFraudProfileCookiesBaseDomain], for a load.
+const KindSecurityAntiFraudProfileCookiesBaseDomain = "security/anti-fraud/profile/cookies/base-domain"
+
+// Kind returns security/anti-fraud/profile/cookies/base-domain.
+func (SecurityAntiFraudProfileCookiesBaseDomain) Kind() string {
+	return KindSecurityAntiFraudProfileCookiesBaseDomain
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileCookiesBaseDomain) Ref() Ref[SecurityAntiFraudProfileCookiesBaseDomain] {
+	return Ref[SecurityAntiFraudProfileCookiesBaseDomain]{o.NativeKey()}
+}
+
+// Apply returns apply. apply. Default: disabled.
+func (o SecurityAntiFraudProfileCookiesBaseDomain) Apply() (bool, error) {
+	return flag(o.node, "apply")
+}
+
+// Exceptions returns exceptions. exceptions.
+func (o SecurityAntiFraudProfileCookiesBaseDomain) Exceptions() ([]string, error) {
+	return list(o.node, "exceptions", asWord[string])
+}
+
+// SecurityAntiFraudProfileDebug is an object of the kind security/anti-fraud/profile/debug.
+//
+// security/anti-fraud/profile/debug.
+//
+// Kind security/anti-fraud/profile/debug. Access: read.
+type SecurityAntiFraudProfileDebug struct{ node }
+
+// KindSecurityAntiFraudProfileDebug is the kind of [SecurityAntiFraudProfileDebug], for a load.
+const KindSecurityAntiFraudProfileDebug = "security/anti-fraud/profile/debug"
+
+// Kind returns security/anti-fraud/profile/debug.
+func (SecurityAntiFraudProfileDebug) Kind() string { return KindSecurityAntiFraudProfileDebug }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileDebug) Ref() Ref[SecurityAntiFraudProfileDebug] {
+	return Ref[SecurityAntiFraudProfileDebug]{o.NativeKey()}
+}
+
+// ConsoleLog returns console-log. console-log.
+func (o SecurityAntiFraudProfileDebug) ConsoleLog() (SecurityAntiFraudProfileDebugConsoleLog, error) {
+	return blockOf[SecurityAntiFraudProfileDebugConsoleLog](o.node, "console-log")
+}
+
+// SendAlert returns send-alert. send-alert.
+func (o SecurityAntiFraudProfileDebug) SendAlert() (SecurityAntiFraudProfileDebugSendAlert, error) {
+	return blockOf[SecurityAntiFraudProfileDebugSendAlert](o.node, "send-alert")
+}
+
+// SecurityAntiFraudProfileDebugConsoleLog is an object of the kind security/anti-fraud/profile/debug/console-log.
+//
+// security/anti-fraud/profile/debug/console-log.
+//
+// Kind security/anti-fraud/profile/debug/console-log. Access: read.
+type SecurityAntiFraudProfileDebugConsoleLog struct{ node }
+
+// KindSecurityAntiFraudProfileDebugConsoleLog is the kind of [SecurityAntiFraudProfileDebugConsoleLog], for a load.
+const KindSecurityAntiFraudProfileDebugConsoleLog = "security/anti-fraud/profile/debug/console-log"
+
+// Kind returns security/anti-fraud/profile/debug/console-log.
+func (SecurityAntiFraudProfileDebugConsoleLog) Kind() string {
+	return KindSecurityAntiFraudProfileDebugConsoleLog
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileDebugConsoleLog) Ref() Ref[SecurityAntiFraudProfileDebugConsoleLog] {
+	return Ref[SecurityAntiFraudProfileDebugConsoleLog]{o.NativeKey()}
+}
+
+// ClientIPs returns client-ips. client-ips.
+func (o SecurityAntiFraudProfileDebugConsoleLog) ClientIPs() ([]string, error) {
+	return list(o.node, "client-ips", asWord[string])
+}
+
+// Fingerprints returns fingerprints. fingerprints.
+func (o SecurityAntiFraudProfileDebugConsoleLog) Fingerprints() ([]string, error) {
+	return list(o.node, "fingerprints", asWord[string])
+}
+
+// UserAgents returns user-agents. user-agents.
+func (o SecurityAntiFraudProfileDebugConsoleLog) UserAgents() ([]string, error) {
+	return list(o.node, "user-agents", asWord[string])
+}
+
+// SecurityAntiFraudProfileDebugSendAlert is an object of the kind security/anti-fraud/profile/debug/send-alert.
+//
+// security/anti-fraud/profile/debug/send-alert.
+//
+// Kind security/anti-fraud/profile/debug/send-alert. Access: read.
+type SecurityAntiFraudProfileDebugSendAlert struct{ node }
+
+// KindSecurityAntiFraudProfileDebugSendAlert is the kind of [SecurityAntiFraudProfileDebugSendAlert], for a load.
+const KindSecurityAntiFraudProfileDebugSendAlert = "security/anti-fraud/profile/debug/send-alert"
+
+// Kind returns security/anti-fraud/profile/debug/send-alert.
+func (SecurityAntiFraudProfileDebugSendAlert) Kind() string {
+	return KindSecurityAntiFraudProfileDebugSendAlert
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileDebugSendAlert) Ref() Ref[SecurityAntiFraudProfileDebugSendAlert] {
+	return Ref[SecurityAntiFraudProfileDebugSendAlert]{o.NativeKey()}
+}
+
+// ClientIPs returns client-ips. client-ips.
+func (o SecurityAntiFraudProfileDebugSendAlert) ClientIPs() ([]string, error) {
+	return list(o.node, "client-ips", asWord[string])
+}
+
+// Fingerprints returns fingerprints. fingerprints.
+func (o SecurityAntiFraudProfileDebugSendAlert) Fingerprints() ([]string, error) {
+	return list(o.node, "fingerprints", asWord[string])
+}
+
+// UserAgents returns user-agents. user-agents.
+func (o SecurityAntiFraudProfileDebugSendAlert) UserAgents() ([]string, error) {
+	return list(o.node, "user-agents", asWord[string])
+}
+
+// SecurityAntiFraudProfileFingerprint is an object of the kind security/anti-fraud/profile/fingerprint.
+//
+// security/anti-fraud/profile/fingerprint.
+//
+// Kind security/anti-fraud/profile/fingerprint. Access: read.
+type SecurityAntiFraudProfileFingerprint struct{ node }
+
+// KindSecurityAntiFraudProfileFingerprint is the kind of [SecurityAntiFraudProfileFingerprint], for a load.
+const KindSecurityAntiFraudProfileFingerprint = "security/anti-fraud/profile/fingerprint"
+
+// Kind returns security/anti-fraud/profile/fingerprint.
+func (SecurityAntiFraudProfileFingerprint) Kind() string {
+	return KindSecurityAntiFraudProfileFingerprint
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileFingerprint) Ref() Ref[SecurityAntiFraudProfileFingerprint] {
+	return Ref[SecurityAntiFraudProfileFingerprint]{o.NativeKey()}
+}
+
+// Collect returns collect. collect. Default: enabled.
+func (o SecurityAntiFraudProfileFingerprint) Collect() (bool, error) { return flag(o.node, "collect") }
+
+// Location returns location. location. Default: /files/fingerprint.js.
+func (o SecurityAntiFraudProfileFingerprint) Location() (string, error) {
+	return text(o.node, "location")
+}
+
+// SecurityAntiFraudProfileForensic is an object of the kind security/anti-fraud/profile/forensic.
+//
+// security/anti-fraud/profile/forensic.
+//
+// Kind security/anti-fraud/profile/forensic. Access: read.
+type SecurityAntiFraudProfileForensic struct{ node }
+
+// KindSecurityAntiFraudProfileForensic is the kind of [SecurityAntiFraudProfileForensic], for a load.
+const KindSecurityAntiFraudProfileForensic = "security/anti-fraud/profile/forensic"
+
+// Kind returns security/anti-fraud/profile/forensic.
+func (SecurityAntiFraudProfileForensic) Kind() string { return KindSecurityAntiFraudProfileForensic }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileForensic) Ref() Ref[SecurityAntiFraudProfileForensic] {
+	return Ref[SecurityAntiFraudProfileForensic]{o.NativeKey()}
+}
+
+// AlertPath returns alert-path. alert-path. Default: /nstats/.
+func (o SecurityAntiFraudProfileForensic) AlertPath() (string, error) {
+	return text(o.node, "alert-path")
+}
+
+// ClientDomains returns client-domains. client-domains.
+func (o SecurityAntiFraudProfileForensic) ClientDomains() ([]string, error) {
+	return list(o.node, "client-domains", asWord[string])
+}
+
+// CloudConfigPath returns cloud-config-path. cloud-config-path. Default: /forensicscloud/.
+func (o SecurityAntiFraudProfileForensic) CloudConfigPath() (string, error) {
+	return text(o.node, "cloud-config-path")
+}
+
+// CloudForensicsMode returns cloud-forensics-mode. cloud-forensics-mode. Default: 0.
+func (o SecurityAntiFraudProfileForensic) CloudForensicsMode() (int64, error) {
+	return integer(o.node, "cloud-forensics-mode")
+}
+
+// CloudRemediationMode returns cloud-remediation-mode. cloud-remediation-mode. Default: 1.
+func (o SecurityAntiFraudProfileForensic) CloudRemediationMode() (int64, error) {
+	return integer(o.node, "cloud-remediation-mode")
+}
+
+// ContinueElement returns continue-element. continue-element.
+func (o SecurityAntiFraudProfileForensic) ContinueElement() (string, error) {
+	return text(o.node, "continue-element")
+}
+
+// ExeLocation returns exe-location. exe-location. Default: /files/forensics.exe.
+func (o SecurityAntiFraudProfileForensic) ExeLocation() (string, error) {
+	return text(o.node, "exe-location")
+}
+
+// HTML returns html. html.
+func (o SecurityAntiFraudProfileForensic) HTML() (string, error) { return text(o.node, "html") }
+
+// SelfPostLocation returns self-post-location. self-post-location. Default: /html/selfpost.html.
+func (o SecurityAntiFraudProfileForensic) SelfPostLocation() (string, error) {
+	return text(o.node, "self-post-location")
+}
+
+// SkipElement returns skip-element. skip-element.
+func (o SecurityAntiFraudProfileForensic) SkipElement() (string, error) {
+	return text(o.node, "skip-element")
+}
+
+// SkipPath returns skip-path. skip-path. Default: /skipforensics/.
+func (o SecurityAntiFraudProfileForensic) SkipPath() (string, error) {
+	return text(o.node, "skip-path")
+}
+
+// SecurityAntiFraudProfileInjectMainJavascript is an object of the kind security/anti-fraud/profile/inject-main-javascript.
+//
+// security/anti-fraud/profile/inject-main-javascript.
+//
+// Kind security/anti-fraud/profile/inject-main-javascript. Access: read.
+type SecurityAntiFraudProfileInjectMainJavascript struct{ node }
+
+// KindSecurityAntiFraudProfileInjectMainJavascript is the kind of [SecurityAntiFraudProfileInjectMainJavascript], for a load.
+const KindSecurityAntiFraudProfileInjectMainJavascript = "security/anti-fraud/profile/inject-main-javascript"
+
+// Kind returns security/anti-fraud/profile/inject-main-javascript.
+func (SecurityAntiFraudProfileInjectMainJavascript) Kind() string {
+	return KindSecurityAntiFraudProfileInjectMainJavascript
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileInjectMainJavascript) Ref() Ref[SecurityAntiFraudProfileInjectMainJavascript] {
+	return Ref[SecurityAntiFraudProfileInjectMainJavascript]{o.NativeKey()}
+}
+
+// After returns after. after. Default: false.
+func (o SecurityAntiFraudProfileInjectMainJavascript) After() (bool, error) {
+	return flag(o.node, "after")
+}
+
+// Before returns before. before. Default: false.
+func (o SecurityAntiFraudProfileInjectMainJavascript) Before() (bool, error) {
+	return flag(o.node, "before")
+}
+
+// Tag returns tag. tag. Default: /head.
+func (o SecurityAntiFraudProfileInjectMainJavascript) Tag() (string, error) {
+	return text(o.node, "tag")
+}
+
+// SecurityAntiFraudProfileMalware is an object of the kind security/anti-fraud/profile/malware.
+//
+// security/anti-fraud/profile/malware.
+//
+// Kind security/anti-fraud/profile/malware. Access: read.
+type SecurityAntiFraudProfileMalware struct{ node }
+
+// KindSecurityAntiFraudProfileMalware is the kind of [SecurityAntiFraudProfileMalware], for a load.
+const KindSecurityAntiFraudProfileMalware = "security/anti-fraud/profile/malware"
+
+// Kind returns security/anti-fraud/profile/malware.
+func (SecurityAntiFraudProfileMalware) Kind() string { return KindSecurityAntiFraudProfileMalware }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMalware) Ref() Ref[SecurityAntiFraudProfileMalware] {
+	return Ref[SecurityAntiFraudProfileMalware]{o.NativeKey()}
+}
+
+// AllowedDomains returns allowed-domains. allowed-domains.
+func (o SecurityAntiFraudProfileMalware) AllowedDomains() ([]string, error) {
+	return list(o.node, "allowed-domains", asWord[string])
+}
+
+// BaitCheckGeneric returns bait-check-generic. bait-check-generic. Default: enabled.
+func (o SecurityAntiFraudProfileMalware) BaitCheckGeneric() (bool, error) {
+	return flag(o.node, "bait-check-generic")
+}
+
+// BaitContent returns bait-content. bait-content.
+func (o SecurityAntiFraudProfileMalware) BaitContent() (string, error) {
+	return text(o.node, "bait-content")
+}
+
+// BaitLocation returns bait-location. bait-location. Default: /files/html/banner.html.
+func (o SecurityAntiFraudProfileMalware) BaitLocation() (string, error) {
+	return text(o.node, "bait-location")
+}
+
+// BlacklistWords returns blacklist-words. blacklist-words.
+func (o SecurityAntiFraudProfileMalware) BlacklistWords() ([]string, error) {
+	return list(o.node, "blacklist-words", asWord[string])
+}
+
+// DomainAvailabilityURLs returns domain-availability-urls. domain-availability-urls.
+func (o SecurityAntiFraudProfileMalware) DomainAvailabilityURLs() (string, error) {
+	return text(o.node, "domain-availability-urls")
+}
+
+// ExternalSourcesTargets returns external-sources-targets. external-sources-targets.
+func (o SecurityAntiFraudProfileMalware) ExternalSourcesTargets() ([]string, error) {
+	return list(o.node, "external-sources-targets", asWord[string])
+}
+
+// FlashCookieContent returns flash-cookie-content. flash-cookie-content.
+func (o SecurityAntiFraudProfileMalware) FlashCookieContent() (string, error) {
+	return text(o.node, "flash-cookie-content")
+}
+
+// FlashCookieLocation returns flash-cookie-location. flash-cookie-location. Default: /files/ad.swf.
+func (o SecurityAntiFraudProfileMalware) FlashCookieLocation() (string, error) {
+	return text(o.node, "flash-cookie-location")
+}
+
+// FlashCookies returns flash-cookies. flash-cookies. Default: disabled.
+func (o SecurityAntiFraudProfileMalware) FlashCookies() (bool, error) {
+	return flag(o.node, "flash-cookies")
+}
+
+// GenericWhitelistWords returns generic-whitelist-words. generic-whitelist-words.
+func (o SecurityAntiFraudProfileMalware) GenericWhitelistWords() ([]string, error) {
+	return list(o.node, "generic-whitelist-words", asWord[string])
+}
+
+// InlineScriptsWhitelistSignatures returns inline-scripts-whitelist-signatures. inline-scripts-whitelist-signatures.
+func (o SecurityAntiFraudProfileMalware) InlineScriptsWhitelistSignatures() ([]string, error) {
+	return list(o.node, "inline-scripts-whitelist-signatures", asWord[string])
+}
+
+// SourceIntegrityLocation returns source-integrity-location. source-integrity-location. Default: /istats/.
+func (o SecurityAntiFraudProfileMalware) SourceIntegrityLocation() (string, error) {
+	return text(o.node, "source-integrity-location")
+}
+
+// SameDomainScriptsValidationHeader returns same-domain-scripts-validation-header. same-domain-scripts-validation-header.
+func (o SecurityAntiFraudProfileMalware) SameDomainScriptsValidationHeader() (string, error) {
+	return text(o.node, "same-domain-scripts-validation-header")
+}
+
+// SelfBaitHeader returns self-bait-header. self-bait-header.
+func (o SecurityAntiFraudProfileMalware) SelfBaitHeader() (string, error) {
+	return text(o.node, "self-bait-header")
+}
+
+// DetectedMalware returns the parts detected-malware. detected-malware.
+func (o SecurityAntiFraudProfileMalware) DetectedMalware() (Parts[SecurityAntiFraudProfileMalwareDetectedMalware], error) {
+	return partsOf[SecurityAntiFraudProfileMalwareDetectedMalware](o.node, "detected-malware")
+}
+
+// RemovedScripts returns removed-scripts. removed-scripts.
+func (o SecurityAntiFraudProfileMalware) RemovedScripts() (SecurityAntiFraudProfileMalwareRemovedScripts, error) {
+	return blockOf[SecurityAntiFraudProfileMalwareRemovedScripts](o.node, "removed-scripts")
+}
+
+// WebRootkit returns web-rootkit. web-rootkit.
+func (o SecurityAntiFraudProfileMalware) WebRootkit() (SecurityAntiFraudProfileMalwareWebRootkit, error) {
+	return blockOf[SecurityAntiFraudProfileMalwareWebRootkit](o.node, "web-rootkit")
+}
+
+// SecurityAntiFraudProfileMalwareDetectedMalware is an object of the kind security/anti-fraud/profile/malware/detected-malware.
+//
+// security/anti-fraud/profile/malware/detected-malware.
+//
+// Kind security/anti-fraud/profile/malware/detected-malware. Access: read.
+type SecurityAntiFraudProfileMalwareDetectedMalware struct{ node }
+
+// KindSecurityAntiFraudProfileMalwareDetectedMalware is the kind of [SecurityAntiFraudProfileMalwareDetectedMalware], for a load.
+const KindSecurityAntiFraudProfileMalwareDetectedMalware = "security/anti-fraud/profile/malware/detected-malware"
+
+// Kind returns security/anti-fraud/profile/malware/detected-malware.
+func (SecurityAntiFraudProfileMalwareDetectedMalware) Kind() string {
+	return KindSecurityAntiFraudProfileMalwareDetectedMalware
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMalwareDetectedMalware) Ref() Ref[SecurityAntiFraudProfileMalwareDetectedMalware] {
+	return Ref[SecurityAntiFraudProfileMalwareDetectedMalware]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityAntiFraudProfileMalwareDetectedMalware.AppService] with its state.
+func (o SecurityAntiFraudProfileMalwareDetectedMalware) AppServiceLink() Link[SysApplicationService] {
 	return linkOf[SysApplicationService](o.node, "app-service")
 }
 
 // AppService follows the link app-service. app-service.
-func (o SecurityAntiFraudProfileRule) AppService() (SysApplicationService, error) {
+func (o SecurityAntiFraudProfileMalwareDetectedMalware) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// BlacklistFunctions returns blacklist-functions. blacklist-functions.
+func (o SecurityAntiFraudProfileMalwareDetectedMalware) BlacklistFunctions() ([]string, error) {
+	return list(o.node, "blacklist-functions", asWord[string])
+}
+
+// BlacklistJsWords returns blacklist-js-words. blacklist-js-words.
+func (o SecurityAntiFraudProfileMalwareDetectedMalware) BlacklistJsWords() ([]string, error) {
+	return list(o.node, "blacklist-js-words", asWord[string])
+}
+
+// BlacklistURLs returns blacklist-urls. blacklist-urls.
+func (o SecurityAntiFraudProfileMalwareDetectedMalware) BlacklistURLs() ([]string, error) {
+	return list(o.node, "blacklist-urls", asWord[string])
+}
+
+// BlacklistWords returns blacklist-words. blacklist-words.
+func (o SecurityAntiFraudProfileMalwareDetectedMalware) BlacklistWords() ([]string, error) {
+	return list(o.node, "blacklist-words", asWord[string])
+}
+
+// GenericWhitelistWords returns generic-whitelist-words. generic-whitelist-words.
+func (o SecurityAntiFraudProfileMalwareDetectedMalware) GenericWhitelistWords() ([]string, error) {
+	return list(o.node, "generic-whitelist-words", asWord[string])
+}
+
+// Baits returns the parts baits. baits.
+func (o SecurityAntiFraudProfileMalwareDetectedMalware) Baits() (Parts[SecurityAntiFraudProfileMalwareDetectedMalwareBait], error) {
+	return partsOf[SecurityAntiFraudProfileMalwareDetectedMalwareBait](o.node, "baits")
+}
+
+// BrowserCache returns browser-cache. browser-cache.
+func (o SecurityAntiFraudProfileMalwareDetectedMalware) BrowserCache() (SecurityAntiFraudProfileMalwareDetectedMalwareBrowserCache, error) {
+	return blockOf[SecurityAntiFraudProfileMalwareDetectedMalwareBrowserCache](o.node, "browser-cache")
+}
+
+// DomSignatures returns the parts dom-signatures. dom-signatures.
+func (o SecurityAntiFraudProfileMalwareDetectedMalware) DomSignatures() (Parts[SecurityAntiFraudProfileMalwareDetectedMalwareDomSignature], error) {
+	return partsOf[SecurityAntiFraudProfileMalwareDetectedMalwareDomSignature](o.node, "dom-signatures")
+}
+
+// DomainAvailability returns domain-availability. domain-availability.
+func (o SecurityAntiFraudProfileMalwareDetectedMalware) DomainAvailability() (SecurityAntiFraudProfileMalwareDetectedMalwareDomainAvailability, error) {
+	return blockOf[SecurityAntiFraudProfileMalwareDetectedMalwareDomainAvailability](o.node, "domain-availability")
+}
+
+// SecurityAntiFraudProfileMalwareDetectedMalwareBait is an object of the kind security/anti-fraud/profile/malware/detected-malware/baits.
+//
+// security/anti-fraud/profile/malware/detected-malware/baits.
+//
+// Kind security/anti-fraud/profile/malware/detected-malware/baits. Access: read.
+type SecurityAntiFraudProfileMalwareDetectedMalwareBait struct{ node }
+
+// KindSecurityAntiFraudProfileMalwareDetectedMalwareBait is the kind of [SecurityAntiFraudProfileMalwareDetectedMalwareBait], for a load.
+const KindSecurityAntiFraudProfileMalwareDetectedMalwareBait = "security/anti-fraud/profile/malware/detected-malware/baits"
+
+// Kind returns security/anti-fraud/profile/malware/detected-malware/baits.
+func (SecurityAntiFraudProfileMalwareDetectedMalwareBait) Kind() string {
+	return KindSecurityAntiFraudProfileMalwareDetectedMalwareBait
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMalwareDetectedMalwareBait) Ref() Ref[SecurityAntiFraudProfileMalwareDetectedMalwareBait] {
+	return Ref[SecurityAntiFraudProfileMalwareDetectedMalwareBait]{o.NativeKey()}
+}
+
+// DataBefore returns data-before. data-before.
+func (o SecurityAntiFraudProfileMalwareDetectedMalwareBait) DataBefore() (string, error) {
+	return text(o.node, "data-before")
+}
+
+// DataInject returns data-inject. data-inject.
+func (o SecurityAntiFraudProfileMalwareDetectedMalwareBait) DataInject() (string, error) {
+	return text(o.node, "data-inject")
+}
+
+// TriggerURL returns trigger-url. trigger-url.
+func (o SecurityAntiFraudProfileMalwareDetectedMalwareBait) TriggerURL() (SecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURL, error) {
+	return blockOf[SecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURL](o.node, "trigger-url")
+}
+
+// SecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURLPosition is a word of the method Position of [SecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURL]. A device of a later version
+// can give another word.
+type SecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURLPosition string
+
+// The words that the catalogue has.
+const (
+	SecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURLPositionAlone SecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURLPosition = "alone"
+	SecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURLPositionAny   SecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURLPosition = "any"
+	SecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURLPositionLast  SecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURLPosition = "last"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURLPosition) Known() bool {
+	switch word {
+	case SecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURLPositionAlone, SecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURLPositionAny, SecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURLPositionLast:
+		return true
+	}
+	return false
+}
+
+// SecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURL is an object of the kind security/anti-fraud/profile/malware/detected-malware/baits/trigger-url.
+//
+// security/anti-fraud/profile/malware/detected-malware/baits/trigger-url.
+//
+// Kind security/anti-fraud/profile/malware/detected-malware/baits/trigger-url. Access: read.
+type SecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURL struct{ node }
+
+// KindSecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURL is the kind of [SecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURL], for a load.
+const KindSecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURL = "security/anti-fraud/profile/malware/detected-malware/baits/trigger-url"
+
+// Kind returns security/anti-fraud/profile/malware/detected-malware/baits/trigger-url.
+func (SecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURL) Kind() string {
+	return KindSecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURL
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURL) Ref() Ref[SecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURL] {
+	return Ref[SecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURL]{o.NativeKey()}
+}
+
+// NameValue returns name. name.
+func (o SecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURL) NameValue() (string, error) {
+	return text(o.node, "name")
+}
+
+// Position returns position. position.
+func (o SecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURL) Position() (SecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURLPosition, error) {
+	return word[SecurityAntiFraudProfileMalwareDetectedMalwareBaitTriggerURLPosition](o.node, "position")
+}
+
+// SecurityAntiFraudProfileMalwareDetectedMalwareBrowserCache is an object of the kind security/anti-fraud/profile/malware/detected-malware/browser-cache.
+//
+// security/anti-fraud/profile/malware/detected-malware/browser-cache.
+//
+// Kind security/anti-fraud/profile/malware/detected-malware/browser-cache. Access: read.
+type SecurityAntiFraudProfileMalwareDetectedMalwareBrowserCache struct{ node }
+
+// KindSecurityAntiFraudProfileMalwareDetectedMalwareBrowserCache is the kind of [SecurityAntiFraudProfileMalwareDetectedMalwareBrowserCache], for a load.
+const KindSecurityAntiFraudProfileMalwareDetectedMalwareBrowserCache = "security/anti-fraud/profile/malware/detected-malware/browser-cache"
+
+// Kind returns security/anti-fraud/profile/malware/detected-malware/browser-cache.
+func (SecurityAntiFraudProfileMalwareDetectedMalwareBrowserCache) Kind() string {
+	return KindSecurityAntiFraudProfileMalwareDetectedMalwareBrowserCache
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMalwareDetectedMalwareBrowserCache) Ref() Ref[SecurityAntiFraudProfileMalwareDetectedMalwareBrowserCache] {
+	return Ref[SecurityAntiFraudProfileMalwareDetectedMalwareBrowserCache]{o.NativeKey()}
+}
+
+// BlacklistURLs returns blacklist-urls. blacklist-urls.
+func (o SecurityAntiFraudProfileMalwareDetectedMalwareBrowserCache) BlacklistURLs() ([]string, error) {
+	return list(o.node, "blacklist-urls", asWord[string])
+}
+
+// WhitelistURLs returns whitelist-urls. whitelist-urls.
+func (o SecurityAntiFraudProfileMalwareDetectedMalwareBrowserCache) WhitelistURLs() ([]string, error) {
+	return list(o.node, "whitelist-urls", asWord[string])
+}
+
+// SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureMatchType is a word of the method MatchType of [SecurityAntiFraudProfileMalwareDetectedMalwareDomSignature]. A device of a later version
+// can give another word.
+type SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureMatchType string
+
+// The words that the catalogue has.
+const (
+	SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureMatchTypeContains SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureMatchType = "contains"
+	SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureMatchTypeIs       SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureMatchType = "is"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureMatchType) Known() bool {
+	switch word {
+	case SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureMatchTypeContains, SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureMatchTypeIs:
+		return true
+	}
+	return false
+}
+
+// SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureSearchIn is a word of the method SearchIn of [SecurityAntiFraudProfileMalwareDetectedMalwareDomSignature]. A device of a later version
+// can give another word.
+type SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureSearchIn string
+
+// The words that the catalogue has.
+const (
+	SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureSearchInAll              SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureSearchIn = "all"
+	SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureSearchInAttribute        SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureSearchIn = "attribute"
+	SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureSearchInHTML             SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureSearchIn = "html"
+	SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureSearchInJsGlobalVariable SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureSearchIn = "js-global-variable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureSearchIn) Known() bool {
+	switch word {
+	case SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureSearchInAll, SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureSearchInAttribute, SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureSearchInHTML, SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureSearchInJsGlobalVariable:
+		return true
+	}
+	return false
+}
+
+// SecurityAntiFraudProfileMalwareDetectedMalwareDomSignature is an object of the kind security/anti-fraud/profile/malware/detected-malware/dom-signatures.
+//
+// security/anti-fraud/profile/malware/detected-malware/dom-signatures.
+//
+// Kind security/anti-fraud/profile/malware/detected-malware/dom-signatures. Access: read.
+type SecurityAntiFraudProfileMalwareDetectedMalwareDomSignature struct{ node }
+
+// KindSecurityAntiFraudProfileMalwareDetectedMalwareDomSignature is the kind of [SecurityAntiFraudProfileMalwareDetectedMalwareDomSignature], for a load.
+const KindSecurityAntiFraudProfileMalwareDetectedMalwareDomSignature = "security/anti-fraud/profile/malware/detected-malware/dom-signatures"
+
+// Kind returns security/anti-fraud/profile/malware/detected-malware/dom-signatures.
+func (SecurityAntiFraudProfileMalwareDetectedMalwareDomSignature) Kind() string {
+	return KindSecurityAntiFraudProfileMalwareDetectedMalwareDomSignature
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMalwareDetectedMalwareDomSignature) Ref() Ref[SecurityAntiFraudProfileMalwareDetectedMalwareDomSignature] {
+	return Ref[SecurityAntiFraudProfileMalwareDetectedMalwareDomSignature]{o.NativeKey()}
+}
+
+// AttributeName returns attribute-name. attribute-name.
+func (o SecurityAntiFraudProfileMalwareDetectedMalwareDomSignature) AttributeName() (string, error) {
+	return text(o.node, "attribute-name")
+}
+
+// HashID returns hash-id. hash-id.
+func (o SecurityAntiFraudProfileMalwareDetectedMalwareDomSignature) HashID() (string, error) {
+	return text(o.node, "hash-id")
+}
+
+// HTMLTag returns html-tag. html-tag.
+func (o SecurityAntiFraudProfileMalwareDetectedMalwareDomSignature) HTMLTag() (string, error) {
+	return text(o.node, "html-tag")
+}
+
+// MatchType returns match-type. match-type.
+func (o SecurityAntiFraudProfileMalwareDetectedMalwareDomSignature) MatchType() (SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureMatchType, error) {
+	return word[SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureMatchType](o.node, "match-type")
+}
+
+// SearchFor returns search-for. search-for.
+func (o SecurityAntiFraudProfileMalwareDetectedMalwareDomSignature) SearchFor() (string, error) {
+	return text(o.node, "search-for")
+}
+
+// SearchIn returns search-in. search-in.
+func (o SecurityAntiFraudProfileMalwareDetectedMalwareDomSignature) SearchIn() (SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureSearchIn, error) {
+	return word[SecurityAntiFraudProfileMalwareDetectedMalwareDomSignatureSearchIn](o.node, "search-in")
+}
+
+// SecurityAntiFraudProfileMalwareDetectedMalwareDomainAvailability is an object of the kind security/anti-fraud/profile/malware/detected-malware/domain-availability.
+//
+// security/anti-fraud/profile/malware/detected-malware/domain-availability.
+//
+// Kind security/anti-fraud/profile/malware/detected-malware/domain-availability. Access: read.
+type SecurityAntiFraudProfileMalwareDetectedMalwareDomainAvailability struct{ node }
+
+// KindSecurityAntiFraudProfileMalwareDetectedMalwareDomainAvailability is the kind of [SecurityAntiFraudProfileMalwareDetectedMalwareDomainAvailability], for a load.
+const KindSecurityAntiFraudProfileMalwareDetectedMalwareDomainAvailability = "security/anti-fraud/profile/malware/detected-malware/domain-availability"
+
+// Kind returns security/anti-fraud/profile/malware/detected-malware/domain-availability.
+func (SecurityAntiFraudProfileMalwareDetectedMalwareDomainAvailability) Kind() string {
+	return KindSecurityAntiFraudProfileMalwareDetectedMalwareDomainAvailability
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMalwareDetectedMalwareDomainAvailability) Ref() Ref[SecurityAntiFraudProfileMalwareDetectedMalwareDomainAvailability] {
+	return Ref[SecurityAntiFraudProfileMalwareDetectedMalwareDomainAvailability]{o.NativeKey()}
+}
+
+// BlacklistURLs returns blacklist-urls. blacklist-urls.
+func (o SecurityAntiFraudProfileMalwareDetectedMalwareDomainAvailability) BlacklistURLs() ([]string, error) {
+	return list(o.node, "blacklist-urls", asWord[string])
+}
+
+// WhitelistURLs returns whitelist-urls. whitelist-urls.
+func (o SecurityAntiFraudProfileMalwareDetectedMalwareDomainAvailability) WhitelistURLs() ([]string, error) {
+	return list(o.node, "whitelist-urls", asWord[string])
+}
+
+// SecurityAntiFraudProfileMalwareRemovedScripts is an object of the kind security/anti-fraud/profile/malware/removed-scripts.
+//
+// security/anti-fraud/profile/malware/removed-scripts.
+//
+// Kind security/anti-fraud/profile/malware/removed-scripts. Access: read.
+type SecurityAntiFraudProfileMalwareRemovedScripts struct{ node }
+
+// KindSecurityAntiFraudProfileMalwareRemovedScripts is the kind of [SecurityAntiFraudProfileMalwareRemovedScripts], for a load.
+const KindSecurityAntiFraudProfileMalwareRemovedScripts = "security/anti-fraud/profile/malware/removed-scripts"
+
+// Kind returns security/anti-fraud/profile/malware/removed-scripts.
+func (SecurityAntiFraudProfileMalwareRemovedScripts) Kind() string {
+	return KindSecurityAntiFraudProfileMalwareRemovedScripts
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMalwareRemovedScripts) Ref() Ref[SecurityAntiFraudProfileMalwareRemovedScripts] {
+	return Ref[SecurityAntiFraudProfileMalwareRemovedScripts]{o.NativeKey()}
+}
+
+// BlacklistFunctions returns blacklist-functions. blacklist-functions.
+func (o SecurityAntiFraudProfileMalwareRemovedScripts) BlacklistFunctions() ([]string, error) {
+	return list(o.node, "blacklist-functions", asWord[string])
+}
+
+// WhitelistFunctions returns whitelist-functions. whitelist-functions.
+func (o SecurityAntiFraudProfileMalwareRemovedScripts) WhitelistFunctions() ([]string, error) {
+	return list(o.node, "whitelist-functions", asWord[string])
+}
+
+// SecurityAntiFraudProfileMalwareWebRootkit is an object of the kind security/anti-fraud/profile/malware/web-rootkit.
+//
+// security/anti-fraud/profile/malware/web-rootkit.
+//
+// Kind security/anti-fraud/profile/malware/web-rootkit. Access: read.
+type SecurityAntiFraudProfileMalwareWebRootkit struct{ node }
+
+// KindSecurityAntiFraudProfileMalwareWebRootkit is the kind of [SecurityAntiFraudProfileMalwareWebRootkit], for a load.
+const KindSecurityAntiFraudProfileMalwareWebRootkit = "security/anti-fraud/profile/malware/web-rootkit"
+
+// Kind returns security/anti-fraud/profile/malware/web-rootkit.
+func (SecurityAntiFraudProfileMalwareWebRootkit) Kind() string {
+	return KindSecurityAntiFraudProfileMalwareWebRootkit
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMalwareWebRootkit) Ref() Ref[SecurityAntiFraudProfileMalwareWebRootkit] {
+	return Ref[SecurityAntiFraudProfileMalwareWebRootkit]{o.NativeKey()}
+}
+
+// BlacklistFunctions returns blacklist-functions. blacklist-functions.
+func (o SecurityAntiFraudProfileMalwareWebRootkit) BlacklistFunctions() ([]string, error) {
+	return list(o.node, "blacklist-functions", asWord[string])
+}
+
+// WhitelistFunctions returns whitelist-functions. whitelist-functions.
+func (o SecurityAntiFraudProfileMalwareWebRootkit) WhitelistFunctions() ([]string, error) {
+	return list(o.node, "whitelist-functions", asWord[string])
+}
+
+// SecurityAntiFraudProfileMobilesafe is an object of the kind security/anti-fraud/profile/mobilesafe.
+//
+// security/anti-fraud/profile/mobilesafe.
+//
+// Kind security/anti-fraud/profile/mobilesafe. Access: read.
+type SecurityAntiFraudProfileMobilesafe struct{ node }
+
+// KindSecurityAntiFraudProfileMobilesafe is the kind of [SecurityAntiFraudProfileMobilesafe], for a load.
+const KindSecurityAntiFraudProfileMobilesafe = "security/anti-fraud/profile/mobilesafe"
+
+// Kind returns security/anti-fraud/profile/mobilesafe.
+func (SecurityAntiFraudProfileMobilesafe) Kind() string {
+	return KindSecurityAntiFraudProfileMobilesafe
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMobilesafe) Ref() Ref[SecurityAntiFraudProfileMobilesafe] {
+	return Ref[SecurityAntiFraudProfileMobilesafe]{o.NativeKey()}
+}
+
+// AlertCustomConfig returns alert-custom-config. alert-custom-config.
+func (o SecurityAntiFraudProfileMobilesafe) AlertCustomConfig() (string, error) {
+	return text(o.node, "alert-custom-config")
+}
+
+// AlertThreshold returns alert-threshold. alert-threshold. Default: 24.
+func (o SecurityAntiFraudProfileMobilesafe) AlertThreshold() (int64, error) {
+	return integer(o.node, "alert-threshold")
+}
+
+// GeneralCustomConfig returns general-custom-config. general-custom-config.
+func (o SecurityAntiFraudProfileMobilesafe) GeneralCustomConfig() (string, error) {
+	return text(o.node, "general-custom-config")
+}
+
+// AppIntegrity returns app-integrity. app-integrity.
+func (o SecurityAntiFraudProfileMobilesafe) AppIntegrity() (SecurityAntiFraudProfileMobilesafeAppIntegrity, error) {
+	return blockOf[SecurityAntiFraudProfileMobilesafeAppIntegrity](o.node, "app-integrity")
+}
+
+// Malware returns malware. malware.
+func (o SecurityAntiFraudProfileMobilesafe) Malware() (SecurityAntiFraudProfileMobilesafeMalware, error) {
+	return blockOf[SecurityAntiFraudProfileMobilesafeMalware](o.node, "malware")
+}
+
+// Mitm returns mitm. mitm.
+func (o SecurityAntiFraudProfileMobilesafe) Mitm() (SecurityAntiFraudProfileMobilesafeMitm, error) {
+	return blockOf[SecurityAntiFraudProfileMobilesafeMitm](o.node, "mitm")
+}
+
+// OsSecurity returns os-security. os-security.
+func (o SecurityAntiFraudProfileMobilesafe) OsSecurity() (SecurityAntiFraudProfileMobilesafeOsSecurity, error) {
+	return blockOf[SecurityAntiFraudProfileMobilesafeOsSecurity](o.node, "os-security")
+}
+
+// RootingJailbreak returns rooting-jailbreak. rooting-jailbreak.
+func (o SecurityAntiFraudProfileMobilesafe) RootingJailbreak() (SecurityAntiFraudProfileMobilesafeRootingJailbreak, error) {
+	return blockOf[SecurityAntiFraudProfileMobilesafeRootingJailbreak](o.node, "rooting-jailbreak")
+}
+
+// SecurityAntiFraudProfileMobilesafeAppIntegrity is an object of the kind security/anti-fraud/profile/mobilesafe/app-integrity.
+//
+// security/anti-fraud/profile/mobilesafe/app-integrity.
+//
+// Kind security/anti-fraud/profile/mobilesafe/app-integrity. Access: read.
+type SecurityAntiFraudProfileMobilesafeAppIntegrity struct{ node }
+
+// KindSecurityAntiFraudProfileMobilesafeAppIntegrity is the kind of [SecurityAntiFraudProfileMobilesafeAppIntegrity], for a load.
+const KindSecurityAntiFraudProfileMobilesafeAppIntegrity = "security/anti-fraud/profile/mobilesafe/app-integrity"
+
+// Kind returns security/anti-fraud/profile/mobilesafe/app-integrity.
+func (SecurityAntiFraudProfileMobilesafeAppIntegrity) Kind() string {
+	return KindSecurityAntiFraudProfileMobilesafeAppIntegrity
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMobilesafeAppIntegrity) Ref() Ref[SecurityAntiFraudProfileMobilesafeAppIntegrity] {
+	return Ref[SecurityAntiFraudProfileMobilesafeAppIntegrity]{o.NativeKey()}
+}
+
+// CustomConfig returns custom-config. custom-config.
+func (o SecurityAntiFraudProfileMobilesafeAppIntegrity) CustomConfig() (string, error) {
+	return text(o.node, "custom-config")
+}
+
+// Enabled returns enabled. enabled. Default: true.
+func (o SecurityAntiFraudProfileMobilesafeAppIntegrity) Enabled() (bool, error) {
+	return flag(o.node, "enabled")
+}
+
+// Android returns android. android.
+func (o SecurityAntiFraudProfileMobilesafeAppIntegrity) Android() (SecurityAntiFraudProfileMobilesafeAppIntegrityAndroid, error) {
+	return blockOf[SecurityAntiFraudProfileMobilesafeAppIntegrityAndroid](o.node, "android")
+}
+
+// Ios returns ios. ios.
+func (o SecurityAntiFraudProfileMobilesafeAppIntegrity) Ios() (SecurityAntiFraudProfileMobilesafeAppIntegrityIos, error) {
+	return blockOf[SecurityAntiFraudProfileMobilesafeAppIntegrityIos](o.node, "ios")
+}
+
+// SecurityAntiFraudProfileMobilesafeAppIntegrityAndroid is an object of the kind security/anti-fraud/profile/mobilesafe/app-integrity/android.
+//
+// security/anti-fraud/profile/mobilesafe/app-integrity/android.
+//
+// Kind security/anti-fraud/profile/mobilesafe/app-integrity/android. Access: read.
+type SecurityAntiFraudProfileMobilesafeAppIntegrityAndroid struct{ node }
+
+// KindSecurityAntiFraudProfileMobilesafeAppIntegrityAndroid is the kind of [SecurityAntiFraudProfileMobilesafeAppIntegrityAndroid], for a load.
+const KindSecurityAntiFraudProfileMobilesafeAppIntegrityAndroid = "security/anti-fraud/profile/mobilesafe/app-integrity/android"
+
+// Kind returns security/anti-fraud/profile/mobilesafe/app-integrity/android.
+func (SecurityAntiFraudProfileMobilesafeAppIntegrityAndroid) Kind() string {
+	return KindSecurityAntiFraudProfileMobilesafeAppIntegrityAndroid
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMobilesafeAppIntegrityAndroid) Ref() Ref[SecurityAntiFraudProfileMobilesafeAppIntegrityAndroid] {
+	return Ref[SecurityAntiFraudProfileMobilesafeAppIntegrityAndroid]{o.NativeKey()}
+}
+
+// Score returns score. score. Default: 100.
+func (o SecurityAntiFraudProfileMobilesafeAppIntegrityAndroid) Score() (int64, error) {
+	return integer(o.node, "score")
+}
+
+// Signature returns signature. signature.
+func (o SecurityAntiFraudProfileMobilesafeAppIntegrityAndroid) Signature() (string, error) {
+	return text(o.node, "signature")
+}
+
+// SecurityAntiFraudProfileMobilesafeAppIntegrityIos is an object of the kind security/anti-fraud/profile/mobilesafe/app-integrity/ios.
+//
+// security/anti-fraud/profile/mobilesafe/app-integrity/ios.
+//
+// Kind security/anti-fraud/profile/mobilesafe/app-integrity/ios. Access: read.
+type SecurityAntiFraudProfileMobilesafeAppIntegrityIos struct{ node }
+
+// KindSecurityAntiFraudProfileMobilesafeAppIntegrityIos is the kind of [SecurityAntiFraudProfileMobilesafeAppIntegrityIos], for a load.
+const KindSecurityAntiFraudProfileMobilesafeAppIntegrityIos = "security/anti-fraud/profile/mobilesafe/app-integrity/ios"
+
+// Kind returns security/anti-fraud/profile/mobilesafe/app-integrity/ios.
+func (SecurityAntiFraudProfileMobilesafeAppIntegrityIos) Kind() string {
+	return KindSecurityAntiFraudProfileMobilesafeAppIntegrityIos
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMobilesafeAppIntegrityIos) Ref() Ref[SecurityAntiFraudProfileMobilesafeAppIntegrityIos] {
+	return Ref[SecurityAntiFraudProfileMobilesafeAppIntegrityIos]{o.NativeKey()}
+}
+
+// Score returns score. score. Default: 100.
+func (o SecurityAntiFraudProfileMobilesafeAppIntegrityIos) Score() (int64, error) {
+	return integer(o.node, "score")
+}
+
+// Hashes returns the parts hashes. hashes.
+func (o SecurityAntiFraudProfileMobilesafeAppIntegrityIos) Hashes() (Parts[SecurityAntiFraudProfileMobilesafeAppIntegrityIosHashe], error) {
+	return partsOf[SecurityAntiFraudProfileMobilesafeAppIntegrityIosHashe](o.node, "hashes")
+}
+
+// SecurityAntiFraudProfileMobilesafeAppIntegrityIosHashe is an object of the kind security/anti-fraud/profile/mobilesafe/app-integrity/ios/hashes.
+//
+// security/anti-fraud/profile/mobilesafe/app-integrity/ios/hashes.
+//
+// Kind security/anti-fraud/profile/mobilesafe/app-integrity/ios/hashes. Access: read.
+type SecurityAntiFraudProfileMobilesafeAppIntegrityIosHashe struct{ node }
+
+// KindSecurityAntiFraudProfileMobilesafeAppIntegrityIosHashe is the kind of [SecurityAntiFraudProfileMobilesafeAppIntegrityIosHashe], for a load.
+const KindSecurityAntiFraudProfileMobilesafeAppIntegrityIosHashe = "security/anti-fraud/profile/mobilesafe/app-integrity/ios/hashes"
+
+// Kind returns security/anti-fraud/profile/mobilesafe/app-integrity/ios/hashes.
+func (SecurityAntiFraudProfileMobilesafeAppIntegrityIosHashe) Kind() string {
+	return KindSecurityAntiFraudProfileMobilesafeAppIntegrityIosHashe
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMobilesafeAppIntegrityIosHashe) Ref() Ref[SecurityAntiFraudProfileMobilesafeAppIntegrityIosHashe] {
+	return Ref[SecurityAntiFraudProfileMobilesafeAppIntegrityIosHashe]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityAntiFraudProfileMobilesafeAppIntegrityIosHashe.AppService] with its state.
+func (o SecurityAntiFraudProfileMobilesafeAppIntegrityIosHashe) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityAntiFraudProfileMobilesafeAppIntegrityIosHashe) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Version returns version. version.
+func (o SecurityAntiFraudProfileMobilesafeAppIntegrityIosHashe) Version() (string, error) {
+	return text(o.node, "version")
+}
+
+// SecurityAntiFraudProfileMobilesafeMalware is an object of the kind security/anti-fraud/profile/mobilesafe/malware.
+//
+// security/anti-fraud/profile/mobilesafe/malware.
+//
+// Kind security/anti-fraud/profile/mobilesafe/malware. Access: read.
+type SecurityAntiFraudProfileMobilesafeMalware struct{ node }
+
+// KindSecurityAntiFraudProfileMobilesafeMalware is the kind of [SecurityAntiFraudProfileMobilesafeMalware], for a load.
+const KindSecurityAntiFraudProfileMobilesafeMalware = "security/anti-fraud/profile/mobilesafe/malware"
+
+// Kind returns security/anti-fraud/profile/mobilesafe/malware.
+func (SecurityAntiFraudProfileMobilesafeMalware) Kind() string {
+	return KindSecurityAntiFraudProfileMobilesafeMalware
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMobilesafeMalware) Ref() Ref[SecurityAntiFraudProfileMobilesafeMalware] {
+	return Ref[SecurityAntiFraudProfileMobilesafeMalware]{o.NativeKey()}
+}
+
+// CheckCustom returns check-custom. check-custom. Default: enabled.
+func (o SecurityAntiFraudProfileMobilesafeMalware) CheckCustom() (bool, error) {
+	return flag(o.node, "check-custom")
+}
+
+// CheckGeneric returns check-generic. check-generic. Default: enabled.
+func (o SecurityAntiFraudProfileMobilesafeMalware) CheckGeneric() (bool, error) {
+	return flag(o.node, "check-generic")
+}
+
+// CustomConfig returns custom-config. custom-config.
+func (o SecurityAntiFraudProfileMobilesafeMalware) CustomConfig() (string, error) {
+	return text(o.node, "custom-config")
+}
+
+// Enabled returns enabled. enabled. Default: true.
+func (o SecurityAntiFraudProfileMobilesafeMalware) Enabled() (bool, error) {
+	return flag(o.node, "enabled")
+}
+
+// Android returns android. android.
+func (o SecurityAntiFraudProfileMobilesafeMalware) Android() (SecurityAntiFraudProfileMobilesafeMalwareAndroid, error) {
+	return blockOf[SecurityAntiFraudProfileMobilesafeMalwareAndroid](o.node, "android")
+}
+
+// BehaviourAnalysis returns behaviour-analysis. behaviour-analysis.
+func (o SecurityAntiFraudProfileMobilesafeMalware) BehaviourAnalysis() (SecurityAntiFraudProfileMobilesafeMalwareBehaviourAnalysis, error) {
+	return blockOf[SecurityAntiFraudProfileMobilesafeMalwareBehaviourAnalysis](o.node, "behaviour-analysis")
+}
+
+// Ios returns ios. ios.
+func (o SecurityAntiFraudProfileMobilesafeMalware) Ios() (SecurityAntiFraudProfileMobilesafeMalwareIos, error) {
+	return blockOf[SecurityAntiFraudProfileMobilesafeMalwareIos](o.node, "ios")
+}
+
+// SecurityAntiFraudProfileMobilesafeMalwareAndroid is an object of the kind security/anti-fraud/profile/mobilesafe/malware/android.
+//
+// security/anti-fraud/profile/mobilesafe/malware/android.
+//
+// Kind security/anti-fraud/profile/mobilesafe/malware/android. Access: read.
+type SecurityAntiFraudProfileMobilesafeMalwareAndroid struct{ node }
+
+// KindSecurityAntiFraudProfileMobilesafeMalwareAndroid is the kind of [SecurityAntiFraudProfileMobilesafeMalwareAndroid], for a load.
+const KindSecurityAntiFraudProfileMobilesafeMalwareAndroid = "security/anti-fraud/profile/mobilesafe/malware/android"
+
+// Kind returns security/anti-fraud/profile/mobilesafe/malware/android.
+func (SecurityAntiFraudProfileMobilesafeMalwareAndroid) Kind() string {
+	return KindSecurityAntiFraudProfileMobilesafeMalwareAndroid
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMobilesafeMalwareAndroid) Ref() Ref[SecurityAntiFraudProfileMobilesafeMalwareAndroid] {
+	return Ref[SecurityAntiFraudProfileMobilesafeMalwareAndroid]{o.NativeKey()}
+}
+
+// CustomMalware returns the parts custom-malware. custom-malware.
+func (o SecurityAntiFraudProfileMobilesafeMalwareAndroid) CustomMalware() (Parts[SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomMalware], error) {
+	return partsOf[SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomMalware](o.node, "custom-malware")
+}
+
+// CustomWhitelist returns the parts custom-whitelist. custom-whitelist.
+func (o SecurityAntiFraudProfileMobilesafeMalwareAndroid) CustomWhitelist() (Parts[SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomWhitelist], error) {
+	return partsOf[SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomWhitelist](o.node, "custom-whitelist")
+}
+
+// SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomMalware is an object of the kind security/anti-fraud/profile/mobilesafe/malware/android/custom-malware.
+//
+// security/anti-fraud/profile/mobilesafe/malware/android/custom-malware.
+//
+// Kind security/anti-fraud/profile/mobilesafe/malware/android/custom-malware. Access: read.
+type SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomMalware struct{ node }
+
+// KindSecurityAntiFraudProfileMobilesafeMalwareAndroidCustomMalware is the kind of [SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomMalware], for a load.
+const KindSecurityAntiFraudProfileMobilesafeMalwareAndroidCustomMalware = "security/anti-fraud/profile/mobilesafe/malware/android/custom-malware"
+
+// Kind returns security/anti-fraud/profile/mobilesafe/malware/android/custom-malware.
+func (SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomMalware) Kind() string {
+	return KindSecurityAntiFraudProfileMobilesafeMalwareAndroidCustomMalware
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomMalware) Ref() Ref[SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomMalware] {
+	return Ref[SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomMalware]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomMalware.AppService] with its state.
+func (o SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomMalware) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomMalware) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Package returns package. package.
+func (o SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomMalware) Package() (string, error) {
+	return text(o.node, "package")
+}
+
+// Score returns score. score. Default: 25.
+func (o SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomMalware) Score() (int64, error) {
+	return integer(o.node, "score")
+}
+
+// SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomWhitelist is an object of the kind security/anti-fraud/profile/mobilesafe/malware/android/custom-whitelist.
+//
+// security/anti-fraud/profile/mobilesafe/malware/android/custom-whitelist.
+//
+// Kind security/anti-fraud/profile/mobilesafe/malware/android/custom-whitelist. Access: read.
+type SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomWhitelist struct{ node }
+
+// KindSecurityAntiFraudProfileMobilesafeMalwareAndroidCustomWhitelist is the kind of [SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomWhitelist], for a load.
+const KindSecurityAntiFraudProfileMobilesafeMalwareAndroidCustomWhitelist = "security/anti-fraud/profile/mobilesafe/malware/android/custom-whitelist"
+
+// Kind returns security/anti-fraud/profile/mobilesafe/malware/android/custom-whitelist.
+func (SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomWhitelist) Kind() string {
+	return KindSecurityAntiFraudProfileMobilesafeMalwareAndroidCustomWhitelist
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomWhitelist) Ref() Ref[SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomWhitelist] {
+	return Ref[SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomWhitelist]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomWhitelist.AppService] with its state.
+func (o SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomWhitelist) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomWhitelist) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Package returns package. package.
+func (o SecurityAntiFraudProfileMobilesafeMalwareAndroidCustomWhitelist) Package() (string, error) {
+	return text(o.node, "package")
+}
+
+// SecurityAntiFraudProfileMobilesafeMalwareBehaviourAnalysis is an object of the kind security/anti-fraud/profile/mobilesafe/malware/behaviour-analysis.
+//
+// security/anti-fraud/profile/mobilesafe/malware/behaviour-analysis.
+//
+// Kind security/anti-fraud/profile/mobilesafe/malware/behaviour-analysis. Access: read.
+type SecurityAntiFraudProfileMobilesafeMalwareBehaviourAnalysis struct{ node }
+
+// KindSecurityAntiFraudProfileMobilesafeMalwareBehaviourAnalysis is the kind of [SecurityAntiFraudProfileMobilesafeMalwareBehaviourAnalysis], for a load.
+const KindSecurityAntiFraudProfileMobilesafeMalwareBehaviourAnalysis = "security/anti-fraud/profile/mobilesafe/malware/behaviour-analysis"
+
+// Kind returns security/anti-fraud/profile/mobilesafe/malware/behaviour-analysis.
+func (SecurityAntiFraudProfileMobilesafeMalwareBehaviourAnalysis) Kind() string {
+	return KindSecurityAntiFraudProfileMobilesafeMalwareBehaviourAnalysis
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMobilesafeMalwareBehaviourAnalysis) Ref() Ref[SecurityAntiFraudProfileMobilesafeMalwareBehaviourAnalysis] {
+	return Ref[SecurityAntiFraudProfileMobilesafeMalwareBehaviourAnalysis]{o.NativeKey()}
+}
+
+// Run returns run. run. Default: enabled.
+func (o SecurityAntiFraudProfileMobilesafeMalwareBehaviourAnalysis) Run() (bool, error) {
+	return flag(o.node, "run")
+}
+
+// Score returns score. score. Default: 25.
+func (o SecurityAntiFraudProfileMobilesafeMalwareBehaviourAnalysis) Score() (int64, error) {
+	return integer(o.node, "score")
+}
+
+// SecurityAntiFraudProfileMobilesafeMalwareIos is an object of the kind security/anti-fraud/profile/mobilesafe/malware/ios.
+//
+// security/anti-fraud/profile/mobilesafe/malware/ios.
+//
+// Kind security/anti-fraud/profile/mobilesafe/malware/ios. Access: read.
+type SecurityAntiFraudProfileMobilesafeMalwareIos struct{ node }
+
+// KindSecurityAntiFraudProfileMobilesafeMalwareIos is the kind of [SecurityAntiFraudProfileMobilesafeMalwareIos], for a load.
+const KindSecurityAntiFraudProfileMobilesafeMalwareIos = "security/anti-fraud/profile/mobilesafe/malware/ios"
+
+// Kind returns security/anti-fraud/profile/mobilesafe/malware/ios.
+func (SecurityAntiFraudProfileMobilesafeMalwareIos) Kind() string {
+	return KindSecurityAntiFraudProfileMobilesafeMalwareIos
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMobilesafeMalwareIos) Ref() Ref[SecurityAntiFraudProfileMobilesafeMalwareIos] {
+	return Ref[SecurityAntiFraudProfileMobilesafeMalwareIos]{o.NativeKey()}
+}
+
+// CustomMalware returns the parts custom-malware. custom-malware.
+func (o SecurityAntiFraudProfileMobilesafeMalwareIos) CustomMalware() (Parts[SecurityAntiFraudProfileMobilesafeMalwareIosCustomMalware], error) {
+	return partsOf[SecurityAntiFraudProfileMobilesafeMalwareIosCustomMalware](o.node, "custom-malware")
+}
+
+// CustomWhitelist returns the parts custom-whitelist. custom-whitelist.
+func (o SecurityAntiFraudProfileMobilesafeMalwareIos) CustomWhitelist() (Parts[SecurityAntiFraudProfileMobilesafeMalwareIosCustomWhitelist], error) {
+	return partsOf[SecurityAntiFraudProfileMobilesafeMalwareIosCustomWhitelist](o.node, "custom-whitelist")
+}
+
+// SecurityAntiFraudProfileMobilesafeMalwareIosCustomMalware is an object of the kind security/anti-fraud/profile/mobilesafe/malware/ios/custom-malware.
+//
+// security/anti-fraud/profile/mobilesafe/malware/ios/custom-malware.
+//
+// Kind security/anti-fraud/profile/mobilesafe/malware/ios/custom-malware. Access: read.
+type SecurityAntiFraudProfileMobilesafeMalwareIosCustomMalware struct{ node }
+
+// KindSecurityAntiFraudProfileMobilesafeMalwareIosCustomMalware is the kind of [SecurityAntiFraudProfileMobilesafeMalwareIosCustomMalware], for a load.
+const KindSecurityAntiFraudProfileMobilesafeMalwareIosCustomMalware = "security/anti-fraud/profile/mobilesafe/malware/ios/custom-malware"
+
+// Kind returns security/anti-fraud/profile/mobilesafe/malware/ios/custom-malware.
+func (SecurityAntiFraudProfileMobilesafeMalwareIosCustomMalware) Kind() string {
+	return KindSecurityAntiFraudProfileMobilesafeMalwareIosCustomMalware
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMobilesafeMalwareIosCustomMalware) Ref() Ref[SecurityAntiFraudProfileMobilesafeMalwareIosCustomMalware] {
+	return Ref[SecurityAntiFraudProfileMobilesafeMalwareIosCustomMalware]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityAntiFraudProfileMobilesafeMalwareIosCustomMalware.AppService] with its state.
+func (o SecurityAntiFraudProfileMobilesafeMalwareIosCustomMalware) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityAntiFraudProfileMobilesafeMalwareIosCustomMalware) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Path returns path. path.
+func (o SecurityAntiFraudProfileMobilesafeMalwareIosCustomMalware) Path() (string, error) {
+	return text(o.node, "path")
+}
+
+// Score returns score. score. Default: 25.
+func (o SecurityAntiFraudProfileMobilesafeMalwareIosCustomMalware) Score() (int64, error) {
+	return integer(o.node, "score")
+}
+
+// SecurityAntiFraudProfileMobilesafeMalwareIosCustomWhitelist is an object of the kind security/anti-fraud/profile/mobilesafe/malware/ios/custom-whitelist.
+//
+// security/anti-fraud/profile/mobilesafe/malware/ios/custom-whitelist.
+//
+// Kind security/anti-fraud/profile/mobilesafe/malware/ios/custom-whitelist. Access: read.
+type SecurityAntiFraudProfileMobilesafeMalwareIosCustomWhitelist struct{ node }
+
+// KindSecurityAntiFraudProfileMobilesafeMalwareIosCustomWhitelist is the kind of [SecurityAntiFraudProfileMobilesafeMalwareIosCustomWhitelist], for a load.
+const KindSecurityAntiFraudProfileMobilesafeMalwareIosCustomWhitelist = "security/anti-fraud/profile/mobilesafe/malware/ios/custom-whitelist"
+
+// Kind returns security/anti-fraud/profile/mobilesafe/malware/ios/custom-whitelist.
+func (SecurityAntiFraudProfileMobilesafeMalwareIosCustomWhitelist) Kind() string {
+	return KindSecurityAntiFraudProfileMobilesafeMalwareIosCustomWhitelist
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMobilesafeMalwareIosCustomWhitelist) Ref() Ref[SecurityAntiFraudProfileMobilesafeMalwareIosCustomWhitelist] {
+	return Ref[SecurityAntiFraudProfileMobilesafeMalwareIosCustomWhitelist]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityAntiFraudProfileMobilesafeMalwareIosCustomWhitelist.AppService] with its state.
+func (o SecurityAntiFraudProfileMobilesafeMalwareIosCustomWhitelist) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityAntiFraudProfileMobilesafeMalwareIosCustomWhitelist) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Path returns path. path.
+func (o SecurityAntiFraudProfileMobilesafeMalwareIosCustomWhitelist) Path() (string, error) {
+	return text(o.node, "path")
+}
+
+// SecurityAntiFraudProfileMobilesafeMitm is an object of the kind security/anti-fraud/profile/mobilesafe/mitm.
+//
+// security/anti-fraud/profile/mobilesafe/mitm.
+//
+// Kind security/anti-fraud/profile/mobilesafe/mitm. Access: read.
+type SecurityAntiFraudProfileMobilesafeMitm struct{ node }
+
+// KindSecurityAntiFraudProfileMobilesafeMitm is the kind of [SecurityAntiFraudProfileMobilesafeMitm], for a load.
+const KindSecurityAntiFraudProfileMobilesafeMitm = "security/anti-fraud/profile/mobilesafe/mitm"
+
+// Kind returns security/anti-fraud/profile/mobilesafe/mitm.
+func (SecurityAntiFraudProfileMobilesafeMitm) Kind() string {
+	return KindSecurityAntiFraudProfileMobilesafeMitm
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMobilesafeMitm) Ref() Ref[SecurityAntiFraudProfileMobilesafeMitm] {
+	return Ref[SecurityAntiFraudProfileMobilesafeMitm]{o.NativeKey()}
+}
+
+// CertificateCustomConfig returns certificate-custom-config. certificate-custom-config.
+func (o SecurityAntiFraudProfileMobilesafeMitm) CertificateCustomConfig() (string, error) {
+	return text(o.node, "certificate-custom-config")
+}
+
+// DNSCustomConfig returns dns-custom-config. dns-custom-config.
+func (o SecurityAntiFraudProfileMobilesafeMitm) DNSCustomConfig() (string, error) {
+	return text(o.node, "dns-custom-config")
+}
+
+// Enabled returns enabled. enabled. Default: true.
+func (o SecurityAntiFraudProfileMobilesafeMitm) Enabled() (bool, error) {
+	return flag(o.node, "enabled")
+}
+
+// Domains returns the parts domains. domains.
+func (o SecurityAntiFraudProfileMobilesafeMitm) Domains() (Parts[SecurityAntiFraudProfileMobilesafeMitmDomain], error) {
+	return partsOf[SecurityAntiFraudProfileMobilesafeMitmDomain](o.node, "domains")
+}
+
+// SecurityAntiFraudProfileMobilesafeMitmDomain is an object of the kind security/anti-fraud/profile/mobilesafe/mitm/domains.
+//
+// security/anti-fraud/profile/mobilesafe/mitm/domains.
+//
+// Kind security/anti-fraud/profile/mobilesafe/mitm/domains. Access: read.
+type SecurityAntiFraudProfileMobilesafeMitmDomain struct{ node }
+
+// KindSecurityAntiFraudProfileMobilesafeMitmDomain is the kind of [SecurityAntiFraudProfileMobilesafeMitmDomain], for a load.
+const KindSecurityAntiFraudProfileMobilesafeMitmDomain = "security/anti-fraud/profile/mobilesafe/mitm/domains"
+
+// Kind returns security/anti-fraud/profile/mobilesafe/mitm/domains.
+func (SecurityAntiFraudProfileMobilesafeMitmDomain) Kind() string {
+	return KindSecurityAntiFraudProfileMobilesafeMitmDomain
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMobilesafeMitmDomain) Ref() Ref[SecurityAntiFraudProfileMobilesafeMitmDomain] {
+	return Ref[SecurityAntiFraudProfileMobilesafeMitmDomain]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityAntiFraudProfileMobilesafeMitmDomain.AppService] with its state.
+func (o SecurityAntiFraudProfileMobilesafeMitmDomain) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityAntiFraudProfileMobilesafeMitmDomain) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Certificate returns certificate. certificate.
+func (o SecurityAntiFraudProfileMobilesafeMitmDomain) Certificate() (SecurityAntiFraudProfileMobilesafeMitmDomainCertificate, error) {
+	return blockOf[SecurityAntiFraudProfileMobilesafeMitmDomainCertificate](o.node, "certificate")
+}
+
+// DNS returns dns. dns.
+func (o SecurityAntiFraudProfileMobilesafeMitmDomain) DNS() (SecurityAntiFraudProfileMobilesafeMitmDomainDNS, error) {
+	return blockOf[SecurityAntiFraudProfileMobilesafeMitmDomainDNS](o.node, "dns")
+}
+
+// SecurityAntiFraudProfileMobilesafeMitmDomainCertificate is an object of the kind security/anti-fraud/profile/mobilesafe/mitm/domains/certificate.
+//
+// security/anti-fraud/profile/mobilesafe/mitm/domains/certificate.
+//
+// Kind security/anti-fraud/profile/mobilesafe/mitm/domains/certificate. Access: read.
+type SecurityAntiFraudProfileMobilesafeMitmDomainCertificate struct{ node }
+
+// KindSecurityAntiFraudProfileMobilesafeMitmDomainCertificate is the kind of [SecurityAntiFraudProfileMobilesafeMitmDomainCertificate], for a load.
+const KindSecurityAntiFraudProfileMobilesafeMitmDomainCertificate = "security/anti-fraud/profile/mobilesafe/mitm/domains/certificate"
+
+// Kind returns security/anti-fraud/profile/mobilesafe/mitm/domains/certificate.
+func (SecurityAntiFraudProfileMobilesafeMitmDomainCertificate) Kind() string {
+	return KindSecurityAntiFraudProfileMobilesafeMitmDomainCertificate
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMobilesafeMitmDomainCertificate) Ref() Ref[SecurityAntiFraudProfileMobilesafeMitmDomainCertificate] {
+	return Ref[SecurityAntiFraudProfileMobilesafeMitmDomainCertificate]{o.NativeKey()}
+}
+
+// ForgingScore returns forging-score. forging-score.
+func (o SecurityAntiFraudProfileMobilesafeMitmDomainCertificate) ForgingScore() (int64, error) {
+	return integer(o.node, "forging-score")
+}
+
+// Hash returns hash. hash.
+func (o SecurityAntiFraudProfileMobilesafeMitmDomainCertificate) Hash() (string, error) {
+	return text(o.node, "hash")
+}
+
+// SecurityAntiFraudProfileMobilesafeMitmDomainDNS is an object of the kind security/anti-fraud/profile/mobilesafe/mitm/domains/dns.
+//
+// security/anti-fraud/profile/mobilesafe/mitm/domains/dns.
+//
+// Kind security/anti-fraud/profile/mobilesafe/mitm/domains/dns. Access: read.
+type SecurityAntiFraudProfileMobilesafeMitmDomainDNS struct{ node }
+
+// KindSecurityAntiFraudProfileMobilesafeMitmDomainDNS is the kind of [SecurityAntiFraudProfileMobilesafeMitmDomainDNS], for a load.
+const KindSecurityAntiFraudProfileMobilesafeMitmDomainDNS = "security/anti-fraud/profile/mobilesafe/mitm/domains/dns"
+
+// Kind returns security/anti-fraud/profile/mobilesafe/mitm/domains/dns.
+func (SecurityAntiFraudProfileMobilesafeMitmDomainDNS) Kind() string {
+	return KindSecurityAntiFraudProfileMobilesafeMitmDomainDNS
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMobilesafeMitmDomainDNS) Ref() Ref[SecurityAntiFraudProfileMobilesafeMitmDomainDNS] {
+	return Ref[SecurityAntiFraudProfileMobilesafeMitmDomainDNS]{o.NativeKey()}
+}
+
+// IPRanges returns ip-ranges. ip-ranges.
+func (o SecurityAntiFraudProfileMobilesafeMitmDomainDNS) IPRanges() ([]string, error) {
+	return list(o.node, "ip-ranges", asWord[string])
+}
+
+// SpoofingScore returns spoofing-score. spoofing-score.
+func (o SecurityAntiFraudProfileMobilesafeMitmDomainDNS) SpoofingScore() (int64, error) {
+	return integer(o.node, "spoofing-score")
+}
+
+// SecurityAntiFraudProfileMobilesafeOsSecurity is an object of the kind security/anti-fraud/profile/mobilesafe/os-security.
+//
+// security/anti-fraud/profile/mobilesafe/os-security.
+//
+// Kind security/anti-fraud/profile/mobilesafe/os-security. Access: read.
+type SecurityAntiFraudProfileMobilesafeOsSecurity struct{ node }
+
+// KindSecurityAntiFraudProfileMobilesafeOsSecurity is the kind of [SecurityAntiFraudProfileMobilesafeOsSecurity], for a load.
+const KindSecurityAntiFraudProfileMobilesafeOsSecurity = "security/anti-fraud/profile/mobilesafe/os-security"
+
+// Kind returns security/anti-fraud/profile/mobilesafe/os-security.
+func (SecurityAntiFraudProfileMobilesafeOsSecurity) Kind() string {
+	return KindSecurityAntiFraudProfileMobilesafeOsSecurity
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurity) Ref() Ref[SecurityAntiFraudProfileMobilesafeOsSecurity] {
+	return Ref[SecurityAntiFraudProfileMobilesafeOsSecurity]{o.NativeKey()}
+}
+
+// CustomConfig returns custom-config. custom-config.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurity) CustomConfig() (string, error) {
+	return text(o.node, "custom-config")
+}
+
+// Enabled returns enabled. enabled. Default: true.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurity) Enabled() (bool, error) {
+	return flag(o.node, "enabled")
+}
+
+// Android returns android. android.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurity) Android() (SecurityAntiFraudProfileMobilesafeOsSecurityAndroid, error) {
+	return blockOf[SecurityAntiFraudProfileMobilesafeOsSecurityAndroid](o.node, "android")
+}
+
+// Ios returns ios. ios.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurity) Ios() (SecurityAntiFraudProfileMobilesafeOsSecurityIos, error) {
+	return blockOf[SecurityAntiFraudProfileMobilesafeOsSecurityIos](o.node, "ios")
+}
+
+// SecurityAntiFraudProfileMobilesafeOsSecurityAndroid is an object of the kind security/anti-fraud/profile/mobilesafe/os-security/android.
+//
+// security/anti-fraud/profile/mobilesafe/os-security/android.
+//
+// Kind security/anti-fraud/profile/mobilesafe/os-security/android. Access: read.
+type SecurityAntiFraudProfileMobilesafeOsSecurityAndroid struct{ node }
+
+// KindSecurityAntiFraudProfileMobilesafeOsSecurityAndroid is the kind of [SecurityAntiFraudProfileMobilesafeOsSecurityAndroid], for a load.
+const KindSecurityAntiFraudProfileMobilesafeOsSecurityAndroid = "security/anti-fraud/profile/mobilesafe/os-security/android"
+
+// Kind returns security/anti-fraud/profile/mobilesafe/os-security/android.
+func (SecurityAntiFraudProfileMobilesafeOsSecurityAndroid) Kind() string {
+	return KindSecurityAntiFraudProfileMobilesafeOsSecurityAndroid
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityAndroid) Ref() Ref[SecurityAntiFraudProfileMobilesafeOsSecurityAndroid] {
+	return Ref[SecurityAntiFraudProfileMobilesafeOsSecurityAndroid]{o.NativeKey()}
+}
+
+// UntrustedAppsScore returns untrusted-apps-score. untrusted-apps-score. Default: 20.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityAndroid) UntrustedAppsScore() (int64, error) {
+	return integer(o.node, "untrusted-apps-score")
+}
+
+// Versions returns versions. versions.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityAndroid) Versions() (SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersions, error) {
+	return blockOf[SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersions](o.node, "versions")
+}
+
+// SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersions is an object of the kind security/anti-fraud/profile/mobilesafe/os-security/android/versions.
+//
+// security/anti-fraud/profile/mobilesafe/os-security/android/versions.
+//
+// Kind security/anti-fraud/profile/mobilesafe/os-security/android/versions. Access: read.
+type SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersions struct{ node }
+
+// KindSecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersions is the kind of [SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersions], for a load.
+const KindSecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersions = "security/anti-fraud/profile/mobilesafe/os-security/android/versions"
+
+// Kind returns security/anti-fraud/profile/mobilesafe/os-security/android/versions.
+func (SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersions) Kind() string {
+	return KindSecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersions
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersions) Ref() Ref[SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersions] {
+	return Ref[SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersions]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersions.AppService] with its state.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersions) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersions) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// From returns from. from.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersions) From() (string, error) {
+	return text(o.node, "from")
+}
+
+// Score returns score. score.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersions) Score() (int64, error) {
+	return integer(o.node, "score")
+}
+
+// To returns to. to.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersions) To() (string, error) {
+	return text(o.node, "to")
+}
+
+// Priority returns priority. priority.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersions) Priority() (SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersionsPriority, error) {
+	return blockOf[SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersionsPriority](o.node, "priority")
+}
+
+// SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersionsPriority is an object of the kind security/anti-fraud/profile/mobilesafe/os-security/android/versions/priority.
+//
+// security/anti-fraud/profile/mobilesafe/os-security/android/versions/priority.
+//
+// Kind security/anti-fraud/profile/mobilesafe/os-security/android/versions/priority. Access: read.
+type SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersionsPriority struct{ node }
+
+// KindSecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersionsPriority is the kind of [SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersionsPriority], for a load.
+const KindSecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersionsPriority = "security/anti-fraud/profile/mobilesafe/os-security/android/versions/priority"
+
+// Kind returns security/anti-fraud/profile/mobilesafe/os-security/android/versions/priority.
+func (SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersionsPriority) Kind() string {
+	return KindSecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersionsPriority
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersionsPriority) Ref() Ref[SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersionsPriority] {
+	return Ref[SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersionsPriority]{o.NativeKey()}
+}
+
+// From returns from. from.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersionsPriority) From() (string, error) {
+	return text(o.node, "from")
+}
+
+// Score returns score. score.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersionsPriority) Score() (int64, error) {
+	return integer(o.node, "score")
+}
+
+// To returns to. to.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityAndroidVersionsPriority) To() (string, error) {
+	return text(o.node, "to")
+}
+
+// SecurityAntiFraudProfileMobilesafeOsSecurityIos is an object of the kind security/anti-fraud/profile/mobilesafe/os-security/ios.
+//
+// security/anti-fraud/profile/mobilesafe/os-security/ios.
+//
+// Kind security/anti-fraud/profile/mobilesafe/os-security/ios. Access: read.
+type SecurityAntiFraudProfileMobilesafeOsSecurityIos struct{ node }
+
+// KindSecurityAntiFraudProfileMobilesafeOsSecurityIos is the kind of [SecurityAntiFraudProfileMobilesafeOsSecurityIos], for a load.
+const KindSecurityAntiFraudProfileMobilesafeOsSecurityIos = "security/anti-fraud/profile/mobilesafe/os-security/ios"
+
+// Kind returns security/anti-fraud/profile/mobilesafe/os-security/ios.
+func (SecurityAntiFraudProfileMobilesafeOsSecurityIos) Kind() string {
+	return KindSecurityAntiFraudProfileMobilesafeOsSecurityIos
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityIos) Ref() Ref[SecurityAntiFraudProfileMobilesafeOsSecurityIos] {
+	return Ref[SecurityAntiFraudProfileMobilesafeOsSecurityIos]{o.NativeKey()}
+}
+
+// Versions returns versions. versions.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityIos) Versions() (SecurityAntiFraudProfileMobilesafeOsSecurityIosVersions, error) {
+	return blockOf[SecurityAntiFraudProfileMobilesafeOsSecurityIosVersions](o.node, "versions")
+}
+
+// SecurityAntiFraudProfileMobilesafeOsSecurityIosVersions is an object of the kind security/anti-fraud/profile/mobilesafe/os-security/ios/versions.
+//
+// security/anti-fraud/profile/mobilesafe/os-security/ios/versions.
+//
+// Kind security/anti-fraud/profile/mobilesafe/os-security/ios/versions. Access: read.
+type SecurityAntiFraudProfileMobilesafeOsSecurityIosVersions struct{ node }
+
+// KindSecurityAntiFraudProfileMobilesafeOsSecurityIosVersions is the kind of [SecurityAntiFraudProfileMobilesafeOsSecurityIosVersions], for a load.
+const KindSecurityAntiFraudProfileMobilesafeOsSecurityIosVersions = "security/anti-fraud/profile/mobilesafe/os-security/ios/versions"
+
+// Kind returns security/anti-fraud/profile/mobilesafe/os-security/ios/versions.
+func (SecurityAntiFraudProfileMobilesafeOsSecurityIosVersions) Kind() string {
+	return KindSecurityAntiFraudProfileMobilesafeOsSecurityIosVersions
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityIosVersions) Ref() Ref[SecurityAntiFraudProfileMobilesafeOsSecurityIosVersions] {
+	return Ref[SecurityAntiFraudProfileMobilesafeOsSecurityIosVersions]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityAntiFraudProfileMobilesafeOsSecurityIosVersions.AppService] with its state.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityIosVersions) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityIosVersions) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// From returns from. from.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityIosVersions) From() (string, error) {
+	return text(o.node, "from")
+}
+
+// Score returns score. score.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityIosVersions) Score() (int64, error) {
+	return integer(o.node, "score")
+}
+
+// To returns to. to.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityIosVersions) To() (string, error) {
+	return text(o.node, "to")
+}
+
+// Priority returns priority. priority.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityIosVersions) Priority() (SecurityAntiFraudProfileMobilesafeOsSecurityIosVersionsPriority, error) {
+	return blockOf[SecurityAntiFraudProfileMobilesafeOsSecurityIosVersionsPriority](o.node, "priority")
+}
+
+// SecurityAntiFraudProfileMobilesafeOsSecurityIosVersionsPriority is an object of the kind security/anti-fraud/profile/mobilesafe/os-security/ios/versions/priority.
+//
+// security/anti-fraud/profile/mobilesafe/os-security/ios/versions/priority.
+//
+// Kind security/anti-fraud/profile/mobilesafe/os-security/ios/versions/priority. Access: read.
+type SecurityAntiFraudProfileMobilesafeOsSecurityIosVersionsPriority struct{ node }
+
+// KindSecurityAntiFraudProfileMobilesafeOsSecurityIosVersionsPriority is the kind of [SecurityAntiFraudProfileMobilesafeOsSecurityIosVersionsPriority], for a load.
+const KindSecurityAntiFraudProfileMobilesafeOsSecurityIosVersionsPriority = "security/anti-fraud/profile/mobilesafe/os-security/ios/versions/priority"
+
+// Kind returns security/anti-fraud/profile/mobilesafe/os-security/ios/versions/priority.
+func (SecurityAntiFraudProfileMobilesafeOsSecurityIosVersionsPriority) Kind() string {
+	return KindSecurityAntiFraudProfileMobilesafeOsSecurityIosVersionsPriority
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityIosVersionsPriority) Ref() Ref[SecurityAntiFraudProfileMobilesafeOsSecurityIosVersionsPriority] {
+	return Ref[SecurityAntiFraudProfileMobilesafeOsSecurityIosVersionsPriority]{o.NativeKey()}
+}
+
+// From returns from. from.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityIosVersionsPriority) From() (string, error) {
+	return text(o.node, "from")
+}
+
+// Score returns score. score.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityIosVersionsPriority) Score() (int64, error) {
+	return integer(o.node, "score")
+}
+
+// To returns to. to.
+func (o SecurityAntiFraudProfileMobilesafeOsSecurityIosVersionsPriority) To() (string, error) {
+	return text(o.node, "to")
+}
+
+// SecurityAntiFraudProfileMobilesafeRootingJailbreak is an object of the kind security/anti-fraud/profile/mobilesafe/rooting-jailbreak.
+//
+// security/anti-fraud/profile/mobilesafe/rooting-jailbreak.
+//
+// Kind security/anti-fraud/profile/mobilesafe/rooting-jailbreak. Access: read.
+type SecurityAntiFraudProfileMobilesafeRootingJailbreak struct{ node }
+
+// KindSecurityAntiFraudProfileMobilesafeRootingJailbreak is the kind of [SecurityAntiFraudProfileMobilesafeRootingJailbreak], for a load.
+const KindSecurityAntiFraudProfileMobilesafeRootingJailbreak = "security/anti-fraud/profile/mobilesafe/rooting-jailbreak"
+
+// Kind returns security/anti-fraud/profile/mobilesafe/rooting-jailbreak.
+func (SecurityAntiFraudProfileMobilesafeRootingJailbreak) Kind() string {
+	return KindSecurityAntiFraudProfileMobilesafeRootingJailbreak
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileMobilesafeRootingJailbreak) Ref() Ref[SecurityAntiFraudProfileMobilesafeRootingJailbreak] {
+	return Ref[SecurityAntiFraudProfileMobilesafeRootingJailbreak]{o.NativeKey()}
+}
+
+// CustomConfig returns custom-config. custom-config.
+func (o SecurityAntiFraudProfileMobilesafeRootingJailbreak) CustomConfig() (string, error) {
+	return text(o.node, "custom-config")
+}
+
+// Enabled returns enabled. enabled. Default: true.
+func (o SecurityAntiFraudProfileMobilesafeRootingJailbreak) Enabled() (bool, error) {
+	return flag(o.node, "enabled")
+}
+
+// JailbreakScore returns jailbreak-score. jailbreak-score. Default: 25.
+func (o SecurityAntiFraudProfileMobilesafeRootingJailbreak) JailbreakScore() (int64, error) {
+	return integer(o.node, "jailbreak-score")
+}
+
+// RootingScore returns rooting-score. rooting-score. Default: 25.
+func (o SecurityAntiFraudProfileMobilesafeRootingJailbreak) RootingScore() (int64, error) {
+	return integer(o.node, "rooting-score")
+}
+
+// SecurityAntiFraudProfilePhishingApplicationCSS is a word of the method ApplicationCSS of [SecurityAntiFraudProfilePhishing]. A device of a later version
+// can give another word.
+type SecurityAntiFraudProfilePhishingApplicationCSS string
+
+// The words that the catalogue has.
+const (
+	SecurityAntiFraudProfilePhishingApplicationCSSEnabled  SecurityAntiFraudProfilePhishingApplicationCSS = "enabled"
+	SecurityAntiFraudProfilePhishingApplicationCSSDisabled SecurityAntiFraudProfilePhishingApplicationCSS = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityAntiFraudProfilePhishingApplicationCSS) Known() bool {
+	switch word {
+	case SecurityAntiFraudProfilePhishingApplicationCSSEnabled, SecurityAntiFraudProfilePhishingApplicationCSSDisabled:
+		return true
+	}
+	return false
+}
+
+// SecurityAntiFraudProfilePhishingExpirationChecks is a word of the method ExpirationChecks of [SecurityAntiFraudProfilePhishing]. A device of a later version
+// can give another word.
+type SecurityAntiFraudProfilePhishingExpirationChecks string
+
+// The words that the catalogue has.
+const (
+	SecurityAntiFraudProfilePhishingExpirationChecksEnabled  SecurityAntiFraudProfilePhishingExpirationChecks = "enabled"
+	SecurityAntiFraudProfilePhishingExpirationChecksDisabled SecurityAntiFraudProfilePhishingExpirationChecks = "disabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityAntiFraudProfilePhishingExpirationChecks) Known() bool {
+	switch word {
+	case SecurityAntiFraudProfilePhishingExpirationChecksEnabled, SecurityAntiFraudProfilePhishingExpirationChecksDisabled:
+		return true
+	}
+	return false
+}
+
+// SecurityAntiFraudProfilePhishing is an object of the kind security/anti-fraud/profile/phishing.
+//
+// security/anti-fraud/profile/phishing.
+//
+// Kind security/anti-fraud/profile/phishing. Access: read.
+type SecurityAntiFraudProfilePhishing struct{ node }
+
+// KindSecurityAntiFraudProfilePhishing is the kind of [SecurityAntiFraudProfilePhishing], for a load.
+const KindSecurityAntiFraudProfilePhishing = "security/anti-fraud/profile/phishing"
+
+// Kind returns security/anti-fraud/profile/phishing.
+func (SecurityAntiFraudProfilePhishing) Kind() string { return KindSecurityAntiFraudProfilePhishing }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfilePhishing) Ref() Ref[SecurityAntiFraudProfilePhishing] {
+	return Ref[SecurityAntiFraudProfilePhishing]{o.NativeKey()}
+}
+
+// AlertPath returns alert-path. alert-path. Default: /phstats/.
+func (o SecurityAntiFraudProfilePhishing) AlertPath() (string, error) {
+	return text(o.node, "alert-path")
+}
+
+// AllowedElements returns allowed-elements. allowed-elements.
+func (o SecurityAntiFraudProfilePhishing) AllowedElements() ([]string, error) {
+	return list(o.node, "allowed-elements", asWord[string])
+}
+
+// AllowedReferrers returns allowed-referrers. allowed-referrers.
+func (o SecurityAntiFraudProfilePhishing) AllowedReferrers() ([]string, error) {
+	return list(o.node, "allowed-referrers", asWord[string])
+}
+
+// ApplicationCSS returns application-css. application-css. Default: disabled.
+func (o SecurityAntiFraudProfilePhishing) ApplicationCSS() (SecurityAntiFraudProfilePhishingApplicationCSS, error) {
+	return word[SecurityAntiFraudProfilePhishingApplicationCSS](o.node, "application-css")
+}
+
+// ApplicationCSSLocations returns application-css-locations. application-css-locations.
+func (o SecurityAntiFraudProfilePhishing) ApplicationCSSLocations() ([]string, error) {
+	return list(o.node, "application-css-locations", asWord[string])
+}
+
+// CSSAttributeName returns css-attribute-name. css-attribute-name. Default: clear2both.
+func (o SecurityAntiFraudProfilePhishing) CSSAttributeName() (string, error) {
+	return text(o.node, "css-attribute-name")
+}
+
+// CSSContent returns css-content. css-content.
+func (o SecurityAntiFraudProfilePhishing) CSSContent() (string, error) {
+	return text(o.node, "css-content")
+}
+
+// CSSLocation returns css-location. css-location. Default: /files/css/style.css.
+func (o SecurityAntiFraudProfilePhishing) CSSLocation() (string, error) {
+	return text(o.node, "css-location")
+}
+
+// ExpirationChecks returns expiration-checks. expiration-checks. Default: enabled.
+func (o SecurityAntiFraudProfilePhishing) ExpirationChecks() (SecurityAntiFraudProfilePhishingExpirationChecks, error) {
+	return word[SecurityAntiFraudProfilePhishingExpirationChecks](o.node, "expiration-checks")
+}
+
+// ImageLocation returns image-location. image-location. Default: /images/bsrmu.gif.
+func (o SecurityAntiFraudProfilePhishing) ImageLocation() (string, error) {
+	return text(o.node, "image-location")
+}
+
+// ProtectedElements returns protected-elements. protected-elements.
+func (o SecurityAntiFraudProfilePhishing) ProtectedElements() ([]string, error) {
+	return list(o.node, "protected-elements", asWord[string])
+}
+
+// ReferrerChecks returns referrer-checks. referrer-checks. Default: disabled.
+func (o SecurityAntiFraudProfilePhishing) ReferrerChecks() (bool, error) {
+	return flag(o.node, "referrer-checks")
+}
+
+// InjectCSSElement returns the parts inject-css-element. inject-css-element.
+func (o SecurityAntiFraudProfilePhishing) InjectCSSElement() (Parts[SecurityAntiFraudProfilePhishingInjectCSSElement], error) {
+	return partsOf[SecurityAntiFraudProfilePhishingInjectCSSElement](o.node, "inject-css-element")
+}
+
+// InjectCSSLink returns the parts inject-css-link. inject-css-link.
+func (o SecurityAntiFraudProfilePhishing) InjectCSSLink() (Parts[SecurityAntiFraudProfilePhishingInjectCSSLink], error) {
+	return partsOf[SecurityAntiFraudProfilePhishingInjectCSSLink](o.node, "inject-css-link")
+}
+
+// InjectInlineJavascript returns the parts inject-inline-javascript. inject-inline-javascript.
+func (o SecurityAntiFraudProfilePhishing) InjectInlineJavascript() (Parts[SecurityAntiFraudProfilePhishingInjectInlineJavascript], error) {
+	return partsOf[SecurityAntiFraudProfilePhishingInjectInlineJavascript](o.node, "inject-inline-javascript")
+}
+
+// SecurityAntiFraudProfilePhishingInjectCSSElement is an object of the kind security/anti-fraud/profile/phishing/inject-css-element.
+//
+// security/anti-fraud/profile/phishing/inject-css-element.
+//
+// Kind security/anti-fraud/profile/phishing/inject-css-element. Access: read.
+type SecurityAntiFraudProfilePhishingInjectCSSElement struct{ node }
+
+// KindSecurityAntiFraudProfilePhishingInjectCSSElement is the kind of [SecurityAntiFraudProfilePhishingInjectCSSElement], for a load.
+const KindSecurityAntiFraudProfilePhishingInjectCSSElement = "security/anti-fraud/profile/phishing/inject-css-element"
+
+// Kind returns security/anti-fraud/profile/phishing/inject-css-element.
+func (SecurityAntiFraudProfilePhishingInjectCSSElement) Kind() string {
+	return KindSecurityAntiFraudProfilePhishingInjectCSSElement
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfilePhishingInjectCSSElement) Ref() Ref[SecurityAntiFraudProfilePhishingInjectCSSElement] {
+	return Ref[SecurityAntiFraudProfilePhishingInjectCSSElement]{o.NativeKey()}
+}
+
+// After returns after. after. Default: false.
+func (o SecurityAntiFraudProfilePhishingInjectCSSElement) After() (bool, error) {
+	return flag(o.node, "after")
+}
+
+// Before returns before. before. Default: false.
+func (o SecurityAntiFraudProfilePhishingInjectCSSElement) Before() (bool, error) {
+	return flag(o.node, "before")
+}
+
+// Tag returns tag. tag. Default: /body.
+func (o SecurityAntiFraudProfilePhishingInjectCSSElement) Tag() (string, error) {
+	return text(o.node, "tag")
+}
+
+// SecurityAntiFraudProfilePhishingInjectCSSLink is an object of the kind security/anti-fraud/profile/phishing/inject-css-link.
+//
+// security/anti-fraud/profile/phishing/inject-css-link.
+//
+// Kind security/anti-fraud/profile/phishing/inject-css-link. Access: read.
+type SecurityAntiFraudProfilePhishingInjectCSSLink struct{ node }
+
+// KindSecurityAntiFraudProfilePhishingInjectCSSLink is the kind of [SecurityAntiFraudProfilePhishingInjectCSSLink], for a load.
+const KindSecurityAntiFraudProfilePhishingInjectCSSLink = "security/anti-fraud/profile/phishing/inject-css-link"
+
+// Kind returns security/anti-fraud/profile/phishing/inject-css-link.
+func (SecurityAntiFraudProfilePhishingInjectCSSLink) Kind() string {
+	return KindSecurityAntiFraudProfilePhishingInjectCSSLink
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfilePhishingInjectCSSLink) Ref() Ref[SecurityAntiFraudProfilePhishingInjectCSSLink] {
+	return Ref[SecurityAntiFraudProfilePhishingInjectCSSLink]{o.NativeKey()}
+}
+
+// After returns after. after. Default: true.
+func (o SecurityAntiFraudProfilePhishingInjectCSSLink) After() (bool, error) {
+	return flag(o.node, "after")
+}
+
+// Before returns before. before. Default: true.
+func (o SecurityAntiFraudProfilePhishingInjectCSSLink) Before() (bool, error) {
+	return flag(o.node, "before")
+}
+
+// Tag returns tag. tag. Default: head.
+func (o SecurityAntiFraudProfilePhishingInjectCSSLink) Tag() (string, error) {
+	return text(o.node, "tag")
+}
+
+// SecurityAntiFraudProfilePhishingInjectInlineJavascript is an object of the kind security/anti-fraud/profile/phishing/inject-inline-javascript.
+//
+// security/anti-fraud/profile/phishing/inject-inline-javascript.
+//
+// Kind security/anti-fraud/profile/phishing/inject-inline-javascript. Access: read.
+type SecurityAntiFraudProfilePhishingInjectInlineJavascript struct{ node }
+
+// KindSecurityAntiFraudProfilePhishingInjectInlineJavascript is the kind of [SecurityAntiFraudProfilePhishingInjectInlineJavascript], for a load.
+const KindSecurityAntiFraudProfilePhishingInjectInlineJavascript = "security/anti-fraud/profile/phishing/inject-inline-javascript"
+
+// Kind returns security/anti-fraud/profile/phishing/inject-inline-javascript.
+func (SecurityAntiFraudProfilePhishingInjectInlineJavascript) Kind() string {
+	return KindSecurityAntiFraudProfilePhishingInjectInlineJavascript
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfilePhishingInjectInlineJavascript) Ref() Ref[SecurityAntiFraudProfilePhishingInjectInlineJavascript] {
+	return Ref[SecurityAntiFraudProfilePhishingInjectInlineJavascript]{o.NativeKey()}
+}
+
+// After returns after. after. Default: true.
+func (o SecurityAntiFraudProfilePhishingInjectInlineJavascript) After() (bool, error) {
+	return flag(o.node, "after")
+}
+
+// Before returns before. before. Default: true.
+func (o SecurityAntiFraudProfilePhishingInjectInlineJavascript) Before() (bool, error) {
+	return flag(o.node, "before")
+}
+
+// Tag returns tag. tag. Default: body.
+func (o SecurityAntiFraudProfilePhishingInjectInlineJavascript) Tag() (string, error) {
+	return text(o.node, "tag")
+}
+
+// SecurityAntiFraudProfileRules is an object of the kind security/anti-fraud/profile/rules.
+//
+// security/anti-fraud/profile/rules.
+//
+// Kind security/anti-fraud/profile/rules. Access: read.
+type SecurityAntiFraudProfileRules struct{ node }
+
+// KindSecurityAntiFraudProfileRules is the kind of [SecurityAntiFraudProfileRules], for a load.
+const KindSecurityAntiFraudProfileRules = "security/anti-fraud/profile/rules"
+
+// Kind returns security/anti-fraud/profile/rules.
+func (SecurityAntiFraudProfileRules) Kind() string { return KindSecurityAntiFraudProfileRules }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileRules) Ref() Ref[SecurityAntiFraudProfileRules] {
+	return Ref[SecurityAntiFraudProfileRules]{o.NativeKey()}
+}
+
+// Action returns action. action. Default: web-service.
+func (o SecurityAntiFraudProfileRules) Action() (string, error) { return text(o.node, "action") }
+
+// AppServiceLink returns the link of [SecurityAntiFraudProfileRules.AppService] with its state.
+func (o SecurityAntiFraudProfileRules) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityAntiFraudProfileRules) AppService() (SysApplicationService, error) {
 	return o.AppServiceLink().Get()
 }
 
 // Duration returns duration. duration. Default: 1440.
-func (o SecurityAntiFraudProfileRule) Duration() (int64, error) { return integer(o.node, "duration") }
+func (o SecurityAntiFraudProfileRules) Duration() (int64, error) { return integer(o.node, "duration") }
 
 // EnforcePolicy returns enforce-policy. enforce-policy. Default: time-limited.
-func (o SecurityAntiFraudProfileRule) EnforcePolicy() (string, error) {
+func (o SecurityAntiFraudProfileRules) EnforcePolicy() (string, error) {
 	return text(o.node, "enforce-policy")
 }
 
 // MinScore returns min-score. min-score.
-func (o SecurityAntiFraudProfileRule) MinScore() (int64, error) { return integer(o.node, "min-score") }
+func (o SecurityAntiFraudProfileRules) MinScore() (int64, error) { return integer(o.node, "min-score") }
 
 // Payload returns payload. payload. Default: username=%USERNAME%&client_ip=%CLIENT_IP%&event_type=%EVENT_TYPE%&score=%SCORE%&host=%HOST%&application_cookies=%APPLICATION_COOKIES%&transaction_id=%TRANSACTION_ID%&fingerprint=%FINGERPRINT%.
-func (o SecurityAntiFraudProfileRule) Payload() (string, error) { return text(o.node, "payload") }
+func (o SecurityAntiFraudProfileRules) Payload() (string, error) { return text(o.node, "payload") }
 
-// PoolLink returns the link of [SecurityAntiFraudProfileRule.Pool] with its state.
-func (o SecurityAntiFraudProfileRule) PoolLink() Link[LTMPool] {
+// PoolLink returns the link of [SecurityAntiFraudProfileRules.Pool] with its state.
+func (o SecurityAntiFraudProfileRules) PoolLink() Link[LTMPool] {
 	return linkOf[LTMPool](o.node, "pool")
 }
 
 // Pool follows the link pool. pool.
-func (o SecurityAntiFraudProfileRule) Pool() (LTMPool, error) { return o.PoolLink().Get() }
+func (o SecurityAntiFraudProfileRules) Pool() (LTMPool, error) { return o.PoolLink().Get() }
 
-// PublisherLink returns the link of [SecurityAntiFraudProfileRule.Publisher] with its state.
-func (o SecurityAntiFraudProfileRule) PublisherLink() Link[SysLogConfigPublisher] {
+// PublisherLink returns the link of [SecurityAntiFraudProfileRules.Publisher] with its state.
+func (o SecurityAntiFraudProfileRules) PublisherLink() Link[SysLogConfigPublisher] {
 	return linkOf[SysLogConfigPublisher](o.node, "publisher")
 }
 
 // Publisher follows the link publisher. publisher.
-func (o SecurityAntiFraudProfileRule) Publisher() (SysLogConfigPublisher, error) {
+func (o SecurityAntiFraudProfileRules) Publisher() (SysLogConfigPublisher, error) {
 	return o.PublisherLink().Get()
 }
 
 // URL returns url. url.
-func (o SecurityAntiFraudProfileRule) URL() (string, error) { return text(o.node, "url") }
+func (o SecurityAntiFraudProfileRules) URL() (string, error) { return text(o.node, "url") }
+
+// Event returns event. event.
+func (o SecurityAntiFraudProfileRules) Event() (SecurityAntiFraudProfileRulesEvent, error) {
+	return blockOf[SecurityAntiFraudProfileRulesEvent](o.node, "event")
+}
+
+// SecurityAntiFraudProfileRulesEventAction is a word of the method Action of [SecurityAntiFraudProfileRulesEvent]. A device of a later version
+// can give another word.
+type SecurityAntiFraudProfileRulesEventAction string
+
+// The words that the catalogue has.
+const (
+	SecurityAntiFraudProfileRulesEventActionBlockUser   SecurityAntiFraudProfileRulesEventAction = "block-user"
+	SecurityAntiFraudProfileRulesEventActionForensic    SecurityAntiFraudProfileRulesEventAction = "forensic"
+	SecurityAntiFraudProfileRulesEventActionInspection  SecurityAntiFraudProfileRulesEventAction = "inspection"
+	SecurityAntiFraudProfileRulesEventActionRedirect    SecurityAntiFraudProfileRulesEventAction = "redirect"
+	SecurityAntiFraudProfileRulesEventActionRemediation SecurityAntiFraudProfileRulesEventAction = "remediation"
+	SecurityAntiFraudProfileRulesEventActionRoute       SecurityAntiFraudProfileRulesEventAction = "route"
+	SecurityAntiFraudProfileRulesEventActionWebService  SecurityAntiFraudProfileRulesEventAction = "web-service"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityAntiFraudProfileRulesEventAction) Known() bool {
+	switch word {
+	case SecurityAntiFraudProfileRulesEventActionBlockUser, SecurityAntiFraudProfileRulesEventActionForensic, SecurityAntiFraudProfileRulesEventActionInspection, SecurityAntiFraudProfileRulesEventActionRedirect, SecurityAntiFraudProfileRulesEventActionRemediation, SecurityAntiFraudProfileRulesEventActionRoute, SecurityAntiFraudProfileRulesEventActionWebService:
+		return true
+	}
+	return false
+}
+
+// SecurityAntiFraudProfileRulesEventEnforcePolicy is a word of the method EnforcePolicy of [SecurityAntiFraudProfileRulesEvent]. A device of a later version
+// can give another word.
+type SecurityAntiFraudProfileRulesEventEnforcePolicy string
+
+// The words that the catalogue has.
+const (
+	SecurityAntiFraudProfileRulesEventEnforcePolicyEnforce     SecurityAntiFraudProfileRulesEventEnforcePolicy = "enforce"
+	SecurityAntiFraudProfileRulesEventEnforcePolicyTimeLimited SecurityAntiFraudProfileRulesEventEnforcePolicy = "time-limited"
+	SecurityAntiFraudProfileRulesEventEnforcePolicyUnlimited   SecurityAntiFraudProfileRulesEventEnforcePolicy = "unlimited"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityAntiFraudProfileRulesEventEnforcePolicy) Known() bool {
+	switch word {
+	case SecurityAntiFraudProfileRulesEventEnforcePolicyEnforce, SecurityAntiFraudProfileRulesEventEnforcePolicyTimeLimited, SecurityAntiFraudProfileRulesEventEnforcePolicyUnlimited:
+		return true
+	}
+	return false
+}
+
+// SecurityAntiFraudProfileRulesEvent is an object of the kind security/anti-fraud/profile/rules/event.
+//
+// security/anti-fraud/profile/rules/event.
+//
+// Kind security/anti-fraud/profile/rules/event. Access: read.
+type SecurityAntiFraudProfileRulesEvent struct{ node }
+
+// KindSecurityAntiFraudProfileRulesEvent is the kind of [SecurityAntiFraudProfileRulesEvent], for a load.
+const KindSecurityAntiFraudProfileRulesEvent = "security/anti-fraud/profile/rules/event"
+
+// Kind returns security/anti-fraud/profile/rules/event.
+func (SecurityAntiFraudProfileRulesEvent) Kind() string {
+	return KindSecurityAntiFraudProfileRulesEvent
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileRulesEvent) Ref() Ref[SecurityAntiFraudProfileRulesEvent] {
+	return Ref[SecurityAntiFraudProfileRulesEvent]{o.NativeKey()}
+}
+
+// Action returns action. action.
+func (o SecurityAntiFraudProfileRulesEvent) Action() (SecurityAntiFraudProfileRulesEventAction, error) {
+	return word[SecurityAntiFraudProfileRulesEventAction](o.node, "action")
+}
+
+// Duration returns duration. duration.
+func (o SecurityAntiFraudProfileRulesEvent) Duration() (int64, error) {
+	return integer(o.node, "duration")
+}
+
+// EnforcePolicy returns enforce-policy. enforce-policy.
+func (o SecurityAntiFraudProfileRulesEvent) EnforcePolicy() (SecurityAntiFraudProfileRulesEventEnforcePolicy, error) {
+	return word[SecurityAntiFraudProfileRulesEventEnforcePolicy](o.node, "enforce-policy")
+}
+
+// MinScore returns min-score. min-score.
+func (o SecurityAntiFraudProfileRulesEvent) MinScore() (int64, error) {
+	return integer(o.node, "min-score")
+}
+
+// Payload returns payload. payload.
+func (o SecurityAntiFraudProfileRulesEvent) Payload() (string, error) { return text(o.node, "payload") }
+
+// PoolLink returns the link of [SecurityAntiFraudProfileRulesEvent.Pool] with its state.
+func (o SecurityAntiFraudProfileRulesEvent) PoolLink() Link[LTMPool] {
+	return linkOf[LTMPool](o.node, "pool")
+}
+
+// Pool follows the link pool. pool.
+func (o SecurityAntiFraudProfileRulesEvent) Pool() (LTMPool, error) { return o.PoolLink().Get() }
+
+// PublisherLink returns the link of [SecurityAntiFraudProfileRulesEvent.Publisher] with its state.
+func (o SecurityAntiFraudProfileRulesEvent) PublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "publisher")
+}
+
+// Publisher follows the link publisher. publisher.
+func (o SecurityAntiFraudProfileRulesEvent) Publisher() (SysLogConfigPublisher, error) {
+	return o.PublisherLink().Get()
+}
+
+// URL returns url. url.
+func (o SecurityAntiFraudProfileRulesEvent) URL() (string, error) { return text(o.node, "url") }
 
 // SecurityAntiFraudProfileURLIncludeQueryString is a word of the method IncludeQueryString of [SecurityAntiFraudProfileURL]. A device of a later version
 // can give another word.
@@ -644,6 +3319,862 @@ func (o SecurityAntiFraudProfileURL) FallbackToBaseURL() (bool, error) {
 	return flag(o.node, "fallback-to-base-url")
 }
 
+// AppLayerEncryption returns app-layer-encryption. app-layer-encryption.
+func (o SecurityAntiFraudProfileURL) AppLayerEncryption() (SecurityAntiFraudProfileURLAppLayerEncryption, error) {
+	return blockOf[SecurityAntiFraudProfileURLAppLayerEncryption](o.node, "app-layer-encryption")
+}
+
+// AutoTransactions returns auto-transactions. auto-transactions.
+func (o SecurityAntiFraudProfileURL) AutoTransactions() (SecurityAntiFraudProfileURLAutoTransactions, error) {
+	return blockOf[SecurityAntiFraudProfileURLAutoTransactions](o.node, "auto-transactions")
+}
+
+// CustomAlerts returns the parts custom-alerts. custom-alerts.
+func (o SecurityAntiFraudProfileURL) CustomAlerts() (Parts[SecurityAntiFraudProfileURLCustomAlert], error) {
+	return partsOf[SecurityAntiFraudProfileURLCustomAlert](o.node, "custom-alerts")
+}
+
+// InjectJavascriptRemoval returns the parts inject-javascript-removal. inject-javascript-removal.
+func (o SecurityAntiFraudProfileURL) InjectJavascriptRemoval() (Parts[SecurityAntiFraudProfileURLInjectJavascriptRemoval], error) {
+	return partsOf[SecurityAntiFraudProfileURLInjectJavascriptRemoval](o.node, "inject-javascript-removal")
+}
+
+// InjectMainJavascript returns the parts inject-main-javascript. inject-main-javascript.
+func (o SecurityAntiFraudProfileURL) InjectMainJavascript() (Parts[SecurityAntiFraudProfileURLInjectMainJavascript], error) {
+	return partsOf[SecurityAntiFraudProfileURLInjectMainJavascript](o.node, "inject-main-javascript")
+}
+
+// LoginResponse returns login-response. login-response.
+func (o SecurityAntiFraudProfileURL) LoginResponse() (SecurityAntiFraudProfileURLLoginResponse, error) {
+	return blockOf[SecurityAntiFraudProfileURLLoginResponse](o.node, "login-response")
+}
+
+// Malware returns malware. malware.
+func (o SecurityAntiFraudProfileURL) Malware() (SecurityAntiFraudProfileURLMalware, error) {
+	return blockOf[SecurityAntiFraudProfileURLMalware](o.node, "malware")
+}
+
+// Parameters returns the parts parameters. parameters.
+func (o SecurityAntiFraudProfileURL) Parameters() (Parts[SecurityAntiFraudProfileURLParameter], error) {
+	return partsOf[SecurityAntiFraudProfileURLParameter](o.node, "parameters")
+}
+
+// Phishing returns phishing. phishing.
+func (o SecurityAntiFraudProfileURL) Phishing() (SecurityAntiFraudProfileURLPhishing, error) {
+	return blockOf[SecurityAntiFraudProfileURLPhishing](o.node, "phishing")
+}
+
+// SecurityAntiFraudProfileURLAppLayerEncryption is an object of the kind security/anti-fraud/profile/urls/app-layer-encryption.
+//
+// security/anti-fraud/profile/urls/app-layer-encryption.
+//
+// Kind security/anti-fraud/profile/urls/app-layer-encryption. Access: read.
+type SecurityAntiFraudProfileURLAppLayerEncryption struct{ node }
+
+// KindSecurityAntiFraudProfileURLAppLayerEncryption is the kind of [SecurityAntiFraudProfileURLAppLayerEncryption], for a load.
+const KindSecurityAntiFraudProfileURLAppLayerEncryption = "security/anti-fraud/profile/urls/app-layer-encryption"
+
+// Kind returns security/anti-fraud/profile/urls/app-layer-encryption.
+func (SecurityAntiFraudProfileURLAppLayerEncryption) Kind() string {
+	return KindSecurityAntiFraudProfileURLAppLayerEncryption
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileURLAppLayerEncryption) Ref() Ref[SecurityAntiFraudProfileURLAppLayerEncryption] {
+	return Ref[SecurityAntiFraudProfileURLAppLayerEncryption]{o.NativeKey()}
+}
+
+// AddDecoyInputs returns add-decoy-inputs. add-decoy-inputs.
+func (o SecurityAntiFraudProfileURLAppLayerEncryption) AddDecoyInputs() (bool, error) {
+	return flag(o.node, "add-decoy-inputs")
+}
+
+// AutoCompleteBlock returns auto-complete-block. auto-complete-block.
+func (o SecurityAntiFraudProfileURLAppLayerEncryption) AutoCompleteBlock() (bool, error) {
+	return flag(o.node, "auto-complete-block")
+}
+
+// AutoCompleteWhitelistFunctions returns auto-complete-whitelist-functions. auto-complete-whitelist-functions.
+func (o SecurityAntiFraudProfileURLAppLayerEncryption) AutoCompleteWhitelistFunctions() ([]string, error) {
+	return list(o.node, "auto-complete-whitelist-functions", asWord[string])
+}
+
+// CustomEncryptionFunction returns custom-encryption-function. custom-encryption-function.
+func (o SecurityAntiFraudProfileURLAppLayerEncryption) CustomEncryptionFunction() (string, error) {
+	return text(o.node, "custom-encryption-function")
+}
+
+// FakeStrokes returns fake-strokes. fake-strokes.
+func (o SecurityAntiFraudProfileURLAppLayerEncryption) FakeStrokes() (bool, error) {
+	return flag(o.node, "fake-strokes")
+}
+
+// FullAjaxEncryption returns full-ajax-encryption. full-ajax-encryption.
+func (o SecurityAntiFraudProfileURLAppLayerEncryption) FullAjaxEncryption() (bool, error) {
+	return flag(o.node, "full-ajax-encryption")
+}
+
+// HidePasswordRevealer returns hide-password-revealer. hide-password-revealer.
+func (o SecurityAntiFraudProfileURLAppLayerEncryption) HidePasswordRevealer() (bool, error) {
+	return flag(o.node, "hide-password-revealer")
+}
+
+// HTMLFieldObfuscation returns html-field-obfuscation. html-field-obfuscation.
+func (o SecurityAntiFraudProfileURLAppLayerEncryption) HTMLFieldObfuscation() (bool, error) {
+	return flag(o.node, "html-field-obfuscation")
+}
+
+// RealTimeEncryption returns real-time-encryption. real-time-encryption.
+func (o SecurityAntiFraudProfileURLAppLayerEncryption) RealTimeEncryption() (bool, error) {
+	return flag(o.node, "real-time-encryption")
+}
+
+// RemoveElementIDs returns remove-element-ids. remove-element-ids.
+func (o SecurityAntiFraudProfileURLAppLayerEncryption) RemoveElementIDs() (bool, error) {
+	return flag(o.node, "remove-element-ids")
+}
+
+// RemoveEventListeners returns remove-event-listeners. remove-event-listeners.
+func (o SecurityAntiFraudProfileURLAppLayerEncryption) RemoveEventListeners() (bool, error) {
+	return flag(o.node, "remove-event-listeners")
+}
+
+// StolenCreds returns stolen-creds. stolen-creds.
+func (o SecurityAntiFraudProfileURLAppLayerEncryption) StolenCreds() (bool, error) {
+	return flag(o.node, "stolen-creds")
+}
+
+// SubstituteValueFunction returns substitute-value-function. substitute-value-function.
+func (o SecurityAntiFraudProfileURLAppLayerEncryption) SubstituteValueFunction() (string, error) {
+	return text(o.node, "substitute-value-function")
+}
+
+// SecurityAntiFraudProfileURLAutoTransactions is an object of the kind security/anti-fraud/profile/urls/auto-transactions.
+//
+// security/anti-fraud/profile/urls/auto-transactions.
+//
+// Kind security/anti-fraud/profile/urls/auto-transactions. Access: read.
+type SecurityAntiFraudProfileURLAutoTransactions struct{ node }
+
+// KindSecurityAntiFraudProfileURLAutoTransactions is the kind of [SecurityAntiFraudProfileURLAutoTransactions], for a load.
+const KindSecurityAntiFraudProfileURLAutoTransactions = "security/anti-fraud/profile/urls/auto-transactions"
+
+// Kind returns security/anti-fraud/profile/urls/auto-transactions.
+func (SecurityAntiFraudProfileURLAutoTransactions) Kind() string {
+	return KindSecurityAntiFraudProfileURLAutoTransactions
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileURLAutoTransactions) Ref() Ref[SecurityAntiFraudProfileURLAutoTransactions] {
+	return Ref[SecurityAntiFraudProfileURLAutoTransactions]{o.NativeKey()}
+}
+
+// AttachAjaxPayloadToAlerts returns attach-ajax-payload-to-alerts. attach-ajax-payload-to-alerts.
+func (o SecurityAntiFraudProfileURLAutoTransactions) AttachAjaxPayloadToAlerts() (bool, error) {
+	return flag(o.node, "attach-ajax-payload-to-alerts")
+}
+
+// BotScore returns bot-score. bot-score.
+func (o SecurityAntiFraudProfileURLAutoTransactions) BotScore() (int64, error) {
+	return integer(o.node, "bot-score")
+}
+
+// Browser returns browser. browser.
+func (o SecurityAntiFraudProfileURLAutoTransactions) Browser() (bool, error) {
+	return flag(o.node, "browser")
+}
+
+// ClickScore returns click-score. click-score.
+func (o SecurityAntiFraudProfileURLAutoTransactions) ClickScore() (int64, error) {
+	return integer(o.node, "click-score")
+}
+
+// FullAjaxIntegrity returns full-ajax-integrity. full-ajax-integrity.
+func (o SecurityAntiFraudProfileURLAutoTransactions) FullAjaxIntegrity() (bool, error) {
+	return flag(o.node, "full-ajax-integrity")
+}
+
+// IntegrityFailMaxScore returns integrity-fail-max-score. integrity-fail-max-score.
+func (o SecurityAntiFraudProfileURLAutoTransactions) IntegrityFailMaxScore() (int64, error) {
+	return integer(o.node, "integrity-fail-max-score")
+}
+
+// IntegrityFailScore returns integrity-fail-score. integrity-fail-score.
+func (o SecurityAntiFraudProfileURLAutoTransactions) IntegrityFailScore() (int64, error) {
+	return integer(o.node, "integrity-fail-score")
+}
+
+// MinMouseMoveCount returns min-mouse-move-count. min-mouse-move-count.
+func (o SecurityAntiFraudProfileURLAutoTransactions) MinMouseMoveCount() (int64, error) {
+	return integer(o.node, "min-mouse-move-count")
+}
+
+// MinMouseOverCount returns min-mouse-over-count. min-mouse-over-count.
+func (o SecurityAntiFraudProfileURLAutoTransactions) MinMouseOverCount() (int64, error) {
+	return integer(o.node, "min-mouse-over-count")
+}
+
+// MinReportScore returns min-report-score. min-report-score.
+func (o SecurityAntiFraudProfileURLAutoTransactions) MinReportScore() (int64, error) {
+	return integer(o.node, "min-report-score")
+}
+
+// MinTimeToRequest returns min-time-to-request. min-time-to-request.
+func (o SecurityAntiFraudProfileURLAutoTransactions) MinTimeToRequest() (int64, error) {
+	return integer(o.node, "min-time-to-request")
+}
+
+// NonBrowser returns non-browser. non-browser.
+func (o SecurityAntiFraudProfileURLAutoTransactions) NonBrowser() (bool, error) {
+	return flag(o.node, "non-browser")
+}
+
+// NotHumanScore returns not-human-score. not-human-score.
+func (o SecurityAntiFraudProfileURLAutoTransactions) NotHumanScore() (int64, error) {
+	return integer(o.node, "not-human-score")
+}
+
+// StrongIntegrity returns strong-integrity. strong-integrity.
+func (o SecurityAntiFraudProfileURLAutoTransactions) StrongIntegrity() (bool, error) {
+	return flag(o.node, "strong-integrity")
+}
+
+// StrongIntegrityUserFunctions returns strong-integrity-user-functions. strong-integrity-user-functions.
+func (o SecurityAntiFraudProfileURLAutoTransactions) StrongIntegrityUserFunctions() ([]string, error) {
+	return list(o.node, "strong-integrity-user-functions", asWord[string])
+}
+
+// SubmitButtons returns submit-buttons. submit-buttons.
+func (o SecurityAntiFraudProfileURLAutoTransactions) SubmitButtons() ([]string, error) {
+	return list(o.node, "submit-buttons", asWord[string])
+}
+
+// TamperedCookieScore returns tampered-cookie-score. tampered-cookie-score.
+func (o SecurityAntiFraudProfileURLAutoTransactions) TamperedCookieScore() (int64, error) {
+	return integer(o.node, "tampered-cookie-score")
+}
+
+// TimeFailScore returns time-fail-score. time-fail-score.
+func (o SecurityAntiFraudProfileURLAutoTransactions) TimeFailScore() (int64, error) {
+	return integer(o.node, "time-fail-score")
+}
+
+// SecurityAntiFraudProfileURLCustomAlertComponent is a word of the method Component of [SecurityAntiFraudProfileURLCustomAlert]. A device of a later version
+// can give another word.
+type SecurityAntiFraudProfileURLCustomAlertComponent string
+
+// The words that the catalogue has.
+const (
+	SecurityAntiFraudProfileURLCustomAlertComponentAutoTransactions SecurityAntiFraudProfileURLCustomAlertComponent = "auto-transactions"
+	SecurityAntiFraudProfileURLCustomAlertComponentMalware          SecurityAntiFraudProfileURLCustomAlertComponent = "malware"
+	SecurityAntiFraudProfileURLCustomAlertComponentMobilesafe       SecurityAntiFraudProfileURLCustomAlertComponent = "mobilesafe"
+	SecurityAntiFraudProfileURLCustomAlertComponentPhishing         SecurityAntiFraudProfileURLCustomAlertComponent = "phishing"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityAntiFraudProfileURLCustomAlertComponent) Known() bool {
+	switch word {
+	case SecurityAntiFraudProfileURLCustomAlertComponentAutoTransactions, SecurityAntiFraudProfileURLCustomAlertComponentMalware, SecurityAntiFraudProfileURLCustomAlertComponentMobilesafe, SecurityAntiFraudProfileURLCustomAlertComponentPhishing:
+		return true
+	}
+	return false
+}
+
+// SecurityAntiFraudProfileURLCustomAlertSearchIn is a word of the method SearchIn of [SecurityAntiFraudProfileURLCustomAlert]. A device of a later version
+// can give another word.
+type SecurityAntiFraudProfileURLCustomAlertSearchIn string
+
+// The words that the catalogue has.
+const (
+	SecurityAntiFraudProfileURLCustomAlertSearchInClientIP    SecurityAntiFraudProfileURLCustomAlertSearchIn = "client-ip"
+	SecurityAntiFraudProfileURLCustomAlertSearchInHeader      SecurityAntiFraudProfileURLCustomAlertSearchIn = "header"
+	SecurityAntiFraudProfileURLCustomAlertSearchInPayload     SecurityAntiFraudProfileURLCustomAlertSearchIn = "payload"
+	SecurityAntiFraudProfileURLCustomAlertSearchInQueryString SecurityAntiFraudProfileURLCustomAlertSearchIn = "query-string"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityAntiFraudProfileURLCustomAlertSearchIn) Known() bool {
+	switch word {
+	case SecurityAntiFraudProfileURLCustomAlertSearchInClientIP, SecurityAntiFraudProfileURLCustomAlertSearchInHeader, SecurityAntiFraudProfileURLCustomAlertSearchInPayload, SecurityAntiFraudProfileURLCustomAlertSearchInQueryString:
+		return true
+	}
+	return false
+}
+
+// SecurityAntiFraudProfileURLCustomAlert is an object of the kind security/anti-fraud/profile/urls/custom-alerts.
+//
+// security/anti-fraud/profile/urls/custom-alerts.
+//
+// Kind security/anti-fraud/profile/urls/custom-alerts. Access: read.
+type SecurityAntiFraudProfileURLCustomAlert struct{ node }
+
+// KindSecurityAntiFraudProfileURLCustomAlert is the kind of [SecurityAntiFraudProfileURLCustomAlert], for a load.
+const KindSecurityAntiFraudProfileURLCustomAlert = "security/anti-fraud/profile/urls/custom-alerts"
+
+// Kind returns security/anti-fraud/profile/urls/custom-alerts.
+func (SecurityAntiFraudProfileURLCustomAlert) Kind() string {
+	return KindSecurityAntiFraudProfileURLCustomAlert
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileURLCustomAlert) Ref() Ref[SecurityAntiFraudProfileURLCustomAlert] {
+	return Ref[SecurityAntiFraudProfileURLCustomAlert]{o.NativeKey()}
+}
+
+// AttachRequestPart returns attach-request-part. attach-request-part.
+func (o SecurityAntiFraudProfileURLCustomAlert) AttachRequestPart() (bool, error) {
+	return flag(o.node, "attach-request-part")
+}
+
+// Component returns component. component.
+func (o SecurityAntiFraudProfileURLCustomAlert) Component() (SecurityAntiFraudProfileURLCustomAlertComponent, error) {
+	return word[SecurityAntiFraudProfileURLCustomAlertComponent](o.node, "component")
+}
+
+// HeaderName returns header-name. header-name.
+func (o SecurityAntiFraudProfileURLCustomAlert) HeaderName() (string, error) {
+	return text(o.node, "header-name")
+}
+
+// MalwareName returns malware-name. malware-name.
+func (o SecurityAntiFraudProfileURLCustomAlert) MalwareName() (string, error) {
+	return text(o.node, "malware-name")
+}
+
+// Message returns message. message.
+func (o SecurityAntiFraudProfileURLCustomAlert) Message() (string, error) {
+	return text(o.node, "message")
+}
+
+// SearchIn returns search-in. search-in.
+func (o SecurityAntiFraudProfileURLCustomAlert) SearchIn() (SecurityAntiFraudProfileURLCustomAlertSearchIn, error) {
+	return word[SecurityAntiFraudProfileURLCustomAlertSearchIn](o.node, "search-in")
+}
+
+// Value returns value. value.
+func (o SecurityAntiFraudProfileURLCustomAlert) Value() (string, error) { return text(o.node, "value") }
+
+// SecurityAntiFraudProfileURLInjectJavascriptRemoval is an object of the kind security/anti-fraud/profile/urls/inject-javascript-removal.
+//
+// security/anti-fraud/profile/urls/inject-javascript-removal.
+//
+// Kind security/anti-fraud/profile/urls/inject-javascript-removal. Access: read.
+type SecurityAntiFraudProfileURLInjectJavascriptRemoval struct{ node }
+
+// KindSecurityAntiFraudProfileURLInjectJavascriptRemoval is the kind of [SecurityAntiFraudProfileURLInjectJavascriptRemoval], for a load.
+const KindSecurityAntiFraudProfileURLInjectJavascriptRemoval = "security/anti-fraud/profile/urls/inject-javascript-removal"
+
+// Kind returns security/anti-fraud/profile/urls/inject-javascript-removal.
+func (SecurityAntiFraudProfileURLInjectJavascriptRemoval) Kind() string {
+	return KindSecurityAntiFraudProfileURLInjectJavascriptRemoval
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileURLInjectJavascriptRemoval) Ref() Ref[SecurityAntiFraudProfileURLInjectJavascriptRemoval] {
+	return Ref[SecurityAntiFraudProfileURLInjectJavascriptRemoval]{o.NativeKey()}
+}
+
+// Tag returns tag. tag.
+func (o SecurityAntiFraudProfileURLInjectJavascriptRemoval) Tag() (string, error) {
+	return text(o.node, "tag")
+}
+
+// SecurityAntiFraudProfileURLInjectMainJavascript is an object of the kind security/anti-fraud/profile/urls/inject-main-javascript.
+//
+// security/anti-fraud/profile/urls/inject-main-javascript.
+//
+// Kind security/anti-fraud/profile/urls/inject-main-javascript. Access: read.
+type SecurityAntiFraudProfileURLInjectMainJavascript struct{ node }
+
+// KindSecurityAntiFraudProfileURLInjectMainJavascript is the kind of [SecurityAntiFraudProfileURLInjectMainJavascript], for a load.
+const KindSecurityAntiFraudProfileURLInjectMainJavascript = "security/anti-fraud/profile/urls/inject-main-javascript"
+
+// Kind returns security/anti-fraud/profile/urls/inject-main-javascript.
+func (SecurityAntiFraudProfileURLInjectMainJavascript) Kind() string {
+	return KindSecurityAntiFraudProfileURLInjectMainJavascript
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileURLInjectMainJavascript) Ref() Ref[SecurityAntiFraudProfileURLInjectMainJavascript] {
+	return Ref[SecurityAntiFraudProfileURLInjectMainJavascript]{o.NativeKey()}
+}
+
+// Tag returns tag. tag.
+func (o SecurityAntiFraudProfileURLInjectMainJavascript) Tag() (string, error) {
+	return text(o.node, "tag")
+}
+
+// SecurityAntiFraudProfileURLLoginResponse is an object of the kind security/anti-fraud/profile/urls/login-response.
+//
+// security/anti-fraud/profile/urls/login-response.
+//
+// Kind security/anti-fraud/profile/urls/login-response. Access: read.
+type SecurityAntiFraudProfileURLLoginResponse struct{ node }
+
+// KindSecurityAntiFraudProfileURLLoginResponse is the kind of [SecurityAntiFraudProfileURLLoginResponse], for a load.
+const KindSecurityAntiFraudProfileURLLoginResponse = "security/anti-fraud/profile/urls/login-response"
+
+// Kind returns security/anti-fraud/profile/urls/login-response.
+func (SecurityAntiFraudProfileURLLoginResponse) Kind() string {
+	return KindSecurityAntiFraudProfileURLLoginResponse
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileURLLoginResponse) Ref() Ref[SecurityAntiFraudProfileURLLoginResponse] {
+	return Ref[SecurityAntiFraudProfileURLLoginResponse]{o.NativeKey()}
+}
+
+// DomainCookie returns domain-cookie. domain-cookie.
+func (o SecurityAntiFraudProfileURLLoginResponse) DomainCookie() (string, error) {
+	return text(o.node, "domain-cookie")
+}
+
+// ExcludeString returns exclude-string. exclude-string.
+func (o SecurityAntiFraudProfileURLLoginResponse) ExcludeString() (string, error) {
+	return text(o.node, "exclude-string")
+}
+
+// Header returns header. header.
+func (o SecurityAntiFraudProfileURLLoginResponse) Header() (string, error) {
+	return text(o.node, "header")
+}
+
+// IncludeString returns include-string. include-string.
+func (o SecurityAntiFraudProfileURLLoginResponse) IncludeString() (string, error) {
+	return text(o.node, "include-string")
+}
+
+// StatusCode returns status-code. status-code.
+func (o SecurityAntiFraudProfileURLLoginResponse) StatusCode() (Number, error) {
+	return number(o.node, "status-code")
+}
+
+// Validation returns validation. validation.
+func (o SecurityAntiFraudProfileURLLoginResponse) Validation() (bool, error) {
+	return flag(o.node, "validation")
+}
+
+// SecurityAntiFraudProfileURLMalware is an object of the kind security/anti-fraud/profile/urls/malware.
+//
+// security/anti-fraud/profile/urls/malware.
+//
+// Kind security/anti-fraud/profile/urls/malware. Access: read.
+type SecurityAntiFraudProfileURLMalware struct{ node }
+
+// KindSecurityAntiFraudProfileURLMalware is the kind of [SecurityAntiFraudProfileURLMalware], for a load.
+const KindSecurityAntiFraudProfileURLMalware = "security/anti-fraud/profile/urls/malware"
+
+// Kind returns security/anti-fraud/profile/urls/malware.
+func (SecurityAntiFraudProfileURLMalware) Kind() string {
+	return KindSecurityAntiFraudProfileURLMalware
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileURLMalware) Ref() Ref[SecurityAntiFraudProfileURLMalware] {
+	return Ref[SecurityAntiFraudProfileURLMalware]{o.NativeKey()}
+}
+
+// AttachHTMLToAlerts returns attach-html-to-alerts. attach-html-to-alerts.
+func (o SecurityAntiFraudProfileURLMalware) AttachHTMLToAlerts() (bool, error) {
+	return flag(o.node, "attach-html-to-alerts")
+}
+
+// AutoLearnFormTags returns auto-learn-form-tags. auto-learn-form-tags.
+func (o SecurityAntiFraudProfileURLMalware) AutoLearnFormTags() (bool, error) {
+	return flag(o.node, "auto-learn-form-tags")
+}
+
+// AutoLearnInputTags returns auto-learn-input-tags. auto-learn-input-tags.
+func (o SecurityAntiFraudProfileURLMalware) AutoLearnInputTags() (bool, error) {
+	return flag(o.node, "auto-learn-input-tags")
+}
+
+// AutoLearnScriptTags returns auto-learn-script-tags. auto-learn-script-tags.
+func (o SecurityAntiFraudProfileURLMalware) AutoLearnScriptTags() (bool, error) {
+	return flag(o.node, "auto-learn-script-tags")
+}
+
+// BlockedEnterKeyDetection returns blocked-enter-key-detection. blocked-enter-key-detection.
+func (o SecurityAntiFraudProfileURLMalware) BlockedEnterKeyDetection() (bool, error) {
+	return flag(o.node, "blocked-enter-key-detection")
+}
+
+// DeferredExecution returns deferred-execution. deferred-execution.
+func (o SecurityAntiFraudProfileURLMalware) DeferredExecution() (bool, error) {
+	return flag(o.node, "deferred-execution")
+}
+
+// DomainAvailability returns domain-availability. domain-availability.
+func (o SecurityAntiFraudProfileURLMalware) DomainAvailability() (bool, error) {
+	return flag(o.node, "domain-availability")
+}
+
+// EnableSymbols returns enable-symbols. enable-symbols.
+func (o SecurityAntiFraudProfileURLMalware) EnableSymbols() (bool, error) {
+	return flag(o.node, "enable-symbols")
+}
+
+// ExternalInjection returns external-injection. external-injection.
+func (o SecurityAntiFraudProfileURLMalware) ExternalInjection() (bool, error) {
+	return flag(o.node, "external-injection")
+}
+
+// GenericMalware returns generic-malware. generic-malware.
+func (o SecurityAntiFraudProfileURLMalware) GenericMalware() (bool, error) {
+	return flag(o.node, "generic-malware")
+}
+
+// ManualCountFormTags returns manual-count-form-tags. manual-count-form-tags.
+func (o SecurityAntiFraudProfileURLMalware) ManualCountFormTags() (int64, error) {
+	return integer(o.node, "manual-count-form-tags")
+}
+
+// ManualCountInputTags returns manual-count-input-tags. manual-count-input-tags.
+func (o SecurityAntiFraudProfileURLMalware) ManualCountInputTags() (int64, error) {
+	return integer(o.node, "manual-count-input-tags")
+}
+
+// ManualCountScriptTags returns manual-count-script-tags. manual-count-script-tags.
+func (o SecurityAntiFraudProfileURLMalware) ManualCountScriptTags() (int64, error) {
+	return integer(o.node, "manual-count-script-tags")
+}
+
+// PasswordExfiltrationDetection returns password-exfiltration-detection. password-exfiltration-detection.
+func (o SecurityAntiFraudProfileURLMalware) PasswordExfiltrationDetection() (bool, error) {
+	return flag(o.node, "password-exfiltration-detection")
+}
+
+// RatDetection returns rat-detection. rat-detection.
+func (o SecurityAntiFraudProfileURLMalware) RatDetection() (bool, error) {
+	return flag(o.node, "rat-detection")
+}
+
+// RemovedScriptsDetection returns removed-scripts-detection. removed-scripts-detection.
+func (o SecurityAntiFraudProfileURLMalware) RemovedScriptsDetection() (bool, error) {
+	return flag(o.node, "removed-scripts-detection")
+}
+
+// SameDomainScriptsValidation returns same-domain-scripts-validation. same-domain-scripts-validation.
+func (o SecurityAntiFraudProfileURLMalware) SameDomainScriptsValidation() (bool, error) {
+	return flag(o.node, "same-domain-scripts-validation")
+}
+
+// SelfBait returns self-bait. self-bait.
+func (o SecurityAntiFraudProfileURLMalware) SelfBait() (bool, error) {
+	return flag(o.node, "self-bait")
+}
+
+// SourceIntegrity returns source-integrity. source-integrity.
+func (o SecurityAntiFraudProfileURLMalware) SourceIntegrity() (bool, error) {
+	return flag(o.node, "source-integrity")
+}
+
+// VbklipDetection returns vbklip-detection. vbklip-detection.
+func (o SecurityAntiFraudProfileURLMalware) VbklipDetection() (bool, error) {
+	return flag(o.node, "vbklip-detection")
+}
+
+// VisibilityCheck returns visibility-check. visibility-check.
+func (o SecurityAntiFraudProfileURLMalware) VisibilityCheck() (bool, error) {
+	return flag(o.node, "visibility-check")
+}
+
+// VisibilityCheckItems returns visibility-check-items. visibility-check-items.
+func (o SecurityAntiFraudProfileURLMalware) VisibilityCheckItems() ([]string, error) {
+	return list(o.node, "visibility-check-items", asWord[string])
+}
+
+// WebRootkitDetection returns web-rootkit-detection. web-rootkit-detection.
+func (o SecurityAntiFraudProfileURLMalware) WebRootkitDetection() (bool, error) {
+	return flag(o.node, "web-rootkit-detection")
+}
+
+// WhitelistDomSignatures returns whitelist-dom-signatures. whitelist-dom-signatures.
+func (o SecurityAntiFraudProfileURLMalware) WhitelistDomSignatures() ([]string, error) {
+	return list(o.node, "whitelist-dom-signatures", asWord[string])
+}
+
+// WhitelistWords returns whitelist-words. whitelist-words.
+func (o SecurityAntiFraudProfileURLMalware) WhitelistWords() ([]string, error) {
+	return list(o.node, "whitelist-words", asWord[string])
+}
+
+// SecurityAntiFraudProfileURLParameterMethod is a word of the method Method of [SecurityAntiFraudProfileURLParameter]. A device of a later version
+// can give another word.
+type SecurityAntiFraudProfileURLParameterMethod string
+
+// The words that the catalogue has.
+const (
+	SecurityAntiFraudProfileURLParameterMethodGet  SecurityAntiFraudProfileURLParameterMethod = "GET"
+	SecurityAntiFraudProfileURLParameterMethodPost SecurityAntiFraudProfileURLParameterMethod = "POST"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityAntiFraudProfileURLParameterMethod) Known() bool {
+	switch word {
+	case SecurityAntiFraudProfileURLParameterMethodGet, SecurityAntiFraudProfileURLParameterMethodPost:
+		return true
+	}
+	return false
+}
+
+// SecurityAntiFraudProfileURLParameterSearchIn is a word of the method SearchIn of [SecurityAntiFraudProfileURLParameter]. A device of a later version
+// can give another word.
+type SecurityAntiFraudProfileURLParameterSearchIn string
+
+// The words that the catalogue has.
+const (
+	SecurityAntiFraudProfileURLParameterSearchInPayload     SecurityAntiFraudProfileURLParameterSearchIn = "payload"
+	SecurityAntiFraudProfileURLParameterSearchInQueryString SecurityAntiFraudProfileURLParameterSearchIn = "query-string"
+	SecurityAntiFraudProfileURLParameterSearchInAny         SecurityAntiFraudProfileURLParameterSearchIn = "any"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityAntiFraudProfileURLParameterSearchIn) Known() bool {
+	switch word {
+	case SecurityAntiFraudProfileURLParameterSearchInPayload, SecurityAntiFraudProfileURLParameterSearchInQueryString, SecurityAntiFraudProfileURLParameterSearchInAny:
+		return true
+	}
+	return false
+}
+
+// SecurityAntiFraudProfileURLParameterType is a word of the method Type of [SecurityAntiFraudProfileURLParameter]. A device of a later version
+// can give another word.
+type SecurityAntiFraudProfileURLParameterType string
+
+// The words that the catalogue has.
+const (
+	SecurityAntiFraudProfileURLParameterTypeExplicit SecurityAntiFraudProfileURLParameterType = "explicit"
+	SecurityAntiFraudProfileURLParameterTypeWildcard SecurityAntiFraudProfileURLParameterType = "wildcard"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityAntiFraudProfileURLParameterType) Known() bool {
+	switch word {
+	case SecurityAntiFraudProfileURLParameterTypeExplicit, SecurityAntiFraudProfileURLParameterTypeWildcard:
+		return true
+	}
+	return false
+}
+
+// SecurityAntiFraudProfileURLParameter is an object of the kind security/anti-fraud/profile/urls/parameters.
+//
+// security/anti-fraud/profile/urls/parameters.
+//
+// Kind security/anti-fraud/profile/urls/parameters. Access: read.
+type SecurityAntiFraudProfileURLParameter struct{ node }
+
+// KindSecurityAntiFraudProfileURLParameter is the kind of [SecurityAntiFraudProfileURLParameter], for a load.
+const KindSecurityAntiFraudProfileURLParameter = "security/anti-fraud/profile/urls/parameters"
+
+// Kind returns security/anti-fraud/profile/urls/parameters.
+func (SecurityAntiFraudProfileURLParameter) Kind() string {
+	return KindSecurityAntiFraudProfileURLParameter
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileURLParameter) Ref() Ref[SecurityAntiFraudProfileURLParameter] {
+	return Ref[SecurityAntiFraudProfileURLParameter]{o.NativeKey()}
+}
+
+// AjaxMapping returns ajax-mapping. ajax-mapping.
+func (o SecurityAntiFraudProfileURLParameter) AjaxMapping() (string, error) {
+	return text(o.node, "ajax-mapping")
+}
+
+// AttachToVtokenReport returns attach-to-vtoken-report. attach-to-vtoken-report.
+func (o SecurityAntiFraudProfileURLParameter) AttachToVtokenReport() (bool, error) {
+	return flag(o.node, "attach-to-vtoken-report")
+}
+
+// CheckIntegrity returns check-integrity. check-integrity.
+func (o SecurityAntiFraudProfileURLParameter) CheckIntegrity() (bool, error) {
+	return flag(o.node, "check-integrity")
+}
+
+// Encrypt returns encrypt. encrypt.
+func (o SecurityAntiFraudProfileURLParameter) Encrypt() (bool, error) { return flag(o.node, "encrypt") }
+
+// IdentifyAsUsername returns identify-as-username. identify-as-username.
+func (o SecurityAntiFraudProfileURLParameter) IdentifyAsUsername() (bool, error) {
+	return flag(o.node, "identify-as-username")
+}
+
+// Method returns method. method.
+func (o SecurityAntiFraudProfileURLParameter) Method() (SecurityAntiFraudProfileURLParameterMethod, error) {
+	return word[SecurityAntiFraudProfileURLParameterMethod](o.node, "method")
+}
+
+// MobilesafeEncrypt returns mobilesafe-encrypt. mobilesafe-encrypt.
+func (o SecurityAntiFraudProfileURLParameter) MobilesafeEncrypt() (bool, error) {
+	return flag(o.node, "mobilesafe-encrypt")
+}
+
+// MobilesafeEntangle returns mobilesafe-entangle. mobilesafe-entangle.
+func (o SecurityAntiFraudProfileURLParameter) MobilesafeEntangle() (bool, error) {
+	return flag(o.node, "mobilesafe-entangle")
+}
+
+// Obfuscate returns obfuscate. obfuscate.
+func (o SecurityAntiFraudProfileURLParameter) Obfuscate() (bool, error) {
+	return flag(o.node, "obfuscate")
+}
+
+// Priority returns priority. priority.
+func (o SecurityAntiFraudProfileURLParameter) Priority() (int64, error) {
+	return integer(o.node, "priority")
+}
+
+// ProtectBySelector returns protect-by-selector. protect-by-selector.
+func (o SecurityAntiFraudProfileURLParameter) ProtectBySelector() (bool, error) {
+	return flag(o.node, "protect-by-selector")
+}
+
+// SearchIn returns search-in. search-in.
+func (o SecurityAntiFraudProfileURLParameter) SearchIn() (SecurityAntiFraudProfileURLParameterSearchIn, error) {
+	return word[SecurityAntiFraudProfileURLParameterSearchIn](o.node, "search-in")
+}
+
+// SubstituteValue returns substitute-value. substitute-value.
+func (o SecurityAntiFraudProfileURLParameter) SubstituteValue() (bool, error) {
+	return flag(o.node, "substitute-value")
+}
+
+// Type returns type. type.
+func (o SecurityAntiFraudProfileURLParameter) Type() (SecurityAntiFraudProfileURLParameterType, error) {
+	return word[SecurityAntiFraudProfileURLParameterType](o.node, "type")
+}
+
+// SecurityAntiFraudProfileURLPhishing is an object of the kind security/anti-fraud/profile/urls/phishing.
+//
+// security/anti-fraud/profile/urls/phishing.
+//
+// Kind security/anti-fraud/profile/urls/phishing. Access: read.
+type SecurityAntiFraudProfileURLPhishing struct{ node }
+
+// KindSecurityAntiFraudProfileURLPhishing is the kind of [SecurityAntiFraudProfileURLPhishing], for a load.
+const KindSecurityAntiFraudProfileURLPhishing = "security/anti-fraud/profile/urls/phishing"
+
+// Kind returns security/anti-fraud/profile/urls/phishing.
+func (SecurityAntiFraudProfileURLPhishing) Kind() string {
+	return KindSecurityAntiFraudProfileURLPhishing
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileURLPhishing) Ref() Ref[SecurityAntiFraudProfileURLPhishing] {
+	return Ref[SecurityAntiFraudProfileURLPhishing]{o.NativeKey()}
+}
+
+// CaptureUsers returns capture-users. capture-users.
+func (o SecurityAntiFraudProfileURLPhishing) CaptureUsers() (bool, error) {
+	return flag(o.node, "capture-users")
+}
+
+// CopyDetection returns copy-detection. copy-detection.
+func (o SecurityAntiFraudProfileURLPhishing) CopyDetection() (bool, error) {
+	return flag(o.node, "copy-detection")
+}
+
+// CSSProtection returns css-protection. css-protection.
+func (o SecurityAntiFraudProfileURLPhishing) CSSProtection() (bool, error) {
+	return flag(o.node, "css-protection")
+}
+
+// FieldTypesToSend returns field-types-to-send. field-types-to-send.
+func (o SecurityAntiFraudProfileURLPhishing) FieldTypesToSend() ([]string, error) {
+	return list(o.node, "field-types-to-send", asWord[string])
+}
+
+// InjectCSSElement returns the parts inject-css-element. inject-css-element.
+func (o SecurityAntiFraudProfileURLPhishing) InjectCSSElement() (Parts[SecurityAntiFraudProfileURLPhishingInjectCSSElement], error) {
+	return partsOf[SecurityAntiFraudProfileURLPhishingInjectCSSElement](o.node, "inject-css-element")
+}
+
+// InjectCSSLink returns the parts inject-css-link. inject-css-link.
+func (o SecurityAntiFraudProfileURLPhishing) InjectCSSLink() (Parts[SecurityAntiFraudProfileURLPhishingInjectCSSLink], error) {
+	return partsOf[SecurityAntiFraudProfileURLPhishingInjectCSSLink](o.node, "inject-css-link")
+}
+
+// InjectInlineJavascript returns the parts inject-inline-javascript. inject-inline-javascript.
+func (o SecurityAntiFraudProfileURLPhishing) InjectInlineJavascript() (Parts[SecurityAntiFraudProfileURLPhishingInjectInlineJavascript], error) {
+	return partsOf[SecurityAntiFraudProfileURLPhishingInjectInlineJavascript](o.node, "inject-inline-javascript")
+}
+
+// SecurityAntiFraudProfileURLPhishingInjectCSSElement is an object of the kind security/anti-fraud/profile/urls/phishing/inject-css-element.
+//
+// security/anti-fraud/profile/urls/phishing/inject-css-element.
+//
+// Kind security/anti-fraud/profile/urls/phishing/inject-css-element. Access: read.
+type SecurityAntiFraudProfileURLPhishingInjectCSSElement struct{ node }
+
+// KindSecurityAntiFraudProfileURLPhishingInjectCSSElement is the kind of [SecurityAntiFraudProfileURLPhishingInjectCSSElement], for a load.
+const KindSecurityAntiFraudProfileURLPhishingInjectCSSElement = "security/anti-fraud/profile/urls/phishing/inject-css-element"
+
+// Kind returns security/anti-fraud/profile/urls/phishing/inject-css-element.
+func (SecurityAntiFraudProfileURLPhishingInjectCSSElement) Kind() string {
+	return KindSecurityAntiFraudProfileURLPhishingInjectCSSElement
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileURLPhishingInjectCSSElement) Ref() Ref[SecurityAntiFraudProfileURLPhishingInjectCSSElement] {
+	return Ref[SecurityAntiFraudProfileURLPhishingInjectCSSElement]{o.NativeKey()}
+}
+
+// Tag returns tag. tag.
+func (o SecurityAntiFraudProfileURLPhishingInjectCSSElement) Tag() (string, error) {
+	return text(o.node, "tag")
+}
+
+// SecurityAntiFraudProfileURLPhishingInjectCSSLink is an object of the kind security/anti-fraud/profile/urls/phishing/inject-css-link.
+//
+// security/anti-fraud/profile/urls/phishing/inject-css-link.
+//
+// Kind security/anti-fraud/profile/urls/phishing/inject-css-link. Access: read.
+type SecurityAntiFraudProfileURLPhishingInjectCSSLink struct{ node }
+
+// KindSecurityAntiFraudProfileURLPhishingInjectCSSLink is the kind of [SecurityAntiFraudProfileURLPhishingInjectCSSLink], for a load.
+const KindSecurityAntiFraudProfileURLPhishingInjectCSSLink = "security/anti-fraud/profile/urls/phishing/inject-css-link"
+
+// Kind returns security/anti-fraud/profile/urls/phishing/inject-css-link.
+func (SecurityAntiFraudProfileURLPhishingInjectCSSLink) Kind() string {
+	return KindSecurityAntiFraudProfileURLPhishingInjectCSSLink
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileURLPhishingInjectCSSLink) Ref() Ref[SecurityAntiFraudProfileURLPhishingInjectCSSLink] {
+	return Ref[SecurityAntiFraudProfileURLPhishingInjectCSSLink]{o.NativeKey()}
+}
+
+// Tag returns tag. tag.
+func (o SecurityAntiFraudProfileURLPhishingInjectCSSLink) Tag() (string, error) {
+	return text(o.node, "tag")
+}
+
+// SecurityAntiFraudProfileURLPhishingInjectInlineJavascript is an object of the kind security/anti-fraud/profile/urls/phishing/inject-inline-javascript.
+//
+// security/anti-fraud/profile/urls/phishing/inject-inline-javascript.
+//
+// Kind security/anti-fraud/profile/urls/phishing/inject-inline-javascript. Access: read.
+type SecurityAntiFraudProfileURLPhishingInjectInlineJavascript struct{ node }
+
+// KindSecurityAntiFraudProfileURLPhishingInjectInlineJavascript is the kind of [SecurityAntiFraudProfileURLPhishingInjectInlineJavascript], for a load.
+const KindSecurityAntiFraudProfileURLPhishingInjectInlineJavascript = "security/anti-fraud/profile/urls/phishing/inject-inline-javascript"
+
+// Kind returns security/anti-fraud/profile/urls/phishing/inject-inline-javascript.
+func (SecurityAntiFraudProfileURLPhishingInjectInlineJavascript) Kind() string {
+	return KindSecurityAntiFraudProfileURLPhishingInjectInlineJavascript
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileURLPhishingInjectInlineJavascript) Ref() Ref[SecurityAntiFraudProfileURLPhishingInjectInlineJavascript] {
+	return Ref[SecurityAntiFraudProfileURLPhishingInjectInlineJavascript]{o.NativeKey()}
+}
+
+// Tag returns tag. tag.
+func (o SecurityAntiFraudProfileURLPhishingInjectInlineJavascript) Tag() (string, error) {
+	return text(o.node, "tag")
+}
+
 // SecurityAntiFraudProfileUser is an object of the kind security/anti-fraud/profile/users.
 //
 // security/anti-fraud/profile/users.
@@ -697,6 +4228,66 @@ func (o SecurityAntiFraudProfileUserMode) EnforcePolicy() (string, error) {
 
 // FirstLoginTime returns first-login-time. first-login-time.
 func (o SecurityAntiFraudProfileUserMode) FirstLoginTime() (string, error) {
+	return text(o.node, "first-login-time")
+}
+
+// Mode returns mode. mode.
+func (o SecurityAntiFraudProfileUserMode) Mode() (SecurityAntiFraudProfileUserModeMode, error) {
+	return blockOf[SecurityAntiFraudProfileUserModeMode](o.node, "mode")
+}
+
+// SecurityAntiFraudProfileUserModeModeEnforcePolicy is a word of the method EnforcePolicy of [SecurityAntiFraudProfileUserModeMode]. A device of a later version
+// can give another word.
+type SecurityAntiFraudProfileUserModeModeEnforcePolicy string
+
+// The words that the catalogue has.
+const (
+	SecurityAntiFraudProfileUserModeModeEnforcePolicyEnforce     SecurityAntiFraudProfileUserModeModeEnforcePolicy = "enforce"
+	SecurityAntiFraudProfileUserModeModeEnforcePolicyTimeLimited SecurityAntiFraudProfileUserModeModeEnforcePolicy = "time-limited"
+	SecurityAntiFraudProfileUserModeModeEnforcePolicyUnlimited   SecurityAntiFraudProfileUserModeModeEnforcePolicy = "unlimited"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityAntiFraudProfileUserModeModeEnforcePolicy) Known() bool {
+	switch word {
+	case SecurityAntiFraudProfileUserModeModeEnforcePolicyEnforce, SecurityAntiFraudProfileUserModeModeEnforcePolicyTimeLimited, SecurityAntiFraudProfileUserModeModeEnforcePolicyUnlimited:
+		return true
+	}
+	return false
+}
+
+// SecurityAntiFraudProfileUserModeMode is an object of the kind security/anti-fraud/profile/users/modes/mode.
+//
+// security/anti-fraud/profile/users/modes/mode.
+//
+// Kind security/anti-fraud/profile/users/modes/mode. Access: read.
+type SecurityAntiFraudProfileUserModeMode struct{ node }
+
+// KindSecurityAntiFraudProfileUserModeMode is the kind of [SecurityAntiFraudProfileUserModeMode], for a load.
+const KindSecurityAntiFraudProfileUserModeMode = "security/anti-fraud/profile/users/modes/mode"
+
+// Kind returns security/anti-fraud/profile/users/modes/mode.
+func (SecurityAntiFraudProfileUserModeMode) Kind() string {
+	return KindSecurityAntiFraudProfileUserModeMode
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityAntiFraudProfileUserModeMode) Ref() Ref[SecurityAntiFraudProfileUserModeMode] {
+	return Ref[SecurityAntiFraudProfileUserModeMode]{o.NativeKey()}
+}
+
+// Duration returns duration. duration.
+func (o SecurityAntiFraudProfileUserModeMode) Duration() (int64, error) {
+	return integer(o.node, "duration")
+}
+
+// EnforcePolicy returns enforce-policy. enforce-policy.
+func (o SecurityAntiFraudProfileUserModeMode) EnforcePolicy() (SecurityAntiFraudProfileUserModeModeEnforcePolicy, error) {
+	return word[SecurityAntiFraudProfileUserModeModeEnforcePolicy](o.node, "enforce-policy")
+}
+
+// FirstLoginTime returns first-login-time. first-login-time.
+func (o SecurityAntiFraudProfileUserModeMode) FirstLoginTime() (string, error) {
 	return text(o.node, "first-login-time")
 }
 
@@ -1065,6 +4656,11 @@ func (o SecurityBotDefenseAnomaly) Description() (string, error) { return text(o
 // Type returns type. type.
 func (o SecurityBotDefenseAnomaly) Type() (string, error) { return text(o.node, "type") }
 
+// Thresholds returns thresholds. thresholds.
+func (o SecurityBotDefenseAnomaly) Thresholds() (SecurityBotDefenseAnomalyThresholds, error) {
+	return blockOf[SecurityBotDefenseAnomalyThresholds](o.node, "thresholds")
+}
+
 // SecurityBotDefenseAnomalyCategory is an object of the kind security/bot-defense/anomaly-category.
 //
 // security/bot-defense/anomaly-category.
@@ -1096,6 +4692,44 @@ func (o SecurityBotDefenseAnomalyCategory) TmClassLink() Link[SecurityBotDefense
 // TmClass follows the link tm-class. tm-class.
 func (o SecurityBotDefenseAnomalyCategory) TmClass() (SecurityBotDefenseClass, error) {
 	return o.TmClassLink().Get()
+}
+
+// SecurityBotDefenseAnomalyThresholds is an object of the kind security/bot-defense/anomaly/thresholds.
+//
+// security/bot-defense/anomaly/thresholds.
+//
+// Kind security/bot-defense/anomaly/thresholds. Access: read.
+type SecurityBotDefenseAnomalyThresholds struct{ node }
+
+// KindSecurityBotDefenseAnomalyThresholds is the kind of [SecurityBotDefenseAnomalyThresholds], for a load.
+const KindSecurityBotDefenseAnomalyThresholds = "security/bot-defense/anomaly/thresholds"
+
+// Kind returns security/bot-defense/anomaly/thresholds.
+func (SecurityBotDefenseAnomalyThresholds) Kind() string {
+	return KindSecurityBotDefenseAnomalyThresholds
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityBotDefenseAnomalyThresholds) Ref() Ref[SecurityBotDefenseAnomalyThresholds] {
+	return Ref[SecurityBotDefenseAnomalyThresholds]{o.NativeKey()}
+}
+
+// DetectionThreshold returns detection-threshold. detection-threshold.
+func (o SecurityBotDefenseAnomalyThresholds) DetectionThreshold() (int64, error) {
+	return integer(o.node, "detection-threshold")
+}
+
+// DetectionTime returns detection-time. detection-time.
+func (o SecurityBotDefenseAnomalyThresholds) DetectionTime() (int64, error) {
+	return integer(o.node, "detection-time")
+}
+
+// Enabled returns enabled. enabled. Default: true.
+func (o SecurityBotDefenseAnomalyThresholds) Enabled() (bool, error) { return flag(o.node, "enabled") }
+
+// MitigationTime returns mitigation-time. mitigation-time.
+func (o SecurityBotDefenseAnomalyThresholds) MitigationTime() (int64, error) {
+	return integer(o.node, "mitigation-time")
 }
 
 // SecurityBotDefenseASMProfile is an object of the kind security/bot-defense/asm-profile.
@@ -1174,6 +4808,41 @@ func (o SecurityBotDefenseASMProfile) PersistentDataValidityPeriod() (int64, err
 	return integer(o.node, "persistent-data-validity-period")
 }
 
+// WhiteIP returns white-ip. white-ip.
+func (o SecurityBotDefenseASMProfile) WhiteIP() (SecurityBotDefenseASMProfileWhiteIP, error) {
+	return blockOf[SecurityBotDefenseASMProfileWhiteIP](o.node, "white-ip")
+}
+
+// SecurityBotDefenseASMProfileWhiteIP is an object of the kind security/bot-defense/asm-profile/white-ip.
+//
+// security/bot-defense/asm-profile/white-ip.
+//
+// Kind security/bot-defense/asm-profile/white-ip. Access: read.
+type SecurityBotDefenseASMProfileWhiteIP struct{ node }
+
+// KindSecurityBotDefenseASMProfileWhiteIP is the kind of [SecurityBotDefenseASMProfileWhiteIP], for a load.
+const KindSecurityBotDefenseASMProfileWhiteIP = "security/bot-defense/asm-profile/white-ip"
+
+// Kind returns security/bot-defense/asm-profile/white-ip.
+func (SecurityBotDefenseASMProfileWhiteIP) Kind() string {
+	return KindSecurityBotDefenseASMProfileWhiteIP
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityBotDefenseASMProfileWhiteIP) Ref() Ref[SecurityBotDefenseASMProfileWhiteIP] {
+	return Ref[SecurityBotDefenseASMProfileWhiteIP]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityBotDefenseASMProfileWhiteIP.AppService] with its state.
+func (o SecurityBotDefenseASMProfileWhiteIP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityBotDefenseASMProfileWhiteIP) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
 // SecurityBotDefenseClass is an object of the kind security/bot-defense/class.
 //
 // security/bot-defense/class.
@@ -1207,7 +4876,7 @@ func (o SecurityBotDefenseClass) Type() (string, error) { return text(o.node, "t
 //
 // security/bot-defense/class/templates.
 //
-// Kind security/bot-defense/class/templates. Access: refer.
+// Kind security/bot-defense/class/templates. Access: read.
 type SecurityBotDefenseClassTemplate struct{ node }
 
 // KindSecurityBotDefenseClassTemplate is the kind of [SecurityBotDefenseClassTemplate], for a load.
@@ -1219,6 +4888,71 @@ func (SecurityBotDefenseClassTemplate) Kind() string { return KindSecurityBotDef
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityBotDefenseClassTemplate) Ref() Ref[SecurityBotDefenseClassTemplate] {
 	return Ref[SecurityBotDefenseClassTemplate]{o.NativeKey()}
+}
+
+// Mitigation returns mitigation. mitigation.
+func (o SecurityBotDefenseClassTemplate) Mitigation() (SecurityBotDefenseClassTemplateMitigation, error) {
+	return blockOf[SecurityBotDefenseClassTemplateMitigation](o.node, "mitigation")
+}
+
+// Verification returns verification. verification.
+func (o SecurityBotDefenseClassTemplate) Verification() (SecurityBotDefenseClassTemplateVerification, error) {
+	return blockOf[SecurityBotDefenseClassTemplateVerification](o.node, "verification")
+}
+
+// SecurityBotDefenseClassTemplateMitigation is an object of the kind security/bot-defense/class/templates/mitigation.
+//
+// security/bot-defense/class/templates/mitigation.
+//
+// Kind security/bot-defense/class/templates/mitigation. Access: read.
+type SecurityBotDefenseClassTemplateMitigation struct{ node }
+
+// KindSecurityBotDefenseClassTemplateMitigation is the kind of [SecurityBotDefenseClassTemplateMitigation], for a load.
+const KindSecurityBotDefenseClassTemplateMitigation = "security/bot-defense/class/templates/mitigation"
+
+// Kind returns security/bot-defense/class/templates/mitigation.
+func (SecurityBotDefenseClassTemplateMitigation) Kind() string {
+	return KindSecurityBotDefenseClassTemplateMitigation
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityBotDefenseClassTemplateMitigation) Ref() Ref[SecurityBotDefenseClassTemplateMitigation] {
+	return Ref[SecurityBotDefenseClassTemplateMitigation]{o.NativeKey()}
+}
+
+// Action returns action. action.
+func (o SecurityBotDefenseClassTemplateMitigation) Action() (string, error) {
+	return text(o.node, "action")
+}
+
+// RateLimitTps returns rate-limit-tps. rate-limit-tps.
+func (o SecurityBotDefenseClassTemplateMitigation) RateLimitTps() (int64, error) {
+	return integer(o.node, "rate-limit-tps")
+}
+
+// SecurityBotDefenseClassTemplateVerification is an object of the kind security/bot-defense/class/templates/verification.
+//
+// security/bot-defense/class/templates/verification.
+//
+// Kind security/bot-defense/class/templates/verification. Access: read.
+type SecurityBotDefenseClassTemplateVerification struct{ node }
+
+// KindSecurityBotDefenseClassTemplateVerification is the kind of [SecurityBotDefenseClassTemplateVerification], for a load.
+const KindSecurityBotDefenseClassTemplateVerification = "security/bot-defense/class/templates/verification"
+
+// Kind returns security/bot-defense/class/templates/verification.
+func (SecurityBotDefenseClassTemplateVerification) Kind() string {
+	return KindSecurityBotDefenseClassTemplateVerification
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityBotDefenseClassTemplateVerification) Ref() Ref[SecurityBotDefenseClassTemplateVerification] {
+	return Ref[SecurityBotDefenseClassTemplateVerification]{o.NativeKey()}
+}
+
+// Action returns action. action.
+func (o SecurityBotDefenseClassTemplateVerification) Action() (string, error) {
+	return text(o.node, "action")
 }
 
 // SecurityBotDefenseMicroService is an object of the kind security/bot-defense/micro-service.
@@ -1287,7 +5021,7 @@ func (o SecurityBotDefenseMicroService) Type() (string, error) { return text(o.n
 //
 // security/bot-defense/micro-service/classes.
 //
-// Kind security/bot-defense/micro-service/classes. Access: refer.
+// Kind security/bot-defense/micro-service/classes. Access: read.
 type SecurityBotDefenseMicroServiceClass struct{ node }
 
 // KindSecurityBotDefenseMicroServiceClass is the kind of [SecurityBotDefenseMicroServiceClass], for a load.
@@ -1301,6 +5035,71 @@ func (SecurityBotDefenseMicroServiceClass) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityBotDefenseMicroServiceClass) Ref() Ref[SecurityBotDefenseMicroServiceClass] {
 	return Ref[SecurityBotDefenseMicroServiceClass]{o.NativeKey()}
+}
+
+// Mitigation returns mitigation. mitigation.
+func (o SecurityBotDefenseMicroServiceClass) Mitigation() (SecurityBotDefenseMicroServiceClassMitigation, error) {
+	return blockOf[SecurityBotDefenseMicroServiceClassMitigation](o.node, "mitigation")
+}
+
+// Verification returns verification. verification.
+func (o SecurityBotDefenseMicroServiceClass) Verification() (SecurityBotDefenseMicroServiceClassVerification, error) {
+	return blockOf[SecurityBotDefenseMicroServiceClassVerification](o.node, "verification")
+}
+
+// SecurityBotDefenseMicroServiceClassMitigation is an object of the kind security/bot-defense/micro-service/classes/mitigation.
+//
+// security/bot-defense/micro-service/classes/mitigation.
+//
+// Kind security/bot-defense/micro-service/classes/mitigation. Access: read.
+type SecurityBotDefenseMicroServiceClassMitigation struct{ node }
+
+// KindSecurityBotDefenseMicroServiceClassMitigation is the kind of [SecurityBotDefenseMicroServiceClassMitigation], for a load.
+const KindSecurityBotDefenseMicroServiceClassMitigation = "security/bot-defense/micro-service/classes/mitigation"
+
+// Kind returns security/bot-defense/micro-service/classes/mitigation.
+func (SecurityBotDefenseMicroServiceClassMitigation) Kind() string {
+	return KindSecurityBotDefenseMicroServiceClassMitigation
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityBotDefenseMicroServiceClassMitigation) Ref() Ref[SecurityBotDefenseMicroServiceClassMitigation] {
+	return Ref[SecurityBotDefenseMicroServiceClassMitigation]{o.NativeKey()}
+}
+
+// Action returns action. action.
+func (o SecurityBotDefenseMicroServiceClassMitigation) Action() (string, error) {
+	return text(o.node, "action")
+}
+
+// RateLimitTps returns rate-limit-tps. rate-limit-tps.
+func (o SecurityBotDefenseMicroServiceClassMitigation) RateLimitTps() (int64, error) {
+	return integer(o.node, "rate-limit-tps")
+}
+
+// SecurityBotDefenseMicroServiceClassVerification is an object of the kind security/bot-defense/micro-service/classes/verification.
+//
+// security/bot-defense/micro-service/classes/verification.
+//
+// Kind security/bot-defense/micro-service/classes/verification. Access: read.
+type SecurityBotDefenseMicroServiceClassVerification struct{ node }
+
+// KindSecurityBotDefenseMicroServiceClassVerification is the kind of [SecurityBotDefenseMicroServiceClassVerification], for a load.
+const KindSecurityBotDefenseMicroServiceClassVerification = "security/bot-defense/micro-service/classes/verification"
+
+// Kind returns security/bot-defense/micro-service/classes/verification.
+func (SecurityBotDefenseMicroServiceClassVerification) Kind() string {
+	return KindSecurityBotDefenseMicroServiceClassVerification
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityBotDefenseMicroServiceClassVerification) Ref() Ref[SecurityBotDefenseMicroServiceClassVerification] {
+	return Ref[SecurityBotDefenseMicroServiceClassVerification]{o.NativeKey()}
+}
+
+// Action returns action. action.
+func (o SecurityBotDefenseMicroServiceClassVerification) Action() (string, error) {
+	return text(o.node, "action")
 }
 
 // SecurityBotDefenseProfileBrowserMitigationAction is a word of the method BrowserMitigationAction of [SecurityBotDefenseProfile]. A device of a later version
@@ -1569,6 +5368,26 @@ func (o SecurityBotDefenseProfile) Whitelist() (Parts[SecurityBotDefenseProfileW
 	return partsOf[SecurityBotDefenseProfileWhitelist](o.node, "whitelist")
 }
 
+// BlockingPage returns blocking-page. blocking-page.
+func (o SecurityBotDefenseProfile) BlockingPage() (SecurityBotDefenseProfileBlockingPage, error) {
+	return blockOf[SecurityBotDefenseProfileBlockingPage](o.node, "blocking-page")
+}
+
+// CaptchaResponse returns captcha-response. captcha-response.
+func (o SecurityBotDefenseProfile) CaptchaResponse() (SecurityBotDefenseProfileCaptchaResponse, error) {
+	return blockOf[SecurityBotDefenseProfileCaptchaResponse](o.node, "captcha-response")
+}
+
+// HoneypotPage returns honeypot-page. honeypot-page.
+func (o SecurityBotDefenseProfile) HoneypotPage() (SecurityBotDefenseProfileHoneypotPage, error) {
+	return blockOf[SecurityBotDefenseProfileHoneypotPage](o.node, "honeypot-page")
+}
+
+// MobileDetection returns mobile-detection. mobile-detection.
+func (o SecurityBotDefenseProfile) MobileDetection() (SecurityBotDefenseProfileMobileDetection, error) {
+	return blockOf[SecurityBotDefenseProfileMobileDetection](o.node, "mobile-detection")
+}
+
 // SecurityBotDefenseProfileAnomalyCategoryOverrideAction is a word of the method Action of [SecurityBotDefenseProfileAnomalyCategoryOverride]. A device of a later version
 // can give another word.
 type SecurityBotDefenseProfileAnomalyCategoryOverrideAction string
@@ -1677,11 +5496,236 @@ func (o SecurityBotDefenseProfileAnomalyOverride) Action() (SecurityBotDefensePr
 	return word[SecurityBotDefenseProfileAnomalyOverrideAction](o.node, "action")
 }
 
+// Thresholds returns thresholds. thresholds.
+func (o SecurityBotDefenseProfileAnomalyOverride) Thresholds() (SecurityBotDefenseProfileAnomalyOverrideThresholds, error) {
+	return blockOf[SecurityBotDefenseProfileAnomalyOverrideThresholds](o.node, "thresholds")
+}
+
+// SecurityBotDefenseProfileAnomalyOverrideThresholds is an object of the kind security/bot-defense/profile/anomaly-overrides/thresholds.
+//
+// security/bot-defense/profile/anomaly-overrides/thresholds.
+//
+// Kind security/bot-defense/profile/anomaly-overrides/thresholds. Access: read.
+type SecurityBotDefenseProfileAnomalyOverrideThresholds struct{ node }
+
+// KindSecurityBotDefenseProfileAnomalyOverrideThresholds is the kind of [SecurityBotDefenseProfileAnomalyOverrideThresholds], for a load.
+const KindSecurityBotDefenseProfileAnomalyOverrideThresholds = "security/bot-defense/profile/anomaly-overrides/thresholds"
+
+// Kind returns security/bot-defense/profile/anomaly-overrides/thresholds.
+func (SecurityBotDefenseProfileAnomalyOverrideThresholds) Kind() string {
+	return KindSecurityBotDefenseProfileAnomalyOverrideThresholds
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityBotDefenseProfileAnomalyOverrideThresholds) Ref() Ref[SecurityBotDefenseProfileAnomalyOverrideThresholds] {
+	return Ref[SecurityBotDefenseProfileAnomalyOverrideThresholds]{o.NativeKey()}
+}
+
+// DetectionThreshold returns detection-threshold. detection-threshold.
+func (o SecurityBotDefenseProfileAnomalyOverrideThresholds) DetectionThreshold() (int64, error) {
+	return integer(o.node, "detection-threshold")
+}
+
+// DetectionTime returns detection-time. detection-time.
+func (o SecurityBotDefenseProfileAnomalyOverrideThresholds) DetectionTime() (int64, error) {
+	return integer(o.node, "detection-time")
+}
+
+// MitigationTime returns mitigation-time. mitigation-time.
+func (o SecurityBotDefenseProfileAnomalyOverrideThresholds) MitigationTime() (int64, error) {
+	return integer(o.node, "mitigation-time")
+}
+
+// SecurityBotDefenseProfileBlockingPageType is a word of the method Type of [SecurityBotDefenseProfileBlockingPage]. A device of a later version
+// can give another word.
+type SecurityBotDefenseProfileBlockingPageType string
+
+// The words that the catalogue has.
+const (
+	SecurityBotDefenseProfileBlockingPageTypeCustom  SecurityBotDefenseProfileBlockingPageType = "custom"
+	SecurityBotDefenseProfileBlockingPageTypeDefault SecurityBotDefenseProfileBlockingPageType = "default"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityBotDefenseProfileBlockingPageType) Known() bool {
+	switch word {
+	case SecurityBotDefenseProfileBlockingPageTypeCustom, SecurityBotDefenseProfileBlockingPageTypeDefault:
+		return true
+	}
+	return false
+}
+
+// SecurityBotDefenseProfileBlockingPage is an object of the kind security/bot-defense/profile/blocking-page.
+//
+// security/bot-defense/profile/blocking-page.
+//
+// Kind security/bot-defense/profile/blocking-page. Access: read.
+type SecurityBotDefenseProfileBlockingPage struct{ node }
+
+// KindSecurityBotDefenseProfileBlockingPage is the kind of [SecurityBotDefenseProfileBlockingPage], for a load.
+const KindSecurityBotDefenseProfileBlockingPage = "security/bot-defense/profile/blocking-page"
+
+// Kind returns security/bot-defense/profile/blocking-page.
+func (SecurityBotDefenseProfileBlockingPage) Kind() string {
+	return KindSecurityBotDefenseProfileBlockingPage
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityBotDefenseProfileBlockingPage) Ref() Ref[SecurityBotDefenseProfileBlockingPage] {
+	return Ref[SecurityBotDefenseProfileBlockingPage]{o.NativeKey()}
+}
+
+// Body returns body. body.
+func (o SecurityBotDefenseProfileBlockingPage) Body() (string, error) { return text(o.node, "body") }
+
+// Headers returns headers. headers.
+func (o SecurityBotDefenseProfileBlockingPage) Headers() (string, error) {
+	return text(o.node, "headers")
+}
+
+// StatusCode returns status-code. status-code.
+func (o SecurityBotDefenseProfileBlockingPage) StatusCode() (int64, error) {
+	return integer(o.node, "status-code")
+}
+
+// Type returns type. type.
+func (o SecurityBotDefenseProfileBlockingPage) Type() (SecurityBotDefenseProfileBlockingPageType, error) {
+	return word[SecurityBotDefenseProfileBlockingPageType](o.node, "type")
+}
+
+// SecurityBotDefenseProfileCaptchaResponse is an object of the kind security/bot-defense/profile/captcha-response.
+//
+// security/bot-defense/profile/captcha-response.
+//
+// Kind security/bot-defense/profile/captcha-response. Access: read.
+type SecurityBotDefenseProfileCaptchaResponse struct{ node }
+
+// KindSecurityBotDefenseProfileCaptchaResponse is the kind of [SecurityBotDefenseProfileCaptchaResponse], for a load.
+const KindSecurityBotDefenseProfileCaptchaResponse = "security/bot-defense/profile/captcha-response"
+
+// Kind returns security/bot-defense/profile/captcha-response.
+func (SecurityBotDefenseProfileCaptchaResponse) Kind() string {
+	return KindSecurityBotDefenseProfileCaptchaResponse
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityBotDefenseProfileCaptchaResponse) Ref() Ref[SecurityBotDefenseProfileCaptchaResponse] {
+	return Ref[SecurityBotDefenseProfileCaptchaResponse]{o.NativeKey()}
+}
+
+// Failure returns failure. failure.
+func (o SecurityBotDefenseProfileCaptchaResponse) Failure() (SecurityBotDefenseProfileCaptchaResponseFailure, error) {
+	return blockOf[SecurityBotDefenseProfileCaptchaResponseFailure](o.node, "failure")
+}
+
+// First returns first. first.
+func (o SecurityBotDefenseProfileCaptchaResponse) First() (SecurityBotDefenseProfileCaptchaResponseFirst, error) {
+	return blockOf[SecurityBotDefenseProfileCaptchaResponseFirst](o.node, "first")
+}
+
+// SecurityBotDefenseProfileCaptchaResponseFailureType is a word of the method Type of [SecurityBotDefenseProfileCaptchaResponseFailure]. A device of a later version
+// can give another word.
+type SecurityBotDefenseProfileCaptchaResponseFailureType string
+
+// The words that the catalogue has.
+const (
+	SecurityBotDefenseProfileCaptchaResponseFailureTypeCustom  SecurityBotDefenseProfileCaptchaResponseFailureType = "custom"
+	SecurityBotDefenseProfileCaptchaResponseFailureTypeDefault SecurityBotDefenseProfileCaptchaResponseFailureType = "default"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityBotDefenseProfileCaptchaResponseFailureType) Known() bool {
+	switch word {
+	case SecurityBotDefenseProfileCaptchaResponseFailureTypeCustom, SecurityBotDefenseProfileCaptchaResponseFailureTypeDefault:
+		return true
+	}
+	return false
+}
+
+// SecurityBotDefenseProfileCaptchaResponseFailure is an object of the kind security/bot-defense/profile/captcha-response/failure.
+//
+// security/bot-defense/profile/captcha-response/failure.
+//
+// Kind security/bot-defense/profile/captcha-response/failure. Access: read.
+type SecurityBotDefenseProfileCaptchaResponseFailure struct{ node }
+
+// KindSecurityBotDefenseProfileCaptchaResponseFailure is the kind of [SecurityBotDefenseProfileCaptchaResponseFailure], for a load.
+const KindSecurityBotDefenseProfileCaptchaResponseFailure = "security/bot-defense/profile/captcha-response/failure"
+
+// Kind returns security/bot-defense/profile/captcha-response/failure.
+func (SecurityBotDefenseProfileCaptchaResponseFailure) Kind() string {
+	return KindSecurityBotDefenseProfileCaptchaResponseFailure
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityBotDefenseProfileCaptchaResponseFailure) Ref() Ref[SecurityBotDefenseProfileCaptchaResponseFailure] {
+	return Ref[SecurityBotDefenseProfileCaptchaResponseFailure]{o.NativeKey()}
+}
+
+// Body returns body. body.
+func (o SecurityBotDefenseProfileCaptchaResponseFailure) Body() (string, error) {
+	return text(o.node, "body")
+}
+
+// Type returns type. type.
+func (o SecurityBotDefenseProfileCaptchaResponseFailure) Type() (SecurityBotDefenseProfileCaptchaResponseFailureType, error) {
+	return word[SecurityBotDefenseProfileCaptchaResponseFailureType](o.node, "type")
+}
+
+// SecurityBotDefenseProfileCaptchaResponseFirstType is a word of the method Type of [SecurityBotDefenseProfileCaptchaResponseFirst]. A device of a later version
+// can give another word.
+type SecurityBotDefenseProfileCaptchaResponseFirstType string
+
+// The words that the catalogue has.
+const (
+	SecurityBotDefenseProfileCaptchaResponseFirstTypeCustom  SecurityBotDefenseProfileCaptchaResponseFirstType = "custom"
+	SecurityBotDefenseProfileCaptchaResponseFirstTypeDefault SecurityBotDefenseProfileCaptchaResponseFirstType = "default"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityBotDefenseProfileCaptchaResponseFirstType) Known() bool {
+	switch word {
+	case SecurityBotDefenseProfileCaptchaResponseFirstTypeCustom, SecurityBotDefenseProfileCaptchaResponseFirstTypeDefault:
+		return true
+	}
+	return false
+}
+
+// SecurityBotDefenseProfileCaptchaResponseFirst is an object of the kind security/bot-defense/profile/captcha-response/first.
+//
+// security/bot-defense/profile/captcha-response/first.
+//
+// Kind security/bot-defense/profile/captcha-response/first. Access: read.
+type SecurityBotDefenseProfileCaptchaResponseFirst struct{ node }
+
+// KindSecurityBotDefenseProfileCaptchaResponseFirst is the kind of [SecurityBotDefenseProfileCaptchaResponseFirst], for a load.
+const KindSecurityBotDefenseProfileCaptchaResponseFirst = "security/bot-defense/profile/captcha-response/first"
+
+// Kind returns security/bot-defense/profile/captcha-response/first.
+func (SecurityBotDefenseProfileCaptchaResponseFirst) Kind() string {
+	return KindSecurityBotDefenseProfileCaptchaResponseFirst
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityBotDefenseProfileCaptchaResponseFirst) Ref() Ref[SecurityBotDefenseProfileCaptchaResponseFirst] {
+	return Ref[SecurityBotDefenseProfileCaptchaResponseFirst]{o.NativeKey()}
+}
+
+// Body returns body. body.
+func (o SecurityBotDefenseProfileCaptchaResponseFirst) Body() (string, error) {
+	return text(o.node, "body")
+}
+
+// Type returns type. type.
+func (o SecurityBotDefenseProfileCaptchaResponseFirst) Type() (SecurityBotDefenseProfileCaptchaResponseFirstType, error) {
+	return word[SecurityBotDefenseProfileCaptchaResponseFirstType](o.node, "type")
+}
+
 // SecurityBotDefenseProfileClassOverride is an object of the kind security/bot-defense/profile/class-overrides.
 //
 // security/bot-defense/profile/class-overrides.
 //
-// Kind security/bot-defense/profile/class-overrides. Access: refer.
+// Kind security/bot-defense/profile/class-overrides. Access: read.
 type SecurityBotDefenseProfileClassOverride struct{ node }
 
 // KindSecurityBotDefenseProfileClassOverride is the kind of [SecurityBotDefenseProfileClassOverride], for a load.
@@ -1695,6 +5739,119 @@ func (SecurityBotDefenseProfileClassOverride) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityBotDefenseProfileClassOverride) Ref() Ref[SecurityBotDefenseProfileClassOverride] {
 	return Ref[SecurityBotDefenseProfileClassOverride]{o.NativeKey()}
+}
+
+// Mitigation returns mitigation. mitigation.
+func (o SecurityBotDefenseProfileClassOverride) Mitigation() (SecurityBotDefenseProfileClassOverrideMitigation, error) {
+	return blockOf[SecurityBotDefenseProfileClassOverrideMitigation](o.node, "mitigation")
+}
+
+// Verification returns verification. verification.
+func (o SecurityBotDefenseProfileClassOverride) Verification() (SecurityBotDefenseProfileClassOverrideVerification, error) {
+	return blockOf[SecurityBotDefenseProfileClassOverrideVerification](o.node, "verification")
+}
+
+// SecurityBotDefenseProfileClassOverrideMitigationAction is a word of the method Action of [SecurityBotDefenseProfileClassOverrideMitigation]. A device of a later version
+// can give another word.
+type SecurityBotDefenseProfileClassOverrideMitigationAction string
+
+// The words that the catalogue has.
+const (
+	SecurityBotDefenseProfileClassOverrideMitigationActionAlarm          SecurityBotDefenseProfileClassOverrideMitigationAction = "alarm"
+	SecurityBotDefenseProfileClassOverrideMitigationActionBlock          SecurityBotDefenseProfileClassOverrideMitigationAction = "block"
+	SecurityBotDefenseProfileClassOverrideMitigationActionCaptcha        SecurityBotDefenseProfileClassOverrideMitigationAction = "captcha"
+	SecurityBotDefenseProfileClassOverrideMitigationActionNone           SecurityBotDefenseProfileClassOverrideMitigationAction = "none"
+	SecurityBotDefenseProfileClassOverrideMitigationActionRateLimit      SecurityBotDefenseProfileClassOverrideMitigationAction = "rate-limit"
+	SecurityBotDefenseProfileClassOverrideMitigationActionTCPReset       SecurityBotDefenseProfileClassOverrideMitigationAction = "tcp-reset"
+	SecurityBotDefenseProfileClassOverrideMitigationActionRedirectToPool SecurityBotDefenseProfileClassOverrideMitigationAction = "redirect-to-pool"
+	SecurityBotDefenseProfileClassOverrideMitigationActionHoneypotPage   SecurityBotDefenseProfileClassOverrideMitigationAction = "honeypot-page"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityBotDefenseProfileClassOverrideMitigationAction) Known() bool {
+	switch word {
+	case SecurityBotDefenseProfileClassOverrideMitigationActionAlarm, SecurityBotDefenseProfileClassOverrideMitigationActionBlock, SecurityBotDefenseProfileClassOverrideMitigationActionCaptcha, SecurityBotDefenseProfileClassOverrideMitigationActionNone, SecurityBotDefenseProfileClassOverrideMitigationActionRateLimit, SecurityBotDefenseProfileClassOverrideMitigationActionTCPReset, SecurityBotDefenseProfileClassOverrideMitigationActionRedirectToPool, SecurityBotDefenseProfileClassOverrideMitigationActionHoneypotPage:
+		return true
+	}
+	return false
+}
+
+// SecurityBotDefenseProfileClassOverrideMitigation is an object of the kind security/bot-defense/profile/class-overrides/mitigation.
+//
+// security/bot-defense/profile/class-overrides/mitigation.
+//
+// Kind security/bot-defense/profile/class-overrides/mitigation. Access: read.
+type SecurityBotDefenseProfileClassOverrideMitigation struct{ node }
+
+// KindSecurityBotDefenseProfileClassOverrideMitigation is the kind of [SecurityBotDefenseProfileClassOverrideMitigation], for a load.
+const KindSecurityBotDefenseProfileClassOverrideMitigation = "security/bot-defense/profile/class-overrides/mitigation"
+
+// Kind returns security/bot-defense/profile/class-overrides/mitigation.
+func (SecurityBotDefenseProfileClassOverrideMitigation) Kind() string {
+	return KindSecurityBotDefenseProfileClassOverrideMitigation
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityBotDefenseProfileClassOverrideMitigation) Ref() Ref[SecurityBotDefenseProfileClassOverrideMitigation] {
+	return Ref[SecurityBotDefenseProfileClassOverrideMitigation]{o.NativeKey()}
+}
+
+// Action returns action. action.
+func (o SecurityBotDefenseProfileClassOverrideMitigation) Action() (SecurityBotDefenseProfileClassOverrideMitigationAction, error) {
+	return word[SecurityBotDefenseProfileClassOverrideMitigationAction](o.node, "action")
+}
+
+// RateLimitTps returns rate-limit-tps. rate-limit-tps.
+func (o SecurityBotDefenseProfileClassOverrideMitigation) RateLimitTps() (int64, error) {
+	return integer(o.node, "rate-limit-tps")
+}
+
+// SecurityBotDefenseProfileClassOverrideVerificationAction is a word of the method Action of [SecurityBotDefenseProfileClassOverrideVerification]. A device of a later version
+// can give another word.
+type SecurityBotDefenseProfileClassOverrideVerificationAction string
+
+// The words that the catalogue has.
+const (
+	SecurityBotDefenseProfileClassOverrideVerificationActionBrowserChallengeFreeVerification  SecurityBotDefenseProfileClassOverrideVerificationAction = "browser-challenge-free-verification"
+	SecurityBotDefenseProfileClassOverrideVerificationActionBrowserVerifyAfterAccessDetection SecurityBotDefenseProfileClassOverrideVerificationAction = "browser-verify-after-access-detection"
+	SecurityBotDefenseProfileClassOverrideVerificationActionBrowserVerifyBeforeAccess         SecurityBotDefenseProfileClassOverrideVerificationAction = "browser-verify-before-access"
+	SecurityBotDefenseProfileClassOverrideVerificationActionNone                              SecurityBotDefenseProfileClassOverrideVerificationAction = "none"
+	SecurityBotDefenseProfileClassOverrideVerificationActionBrowserVerifyAfterAccessBlocking  SecurityBotDefenseProfileClassOverrideVerificationAction = "browser-verify-after-access-blocking"
+	SecurityBotDefenseProfileClassOverrideVerificationActionMobileVerifyIntegrity             SecurityBotDefenseProfileClassOverrideVerificationAction = "mobile-verify-integrity"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityBotDefenseProfileClassOverrideVerificationAction) Known() bool {
+	switch word {
+	case SecurityBotDefenseProfileClassOverrideVerificationActionBrowserChallengeFreeVerification, SecurityBotDefenseProfileClassOverrideVerificationActionBrowserVerifyAfterAccessDetection, SecurityBotDefenseProfileClassOverrideVerificationActionBrowserVerifyBeforeAccess, SecurityBotDefenseProfileClassOverrideVerificationActionNone, SecurityBotDefenseProfileClassOverrideVerificationActionBrowserVerifyAfterAccessBlocking, SecurityBotDefenseProfileClassOverrideVerificationActionMobileVerifyIntegrity:
+		return true
+	}
+	return false
+}
+
+// SecurityBotDefenseProfileClassOverrideVerification is an object of the kind security/bot-defense/profile/class-overrides/verification.
+//
+// security/bot-defense/profile/class-overrides/verification.
+//
+// Kind security/bot-defense/profile/class-overrides/verification. Access: read.
+type SecurityBotDefenseProfileClassOverrideVerification struct{ node }
+
+// KindSecurityBotDefenseProfileClassOverrideVerification is the kind of [SecurityBotDefenseProfileClassOverrideVerification], for a load.
+const KindSecurityBotDefenseProfileClassOverrideVerification = "security/bot-defense/profile/class-overrides/verification"
+
+// Kind returns security/bot-defense/profile/class-overrides/verification.
+func (SecurityBotDefenseProfileClassOverrideVerification) Kind() string {
+	return KindSecurityBotDefenseProfileClassOverrideVerification
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityBotDefenseProfileClassOverrideVerification) Ref() Ref[SecurityBotDefenseProfileClassOverrideVerification] {
+	return Ref[SecurityBotDefenseProfileClassOverrideVerification]{o.NativeKey()}
+}
+
+// Action returns action. action.
+func (o SecurityBotDefenseProfileClassOverrideVerification) Action() (SecurityBotDefenseProfileClassOverrideVerificationAction, error) {
+	return word[SecurityBotDefenseProfileClassOverrideVerificationAction](o.node, "action")
 }
 
 // SecurityBotDefenseProfileExternalDomain is an object of the kind security/bot-defense/profile/external-domains.
@@ -1716,6 +5873,42 @@ func (SecurityBotDefenseProfileExternalDomain) Kind() string {
 func (o SecurityBotDefenseProfileExternalDomain) Ref() Ref[SecurityBotDefenseProfileExternalDomain] {
 	return Ref[SecurityBotDefenseProfileExternalDomain]{o.NativeKey()}
 }
+
+// SecurityBotDefenseProfileHoneypotPage is an object of the kind security/bot-defense/profile/honeypot-page.
+//
+// security/bot-defense/profile/honeypot-page.
+//
+// Kind security/bot-defense/profile/honeypot-page. Access: read.
+type SecurityBotDefenseProfileHoneypotPage struct{ node }
+
+// KindSecurityBotDefenseProfileHoneypotPage is the kind of [SecurityBotDefenseProfileHoneypotPage], for a load.
+const KindSecurityBotDefenseProfileHoneypotPage = "security/bot-defense/profile/honeypot-page"
+
+// Kind returns security/bot-defense/profile/honeypot-page.
+func (SecurityBotDefenseProfileHoneypotPage) Kind() string {
+	return KindSecurityBotDefenseProfileHoneypotPage
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityBotDefenseProfileHoneypotPage) Ref() Ref[SecurityBotDefenseProfileHoneypotPage] {
+	return Ref[SecurityBotDefenseProfileHoneypotPage]{o.NativeKey()}
+}
+
+// Body returns body. body.
+func (o SecurityBotDefenseProfileHoneypotPage) Body() (string, error) { return text(o.node, "body") }
+
+// Headers returns headers. headers.
+func (o SecurityBotDefenseProfileHoneypotPage) Headers() (string, error) {
+	return text(o.node, "headers")
+}
+
+// StatusCode returns status-code. status-code.
+func (o SecurityBotDefenseProfileHoneypotPage) StatusCode() (int64, error) {
+	return integer(o.node, "status-code")
+}
+
+// Type returns type. type.
+func (o SecurityBotDefenseProfileHoneypotPage) Type() (string, error) { return text(o.node, "type") }
 
 // SecurityBotDefenseProfileMicroServiceAction is a word of the method Action of [SecurityBotDefenseProfileMicroService]. A device of a later version
 // can give another word.
@@ -1877,7 +6070,7 @@ func (o SecurityBotDefenseProfileMicroService) URLs() (Parts[SecurityBotDefenseP
 //
 // security/bot-defense/profile/micro-services/class-overrides.
 //
-// Kind security/bot-defense/profile/micro-services/class-overrides. Access: refer.
+// Kind security/bot-defense/profile/micro-services/class-overrides. Access: read.
 type SecurityBotDefenseProfileMicroServiceClassOverride struct{ node }
 
 // KindSecurityBotDefenseProfileMicroServiceClassOverride is the kind of [SecurityBotDefenseProfileMicroServiceClassOverride], for a load.
@@ -1891,6 +6084,112 @@ func (SecurityBotDefenseProfileMicroServiceClassOverride) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityBotDefenseProfileMicroServiceClassOverride) Ref() Ref[SecurityBotDefenseProfileMicroServiceClassOverride] {
 	return Ref[SecurityBotDefenseProfileMicroServiceClassOverride]{o.NativeKey()}
+}
+
+// Mitigation returns mitigation. mitigation.
+func (o SecurityBotDefenseProfileMicroServiceClassOverride) Mitigation() (SecurityBotDefenseProfileMicroServiceClassOverrideMitigation, error) {
+	return blockOf[SecurityBotDefenseProfileMicroServiceClassOverrideMitigation](o.node, "mitigation")
+}
+
+// Verification returns verification. verification.
+func (o SecurityBotDefenseProfileMicroServiceClassOverride) Verification() (SecurityBotDefenseProfileMicroServiceClassOverrideVerification, error) {
+	return blockOf[SecurityBotDefenseProfileMicroServiceClassOverrideVerification](o.node, "verification")
+}
+
+// SecurityBotDefenseProfileMicroServiceClassOverrideMitigationAction is a word of the method Action of [SecurityBotDefenseProfileMicroServiceClassOverrideMitigation]. A device of a later version
+// can give another word.
+type SecurityBotDefenseProfileMicroServiceClassOverrideMitigationAction string
+
+// The words that the catalogue has.
+const (
+	SecurityBotDefenseProfileMicroServiceClassOverrideMitigationActionAlarm          SecurityBotDefenseProfileMicroServiceClassOverrideMitigationAction = "alarm"
+	SecurityBotDefenseProfileMicroServiceClassOverrideMitigationActionBlock          SecurityBotDefenseProfileMicroServiceClassOverrideMitigationAction = "block"
+	SecurityBotDefenseProfileMicroServiceClassOverrideMitigationActionCaptcha        SecurityBotDefenseProfileMicroServiceClassOverrideMitigationAction = "captcha"
+	SecurityBotDefenseProfileMicroServiceClassOverrideMitigationActionNone           SecurityBotDefenseProfileMicroServiceClassOverrideMitigationAction = "none"
+	SecurityBotDefenseProfileMicroServiceClassOverrideMitigationActionTCPReset       SecurityBotDefenseProfileMicroServiceClassOverrideMitigationAction = "tcp-reset"
+	SecurityBotDefenseProfileMicroServiceClassOverrideMitigationActionRedirectToPool SecurityBotDefenseProfileMicroServiceClassOverrideMitigationAction = "redirect-to-pool"
+	SecurityBotDefenseProfileMicroServiceClassOverrideMitigationActionHoneypotPage   SecurityBotDefenseProfileMicroServiceClassOverrideMitigationAction = "honeypot-page"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityBotDefenseProfileMicroServiceClassOverrideMitigationAction) Known() bool {
+	switch word {
+	case SecurityBotDefenseProfileMicroServiceClassOverrideMitigationActionAlarm, SecurityBotDefenseProfileMicroServiceClassOverrideMitigationActionBlock, SecurityBotDefenseProfileMicroServiceClassOverrideMitigationActionCaptcha, SecurityBotDefenseProfileMicroServiceClassOverrideMitigationActionNone, SecurityBotDefenseProfileMicroServiceClassOverrideMitigationActionTCPReset, SecurityBotDefenseProfileMicroServiceClassOverrideMitigationActionRedirectToPool, SecurityBotDefenseProfileMicroServiceClassOverrideMitigationActionHoneypotPage:
+		return true
+	}
+	return false
+}
+
+// SecurityBotDefenseProfileMicroServiceClassOverrideMitigation is an object of the kind security/bot-defense/profile/micro-services/class-overrides/mitigation.
+//
+// security/bot-defense/profile/micro-services/class-overrides/mitigation.
+//
+// Kind security/bot-defense/profile/micro-services/class-overrides/mitigation. Access: read.
+type SecurityBotDefenseProfileMicroServiceClassOverrideMitigation struct{ node }
+
+// KindSecurityBotDefenseProfileMicroServiceClassOverrideMitigation is the kind of [SecurityBotDefenseProfileMicroServiceClassOverrideMitigation], for a load.
+const KindSecurityBotDefenseProfileMicroServiceClassOverrideMitigation = "security/bot-defense/profile/micro-services/class-overrides/mitigation"
+
+// Kind returns security/bot-defense/profile/micro-services/class-overrides/mitigation.
+func (SecurityBotDefenseProfileMicroServiceClassOverrideMitigation) Kind() string {
+	return KindSecurityBotDefenseProfileMicroServiceClassOverrideMitigation
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityBotDefenseProfileMicroServiceClassOverrideMitigation) Ref() Ref[SecurityBotDefenseProfileMicroServiceClassOverrideMitigation] {
+	return Ref[SecurityBotDefenseProfileMicroServiceClassOverrideMitigation]{o.NativeKey()}
+}
+
+// Action returns action. action.
+func (o SecurityBotDefenseProfileMicroServiceClassOverrideMitigation) Action() (SecurityBotDefenseProfileMicroServiceClassOverrideMitigationAction, error) {
+	return word[SecurityBotDefenseProfileMicroServiceClassOverrideMitigationAction](o.node, "action")
+}
+
+// SecurityBotDefenseProfileMicroServiceClassOverrideVerificationAction is a word of the method Action of [SecurityBotDefenseProfileMicroServiceClassOverrideVerification]. A device of a later version
+// can give another word.
+type SecurityBotDefenseProfileMicroServiceClassOverrideVerificationAction string
+
+// The words that the catalogue has.
+const (
+	SecurityBotDefenseProfileMicroServiceClassOverrideVerificationActionBrowserCaptcha                    SecurityBotDefenseProfileMicroServiceClassOverrideVerificationAction = "browser-captcha"
+	SecurityBotDefenseProfileMicroServiceClassOverrideVerificationActionBrowserChallengeFreeVerification  SecurityBotDefenseProfileMicroServiceClassOverrideVerificationAction = "browser-challenge-free-verification"
+	SecurityBotDefenseProfileMicroServiceClassOverrideVerificationActionBrowserVerifyAfterAccessDetection SecurityBotDefenseProfileMicroServiceClassOverrideVerificationAction = "browser-verify-after-access-detection"
+	SecurityBotDefenseProfileMicroServiceClassOverrideVerificationActionBrowserVerifyBeforeAccess         SecurityBotDefenseProfileMicroServiceClassOverrideVerificationAction = "browser-verify-before-access"
+	SecurityBotDefenseProfileMicroServiceClassOverrideVerificationActionNone                              SecurityBotDefenseProfileMicroServiceClassOverrideVerificationAction = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityBotDefenseProfileMicroServiceClassOverrideVerificationAction) Known() bool {
+	switch word {
+	case SecurityBotDefenseProfileMicroServiceClassOverrideVerificationActionBrowserCaptcha, SecurityBotDefenseProfileMicroServiceClassOverrideVerificationActionBrowserChallengeFreeVerification, SecurityBotDefenseProfileMicroServiceClassOverrideVerificationActionBrowserVerifyAfterAccessDetection, SecurityBotDefenseProfileMicroServiceClassOverrideVerificationActionBrowserVerifyBeforeAccess, SecurityBotDefenseProfileMicroServiceClassOverrideVerificationActionNone:
+		return true
+	}
+	return false
+}
+
+// SecurityBotDefenseProfileMicroServiceClassOverrideVerification is an object of the kind security/bot-defense/profile/micro-services/class-overrides/verification.
+//
+// security/bot-defense/profile/micro-services/class-overrides/verification.
+//
+// Kind security/bot-defense/profile/micro-services/class-overrides/verification. Access: read.
+type SecurityBotDefenseProfileMicroServiceClassOverrideVerification struct{ node }
+
+// KindSecurityBotDefenseProfileMicroServiceClassOverrideVerification is the kind of [SecurityBotDefenseProfileMicroServiceClassOverrideVerification], for a load.
+const KindSecurityBotDefenseProfileMicroServiceClassOverrideVerification = "security/bot-defense/profile/micro-services/class-overrides/verification"
+
+// Kind returns security/bot-defense/profile/micro-services/class-overrides/verification.
+func (SecurityBotDefenseProfileMicroServiceClassOverrideVerification) Kind() string {
+	return KindSecurityBotDefenseProfileMicroServiceClassOverrideVerification
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityBotDefenseProfileMicroServiceClassOverrideVerification) Ref() Ref[SecurityBotDefenseProfileMicroServiceClassOverrideVerification] {
+	return Ref[SecurityBotDefenseProfileMicroServiceClassOverrideVerification]{o.NativeKey()}
+}
+
+// Action returns action. action.
+func (o SecurityBotDefenseProfileMicroServiceClassOverrideVerification) Action() (SecurityBotDefenseProfileMicroServiceClassOverrideVerificationAction, error) {
+	return word[SecurityBotDefenseProfileMicroServiceClassOverrideVerificationAction](o.node, "action")
 }
 
 // SecurityBotDefenseProfileMicroServiceURL is an object of the kind security/bot-defense/profile/micro-services/urls.
@@ -1920,6 +6219,95 @@ func (o SecurityBotDefenseProfileMicroServiceURL) MatchOrder() (int64, error) {
 
 // URL returns url. url.
 func (o SecurityBotDefenseProfileMicroServiceURL) URL() (string, error) { return text(o.node, "url") }
+
+// SecurityBotDefenseProfileMobileDetectionClientSideChallengeMode is a word of the method ClientSideChallengeMode of [SecurityBotDefenseProfileMobileDetection]. A device of a later version
+// can give another word.
+type SecurityBotDefenseProfileMobileDetectionClientSideChallengeMode string
+
+// The words that the catalogue has.
+const (
+	SecurityBotDefenseProfileMobileDetectionClientSideChallengeModeCshui SecurityBotDefenseProfileMobileDetectionClientSideChallengeMode = "cshui"
+	SecurityBotDefenseProfileMobileDetectionClientSideChallengeModePass  SecurityBotDefenseProfileMobileDetectionClientSideChallengeMode = "pass"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityBotDefenseProfileMobileDetectionClientSideChallengeMode) Known() bool {
+	switch word {
+	case SecurityBotDefenseProfileMobileDetectionClientSideChallengeModeCshui, SecurityBotDefenseProfileMobileDetectionClientSideChallengeModePass:
+		return true
+	}
+	return false
+}
+
+// SecurityBotDefenseProfileMobileDetection is an object of the kind security/bot-defense/profile/mobile-detection.
+//
+// security/bot-defense/profile/mobile-detection.
+//
+// Kind security/bot-defense/profile/mobile-detection. Access: read.
+type SecurityBotDefenseProfileMobileDetection struct{ node }
+
+// KindSecurityBotDefenseProfileMobileDetection is the kind of [SecurityBotDefenseProfileMobileDetection], for a load.
+const KindSecurityBotDefenseProfileMobileDetection = "security/bot-defense/profile/mobile-detection"
+
+// Kind returns security/bot-defense/profile/mobile-detection.
+func (SecurityBotDefenseProfileMobileDetection) Kind() string {
+	return KindSecurityBotDefenseProfileMobileDetection
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityBotDefenseProfileMobileDetection) Ref() Ref[SecurityBotDefenseProfileMobileDetection] {
+	return Ref[SecurityBotDefenseProfileMobileDetection]{o.NativeKey()}
+}
+
+// AllowAndroidRootedDevice returns allow-android-rooted-device. allow-android-rooted-device.
+func (o SecurityBotDefenseProfileMobileDetection) AllowAndroidRootedDevice() (bool, error) {
+	return flag(o.node, "allow-android-rooted-device")
+}
+
+// AllowAnyAndroidPackage returns allow-any-android-package. allow-any-android-package.
+func (o SecurityBotDefenseProfileMobileDetection) AllowAnyAndroidPackage() (bool, error) {
+	return flag(o.node, "allow-any-android-package")
+}
+
+// AllowAnyIosPackage returns allow-any-ios-package. allow-any-ios-package.
+func (o SecurityBotDefenseProfileMobileDetection) AllowAnyIosPackage() (bool, error) {
+	return flag(o.node, "allow-any-ios-package")
+}
+
+// AllowEmulators returns allow-emulators. allow-emulators.
+func (o SecurityBotDefenseProfileMobileDetection) AllowEmulators() (bool, error) {
+	return flag(o.node, "allow-emulators")
+}
+
+// AllowJailbrokenDevices returns allow-jailbroken-devices. allow-jailbroken-devices.
+func (o SecurityBotDefenseProfileMobileDetection) AllowJailbrokenDevices() (bool, error) {
+	return flag(o.node, "allow-jailbroken-devices")
+}
+
+// AndroidPublishers returns android-publishers. android-publishers.
+func (o SecurityBotDefenseProfileMobileDetection) AndroidPublishers() ([]string, error) {
+	return list(o.node, "android-publishers", asWord[string])
+}
+
+// BlockDebuggerEnabledDevice returns block-debugger-enabled-device. block-debugger-enabled-device.
+func (o SecurityBotDefenseProfileMobileDetection) BlockDebuggerEnabledDevice() (bool, error) {
+	return flag(o.node, "block-debugger-enabled-device")
+}
+
+// ClientSideChallengeMode returns client-side-challenge-mode. client-side-challenge-mode.
+func (o SecurityBotDefenseProfileMobileDetection) ClientSideChallengeMode() (SecurityBotDefenseProfileMobileDetectionClientSideChallengeMode, error) {
+	return word[SecurityBotDefenseProfileMobileDetectionClientSideChallengeMode](o.node, "client-side-challenge-mode")
+}
+
+// IosAllowedPackages returns ios-allowed-packages. ios-allowed-packages.
+func (o SecurityBotDefenseProfileMobileDetection) IosAllowedPackages() ([]string, error) {
+	return list(o.node, "ios-allowed-packages", asWord[string])
+}
+
+// Signatures returns signatures. signatures.
+func (o SecurityBotDefenseProfileMobileDetection) Signatures() ([]string, error) {
+	return list(o.node, "signatures", asWord[string])
+}
 
 // SecurityBotDefenseProfileSignatureCategoryOverrideAction is a word of the method Action of [SecurityBotDefenseProfileSignatureCategoryOverride]. A device of a later version
 // can give another word.
@@ -2200,6 +6588,16 @@ func (o SecurityBotDefenseSignature) UserDefined() (string, error) {
 	return text(o.node, "user-defined")
 }
 
+// URL returns url. url.
+func (o SecurityBotDefenseSignature) URL() (SecurityBotDefenseSignatureURL, error) {
+	return blockOf[SecurityBotDefenseSignatureURL](o.node, "url")
+}
+
+// UserAgent returns user-agent. user-agent.
+func (o SecurityBotDefenseSignature) UserAgent() (SecurityBotDefenseSignatureUserAgent, error) {
+	return blockOf[SecurityBotDefenseSignatureUserAgent](o.node, "user-agent")
+}
+
 // SecurityBotDefenseSignatureCategory is an object of the kind security/bot-defense/signature-category.
 //
 // security/bot-defense/signature-category.
@@ -2253,6 +6651,102 @@ func (o SecurityBotDefenseSignatureCategory) TmClass() (SecurityBotDefenseClass,
 // UserDefined returns user-defined. user-defined.
 func (o SecurityBotDefenseSignatureCategory) UserDefined() (string, error) {
 	return text(o.node, "user-defined")
+}
+
+// SecurityBotDefenseSignatureURLMatchType is a word of the method MatchType of [SecurityBotDefenseSignatureURL]. A device of a later version
+// can give another word.
+type SecurityBotDefenseSignatureURLMatchType string
+
+// The words that the catalogue has.
+const (
+	SecurityBotDefenseSignatureURLMatchTypeContains SecurityBotDefenseSignatureURLMatchType = "contains"
+	SecurityBotDefenseSignatureURLMatchTypeRegexp   SecurityBotDefenseSignatureURLMatchType = "regexp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityBotDefenseSignatureURLMatchType) Known() bool {
+	switch word {
+	case SecurityBotDefenseSignatureURLMatchTypeContains, SecurityBotDefenseSignatureURLMatchTypeRegexp:
+		return true
+	}
+	return false
+}
+
+// SecurityBotDefenseSignatureURL is an object of the kind security/bot-defense/signature/url.
+//
+// security/bot-defense/signature/url.
+//
+// Kind security/bot-defense/signature/url. Access: read.
+type SecurityBotDefenseSignatureURL struct{ node }
+
+// KindSecurityBotDefenseSignatureURL is the kind of [SecurityBotDefenseSignatureURL], for a load.
+const KindSecurityBotDefenseSignatureURL = "security/bot-defense/signature/url"
+
+// Kind returns security/bot-defense/signature/url.
+func (SecurityBotDefenseSignatureURL) Kind() string { return KindSecurityBotDefenseSignatureURL }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityBotDefenseSignatureURL) Ref() Ref[SecurityBotDefenseSignatureURL] {
+	return Ref[SecurityBotDefenseSignatureURL]{o.NativeKey()}
+}
+
+// MatchType returns match-type. match-type.
+func (o SecurityBotDefenseSignatureURL) MatchType() (SecurityBotDefenseSignatureURLMatchType, error) {
+	return word[SecurityBotDefenseSignatureURLMatchType](o.node, "match-type")
+}
+
+// SearchString returns search-string. search-string.
+func (o SecurityBotDefenseSignatureURL) SearchString() (string, error) {
+	return text(o.node, "search-string")
+}
+
+// SecurityBotDefenseSignatureUserAgentMatchType is a word of the method MatchType of [SecurityBotDefenseSignatureUserAgent]. A device of a later version
+// can give another word.
+type SecurityBotDefenseSignatureUserAgentMatchType string
+
+// The words that the catalogue has.
+const (
+	SecurityBotDefenseSignatureUserAgentMatchTypeContains SecurityBotDefenseSignatureUserAgentMatchType = "contains"
+	SecurityBotDefenseSignatureUserAgentMatchTypeRegexp   SecurityBotDefenseSignatureUserAgentMatchType = "regexp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityBotDefenseSignatureUserAgentMatchType) Known() bool {
+	switch word {
+	case SecurityBotDefenseSignatureUserAgentMatchTypeContains, SecurityBotDefenseSignatureUserAgentMatchTypeRegexp:
+		return true
+	}
+	return false
+}
+
+// SecurityBotDefenseSignatureUserAgent is an object of the kind security/bot-defense/signature/user-agent.
+//
+// security/bot-defense/signature/user-agent.
+//
+// Kind security/bot-defense/signature/user-agent. Access: read.
+type SecurityBotDefenseSignatureUserAgent struct{ node }
+
+// KindSecurityBotDefenseSignatureUserAgent is the kind of [SecurityBotDefenseSignatureUserAgent], for a load.
+const KindSecurityBotDefenseSignatureUserAgent = "security/bot-defense/signature/user-agent"
+
+// Kind returns security/bot-defense/signature/user-agent.
+func (SecurityBotDefenseSignatureUserAgent) Kind() string {
+	return KindSecurityBotDefenseSignatureUserAgent
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityBotDefenseSignatureUserAgent) Ref() Ref[SecurityBotDefenseSignatureUserAgent] {
+	return Ref[SecurityBotDefenseSignatureUserAgent]{o.NativeKey()}
+}
+
+// MatchType returns match-type. match-type.
+func (o SecurityBotDefenseSignatureUserAgent) MatchType() (SecurityBotDefenseSignatureUserAgentMatchType, error) {
+	return word[SecurityBotDefenseSignatureUserAgentMatchType](o.node, "match-type")
+}
+
+// SearchString returns search-string. search-string.
+func (o SecurityBotDefenseSignatureUserAgent) SearchString() (string, error) {
+	return text(o.node, "search-string")
 }
 
 // SecurityBotDefenseTemplate is an object of the kind security/bot-defense/template.
@@ -2504,6 +6998,61 @@ func (o SecurityCloudServicesConnector) ExpirationTime() (string, error) {
 
 // Params returns params. params.
 func (o SecurityCloudServicesConnector) Params() (string, error) { return text(o.node, "params") }
+
+// Services returns services. services.
+func (o SecurityCloudServicesConnector) Services() (SecurityCloudServicesConnectorServices, error) {
+	return blockOf[SecurityCloudServicesConnectorServices](o.node, "services")
+}
+
+// SecurityCloudServicesConnectorServices is an object of the kind security/cloud-services/connector/services.
+//
+// security/cloud-services/connector/services.
+//
+// Kind security/cloud-services/connector/services. Access: read.
+type SecurityCloudServicesConnectorServices struct{ node }
+
+// KindSecurityCloudServicesConnectorServices is the kind of [SecurityCloudServicesConnectorServices], for a load.
+const KindSecurityCloudServicesConnectorServices = "security/cloud-services/connector/services"
+
+// Kind returns security/cloud-services/connector/services.
+func (SecurityCloudServicesConnectorServices) Kind() string {
+	return KindSecurityCloudServicesConnectorServices
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityCloudServicesConnectorServices) Ref() Ref[SecurityCloudServicesConnectorServices] {
+	return Ref[SecurityCloudServicesConnectorServices]{o.NativeKey()}
+}
+
+// CentralizedDeviceID returns centralized-device-id. centralized-device-id.
+func (o SecurityCloudServicesConnectorServices) CentralizedDeviceID() (SecurityCloudServicesConnectorServicesCentralizedDeviceID, error) {
+	return blockOf[SecurityCloudServicesConnectorServicesCentralizedDeviceID](o.node, "centralized-device-id")
+}
+
+// SecurityCloudServicesConnectorServicesCentralizedDeviceID is an object of the kind security/cloud-services/connector/services/centralized-device-id.
+//
+// security/cloud-services/connector/services/centralized-device-id.
+//
+// Kind security/cloud-services/connector/services/centralized-device-id. Access: read.
+type SecurityCloudServicesConnectorServicesCentralizedDeviceID struct{ node }
+
+// KindSecurityCloudServicesConnectorServicesCentralizedDeviceID is the kind of [SecurityCloudServicesConnectorServicesCentralizedDeviceID], for a load.
+const KindSecurityCloudServicesConnectorServicesCentralizedDeviceID = "security/cloud-services/connector/services/centralized-device-id"
+
+// Kind returns security/cloud-services/connector/services/centralized-device-id.
+func (SecurityCloudServicesConnectorServicesCentralizedDeviceID) Kind() string {
+	return KindSecurityCloudServicesConnectorServicesCentralizedDeviceID
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityCloudServicesConnectorServicesCentralizedDeviceID) Ref() Ref[SecurityCloudServicesConnectorServicesCentralizedDeviceID] {
+	return Ref[SecurityCloudServicesConnectorServicesCentralizedDeviceID]{o.NativeKey()}
+}
+
+// Disabled returns disabled. disabled.
+func (o SecurityCloudServicesConnectorServicesCentralizedDeviceID) Disabled() (bool, error) {
+	return flag(o.node, "disabled")
+}
 
 // SecurityCloudServicesEndpoint is an object of the kind security/cloud-services/endpoint.
 //
@@ -3091,7 +7640,7 @@ func (o SecurityDebugDropRedirectStats) Ref() Ref[SecurityDebugDropRedirectStats
 //
 // security/debug/matcher.
 //
-// Kind security/debug/matcher. Access: refer.
+// Kind security/debug/matcher. Access: read.
 type SecurityDebugMatcher struct{ node }
 
 // KindSecurityDebugMatcher is the kind of [SecurityDebugMatcher], for a load.
@@ -3103,6 +7652,59 @@ func (SecurityDebugMatcher) Kind() string { return KindSecurityDebugMatcher }
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityDebugMatcher) Ref() Ref[SecurityDebugMatcher] {
 	return Ref[SecurityDebugMatcher]{o.NativeKey()}
+}
+
+// Matcher returns matcher. matcher.
+func (o SecurityDebugMatcher) Matcher() (SecurityDebugMatcherMatcher, error) {
+	return blockOf[SecurityDebugMatcherMatcher](o.node, "matcher")
+}
+
+// SecurityDebugMatcherMatcher is an object of the kind security/debug/matcher/matcher.
+//
+// security/debug/matcher/matcher.
+//
+// Kind security/debug/matcher/matcher. Access: read.
+type SecurityDebugMatcherMatcher struct{ node }
+
+// KindSecurityDebugMatcherMatcher is the kind of [SecurityDebugMatcherMatcher], for a load.
+const KindSecurityDebugMatcherMatcher = "security/debug/matcher/matcher"
+
+// Kind returns security/debug/matcher/matcher.
+func (SecurityDebugMatcherMatcher) Kind() string { return KindSecurityDebugMatcherMatcher }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDebugMatcherMatcher) Ref() Ref[SecurityDebugMatcherMatcher] {
+	return Ref[SecurityDebugMatcherMatcher]{o.NativeKey()}
+}
+
+// DropRedirect returns drop-redirect. drop-redirect.
+func (o SecurityDebugMatcherMatcher) DropRedirect() (SecurityDebugMatcherMatcherDropRedirect, error) {
+	return blockOf[SecurityDebugMatcherMatcherDropRedirect](o.node, "drop-redirect")
+}
+
+// SecurityDebugMatcherMatcherDropRedirect is an object of the kind security/debug/matcher/matcher/drop-redirect.
+//
+// security/debug/matcher/matcher/drop-redirect.
+//
+// Kind security/debug/matcher/matcher/drop-redirect. Access: read.
+type SecurityDebugMatcherMatcherDropRedirect struct{ node }
+
+// KindSecurityDebugMatcherMatcherDropRedirect is the kind of [SecurityDebugMatcherMatcherDropRedirect], for a load.
+const KindSecurityDebugMatcherMatcherDropRedirect = "security/debug/matcher/matcher/drop-redirect"
+
+// Kind returns security/debug/matcher/matcher/drop-redirect.
+func (SecurityDebugMatcherMatcherDropRedirect) Kind() string {
+	return KindSecurityDebugMatcherMatcherDropRedirect
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDebugMatcherMatcherDropRedirect) Ref() Ref[SecurityDebugMatcherMatcherDropRedirect] {
+	return Ref[SecurityDebugMatcherMatcherDropRedirect]{o.NativeKey()}
+}
+
+// DropRedirectMode returns drop-redirect-mode. drop-redirect-mode.
+func (o SecurityDebugMatcherMatcherDropRedirect) DropRedirectMode() ([]string, error) {
+	return list(o.node, "drop-redirect-mode", asWord[string])
 }
 
 // SecurityDebugRegister is an object of the kind security/debug/register.
@@ -3133,6 +7735,74 @@ func (o SecurityDebugRegister) MatchIPVersion() (bool, error) {
 
 // Protocol returns protocol. protocol.
 func (o SecurityDebugRegister) Protocol() (string, error) { return text(o.node, "protocol") }
+
+// Destination returns destination. destination.
+func (o SecurityDebugRegister) Destination() (SecurityDebugRegisterDestination, error) {
+	return blockOf[SecurityDebugRegisterDestination](o.node, "destination")
+}
+
+// Source returns source. source.
+func (o SecurityDebugRegister) Source() (SecurityDebugRegisterSource, error) {
+	return blockOf[SecurityDebugRegisterSource](o.node, "source")
+}
+
+// SecurityDebugRegisterDestination is an object of the kind security/debug/register/destination.
+//
+// security/debug/register/destination.
+//
+// Kind security/debug/register/destination. Access: read.
+type SecurityDebugRegisterDestination struct{ node }
+
+// KindSecurityDebugRegisterDestination is the kind of [SecurityDebugRegisterDestination], for a load.
+const KindSecurityDebugRegisterDestination = "security/debug/register/destination"
+
+// Kind returns security/debug/register/destination.
+func (SecurityDebugRegisterDestination) Kind() string { return KindSecurityDebugRegisterDestination }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDebugRegisterDestination) Ref() Ref[SecurityDebugRegisterDestination] {
+	return Ref[SecurityDebugRegisterDestination]{o.NativeKey()}
+}
+
+// Address returns address. address.
+func (o SecurityDebugRegisterDestination) Address() (model.Network, error) {
+	return network(o.node, "address")
+}
+
+// Port returns port. port.
+func (o SecurityDebugRegisterDestination) Port() (string, error) { return text(o.node, "port") }
+
+// SecurityDebugRegisterSource is an object of the kind security/debug/register/source.
+//
+// security/debug/register/source.
+//
+// Kind security/debug/register/source. Access: read.
+type SecurityDebugRegisterSource struct{ node }
+
+// KindSecurityDebugRegisterSource is the kind of [SecurityDebugRegisterSource], for a load.
+const KindSecurityDebugRegisterSource = "security/debug/register/source"
+
+// Kind returns security/debug/register/source.
+func (SecurityDebugRegisterSource) Kind() string { return KindSecurityDebugRegisterSource }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDebugRegisterSource) Ref() Ref[SecurityDebugRegisterSource] {
+	return Ref[SecurityDebugRegisterSource]{o.NativeKey()}
+}
+
+// Address returns address. address.
+func (o SecurityDebugRegisterSource) Address() (model.Network, error) {
+	return network(o.node, "address")
+}
+
+// Port returns port. port.
+func (o SecurityDebugRegisterSource) Port() (string, error) { return text(o.node, "port") }
+
+// VLANLink returns the link of [SecurityDebugRegisterSource.VLAN] with its state.
+func (o SecurityDebugRegisterSource) VLANLink() Link[Object] { return linkOf[Object](o.node, "vlan") }
+
+// VLAN follows the link vlan. vlan.
+func (o SecurityDebugRegisterSource) VLAN() (Object, error) { return o.VLANLink().Get() }
 
 // SecurityDeviceIDAttributeCollect is a word of the method Collect of [SecurityDeviceIDAttribute]. A device of a later version
 // can give another word.
@@ -3643,6 +8313,16 @@ func (o SecurityDosBotSignature) SignatureReferences() (string, error) {
 // UserDefined returns user-defined. user-defined. Default: true.
 func (o SecurityDosBotSignature) UserDefined() (string, error) { return text(o.node, "user-defined") }
 
+// URL returns url. url.
+func (o SecurityDosBotSignature) URL() (SecurityDosBotSignatureURL, error) {
+	return blockOf[SecurityDosBotSignatureURL](o.node, "url")
+}
+
+// UserAgent returns user-agent. user-agent.
+func (o SecurityDosBotSignature) UserAgent() (SecurityDosBotSignatureUserAgent, error) {
+	return blockOf[SecurityDosBotSignatureUserAgent](o.node, "user-agent")
+}
+
 // SecurityDosBotSignatureCategoryType is a word of the method Type of [SecurityDosBotSignatureCategory]. A device of a later version
 // can give another word.
 type SecurityDosBotSignatureCategoryType string
@@ -3708,6 +8388,100 @@ func (o SecurityDosBotSignatureCategory) Type() (SecurityDosBotSignatureCategory
 // UserDefined returns user-defined. user-defined. Default: true.
 func (o SecurityDosBotSignatureCategory) UserDefined() (string, error) {
 	return text(o.node, "user-defined")
+}
+
+// SecurityDosBotSignatureURLMatchType is a word of the method MatchType of [SecurityDosBotSignatureURL]. A device of a later version
+// can give another word.
+type SecurityDosBotSignatureURLMatchType string
+
+// The words that the catalogue has.
+const (
+	SecurityDosBotSignatureURLMatchTypeContains SecurityDosBotSignatureURLMatchType = "contains"
+	SecurityDosBotSignatureURLMatchTypeRegexp   SecurityDosBotSignatureURLMatchType = "regexp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosBotSignatureURLMatchType) Known() bool {
+	switch word {
+	case SecurityDosBotSignatureURLMatchTypeContains, SecurityDosBotSignatureURLMatchTypeRegexp:
+		return true
+	}
+	return false
+}
+
+// SecurityDosBotSignatureURL is an object of the kind security/dos/bot-signature/url.
+//
+// security/dos/bot-signature/url.
+//
+// Kind security/dos/bot-signature/url. Access: read.
+type SecurityDosBotSignatureURL struct{ node }
+
+// KindSecurityDosBotSignatureURL is the kind of [SecurityDosBotSignatureURL], for a load.
+const KindSecurityDosBotSignatureURL = "security/dos/bot-signature/url"
+
+// Kind returns security/dos/bot-signature/url.
+func (SecurityDosBotSignatureURL) Kind() string { return KindSecurityDosBotSignatureURL }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosBotSignatureURL) Ref() Ref[SecurityDosBotSignatureURL] {
+	return Ref[SecurityDosBotSignatureURL]{o.NativeKey()}
+}
+
+// MatchType returns match-type. match-type. Default: contains.
+func (o SecurityDosBotSignatureURL) MatchType() (SecurityDosBotSignatureURLMatchType, error) {
+	return word[SecurityDosBotSignatureURLMatchType](o.node, "match-type")
+}
+
+// SearchString returns search-string. search-string.
+func (o SecurityDosBotSignatureURL) SearchString() (string, error) {
+	return text(o.node, "search-string")
+}
+
+// SecurityDosBotSignatureUserAgentMatchType is a word of the method MatchType of [SecurityDosBotSignatureUserAgent]. A device of a later version
+// can give another word.
+type SecurityDosBotSignatureUserAgentMatchType string
+
+// The words that the catalogue has.
+const (
+	SecurityDosBotSignatureUserAgentMatchTypeContains SecurityDosBotSignatureUserAgentMatchType = "contains"
+	SecurityDosBotSignatureUserAgentMatchTypeRegexp   SecurityDosBotSignatureUserAgentMatchType = "regexp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosBotSignatureUserAgentMatchType) Known() bool {
+	switch word {
+	case SecurityDosBotSignatureUserAgentMatchTypeContains, SecurityDosBotSignatureUserAgentMatchTypeRegexp:
+		return true
+	}
+	return false
+}
+
+// SecurityDosBotSignatureUserAgent is an object of the kind security/dos/bot-signature/user-agent.
+//
+// security/dos/bot-signature/user-agent.
+//
+// Kind security/dos/bot-signature/user-agent. Access: read.
+type SecurityDosBotSignatureUserAgent struct{ node }
+
+// KindSecurityDosBotSignatureUserAgent is the kind of [SecurityDosBotSignatureUserAgent], for a load.
+const KindSecurityDosBotSignatureUserAgent = "security/dos/bot-signature/user-agent"
+
+// Kind returns security/dos/bot-signature/user-agent.
+func (SecurityDosBotSignatureUserAgent) Kind() string { return KindSecurityDosBotSignatureUserAgent }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosBotSignatureUserAgent) Ref() Ref[SecurityDosBotSignatureUserAgent] {
+	return Ref[SecurityDosBotSignatureUserAgent]{o.NativeKey()}
+}
+
+// MatchType returns match-type. match-type. Default: contains.
+func (o SecurityDosBotSignatureUserAgent) MatchType() (SecurityDosBotSignatureUserAgentMatchType, error) {
+	return word[SecurityDosBotSignatureUserAgentMatchType](o.node, "match-type")
+}
+
+// SearchString returns search-string. search-string.
+func (o SecurityDosBotSignatureUserAgent) SearchString() (string, error) {
+	return text(o.node, "search-string")
 }
 
 // SecurityDosDeviceConfigThresholdSensitivity is a word of the method ThresholdSensitivity of [SecurityDosDeviceConfig]. A device of a later version
@@ -3831,6 +8605,701 @@ func (o SecurityDosDeviceConfig) SYNCookieDsrFlowResetBy() (SecurityDosDeviceCon
 // SYNCookieWhitelist returns syn-cookie-whitelist. syn-cookie-whitelist.
 func (o SecurityDosDeviceConfig) SYNCookieWhitelist() (bool, error) {
 	return flag(o.node, "syn-cookie-whitelist")
+}
+
+// DynamicSignatures returns dynamic-signatures. dynamic-signatures.
+func (o SecurityDosDeviceConfig) DynamicSignatures() (SecurityDosDeviceConfigDynamicSignatures, error) {
+	return blockOf[SecurityDosDeviceConfigDynamicSignatures](o.node, "dynamic-signatures")
+}
+
+// DosDeviceVector returns the parts dos-device-vector. dos-device-vector.
+func (o SecurityDosDeviceConfig) DosDeviceVector() (Parts[SecurityDosDeviceConfigDosDeviceVector], error) {
+	return partsOf[SecurityDosDeviceConfigDosDeviceVector](o.node, "dos-device-vector")
+}
+
+// CustomSignatures returns the parts custom-signatures. custom-signatures.
+func (o SecurityDosDeviceConfig) CustomSignatures() (Parts[SecurityDosDeviceConfigCustomSignature], error) {
+	return partsOf[SecurityDosDeviceConfigCustomSignature](o.node, "custom-signatures")
+}
+
+// SecurityDosDeviceConfigCustomSignatureState is a word of the method State of [SecurityDosDeviceConfigCustomSignature]. A device of a later version
+// can give another word.
+type SecurityDosDeviceConfigCustomSignatureState string
+
+// The words that the catalogue has.
+const (
+	SecurityDosDeviceConfigCustomSignatureStateDisabled   SecurityDosDeviceConfigCustomSignatureState = "disabled"
+	SecurityDosDeviceConfigCustomSignatureStateLearnOnly  SecurityDosDeviceConfigCustomSignatureState = "learn-only"
+	SecurityDosDeviceConfigCustomSignatureStateDetectOnly SecurityDosDeviceConfigCustomSignatureState = "detect-only"
+	SecurityDosDeviceConfigCustomSignatureStateMitigate   SecurityDosDeviceConfigCustomSignatureState = "mitigate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosDeviceConfigCustomSignatureState) Known() bool {
+	switch word {
+	case SecurityDosDeviceConfigCustomSignatureStateDisabled, SecurityDosDeviceConfigCustomSignatureStateLearnOnly, SecurityDosDeviceConfigCustomSignatureStateDetectOnly, SecurityDosDeviceConfigCustomSignatureStateMitigate:
+		return true
+	}
+	return false
+}
+
+// SecurityDosDeviceConfigCustomSignatureThresholdMode is a word of the method ThresholdMode of [SecurityDosDeviceConfigCustomSignature]. A device of a later version
+// can give another word.
+type SecurityDosDeviceConfigCustomSignatureThresholdMode string
+
+// The words that the catalogue has.
+const (
+	SecurityDosDeviceConfigCustomSignatureThresholdModeFullyAutomatic             SecurityDosDeviceConfigCustomSignatureThresholdMode = "fully-automatic"
+	SecurityDosDeviceConfigCustomSignatureThresholdModeManual                     SecurityDosDeviceConfigCustomSignatureThresholdMode = "manual"
+	SecurityDosDeviceConfigCustomSignatureThresholdModeManualMultiplierMitigation SecurityDosDeviceConfigCustomSignatureThresholdMode = "manual-multiplier-mitigation"
+	SecurityDosDeviceConfigCustomSignatureThresholdModeStressBasedMitigation      SecurityDosDeviceConfigCustomSignatureThresholdMode = "stress-based-mitigation"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosDeviceConfigCustomSignatureThresholdMode) Known() bool {
+	switch word {
+	case SecurityDosDeviceConfigCustomSignatureThresholdModeFullyAutomatic, SecurityDosDeviceConfigCustomSignatureThresholdModeManual, SecurityDosDeviceConfigCustomSignatureThresholdModeManualMultiplierMitigation, SecurityDosDeviceConfigCustomSignatureThresholdModeStressBasedMitigation:
+		return true
+	}
+	return false
+}
+
+// SecurityDosDeviceConfigCustomSignature is an object of the kind security/dos/device-config/custom-signatures.
+//
+// security/dos/device-config/custom-signatures.
+//
+// Kind security/dos/device-config/custom-signatures. Access: read.
+type SecurityDosDeviceConfigCustomSignature struct{ node }
+
+// KindSecurityDosDeviceConfigCustomSignature is the kind of [SecurityDosDeviceConfigCustomSignature], for a load.
+const KindSecurityDosDeviceConfigCustomSignature = "security/dos/device-config/custom-signatures"
+
+// Kind returns security/dos/device-config/custom-signatures.
+func (SecurityDosDeviceConfigCustomSignature) Kind() string {
+	return KindSecurityDosDeviceConfigCustomSignature
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosDeviceConfigCustomSignature) Ref() Ref[SecurityDosDeviceConfigCustomSignature] {
+	return Ref[SecurityDosDeviceConfigCustomSignature]{o.NativeKey()}
+}
+
+// ManualDetectionThreshold returns manual-detection-threshold. manual-detection-threshold.
+func (o SecurityDosDeviceConfigCustomSignature) ManualDetectionThreshold() (int64, error) {
+	return integer(o.node, "manual-detection-threshold")
+}
+
+// ManualMitigationThreshold returns manual-mitigation-threshold. manual-mitigation-threshold.
+func (o SecurityDosDeviceConfigCustomSignature) ManualMitigationThreshold() (int64, error) {
+	return integer(o.node, "manual-mitigation-threshold")
+}
+
+// State returns state. state.
+func (o SecurityDosDeviceConfigCustomSignature) State() (SecurityDosDeviceConfigCustomSignatureState, error) {
+	return word[SecurityDosDeviceConfigCustomSignatureState](o.node, "state")
+}
+
+// ThresholdMode returns threshold-mode. threshold-mode.
+func (o SecurityDosDeviceConfigCustomSignature) ThresholdMode() (SecurityDosDeviceConfigCustomSignatureThresholdMode, error) {
+	return word[SecurityDosDeviceConfigCustomSignatureThresholdMode](o.node, "threshold-mode")
+}
+
+// SecurityDosDeviceConfigDosDeviceVectorPacketTypes is a word of the method PacketTypes of [SecurityDosDeviceConfigDosDeviceVector]. A device of a later version
+// can give another word.
+type SecurityDosDeviceConfigDosDeviceVectorPacketTypes string
+
+// The words that the catalogue has.
+const (
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesAtomicFrag         SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "atomic-frag"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesBadPacket          SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "bad-packet"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSAQuery          SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "dns-a-query"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSAAAAQuery       SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "dns-aaaa-query"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSAnyQuery        SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "dns-any-query"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSAxfrQuery       SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "dns-axfr-query"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSCNAMEQuery      SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "dns-cname-query"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSIxfrQuery       SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "dns-ixfr-query"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSMXQuery         SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "dns-mx-query"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSNsQuery         SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "dns-ns-query"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSOtherQuery      SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "dns-other-query"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSOversize        SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "dns-oversize"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSPTRQuery        SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "dns-ptr-query"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSResponseFlood   SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "dns-response-flood"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSSOAQuery        SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "dns-soa-query"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSSRVQuery        SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "dns-srv-query"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSTxtQuery        SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "dns-txt-query"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesExthdr             SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "exthdr"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesHostUnrch          SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "host-unrch"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesIGMP               SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "igmp"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesIPOverlapFrag      SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "ip-overlap-frag"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesIpfrag             SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "ipfrag"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesIpv4All            SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "ipv4-all"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesIpv4AnyOther       SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "ipv4-any-other"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesIpv4ICMP           SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "ipv4-icmp"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesIpv6All            SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "ipv6-all"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesIpv6AnyOther       SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "ipv6-any-other"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesIpv6ICMP           SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "ipv6-icmp"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesNoL4               SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "no-l4"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesRthdr0             SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "rthdr0"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPACKMethod       SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "sip-ack-method"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPByeMethod       SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "sip-bye-method"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPCancelMethod    SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "sip-cancel-method"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPInviteMethod    SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "sip-invite-method"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPMalformed       SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "sip-malformed"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPMessageMethod   SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "sip-message-method"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPNotifyMethod    SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "sip-notify-method"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPOptionsMethod   SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "sip-options-method"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPOtherMethod     SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "sip-other-method"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPPrackMethod     SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "sip-prack-method"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPPublishMethod   SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "sip-publish-method"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPRegisterMethod  SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "sip-register-method"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPSubscribeMethod SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "sip-subscribe-method"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPURILimit        SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "sip-uri-limit"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesSuspicious         SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "suspicious"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesTCPRST             SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "tcp-rst"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesTCPSYNOnly         SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "tcp-syn-only"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesTCPSynack          SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "tcp-synack"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesTCPWinsize         SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "tcp-winsize"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesTidcmp             SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "tidcmp"
+	SecurityDosDeviceConfigDosDeviceVectorPacketTypesUDP                SecurityDosDeviceConfigDosDeviceVectorPacketTypes = "udp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosDeviceConfigDosDeviceVectorPacketTypes) Known() bool {
+	switch word {
+	case SecurityDosDeviceConfigDosDeviceVectorPacketTypesAtomicFrag, SecurityDosDeviceConfigDosDeviceVectorPacketTypesBadPacket, SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSAQuery, SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSAAAAQuery, SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSAnyQuery, SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSAxfrQuery, SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSCNAMEQuery, SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSIxfrQuery, SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSMXQuery, SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSNsQuery, SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSOtherQuery, SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSOversize, SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSPTRQuery, SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSResponseFlood, SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSSOAQuery, SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSSRVQuery, SecurityDosDeviceConfigDosDeviceVectorPacketTypesDNSTxtQuery, SecurityDosDeviceConfigDosDeviceVectorPacketTypesExthdr, SecurityDosDeviceConfigDosDeviceVectorPacketTypesHostUnrch, SecurityDosDeviceConfigDosDeviceVectorPacketTypesIGMP, SecurityDosDeviceConfigDosDeviceVectorPacketTypesIPOverlapFrag, SecurityDosDeviceConfigDosDeviceVectorPacketTypesIpfrag, SecurityDosDeviceConfigDosDeviceVectorPacketTypesIpv4All, SecurityDosDeviceConfigDosDeviceVectorPacketTypesIpv4AnyOther, SecurityDosDeviceConfigDosDeviceVectorPacketTypesIpv4ICMP, SecurityDosDeviceConfigDosDeviceVectorPacketTypesIpv6All, SecurityDosDeviceConfigDosDeviceVectorPacketTypesIpv6AnyOther, SecurityDosDeviceConfigDosDeviceVectorPacketTypesIpv6ICMP, SecurityDosDeviceConfigDosDeviceVectorPacketTypesNoL4, SecurityDosDeviceConfigDosDeviceVectorPacketTypesRthdr0, SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPACKMethod, SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPByeMethod, SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPCancelMethod, SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPInviteMethod, SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPMalformed, SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPMessageMethod, SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPNotifyMethod, SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPOptionsMethod, SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPOtherMethod, SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPPrackMethod, SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPPublishMethod, SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPRegisterMethod, SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPSubscribeMethod, SecurityDosDeviceConfigDosDeviceVectorPacketTypesSIPURILimit, SecurityDosDeviceConfigDosDeviceVectorPacketTypesSuspicious, SecurityDosDeviceConfigDosDeviceVectorPacketTypesTCPRST, SecurityDosDeviceConfigDosDeviceVectorPacketTypesTCPSYNOnly, SecurityDosDeviceConfigDosDeviceVectorPacketTypesTCPSynack, SecurityDosDeviceConfigDosDeviceVectorPacketTypesTCPWinsize, SecurityDosDeviceConfigDosDeviceVectorPacketTypesTidcmp, SecurityDosDeviceConfigDosDeviceVectorPacketTypesUDP:
+		return true
+	}
+	return false
+}
+
+// SecurityDosDeviceConfigDosDeviceVectorState is a word of the method State of [SecurityDosDeviceConfigDosDeviceVector]. A device of a later version
+// can give another word.
+type SecurityDosDeviceConfigDosDeviceVectorState string
+
+// The words that the catalogue has.
+const (
+	SecurityDosDeviceConfigDosDeviceVectorStateDisabled   SecurityDosDeviceConfigDosDeviceVectorState = "disabled"
+	SecurityDosDeviceConfigDosDeviceVectorStateLearnOnly  SecurityDosDeviceConfigDosDeviceVectorState = "learn-only"
+	SecurityDosDeviceConfigDosDeviceVectorStateDetectOnly SecurityDosDeviceConfigDosDeviceVectorState = "detect-only"
+	SecurityDosDeviceConfigDosDeviceVectorStateMitigate   SecurityDosDeviceConfigDosDeviceVectorState = "mitigate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosDeviceConfigDosDeviceVectorState) Known() bool {
+	switch word {
+	case SecurityDosDeviceConfigDosDeviceVectorStateDisabled, SecurityDosDeviceConfigDosDeviceVectorStateLearnOnly, SecurityDosDeviceConfigDosDeviceVectorStateDetectOnly, SecurityDosDeviceConfigDosDeviceVectorStateMitigate:
+		return true
+	}
+	return false
+}
+
+// SecurityDosDeviceConfigDosDeviceVectorThresholdMode is a word of the method ThresholdMode of [SecurityDosDeviceConfigDosDeviceVector]. A device of a later version
+// can give another word.
+type SecurityDosDeviceConfigDosDeviceVectorThresholdMode string
+
+// The words that the catalogue has.
+const (
+	SecurityDosDeviceConfigDosDeviceVectorThresholdModeManual                     SecurityDosDeviceConfigDosDeviceVectorThresholdMode = "manual"
+	SecurityDosDeviceConfigDosDeviceVectorThresholdModeStressBasedMitigation      SecurityDosDeviceConfigDosDeviceVectorThresholdMode = "stress-based-mitigation"
+	SecurityDosDeviceConfigDosDeviceVectorThresholdModeFullyAutomatic             SecurityDosDeviceConfigDosDeviceVectorThresholdMode = "fully-automatic"
+	SecurityDosDeviceConfigDosDeviceVectorThresholdModeManualMultiplierMitigation SecurityDosDeviceConfigDosDeviceVectorThresholdMode = "manual-multiplier-mitigation"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosDeviceConfigDosDeviceVectorThresholdMode) Known() bool {
+	switch word {
+	case SecurityDosDeviceConfigDosDeviceVectorThresholdModeManual, SecurityDosDeviceConfigDosDeviceVectorThresholdModeStressBasedMitigation, SecurityDosDeviceConfigDosDeviceVectorThresholdModeFullyAutomatic, SecurityDosDeviceConfigDosDeviceVectorThresholdModeManualMultiplierMitigation:
+		return true
+	}
+	return false
+}
+
+// SecurityDosDeviceConfigDosDeviceVectorTscookie is a word of the method Tscookie of [SecurityDosDeviceConfigDosDeviceVector]. A device of a later version
+// can give another word.
+type SecurityDosDeviceConfigDosDeviceVectorTscookie string
+
+// The words that the catalogue has.
+const (
+	SecurityDosDeviceConfigDosDeviceVectorTscookieDisable SecurityDosDeviceConfigDosDeviceVectorTscookie = "disable"
+	SecurityDosDeviceConfigDosDeviceVectorTscookieEnable  SecurityDosDeviceConfigDosDeviceVectorTscookie = "enable"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosDeviceConfigDosDeviceVectorTscookie) Known() bool {
+	switch word {
+	case SecurityDosDeviceConfigDosDeviceVectorTscookieDisable, SecurityDosDeviceConfigDosDeviceVectorTscookieEnable:
+		return true
+	}
+	return false
+}
+
+// SecurityDosDeviceConfigDosDeviceVector is an object of the kind security/dos/device-config/dos-device-vector.
+//
+// security/dos/device-config/dos-device-vector.
+//
+// Kind security/dos/device-config/dos-device-vector. Access: read.
+type SecurityDosDeviceConfigDosDeviceVector struct{ node }
+
+// KindSecurityDosDeviceConfigDosDeviceVector is the kind of [SecurityDosDeviceConfigDosDeviceVector], for a load.
+const KindSecurityDosDeviceConfigDosDeviceVector = "security/dos/device-config/dos-device-vector"
+
+// Kind returns security/dos/device-config/dos-device-vector.
+func (SecurityDosDeviceConfigDosDeviceVector) Kind() string {
+	return KindSecurityDosDeviceConfigDosDeviceVector
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosDeviceConfigDosDeviceVector) Ref() Ref[SecurityDosDeviceConfigDosDeviceVector] {
+	return Ref[SecurityDosDeviceConfigDosDeviceVector]{o.NativeKey()}
+}
+
+// AllowAdvertisement returns allow-advertisement. allow-advertisement. Default: disabled.
+func (o SecurityDosDeviceConfigDosDeviceVector) AllowAdvertisement() (bool, error) {
+	return flag(o.node, "allow-advertisement")
+}
+
+// AutoBlacklisting returns auto-blacklisting. auto-blacklisting. Default: disabled.
+func (o SecurityDosDeviceConfigDosDeviceVector) AutoBlacklisting() (bool, error) {
+	return flag(o.node, "auto-blacklisting")
+}
+
+// AutoThreshold returns auto-threshold. auto-threshold. Default: disabled.
+func (o SecurityDosDeviceConfigDosDeviceVector) AutoThreshold() (bool, error) {
+	return flag(o.node, "auto-threshold")
+}
+
+// BadActor returns bad-actor. bad-actor. Default: disabled.
+func (o SecurityDosDeviceConfigDosDeviceVector) BadActor() (bool, error) {
+	return flag(o.node, "bad-actor")
+}
+
+// BlacklistCategoryLink returns the link of [SecurityDosDeviceConfigDosDeviceVector.BlacklistCategory] with its state.
+func (o SecurityDosDeviceConfigDosDeviceVector) BlacklistCategoryLink() Link[SecurityIPIntelligenceBlacklistCategory] {
+	return linkOf[SecurityIPIntelligenceBlacklistCategory](o.node, "blacklist-category")
+}
+
+// BlacklistCategory follows the link blacklist-category. blacklist-category.
+func (o SecurityDosDeviceConfigDosDeviceVector) BlacklistCategory() (SecurityIPIntelligenceBlacklistCategory, error) {
+	return o.BlacklistCategoryLink().Get()
+}
+
+// BlacklistDetectionSeconds returns blacklist-detection-seconds. blacklist-detection-seconds. Default: 60.
+func (o SecurityDosDeviceConfigDosDeviceVector) BlacklistDetectionSeconds() (int64, error) {
+	return integer(o.node, "blacklist-detection-seconds")
+}
+
+// BlacklistDuration returns blacklist-duration. blacklist-duration. Default: 14400.
+func (o SecurityDosDeviceConfigDosDeviceVector) BlacklistDuration() (int64, error) {
+	return integer(o.node, "blacklist-duration")
+}
+
+// Ceiling returns ceiling. ceiling. Default: 2147483647.
+func (o SecurityDosDeviceConfigDosDeviceVector) Ceiling() (Number, error) {
+	return number(o.node, "ceiling")
+}
+
+// DefaultInternalRateLimit returns default-internal-rate-limit. default-internal-rate-limit. Default: 2147483647.
+func (o SecurityDosDeviceConfigDosDeviceVector) DefaultInternalRateLimit() (Number, error) {
+	return number(o.node, "default-internal-rate-limit")
+}
+
+// DetectionThresholdPercent returns detection-threshold-percent. detection-threshold-percent. Default: 2147483647.
+func (o SecurityDosDeviceConfigDosDeviceVector) DetectionThresholdPercent() (Number, error) {
+	return number(o.node, "detection-threshold-percent")
+}
+
+// DetectionThresholdPps returns detection-threshold-pps. detection-threshold-pps. Default: 2147483647.
+func (o SecurityDosDeviceConfigDosDeviceVector) DetectionThresholdPps() (Number, error) {
+	return number(o.node, "detection-threshold-pps")
+}
+
+// Enforce returns enforce. enforce. Default: enabled.
+func (o SecurityDosDeviceConfigDosDeviceVector) Enforce() (bool, error) {
+	return flag(o.node, "enforce")
+}
+
+// Floor returns floor. floor. Default: 100.
+func (o SecurityDosDeviceConfigDosDeviceVector) Floor() (int64, error) {
+	return integer(o.node, "floor")
+}
+
+// PacketTypes returns packet-types. packet-types.
+func (o SecurityDosDeviceConfigDosDeviceVector) PacketTypes() ([]SecurityDosDeviceConfigDosDeviceVectorPacketTypes, error) {
+	return list(o.node, "packet-types", asWord[SecurityDosDeviceConfigDosDeviceVectorPacketTypes])
+}
+
+// PerSourceIPDetectionPps returns per-source-ip-detection-pps. per-source-ip-detection-pps. Default: 2147483647.
+func (o SecurityDosDeviceConfigDosDeviceVector) PerSourceIPDetectionPps() (int64, error) {
+	return integer(o.node, "per-source-ip-detection-pps")
+}
+
+// PerSourceIPLimitPps returns per-source-ip-limit-pps. per-source-ip-limit-pps. Default: 2147483647.
+func (o SecurityDosDeviceConfigDosDeviceVector) PerSourceIPLimitPps() (int64, error) {
+	return integer(o.node, "per-source-ip-limit-pps")
+}
+
+// SimulateAutoThreshold returns simulate-auto-threshold. simulate-auto-threshold. Default: disabled.
+func (o SecurityDosDeviceConfigDosDeviceVector) SimulateAutoThreshold() (string, error) {
+	return text(o.node, "simulate-auto-threshold")
+}
+
+// AllowUpstreamScrubbing returns allow-upstream-scrubbing. allow-upstream-scrubbing.
+func (o SecurityDosDeviceConfigDosDeviceVector) AllowUpstreamScrubbing() (bool, error) {
+	return flag(o.node, "allow-upstream-scrubbing")
+}
+
+// AttackedDst returns attacked-dst. attacked-dst.
+func (o SecurityDosDeviceConfigDosDeviceVector) AttackedDst() (bool, error) {
+	return flag(o.node, "attacked-dst")
+}
+
+// AutoScrubbing returns auto-scrubbing. auto-scrubbing.
+func (o SecurityDosDeviceConfigDosDeviceVector) AutoScrubbing() (bool, error) {
+	return flag(o.node, "auto-scrubbing")
+}
+
+// MultiplierMitigationPercentage returns multiplier-mitigation-percentage. multiplier-mitigation-percentage.
+func (o SecurityDosDeviceConfigDosDeviceVector) MultiplierMitigationPercentage() (Number, error) {
+	return number(o.node, "multiplier-mitigation-percentage")
+}
+
+// PerDstIPDetectionPps returns per-dst-ip-detection-pps. per-dst-ip-detection-pps.
+func (o SecurityDosDeviceConfigDosDeviceVector) PerDstIPDetectionPps() (int64, error) {
+	return integer(o.node, "per-dst-ip-detection-pps")
+}
+
+// PerDstIPLimitPps returns per-dst-ip-limit-pps. per-dst-ip-limit-pps.
+func (o SecurityDosDeviceConfigDosDeviceVector) PerDstIPLimitPps() (int64, error) {
+	return integer(o.node, "per-dst-ip-limit-pps")
+}
+
+// ScrubbingCategoryLink returns the link of [SecurityDosDeviceConfigDosDeviceVector.ScrubbingCategory] with its state.
+func (o SecurityDosDeviceConfigDosDeviceVector) ScrubbingCategoryLink() Link[SecurityIPIntelligenceBlacklistCategory] {
+	return linkOf[SecurityIPIntelligenceBlacklistCategory](o.node, "scrubbing-category")
+}
+
+// ScrubbingCategory follows the link scrubbing-category. scrubbing-category.
+func (o SecurityDosDeviceConfigDosDeviceVector) ScrubbingCategory() (SecurityIPIntelligenceBlacklistCategory, error) {
+	return o.ScrubbingCategoryLink().Get()
+}
+
+// ScrubbingDetectionSeconds returns scrubbing-detection-seconds. scrubbing-detection-seconds.
+func (o SecurityDosDeviceConfigDosDeviceVector) ScrubbingDetectionSeconds() (int64, error) {
+	return integer(o.node, "scrubbing-detection-seconds")
+}
+
+// ScrubbingDuration returns scrubbing-duration. scrubbing-duration.
+func (o SecurityDosDeviceConfigDosDeviceVector) ScrubbingDuration() (int64, error) {
+	return integer(o.node, "scrubbing-duration")
+}
+
+// State returns state. state.
+func (o SecurityDosDeviceConfigDosDeviceVector) State() (SecurityDosDeviceConfigDosDeviceVectorState, error) {
+	return word[SecurityDosDeviceConfigDosDeviceVectorState](o.node, "state")
+}
+
+// Suspicious returns suspicious. suspicious.
+func (o SecurityDosDeviceConfigDosDeviceVector) Suspicious() (bool, error) {
+	return flag(o.node, "suspicious")
+}
+
+// ThresholdMode returns threshold-mode. threshold-mode.
+func (o SecurityDosDeviceConfigDosDeviceVector) ThresholdMode() (SecurityDosDeviceConfigDosDeviceVectorThresholdMode, error) {
+	return word[SecurityDosDeviceConfigDosDeviceVectorThresholdMode](o.node, "threshold-mode")
+}
+
+// Tscookie returns tscookie. tscookie.
+func (o SecurityDosDeviceConfigDosDeviceVector) Tscookie() (SecurityDosDeviceConfigDosDeviceVectorTscookie, error) {
+	return word[SecurityDosDeviceConfigDosDeviceVectorTscookie](o.node, "tscookie")
+}
+
+// ValidDomains returns valid-domains. valid-domains.
+func (o SecurityDosDeviceConfigDosDeviceVector) ValidDomains() ([]string, error) {
+	return list(o.node, "valid-domains", asWord[string])
+}
+
+// SecurityDosDeviceConfigDynamicSignaturesDetection is a word of the method Detection of [SecurityDosDeviceConfigDynamicSignatures]. A device of a later version
+// can give another word.
+type SecurityDosDeviceConfigDynamicSignaturesDetection string
+
+// The words that the catalogue has.
+const (
+	SecurityDosDeviceConfigDynamicSignaturesDetectionDisabled  SecurityDosDeviceConfigDynamicSignaturesDetection = "disabled"
+	SecurityDosDeviceConfigDynamicSignaturesDetectionEnabled   SecurityDosDeviceConfigDynamicSignaturesDetection = "enabled"
+	SecurityDosDeviceConfigDynamicSignaturesDetectionLearnOnly SecurityDosDeviceConfigDynamicSignaturesDetection = "learn-only"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosDeviceConfigDynamicSignaturesDetection) Known() bool {
+	switch word {
+	case SecurityDosDeviceConfigDynamicSignaturesDetectionDisabled, SecurityDosDeviceConfigDynamicSignaturesDetectionEnabled, SecurityDosDeviceConfigDynamicSignaturesDetectionLearnOnly:
+		return true
+	}
+	return false
+}
+
+// SecurityDosDeviceConfigDynamicSignaturesMitigation is a word of the method Mitigation of [SecurityDosDeviceConfigDynamicSignatures]. A device of a later version
+// can give another word.
+type SecurityDosDeviceConfigDynamicSignaturesMitigation string
+
+// The words that the catalogue has.
+const (
+	SecurityDosDeviceConfigDynamicSignaturesMitigationNone   SecurityDosDeviceConfigDynamicSignaturesMitigation = "none"
+	SecurityDosDeviceConfigDynamicSignaturesMitigationLow    SecurityDosDeviceConfigDynamicSignaturesMitigation = "low"
+	SecurityDosDeviceConfigDynamicSignaturesMitigationMedium SecurityDosDeviceConfigDynamicSignaturesMitigation = "medium"
+	SecurityDosDeviceConfigDynamicSignaturesMitigationHigh   SecurityDosDeviceConfigDynamicSignaturesMitigation = "high"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosDeviceConfigDynamicSignaturesMitigation) Known() bool {
+	switch word {
+	case SecurityDosDeviceConfigDynamicSignaturesMitigationNone, SecurityDosDeviceConfigDynamicSignaturesMitigationLow, SecurityDosDeviceConfigDynamicSignaturesMitigationMedium, SecurityDosDeviceConfigDynamicSignaturesMitigationHigh:
+		return true
+	}
+	return false
+}
+
+// SecurityDosDeviceConfigDynamicSignaturesScrubberEnable is a word of the method ScrubberEnable of [SecurityDosDeviceConfigDynamicSignatures]. A device of a later version
+// can give another word.
+type SecurityDosDeviceConfigDynamicSignaturesScrubberEnable string
+
+// The words that the catalogue has.
+const (
+	SecurityDosDeviceConfigDynamicSignaturesScrubberEnableYes SecurityDosDeviceConfigDynamicSignaturesScrubberEnable = "yes"
+	SecurityDosDeviceConfigDynamicSignaturesScrubberEnableNo  SecurityDosDeviceConfigDynamicSignaturesScrubberEnable = "no"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosDeviceConfigDynamicSignaturesScrubberEnable) Known() bool {
+	switch word {
+	case SecurityDosDeviceConfigDynamicSignaturesScrubberEnableYes, SecurityDosDeviceConfigDynamicSignaturesScrubberEnableNo:
+		return true
+	}
+	return false
+}
+
+// SecurityDosDeviceConfigDynamicSignatures is an object of the kind security/dos/device-config/dynamic-signatures.
+//
+// security/dos/device-config/dynamic-signatures.
+//
+// Kind security/dos/device-config/dynamic-signatures. Access: read.
+type SecurityDosDeviceConfigDynamicSignatures struct{ node }
+
+// KindSecurityDosDeviceConfigDynamicSignatures is the kind of [SecurityDosDeviceConfigDynamicSignatures], for a load.
+const KindSecurityDosDeviceConfigDynamicSignatures = "security/dos/device-config/dynamic-signatures"
+
+// Kind returns security/dos/device-config/dynamic-signatures.
+func (SecurityDosDeviceConfigDynamicSignatures) Kind() string {
+	return KindSecurityDosDeviceConfigDynamicSignatures
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosDeviceConfigDynamicSignatures) Ref() Ref[SecurityDosDeviceConfigDynamicSignatures] {
+	return Ref[SecurityDosDeviceConfigDynamicSignatures]{o.NativeKey()}
+}
+
+// Detection returns detection. detection. Default: disabled.
+func (o SecurityDosDeviceConfigDynamicSignatures) Detection() (SecurityDosDeviceConfigDynamicSignaturesDetection, error) {
+	return word[SecurityDosDeviceConfigDynamicSignaturesDetection](o.node, "detection")
+}
+
+// Mitigation returns mitigation. mitigation. Default: none.
+func (o SecurityDosDeviceConfigDynamicSignatures) Mitigation() (SecurityDosDeviceConfigDynamicSignaturesMitigation, error) {
+	return word[SecurityDosDeviceConfigDynamicSignaturesMitigation](o.node, "mitigation")
+}
+
+// ScrubberAdvertisementPeriod returns scrubber-advertisement-period. scrubber-advertisement-period. Default: 300.
+func (o SecurityDosDeviceConfigDynamicSignatures) ScrubberAdvertisementPeriod() (int64, error) {
+	return integer(o.node, "scrubber-advertisement-period")
+}
+
+// ScrubberCategoryLink returns the link of [SecurityDosDeviceConfigDynamicSignatures.ScrubberCategory] with its state.
+func (o SecurityDosDeviceConfigDynamicSignatures) ScrubberCategoryLink() Link[SecurityIPIntelligenceBlacklistCategory] {
+	return linkOf[SecurityIPIntelligenceBlacklistCategory](o.node, "scrubber-category")
+}
+
+// ScrubberCategory follows the link scrubber-category. scrubber-category.
+func (o SecurityDosDeviceConfigDynamicSignatures) ScrubberCategory() (SecurityIPIntelligenceBlacklistCategory, error) {
+	return o.ScrubberCategoryLink().Get()
+}
+
+// ScrubberEnable returns scrubber-enable. scrubber-enable. Default: no.
+func (o SecurityDosDeviceConfigDynamicSignatures) ScrubberEnable() (SecurityDosDeviceConfigDynamicSignaturesScrubberEnable, error) {
+	return word[SecurityDosDeviceConfigDynamicSignaturesScrubberEnable](o.node, "scrubber-enable")
+}
+
+// DNS returns dns. dns.
+func (o SecurityDosDeviceConfigDynamicSignatures) DNS() (SecurityDosDeviceConfigDynamicSignaturesDNS, error) {
+	return blockOf[SecurityDosDeviceConfigDynamicSignaturesDNS](o.node, "dns")
+}
+
+// Network returns network. network.
+func (o SecurityDosDeviceConfigDynamicSignatures) Network() (SecurityDosDeviceConfigDynamicSignaturesNetwork, error) {
+	return blockOf[SecurityDosDeviceConfigDynamicSignaturesNetwork](o.node, "network")
+}
+
+// SecurityDosDeviceConfigDynamicSignaturesDNSDetection is a word of the method Detection of [SecurityDosDeviceConfigDynamicSignaturesDNS]. A device of a later version
+// can give another word.
+type SecurityDosDeviceConfigDynamicSignaturesDNSDetection string
+
+// The words that the catalogue has.
+const (
+	SecurityDosDeviceConfigDynamicSignaturesDNSDetectionDisabled  SecurityDosDeviceConfigDynamicSignaturesDNSDetection = "disabled"
+	SecurityDosDeviceConfigDynamicSignaturesDNSDetectionEnabled   SecurityDosDeviceConfigDynamicSignaturesDNSDetection = "enabled"
+	SecurityDosDeviceConfigDynamicSignaturesDNSDetectionLearnOnly SecurityDosDeviceConfigDynamicSignaturesDNSDetection = "learn-only"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosDeviceConfigDynamicSignaturesDNSDetection) Known() bool {
+	switch word {
+	case SecurityDosDeviceConfigDynamicSignaturesDNSDetectionDisabled, SecurityDosDeviceConfigDynamicSignaturesDNSDetectionEnabled, SecurityDosDeviceConfigDynamicSignaturesDNSDetectionLearnOnly:
+		return true
+	}
+	return false
+}
+
+// SecurityDosDeviceConfigDynamicSignaturesDNSMitigation is a word of the method Mitigation of [SecurityDosDeviceConfigDynamicSignaturesDNS]. A device of a later version
+// can give another word.
+type SecurityDosDeviceConfigDynamicSignaturesDNSMitigation string
+
+// The words that the catalogue has.
+const (
+	SecurityDosDeviceConfigDynamicSignaturesDNSMitigationNone             SecurityDosDeviceConfigDynamicSignaturesDNSMitigation = "none"
+	SecurityDosDeviceConfigDynamicSignaturesDNSMitigationLow              SecurityDosDeviceConfigDynamicSignaturesDNSMitigation = "low"
+	SecurityDosDeviceConfigDynamicSignaturesDNSMitigationMedium           SecurityDosDeviceConfigDynamicSignaturesDNSMitigation = "medium"
+	SecurityDosDeviceConfigDynamicSignaturesDNSMitigationHigh             SecurityDosDeviceConfigDynamicSignaturesDNSMitigation = "high"
+	SecurityDosDeviceConfigDynamicSignaturesDNSMitigationManualMultiplier SecurityDosDeviceConfigDynamicSignaturesDNSMitigation = "manual-multiplier"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosDeviceConfigDynamicSignaturesDNSMitigation) Known() bool {
+	switch word {
+	case SecurityDosDeviceConfigDynamicSignaturesDNSMitigationNone, SecurityDosDeviceConfigDynamicSignaturesDNSMitigationLow, SecurityDosDeviceConfigDynamicSignaturesDNSMitigationMedium, SecurityDosDeviceConfigDynamicSignaturesDNSMitigationHigh, SecurityDosDeviceConfigDynamicSignaturesDNSMitigationManualMultiplier:
+		return true
+	}
+	return false
+}
+
+// SecurityDosDeviceConfigDynamicSignaturesDNS is an object of the kind security/dos/device-config/dynamic-signatures/dns.
+//
+// security/dos/device-config/dynamic-signatures/dns.
+//
+// Kind security/dos/device-config/dynamic-signatures/dns. Access: read.
+type SecurityDosDeviceConfigDynamicSignaturesDNS struct{ node }
+
+// KindSecurityDosDeviceConfigDynamicSignaturesDNS is the kind of [SecurityDosDeviceConfigDynamicSignaturesDNS], for a load.
+const KindSecurityDosDeviceConfigDynamicSignaturesDNS = "security/dos/device-config/dynamic-signatures/dns"
+
+// Kind returns security/dos/device-config/dynamic-signatures/dns.
+func (SecurityDosDeviceConfigDynamicSignaturesDNS) Kind() string {
+	return KindSecurityDosDeviceConfigDynamicSignaturesDNS
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosDeviceConfigDynamicSignaturesDNS) Ref() Ref[SecurityDosDeviceConfigDynamicSignaturesDNS] {
+	return Ref[SecurityDosDeviceConfigDynamicSignaturesDNS]{o.NativeKey()}
+}
+
+// Detection returns detection. detection.
+func (o SecurityDosDeviceConfigDynamicSignaturesDNS) Detection() (SecurityDosDeviceConfigDynamicSignaturesDNSDetection, error) {
+	return word[SecurityDosDeviceConfigDynamicSignaturesDNSDetection](o.node, "detection")
+}
+
+// Mitigation returns mitigation. mitigation.
+func (o SecurityDosDeviceConfigDynamicSignaturesDNS) Mitigation() (SecurityDosDeviceConfigDynamicSignaturesDNSMitigation, error) {
+	return word[SecurityDosDeviceConfigDynamicSignaturesDNSMitigation](o.node, "mitigation")
+}
+
+// SecurityDosDeviceConfigDynamicSignaturesNetworkDetection is a word of the method Detection of [SecurityDosDeviceConfigDynamicSignaturesNetwork]. A device of a later version
+// can give another word.
+type SecurityDosDeviceConfigDynamicSignaturesNetworkDetection string
+
+// The words that the catalogue has.
+const (
+	SecurityDosDeviceConfigDynamicSignaturesNetworkDetectionDisabled  SecurityDosDeviceConfigDynamicSignaturesNetworkDetection = "disabled"
+	SecurityDosDeviceConfigDynamicSignaturesNetworkDetectionEnabled   SecurityDosDeviceConfigDynamicSignaturesNetworkDetection = "enabled"
+	SecurityDosDeviceConfigDynamicSignaturesNetworkDetectionLearnOnly SecurityDosDeviceConfigDynamicSignaturesNetworkDetection = "learn-only"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosDeviceConfigDynamicSignaturesNetworkDetection) Known() bool {
+	switch word {
+	case SecurityDosDeviceConfigDynamicSignaturesNetworkDetectionDisabled, SecurityDosDeviceConfigDynamicSignaturesNetworkDetectionEnabled, SecurityDosDeviceConfigDynamicSignaturesNetworkDetectionLearnOnly:
+		return true
+	}
+	return false
+}
+
+// SecurityDosDeviceConfigDynamicSignaturesNetworkMitigation is a word of the method Mitigation of [SecurityDosDeviceConfigDynamicSignaturesNetwork]. A device of a later version
+// can give another word.
+type SecurityDosDeviceConfigDynamicSignaturesNetworkMitigation string
+
+// The words that the catalogue has.
+const (
+	SecurityDosDeviceConfigDynamicSignaturesNetworkMitigationNone             SecurityDosDeviceConfigDynamicSignaturesNetworkMitigation = "none"
+	SecurityDosDeviceConfigDynamicSignaturesNetworkMitigationLow              SecurityDosDeviceConfigDynamicSignaturesNetworkMitigation = "low"
+	SecurityDosDeviceConfigDynamicSignaturesNetworkMitigationMedium           SecurityDosDeviceConfigDynamicSignaturesNetworkMitigation = "medium"
+	SecurityDosDeviceConfigDynamicSignaturesNetworkMitigationHigh             SecurityDosDeviceConfigDynamicSignaturesNetworkMitigation = "high"
+	SecurityDosDeviceConfigDynamicSignaturesNetworkMitigationManualMultiplier SecurityDosDeviceConfigDynamicSignaturesNetworkMitigation = "manual-multiplier"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosDeviceConfigDynamicSignaturesNetworkMitigation) Known() bool {
+	switch word {
+	case SecurityDosDeviceConfigDynamicSignaturesNetworkMitigationNone, SecurityDosDeviceConfigDynamicSignaturesNetworkMitigationLow, SecurityDosDeviceConfigDynamicSignaturesNetworkMitigationMedium, SecurityDosDeviceConfigDynamicSignaturesNetworkMitigationHigh, SecurityDosDeviceConfigDynamicSignaturesNetworkMitigationManualMultiplier:
+		return true
+	}
+	return false
+}
+
+// SecurityDosDeviceConfigDynamicSignaturesNetwork is an object of the kind security/dos/device-config/dynamic-signatures/network.
+//
+// security/dos/device-config/dynamic-signatures/network.
+//
+// Kind security/dos/device-config/dynamic-signatures/network. Access: read.
+type SecurityDosDeviceConfigDynamicSignaturesNetwork struct{ node }
+
+// KindSecurityDosDeviceConfigDynamicSignaturesNetwork is the kind of [SecurityDosDeviceConfigDynamicSignaturesNetwork], for a load.
+const KindSecurityDosDeviceConfigDynamicSignaturesNetwork = "security/dos/device-config/dynamic-signatures/network"
+
+// Kind returns security/dos/device-config/dynamic-signatures/network.
+func (SecurityDosDeviceConfigDynamicSignaturesNetwork) Kind() string {
+	return KindSecurityDosDeviceConfigDynamicSignaturesNetwork
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosDeviceConfigDynamicSignaturesNetwork) Ref() Ref[SecurityDosDeviceConfigDynamicSignaturesNetwork] {
+	return Ref[SecurityDosDeviceConfigDynamicSignaturesNetwork]{o.NativeKey()}
+}
+
+// Detection returns detection. detection.
+func (o SecurityDosDeviceConfigDynamicSignaturesNetwork) Detection() (SecurityDosDeviceConfigDynamicSignaturesNetworkDetection, error) {
+	return word[SecurityDosDeviceConfigDynamicSignaturesNetworkDetection](o.node, "detection")
+}
+
+// Mitigation returns mitigation. mitigation.
+func (o SecurityDosDeviceConfigDynamicSignaturesNetwork) Mitigation() (SecurityDosDeviceConfigDynamicSignaturesNetworkMitigation, error) {
+	return word[SecurityDosDeviceConfigDynamicSignaturesNetworkMitigation](o.node, "mitigation")
+}
+
+// ScrubberAdvertisementPeriod returns scrubber-advertisement-period. scrubber-advertisement-period.
+func (o SecurityDosDeviceConfigDynamicSignaturesNetwork) ScrubberAdvertisementPeriod() (int64, error) {
+	return integer(o.node, "scrubber-advertisement-period")
+}
+
+// ScrubberCategoryLink returns the link of [SecurityDosDeviceConfigDynamicSignaturesNetwork.ScrubberCategory] with its state.
+func (o SecurityDosDeviceConfigDynamicSignaturesNetwork) ScrubberCategoryLink() Link[SecurityIPIntelligenceBlacklistCategory] {
+	return linkOf[SecurityIPIntelligenceBlacklistCategory](o.node, "scrubber-category")
+}
+
+// ScrubberCategory follows the link scrubber-category. scrubber-category.
+func (o SecurityDosDeviceConfigDynamicSignaturesNetwork) ScrubberCategory() (SecurityIPIntelligenceBlacklistCategory, error) {
+	return o.ScrubberCategoryLink().Get()
+}
+
+// ScrubberEnable returns scrubber-enable. scrubber-enable.
+func (o SecurityDosDeviceConfigDynamicSignaturesNetwork) ScrubberEnable() (bool, error) {
+	return flag(o.node, "scrubber-enable")
 }
 
 // SecurityDosDNSNxdomainStat is an object of the kind security/dos/dns-nxdomain-stat.
@@ -4292,6 +9761,278 @@ func (o SecurityDosNetworkWhitelist) Description() (string, error) {
 	return text(o.node, "description")
 }
 
+// Entries returns the parts entries. entries.
+func (o SecurityDosNetworkWhitelist) Entries() (Parts[SecurityDosNetworkWhitelistEntry], error) {
+	return partsOf[SecurityDosNetworkWhitelistEntry](o.node, "entries")
+}
+
+// ExtendedEntries returns the parts extended-entries. extended-entries.
+func (o SecurityDosNetworkWhitelist) ExtendedEntries() (Parts[SecurityDosNetworkWhitelistExtendedEntry], error) {
+	return partsOf[SecurityDosNetworkWhitelistExtendedEntry](o.node, "extended-entries")
+}
+
+// SecurityDosNetworkWhitelistEntryIPProtocol is a word of the method IPProtocol of [SecurityDosNetworkWhitelistEntry]. A device of a later version
+// can give another word.
+type SecurityDosNetworkWhitelistEntryIPProtocol string
+
+// The words that the catalogue has.
+const (
+	SecurityDosNetworkWhitelistEntryIPProtocolAny  SecurityDosNetworkWhitelistEntryIPProtocol = "any"
+	SecurityDosNetworkWhitelistEntryIPProtocolICMP SecurityDosNetworkWhitelistEntryIPProtocol = "icmp"
+	SecurityDosNetworkWhitelistEntryIPProtocolIGMP SecurityDosNetworkWhitelistEntryIPProtocol = "igmp"
+	SecurityDosNetworkWhitelistEntryIPProtocolTCP  SecurityDosNetworkWhitelistEntryIPProtocol = "tcp"
+	SecurityDosNetworkWhitelistEntryIPProtocolUDP  SecurityDosNetworkWhitelistEntryIPProtocol = "udp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosNetworkWhitelistEntryIPProtocol) Known() bool {
+	switch word {
+	case SecurityDosNetworkWhitelistEntryIPProtocolAny, SecurityDosNetworkWhitelistEntryIPProtocolICMP, SecurityDosNetworkWhitelistEntryIPProtocolIGMP, SecurityDosNetworkWhitelistEntryIPProtocolTCP, SecurityDosNetworkWhitelistEntryIPProtocolUDP:
+		return true
+	}
+	return false
+}
+
+// SecurityDosNetworkWhitelistEntry is an object of the kind security/dos/network-whitelist/entries.
+//
+// security/dos/network-whitelist/entries.
+//
+// Kind security/dos/network-whitelist/entries. Access: read.
+type SecurityDosNetworkWhitelistEntry struct{ node }
+
+// KindSecurityDosNetworkWhitelistEntry is the kind of [SecurityDosNetworkWhitelistEntry], for a load.
+const KindSecurityDosNetworkWhitelistEntry = "security/dos/network-whitelist/entries"
+
+// Kind returns security/dos/network-whitelist/entries.
+func (SecurityDosNetworkWhitelistEntry) Kind() string { return KindSecurityDosNetworkWhitelistEntry }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosNetworkWhitelistEntry) Ref() Ref[SecurityDosNetworkWhitelistEntry] {
+	return Ref[SecurityDosNetworkWhitelistEntry]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o SecurityDosNetworkWhitelistEntry) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// IPProtocol returns ip-protocol. ip-protocol. Default: any.
+func (o SecurityDosNetworkWhitelistEntry) IPProtocol() (SecurityDosNetworkWhitelistEntryIPProtocol, error) {
+	return word[SecurityDosNetworkWhitelistEntryIPProtocol](o.node, "ip-protocol")
+}
+
+// MatchIPVersion returns match-ip-version. match-ip-version.
+func (o SecurityDosNetworkWhitelistEntry) MatchIPVersion() (bool, error) {
+	return flag(o.node, "match-ip-version")
+}
+
+// VLANsLink returns the link of [SecurityDosNetworkWhitelistEntry.VLANs] with its state.
+func (o SecurityDosNetworkWhitelistEntry) VLANsLink() Link[Object] {
+	return linkOf[Object](o.node, "vlans")
+}
+
+// VLANs returns vlans. vlans.
+func (o SecurityDosNetworkWhitelistEntry) VLANs() (LinkOrWord[Object], error) {
+	return linkOrWord[Object](o.node, "vlans")
+}
+
+// Destination returns destination. destination.
+func (o SecurityDosNetworkWhitelistEntry) Destination() (SecurityDosNetworkWhitelistEntryDestination, error) {
+	return blockOf[SecurityDosNetworkWhitelistEntryDestination](o.node, "destination")
+}
+
+// Source returns source. source.
+func (o SecurityDosNetworkWhitelistEntry) Source() (SecurityDosNetworkWhitelistEntrySource, error) {
+	return blockOf[SecurityDosNetworkWhitelistEntrySource](o.node, "source")
+}
+
+// SecurityDosNetworkWhitelistEntryDestination is an object of the kind security/dos/network-whitelist/entries/destination.
+//
+// security/dos/network-whitelist/entries/destination.
+//
+// Kind security/dos/network-whitelist/entries/destination. Access: read.
+type SecurityDosNetworkWhitelistEntryDestination struct{ node }
+
+// KindSecurityDosNetworkWhitelistEntryDestination is the kind of [SecurityDosNetworkWhitelistEntryDestination], for a load.
+const KindSecurityDosNetworkWhitelistEntryDestination = "security/dos/network-whitelist/entries/destination"
+
+// Kind returns security/dos/network-whitelist/entries/destination.
+func (SecurityDosNetworkWhitelistEntryDestination) Kind() string {
+	return KindSecurityDosNetworkWhitelistEntryDestination
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosNetworkWhitelistEntryDestination) Ref() Ref[SecurityDosNetworkWhitelistEntryDestination] {
+	return Ref[SecurityDosNetworkWhitelistEntryDestination]{o.NativeKey()}
+}
+
+// Address returns address. address.
+func (o SecurityDosNetworkWhitelistEntryDestination) Address() (model.Network, error) {
+	return network(o.node, "address")
+}
+
+// Port returns port. port.
+func (o SecurityDosNetworkWhitelistEntryDestination) Port() (string, error) {
+	return text(o.node, "port")
+}
+
+// SecurityDosNetworkWhitelistEntrySource is an object of the kind security/dos/network-whitelist/entries/source.
+//
+// security/dos/network-whitelist/entries/source.
+//
+// Kind security/dos/network-whitelist/entries/source. Access: read.
+type SecurityDosNetworkWhitelistEntrySource struct{ node }
+
+// KindSecurityDosNetworkWhitelistEntrySource is the kind of [SecurityDosNetworkWhitelistEntrySource], for a load.
+const KindSecurityDosNetworkWhitelistEntrySource = "security/dos/network-whitelist/entries/source"
+
+// Kind returns security/dos/network-whitelist/entries/source.
+func (SecurityDosNetworkWhitelistEntrySource) Kind() string {
+	return KindSecurityDosNetworkWhitelistEntrySource
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosNetworkWhitelistEntrySource) Ref() Ref[SecurityDosNetworkWhitelistEntrySource] {
+	return Ref[SecurityDosNetworkWhitelistEntrySource]{o.NativeKey()}
+}
+
+// Address returns address. address.
+func (o SecurityDosNetworkWhitelistEntrySource) Address() (model.Network, error) {
+	return network(o.node, "address")
+}
+
+// SecurityDosNetworkWhitelistExtendedEntryIPProtocol is a word of the method IPProtocol of [SecurityDosNetworkWhitelistExtendedEntry]. A device of a later version
+// can give another word.
+type SecurityDosNetworkWhitelistExtendedEntryIPProtocol string
+
+// The words that the catalogue has.
+const (
+	SecurityDosNetworkWhitelistExtendedEntryIPProtocolAny  SecurityDosNetworkWhitelistExtendedEntryIPProtocol = "any"
+	SecurityDosNetworkWhitelistExtendedEntryIPProtocolICMP SecurityDosNetworkWhitelistExtendedEntryIPProtocol = "icmp"
+	SecurityDosNetworkWhitelistExtendedEntryIPProtocolIGMP SecurityDosNetworkWhitelistExtendedEntryIPProtocol = "igmp"
+	SecurityDosNetworkWhitelistExtendedEntryIPProtocolTCP  SecurityDosNetworkWhitelistExtendedEntryIPProtocol = "tcp"
+	SecurityDosNetworkWhitelistExtendedEntryIPProtocolUDP  SecurityDosNetworkWhitelistExtendedEntryIPProtocol = "udp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosNetworkWhitelistExtendedEntryIPProtocol) Known() bool {
+	switch word {
+	case SecurityDosNetworkWhitelistExtendedEntryIPProtocolAny, SecurityDosNetworkWhitelistExtendedEntryIPProtocolICMP, SecurityDosNetworkWhitelistExtendedEntryIPProtocolIGMP, SecurityDosNetworkWhitelistExtendedEntryIPProtocolTCP, SecurityDosNetworkWhitelistExtendedEntryIPProtocolUDP:
+		return true
+	}
+	return false
+}
+
+// SecurityDosNetworkWhitelistExtendedEntry is an object of the kind security/dos/network-whitelist/extended-entries.
+//
+// security/dos/network-whitelist/extended-entries.
+//
+// Kind security/dos/network-whitelist/extended-entries. Access: read.
+type SecurityDosNetworkWhitelistExtendedEntry struct{ node }
+
+// KindSecurityDosNetworkWhitelistExtendedEntry is the kind of [SecurityDosNetworkWhitelistExtendedEntry], for a load.
+const KindSecurityDosNetworkWhitelistExtendedEntry = "security/dos/network-whitelist/extended-entries"
+
+// Kind returns security/dos/network-whitelist/extended-entries.
+func (SecurityDosNetworkWhitelistExtendedEntry) Kind() string {
+	return KindSecurityDosNetworkWhitelistExtendedEntry
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosNetworkWhitelistExtendedEntry) Ref() Ref[SecurityDosNetworkWhitelistExtendedEntry] {
+	return Ref[SecurityDosNetworkWhitelistExtendedEntry]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o SecurityDosNetworkWhitelistExtendedEntry) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// IPProtocol returns ip-protocol. ip-protocol.
+func (o SecurityDosNetworkWhitelistExtendedEntry) IPProtocol() (SecurityDosNetworkWhitelistExtendedEntryIPProtocol, error) {
+	return word[SecurityDosNetworkWhitelistExtendedEntryIPProtocol](o.node, "ip-protocol")
+}
+
+// MatchIPVersion returns match-ip-version. match-ip-version.
+func (o SecurityDosNetworkWhitelistExtendedEntry) MatchIPVersion() (bool, error) {
+	return flag(o.node, "match-ip-version")
+}
+
+// VLANsLink returns the link of [SecurityDosNetworkWhitelistExtendedEntry.VLANs] with its state.
+func (o SecurityDosNetworkWhitelistExtendedEntry) VLANsLink() Link[Object] {
+	return linkOf[Object](o.node, "vlans")
+}
+
+// VLANs returns vlans. vlans.
+func (o SecurityDosNetworkWhitelistExtendedEntry) VLANs() (LinkOrWord[Object], error) {
+	return linkOrWord[Object](o.node, "vlans")
+}
+
+// Destination returns destination. destination.
+func (o SecurityDosNetworkWhitelistExtendedEntry) Destination() (SecurityDosNetworkWhitelistExtendedEntryDestination, error) {
+	return blockOf[SecurityDosNetworkWhitelistExtendedEntryDestination](o.node, "destination")
+}
+
+// Source returns source. source.
+func (o SecurityDosNetworkWhitelistExtendedEntry) Source() (SecurityDosNetworkWhitelistExtendedEntrySource, error) {
+	return blockOf[SecurityDosNetworkWhitelistExtendedEntrySource](o.node, "source")
+}
+
+// SecurityDosNetworkWhitelistExtendedEntryDestination is an object of the kind security/dos/network-whitelist/extended-entries/destination.
+//
+// security/dos/network-whitelist/extended-entries/destination.
+//
+// Kind security/dos/network-whitelist/extended-entries/destination. Access: read.
+type SecurityDosNetworkWhitelistExtendedEntryDestination struct{ node }
+
+// KindSecurityDosNetworkWhitelistExtendedEntryDestination is the kind of [SecurityDosNetworkWhitelistExtendedEntryDestination], for a load.
+const KindSecurityDosNetworkWhitelistExtendedEntryDestination = "security/dos/network-whitelist/extended-entries/destination"
+
+// Kind returns security/dos/network-whitelist/extended-entries/destination.
+func (SecurityDosNetworkWhitelistExtendedEntryDestination) Kind() string {
+	return KindSecurityDosNetworkWhitelistExtendedEntryDestination
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosNetworkWhitelistExtendedEntryDestination) Ref() Ref[SecurityDosNetworkWhitelistExtendedEntryDestination] {
+	return Ref[SecurityDosNetworkWhitelistExtendedEntryDestination]{o.NativeKey()}
+}
+
+// Address returns address. address.
+func (o SecurityDosNetworkWhitelistExtendedEntryDestination) Address() (model.Network, error) {
+	return network(o.node, "address")
+}
+
+// Port returns port. port.
+func (o SecurityDosNetworkWhitelistExtendedEntryDestination) Port() (string, error) {
+	return text(o.node, "port")
+}
+
+// SecurityDosNetworkWhitelistExtendedEntrySource is an object of the kind security/dos/network-whitelist/extended-entries/source.
+//
+// security/dos/network-whitelist/extended-entries/source.
+//
+// Kind security/dos/network-whitelist/extended-entries/source. Access: read.
+type SecurityDosNetworkWhitelistExtendedEntrySource struct{ node }
+
+// KindSecurityDosNetworkWhitelistExtendedEntrySource is the kind of [SecurityDosNetworkWhitelistExtendedEntrySource], for a load.
+const KindSecurityDosNetworkWhitelistExtendedEntrySource = "security/dos/network-whitelist/extended-entries/source"
+
+// Kind returns security/dos/network-whitelist/extended-entries/source.
+func (SecurityDosNetworkWhitelistExtendedEntrySource) Kind() string {
+	return KindSecurityDosNetworkWhitelistExtendedEntrySource
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosNetworkWhitelistExtendedEntrySource) Ref() Ref[SecurityDosNetworkWhitelistExtendedEntrySource] {
+	return Ref[SecurityDosNetworkWhitelistExtendedEntrySource]{o.NativeKey()}
+}
+
+// Address returns address. address.
+func (o SecurityDosNetworkWhitelistExtendedEntrySource) Address() (model.Network, error) {
+	return network(o.node, "address")
+}
+
 // SecurityDosProfileThresholdSensitivity is a word of the method ThresholdSensitivity of [SecurityDosProfile]. A device of a later version
 // can give another word.
 type SecurityDosProfileThresholdSensitivity string
@@ -4490,6 +10231,1416 @@ func (o SecurityDosProfileApplication) ScrubbingEnable() (bool, error) {
 	return flag(o.node, "scrubbing-enable")
 }
 
+// BotDefense returns bot-defense. bot-defense.
+func (o SecurityDosProfileApplication) BotDefense() (SecurityDosProfileApplicationBotDefense, error) {
+	return blockOf[SecurityDosProfileApplicationBotDefense](o.node, "bot-defense")
+}
+
+// BotSignatures returns bot-signatures. bot-signatures.
+func (o SecurityDosProfileApplication) BotSignatures() (SecurityDosProfileApplicationBotSignatures, error) {
+	return blockOf[SecurityDosProfileApplicationBotSignatures](o.node, "bot-signatures")
+}
+
+// CaptchaResponse returns captcha-response. captcha-response.
+func (o SecurityDosProfileApplication) CaptchaResponse() (SecurityDosProfileApplicationCaptchaResponse, error) {
+	return blockOf[SecurityDosProfileApplicationCaptchaResponse](o.node, "captcha-response")
+}
+
+// HeavyURLs returns heavy-urls. heavy-urls.
+func (o SecurityDosProfileApplication) HeavyURLs() (SecurityDosProfileApplicationHeavyURLs, error) {
+	return blockOf[SecurityDosProfileApplicationHeavyURLs](o.node, "heavy-urls")
+}
+
+// StressBased returns stress-based. stress-based.
+func (o SecurityDosProfileApplication) StressBased() (SecurityDosProfileApplicationStressBased, error) {
+	return blockOf[SecurityDosProfileApplicationStressBased](o.node, "stress-based")
+}
+
+// TCPDump returns tcp-dump. tcp-dump.
+func (o SecurityDosProfileApplication) TCPDump() (SecurityDosProfileApplicationTCPDump, error) {
+	return blockOf[SecurityDosProfileApplicationTCPDump](o.node, "tcp-dump")
+}
+
+// TpsBased returns tps-based. tps-based.
+func (o SecurityDosProfileApplication) TpsBased() (SecurityDosProfileApplicationTpsBased, error) {
+	return blockOf[SecurityDosProfileApplicationTpsBased](o.node, "tps-based")
+}
+
+// Geolocations returns the parts geolocations. geolocations.
+func (o SecurityDosProfileApplication) Geolocations() (Parts[SecurityDosProfileApplicationGeolocation], error) {
+	return partsOf[SecurityDosProfileApplicationGeolocation](o.node, "geolocations")
+}
+
+// IPWhitelist returns the parts ip-whitelist. ip-whitelist.
+func (o SecurityDosProfileApplication) IPWhitelist() (Parts[SecurityDosProfileApplicationIPWhitelist], error) {
+	return partsOf[SecurityDosProfileApplicationIPWhitelist](o.node, "ip-whitelist")
+}
+
+// SecurityDosProfileApplicationBotDefenseCrossDomainRequests is a word of the method CrossDomainRequests of [SecurityDosProfileApplicationBotDefense]. A device of a later version
+// can give another word.
+type SecurityDosProfileApplicationBotDefenseCrossDomainRequests string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileApplicationBotDefenseCrossDomainRequestsAllowAll            SecurityDosProfileApplicationBotDefenseCrossDomainRequests = "allow-all"
+	SecurityDosProfileApplicationBotDefenseCrossDomainRequestsValidateBulk        SecurityDosProfileApplicationBotDefenseCrossDomainRequests = "validate-bulk"
+	SecurityDosProfileApplicationBotDefenseCrossDomainRequestsValidateUponRequest SecurityDosProfileApplicationBotDefenseCrossDomainRequests = "validate-upon-request"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileApplicationBotDefenseCrossDomainRequests) Known() bool {
+	switch word {
+	case SecurityDosProfileApplicationBotDefenseCrossDomainRequestsAllowAll, SecurityDosProfileApplicationBotDefenseCrossDomainRequestsValidateBulk, SecurityDosProfileApplicationBotDefenseCrossDomainRequestsValidateUponRequest:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileApplicationBotDefenseMode is a word of the method Mode of [SecurityDosProfileApplicationBotDefense]. A device of a later version
+// can give another word.
+type SecurityDosProfileApplicationBotDefenseMode string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileApplicationBotDefenseModeAlways        SecurityDosProfileApplicationBotDefenseMode = "always"
+	SecurityDosProfileApplicationBotDefenseModeDisabled      SecurityDosProfileApplicationBotDefenseMode = "disabled"
+	SecurityDosProfileApplicationBotDefenseModeDuringAttacks SecurityDosProfileApplicationBotDefenseMode = "during-attacks"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileApplicationBotDefenseMode) Known() bool {
+	switch word {
+	case SecurityDosProfileApplicationBotDefenseModeAlways, SecurityDosProfileApplicationBotDefenseModeDisabled, SecurityDosProfileApplicationBotDefenseModeDuringAttacks:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileApplicationBotDefense is an object of the kind security/dos/profile/application/bot-defense.
+//
+// security/dos/profile/application/bot-defense.
+//
+// Kind security/dos/profile/application/bot-defense. Access: read.
+type SecurityDosProfileApplicationBotDefense struct{ node }
+
+// KindSecurityDosProfileApplicationBotDefense is the kind of [SecurityDosProfileApplicationBotDefense], for a load.
+const KindSecurityDosProfileApplicationBotDefense = "security/dos/profile/application/bot-defense"
+
+// Kind returns security/dos/profile/application/bot-defense.
+func (SecurityDosProfileApplicationBotDefense) Kind() string {
+	return KindSecurityDosProfileApplicationBotDefense
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosProfileApplicationBotDefense) Ref() Ref[SecurityDosProfileApplicationBotDefense] {
+	return Ref[SecurityDosProfileApplicationBotDefense]{o.NativeKey()}
+}
+
+// BrowserLegitCaptcha returns browser-legit-captcha. browser-legit-captcha. Default: enabled.
+func (o SecurityDosProfileApplicationBotDefense) BrowserLegitCaptcha() (bool, error) {
+	return flag(o.node, "browser-legit-captcha")
+}
+
+// BrowserLegitEnabled returns browser-legit-enabled. browser-legit-enabled. Default: enabled.
+func (o SecurityDosProfileApplicationBotDefense) BrowserLegitEnabled() (bool, error) {
+	return flag(o.node, "browser-legit-enabled")
+}
+
+// CrossDomainRequests returns cross-domain-requests. cross-domain-requests. Default: allow-all.
+func (o SecurityDosProfileApplicationBotDefense) CrossDomainRequests() (SecurityDosProfileApplicationBotDefenseCrossDomainRequests, error) {
+	return word[SecurityDosProfileApplicationBotDefenseCrossDomainRequests](o.node, "cross-domain-requests")
+}
+
+// ExternalDomains returns external-domains. external-domains.
+func (o SecurityDosProfileApplicationBotDefense) ExternalDomains() ([]string, error) {
+	return list(o.node, "external-domains", asWord[string])
+}
+
+// GracePeriod returns grace-period. grace-period. Default: 300.
+func (o SecurityDosProfileApplicationBotDefense) GracePeriod() (int64, error) {
+	return integer(o.node, "grace-period")
+}
+
+// Mode returns mode. mode. Default: disabled.
+func (o SecurityDosProfileApplicationBotDefense) Mode() (SecurityDosProfileApplicationBotDefenseMode, error) {
+	return word[SecurityDosProfileApplicationBotDefenseMode](o.node, "mode")
+}
+
+// SiteDomains returns site-domains. site-domains.
+func (o SecurityDosProfileApplicationBotDefense) SiteDomains() ([]string, error) {
+	return list(o.node, "site-domains", asWord[string])
+}
+
+// URLWhitelist returns url-whitelist. url-whitelist.
+func (o SecurityDosProfileApplicationBotDefense) URLWhitelist() ([]string, error) {
+	return list(o.node, "url-whitelist", asWord[string])
+}
+
+// CollectStats returns collect-stats. collect-stats.
+func (o SecurityDosProfileApplicationBotDefense) CollectStats() (bool, error) {
+	return flag(o.node, "collect-stats")
+}
+
+// SecurityDosProfileApplicationBotSignatures is an object of the kind security/dos/profile/application/bot-signatures.
+//
+// security/dos/profile/application/bot-signatures.
+//
+// Kind security/dos/profile/application/bot-signatures. Access: read.
+type SecurityDosProfileApplicationBotSignatures struct{ node }
+
+// KindSecurityDosProfileApplicationBotSignatures is the kind of [SecurityDosProfileApplicationBotSignatures], for a load.
+const KindSecurityDosProfileApplicationBotSignatures = "security/dos/profile/application/bot-signatures"
+
+// Kind returns security/dos/profile/application/bot-signatures.
+func (SecurityDosProfileApplicationBotSignatures) Kind() string {
+	return KindSecurityDosProfileApplicationBotSignatures
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosProfileApplicationBotSignatures) Ref() Ref[SecurityDosProfileApplicationBotSignatures] {
+	return Ref[SecurityDosProfileApplicationBotSignatures]{o.NativeKey()}
+}
+
+// Check returns check. check. Default: disabled.
+func (o SecurityDosProfileApplicationBotSignatures) Check() (bool, error) {
+	return flag(o.node, "check")
+}
+
+// Categories returns categories. categories.
+func (o SecurityDosProfileApplicationBotSignatures) Categories() (SecurityDosProfileApplicationBotSignaturesCategories, error) {
+	return blockOf[SecurityDosProfileApplicationBotSignaturesCategories](o.node, "categories")
+}
+
+// DisabledSignatures returns the parts disabled-signatures. disabled-signatures.
+func (o SecurityDosProfileApplicationBotSignatures) DisabledSignatures() (Parts[SecurityDosProfileApplicationBotSignaturesDisabledSignature], error) {
+	return partsOf[SecurityDosProfileApplicationBotSignaturesDisabledSignature](o.node, "disabled-signatures")
+}
+
+// SecurityDosProfileApplicationBotSignaturesCategoriesAction is a word of the method Action of [SecurityDosProfileApplicationBotSignaturesCategories]. A device of a later version
+// can give another word.
+type SecurityDosProfileApplicationBotSignaturesCategoriesAction string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileApplicationBotSignaturesCategoriesActionBlock  SecurityDosProfileApplicationBotSignaturesCategoriesAction = "block"
+	SecurityDosProfileApplicationBotSignaturesCategoriesActionReport SecurityDosProfileApplicationBotSignaturesCategoriesAction = "report"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileApplicationBotSignaturesCategoriesAction) Known() bool {
+	switch word {
+	case SecurityDosProfileApplicationBotSignaturesCategoriesActionBlock, SecurityDosProfileApplicationBotSignaturesCategoriesActionReport:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileApplicationBotSignaturesCategories is an object of the kind security/dos/profile/application/bot-signatures/categories.
+//
+// security/dos/profile/application/bot-signatures/categories.
+//
+// Kind security/dos/profile/application/bot-signatures/categories. Access: read.
+type SecurityDosProfileApplicationBotSignaturesCategories struct{ node }
+
+// KindSecurityDosProfileApplicationBotSignaturesCategories is the kind of [SecurityDosProfileApplicationBotSignaturesCategories], for a load.
+const KindSecurityDosProfileApplicationBotSignaturesCategories = "security/dos/profile/application/bot-signatures/categories"
+
+// Kind returns security/dos/profile/application/bot-signatures/categories.
+func (SecurityDosProfileApplicationBotSignaturesCategories) Kind() string {
+	return KindSecurityDosProfileApplicationBotSignaturesCategories
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosProfileApplicationBotSignaturesCategories) Ref() Ref[SecurityDosProfileApplicationBotSignaturesCategories] {
+	return Ref[SecurityDosProfileApplicationBotSignaturesCategories]{o.NativeKey()}
+}
+
+// Action returns action. action. Default: none.
+func (o SecurityDosProfileApplicationBotSignaturesCategories) Action() ([]SecurityDosProfileApplicationBotSignaturesCategoriesAction, error) {
+	return list(o.node, "action", asWord[SecurityDosProfileApplicationBotSignaturesCategoriesAction])
+}
+
+// AppServiceLink returns the link of [SecurityDosProfileApplicationBotSignaturesCategories.AppService] with its state.
+func (o SecurityDosProfileApplicationBotSignaturesCategories) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityDosProfileApplicationBotSignaturesCategories) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// SecurityDosProfileApplicationBotSignaturesDisabledSignature is an object of the kind security/dos/profile/application/bot-signatures/disabled-signatures.
+//
+// security/dos/profile/application/bot-signatures/disabled-signatures.
+//
+// Kind security/dos/profile/application/bot-signatures/disabled-signatures. Access: read.
+type SecurityDosProfileApplicationBotSignaturesDisabledSignature struct{ node }
+
+// KindSecurityDosProfileApplicationBotSignaturesDisabledSignature is the kind of [SecurityDosProfileApplicationBotSignaturesDisabledSignature], for a load.
+const KindSecurityDosProfileApplicationBotSignaturesDisabledSignature = "security/dos/profile/application/bot-signatures/disabled-signatures"
+
+// Kind returns security/dos/profile/application/bot-signatures/disabled-signatures.
+func (SecurityDosProfileApplicationBotSignaturesDisabledSignature) Kind() string {
+	return KindSecurityDosProfileApplicationBotSignaturesDisabledSignature
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosProfileApplicationBotSignaturesDisabledSignature) Ref() Ref[SecurityDosProfileApplicationBotSignaturesDisabledSignature] {
+	return Ref[SecurityDosProfileApplicationBotSignaturesDisabledSignature]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityDosProfileApplicationBotSignaturesDisabledSignature.AppService] with its state.
+func (o SecurityDosProfileApplicationBotSignaturesDisabledSignature) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityDosProfileApplicationBotSignaturesDisabledSignature) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// SecurityDosProfileApplicationCaptchaResponse is an object of the kind security/dos/profile/application/captcha-response.
+//
+// security/dos/profile/application/captcha-response.
+//
+// Kind security/dos/profile/application/captcha-response. Access: read.
+type SecurityDosProfileApplicationCaptchaResponse struct{ node }
+
+// KindSecurityDosProfileApplicationCaptchaResponse is the kind of [SecurityDosProfileApplicationCaptchaResponse], for a load.
+const KindSecurityDosProfileApplicationCaptchaResponse = "security/dos/profile/application/captcha-response"
+
+// Kind returns security/dos/profile/application/captcha-response.
+func (SecurityDosProfileApplicationCaptchaResponse) Kind() string {
+	return KindSecurityDosProfileApplicationCaptchaResponse
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosProfileApplicationCaptchaResponse) Ref() Ref[SecurityDosProfileApplicationCaptchaResponse] {
+	return Ref[SecurityDosProfileApplicationCaptchaResponse]{o.NativeKey()}
+}
+
+// Failure returns failure. failure.
+func (o SecurityDosProfileApplicationCaptchaResponse) Failure() (SecurityDosProfileApplicationCaptchaResponseFailure, error) {
+	return blockOf[SecurityDosProfileApplicationCaptchaResponseFailure](o.node, "failure")
+}
+
+// First returns first. first.
+func (o SecurityDosProfileApplicationCaptchaResponse) First() (SecurityDosProfileApplicationCaptchaResponseFirst, error) {
+	return blockOf[SecurityDosProfileApplicationCaptchaResponseFirst](o.node, "first")
+}
+
+// SecurityDosProfileApplicationCaptchaResponseFailureType is a word of the method Type of [SecurityDosProfileApplicationCaptchaResponseFailure]. A device of a later version
+// can give another word.
+type SecurityDosProfileApplicationCaptchaResponseFailureType string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileApplicationCaptchaResponseFailureTypeCustom  SecurityDosProfileApplicationCaptchaResponseFailureType = "custom"
+	SecurityDosProfileApplicationCaptchaResponseFailureTypeDefault SecurityDosProfileApplicationCaptchaResponseFailureType = "default"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileApplicationCaptchaResponseFailureType) Known() bool {
+	switch word {
+	case SecurityDosProfileApplicationCaptchaResponseFailureTypeCustom, SecurityDosProfileApplicationCaptchaResponseFailureTypeDefault:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileApplicationCaptchaResponseFailure is an object of the kind security/dos/profile/application/captcha-response/failure.
+//
+// security/dos/profile/application/captcha-response/failure.
+//
+// Kind security/dos/profile/application/captcha-response/failure. Access: read.
+type SecurityDosProfileApplicationCaptchaResponseFailure struct{ node }
+
+// KindSecurityDosProfileApplicationCaptchaResponseFailure is the kind of [SecurityDosProfileApplicationCaptchaResponseFailure], for a load.
+const KindSecurityDosProfileApplicationCaptchaResponseFailure = "security/dos/profile/application/captcha-response/failure"
+
+// Kind returns security/dos/profile/application/captcha-response/failure.
+func (SecurityDosProfileApplicationCaptchaResponseFailure) Kind() string {
+	return KindSecurityDosProfileApplicationCaptchaResponseFailure
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosProfileApplicationCaptchaResponseFailure) Ref() Ref[SecurityDosProfileApplicationCaptchaResponseFailure] {
+	return Ref[SecurityDosProfileApplicationCaptchaResponseFailure]{o.NativeKey()}
+}
+
+// Body returns body. body.
+func (o SecurityDosProfileApplicationCaptchaResponseFailure) Body() (string, error) {
+	return text(o.node, "body")
+}
+
+// Type returns type. type. Default: default.
+func (o SecurityDosProfileApplicationCaptchaResponseFailure) Type() (SecurityDosProfileApplicationCaptchaResponseFailureType, error) {
+	return word[SecurityDosProfileApplicationCaptchaResponseFailureType](o.node, "type")
+}
+
+// SecurityDosProfileApplicationCaptchaResponseFirstType is a word of the method Type of [SecurityDosProfileApplicationCaptchaResponseFirst]. A device of a later version
+// can give another word.
+type SecurityDosProfileApplicationCaptchaResponseFirstType string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileApplicationCaptchaResponseFirstTypeCustom  SecurityDosProfileApplicationCaptchaResponseFirstType = "custom"
+	SecurityDosProfileApplicationCaptchaResponseFirstTypeDefault SecurityDosProfileApplicationCaptchaResponseFirstType = "default"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileApplicationCaptchaResponseFirstType) Known() bool {
+	switch word {
+	case SecurityDosProfileApplicationCaptchaResponseFirstTypeCustom, SecurityDosProfileApplicationCaptchaResponseFirstTypeDefault:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileApplicationCaptchaResponseFirst is an object of the kind security/dos/profile/application/captcha-response/first.
+//
+// security/dos/profile/application/captcha-response/first.
+//
+// Kind security/dos/profile/application/captcha-response/first. Access: read.
+type SecurityDosProfileApplicationCaptchaResponseFirst struct{ node }
+
+// KindSecurityDosProfileApplicationCaptchaResponseFirst is the kind of [SecurityDosProfileApplicationCaptchaResponseFirst], for a load.
+const KindSecurityDosProfileApplicationCaptchaResponseFirst = "security/dos/profile/application/captcha-response/first"
+
+// Kind returns security/dos/profile/application/captcha-response/first.
+func (SecurityDosProfileApplicationCaptchaResponseFirst) Kind() string {
+	return KindSecurityDosProfileApplicationCaptchaResponseFirst
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosProfileApplicationCaptchaResponseFirst) Ref() Ref[SecurityDosProfileApplicationCaptchaResponseFirst] {
+	return Ref[SecurityDosProfileApplicationCaptchaResponseFirst]{o.NativeKey()}
+}
+
+// Body returns body. body.
+func (o SecurityDosProfileApplicationCaptchaResponseFirst) Body() (string, error) {
+	return text(o.node, "body")
+}
+
+// Type returns type. type. Default: default.
+func (o SecurityDosProfileApplicationCaptchaResponseFirst) Type() (SecurityDosProfileApplicationCaptchaResponseFirstType, error) {
+	return word[SecurityDosProfileApplicationCaptchaResponseFirstType](o.node, "type")
+}
+
+// SecurityDosProfileApplicationGeolocation is an object of the kind security/dos/profile/application/geolocations.
+//
+// security/dos/profile/application/geolocations.
+//
+// Kind security/dos/profile/application/geolocations. Access: read.
+type SecurityDosProfileApplicationGeolocation struct{ node }
+
+// KindSecurityDosProfileApplicationGeolocation is the kind of [SecurityDosProfileApplicationGeolocation], for a load.
+const KindSecurityDosProfileApplicationGeolocation = "security/dos/profile/application/geolocations"
+
+// Kind returns security/dos/profile/application/geolocations.
+func (SecurityDosProfileApplicationGeolocation) Kind() string {
+	return KindSecurityDosProfileApplicationGeolocation
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosProfileApplicationGeolocation) Ref() Ref[SecurityDosProfileApplicationGeolocation] {
+	return Ref[SecurityDosProfileApplicationGeolocation]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityDosProfileApplicationGeolocation.AppService] with its state.
+func (o SecurityDosProfileApplicationGeolocation) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityDosProfileApplicationGeolocation) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// BlackListed returns black-listed. black-listed. Default: false.
+func (o SecurityDosProfileApplicationGeolocation) BlackListed() (bool, error) {
+	return flag(o.node, "black-listed")
+}
+
+// WhiteListed returns white-listed. white-listed. Default: false.
+func (o SecurityDosProfileApplicationGeolocation) WhiteListed() (bool, error) {
+	return flag(o.node, "white-listed")
+}
+
+// SecurityDosProfileApplicationHeavyURLs is an object of the kind security/dos/profile/application/heavy-urls.
+//
+// security/dos/profile/application/heavy-urls.
+//
+// Kind security/dos/profile/application/heavy-urls. Access: read.
+type SecurityDosProfileApplicationHeavyURLs struct{ node }
+
+// KindSecurityDosProfileApplicationHeavyURLs is the kind of [SecurityDosProfileApplicationHeavyURLs], for a load.
+const KindSecurityDosProfileApplicationHeavyURLs = "security/dos/profile/application/heavy-urls"
+
+// Kind returns security/dos/profile/application/heavy-urls.
+func (SecurityDosProfileApplicationHeavyURLs) Kind() string {
+	return KindSecurityDosProfileApplicationHeavyURLs
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosProfileApplicationHeavyURLs) Ref() Ref[SecurityDosProfileApplicationHeavyURLs] {
+	return Ref[SecurityDosProfileApplicationHeavyURLs]{o.NativeKey()}
+}
+
+// AutomaticDetection returns automatic-detection. automatic-detection. Default: enabled.
+func (o SecurityDosProfileApplicationHeavyURLs) AutomaticDetection() (bool, error) {
+	return flag(o.node, "automatic-detection")
+}
+
+// Exclude returns exclude. exclude.
+func (o SecurityDosProfileApplicationHeavyURLs) Exclude() ([]string, error) {
+	return list(o.node, "exclude", asWord[string])
+}
+
+// Include returns include. include.
+func (o SecurityDosProfileApplicationHeavyURLs) Include() ([]string, error) {
+	return list(o.node, "include", asWord[string])
+}
+
+// LatencyThreshold returns latency-threshold. latency-threshold. Default: 1000.
+func (o SecurityDosProfileApplicationHeavyURLs) LatencyThreshold() (int64, error) {
+	return integer(o.node, "latency-threshold")
+}
+
+// Protection returns protection. protection. Default: enabled.
+func (o SecurityDosProfileApplicationHeavyURLs) Protection() (bool, error) {
+	return flag(o.node, "protection")
+}
+
+// IncludeList returns the parts include-list. include-list.
+func (o SecurityDosProfileApplicationHeavyURLs) IncludeList() (Parts[SecurityDosProfileApplicationHeavyURLsIncludeList], error) {
+	return partsOf[SecurityDosProfileApplicationHeavyURLsIncludeList](o.node, "include-list")
+}
+
+// SecurityDosProfileApplicationHeavyURLsIncludeList is an object of the kind security/dos/profile/application/heavy-urls/include-list.
+//
+// security/dos/profile/application/heavy-urls/include-list.
+//
+// Kind security/dos/profile/application/heavy-urls/include-list. Access: read.
+type SecurityDosProfileApplicationHeavyURLsIncludeList struct{ node }
+
+// KindSecurityDosProfileApplicationHeavyURLsIncludeList is the kind of [SecurityDosProfileApplicationHeavyURLsIncludeList], for a load.
+const KindSecurityDosProfileApplicationHeavyURLsIncludeList = "security/dos/profile/application/heavy-urls/include-list"
+
+// Kind returns security/dos/profile/application/heavy-urls/include-list.
+func (SecurityDosProfileApplicationHeavyURLsIncludeList) Kind() string {
+	return KindSecurityDosProfileApplicationHeavyURLsIncludeList
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosProfileApplicationHeavyURLsIncludeList) Ref() Ref[SecurityDosProfileApplicationHeavyURLsIncludeList] {
+	return Ref[SecurityDosProfileApplicationHeavyURLsIncludeList]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityDosProfileApplicationHeavyURLsIncludeList.AppService] with its state.
+func (o SecurityDosProfileApplicationHeavyURLsIncludeList) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityDosProfileApplicationHeavyURLsIncludeList) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Threshold returns threshold. threshold. Default: 0.
+func (o SecurityDosProfileApplicationHeavyURLsIncludeList) Threshold() (string, error) {
+	return text(o.node, "threshold")
+}
+
+// URL returns url. url.
+func (o SecurityDosProfileApplicationHeavyURLsIncludeList) URL() (string, error) {
+	return text(o.node, "url")
+}
+
+// SecurityDosProfileApplicationIPWhitelist is an object of the kind security/dos/profile/application/ip-whitelist.
+//
+// security/dos/profile/application/ip-whitelist.
+//
+// Kind security/dos/profile/application/ip-whitelist. Access: read.
+type SecurityDosProfileApplicationIPWhitelist struct{ node }
+
+// KindSecurityDosProfileApplicationIPWhitelist is the kind of [SecurityDosProfileApplicationIPWhitelist], for a load.
+const KindSecurityDosProfileApplicationIPWhitelist = "security/dos/profile/application/ip-whitelist"
+
+// Kind returns security/dos/profile/application/ip-whitelist.
+func (SecurityDosProfileApplicationIPWhitelist) Kind() string {
+	return KindSecurityDosProfileApplicationIPWhitelist
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosProfileApplicationIPWhitelist) Ref() Ref[SecurityDosProfileApplicationIPWhitelist] {
+	return Ref[SecurityDosProfileApplicationIPWhitelist]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityDosProfileApplicationIPWhitelist.AppService] with its state.
+func (o SecurityDosProfileApplicationIPWhitelist) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityDosProfileApplicationIPWhitelist) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// SecurityDosProfileApplicationStressBasedDeviceRequestBlockingMode is a word of the method DeviceRequestBlockingMode of [SecurityDosProfileApplicationStressBased]. A device of a later version
+// can give another word.
+type SecurityDosProfileApplicationStressBasedDeviceRequestBlockingMode string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileApplicationStressBasedDeviceRequestBlockingModeBlockAll  SecurityDosProfileApplicationStressBasedDeviceRequestBlockingMode = "block-all"
+	SecurityDosProfileApplicationStressBasedDeviceRequestBlockingModeRateLimit SecurityDosProfileApplicationStressBasedDeviceRequestBlockingMode = "rate-limit"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileApplicationStressBasedDeviceRequestBlockingMode) Known() bool {
+	switch word {
+	case SecurityDosProfileApplicationStressBasedDeviceRequestBlockingModeBlockAll, SecurityDosProfileApplicationStressBasedDeviceRequestBlockingModeRateLimit:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileApplicationStressBasedGeoRequestBlockingMode is a word of the method GeoRequestBlockingMode of [SecurityDosProfileApplicationStressBased]. A device of a later version
+// can give another word.
+type SecurityDosProfileApplicationStressBasedGeoRequestBlockingMode string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileApplicationStressBasedGeoRequestBlockingModeBlockAll  SecurityDosProfileApplicationStressBasedGeoRequestBlockingMode = "block-all"
+	SecurityDosProfileApplicationStressBasedGeoRequestBlockingModeRateLimit SecurityDosProfileApplicationStressBasedGeoRequestBlockingMode = "rate-limit"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileApplicationStressBasedGeoRequestBlockingMode) Known() bool {
+	switch word {
+	case SecurityDosProfileApplicationStressBasedGeoRequestBlockingModeBlockAll, SecurityDosProfileApplicationStressBasedGeoRequestBlockingModeRateLimit:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileApplicationStressBasedIPRequestBlockingMode is a word of the method IPRequestBlockingMode of [SecurityDosProfileApplicationStressBased]. A device of a later version
+// can give another word.
+type SecurityDosProfileApplicationStressBasedIPRequestBlockingMode string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileApplicationStressBasedIPRequestBlockingModeBlockAll  SecurityDosProfileApplicationStressBasedIPRequestBlockingMode = "block-all"
+	SecurityDosProfileApplicationStressBasedIPRequestBlockingModeRateLimit SecurityDosProfileApplicationStressBasedIPRequestBlockingMode = "rate-limit"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileApplicationStressBasedIPRequestBlockingMode) Known() bool {
+	switch word {
+	case SecurityDosProfileApplicationStressBasedIPRequestBlockingModeBlockAll, SecurityDosProfileApplicationStressBasedIPRequestBlockingModeRateLimit:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileApplicationStressBasedMode is a word of the method Mode of [SecurityDosProfileApplicationStressBased]. A device of a later version
+// can give another word.
+type SecurityDosProfileApplicationStressBasedMode string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileApplicationStressBasedModeOff         SecurityDosProfileApplicationStressBasedMode = "off"
+	SecurityDosProfileApplicationStressBasedModeTransparent SecurityDosProfileApplicationStressBasedMode = "transparent"
+	SecurityDosProfileApplicationStressBasedModeBlocking    SecurityDosProfileApplicationStressBasedMode = "blocking"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileApplicationStressBasedMode) Known() bool {
+	switch word {
+	case SecurityDosProfileApplicationStressBasedModeOff, SecurityDosProfileApplicationStressBasedModeTransparent, SecurityDosProfileApplicationStressBasedModeBlocking:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileApplicationStressBasedThresholdsMode is a word of the method ThresholdsMode of [SecurityDosProfileApplicationStressBased]. A device of a later version
+// can give another word.
+type SecurityDosProfileApplicationStressBasedThresholdsMode string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileApplicationStressBasedThresholdsModeManual    SecurityDosProfileApplicationStressBasedThresholdsMode = "manual"
+	SecurityDosProfileApplicationStressBasedThresholdsModeAutomatic SecurityDosProfileApplicationStressBasedThresholdsMode = "automatic"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileApplicationStressBasedThresholdsMode) Known() bool {
+	switch word {
+	case SecurityDosProfileApplicationStressBasedThresholdsModeManual, SecurityDosProfileApplicationStressBasedThresholdsModeAutomatic:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileApplicationStressBased is an object of the kind security/dos/profile/application/stress-based.
+//
+// security/dos/profile/application/stress-based.
+//
+// Kind security/dos/profile/application/stress-based. Access: read.
+type SecurityDosProfileApplicationStressBased struct{ node }
+
+// KindSecurityDosProfileApplicationStressBased is the kind of [SecurityDosProfileApplicationStressBased], for a load.
+const KindSecurityDosProfileApplicationStressBased = "security/dos/profile/application/stress-based"
+
+// Kind returns security/dos/profile/application/stress-based.
+func (SecurityDosProfileApplicationStressBased) Kind() string {
+	return KindSecurityDosProfileApplicationStressBased
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosProfileApplicationStressBased) Ref() Ref[SecurityDosProfileApplicationStressBased] {
+	return Ref[SecurityDosProfileApplicationStressBased]{o.NativeKey()}
+}
+
+// DeEscalationPeriod returns de-escalation-period. de-escalation-period. Default: 7200.
+func (o SecurityDosProfileApplicationStressBased) DeEscalationPeriod() (int64, error) {
+	return integer(o.node, "de-escalation-period")
+}
+
+// DeviceCaptchaChallenge returns device-captcha-challenge. device-captcha-challenge. Default: disabled.
+func (o SecurityDosProfileApplicationStressBased) DeviceCaptchaChallenge() (bool, error) {
+	return flag(o.node, "device-captcha-challenge")
+}
+
+// DeviceClientSideDefense returns device-client-side-defense. device-client-side-defense. Default: disabled.
+func (o SecurityDosProfileApplicationStressBased) DeviceClientSideDefense() (bool, error) {
+	return flag(o.node, "device-client-side-defense")
+}
+
+// DeviceMaximumAutoTps returns device-maximum-auto-tps. device-maximum-auto-tps. Default: 5000.
+func (o SecurityDosProfileApplicationStressBased) DeviceMaximumAutoTps() (int64, error) {
+	return integer(o.node, "device-maximum-auto-tps")
+}
+
+// DeviceMaximumTps returns device-maximum-tps. device-maximum-tps. Default: 200.
+func (o SecurityDosProfileApplicationStressBased) DeviceMaximumTps() (int64, error) {
+	return integer(o.node, "device-maximum-tps")
+}
+
+// DeviceMinimumAutoTps returns device-minimum-auto-tps. device-minimum-auto-tps. Default: 5.
+func (o SecurityDosProfileApplicationStressBased) DeviceMinimumAutoTps() (int64, error) {
+	return integer(o.node, "device-minimum-auto-tps")
+}
+
+// DeviceMinimumTps returns device-minimum-tps. device-minimum-tps. Default: 40.
+func (o SecurityDosProfileApplicationStressBased) DeviceMinimumTps() (int64, error) {
+	return integer(o.node, "device-minimum-tps")
+}
+
+// DeviceRateLimiting returns device-rate-limiting. device-rate-limiting. Default: disabled.
+func (o SecurityDosProfileApplicationStressBased) DeviceRateLimiting() (bool, error) {
+	return flag(o.node, "device-rate-limiting")
+}
+
+// DeviceRequestBlockingMode returns device-request-blocking-mode. device-request-blocking-mode. Default: rate-limit.
+func (o SecurityDosProfileApplicationStressBased) DeviceRequestBlockingMode() (SecurityDosProfileApplicationStressBasedDeviceRequestBlockingMode, error) {
+	return word[SecurityDosProfileApplicationStressBasedDeviceRequestBlockingMode](o.node, "device-request-blocking-mode")
+}
+
+// DeviceTpsIncreaseRate returns device-tps-increase-rate. device-tps-increase-rate. Default: 500.
+func (o SecurityDosProfileApplicationStressBased) DeviceTpsIncreaseRate() (int64, error) {
+	return integer(o.node, "device-tps-increase-rate")
+}
+
+// EscalationPeriod returns escalation-period. escalation-period. Default: 120.
+func (o SecurityDosProfileApplicationStressBased) EscalationPeriod() (int64, error) {
+	return integer(o.node, "escalation-period")
+}
+
+// GeoCaptchaChallenge returns geo-captcha-challenge. geo-captcha-challenge. Default: disabled.
+func (o SecurityDosProfileApplicationStressBased) GeoCaptchaChallenge() (bool, error) {
+	return flag(o.node, "geo-captcha-challenge")
+}
+
+// GeoClientSideDefense returns geo-client-side-defense. geo-client-side-defense. Default: disabled.
+func (o SecurityDosProfileApplicationStressBased) GeoClientSideDefense() (bool, error) {
+	return flag(o.node, "geo-client-side-defense")
+}
+
+// GeoMaximumAutoTps returns geo-maximum-auto-tps. geo-maximum-auto-tps. Default: 20000.
+func (o SecurityDosProfileApplicationStressBased) GeoMaximumAutoTps() (int64, error) {
+	return integer(o.node, "geo-maximum-auto-tps")
+}
+
+// GeoMinimumAutoTps returns geo-minimum-auto-tps. geo-minimum-auto-tps. Default: 50.
+func (o SecurityDosProfileApplicationStressBased) GeoMinimumAutoTps() (int64, error) {
+	return integer(o.node, "geo-minimum-auto-tps")
+}
+
+// GeoMinimumShare returns geo-minimum-share. geo-minimum-share. Default: 10.
+func (o SecurityDosProfileApplicationStressBased) GeoMinimumShare() (int64, error) {
+	return integer(o.node, "geo-minimum-share")
+}
+
+// GeoRateLimiting returns geo-rate-limiting. geo-rate-limiting. Default: disabled.
+func (o SecurityDosProfileApplicationStressBased) GeoRateLimiting() (bool, error) {
+	return flag(o.node, "geo-rate-limiting")
+}
+
+// GeoRequestBlockingMode returns geo-request-blocking-mode. geo-request-blocking-mode. Default: rate-limit.
+func (o SecurityDosProfileApplicationStressBased) GeoRequestBlockingMode() (SecurityDosProfileApplicationStressBasedGeoRequestBlockingMode, error) {
+	return word[SecurityDosProfileApplicationStressBasedGeoRequestBlockingMode](o.node, "geo-request-blocking-mode")
+}
+
+// GeoShareIncreaseRate returns geo-share-increase-rate. geo-share-increase-rate. Default: 500.
+func (o SecurityDosProfileApplicationStressBased) GeoShareIncreaseRate() (int64, error) {
+	return integer(o.node, "geo-share-increase-rate")
+}
+
+// IPCaptchaChallenge returns ip-captcha-challenge. ip-captcha-challenge. Default: disabled.
+func (o SecurityDosProfileApplicationStressBased) IPCaptchaChallenge() (bool, error) {
+	return flag(o.node, "ip-captcha-challenge")
+}
+
+// IPClientSideDefense returns ip-client-side-defense. ip-client-side-defense. Default: disabled.
+func (o SecurityDosProfileApplicationStressBased) IPClientSideDefense() (bool, error) {
+	return flag(o.node, "ip-client-side-defense")
+}
+
+// IPMaximumAutoTps returns ip-maximum-auto-tps. ip-maximum-auto-tps. Default: 5000.
+func (o SecurityDosProfileApplicationStressBased) IPMaximumAutoTps() (int64, error) {
+	return integer(o.node, "ip-maximum-auto-tps")
+}
+
+// IPMaximumTps returns ip-maximum-tps. ip-maximum-tps. Default: 200.
+func (o SecurityDosProfileApplicationStressBased) IPMaximumTps() (int64, error) {
+	return integer(o.node, "ip-maximum-tps")
+}
+
+// IPMinimumAutoTps returns ip-minimum-auto-tps. ip-minimum-auto-tps. Default: 5.
+func (o SecurityDosProfileApplicationStressBased) IPMinimumAutoTps() (int64, error) {
+	return integer(o.node, "ip-minimum-auto-tps")
+}
+
+// IPMinimumTps returns ip-minimum-tps. ip-minimum-tps. Default: 40.
+func (o SecurityDosProfileApplicationStressBased) IPMinimumTps() (int64, error) {
+	return integer(o.node, "ip-minimum-tps")
+}
+
+// IPRateLimiting returns ip-rate-limiting. ip-rate-limiting. Default: enabled.
+func (o SecurityDosProfileApplicationStressBased) IPRateLimiting() (bool, error) {
+	return flag(o.node, "ip-rate-limiting")
+}
+
+// IPRequestBlockingMode returns ip-request-blocking-mode. ip-request-blocking-mode. Default: rate-limit.
+func (o SecurityDosProfileApplicationStressBased) IPRequestBlockingMode() (SecurityDosProfileApplicationStressBasedIPRequestBlockingMode, error) {
+	return word[SecurityDosProfileApplicationStressBasedIPRequestBlockingMode](o.node, "ip-request-blocking-mode")
+}
+
+// IPTpsIncreaseRate returns ip-tps-increase-rate. ip-tps-increase-rate. Default: 500.
+func (o SecurityDosProfileApplicationStressBased) IPTpsIncreaseRate() (int64, error) {
+	return integer(o.node, "ip-tps-increase-rate")
+}
+
+// Mode returns mode. mode. Default: off.
+func (o SecurityDosProfileApplicationStressBased) Mode() (SecurityDosProfileApplicationStressBasedMode, error) {
+	return word[SecurityDosProfileApplicationStressBasedMode](o.node, "mode")
+}
+
+// SiteCaptchaChallenge returns site-captcha-challenge. site-captcha-challenge. Default: disabled.
+func (o SecurityDosProfileApplicationStressBased) SiteCaptchaChallenge() (bool, error) {
+	return flag(o.node, "site-captcha-challenge")
+}
+
+// SiteClientSideDefense returns site-client-side-defense. site-client-side-defense. Default: disabled.
+func (o SecurityDosProfileApplicationStressBased) SiteClientSideDefense() (bool, error) {
+	return flag(o.node, "site-client-side-defense")
+}
+
+// SiteMaximumAutoTps returns site-maximum-auto-tps. site-maximum-auto-tps. Default: 20000.
+func (o SecurityDosProfileApplicationStressBased) SiteMaximumAutoTps() (int64, error) {
+	return integer(o.node, "site-maximum-auto-tps")
+}
+
+// SiteMaximumTps returns site-maximum-tps. site-maximum-tps. Default: 10000.
+func (o SecurityDosProfileApplicationStressBased) SiteMaximumTps() (int64, error) {
+	return integer(o.node, "site-maximum-tps")
+}
+
+// SiteMinimumAutoTps returns site-minimum-auto-tps. site-minimum-auto-tps. Default: 50.
+func (o SecurityDosProfileApplicationStressBased) SiteMinimumAutoTps() (int64, error) {
+	return integer(o.node, "site-minimum-auto-tps")
+}
+
+// SiteMinimumTps returns site-minimum-tps. site-minimum-tps. Default: 2000.
+func (o SecurityDosProfileApplicationStressBased) SiteMinimumTps() (int64, error) {
+	return integer(o.node, "site-minimum-tps")
+}
+
+// SiteRateLimiting returns site-rate-limiting. site-rate-limiting. Default: disabled.
+func (o SecurityDosProfileApplicationStressBased) SiteRateLimiting() (bool, error) {
+	return flag(o.node, "site-rate-limiting")
+}
+
+// SiteTpsIncreaseRate returns site-tps-increase-rate. site-tps-increase-rate. Default: 500.
+func (o SecurityDosProfileApplicationStressBased) SiteTpsIncreaseRate() (int64, error) {
+	return integer(o.node, "site-tps-increase-rate")
+}
+
+// ThresholdsMode returns thresholds-mode. thresholds-mode. Default: manual.
+func (o SecurityDosProfileApplicationStressBased) ThresholdsMode() (SecurityDosProfileApplicationStressBasedThresholdsMode, error) {
+	return word[SecurityDosProfileApplicationStressBasedThresholdsMode](o.node, "thresholds-mode")
+}
+
+// URLCaptchaChallenge returns url-captcha-challenge. url-captcha-challenge. Default: disabled.
+func (o SecurityDosProfileApplicationStressBased) URLCaptchaChallenge() (bool, error) {
+	return flag(o.node, "url-captcha-challenge")
+}
+
+// URLClientSideDefense returns url-client-side-defense. url-client-side-defense. Default: disabled.
+func (o SecurityDosProfileApplicationStressBased) URLClientSideDefense() (bool, error) {
+	return flag(o.node, "url-client-side-defense")
+}
+
+// URLEnableHeavy returns url-enable-heavy. url-enable-heavy. Default: enabled.
+func (o SecurityDosProfileApplicationStressBased) URLEnableHeavy() (bool, error) {
+	return flag(o.node, "url-enable-heavy")
+}
+
+// URLMaximumAutoTps returns url-maximum-auto-tps. url-maximum-auto-tps. Default: 5000.
+func (o SecurityDosProfileApplicationStressBased) URLMaximumAutoTps() (int64, error) {
+	return integer(o.node, "url-maximum-auto-tps")
+}
+
+// URLMaximumTps returns url-maximum-tps. url-maximum-tps. Default: 1000.
+func (o SecurityDosProfileApplicationStressBased) URLMaximumTps() (int64, error) {
+	return integer(o.node, "url-maximum-tps")
+}
+
+// URLMinimumAutoTps returns url-minimum-auto-tps. url-minimum-auto-tps. Default: 50.
+func (o SecurityDosProfileApplicationStressBased) URLMinimumAutoTps() (int64, error) {
+	return integer(o.node, "url-minimum-auto-tps")
+}
+
+// URLMinimumTps returns url-minimum-tps. url-minimum-tps. Default: 200.
+func (o SecurityDosProfileApplicationStressBased) URLMinimumTps() (int64, error) {
+	return integer(o.node, "url-minimum-tps")
+}
+
+// URLRateLimiting returns url-rate-limiting. url-rate-limiting. Default: enabled.
+func (o SecurityDosProfileApplicationStressBased) URLRateLimiting() (bool, error) {
+	return flag(o.node, "url-rate-limiting")
+}
+
+// URLTpsIncreaseRate returns url-tps-increase-rate. url-tps-increase-rate. Default: 500.
+func (o SecurityDosProfileApplicationStressBased) URLTpsIncreaseRate() (int64, error) {
+	return integer(o.node, "url-tps-increase-rate")
+}
+
+// StaticURLMitigation returns static-url-mitigation. static-url-mitigation.
+func (o SecurityDosProfileApplicationStressBased) StaticURLMitigation() (bool, error) {
+	return flag(o.node, "static-url-mitigation")
+}
+
+// Behavioral returns behavioral. behavioral.
+func (o SecurityDosProfileApplicationStressBased) Behavioral() (SecurityDosProfileApplicationStressBasedBehavioral, error) {
+	return blockOf[SecurityDosProfileApplicationStressBasedBehavioral](o.node, "behavioral")
+}
+
+// SecurityDosProfileApplicationStressBasedBehavioralMitigationMode is a word of the method MitigationMode of [SecurityDosProfileApplicationStressBasedBehavioral]. A device of a later version
+// can give another word.
+type SecurityDosProfileApplicationStressBasedBehavioralMitigationMode string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileApplicationStressBasedBehavioralMitigationModeNone         SecurityDosProfileApplicationStressBasedBehavioralMitigationMode = "none"
+	SecurityDosProfileApplicationStressBasedBehavioralMitigationModeConservative SecurityDosProfileApplicationStressBasedBehavioralMitigationMode = "conservative"
+	SecurityDosProfileApplicationStressBasedBehavioralMitigationModeStandard     SecurityDosProfileApplicationStressBasedBehavioralMitigationMode = "standard"
+	SecurityDosProfileApplicationStressBasedBehavioralMitigationModeAggressive   SecurityDosProfileApplicationStressBasedBehavioralMitigationMode = "aggressive"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileApplicationStressBasedBehavioralMitigationMode) Known() bool {
+	switch word {
+	case SecurityDosProfileApplicationStressBasedBehavioralMitigationModeNone, SecurityDosProfileApplicationStressBasedBehavioralMitigationModeConservative, SecurityDosProfileApplicationStressBasedBehavioralMitigationModeStandard, SecurityDosProfileApplicationStressBasedBehavioralMitigationModeAggressive:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileApplicationStressBasedBehavioral is an object of the kind security/dos/profile/application/stress-based/behavioral.
+//
+// security/dos/profile/application/stress-based/behavioral.
+//
+// Kind security/dos/profile/application/stress-based/behavioral. Access: read.
+type SecurityDosProfileApplicationStressBasedBehavioral struct{ node }
+
+// KindSecurityDosProfileApplicationStressBasedBehavioral is the kind of [SecurityDosProfileApplicationStressBasedBehavioral], for a load.
+const KindSecurityDosProfileApplicationStressBasedBehavioral = "security/dos/profile/application/stress-based/behavioral"
+
+// Kind returns security/dos/profile/application/stress-based/behavioral.
+func (SecurityDosProfileApplicationStressBasedBehavioral) Kind() string {
+	return KindSecurityDosProfileApplicationStressBasedBehavioral
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosProfileApplicationStressBasedBehavioral) Ref() Ref[SecurityDosProfileApplicationStressBasedBehavioral] {
+	return Ref[SecurityDosProfileApplicationStressBasedBehavioral]{o.NativeKey()}
+}
+
+// AnomalyDetection returns anomaly-detection. anomaly-detection. Default: disabled.
+func (o SecurityDosProfileApplicationStressBasedBehavioral) AnomalyDetection() (string, error) {
+	return text(o.node, "anomaly-detection")
+}
+
+// DosDetection returns dos-detection. dos-detection. Default: disabled.
+func (o SecurityDosProfileApplicationStressBasedBehavioral) DosDetection() (bool, error) {
+	return flag(o.node, "dos-detection")
+}
+
+// MitigationMode returns mitigation-mode. mitigation-mode. Default: standard.
+func (o SecurityDosProfileApplicationStressBasedBehavioral) MitigationMode() (SecurityDosProfileApplicationStressBasedBehavioralMitigationMode, error) {
+	return word[SecurityDosProfileApplicationStressBasedBehavioralMitigationMode](o.node, "mitigation-mode")
+}
+
+// RateLimitIncomingRequests returns rate-limit-incoming-requests. rate-limit-incoming-requests. Default: disabled.
+func (o SecurityDosProfileApplicationStressBasedBehavioral) RateLimitIncomingRequests() (string, error) {
+	return text(o.node, "rate-limit-incoming-requests")
+}
+
+// Signatures returns signatures. signatures. Default: disabled.
+func (o SecurityDosProfileApplicationStressBasedBehavioral) Signatures() (bool, error) {
+	return flag(o.node, "signatures")
+}
+
+// SignaturesApprovedOnly returns signatures-approved-only. signatures-approved-only. Default: disabled.
+func (o SecurityDosProfileApplicationStressBasedBehavioral) SignaturesApprovedOnly() (bool, error) {
+	return flag(o.node, "signatures-approved-only")
+}
+
+// SlowdownIncomingRequests returns slowdown-incoming-requests. slowdown-incoming-requests. Default: disabled.
+func (o SecurityDosProfileApplicationStressBasedBehavioral) SlowdownIncomingRequests() (string, error) {
+	return text(o.node, "slowdown-incoming-requests")
+}
+
+// TrafficBurstProtection returns traffic-burst-protection. traffic-burst-protection. Default: disabled.
+func (o SecurityDosProfileApplicationStressBasedBehavioral) TrafficBurstProtection() (string, error) {
+	return text(o.node, "traffic-burst-protection")
+}
+
+// AcceleratedSignatures returns accelerated-signatures. accelerated-signatures.
+func (o SecurityDosProfileApplicationStressBasedBehavioral) AcceleratedSignatures() (bool, error) {
+	return flag(o.node, "accelerated-signatures")
+}
+
+// TLSFp returns tls-fp. tls-fp.
+func (o SecurityDosProfileApplicationStressBasedBehavioral) TLSFp() (bool, error) {
+	return flag(o.node, "tls-fp")
+}
+
+// TLSSignatures returns tls-signatures. tls-signatures.
+func (o SecurityDosProfileApplicationStressBasedBehavioral) TLSSignatures() (bool, error) {
+	return flag(o.node, "tls-signatures")
+}
+
+// SecurityDosProfileApplicationTCPDump is an object of the kind security/dos/profile/application/tcp-dump.
+//
+// security/dos/profile/application/tcp-dump.
+//
+// Kind security/dos/profile/application/tcp-dump. Access: read.
+type SecurityDosProfileApplicationTCPDump struct{ node }
+
+// KindSecurityDosProfileApplicationTCPDump is the kind of [SecurityDosProfileApplicationTCPDump], for a load.
+const KindSecurityDosProfileApplicationTCPDump = "security/dos/profile/application/tcp-dump"
+
+// Kind returns security/dos/profile/application/tcp-dump.
+func (SecurityDosProfileApplicationTCPDump) Kind() string {
+	return KindSecurityDosProfileApplicationTCPDump
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosProfileApplicationTCPDump) Ref() Ref[SecurityDosProfileApplicationTCPDump] {
+	return Ref[SecurityDosProfileApplicationTCPDump]{o.NativeKey()}
+}
+
+// MaximumDuration returns maximum-duration. maximum-duration. Default: 30.
+func (o SecurityDosProfileApplicationTCPDump) MaximumDuration() (int64, error) {
+	return integer(o.node, "maximum-duration")
+}
+
+// MaximumSize returns maximum-size. maximum-size. Default: 10.
+func (o SecurityDosProfileApplicationTCPDump) MaximumSize() (int64, error) {
+	return integer(o.node, "maximum-size")
+}
+
+// RecordTraffic returns record-traffic. record-traffic. Default: disabled.
+func (o SecurityDosProfileApplicationTCPDump) RecordTraffic() (bool, error) {
+	return flag(o.node, "record-traffic")
+}
+
+// RepetitionInterval returns repetition-interval. repetition-interval. Default: 120.
+func (o SecurityDosProfileApplicationTCPDump) RepetitionInterval() (Number, error) {
+	return number(o.node, "repetition-interval")
+}
+
+// SecurityDosProfileApplicationTpsBasedDeviceRequestBlockingMode is a word of the method DeviceRequestBlockingMode of [SecurityDosProfileApplicationTpsBased]. A device of a later version
+// can give another word.
+type SecurityDosProfileApplicationTpsBasedDeviceRequestBlockingMode string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileApplicationTpsBasedDeviceRequestBlockingModeBlockAll  SecurityDosProfileApplicationTpsBasedDeviceRequestBlockingMode = "block-all"
+	SecurityDosProfileApplicationTpsBasedDeviceRequestBlockingModeRateLimit SecurityDosProfileApplicationTpsBasedDeviceRequestBlockingMode = "rate-limit"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileApplicationTpsBasedDeviceRequestBlockingMode) Known() bool {
+	switch word {
+	case SecurityDosProfileApplicationTpsBasedDeviceRequestBlockingModeBlockAll, SecurityDosProfileApplicationTpsBasedDeviceRequestBlockingModeRateLimit:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileApplicationTpsBasedGeoRequestBlockingMode is a word of the method GeoRequestBlockingMode of [SecurityDosProfileApplicationTpsBased]. A device of a later version
+// can give another word.
+type SecurityDosProfileApplicationTpsBasedGeoRequestBlockingMode string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileApplicationTpsBasedGeoRequestBlockingModeBlockAll  SecurityDosProfileApplicationTpsBasedGeoRequestBlockingMode = "block-all"
+	SecurityDosProfileApplicationTpsBasedGeoRequestBlockingModeRateLimit SecurityDosProfileApplicationTpsBasedGeoRequestBlockingMode = "rate-limit"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileApplicationTpsBasedGeoRequestBlockingMode) Known() bool {
+	switch word {
+	case SecurityDosProfileApplicationTpsBasedGeoRequestBlockingModeBlockAll, SecurityDosProfileApplicationTpsBasedGeoRequestBlockingModeRateLimit:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileApplicationTpsBasedIPRequestBlockingMode is a word of the method IPRequestBlockingMode of [SecurityDosProfileApplicationTpsBased]. A device of a later version
+// can give another word.
+type SecurityDosProfileApplicationTpsBasedIPRequestBlockingMode string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileApplicationTpsBasedIPRequestBlockingModeBlockAll  SecurityDosProfileApplicationTpsBasedIPRequestBlockingMode = "block-all"
+	SecurityDosProfileApplicationTpsBasedIPRequestBlockingModeRateLimit SecurityDosProfileApplicationTpsBasedIPRequestBlockingMode = "rate-limit"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileApplicationTpsBasedIPRequestBlockingMode) Known() bool {
+	switch word {
+	case SecurityDosProfileApplicationTpsBasedIPRequestBlockingModeBlockAll, SecurityDosProfileApplicationTpsBasedIPRequestBlockingModeRateLimit:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileApplicationTpsBasedMode is a word of the method Mode of [SecurityDosProfileApplicationTpsBased]. A device of a later version
+// can give another word.
+type SecurityDosProfileApplicationTpsBasedMode string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileApplicationTpsBasedModeOff         SecurityDosProfileApplicationTpsBasedMode = "off"
+	SecurityDosProfileApplicationTpsBasedModeTransparent SecurityDosProfileApplicationTpsBasedMode = "transparent"
+	SecurityDosProfileApplicationTpsBasedModeBlocking    SecurityDosProfileApplicationTpsBasedMode = "blocking"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileApplicationTpsBasedMode) Known() bool {
+	switch word {
+	case SecurityDosProfileApplicationTpsBasedModeOff, SecurityDosProfileApplicationTpsBasedModeTransparent, SecurityDosProfileApplicationTpsBasedModeBlocking:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileApplicationTpsBasedThresholdsMode is a word of the method ThresholdsMode of [SecurityDosProfileApplicationTpsBased]. A device of a later version
+// can give another word.
+type SecurityDosProfileApplicationTpsBasedThresholdsMode string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileApplicationTpsBasedThresholdsModeManual    SecurityDosProfileApplicationTpsBasedThresholdsMode = "manual"
+	SecurityDosProfileApplicationTpsBasedThresholdsModeAutomatic SecurityDosProfileApplicationTpsBasedThresholdsMode = "automatic"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileApplicationTpsBasedThresholdsMode) Known() bool {
+	switch word {
+	case SecurityDosProfileApplicationTpsBasedThresholdsModeManual, SecurityDosProfileApplicationTpsBasedThresholdsModeAutomatic:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileApplicationTpsBased is an object of the kind security/dos/profile/application/tps-based.
+//
+// security/dos/profile/application/tps-based.
+//
+// Kind security/dos/profile/application/tps-based. Access: read.
+type SecurityDosProfileApplicationTpsBased struct{ node }
+
+// KindSecurityDosProfileApplicationTpsBased is the kind of [SecurityDosProfileApplicationTpsBased], for a load.
+const KindSecurityDosProfileApplicationTpsBased = "security/dos/profile/application/tps-based"
+
+// Kind returns security/dos/profile/application/tps-based.
+func (SecurityDosProfileApplicationTpsBased) Kind() string {
+	return KindSecurityDosProfileApplicationTpsBased
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosProfileApplicationTpsBased) Ref() Ref[SecurityDosProfileApplicationTpsBased] {
+	return Ref[SecurityDosProfileApplicationTpsBased]{o.NativeKey()}
+}
+
+// DeEscalationPeriod returns de-escalation-period. de-escalation-period. Default: 7200.
+func (o SecurityDosProfileApplicationTpsBased) DeEscalationPeriod() (int64, error) {
+	return integer(o.node, "de-escalation-period")
+}
+
+// DeviceCaptchaChallenge returns device-captcha-challenge. device-captcha-challenge. Default: disabled.
+func (o SecurityDosProfileApplicationTpsBased) DeviceCaptchaChallenge() (bool, error) {
+	return flag(o.node, "device-captcha-challenge")
+}
+
+// DeviceClientSideDefense returns device-client-side-defense. device-client-side-defense. Default: disabled.
+func (o SecurityDosProfileApplicationTpsBased) DeviceClientSideDefense() (bool, error) {
+	return flag(o.node, "device-client-side-defense")
+}
+
+// DeviceMaximumAutoTps returns device-maximum-auto-tps. device-maximum-auto-tps. Default: 5000.
+func (o SecurityDosProfileApplicationTpsBased) DeviceMaximumAutoTps() (int64, error) {
+	return integer(o.node, "device-maximum-auto-tps")
+}
+
+// DeviceMaximumTps returns device-maximum-tps. device-maximum-tps. Default: 200.
+func (o SecurityDosProfileApplicationTpsBased) DeviceMaximumTps() (int64, error) {
+	return integer(o.node, "device-maximum-tps")
+}
+
+// DeviceMinimumAutoTps returns device-minimum-auto-tps. device-minimum-auto-tps. Default: 5.
+func (o SecurityDosProfileApplicationTpsBased) DeviceMinimumAutoTps() (int64, error) {
+	return integer(o.node, "device-minimum-auto-tps")
+}
+
+// DeviceMinimumTps returns device-minimum-tps. device-minimum-tps. Default: 40.
+func (o SecurityDosProfileApplicationTpsBased) DeviceMinimumTps() (int64, error) {
+	return integer(o.node, "device-minimum-tps")
+}
+
+// DeviceRateLimiting returns device-rate-limiting. device-rate-limiting. Default: disabled.
+func (o SecurityDosProfileApplicationTpsBased) DeviceRateLimiting() (bool, error) {
+	return flag(o.node, "device-rate-limiting")
+}
+
+// DeviceRequestBlockingMode returns device-request-blocking-mode. device-request-blocking-mode. Default: rate-limit.
+func (o SecurityDosProfileApplicationTpsBased) DeviceRequestBlockingMode() (SecurityDosProfileApplicationTpsBasedDeviceRequestBlockingMode, error) {
+	return word[SecurityDosProfileApplicationTpsBasedDeviceRequestBlockingMode](o.node, "device-request-blocking-mode")
+}
+
+// DeviceTpsIncreaseRate returns device-tps-increase-rate. device-tps-increase-rate. Default: 500.
+func (o SecurityDosProfileApplicationTpsBased) DeviceTpsIncreaseRate() (int64, error) {
+	return integer(o.node, "device-tps-increase-rate")
+}
+
+// EscalationPeriod returns escalation-period. escalation-period. Default: 120.
+func (o SecurityDosProfileApplicationTpsBased) EscalationPeriod() (int64, error) {
+	return integer(o.node, "escalation-period")
+}
+
+// GeoCaptchaChallenge returns geo-captcha-challenge. geo-captcha-challenge. Default: disabled.
+func (o SecurityDosProfileApplicationTpsBased) GeoCaptchaChallenge() (bool, error) {
+	return flag(o.node, "geo-captcha-challenge")
+}
+
+// GeoClientSideDefense returns geo-client-side-defense. geo-client-side-defense. Default: disabled.
+func (o SecurityDosProfileApplicationTpsBased) GeoClientSideDefense() (bool, error) {
+	return flag(o.node, "geo-client-side-defense")
+}
+
+// GeoMaximumAutoTps returns geo-maximum-auto-tps. geo-maximum-auto-tps. Default: 20000.
+func (o SecurityDosProfileApplicationTpsBased) GeoMaximumAutoTps() (int64, error) {
+	return integer(o.node, "geo-maximum-auto-tps")
+}
+
+// GeoMinimumAutoTps returns geo-minimum-auto-tps. geo-minimum-auto-tps. Default: 50.
+func (o SecurityDosProfileApplicationTpsBased) GeoMinimumAutoTps() (int64, error) {
+	return integer(o.node, "geo-minimum-auto-tps")
+}
+
+// GeoMinimumShare returns geo-minimum-share. geo-minimum-share. Default: 10.
+func (o SecurityDosProfileApplicationTpsBased) GeoMinimumShare() (int64, error) {
+	return integer(o.node, "geo-minimum-share")
+}
+
+// GeoRateLimiting returns geo-rate-limiting. geo-rate-limiting. Default: disabled.
+func (o SecurityDosProfileApplicationTpsBased) GeoRateLimiting() (bool, error) {
+	return flag(o.node, "geo-rate-limiting")
+}
+
+// GeoRequestBlockingMode returns geo-request-blocking-mode. geo-request-blocking-mode. Default: rate-limit.
+func (o SecurityDosProfileApplicationTpsBased) GeoRequestBlockingMode() (SecurityDosProfileApplicationTpsBasedGeoRequestBlockingMode, error) {
+	return word[SecurityDosProfileApplicationTpsBasedGeoRequestBlockingMode](o.node, "geo-request-blocking-mode")
+}
+
+// GeoShareIncreaseRate returns geo-share-increase-rate. geo-share-increase-rate. Default: 500.
+func (o SecurityDosProfileApplicationTpsBased) GeoShareIncreaseRate() (int64, error) {
+	return integer(o.node, "geo-share-increase-rate")
+}
+
+// IPCaptchaChallenge returns ip-captcha-challenge. ip-captcha-challenge. Default: disabled.
+func (o SecurityDosProfileApplicationTpsBased) IPCaptchaChallenge() (bool, error) {
+	return flag(o.node, "ip-captcha-challenge")
+}
+
+// IPClientSideDefense returns ip-client-side-defense. ip-client-side-defense. Default: disabled.
+func (o SecurityDosProfileApplicationTpsBased) IPClientSideDefense() (bool, error) {
+	return flag(o.node, "ip-client-side-defense")
+}
+
+// IPMaximumAutoTps returns ip-maximum-auto-tps. ip-maximum-auto-tps. Default: 5000.
+func (o SecurityDosProfileApplicationTpsBased) IPMaximumAutoTps() (int64, error) {
+	return integer(o.node, "ip-maximum-auto-tps")
+}
+
+// IPMaximumTps returns ip-maximum-tps. ip-maximum-tps. Default: 200.
+func (o SecurityDosProfileApplicationTpsBased) IPMaximumTps() (int64, error) {
+	return integer(o.node, "ip-maximum-tps")
+}
+
+// IPMinimumAutoTps returns ip-minimum-auto-tps. ip-minimum-auto-tps. Default: 5.
+func (o SecurityDosProfileApplicationTpsBased) IPMinimumAutoTps() (int64, error) {
+	return integer(o.node, "ip-minimum-auto-tps")
+}
+
+// IPMinimumTps returns ip-minimum-tps. ip-minimum-tps. Default: 40.
+func (o SecurityDosProfileApplicationTpsBased) IPMinimumTps() (int64, error) {
+	return integer(o.node, "ip-minimum-tps")
+}
+
+// IPRateLimiting returns ip-rate-limiting. ip-rate-limiting. Default: enabled.
+func (o SecurityDosProfileApplicationTpsBased) IPRateLimiting() (bool, error) {
+	return flag(o.node, "ip-rate-limiting")
+}
+
+// IPRequestBlockingMode returns ip-request-blocking-mode. ip-request-blocking-mode. Default: rate-limit.
+func (o SecurityDosProfileApplicationTpsBased) IPRequestBlockingMode() (SecurityDosProfileApplicationTpsBasedIPRequestBlockingMode, error) {
+	return word[SecurityDosProfileApplicationTpsBasedIPRequestBlockingMode](o.node, "ip-request-blocking-mode")
+}
+
+// IPTpsIncreaseRate returns ip-tps-increase-rate. ip-tps-increase-rate. Default: 500.
+func (o SecurityDosProfileApplicationTpsBased) IPTpsIncreaseRate() (int64, error) {
+	return integer(o.node, "ip-tps-increase-rate")
+}
+
+// Mode returns mode. mode. Default: blocking.
+func (o SecurityDosProfileApplicationTpsBased) Mode() (SecurityDosProfileApplicationTpsBasedMode, error) {
+	return word[SecurityDosProfileApplicationTpsBasedMode](o.node, "mode")
+}
+
+// SiteCaptchaChallenge returns site-captcha-challenge. site-captcha-challenge. Default: disabled.
+func (o SecurityDosProfileApplicationTpsBased) SiteCaptchaChallenge() (bool, error) {
+	return flag(o.node, "site-captcha-challenge")
+}
+
+// SiteClientSideDefense returns site-client-side-defense. site-client-side-defense. Default: disabled.
+func (o SecurityDosProfileApplicationTpsBased) SiteClientSideDefense() (bool, error) {
+	return flag(o.node, "site-client-side-defense")
+}
+
+// SiteMaximumAutoTps returns site-maximum-auto-tps. site-maximum-auto-tps. Default: 20000.
+func (o SecurityDosProfileApplicationTpsBased) SiteMaximumAutoTps() (int64, error) {
+	return integer(o.node, "site-maximum-auto-tps")
+}
+
+// SiteMaximumTps returns site-maximum-tps. site-maximum-tps. Default: 10000.
+func (o SecurityDosProfileApplicationTpsBased) SiteMaximumTps() (int64, error) {
+	return integer(o.node, "site-maximum-tps")
+}
+
+// SiteMinimumAutoTps returns site-minimum-auto-tps. site-minimum-auto-tps. Default: 50.
+func (o SecurityDosProfileApplicationTpsBased) SiteMinimumAutoTps() (int64, error) {
+	return integer(o.node, "site-minimum-auto-tps")
+}
+
+// SiteMinimumTps returns site-minimum-tps. site-minimum-tps. Default: 2000.
+func (o SecurityDosProfileApplicationTpsBased) SiteMinimumTps() (int64, error) {
+	return integer(o.node, "site-minimum-tps")
+}
+
+// SiteRateLimiting returns site-rate-limiting. site-rate-limiting. Default: disabled.
+func (o SecurityDosProfileApplicationTpsBased) SiteRateLimiting() (bool, error) {
+	return flag(o.node, "site-rate-limiting")
+}
+
+// SiteTpsIncreaseRate returns site-tps-increase-rate. site-tps-increase-rate. Default: 500.
+func (o SecurityDosProfileApplicationTpsBased) SiteTpsIncreaseRate() (int64, error) {
+	return integer(o.node, "site-tps-increase-rate")
+}
+
+// ThresholdsMode returns thresholds-mode. thresholds-mode. Default: manual.
+func (o SecurityDosProfileApplicationTpsBased) ThresholdsMode() (SecurityDosProfileApplicationTpsBasedThresholdsMode, error) {
+	return word[SecurityDosProfileApplicationTpsBasedThresholdsMode](o.node, "thresholds-mode")
+}
+
+// URLCaptchaChallenge returns url-captcha-challenge. url-captcha-challenge. Default: disabled.
+func (o SecurityDosProfileApplicationTpsBased) URLCaptchaChallenge() (bool, error) {
+	return flag(o.node, "url-captcha-challenge")
+}
+
+// URLClientSideDefense returns url-client-side-defense. url-client-side-defense. Default: disabled.
+func (o SecurityDosProfileApplicationTpsBased) URLClientSideDefense() (bool, error) {
+	return flag(o.node, "url-client-side-defense")
+}
+
+// URLEnableHeavy returns url-enable-heavy. url-enable-heavy. Default: enabled.
+func (o SecurityDosProfileApplicationTpsBased) URLEnableHeavy() (bool, error) {
+	return flag(o.node, "url-enable-heavy")
+}
+
+// URLMaximumAutoTps returns url-maximum-auto-tps. url-maximum-auto-tps. Default: 5000.
+func (o SecurityDosProfileApplicationTpsBased) URLMaximumAutoTps() (int64, error) {
+	return integer(o.node, "url-maximum-auto-tps")
+}
+
+// URLMaximumTps returns url-maximum-tps. url-maximum-tps. Default: 1000.
+func (o SecurityDosProfileApplicationTpsBased) URLMaximumTps() (int64, error) {
+	return integer(o.node, "url-maximum-tps")
+}
+
+// URLMinimumAutoTps returns url-minimum-auto-tps. url-minimum-auto-tps. Default: 50.
+func (o SecurityDosProfileApplicationTpsBased) URLMinimumAutoTps() (int64, error) {
+	return integer(o.node, "url-minimum-auto-tps")
+}
+
+// URLMinimumTps returns url-minimum-tps. url-minimum-tps. Default: 200.
+func (o SecurityDosProfileApplicationTpsBased) URLMinimumTps() (int64, error) {
+	return integer(o.node, "url-minimum-tps")
+}
+
+// URLRateLimiting returns url-rate-limiting. url-rate-limiting. Default: enabled.
+func (o SecurityDosProfileApplicationTpsBased) URLRateLimiting() (bool, error) {
+	return flag(o.node, "url-rate-limiting")
+}
+
+// URLTpsIncreaseRate returns url-tps-increase-rate. url-tps-increase-rate. Default: 500.
+func (o SecurityDosProfileApplicationTpsBased) URLTpsIncreaseRate() (int64, error) {
+	return integer(o.node, "url-tps-increase-rate")
+}
+
+// StaticURLMitigation returns static-url-mitigation. static-url-mitigation.
+func (o SecurityDosProfileApplicationTpsBased) StaticURLMitigation() (bool, error) {
+	return flag(o.node, "static-url-mitigation")
+}
+
 // SecurityDosProfileCustomSignatureState is a word of the method State of [SecurityDosProfileCustomSignature]. A device of a later version
 // can give another word.
 type SecurityDosProfileCustomSignatureState string
@@ -4607,6 +11758,435 @@ func (o SecurityDosProfileDosNetwork) MultiplierMitigationPercentage() (int64, e
 	return integer(o.node, "multiplier-mitigation-percentage")
 }
 
+// DynamicSignatures returns dynamic-signatures. dynamic-signatures.
+func (o SecurityDosProfileDosNetwork) DynamicSignatures() (SecurityDosProfileDosNetworkDynamicSignatures, error) {
+	return blockOf[SecurityDosProfileDosNetworkDynamicSignatures](o.node, "dynamic-signatures")
+}
+
+// NetworkAttackVector returns network-attack-vector. network-attack-vector.
+func (o SecurityDosProfileDosNetwork) NetworkAttackVector() (SecurityDosProfileDosNetworkNetworkAttackVector, error) {
+	return blockOf[SecurityDosProfileDosNetworkNetworkAttackVector](o.node, "network-attack-vector")
+}
+
+// SecurityDosProfileDosNetworkDynamicSignaturesDetection is a word of the method Detection of [SecurityDosProfileDosNetworkDynamicSignatures]. A device of a later version
+// can give another word.
+type SecurityDosProfileDosNetworkDynamicSignaturesDetection string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileDosNetworkDynamicSignaturesDetectionDisabled  SecurityDosProfileDosNetworkDynamicSignaturesDetection = "disabled"
+	SecurityDosProfileDosNetworkDynamicSignaturesDetectionEnabled   SecurityDosProfileDosNetworkDynamicSignaturesDetection = "enabled"
+	SecurityDosProfileDosNetworkDynamicSignaturesDetectionLearnOnly SecurityDosProfileDosNetworkDynamicSignaturesDetection = "learn-only"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileDosNetworkDynamicSignaturesDetection) Known() bool {
+	switch word {
+	case SecurityDosProfileDosNetworkDynamicSignaturesDetectionDisabled, SecurityDosProfileDosNetworkDynamicSignaturesDetectionEnabled, SecurityDosProfileDosNetworkDynamicSignaturesDetectionLearnOnly:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileDosNetworkDynamicSignaturesMitigation is a word of the method Mitigation of [SecurityDosProfileDosNetworkDynamicSignatures]. A device of a later version
+// can give another word.
+type SecurityDosProfileDosNetworkDynamicSignaturesMitigation string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileDosNetworkDynamicSignaturesMitigationNone             SecurityDosProfileDosNetworkDynamicSignaturesMitigation = "none"
+	SecurityDosProfileDosNetworkDynamicSignaturesMitigationLow              SecurityDosProfileDosNetworkDynamicSignaturesMitigation = "low"
+	SecurityDosProfileDosNetworkDynamicSignaturesMitigationMedium           SecurityDosProfileDosNetworkDynamicSignaturesMitigation = "medium"
+	SecurityDosProfileDosNetworkDynamicSignaturesMitigationHigh             SecurityDosProfileDosNetworkDynamicSignaturesMitigation = "high"
+	SecurityDosProfileDosNetworkDynamicSignaturesMitigationManualMultiplier SecurityDosProfileDosNetworkDynamicSignaturesMitigation = "manual-multiplier"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileDosNetworkDynamicSignaturesMitigation) Known() bool {
+	switch word {
+	case SecurityDosProfileDosNetworkDynamicSignaturesMitigationNone, SecurityDosProfileDosNetworkDynamicSignaturesMitigationLow, SecurityDosProfileDosNetworkDynamicSignaturesMitigationMedium, SecurityDosProfileDosNetworkDynamicSignaturesMitigationHigh, SecurityDosProfileDosNetworkDynamicSignaturesMitigationManualMultiplier:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileDosNetworkDynamicSignatures is an object of the kind security/dos/profile/dos-network/dynamic-signatures.
+//
+// security/dos/profile/dos-network/dynamic-signatures.
+//
+// Kind security/dos/profile/dos-network/dynamic-signatures. Access: read.
+type SecurityDosProfileDosNetworkDynamicSignatures struct{ node }
+
+// KindSecurityDosProfileDosNetworkDynamicSignatures is the kind of [SecurityDosProfileDosNetworkDynamicSignatures], for a load.
+const KindSecurityDosProfileDosNetworkDynamicSignatures = "security/dos/profile/dos-network/dynamic-signatures"
+
+// Kind returns security/dos/profile/dos-network/dynamic-signatures.
+func (SecurityDosProfileDosNetworkDynamicSignatures) Kind() string {
+	return KindSecurityDosProfileDosNetworkDynamicSignatures
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosProfileDosNetworkDynamicSignatures) Ref() Ref[SecurityDosProfileDosNetworkDynamicSignatures] {
+	return Ref[SecurityDosProfileDosNetworkDynamicSignatures]{o.NativeKey()}
+}
+
+// Detection returns detection. detection. Default: disabled.
+func (o SecurityDosProfileDosNetworkDynamicSignatures) Detection() (SecurityDosProfileDosNetworkDynamicSignaturesDetection, error) {
+	return word[SecurityDosProfileDosNetworkDynamicSignaturesDetection](o.node, "detection")
+}
+
+// Mitigation returns mitigation. mitigation. Default: none.
+func (o SecurityDosProfileDosNetworkDynamicSignatures) Mitigation() (SecurityDosProfileDosNetworkDynamicSignaturesMitigation, error) {
+	return word[SecurityDosProfileDosNetworkDynamicSignaturesMitigation](o.node, "mitigation")
+}
+
+// ScrubberAdvertisementPeriod returns scrubber-advertisement-period. scrubber-advertisement-period. Default: 300.
+func (o SecurityDosProfileDosNetworkDynamicSignatures) ScrubberAdvertisementPeriod() (int64, error) {
+	return integer(o.node, "scrubber-advertisement-period")
+}
+
+// ScrubberCategoryLink returns the link of [SecurityDosProfileDosNetworkDynamicSignatures.ScrubberCategory] with its state.
+func (o SecurityDosProfileDosNetworkDynamicSignatures) ScrubberCategoryLink() Link[SecurityIPIntelligenceBlacklistCategory] {
+	return linkOf[SecurityIPIntelligenceBlacklistCategory](o.node, "scrubber-category")
+}
+
+// ScrubberCategory follows the link scrubber-category. scrubber-category.
+func (o SecurityDosProfileDosNetworkDynamicSignatures) ScrubberCategory() (SecurityIPIntelligenceBlacklistCategory, error) {
+	return o.ScrubberCategoryLink().Get()
+}
+
+// ScrubberEnable returns scrubber-enable. scrubber-enable. Default: no.
+func (o SecurityDosProfileDosNetworkDynamicSignatures) ScrubberEnable() (bool, error) {
+	return flag(o.node, "scrubber-enable")
+}
+
+// SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes is a word of the method PacketTypes of [SecurityDosProfileDosNetworkNetworkAttackVector]. A device of a later version
+// can give another word.
+type SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesSuspicious         SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "suspicious"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesIpfrag             SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "ipfrag"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesExthdr             SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "exthdr"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesTCPSYNOnly         SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "tcp-syn-only"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesTCPSynack          SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "tcp-synack"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesTCPRST             SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "tcp-rst"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesHostUnrch          SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "host-unrch"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesTidcmp             SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "tidcmp"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesICMP               SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "icmp"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesUDPFlood           SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "udp-flood"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQueryA          SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "dns-query-a"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQueryAAAA       SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "dns-query-aaaa"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQueryAny        SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "dns-query-any"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQueryAxfr       SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "dns-query-axfr"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQueryCNAME      SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "dns-query-cname"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQueryIxfr       SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "dns-query-ixfr"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQueryMX         SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "dns-query-mx"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQueryNs         SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "dns-query-ns"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQueryOther      SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "dns-query-other"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQueryPTR        SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "dns-query-ptr"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQuerySOA        SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "dns-query-soa"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQuerySRV        SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "dns-query-srv"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQuerySrc        SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "dns-query-src"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQueryTxt        SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "dns-query-txt"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesSIPMethodACK       SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "sip-method-ack"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesSIPMethodCancel    SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "sip-method-cancel"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesSIPMethodMessage   SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "sip-method-message"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesSIPMethodOptions   SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "sip-method-options"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesSIPMethodPrack     SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "sip-method-prack"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesSIPMethodRegister  SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "sip-method-register"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesSIPMethodBye       SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "sip-method-bye"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesSIPMethodInvite    SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "sip-method-invite"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesSIPMethodNotify    SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "sip-method-notify"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesSIPMethodOther     SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "sip-method-other"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesSIPMethodPublish   SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "sip-method-publish"
+	SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesSIPMethodSubscribe SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes = "sip-method-subscribe"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes) Known() bool {
+	switch word {
+	case SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesSuspicious, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesIpfrag, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesExthdr, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesTCPSYNOnly, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesTCPSynack, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesTCPRST, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesHostUnrch, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesTidcmp, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesICMP, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesUDPFlood, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQueryA, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQueryAAAA, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQueryAny, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQueryAxfr, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQueryCNAME, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQueryIxfr, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQueryMX, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQueryNs, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQueryOther, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQueryPTR, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQuerySOA, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQuerySRV, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQuerySrc, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesDNSQueryTxt, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesSIPMethodACK, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesSIPMethodCancel, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesSIPMethodMessage, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesSIPMethodOptions, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesSIPMethodPrack, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesSIPMethodRegister, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesSIPMethodBye, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesSIPMethodInvite, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesSIPMethodNotify, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesSIPMethodOther, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesSIPMethodPublish, SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypesSIPMethodSubscribe:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileDosNetworkNetworkAttackVectorAttackType is a word of the method AttackType of [SecurityDosProfileDosNetworkNetworkAttackVector]. A device of a later version
+// can give another word.
+type SecurityDosProfileDosNetworkNetworkAttackVectorAttackType string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeExtHdrTooLarge           SecurityDosProfileDosNetworkNetworkAttackVectorAttackType = "ext-hdr-too-large"
+	SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeHopCntLow                SecurityDosProfileDosNetworkNetworkAttackVectorAttackType = "hop-cnt-low"
+	SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeHostUnreachable          SecurityDosProfileDosNetworkNetworkAttackVectorAttackType = "host-unreachable"
+	SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeIcmpv4Flood              SecurityDosProfileDosNetworkNetworkAttackVectorAttackType = "icmpv4-flood"
+	SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeIcmpv6Flood              SecurityDosProfileDosNetworkNetworkAttackVectorAttackType = "icmpv6-flood"
+	SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeICMPFrag                 SecurityDosProfileDosNetworkNetworkAttackVectorAttackType = "icmp-frag"
+	SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeIPFragFlood              SecurityDosProfileDosNetworkNetworkAttackVectorAttackType = "ip-frag-flood"
+	SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeIPOptFrames              SecurityDosProfileDosNetworkNetworkAttackVectorAttackType = "ip-opt-frames"
+	SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeIpv6ExtHdrFrames         SecurityDosProfileDosNetworkNetworkAttackVectorAttackType = "ipv6-ext-hdr-frames"
+	SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeIpv6FragFlood            SecurityDosProfileDosNetworkNetworkAttackVectorAttackType = "ipv6-frag-flood"
+	SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeNonTCPConnection         SecurityDosProfileDosNetworkNetworkAttackVectorAttackType = "non-tcp-connection"
+	SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeOptPresentWithIllegalLen SecurityDosProfileDosNetworkNetworkAttackVectorAttackType = "opt-present-with-illegal-len"
+	SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeSweep                    SecurityDosProfileDosNetworkNetworkAttackVectorAttackType = "sweep"
+	SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeTCPHalfOpen              SecurityDosProfileDosNetworkNetworkAttackVectorAttackType = "tcp-half-open"
+	SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeTCPOptOverrunsTCPHdr     SecurityDosProfileDosNetworkNetworkAttackVectorAttackType = "tcp-opt-overruns-tcp-hdr"
+	SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeTCPPshFlood              SecurityDosProfileDosNetworkNetworkAttackVectorAttackType = "tcp-psh-flood"
+	SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeTCPRSTFlood              SecurityDosProfileDosNetworkNetworkAttackVectorAttackType = "tcp-rst-flood"
+	SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeTCPSYNFlood              SecurityDosProfileDosNetworkNetworkAttackVectorAttackType = "tcp-syn-flood"
+	SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeTCPSynackFlood           SecurityDosProfileDosNetworkNetworkAttackVectorAttackType = "tcp-synack-flood"
+	SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeTCPSYNOversize           SecurityDosProfileDosNetworkNetworkAttackVectorAttackType = "tcp-syn-oversize"
+	SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeTCPBadUrg                SecurityDosProfileDosNetworkNetworkAttackVectorAttackType = "tcp-bad-urg"
+	SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeTCPWindowSize            SecurityDosProfileDosNetworkNetworkAttackVectorAttackType = "tcp-window-size"
+	SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeTidcmp                   SecurityDosProfileDosNetworkNetworkAttackVectorAttackType = "tidcmp"
+	SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeTooManyExtHdrs           SecurityDosProfileDosNetworkNetworkAttackVectorAttackType = "too-many-ext-hdrs"
+	SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeUDPFlood                 SecurityDosProfileDosNetworkNetworkAttackVectorAttackType = "udp-flood"
+	SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeUnkTCPOptType            SecurityDosProfileDosNetworkNetworkAttackVectorAttackType = "unk-tcp-opt-type"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileDosNetworkNetworkAttackVectorAttackType) Known() bool {
+	switch word {
+	case SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeExtHdrTooLarge, SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeHopCntLow, SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeHostUnreachable, SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeIcmpv4Flood, SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeIcmpv6Flood, SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeICMPFrag, SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeIPFragFlood, SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeIPOptFrames, SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeIpv6ExtHdrFrames, SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeIpv6FragFlood, SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeNonTCPConnection, SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeOptPresentWithIllegalLen, SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeSweep, SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeTCPHalfOpen, SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeTCPOptOverrunsTCPHdr, SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeTCPPshFlood, SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeTCPRSTFlood, SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeTCPSYNFlood, SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeTCPSynackFlood, SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeTCPSYNOversize, SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeTCPBadUrg, SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeTCPWindowSize, SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeTidcmp, SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeTooManyExtHdrs, SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeUDPFlood, SecurityDosProfileDosNetworkNetworkAttackVectorAttackTypeUnkTCPOptType:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileDosNetworkNetworkAttackVectorState is a word of the method State of [SecurityDosProfileDosNetworkNetworkAttackVector]. A device of a later version
+// can give another word.
+type SecurityDosProfileDosNetworkNetworkAttackVectorState string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileDosNetworkNetworkAttackVectorStateDisabled   SecurityDosProfileDosNetworkNetworkAttackVectorState = "disabled"
+	SecurityDosProfileDosNetworkNetworkAttackVectorStateLearnOnly  SecurityDosProfileDosNetworkNetworkAttackVectorState = "learn-only"
+	SecurityDosProfileDosNetworkNetworkAttackVectorStateDetectOnly SecurityDosProfileDosNetworkNetworkAttackVectorState = "detect-only"
+	SecurityDosProfileDosNetworkNetworkAttackVectorStateMitigate   SecurityDosProfileDosNetworkNetworkAttackVectorState = "mitigate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileDosNetworkNetworkAttackVectorState) Known() bool {
+	switch word {
+	case SecurityDosProfileDosNetworkNetworkAttackVectorStateDisabled, SecurityDosProfileDosNetworkNetworkAttackVectorStateLearnOnly, SecurityDosProfileDosNetworkNetworkAttackVectorStateDetectOnly, SecurityDosProfileDosNetworkNetworkAttackVectorStateMitigate:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileDosNetworkNetworkAttackVectorThresholdMode is a word of the method ThresholdMode of [SecurityDosProfileDosNetworkNetworkAttackVector]. A device of a later version
+// can give another word.
+type SecurityDosProfileDosNetworkNetworkAttackVectorThresholdMode string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileDosNetworkNetworkAttackVectorThresholdModeManual                SecurityDosProfileDosNetworkNetworkAttackVectorThresholdMode = "manual"
+	SecurityDosProfileDosNetworkNetworkAttackVectorThresholdModeStressBasedMitigation SecurityDosProfileDosNetworkNetworkAttackVectorThresholdMode = "stress-based-mitigation"
+	SecurityDosProfileDosNetworkNetworkAttackVectorThresholdModeFullyAutomatic        SecurityDosProfileDosNetworkNetworkAttackVectorThresholdMode = "fully-automatic"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileDosNetworkNetworkAttackVectorThresholdMode) Known() bool {
+	switch word {
+	case SecurityDosProfileDosNetworkNetworkAttackVectorThresholdModeManual, SecurityDosProfileDosNetworkNetworkAttackVectorThresholdModeStressBasedMitigation, SecurityDosProfileDosNetworkNetworkAttackVectorThresholdModeFullyAutomatic:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileDosNetworkNetworkAttackVector is an object of the kind security/dos/profile/dos-network/network-attack-vector.
+//
+// security/dos/profile/dos-network/network-attack-vector.
+//
+// Kind security/dos/profile/dos-network/network-attack-vector. Access: read.
+type SecurityDosProfileDosNetworkNetworkAttackVector struct{ node }
+
+// KindSecurityDosProfileDosNetworkNetworkAttackVector is the kind of [SecurityDosProfileDosNetworkNetworkAttackVector], for a load.
+const KindSecurityDosProfileDosNetworkNetworkAttackVector = "security/dos/profile/dos-network/network-attack-vector"
+
+// Kind returns security/dos/profile/dos-network/network-attack-vector.
+func (SecurityDosProfileDosNetworkNetworkAttackVector) Kind() string {
+	return KindSecurityDosProfileDosNetworkNetworkAttackVector
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) Ref() Ref[SecurityDosProfileDosNetworkNetworkAttackVector] {
+	return Ref[SecurityDosProfileDosNetworkNetworkAttackVector]{o.NativeKey()}
+}
+
+// AllowAdvertisement returns allow-advertisement. allow-advertisement. Default: disabled.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) AllowAdvertisement() (string, error) {
+	return text(o.node, "allow-advertisement")
+}
+
+// AppServiceLink returns the link of [SecurityDosProfileDosNetworkNetworkAttackVector.AppService] with its state.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// AutoBlacklisting returns auto-blacklisting. auto-blacklisting. Default: disabled.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) AutoBlacklisting() (bool, error) {
+	return flag(o.node, "auto-blacklisting")
+}
+
+// AutoThreshold returns auto-threshold. auto-threshold. Default: disabled.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) AutoThreshold() (bool, error) {
+	return flag(o.node, "auto-threshold")
+}
+
+// BadActor returns bad-actor. bad-actor. Default: disabled.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) BadActor() (bool, error) {
+	return flag(o.node, "bad-actor")
+}
+
+// BlacklistCategoryLink returns the link of [SecurityDosProfileDosNetworkNetworkAttackVector.BlacklistCategory] with its state.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) BlacklistCategoryLink() Link[SecurityIPIntelligenceBlacklistCategory] {
+	return linkOf[SecurityIPIntelligenceBlacklistCategory](o.node, "blacklist-category")
+}
+
+// BlacklistCategory follows the link blacklist-category. blacklist-category.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) BlacklistCategory() (SecurityIPIntelligenceBlacklistCategory, error) {
+	return o.BlacklistCategoryLink().Get()
+}
+
+// BlacklistDetectionSeconds returns blacklist-detection-seconds. blacklist-detection-seconds. Default: 60.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) BlacklistDetectionSeconds() (int64, error) {
+	return integer(o.node, "blacklist-detection-seconds")
+}
+
+// BlacklistDuration returns blacklist-duration. blacklist-duration. Default: 14400.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) BlacklistDuration() (int64, error) {
+	return integer(o.node, "blacklist-duration")
+}
+
+// Ceiling returns ceiling. ceiling. Default: 2147483647.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) Ceiling() (string, error) {
+	return text(o.node, "ceiling")
+}
+
+// Enforce returns enforce. enforce. Default: enabled.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) Enforce() (bool, error) {
+	return flag(o.node, "enforce")
+}
+
+// Floor returns floor. floor. Default: 100.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) Floor() (string, error) {
+	return text(o.node, "floor")
+}
+
+// PacketTypes returns packet-types. packet-types.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) PacketTypes() (SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes, error) {
+	return word[SecurityDosProfileDosNetworkNetworkAttackVectorPacketTypes](o.node, "packet-types")
+}
+
+// PerSourceIPDetectionPps returns per-source-ip-detection-pps. per-source-ip-detection-pps. Default: 2147483647.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) PerSourceIPDetectionPps() (int64, error) {
+	return integer(o.node, "per-source-ip-detection-pps")
+}
+
+// PerSourceIPLimitPps returns per-source-ip-limit-pps. per-source-ip-limit-pps. Default: 2147483647.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) PerSourceIPLimitPps() (int64, error) {
+	return integer(o.node, "per-source-ip-limit-pps")
+}
+
+// RateIncrease returns rate-increase. rate-increase. Default: 500.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) RateIncrease() (int64, error) {
+	return integer(o.node, "rate-increase")
+}
+
+// RateLimit returns rate-limit. rate-limit. Default: 2147483647.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) RateLimit() (Number, error) {
+	return number(o.node, "rate-limit")
+}
+
+// RateThreshold returns rate-threshold. rate-threshold. Default: 2147483647.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) RateThreshold() (Number, error) {
+	return number(o.node, "rate-threshold")
+}
+
+// SimulateAutoThreshold returns simulate-auto-threshold. simulate-auto-threshold. Default: disabled.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) SimulateAutoThreshold() (string, error) {
+	return text(o.node, "simulate-auto-threshold")
+}
+
+// AllowUpstreamScrubbing returns allow-upstream-scrubbing. allow-upstream-scrubbing.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) AllowUpstreamScrubbing() (bool, error) {
+	return flag(o.node, "allow-upstream-scrubbing")
+}
+
+// AttackType returns attack-type. attack-type.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) AttackType() (SecurityDosProfileDosNetworkNetworkAttackVectorAttackType, error) {
+	return word[SecurityDosProfileDosNetworkNetworkAttackVectorAttackType](o.node, "attack-type")
+}
+
+// AttackedDst returns attacked-dst. attacked-dst.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) AttackedDst() (bool, error) {
+	return flag(o.node, "attacked-dst")
+}
+
+// AutoScrubbing returns auto-scrubbing. auto-scrubbing.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) AutoScrubbing() (bool, error) {
+	return flag(o.node, "auto-scrubbing")
+}
+
+// MultiplierMitigationPercentage returns multiplier-mitigation-percentage. multiplier-mitigation-percentage.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) MultiplierMitigationPercentage() (int64, error) {
+	return integer(o.node, "multiplier-mitigation-percentage")
+}
+
+// PerDstIPDetectionPps returns per-dst-ip-detection-pps. per-dst-ip-detection-pps.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) PerDstIPDetectionPps() (int64, error) {
+	return integer(o.node, "per-dst-ip-detection-pps")
+}
+
+// PerDstIPLimitPps returns per-dst-ip-limit-pps. per-dst-ip-limit-pps.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) PerDstIPLimitPps() (int64, error) {
+	return integer(o.node, "per-dst-ip-limit-pps")
+}
+
+// ScrubbingCategoryLink returns the link of [SecurityDosProfileDosNetworkNetworkAttackVector.ScrubbingCategory] with its state.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) ScrubbingCategoryLink() Link[SecurityIPIntelligenceBlacklistCategory] {
+	return linkOf[SecurityIPIntelligenceBlacklistCategory](o.node, "scrubbing-category")
+}
+
+// ScrubbingCategory follows the link scrubbing-category. scrubbing-category.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) ScrubbingCategory() (SecurityIPIntelligenceBlacklistCategory, error) {
+	return o.ScrubbingCategoryLink().Get()
+}
+
+// ScrubbingDetectionSeconds returns scrubbing-detection-seconds. scrubbing-detection-seconds.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) ScrubbingDetectionSeconds() (int64, error) {
+	return integer(o.node, "scrubbing-detection-seconds")
+}
+
+// ScrubbingDuration returns scrubbing-duration. scrubbing-duration.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) ScrubbingDuration() (int64, error) {
+	return integer(o.node, "scrubbing-duration")
+}
+
+// State returns state. state.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) State() (SecurityDosProfileDosNetworkNetworkAttackVectorState, error) {
+	return word[SecurityDosProfileDosNetworkNetworkAttackVectorState](o.node, "state")
+}
+
+// Suspicious returns suspicious. suspicious.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) Suspicious() (bool, error) {
+	return flag(o.node, "suspicious")
+}
+
+// ThresholdMode returns threshold-mode. threshold-mode.
+func (o SecurityDosProfileDosNetworkNetworkAttackVector) ThresholdMode() (SecurityDosProfileDosNetworkNetworkAttackVectorThresholdMode, error) {
+	return word[SecurityDosProfileDosNetworkNetworkAttackVectorThresholdMode](o.node, "threshold-mode")
+}
+
 // SecurityDosProfileProtocolDNS is an object of the kind security/dos/profile/protocol-dns.
 //
 // security/dos/profile/protocol-dns.
@@ -4675,6 +12255,273 @@ func (o SecurityDosProfileProtocolDNS) UseFromDNSProfile() (bool, error) {
 	return flag(o.node, "use-from-dns-profile")
 }
 
+// DNSQueryVector returns dns-query-vector. dns-query-vector.
+func (o SecurityDosProfileProtocolDNS) DNSQueryVector() (SecurityDosProfileProtocolDNSDNSQueryVector, error) {
+	return blockOf[SecurityDosProfileProtocolDNSDNSQueryVector](o.node, "dns-query-vector")
+}
+
+// SecurityDosProfileProtocolDNSDNSQueryVectorQueryType is a word of the method QueryType of [SecurityDosProfileProtocolDNSDNSQueryVector]. A device of a later version
+// can give another word.
+type SecurityDosProfileProtocolDNSDNSQueryVectorQueryType string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypeA        SecurityDosProfileProtocolDNSDNSQueryVectorQueryType = "a"
+	SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypeAAAA     SecurityDosProfileProtocolDNSDNSQueryVectorQueryType = "aaaa"
+	SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypeAny      SecurityDosProfileProtocolDNSDNSQueryVectorQueryType = "any"
+	SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypeAxfr     SecurityDosProfileProtocolDNSDNSQueryVectorQueryType = "axfr"
+	SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypeCNAME    SecurityDosProfileProtocolDNSDNSQueryVectorQueryType = "cname"
+	SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypeIxfr     SecurityDosProfileProtocolDNSDNSQueryVectorQueryType = "ixfr"
+	SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypeMX       SecurityDosProfileProtocolDNSDNSQueryVectorQueryType = "mx"
+	SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypeNs       SecurityDosProfileProtocolDNSDNSQueryVectorQueryType = "ns"
+	SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypeNxdomain SecurityDosProfileProtocolDNSDNSQueryVectorQueryType = "nxdomain"
+	SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypeOther    SecurityDosProfileProtocolDNSDNSQueryVectorQueryType = "other"
+	SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypePTR      SecurityDosProfileProtocolDNSDNSQueryVectorQueryType = "ptr"
+	SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypeSOA      SecurityDosProfileProtocolDNSDNSQueryVectorQueryType = "soa"
+	SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypeSRV      SecurityDosProfileProtocolDNSDNSQueryVectorQueryType = "srv"
+	SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypeTxt      SecurityDosProfileProtocolDNSDNSQueryVectorQueryType = "txt"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileProtocolDNSDNSQueryVectorQueryType) Known() bool {
+	switch word {
+	case SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypeA, SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypeAAAA, SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypeAny, SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypeAxfr, SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypeCNAME, SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypeIxfr, SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypeMX, SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypeNs, SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypeNxdomain, SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypeOther, SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypePTR, SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypeSOA, SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypeSRV, SecurityDosProfileProtocolDNSDNSQueryVectorQueryTypeTxt:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileProtocolDNSDNSQueryVectorState is a word of the method State of [SecurityDosProfileProtocolDNSDNSQueryVector]. A device of a later version
+// can give another word.
+type SecurityDosProfileProtocolDNSDNSQueryVectorState string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileProtocolDNSDNSQueryVectorStateDisabled   SecurityDosProfileProtocolDNSDNSQueryVectorState = "disabled"
+	SecurityDosProfileProtocolDNSDNSQueryVectorStateLearnOnly  SecurityDosProfileProtocolDNSDNSQueryVectorState = "learn-only"
+	SecurityDosProfileProtocolDNSDNSQueryVectorStateDetectOnly SecurityDosProfileProtocolDNSDNSQueryVectorState = "detect-only"
+	SecurityDosProfileProtocolDNSDNSQueryVectorStateMitigate   SecurityDosProfileProtocolDNSDNSQueryVectorState = "mitigate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileProtocolDNSDNSQueryVectorState) Known() bool {
+	switch word {
+	case SecurityDosProfileProtocolDNSDNSQueryVectorStateDisabled, SecurityDosProfileProtocolDNSDNSQueryVectorStateLearnOnly, SecurityDosProfileProtocolDNSDNSQueryVectorStateDetectOnly, SecurityDosProfileProtocolDNSDNSQueryVectorStateMitigate:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileProtocolDNSDNSQueryVectorThresholdMode is a word of the method ThresholdMode of [SecurityDosProfileProtocolDNSDNSQueryVector]. A device of a later version
+// can give another word.
+type SecurityDosProfileProtocolDNSDNSQueryVectorThresholdMode string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileProtocolDNSDNSQueryVectorThresholdModeManual                SecurityDosProfileProtocolDNSDNSQueryVectorThresholdMode = "manual"
+	SecurityDosProfileProtocolDNSDNSQueryVectorThresholdModeStressBasedMitigation SecurityDosProfileProtocolDNSDNSQueryVectorThresholdMode = "stress-based-mitigation"
+	SecurityDosProfileProtocolDNSDNSQueryVectorThresholdModeFullyAutomatic        SecurityDosProfileProtocolDNSDNSQueryVectorThresholdMode = "fully-automatic"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileProtocolDNSDNSQueryVectorThresholdMode) Known() bool {
+	switch word {
+	case SecurityDosProfileProtocolDNSDNSQueryVectorThresholdModeManual, SecurityDosProfileProtocolDNSDNSQueryVectorThresholdModeStressBasedMitigation, SecurityDosProfileProtocolDNSDNSQueryVectorThresholdModeFullyAutomatic:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileProtocolDNSDNSQueryVector is an object of the kind security/dos/profile/protocol-dns/dns-query-vector.
+//
+// security/dos/profile/protocol-dns/dns-query-vector.
+//
+// Kind security/dos/profile/protocol-dns/dns-query-vector. Access: read.
+type SecurityDosProfileProtocolDNSDNSQueryVector struct{ node }
+
+// KindSecurityDosProfileProtocolDNSDNSQueryVector is the kind of [SecurityDosProfileProtocolDNSDNSQueryVector], for a load.
+const KindSecurityDosProfileProtocolDNSDNSQueryVector = "security/dos/profile/protocol-dns/dns-query-vector"
+
+// Kind returns security/dos/profile/protocol-dns/dns-query-vector.
+func (SecurityDosProfileProtocolDNSDNSQueryVector) Kind() string {
+	return KindSecurityDosProfileProtocolDNSDNSQueryVector
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) Ref() Ref[SecurityDosProfileProtocolDNSDNSQueryVector] {
+	return Ref[SecurityDosProfileProtocolDNSDNSQueryVector]{o.NativeKey()}
+}
+
+// AllowAdvertisement returns allow-advertisement. allow-advertisement. Default: disabled.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) AllowAdvertisement() (string, error) {
+	return text(o.node, "allow-advertisement")
+}
+
+// AppServiceLink returns the link of [SecurityDosProfileProtocolDNSDNSQueryVector.AppService] with its state.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// AutoBlacklisting returns auto-blacklisting. auto-blacklisting. Default: disabled.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) AutoBlacklisting() (bool, error) {
+	return flag(o.node, "auto-blacklisting")
+}
+
+// AutoThreshold returns auto-threshold. auto-threshold. Default: disabled.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) AutoThreshold() (bool, error) {
+	return flag(o.node, "auto-threshold")
+}
+
+// BadActor returns bad-actor. bad-actor. Default: disabled.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) BadActor() (bool, error) {
+	return flag(o.node, "bad-actor")
+}
+
+// BlacklistCategoryLink returns the link of [SecurityDosProfileProtocolDNSDNSQueryVector.BlacklistCategory] with its state.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) BlacklistCategoryLink() Link[SecurityIPIntelligenceBlacklistCategory] {
+	return linkOf[SecurityIPIntelligenceBlacklistCategory](o.node, "blacklist-category")
+}
+
+// BlacklistCategory follows the link blacklist-category. blacklist-category.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) BlacklistCategory() (SecurityIPIntelligenceBlacklistCategory, error) {
+	return o.BlacklistCategoryLink().Get()
+}
+
+// BlacklistDetectionSeconds returns blacklist-detection-seconds. blacklist-detection-seconds. Default: 60.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) BlacklistDetectionSeconds() (int64, error) {
+	return integer(o.node, "blacklist-detection-seconds")
+}
+
+// BlacklistDuration returns blacklist-duration. blacklist-duration. Default: 14400.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) BlacklistDuration() (int64, error) {
+	return integer(o.node, "blacklist-duration")
+}
+
+// Ceiling returns ceiling. ceiling. Default: 2147483647.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) Ceiling() (string, error) {
+	return text(o.node, "ceiling")
+}
+
+// Enforce returns enforce. enforce. Default: enabled.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) Enforce() (bool, error) {
+	return flag(o.node, "enforce")
+}
+
+// Floor returns floor. floor. Default: 100.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) Floor() (string, error) {
+	return text(o.node, "floor")
+}
+
+// PerSourceIPDetectionPps returns per-source-ip-detection-pps. per-source-ip-detection-pps. Default: 2147483647.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) PerSourceIPDetectionPps() (int64, error) {
+	return integer(o.node, "per-source-ip-detection-pps")
+}
+
+// PerSourceIPLimitPps returns per-source-ip-limit-pps. per-source-ip-limit-pps. Default: 2147483647.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) PerSourceIPLimitPps() (int64, error) {
+	return integer(o.node, "per-source-ip-limit-pps")
+}
+
+// RateIncrease returns rate-increase. rate-increase. Default: 500.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) RateIncrease() (int64, error) {
+	return integer(o.node, "rate-increase")
+}
+
+// RateLimit returns rate-limit. rate-limit. Default: 2147483647.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) RateLimit() (Number, error) {
+	return number(o.node, "rate-limit")
+}
+
+// RateThreshold returns rate-threshold. rate-threshold. Default: 2147483647.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) RateThreshold() (Number, error) {
+	return number(o.node, "rate-threshold")
+}
+
+// SimulateAutoThreshold returns simulate-auto-threshold. simulate-auto-threshold. Default: disabled.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) SimulateAutoThreshold() (string, error) {
+	return text(o.node, "simulate-auto-threshold")
+}
+
+// AllowUpstreamScrubbing returns allow-upstream-scrubbing. allow-upstream-scrubbing.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) AllowUpstreamScrubbing() (bool, error) {
+	return flag(o.node, "allow-upstream-scrubbing")
+}
+
+// AttackedDst returns attacked-dst. attacked-dst.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) AttackedDst() (bool, error) {
+	return flag(o.node, "attacked-dst")
+}
+
+// AutoScrubbing returns auto-scrubbing. auto-scrubbing.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) AutoScrubbing() (bool, error) {
+	return flag(o.node, "auto-scrubbing")
+}
+
+// MultiplierMitigationPercentage returns multiplier-mitigation-percentage. multiplier-mitigation-percentage.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) MultiplierMitigationPercentage() (int64, error) {
+	return integer(o.node, "multiplier-mitigation-percentage")
+}
+
+// PerDstIPDetectionPps returns per-dst-ip-detection-pps. per-dst-ip-detection-pps.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) PerDstIPDetectionPps() (int64, error) {
+	return integer(o.node, "per-dst-ip-detection-pps")
+}
+
+// PerDstIPLimitPps returns per-dst-ip-limit-pps. per-dst-ip-limit-pps.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) PerDstIPLimitPps() (int64, error) {
+	return integer(o.node, "per-dst-ip-limit-pps")
+}
+
+// QueryType returns query-type. query-type.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) QueryType() (SecurityDosProfileProtocolDNSDNSQueryVectorQueryType, error) {
+	return word[SecurityDosProfileProtocolDNSDNSQueryVectorQueryType](o.node, "query-type")
+}
+
+// ScrubbingCategoryLink returns the link of [SecurityDosProfileProtocolDNSDNSQueryVector.ScrubbingCategory] with its state.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) ScrubbingCategoryLink() Link[SecurityIPIntelligenceBlacklistCategory] {
+	return linkOf[SecurityIPIntelligenceBlacklistCategory](o.node, "scrubbing-category")
+}
+
+// ScrubbingCategory follows the link scrubbing-category. scrubbing-category.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) ScrubbingCategory() (SecurityIPIntelligenceBlacklistCategory, error) {
+	return o.ScrubbingCategoryLink().Get()
+}
+
+// ScrubbingDetectionSeconds returns scrubbing-detection-seconds. scrubbing-detection-seconds.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) ScrubbingDetectionSeconds() (int64, error) {
+	return integer(o.node, "scrubbing-detection-seconds")
+}
+
+// ScrubbingDuration returns scrubbing-duration. scrubbing-duration.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) ScrubbingDuration() (int64, error) {
+	return integer(o.node, "scrubbing-duration")
+}
+
+// State returns state. state.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) State() (SecurityDosProfileProtocolDNSDNSQueryVectorState, error) {
+	return word[SecurityDosProfileProtocolDNSDNSQueryVectorState](o.node, "state")
+}
+
+// Suspicious returns suspicious. suspicious.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) Suspicious() (bool, error) {
+	return flag(o.node, "suspicious")
+}
+
+// ThresholdMode returns threshold-mode. threshold-mode.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) ThresholdMode() (SecurityDosProfileProtocolDNSDNSQueryVectorThresholdMode, error) {
+	return word[SecurityDosProfileProtocolDNSDNSQueryVectorThresholdMode](o.node, "threshold-mode")
+}
+
+// ValidDomains returns valid-domains. valid-domains.
+func (o SecurityDosProfileProtocolDNSDNSQueryVector) ValidDomains() ([]string, error) {
+	return list(o.node, "valid-domains", asWord[string])
+}
+
 // SecurityDosProfileProtocolSIP is an object of the kind security/dos/profile/protocol-sip.
 //
 // security/dos/profile/protocol-sip.
@@ -4726,6 +12573,267 @@ func (o SecurityDosProfileProtocolSIP) ProtErrAttackDetection() (string, error) 
 // MultiplierMitigationPercentage returns multiplier-mitigation-percentage. multiplier-mitigation-percentage.
 func (o SecurityDosProfileProtocolSIP) MultiplierMitigationPercentage() (int64, error) {
 	return integer(o.node, "multiplier-mitigation-percentage")
+}
+
+// SIPAttackVector returns sip-attack-vector. sip-attack-vector.
+func (o SecurityDosProfileProtocolSIP) SIPAttackVector() (SecurityDosProfileProtocolSIPSIPAttackVector, error) {
+	return blockOf[SecurityDosProfileProtocolSIPSIPAttackVector](o.node, "sip-attack-vector")
+}
+
+// SecurityDosProfileProtocolSIPSIPAttackVectorState is a word of the method State of [SecurityDosProfileProtocolSIPSIPAttackVector]. A device of a later version
+// can give another word.
+type SecurityDosProfileProtocolSIPSIPAttackVectorState string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileProtocolSIPSIPAttackVectorStateDisabled   SecurityDosProfileProtocolSIPSIPAttackVectorState = "disabled"
+	SecurityDosProfileProtocolSIPSIPAttackVectorStateLearnOnly  SecurityDosProfileProtocolSIPSIPAttackVectorState = "learn-only"
+	SecurityDosProfileProtocolSIPSIPAttackVectorStateDetectOnly SecurityDosProfileProtocolSIPSIPAttackVectorState = "detect-only"
+	SecurityDosProfileProtocolSIPSIPAttackVectorStateMitigate   SecurityDosProfileProtocolSIPSIPAttackVectorState = "mitigate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileProtocolSIPSIPAttackVectorState) Known() bool {
+	switch word {
+	case SecurityDosProfileProtocolSIPSIPAttackVectorStateDisabled, SecurityDosProfileProtocolSIPSIPAttackVectorStateLearnOnly, SecurityDosProfileProtocolSIPSIPAttackVectorStateDetectOnly, SecurityDosProfileProtocolSIPSIPAttackVectorStateMitigate:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileProtocolSIPSIPAttackVectorThresholdMode is a word of the method ThresholdMode of [SecurityDosProfileProtocolSIPSIPAttackVector]. A device of a later version
+// can give another word.
+type SecurityDosProfileProtocolSIPSIPAttackVectorThresholdMode string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileProtocolSIPSIPAttackVectorThresholdModeManual                     SecurityDosProfileProtocolSIPSIPAttackVectorThresholdMode = "manual"
+	SecurityDosProfileProtocolSIPSIPAttackVectorThresholdModeManualMultiplierMitigation SecurityDosProfileProtocolSIPSIPAttackVectorThresholdMode = "manual-multiplier-mitigation"
+	SecurityDosProfileProtocolSIPSIPAttackVectorThresholdModeStressBasedMitigation      SecurityDosProfileProtocolSIPSIPAttackVectorThresholdMode = "stress-based-mitigation"
+	SecurityDosProfileProtocolSIPSIPAttackVectorThresholdModeFullyAutomatic             SecurityDosProfileProtocolSIPSIPAttackVectorThresholdMode = "fully-automatic"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileProtocolSIPSIPAttackVectorThresholdMode) Known() bool {
+	switch word {
+	case SecurityDosProfileProtocolSIPSIPAttackVectorThresholdModeManual, SecurityDosProfileProtocolSIPSIPAttackVectorThresholdModeManualMultiplierMitigation, SecurityDosProfileProtocolSIPSIPAttackVectorThresholdModeStressBasedMitigation, SecurityDosProfileProtocolSIPSIPAttackVectorThresholdModeFullyAutomatic:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileProtocolSIPSIPAttackVectorType is a word of the method Type of [SecurityDosProfileProtocolSIPSIPAttackVector]. A device of a later version
+// can give another word.
+type SecurityDosProfileProtocolSIPSIPAttackVectorType string
+
+// The words that the catalogue has.
+const (
+	SecurityDosProfileProtocolSIPSIPAttackVectorTypeACK       SecurityDosProfileProtocolSIPSIPAttackVectorType = "ack"
+	SecurityDosProfileProtocolSIPSIPAttackVectorTypeCancel    SecurityDosProfileProtocolSIPSIPAttackVectorType = "cancel"
+	SecurityDosProfileProtocolSIPSIPAttackVectorTypeOptions   SecurityDosProfileProtocolSIPSIPAttackVectorType = "options"
+	SecurityDosProfileProtocolSIPSIPAttackVectorTypePrack     SecurityDosProfileProtocolSIPSIPAttackVectorType = "prack"
+	SecurityDosProfileProtocolSIPSIPAttackVectorTypeRegister  SecurityDosProfileProtocolSIPSIPAttackVectorType = "register"
+	SecurityDosProfileProtocolSIPSIPAttackVectorTypeBye       SecurityDosProfileProtocolSIPSIPAttackVectorType = "bye"
+	SecurityDosProfileProtocolSIPSIPAttackVectorTypeInvite    SecurityDosProfileProtocolSIPSIPAttackVectorType = "invite"
+	SecurityDosProfileProtocolSIPSIPAttackVectorTypeNotify    SecurityDosProfileProtocolSIPSIPAttackVectorType = "notify"
+	SecurityDosProfileProtocolSIPSIPAttackVectorTypeOther     SecurityDosProfileProtocolSIPSIPAttackVectorType = "other"
+	SecurityDosProfileProtocolSIPSIPAttackVectorTypePublish   SecurityDosProfileProtocolSIPSIPAttackVectorType = "publish"
+	SecurityDosProfileProtocolSIPSIPAttackVectorTypeSubscribe SecurityDosProfileProtocolSIPSIPAttackVectorType = "subscribe"
+	SecurityDosProfileProtocolSIPSIPAttackVectorTypeURILimit  SecurityDosProfileProtocolSIPSIPAttackVectorType = "uri-limit"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosProfileProtocolSIPSIPAttackVectorType) Known() bool {
+	switch word {
+	case SecurityDosProfileProtocolSIPSIPAttackVectorTypeACK, SecurityDosProfileProtocolSIPSIPAttackVectorTypeCancel, SecurityDosProfileProtocolSIPSIPAttackVectorTypeOptions, SecurityDosProfileProtocolSIPSIPAttackVectorTypePrack, SecurityDosProfileProtocolSIPSIPAttackVectorTypeRegister, SecurityDosProfileProtocolSIPSIPAttackVectorTypeBye, SecurityDosProfileProtocolSIPSIPAttackVectorTypeInvite, SecurityDosProfileProtocolSIPSIPAttackVectorTypeNotify, SecurityDosProfileProtocolSIPSIPAttackVectorTypeOther, SecurityDosProfileProtocolSIPSIPAttackVectorTypePublish, SecurityDosProfileProtocolSIPSIPAttackVectorTypeSubscribe, SecurityDosProfileProtocolSIPSIPAttackVectorTypeURILimit:
+		return true
+	}
+	return false
+}
+
+// SecurityDosProfileProtocolSIPSIPAttackVector is an object of the kind security/dos/profile/protocol-sip/sip-attack-vector.
+//
+// security/dos/profile/protocol-sip/sip-attack-vector.
+//
+// Kind security/dos/profile/protocol-sip/sip-attack-vector. Access: read.
+type SecurityDosProfileProtocolSIPSIPAttackVector struct{ node }
+
+// KindSecurityDosProfileProtocolSIPSIPAttackVector is the kind of [SecurityDosProfileProtocolSIPSIPAttackVector], for a load.
+const KindSecurityDosProfileProtocolSIPSIPAttackVector = "security/dos/profile/protocol-sip/sip-attack-vector"
+
+// Kind returns security/dos/profile/protocol-sip/sip-attack-vector.
+func (SecurityDosProfileProtocolSIPSIPAttackVector) Kind() string {
+	return KindSecurityDosProfileProtocolSIPSIPAttackVector
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) Ref() Ref[SecurityDosProfileProtocolSIPSIPAttackVector] {
+	return Ref[SecurityDosProfileProtocolSIPSIPAttackVector]{o.NativeKey()}
+}
+
+// AllowAdvertisement returns allow-advertisement. allow-advertisement. Default: disabled.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) AllowAdvertisement() (string, error) {
+	return text(o.node, "allow-advertisement")
+}
+
+// AppServiceLink returns the link of [SecurityDosProfileProtocolSIPSIPAttackVector.AppService] with its state.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// AutoBlacklisting returns auto-blacklisting. auto-blacklisting. Default: disabled.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) AutoBlacklisting() (bool, error) {
+	return flag(o.node, "auto-blacklisting")
+}
+
+// AutoThreshold returns auto-threshold. auto-threshold. Default: disabled.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) AutoThreshold() (bool, error) {
+	return flag(o.node, "auto-threshold")
+}
+
+// BadActor returns bad-actor. bad-actor. Default: disabled.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) BadActor() (bool, error) {
+	return flag(o.node, "bad-actor")
+}
+
+// BlacklistCategoryLink returns the link of [SecurityDosProfileProtocolSIPSIPAttackVector.BlacklistCategory] with its state.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) BlacklistCategoryLink() Link[SecurityIPIntelligenceBlacklistCategory] {
+	return linkOf[SecurityIPIntelligenceBlacklistCategory](o.node, "blacklist-category")
+}
+
+// BlacklistCategory follows the link blacklist-category. blacklist-category.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) BlacklistCategory() (SecurityIPIntelligenceBlacklistCategory, error) {
+	return o.BlacklistCategoryLink().Get()
+}
+
+// BlacklistDetectionSeconds returns blacklist-detection-seconds. blacklist-detection-seconds. Default: 60.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) BlacklistDetectionSeconds() (int64, error) {
+	return integer(o.node, "blacklist-detection-seconds")
+}
+
+// BlacklistDuration returns blacklist-duration. blacklist-duration. Default: 14400.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) BlacklistDuration() (int64, error) {
+	return integer(o.node, "blacklist-duration")
+}
+
+// Ceiling returns ceiling. ceiling. Default: 2147483647.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) Ceiling() (string, error) {
+	return text(o.node, "ceiling")
+}
+
+// Enforce returns enforce. enforce. Default: enabled.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) Enforce() (bool, error) {
+	return flag(o.node, "enforce")
+}
+
+// Floor returns floor. floor. Default: 100.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) Floor() (string, error) {
+	return text(o.node, "floor")
+}
+
+// PerSourceIPDetectionPps returns per-source-ip-detection-pps. per-source-ip-detection-pps. Default: 2147483647.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) PerSourceIPDetectionPps() (int64, error) {
+	return integer(o.node, "per-source-ip-detection-pps")
+}
+
+// PerSourceIPLimitPps returns per-source-ip-limit-pps. per-source-ip-limit-pps. Default: 2147483647.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) PerSourceIPLimitPps() (int64, error) {
+	return integer(o.node, "per-source-ip-limit-pps")
+}
+
+// RateIncrease returns rate-increase. rate-increase. Default: 500.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) RateIncrease() (int64, error) {
+	return integer(o.node, "rate-increase")
+}
+
+// RateLimit returns rate-limit. rate-limit. Default: 2147483647.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) RateLimit() (Number, error) {
+	return number(o.node, "rate-limit")
+}
+
+// RateThreshold returns rate-threshold. rate-threshold. Default: 2147483647.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) RateThreshold() (Number, error) {
+	return number(o.node, "rate-threshold")
+}
+
+// SimulateAutoThreshold returns simulate-auto-threshold. simulate-auto-threshold. Default: disabled.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) SimulateAutoThreshold() (string, error) {
+	return text(o.node, "simulate-auto-threshold")
+}
+
+// AllowUpstreamScrubbing returns allow-upstream-scrubbing. allow-upstream-scrubbing.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) AllowUpstreamScrubbing() (bool, error) {
+	return flag(o.node, "allow-upstream-scrubbing")
+}
+
+// AttackedDst returns attacked-dst. attacked-dst.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) AttackedDst() (bool, error) {
+	return flag(o.node, "attacked-dst")
+}
+
+// AutoScrubbing returns auto-scrubbing. auto-scrubbing.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) AutoScrubbing() (bool, error) {
+	return flag(o.node, "auto-scrubbing")
+}
+
+// MultiplierMitigationPercentage returns multiplier-mitigation-percentage. multiplier-mitigation-percentage.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) MultiplierMitigationPercentage() (int64, error) {
+	return integer(o.node, "multiplier-mitigation-percentage")
+}
+
+// PerDstIPDetectionPps returns per-dst-ip-detection-pps. per-dst-ip-detection-pps.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) PerDstIPDetectionPps() (int64, error) {
+	return integer(o.node, "per-dst-ip-detection-pps")
+}
+
+// PerDstIPLimitPps returns per-dst-ip-limit-pps. per-dst-ip-limit-pps.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) PerDstIPLimitPps() (int64, error) {
+	return integer(o.node, "per-dst-ip-limit-pps")
+}
+
+// ScrubbingCategoryLink returns the link of [SecurityDosProfileProtocolSIPSIPAttackVector.ScrubbingCategory] with its state.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) ScrubbingCategoryLink() Link[SecurityIPIntelligenceBlacklistCategory] {
+	return linkOf[SecurityIPIntelligenceBlacklistCategory](o.node, "scrubbing-category")
+}
+
+// ScrubbingCategory follows the link scrubbing-category. scrubbing-category.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) ScrubbingCategory() (SecurityIPIntelligenceBlacklistCategory, error) {
+	return o.ScrubbingCategoryLink().Get()
+}
+
+// ScrubbingDetectionSeconds returns scrubbing-detection-seconds. scrubbing-detection-seconds.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) ScrubbingDetectionSeconds() (int64, error) {
+	return integer(o.node, "scrubbing-detection-seconds")
+}
+
+// ScrubbingDuration returns scrubbing-duration. scrubbing-duration.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) ScrubbingDuration() (int64, error) {
+	return integer(o.node, "scrubbing-duration")
+}
+
+// State returns state. state.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) State() (SecurityDosProfileProtocolSIPSIPAttackVectorState, error) {
+	return word[SecurityDosProfileProtocolSIPSIPAttackVectorState](o.node, "state")
+}
+
+// Suspicious returns suspicious. suspicious.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) Suspicious() (bool, error) {
+	return flag(o.node, "suspicious")
+}
+
+// ThresholdMode returns threshold-mode. threshold-mode.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) ThresholdMode() (SecurityDosProfileProtocolSIPSIPAttackVectorThresholdMode, error) {
+	return word[SecurityDosProfileProtocolSIPSIPAttackVectorThresholdMode](o.node, "threshold-mode")
+}
+
+// Type returns type. type.
+func (o SecurityDosProfileProtocolSIPSIPAttackVector) Type() (SecurityDosProfileProtocolSIPSIPAttackVectorType, error) {
+	return word[SecurityDosProfileProtocolSIPSIPAttackVectorType](o.node, "type")
 }
 
 // SecurityDosSpvaStats is an object of the kind security/dos/spva-stats.
@@ -4809,6 +12917,63 @@ func (o SecurityDosUDPPortlist) ListType() (SecurityDosUDPPortlistListType, erro
 	return word[SecurityDosUDPPortlistListType](o.node, "list-type")
 }
 
+// Entries returns the parts entries. entries.
+func (o SecurityDosUDPPortlist) Entries() (Parts[SecurityDosUDPPortlistEntry], error) {
+	return partsOf[SecurityDosUDPPortlistEntry](o.node, "entries")
+}
+
+// SecurityDosUDPPortlistEntryMatchDirection is a word of the method MatchDirection of [SecurityDosUDPPortlistEntry]. A device of a later version
+// can give another word.
+type SecurityDosUDPPortlistEntryMatchDirection string
+
+// The words that the catalogue has.
+const (
+	SecurityDosUDPPortlistEntryMatchDirectionBoth SecurityDosUDPPortlistEntryMatchDirection = "both"
+	SecurityDosUDPPortlistEntryMatchDirectionDst  SecurityDosUDPPortlistEntryMatchDirection = "dst"
+	SecurityDosUDPPortlistEntryMatchDirectionNone SecurityDosUDPPortlistEntryMatchDirection = "none"
+	SecurityDosUDPPortlistEntryMatchDirectionSrc  SecurityDosUDPPortlistEntryMatchDirection = "src"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityDosUDPPortlistEntryMatchDirection) Known() bool {
+	switch word {
+	case SecurityDosUDPPortlistEntryMatchDirectionBoth, SecurityDosUDPPortlistEntryMatchDirectionDst, SecurityDosUDPPortlistEntryMatchDirectionNone, SecurityDosUDPPortlistEntryMatchDirectionSrc:
+		return true
+	}
+	return false
+}
+
+// SecurityDosUDPPortlistEntry is an object of the kind security/dos/udp-portlist/entries.
+//
+// security/dos/udp-portlist/entries.
+//
+// Kind security/dos/udp-portlist/entries. Access: read.
+type SecurityDosUDPPortlistEntry struct{ node }
+
+// KindSecurityDosUDPPortlistEntry is the kind of [SecurityDosUDPPortlistEntry], for a load.
+const KindSecurityDosUDPPortlistEntry = "security/dos/udp-portlist/entries"
+
+// Kind returns security/dos/udp-portlist/entries.
+func (SecurityDosUDPPortlistEntry) Kind() string { return KindSecurityDosUDPPortlistEntry }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityDosUDPPortlistEntry) Ref() Ref[SecurityDosUDPPortlistEntry] {
+	return Ref[SecurityDosUDPPortlistEntry]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o SecurityDosUDPPortlistEntry) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// MatchDirection returns match-direction. match-direction. Default: none.
+func (o SecurityDosUDPPortlistEntry) MatchDirection() (SecurityDosUDPPortlistEntryMatchDirection, error) {
+	return word[SecurityDosUDPPortlistEntryMatchDirection](o.node, "match-direction")
+}
+
+// PortNumber returns port-number. port-number. Default: 0.
+func (o SecurityDosUDPPortlistEntry) PortNumber() (string, error) { return text(o.node, "port-number") }
+
 // SecurityDosVirtual is an object of the kind security/dos/virtual.
 //
 // security/dos/virtual.
@@ -4868,6 +13033,152 @@ func (o SecurityFirewallAddressList) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o SecurityFirewallAddressList) TmPartition() (AuthPartition, error) {
 	return o.TmPartitionLink().Get()
+}
+
+// AddressLists returns the parts address-lists. address-lists.
+func (o SecurityFirewallAddressList) AddressLists() (Parts[SecurityFirewallAddressListAddressList], error) {
+	return partsOf[SecurityFirewallAddressListAddressList](o.node, "address-lists")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o SecurityFirewallAddressList) Addresses() (Parts[SecurityFirewallAddressListAddress], error) {
+	return partsOf[SecurityFirewallAddressListAddress](o.node, "addresses")
+}
+
+// Fqdns returns the parts fqdns. fqdns.
+func (o SecurityFirewallAddressList) Fqdns() (Parts[SecurityFirewallAddressListFqdns], error) {
+	return partsOf[SecurityFirewallAddressListFqdns](o.node, "fqdns")
+}
+
+// Geo returns the parts geo. geo.
+func (o SecurityFirewallAddressList) Geo() (Parts[SecurityFirewallAddressListGeo], error) {
+	return partsOf[SecurityFirewallAddressListGeo](o.node, "geo")
+}
+
+// SecurityFirewallAddressListAddressList is an object of the kind security/firewall/address-list/address-lists.
+//
+// security/firewall/address-list/address-lists.
+//
+// Kind security/firewall/address-list/address-lists. Access: read.
+type SecurityFirewallAddressListAddressList struct{ node }
+
+// KindSecurityFirewallAddressListAddressList is the kind of [SecurityFirewallAddressListAddressList], for a load.
+const KindSecurityFirewallAddressListAddressList = "security/firewall/address-list/address-lists"
+
+// Kind returns security/firewall/address-list/address-lists.
+func (SecurityFirewallAddressListAddressList) Kind() string {
+	return KindSecurityFirewallAddressListAddressList
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallAddressListAddressList) Ref() Ref[SecurityFirewallAddressListAddressList] {
+	return Ref[SecurityFirewallAddressListAddressList]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o SecurityFirewallAddressListAddressList) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallAddressListAddress is an object of the kind security/firewall/address-list/addresses.
+//
+// security/firewall/address-list/addresses.
+//
+// Kind security/firewall/address-list/addresses. Access: read.
+type SecurityFirewallAddressListAddress struct{ node }
+
+// KindSecurityFirewallAddressListAddress is the kind of [SecurityFirewallAddressListAddress], for a load.
+const KindSecurityFirewallAddressListAddress = "security/firewall/address-list/addresses"
+
+// Kind returns security/firewall/address-list/addresses.
+func (SecurityFirewallAddressListAddress) Kind() string {
+	return KindSecurityFirewallAddressListAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallAddressListAddress) Ref() Ref[SecurityFirewallAddressListAddress] {
+	return Ref[SecurityFirewallAddressListAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallAddressListAddress.AppService] with its state.
+func (o SecurityFirewallAddressListAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallAddressListAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityFirewallAddressListAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallAddressListFqdns is an object of the kind security/firewall/address-list/fqdns.
+//
+// security/firewall/address-list/fqdns.
+//
+// Kind security/firewall/address-list/fqdns. Access: read.
+type SecurityFirewallAddressListFqdns struct{ node }
+
+// KindSecurityFirewallAddressListFqdns is the kind of [SecurityFirewallAddressListFqdns], for a load.
+const KindSecurityFirewallAddressListFqdns = "security/firewall/address-list/fqdns"
+
+// Kind returns security/firewall/address-list/fqdns.
+func (SecurityFirewallAddressListFqdns) Kind() string { return KindSecurityFirewallAddressListFqdns }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallAddressListFqdns) Ref() Ref[SecurityFirewallAddressListFqdns] {
+	return Ref[SecurityFirewallAddressListFqdns]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallAddressListFqdns.AppService] with its state.
+func (o SecurityFirewallAddressListFqdns) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallAddressListFqdns) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityFirewallAddressListFqdns) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallAddressListGeo is an object of the kind security/firewall/address-list/geo.
+//
+// security/firewall/address-list/geo.
+//
+// Kind security/firewall/address-list/geo. Access: read.
+type SecurityFirewallAddressListGeo struct{ node }
+
+// KindSecurityFirewallAddressListGeo is the kind of [SecurityFirewallAddressListGeo], for a load.
+const KindSecurityFirewallAddressListGeo = "security/firewall/address-list/geo"
+
+// Kind returns security/firewall/address-list/geo.
+func (SecurityFirewallAddressListGeo) Kind() string { return KindSecurityFirewallAddressListGeo }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallAddressListGeo) Ref() Ref[SecurityFirewallAddressListGeo] {
+	return Ref[SecurityFirewallAddressListGeo]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallAddressListGeo.AppService] with its state.
+func (o SecurityFirewallAddressListGeo) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallAddressListGeo) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityFirewallAddressListGeo) Description() (string, error) {
+	return text(o.node, "description")
 }
 
 // SecurityFirewallConfigChangeLog is an object of the kind security/firewall/config-change-log.
@@ -5421,6 +13732,306 @@ func (o SecurityFirewallManagementIPRulesRules) UUID() (SecurityFirewallManageme
 	return word[SecurityFirewallManagementIPRulesRulesUUID](o.node, "uuid")
 }
 
+// Destination returns destination. destination.
+func (o SecurityFirewallManagementIPRulesRules) Destination() (SecurityFirewallManagementIPRulesRulesDestination, error) {
+	return blockOf[SecurityFirewallManagementIPRulesRulesDestination](o.node, "destination")
+}
+
+// Source returns source. source.
+func (o SecurityFirewallManagementIPRulesRules) Source() (SecurityFirewallManagementIPRulesRulesSource, error) {
+	return blockOf[SecurityFirewallManagementIPRulesRulesSource](o.node, "source")
+}
+
+// ICMP returns the parts icmp. icmp.
+func (o SecurityFirewallManagementIPRulesRules) ICMP() (Parts[SecurityFirewallManagementIPRulesRulesICMP], error) {
+	return partsOf[SecurityFirewallManagementIPRulesRulesICMP](o.node, "icmp")
+}
+
+// SecurityFirewallManagementIPRulesRulesDestination is an object of the kind security/firewall/management-ip-rules/rules/destination.
+//
+// security/firewall/management-ip-rules/rules/destination.
+//
+// Kind security/firewall/management-ip-rules/rules/destination. Access: read.
+type SecurityFirewallManagementIPRulesRulesDestination struct{ node }
+
+// KindSecurityFirewallManagementIPRulesRulesDestination is the kind of [SecurityFirewallManagementIPRulesRulesDestination], for a load.
+const KindSecurityFirewallManagementIPRulesRulesDestination = "security/firewall/management-ip-rules/rules/destination"
+
+// Kind returns security/firewall/management-ip-rules/rules/destination.
+func (SecurityFirewallManagementIPRulesRulesDestination) Kind() string {
+	return KindSecurityFirewallManagementIPRulesRulesDestination
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallManagementIPRulesRulesDestination) Ref() Ref[SecurityFirewallManagementIPRulesRulesDestination] {
+	return Ref[SecurityFirewallManagementIPRulesRulesDestination]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o SecurityFirewallManagementIPRulesRulesDestination) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o SecurityFirewallManagementIPRulesRulesDestination) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o SecurityFirewallManagementIPRulesRulesDestination) Addresses() (Parts[SecurityFirewallManagementIPRulesRulesDestinationAddress], error) {
+	return partsOf[SecurityFirewallManagementIPRulesRulesDestinationAddress](o.node, "addresses")
+}
+
+// Ports returns the parts ports. ports.
+func (o SecurityFirewallManagementIPRulesRulesDestination) Ports() (Parts[SecurityFirewallManagementIPRulesRulesDestinationPort], error) {
+	return partsOf[SecurityFirewallManagementIPRulesRulesDestinationPort](o.node, "ports")
+}
+
+// SecurityFirewallManagementIPRulesRulesDestinationAddress is an object of the kind security/firewall/management-ip-rules/rules/destination/addresses.
+//
+// security/firewall/management-ip-rules/rules/destination/addresses.
+//
+// Kind security/firewall/management-ip-rules/rules/destination/addresses. Access: read.
+type SecurityFirewallManagementIPRulesRulesDestinationAddress struct{ node }
+
+// KindSecurityFirewallManagementIPRulesRulesDestinationAddress is the kind of [SecurityFirewallManagementIPRulesRulesDestinationAddress], for a load.
+const KindSecurityFirewallManagementIPRulesRulesDestinationAddress = "security/firewall/management-ip-rules/rules/destination/addresses"
+
+// Kind returns security/firewall/management-ip-rules/rules/destination/addresses.
+func (SecurityFirewallManagementIPRulesRulesDestinationAddress) Kind() string {
+	return KindSecurityFirewallManagementIPRulesRulesDestinationAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallManagementIPRulesRulesDestinationAddress) Ref() Ref[SecurityFirewallManagementIPRulesRulesDestinationAddress] {
+	return Ref[SecurityFirewallManagementIPRulesRulesDestinationAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallManagementIPRulesRulesDestinationAddress.AppService] with its state.
+func (o SecurityFirewallManagementIPRulesRulesDestinationAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallManagementIPRulesRulesDestinationAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// ContainerName returns container-name. container-name.
+func (o SecurityFirewallManagementIPRulesRulesDestinationAddress) ContainerName() (string, error) {
+	return text(o.node, "container-name")
+}
+
+// Description returns description. description.
+func (o SecurityFirewallManagementIPRulesRulesDestinationAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallManagementIPRulesRulesDestinationPort is an object of the kind security/firewall/management-ip-rules/rules/destination/ports.
+//
+// security/firewall/management-ip-rules/rules/destination/ports.
+//
+// Kind security/firewall/management-ip-rules/rules/destination/ports. Access: read.
+type SecurityFirewallManagementIPRulesRulesDestinationPort struct{ node }
+
+// KindSecurityFirewallManagementIPRulesRulesDestinationPort is the kind of [SecurityFirewallManagementIPRulesRulesDestinationPort], for a load.
+const KindSecurityFirewallManagementIPRulesRulesDestinationPort = "security/firewall/management-ip-rules/rules/destination/ports"
+
+// Kind returns security/firewall/management-ip-rules/rules/destination/ports.
+func (SecurityFirewallManagementIPRulesRulesDestinationPort) Kind() string {
+	return KindSecurityFirewallManagementIPRulesRulesDestinationPort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallManagementIPRulesRulesDestinationPort) Ref() Ref[SecurityFirewallManagementIPRulesRulesDestinationPort] {
+	return Ref[SecurityFirewallManagementIPRulesRulesDestinationPort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallManagementIPRulesRulesDestinationPort.AppService] with its state.
+func (o SecurityFirewallManagementIPRulesRulesDestinationPort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallManagementIPRulesRulesDestinationPort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// ContainerName returns container-name. container-name.
+func (o SecurityFirewallManagementIPRulesRulesDestinationPort) ContainerName() (string, error) {
+	return text(o.node, "container-name")
+}
+
+// Description returns description. description.
+func (o SecurityFirewallManagementIPRulesRulesDestinationPort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallManagementIPRulesRulesICMP is an object of the kind security/firewall/management-ip-rules/rules/icmp.
+//
+// security/firewall/management-ip-rules/rules/icmp.
+//
+// Kind security/firewall/management-ip-rules/rules/icmp. Access: read.
+type SecurityFirewallManagementIPRulesRulesICMP struct{ node }
+
+// KindSecurityFirewallManagementIPRulesRulesICMP is the kind of [SecurityFirewallManagementIPRulesRulesICMP], for a load.
+const KindSecurityFirewallManagementIPRulesRulesICMP = "security/firewall/management-ip-rules/rules/icmp"
+
+// Kind returns security/firewall/management-ip-rules/rules/icmp.
+func (SecurityFirewallManagementIPRulesRulesICMP) Kind() string {
+	return KindSecurityFirewallManagementIPRulesRulesICMP
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallManagementIPRulesRulesICMP) Ref() Ref[SecurityFirewallManagementIPRulesRulesICMP] {
+	return Ref[SecurityFirewallManagementIPRulesRulesICMP]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallManagementIPRulesRulesICMP.AppService] with its state.
+func (o SecurityFirewallManagementIPRulesRulesICMP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallManagementIPRulesRulesICMP) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// ContainerName returns container-name. container-name.
+func (o SecurityFirewallManagementIPRulesRulesICMP) ContainerName() (string, error) {
+	return text(o.node, "container-name")
+}
+
+// Description returns description. description.
+func (o SecurityFirewallManagementIPRulesRulesICMP) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallManagementIPRulesRulesSource is an object of the kind security/firewall/management-ip-rules/rules/source.
+//
+// security/firewall/management-ip-rules/rules/source.
+//
+// Kind security/firewall/management-ip-rules/rules/source. Access: read.
+type SecurityFirewallManagementIPRulesRulesSource struct{ node }
+
+// KindSecurityFirewallManagementIPRulesRulesSource is the kind of [SecurityFirewallManagementIPRulesRulesSource], for a load.
+const KindSecurityFirewallManagementIPRulesRulesSource = "security/firewall/management-ip-rules/rules/source"
+
+// Kind returns security/firewall/management-ip-rules/rules/source.
+func (SecurityFirewallManagementIPRulesRulesSource) Kind() string {
+	return KindSecurityFirewallManagementIPRulesRulesSource
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallManagementIPRulesRulesSource) Ref() Ref[SecurityFirewallManagementIPRulesRulesSource] {
+	return Ref[SecurityFirewallManagementIPRulesRulesSource]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o SecurityFirewallManagementIPRulesRulesSource) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o SecurityFirewallManagementIPRulesRulesSource) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// VLANs follows the links vlans. vlans.
+func (o SecurityFirewallManagementIPRulesRulesSource) VLANs() Links[Object] {
+	return linksOf[Object](o.node, "vlans", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o SecurityFirewallManagementIPRulesRulesSource) Addresses() (Parts[SecurityFirewallManagementIPRulesRulesSourceAddress], error) {
+	return partsOf[SecurityFirewallManagementIPRulesRulesSourceAddress](o.node, "addresses")
+}
+
+// Ports returns the parts ports. ports.
+func (o SecurityFirewallManagementIPRulesRulesSource) Ports() (Parts[SecurityFirewallManagementIPRulesRulesSourcePort], error) {
+	return partsOf[SecurityFirewallManagementIPRulesRulesSourcePort](o.node, "ports")
+}
+
+// SecurityFirewallManagementIPRulesRulesSourceAddress is an object of the kind security/firewall/management-ip-rules/rules/source/addresses.
+//
+// security/firewall/management-ip-rules/rules/source/addresses.
+//
+// Kind security/firewall/management-ip-rules/rules/source/addresses. Access: read.
+type SecurityFirewallManagementIPRulesRulesSourceAddress struct{ node }
+
+// KindSecurityFirewallManagementIPRulesRulesSourceAddress is the kind of [SecurityFirewallManagementIPRulesRulesSourceAddress], for a load.
+const KindSecurityFirewallManagementIPRulesRulesSourceAddress = "security/firewall/management-ip-rules/rules/source/addresses"
+
+// Kind returns security/firewall/management-ip-rules/rules/source/addresses.
+func (SecurityFirewallManagementIPRulesRulesSourceAddress) Kind() string {
+	return KindSecurityFirewallManagementIPRulesRulesSourceAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallManagementIPRulesRulesSourceAddress) Ref() Ref[SecurityFirewallManagementIPRulesRulesSourceAddress] {
+	return Ref[SecurityFirewallManagementIPRulesRulesSourceAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallManagementIPRulesRulesSourceAddress.AppService] with its state.
+func (o SecurityFirewallManagementIPRulesRulesSourceAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallManagementIPRulesRulesSourceAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// ContainerName returns container-name. container-name.
+func (o SecurityFirewallManagementIPRulesRulesSourceAddress) ContainerName() (string, error) {
+	return text(o.node, "container-name")
+}
+
+// Description returns description. description.
+func (o SecurityFirewallManagementIPRulesRulesSourceAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallManagementIPRulesRulesSourcePort is an object of the kind security/firewall/management-ip-rules/rules/source/ports.
+//
+// security/firewall/management-ip-rules/rules/source/ports.
+//
+// Kind security/firewall/management-ip-rules/rules/source/ports. Access: read.
+type SecurityFirewallManagementIPRulesRulesSourcePort struct{ node }
+
+// KindSecurityFirewallManagementIPRulesRulesSourcePort is the kind of [SecurityFirewallManagementIPRulesRulesSourcePort], for a load.
+const KindSecurityFirewallManagementIPRulesRulesSourcePort = "security/firewall/management-ip-rules/rules/source/ports"
+
+// Kind returns security/firewall/management-ip-rules/rules/source/ports.
+func (SecurityFirewallManagementIPRulesRulesSourcePort) Kind() string {
+	return KindSecurityFirewallManagementIPRulesRulesSourcePort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallManagementIPRulesRulesSourcePort) Ref() Ref[SecurityFirewallManagementIPRulesRulesSourcePort] {
+	return Ref[SecurityFirewallManagementIPRulesRulesSourcePort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallManagementIPRulesRulesSourcePort.AppService] with its state.
+func (o SecurityFirewallManagementIPRulesRulesSourcePort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallManagementIPRulesRulesSourcePort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// ContainerName returns container-name. container-name.
+func (o SecurityFirewallManagementIPRulesRulesSourcePort) ContainerName() (string, error) {
+	return text(o.node, "container-name")
+}
+
+// Description returns description. description.
+func (o SecurityFirewallManagementIPRulesRulesSourcePort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
 // SecurityFirewallMatchingRule is an object of the kind security/firewall/matching-rule.
 //
 // security/firewall/matching-rule.
@@ -5787,6 +14398,21 @@ func (o SecurityFirewallPolicyRule) VirtualServer() (LTMVirtual, error) {
 	return o.VirtualServerLink().Get()
 }
 
+// Destination returns destination. destination.
+func (o SecurityFirewallPolicyRule) Destination() (SecurityFirewallPolicyRuleDestination, error) {
+	return blockOf[SecurityFirewallPolicyRuleDestination](o.node, "destination")
+}
+
+// Source returns source. source.
+func (o SecurityFirewallPolicyRule) Source() (SecurityFirewallPolicyRuleSource, error) {
+	return blockOf[SecurityFirewallPolicyRuleSource](o.node, "source")
+}
+
+// ICMP returns the parts icmp. icmp.
+func (o SecurityFirewallPolicyRule) ICMP() (Parts[SecurityFirewallPolicyRuleICMP], error) {
+	return partsOf[SecurityFirewallPolicyRuleICMP](o.node, "icmp")
+}
+
 // SecurityFirewallPolicyRuleEdit changes one security/firewall/policy/rules in a transaction. A Set method sets a field, and a
 // Clear method gives it its default. The first error stops the transaction: its
 // Preview and its Commit return it.
@@ -5972,6 +14598,592 @@ func (e SecurityFirewallPolicyRuleEdit) ClearVirtualServer() SecurityFirewallPol
 	return e
 }
 
+// SecurityFirewallPolicyRuleDestination is an object of the kind security/firewall/policy/rules/destination.
+//
+// security/firewall/policy/rules/destination.
+//
+// Kind security/firewall/policy/rules/destination. Access: read.
+type SecurityFirewallPolicyRuleDestination struct{ node }
+
+// KindSecurityFirewallPolicyRuleDestination is the kind of [SecurityFirewallPolicyRuleDestination], for a load.
+const KindSecurityFirewallPolicyRuleDestination = "security/firewall/policy/rules/destination"
+
+// Kind returns security/firewall/policy/rules/destination.
+func (SecurityFirewallPolicyRuleDestination) Kind() string {
+	return KindSecurityFirewallPolicyRuleDestination
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallPolicyRuleDestination) Ref() Ref[SecurityFirewallPolicyRuleDestination] {
+	return Ref[SecurityFirewallPolicyRuleDestination]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o SecurityFirewallPolicyRuleDestination) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o SecurityFirewallPolicyRuleDestination) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// IpiCategory follows the links ipi-category. ipi-category.
+func (o SecurityFirewallPolicyRuleDestination) IpiCategory() Links[SecurityIPIntelligenceBlacklistCategory] {
+	return linksOf[SecurityIPIntelligenceBlacklistCategory](o.node, "ipi-category", "")
+}
+
+// Zones follows the links zones. zones.
+func (o SecurityFirewallPolicyRuleDestination) Zones() Links[SecurityZone] {
+	return linksOf[SecurityZone](o.node, "zones", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o SecurityFirewallPolicyRuleDestination) Addresses() (Parts[SecurityFirewallPolicyRuleDestinationAddress], error) {
+	return partsOf[SecurityFirewallPolicyRuleDestinationAddress](o.node, "addresses")
+}
+
+// Fqdns returns the parts fqdns. fqdns.
+func (o SecurityFirewallPolicyRuleDestination) Fqdns() (Parts[SecurityFirewallPolicyRuleDestinationFqdns], error) {
+	return partsOf[SecurityFirewallPolicyRuleDestinationFqdns](o.node, "fqdns")
+}
+
+// Geo returns the parts geo. geo.
+func (o SecurityFirewallPolicyRuleDestination) Geo() (Parts[SecurityFirewallPolicyRuleDestinationGeo], error) {
+	return partsOf[SecurityFirewallPolicyRuleDestinationGeo](o.node, "geo")
+}
+
+// Ports returns the parts ports. ports.
+func (o SecurityFirewallPolicyRuleDestination) Ports() (Parts[SecurityFirewallPolicyRuleDestinationPort], error) {
+	return partsOf[SecurityFirewallPolicyRuleDestinationPort](o.node, "ports")
+}
+
+// SecurityFirewallPolicyRuleDestinationAddress is an object of the kind security/firewall/policy/rules/destination/addresses.
+//
+// security/firewall/policy/rules/destination/addresses.
+//
+// Kind security/firewall/policy/rules/destination/addresses. Access: read.
+type SecurityFirewallPolicyRuleDestinationAddress struct{ node }
+
+// KindSecurityFirewallPolicyRuleDestinationAddress is the kind of [SecurityFirewallPolicyRuleDestinationAddress], for a load.
+const KindSecurityFirewallPolicyRuleDestinationAddress = "security/firewall/policy/rules/destination/addresses"
+
+// Kind returns security/firewall/policy/rules/destination/addresses.
+func (SecurityFirewallPolicyRuleDestinationAddress) Kind() string {
+	return KindSecurityFirewallPolicyRuleDestinationAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallPolicyRuleDestinationAddress) Ref() Ref[SecurityFirewallPolicyRuleDestinationAddress] {
+	return Ref[SecurityFirewallPolicyRuleDestinationAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallPolicyRuleDestinationAddress.AppService] with its state.
+func (o SecurityFirewallPolicyRuleDestinationAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallPolicyRuleDestinationAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityFirewallPolicyRuleDestinationAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallPolicyRuleDestinationFqdns is an object of the kind security/firewall/policy/rules/destination/fqdns.
+//
+// security/firewall/policy/rules/destination/fqdns.
+//
+// Kind security/firewall/policy/rules/destination/fqdns. Access: read.
+type SecurityFirewallPolicyRuleDestinationFqdns struct{ node }
+
+// KindSecurityFirewallPolicyRuleDestinationFqdns is the kind of [SecurityFirewallPolicyRuleDestinationFqdns], for a load.
+const KindSecurityFirewallPolicyRuleDestinationFqdns = "security/firewall/policy/rules/destination/fqdns"
+
+// Kind returns security/firewall/policy/rules/destination/fqdns.
+func (SecurityFirewallPolicyRuleDestinationFqdns) Kind() string {
+	return KindSecurityFirewallPolicyRuleDestinationFqdns
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallPolicyRuleDestinationFqdns) Ref() Ref[SecurityFirewallPolicyRuleDestinationFqdns] {
+	return Ref[SecurityFirewallPolicyRuleDestinationFqdns]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallPolicyRuleDestinationFqdns.AppService] with its state.
+func (o SecurityFirewallPolicyRuleDestinationFqdns) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallPolicyRuleDestinationFqdns) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityFirewallPolicyRuleDestinationFqdns) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallPolicyRuleDestinationGeo is an object of the kind security/firewall/policy/rules/destination/geo.
+//
+// security/firewall/policy/rules/destination/geo.
+//
+// Kind security/firewall/policy/rules/destination/geo. Access: read.
+type SecurityFirewallPolicyRuleDestinationGeo struct{ node }
+
+// KindSecurityFirewallPolicyRuleDestinationGeo is the kind of [SecurityFirewallPolicyRuleDestinationGeo], for a load.
+const KindSecurityFirewallPolicyRuleDestinationGeo = "security/firewall/policy/rules/destination/geo"
+
+// Kind returns security/firewall/policy/rules/destination/geo.
+func (SecurityFirewallPolicyRuleDestinationGeo) Kind() string {
+	return KindSecurityFirewallPolicyRuleDestinationGeo
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallPolicyRuleDestinationGeo) Ref() Ref[SecurityFirewallPolicyRuleDestinationGeo] {
+	return Ref[SecurityFirewallPolicyRuleDestinationGeo]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallPolicyRuleDestinationGeo.AppService] with its state.
+func (o SecurityFirewallPolicyRuleDestinationGeo) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallPolicyRuleDestinationGeo) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityFirewallPolicyRuleDestinationGeo) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallPolicyRuleDestinationPort is an object of the kind security/firewall/policy/rules/destination/ports.
+//
+// security/firewall/policy/rules/destination/ports.
+//
+// Kind security/firewall/policy/rules/destination/ports. Access: read.
+type SecurityFirewallPolicyRuleDestinationPort struct{ node }
+
+// KindSecurityFirewallPolicyRuleDestinationPort is the kind of [SecurityFirewallPolicyRuleDestinationPort], for a load.
+const KindSecurityFirewallPolicyRuleDestinationPort = "security/firewall/policy/rules/destination/ports"
+
+// Kind returns security/firewall/policy/rules/destination/ports.
+func (SecurityFirewallPolicyRuleDestinationPort) Kind() string {
+	return KindSecurityFirewallPolicyRuleDestinationPort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallPolicyRuleDestinationPort) Ref() Ref[SecurityFirewallPolicyRuleDestinationPort] {
+	return Ref[SecurityFirewallPolicyRuleDestinationPort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallPolicyRuleDestinationPort.AppService] with its state.
+func (o SecurityFirewallPolicyRuleDestinationPort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallPolicyRuleDestinationPort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityFirewallPolicyRuleDestinationPort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallPolicyRuleICMP is an object of the kind security/firewall/policy/rules/icmp.
+//
+// security/firewall/policy/rules/icmp.
+//
+// Kind security/firewall/policy/rules/icmp. Access: read.
+type SecurityFirewallPolicyRuleICMP struct{ node }
+
+// KindSecurityFirewallPolicyRuleICMP is the kind of [SecurityFirewallPolicyRuleICMP], for a load.
+const KindSecurityFirewallPolicyRuleICMP = "security/firewall/policy/rules/icmp"
+
+// Kind returns security/firewall/policy/rules/icmp.
+func (SecurityFirewallPolicyRuleICMP) Kind() string { return KindSecurityFirewallPolicyRuleICMP }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallPolicyRuleICMP) Ref() Ref[SecurityFirewallPolicyRuleICMP] {
+	return Ref[SecurityFirewallPolicyRuleICMP]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallPolicyRuleICMP.AppService] with its state.
+func (o SecurityFirewallPolicyRuleICMP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallPolicyRuleICMP) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityFirewallPolicyRuleICMP) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallPolicyRuleSource is an object of the kind security/firewall/policy/rules/source.
+//
+// security/firewall/policy/rules/source.
+//
+// Kind security/firewall/policy/rules/source. Access: read.
+type SecurityFirewallPolicyRuleSource struct{ node }
+
+// KindSecurityFirewallPolicyRuleSource is the kind of [SecurityFirewallPolicyRuleSource], for a load.
+const KindSecurityFirewallPolicyRuleSource = "security/firewall/policy/rules/source"
+
+// Kind returns security/firewall/policy/rules/source.
+func (SecurityFirewallPolicyRuleSource) Kind() string { return KindSecurityFirewallPolicyRuleSource }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallPolicyRuleSource) Ref() Ref[SecurityFirewallPolicyRuleSource] {
+	return Ref[SecurityFirewallPolicyRuleSource]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o SecurityFirewallPolicyRuleSource) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o SecurityFirewallPolicyRuleSource) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// VLANs follows the links vlans. vlans.
+func (o SecurityFirewallPolicyRuleSource) VLANs() Links[Object] {
+	return linksOf[Object](o.node, "vlans", "")
+}
+
+// IpiCategory follows the links ipi-category. ipi-category.
+func (o SecurityFirewallPolicyRuleSource) IpiCategory() Links[SecurityIPIntelligenceBlacklistCategory] {
+	return linksOf[SecurityIPIntelligenceBlacklistCategory](o.node, "ipi-category", "")
+}
+
+// Zones follows the links zones. zones.
+func (o SecurityFirewallPolicyRuleSource) Zones() Links[SecurityZone] {
+	return linksOf[SecurityZone](o.node, "zones", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o SecurityFirewallPolicyRuleSource) Addresses() (Parts[SecurityFirewallPolicyRuleSourceAddress], error) {
+	return partsOf[SecurityFirewallPolicyRuleSourceAddress](o.node, "addresses")
+}
+
+// Fqdns returns the parts fqdns. fqdns.
+func (o SecurityFirewallPolicyRuleSource) Fqdns() (Parts[SecurityFirewallPolicyRuleSourceFqdns], error) {
+	return partsOf[SecurityFirewallPolicyRuleSourceFqdns](o.node, "fqdns")
+}
+
+// Geo returns the parts geo. geo.
+func (o SecurityFirewallPolicyRuleSource) Geo() (Parts[SecurityFirewallPolicyRuleSourceGeo], error) {
+	return partsOf[SecurityFirewallPolicyRuleSourceGeo](o.node, "geo")
+}
+
+// Ports returns the parts ports. ports.
+func (o SecurityFirewallPolicyRuleSource) Ports() (Parts[SecurityFirewallPolicyRuleSourcePort], error) {
+	return partsOf[SecurityFirewallPolicyRuleSourcePort](o.node, "ports")
+}
+
+// Identity returns identity. identity.
+func (o SecurityFirewallPolicyRuleSource) Identity() (SecurityFirewallPolicyRuleSourceIdentity, error) {
+	return blockOf[SecurityFirewallPolicyRuleSourceIdentity](o.node, "identity")
+}
+
+// SecurityFirewallPolicyRuleSourceAddress is an object of the kind security/firewall/policy/rules/source/addresses.
+//
+// security/firewall/policy/rules/source/addresses.
+//
+// Kind security/firewall/policy/rules/source/addresses. Access: read.
+type SecurityFirewallPolicyRuleSourceAddress struct{ node }
+
+// KindSecurityFirewallPolicyRuleSourceAddress is the kind of [SecurityFirewallPolicyRuleSourceAddress], for a load.
+const KindSecurityFirewallPolicyRuleSourceAddress = "security/firewall/policy/rules/source/addresses"
+
+// Kind returns security/firewall/policy/rules/source/addresses.
+func (SecurityFirewallPolicyRuleSourceAddress) Kind() string {
+	return KindSecurityFirewallPolicyRuleSourceAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallPolicyRuleSourceAddress) Ref() Ref[SecurityFirewallPolicyRuleSourceAddress] {
+	return Ref[SecurityFirewallPolicyRuleSourceAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallPolicyRuleSourceAddress.AppService] with its state.
+func (o SecurityFirewallPolicyRuleSourceAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallPolicyRuleSourceAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityFirewallPolicyRuleSourceAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallPolicyRuleSourceFqdns is an object of the kind security/firewall/policy/rules/source/fqdns.
+//
+// security/firewall/policy/rules/source/fqdns.
+//
+// Kind security/firewall/policy/rules/source/fqdns. Access: read.
+type SecurityFirewallPolicyRuleSourceFqdns struct{ node }
+
+// KindSecurityFirewallPolicyRuleSourceFqdns is the kind of [SecurityFirewallPolicyRuleSourceFqdns], for a load.
+const KindSecurityFirewallPolicyRuleSourceFqdns = "security/firewall/policy/rules/source/fqdns"
+
+// Kind returns security/firewall/policy/rules/source/fqdns.
+func (SecurityFirewallPolicyRuleSourceFqdns) Kind() string {
+	return KindSecurityFirewallPolicyRuleSourceFqdns
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallPolicyRuleSourceFqdns) Ref() Ref[SecurityFirewallPolicyRuleSourceFqdns] {
+	return Ref[SecurityFirewallPolicyRuleSourceFqdns]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallPolicyRuleSourceFqdns.AppService] with its state.
+func (o SecurityFirewallPolicyRuleSourceFqdns) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallPolicyRuleSourceFqdns) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityFirewallPolicyRuleSourceFqdns) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallPolicyRuleSourceGeo is an object of the kind security/firewall/policy/rules/source/geo.
+//
+// security/firewall/policy/rules/source/geo.
+//
+// Kind security/firewall/policy/rules/source/geo. Access: read.
+type SecurityFirewallPolicyRuleSourceGeo struct{ node }
+
+// KindSecurityFirewallPolicyRuleSourceGeo is the kind of [SecurityFirewallPolicyRuleSourceGeo], for a load.
+const KindSecurityFirewallPolicyRuleSourceGeo = "security/firewall/policy/rules/source/geo"
+
+// Kind returns security/firewall/policy/rules/source/geo.
+func (SecurityFirewallPolicyRuleSourceGeo) Kind() string {
+	return KindSecurityFirewallPolicyRuleSourceGeo
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallPolicyRuleSourceGeo) Ref() Ref[SecurityFirewallPolicyRuleSourceGeo] {
+	return Ref[SecurityFirewallPolicyRuleSourceGeo]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallPolicyRuleSourceGeo.AppService] with its state.
+func (o SecurityFirewallPolicyRuleSourceGeo) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallPolicyRuleSourceGeo) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityFirewallPolicyRuleSourceGeo) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallPolicyRuleSourceIdentity is an object of the kind security/firewall/policy/rules/source/identity.
+//
+// security/firewall/policy/rules/source/identity.
+//
+// Kind security/firewall/policy/rules/source/identity. Access: read.
+type SecurityFirewallPolicyRuleSourceIdentity struct{ node }
+
+// KindSecurityFirewallPolicyRuleSourceIdentity is the kind of [SecurityFirewallPolicyRuleSourceIdentity], for a load.
+const KindSecurityFirewallPolicyRuleSourceIdentity = "security/firewall/policy/rules/source/identity"
+
+// Kind returns security/firewall/policy/rules/source/identity.
+func (SecurityFirewallPolicyRuleSourceIdentity) Kind() string {
+	return KindSecurityFirewallPolicyRuleSourceIdentity
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallPolicyRuleSourceIdentity) Ref() Ref[SecurityFirewallPolicyRuleSourceIdentity] {
+	return Ref[SecurityFirewallPolicyRuleSourceIdentity]{o.NativeKey()}
+}
+
+// UserLists follows the links user-lists. user-lists.
+func (o SecurityFirewallPolicyRuleSourceIdentity) UserLists() Links[SecurityFirewallUserList] {
+	return linksOf[SecurityFirewallUserList](o.node, "user-lists", "")
+}
+
+// SubscriberGroups returns the parts subscriber-groups. subscriber-groups.
+func (o SecurityFirewallPolicyRuleSourceIdentity) SubscriberGroups() (Parts[SecurityFirewallPolicyRuleSourceIdentitySubscriberGroup], error) {
+	return partsOf[SecurityFirewallPolicyRuleSourceIdentitySubscriberGroup](o.node, "subscriber-groups")
+}
+
+// Subscribers returns the parts subscribers. subscribers.
+func (o SecurityFirewallPolicyRuleSourceIdentity) Subscribers() (Parts[SecurityFirewallPolicyRuleSourceIdentitySubscriber], error) {
+	return partsOf[SecurityFirewallPolicyRuleSourceIdentitySubscriber](o.node, "subscribers")
+}
+
+// UserGroups returns the parts user-groups. user-groups.
+func (o SecurityFirewallPolicyRuleSourceIdentity) UserGroups() (Parts[SecurityFirewallPolicyRuleSourceIdentityUserGroup], error) {
+	return partsOf[SecurityFirewallPolicyRuleSourceIdentityUserGroup](o.node, "user-groups")
+}
+
+// Users returns the parts users. users.
+func (o SecurityFirewallPolicyRuleSourceIdentity) Users() (Parts[SecurityFirewallPolicyRuleSourceIdentityUser], error) {
+	return partsOf[SecurityFirewallPolicyRuleSourceIdentityUser](o.node, "users")
+}
+
+// SecurityFirewallPolicyRuleSourceIdentitySubscriberGroup is an object of the kind security/firewall/policy/rules/source/identity/subscriber-groups.
+//
+// security/firewall/policy/rules/source/identity/subscriber-groups.
+//
+// Kind security/firewall/policy/rules/source/identity/subscriber-groups. Access: read.
+type SecurityFirewallPolicyRuleSourceIdentitySubscriberGroup struct{ node }
+
+// KindSecurityFirewallPolicyRuleSourceIdentitySubscriberGroup is the kind of [SecurityFirewallPolicyRuleSourceIdentitySubscriberGroup], for a load.
+const KindSecurityFirewallPolicyRuleSourceIdentitySubscriberGroup = "security/firewall/policy/rules/source/identity/subscriber-groups"
+
+// Kind returns security/firewall/policy/rules/source/identity/subscriber-groups.
+func (SecurityFirewallPolicyRuleSourceIdentitySubscriberGroup) Kind() string {
+	return KindSecurityFirewallPolicyRuleSourceIdentitySubscriberGroup
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallPolicyRuleSourceIdentitySubscriberGroup) Ref() Ref[SecurityFirewallPolicyRuleSourceIdentitySubscriberGroup] {
+	return Ref[SecurityFirewallPolicyRuleSourceIdentitySubscriberGroup]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o SecurityFirewallPolicyRuleSourceIdentitySubscriberGroup) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallPolicyRuleSourceIdentitySubscriber is an object of the kind security/firewall/policy/rules/source/identity/subscribers.
+//
+// security/firewall/policy/rules/source/identity/subscribers.
+//
+// Kind security/firewall/policy/rules/source/identity/subscribers. Access: read.
+type SecurityFirewallPolicyRuleSourceIdentitySubscriber struct{ node }
+
+// KindSecurityFirewallPolicyRuleSourceIdentitySubscriber is the kind of [SecurityFirewallPolicyRuleSourceIdentitySubscriber], for a load.
+const KindSecurityFirewallPolicyRuleSourceIdentitySubscriber = "security/firewall/policy/rules/source/identity/subscribers"
+
+// Kind returns security/firewall/policy/rules/source/identity/subscribers.
+func (SecurityFirewallPolicyRuleSourceIdentitySubscriber) Kind() string {
+	return KindSecurityFirewallPolicyRuleSourceIdentitySubscriber
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallPolicyRuleSourceIdentitySubscriber) Ref() Ref[SecurityFirewallPolicyRuleSourceIdentitySubscriber] {
+	return Ref[SecurityFirewallPolicyRuleSourceIdentitySubscriber]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o SecurityFirewallPolicyRuleSourceIdentitySubscriber) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallPolicyRuleSourceIdentityUserGroup is an object of the kind security/firewall/policy/rules/source/identity/user-groups.
+//
+// security/firewall/policy/rules/source/identity/user-groups.
+//
+// Kind security/firewall/policy/rules/source/identity/user-groups. Access: read.
+type SecurityFirewallPolicyRuleSourceIdentityUserGroup struct{ node }
+
+// KindSecurityFirewallPolicyRuleSourceIdentityUserGroup is the kind of [SecurityFirewallPolicyRuleSourceIdentityUserGroup], for a load.
+const KindSecurityFirewallPolicyRuleSourceIdentityUserGroup = "security/firewall/policy/rules/source/identity/user-groups"
+
+// Kind returns security/firewall/policy/rules/source/identity/user-groups.
+func (SecurityFirewallPolicyRuleSourceIdentityUserGroup) Kind() string {
+	return KindSecurityFirewallPolicyRuleSourceIdentityUserGroup
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallPolicyRuleSourceIdentityUserGroup) Ref() Ref[SecurityFirewallPolicyRuleSourceIdentityUserGroup] {
+	return Ref[SecurityFirewallPolicyRuleSourceIdentityUserGroup]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o SecurityFirewallPolicyRuleSourceIdentityUserGroup) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallPolicyRuleSourceIdentityUser is an object of the kind security/firewall/policy/rules/source/identity/users.
+//
+// security/firewall/policy/rules/source/identity/users.
+//
+// Kind security/firewall/policy/rules/source/identity/users. Access: read.
+type SecurityFirewallPolicyRuleSourceIdentityUser struct{ node }
+
+// KindSecurityFirewallPolicyRuleSourceIdentityUser is the kind of [SecurityFirewallPolicyRuleSourceIdentityUser], for a load.
+const KindSecurityFirewallPolicyRuleSourceIdentityUser = "security/firewall/policy/rules/source/identity/users"
+
+// Kind returns security/firewall/policy/rules/source/identity/users.
+func (SecurityFirewallPolicyRuleSourceIdentityUser) Kind() string {
+	return KindSecurityFirewallPolicyRuleSourceIdentityUser
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallPolicyRuleSourceIdentityUser) Ref() Ref[SecurityFirewallPolicyRuleSourceIdentityUser] {
+	return Ref[SecurityFirewallPolicyRuleSourceIdentityUser]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o SecurityFirewallPolicyRuleSourceIdentityUser) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallPolicyRuleSourcePort is an object of the kind security/firewall/policy/rules/source/ports.
+//
+// security/firewall/policy/rules/source/ports.
+//
+// Kind security/firewall/policy/rules/source/ports. Access: read.
+type SecurityFirewallPolicyRuleSourcePort struct{ node }
+
+// KindSecurityFirewallPolicyRuleSourcePort is the kind of [SecurityFirewallPolicyRuleSourcePort], for a load.
+const KindSecurityFirewallPolicyRuleSourcePort = "security/firewall/policy/rules/source/ports"
+
+// Kind returns security/firewall/policy/rules/source/ports.
+func (SecurityFirewallPolicyRuleSourcePort) Kind() string {
+	return KindSecurityFirewallPolicyRuleSourcePort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallPolicyRuleSourcePort) Ref() Ref[SecurityFirewallPolicyRuleSourcePort] {
+	return Ref[SecurityFirewallPolicyRuleSourcePort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallPolicyRuleSourcePort.AppService] with its state.
+func (o SecurityFirewallPolicyRuleSourcePort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallPolicyRuleSourcePort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityFirewallPolicyRuleSourcePort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
 // SecurityFirewallPortList is an object of the kind security/firewall/port-list.
 //
 // security/firewall/port-list.
@@ -6011,6 +15223,72 @@ func (o SecurityFirewallPortList) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o SecurityFirewallPortList) TmPartition() (AuthPartition, error) {
 	return o.TmPartitionLink().Get()
+}
+
+// PortLists returns the parts port-lists. port-lists.
+func (o SecurityFirewallPortList) PortLists() (Parts[SecurityFirewallPortListPortList], error) {
+	return partsOf[SecurityFirewallPortListPortList](o.node, "port-lists")
+}
+
+// Ports returns the parts ports. ports.
+func (o SecurityFirewallPortList) Ports() (Parts[SecurityFirewallPortListPort], error) {
+	return partsOf[SecurityFirewallPortListPort](o.node, "ports")
+}
+
+// SecurityFirewallPortListPortList is an object of the kind security/firewall/port-list/port-lists.
+//
+// security/firewall/port-list/port-lists.
+//
+// Kind security/firewall/port-list/port-lists. Access: read.
+type SecurityFirewallPortListPortList struct{ node }
+
+// KindSecurityFirewallPortListPortList is the kind of [SecurityFirewallPortListPortList], for a load.
+const KindSecurityFirewallPortListPortList = "security/firewall/port-list/port-lists"
+
+// Kind returns security/firewall/port-list/port-lists.
+func (SecurityFirewallPortListPortList) Kind() string { return KindSecurityFirewallPortListPortList }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallPortListPortList) Ref() Ref[SecurityFirewallPortListPortList] {
+	return Ref[SecurityFirewallPortListPortList]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o SecurityFirewallPortListPortList) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallPortListPort is an object of the kind security/firewall/port-list/ports.
+//
+// security/firewall/port-list/ports.
+//
+// Kind security/firewall/port-list/ports. Access: read.
+type SecurityFirewallPortListPort struct{ node }
+
+// KindSecurityFirewallPortListPort is the kind of [SecurityFirewallPortListPort], for a load.
+const KindSecurityFirewallPortListPort = "security/firewall/port-list/ports"
+
+// Kind returns security/firewall/port-list/ports.
+func (SecurityFirewallPortListPort) Kind() string { return KindSecurityFirewallPortListPort }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallPortListPort) Ref() Ref[SecurityFirewallPortListPort] {
+	return Ref[SecurityFirewallPortListPort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallPortListPort.AppService] with its state.
+func (o SecurityFirewallPortListPort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallPortListPort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityFirewallPortListPort) Description() (string, error) {
+	return text(o.node, "description")
 }
 
 // SecurityFirewallPortMisusePolicy is an object of the kind security/firewall/port-misuse-policy.
@@ -6065,6 +15343,152 @@ func (o SecurityFirewallPortMisusePolicy) TmPartitionLink() Link[AuthPartition] 
 func (o SecurityFirewallPortMisusePolicy) TmPartition() (AuthPartition, error) {
 	return o.TmPartitionLink().Get()
 }
+
+// Rules returns the parts rules. rules.
+func (o SecurityFirewallPortMisusePolicy) Rules() (Parts[SecurityFirewallPortMisusePolicyRule], error) {
+	return partsOf[SecurityFirewallPortMisusePolicyRule](o.node, "rules")
+}
+
+// SecurityFirewallPortMisusePolicyRuleDropOnL7Mismatch is a word of the method DropOnL7Mismatch of [SecurityFirewallPortMisusePolicyRule]. A device of a later version
+// can give another word.
+type SecurityFirewallPortMisusePolicyRuleDropOnL7Mismatch string
+
+// The words that the catalogue has.
+const (
+	SecurityFirewallPortMisusePolicyRuleDropOnL7MismatchNo               SecurityFirewallPortMisusePolicyRuleDropOnL7Mismatch = "no"
+	SecurityFirewallPortMisusePolicyRuleDropOnL7MismatchYes              SecurityFirewallPortMisusePolicyRuleDropOnL7Mismatch = "yes"
+	SecurityFirewallPortMisusePolicyRuleDropOnL7MismatchUsePolicySetting SecurityFirewallPortMisusePolicyRuleDropOnL7Mismatch = "use-policy-setting"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityFirewallPortMisusePolicyRuleDropOnL7Mismatch) Known() bool {
+	switch word {
+	case SecurityFirewallPortMisusePolicyRuleDropOnL7MismatchNo, SecurityFirewallPortMisusePolicyRuleDropOnL7MismatchYes, SecurityFirewallPortMisusePolicyRuleDropOnL7MismatchUsePolicySetting:
+		return true
+	}
+	return false
+}
+
+// SecurityFirewallPortMisusePolicyRuleIPProtocol is a word of the method IPProtocol of [SecurityFirewallPortMisusePolicyRule]. A device of a later version
+// can give another word.
+type SecurityFirewallPortMisusePolicyRuleIPProtocol string
+
+// The words that the catalogue has.
+const (
+	SecurityFirewallPortMisusePolicyRuleIPProtocolSCTP SecurityFirewallPortMisusePolicyRuleIPProtocol = "sctp"
+	SecurityFirewallPortMisusePolicyRuleIPProtocolTCP  SecurityFirewallPortMisusePolicyRuleIPProtocol = "tcp"
+	SecurityFirewallPortMisusePolicyRuleIPProtocolUDP  SecurityFirewallPortMisusePolicyRuleIPProtocol = "udp"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityFirewallPortMisusePolicyRuleIPProtocol) Known() bool {
+	switch word {
+	case SecurityFirewallPortMisusePolicyRuleIPProtocolSCTP, SecurityFirewallPortMisusePolicyRuleIPProtocolTCP, SecurityFirewallPortMisusePolicyRuleIPProtocolUDP:
+		return true
+	}
+	return false
+}
+
+// SecurityFirewallPortMisusePolicyRuleL7Protocol is a word of the method L7Protocol of [SecurityFirewallPortMisusePolicyRule]. A device of a later version
+// can give another word.
+type SecurityFirewallPortMisusePolicyRuleL7Protocol string
+
+// The words that the catalogue has.
+const (
+	SecurityFirewallPortMisusePolicyRuleL7ProtocolAim      SecurityFirewallPortMisusePolicyRuleL7Protocol = "aim"
+	SecurityFirewallPortMisusePolicyRuleL7ProtocolBGP      SecurityFirewallPortMisusePolicyRuleL7Protocol = "bgp"
+	SecurityFirewallPortMisusePolicyRuleL7ProtocolCstrike  SecurityFirewallPortMisusePolicyRuleL7Protocol = "cstrike"
+	SecurityFirewallPortMisusePolicyRuleL7ProtocolDc       SecurityFirewallPortMisusePolicyRuleL7Protocol = "dc"
+	SecurityFirewallPortMisusePolicyRuleL7ProtocolDHCP     SecurityFirewallPortMisusePolicyRuleL7Protocol = "dhcp"
+	SecurityFirewallPortMisusePolicyRuleL7ProtocolDiameter SecurityFirewallPortMisusePolicyRuleL7Protocol = "diameter"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityFirewallPortMisusePolicyRuleL7Protocol) Known() bool {
+	switch word {
+	case SecurityFirewallPortMisusePolicyRuleL7ProtocolAim, SecurityFirewallPortMisusePolicyRuleL7ProtocolBGP, SecurityFirewallPortMisusePolicyRuleL7ProtocolCstrike, SecurityFirewallPortMisusePolicyRuleL7ProtocolDc, SecurityFirewallPortMisusePolicyRuleL7ProtocolDHCP, SecurityFirewallPortMisusePolicyRuleL7ProtocolDiameter:
+		return true
+	}
+	return false
+}
+
+// SecurityFirewallPortMisusePolicyRuleLogOnL7Mismatch is a word of the method LogOnL7Mismatch of [SecurityFirewallPortMisusePolicyRule]. A device of a later version
+// can give another word.
+type SecurityFirewallPortMisusePolicyRuleLogOnL7Mismatch string
+
+// The words that the catalogue has.
+const (
+	SecurityFirewallPortMisusePolicyRuleLogOnL7MismatchNo               SecurityFirewallPortMisusePolicyRuleLogOnL7Mismatch = "no"
+	SecurityFirewallPortMisusePolicyRuleLogOnL7MismatchYes              SecurityFirewallPortMisusePolicyRuleLogOnL7Mismatch = "yes"
+	SecurityFirewallPortMisusePolicyRuleLogOnL7MismatchUsePolicySetting SecurityFirewallPortMisusePolicyRuleLogOnL7Mismatch = "use-policy-setting"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityFirewallPortMisusePolicyRuleLogOnL7Mismatch) Known() bool {
+	switch word {
+	case SecurityFirewallPortMisusePolicyRuleLogOnL7MismatchNo, SecurityFirewallPortMisusePolicyRuleLogOnL7MismatchYes, SecurityFirewallPortMisusePolicyRuleLogOnL7MismatchUsePolicySetting:
+		return true
+	}
+	return false
+}
+
+// SecurityFirewallPortMisusePolicyRule is an object of the kind security/firewall/port-misuse-policy/rules.
+//
+// security/firewall/port-misuse-policy/rules.
+//
+// Kind security/firewall/port-misuse-policy/rules. Access: read.
+type SecurityFirewallPortMisusePolicyRule struct{ node }
+
+// KindSecurityFirewallPortMisusePolicyRule is the kind of [SecurityFirewallPortMisusePolicyRule], for a load.
+const KindSecurityFirewallPortMisusePolicyRule = "security/firewall/port-misuse-policy/rules"
+
+// Kind returns security/firewall/port-misuse-policy/rules.
+func (SecurityFirewallPortMisusePolicyRule) Kind() string {
+	return KindSecurityFirewallPortMisusePolicyRule
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallPortMisusePolicyRule) Ref() Ref[SecurityFirewallPortMisusePolicyRule] {
+	return Ref[SecurityFirewallPortMisusePolicyRule]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallPortMisusePolicyRule.AppService] with its state.
+func (o SecurityFirewallPortMisusePolicyRule) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallPortMisusePolicyRule) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityFirewallPortMisusePolicyRule) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// DropOnL7Mismatch returns drop-on-l7-mismatch. drop-on-l7-mismatch. Default: use-policy-setting.
+func (o SecurityFirewallPortMisusePolicyRule) DropOnL7Mismatch() (SecurityFirewallPortMisusePolicyRuleDropOnL7Mismatch, error) {
+	return word[SecurityFirewallPortMisusePolicyRuleDropOnL7Mismatch](o.node, "drop-on-l7-mismatch")
+}
+
+// IPProtocol returns ip-protocol. ip-protocol. Default: tcp.
+func (o SecurityFirewallPortMisusePolicyRule) IPProtocol() (SecurityFirewallPortMisusePolicyRuleIPProtocol, error) {
+	return word[SecurityFirewallPortMisusePolicyRuleIPProtocol](o.node, "ip-protocol")
+}
+
+// L7Protocol returns l7-protocol. l7-protocol. Default: aim.
+func (o SecurityFirewallPortMisusePolicyRule) L7Protocol() (SecurityFirewallPortMisusePolicyRuleL7Protocol, error) {
+	return word[SecurityFirewallPortMisusePolicyRuleL7Protocol](o.node, "l7-protocol")
+}
+
+// LogOnL7Mismatch returns log-on-l7-mismatch. log-on-l7-mismatch. Default: use-policy-setting.
+func (o SecurityFirewallPortMisusePolicyRule) LogOnL7Mismatch() (SecurityFirewallPortMisusePolicyRuleLogOnL7Mismatch, error) {
+	return word[SecurityFirewallPortMisusePolicyRuleLogOnL7Mismatch](o.node, "log-on-l7-mismatch")
+}
+
+// Port returns port. port.
+func (o SecurityFirewallPortMisusePolicyRule) Port() (int64, error) { return integer(o.node, "port") }
 
 // SecurityFirewallRuleList is an object of the kind security/firewall/rule-list.
 //
@@ -6330,6 +15754,599 @@ func (o SecurityFirewallRuleListRule) UUID() (SecurityFirewallRuleListRuleUUID, 
 	return word[SecurityFirewallRuleListRuleUUID](o.node, "uuid")
 }
 
+// Destination returns destination. destination.
+func (o SecurityFirewallRuleListRule) Destination() (SecurityFirewallRuleListRuleDestination, error) {
+	return blockOf[SecurityFirewallRuleListRuleDestination](o.node, "destination")
+}
+
+// Source returns source. source.
+func (o SecurityFirewallRuleListRule) Source() (SecurityFirewallRuleListRuleSource, error) {
+	return blockOf[SecurityFirewallRuleListRuleSource](o.node, "source")
+}
+
+// ICMP returns the parts icmp. icmp.
+func (o SecurityFirewallRuleListRule) ICMP() (Parts[SecurityFirewallRuleListRuleICMP], error) {
+	return partsOf[SecurityFirewallRuleListRuleICMP](o.node, "icmp")
+}
+
+// SecurityFirewallRuleListRuleDestination is an object of the kind security/firewall/rule-list/rules/destination.
+//
+// security/firewall/rule-list/rules/destination.
+//
+// Kind security/firewall/rule-list/rules/destination. Access: read.
+type SecurityFirewallRuleListRuleDestination struct{ node }
+
+// KindSecurityFirewallRuleListRuleDestination is the kind of [SecurityFirewallRuleListRuleDestination], for a load.
+const KindSecurityFirewallRuleListRuleDestination = "security/firewall/rule-list/rules/destination"
+
+// Kind returns security/firewall/rule-list/rules/destination.
+func (SecurityFirewallRuleListRuleDestination) Kind() string {
+	return KindSecurityFirewallRuleListRuleDestination
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallRuleListRuleDestination) Ref() Ref[SecurityFirewallRuleListRuleDestination] {
+	return Ref[SecurityFirewallRuleListRuleDestination]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o SecurityFirewallRuleListRuleDestination) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o SecurityFirewallRuleListRuleDestination) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// IpiCategory follows the links ipi-category. ipi-category.
+func (o SecurityFirewallRuleListRuleDestination) IpiCategory() Links[SecurityIPIntelligenceBlacklistCategory] {
+	return linksOf[SecurityIPIntelligenceBlacklistCategory](o.node, "ipi-category", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o SecurityFirewallRuleListRuleDestination) Addresses() (Parts[SecurityFirewallRuleListRuleDestinationAddress], error) {
+	return partsOf[SecurityFirewallRuleListRuleDestinationAddress](o.node, "addresses")
+}
+
+// Fqdns returns the parts fqdns. fqdns.
+func (o SecurityFirewallRuleListRuleDestination) Fqdns() (Parts[SecurityFirewallRuleListRuleDestinationFqdns], error) {
+	return partsOf[SecurityFirewallRuleListRuleDestinationFqdns](o.node, "fqdns")
+}
+
+// Geo returns the parts geo. geo.
+func (o SecurityFirewallRuleListRuleDestination) Geo() (Parts[SecurityFirewallRuleListRuleDestinationGeo], error) {
+	return partsOf[SecurityFirewallRuleListRuleDestinationGeo](o.node, "geo")
+}
+
+// Ports returns the parts ports. ports.
+func (o SecurityFirewallRuleListRuleDestination) Ports() (Parts[SecurityFirewallRuleListRuleDestinationPort], error) {
+	return partsOf[SecurityFirewallRuleListRuleDestinationPort](o.node, "ports")
+}
+
+// SecurityFirewallRuleListRuleDestinationAddress is an object of the kind security/firewall/rule-list/rules/destination/addresses.
+//
+// security/firewall/rule-list/rules/destination/addresses.
+//
+// Kind security/firewall/rule-list/rules/destination/addresses. Access: read.
+type SecurityFirewallRuleListRuleDestinationAddress struct{ node }
+
+// KindSecurityFirewallRuleListRuleDestinationAddress is the kind of [SecurityFirewallRuleListRuleDestinationAddress], for a load.
+const KindSecurityFirewallRuleListRuleDestinationAddress = "security/firewall/rule-list/rules/destination/addresses"
+
+// Kind returns security/firewall/rule-list/rules/destination/addresses.
+func (SecurityFirewallRuleListRuleDestinationAddress) Kind() string {
+	return KindSecurityFirewallRuleListRuleDestinationAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallRuleListRuleDestinationAddress) Ref() Ref[SecurityFirewallRuleListRuleDestinationAddress] {
+	return Ref[SecurityFirewallRuleListRuleDestinationAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallRuleListRuleDestinationAddress.AppService] with its state.
+func (o SecurityFirewallRuleListRuleDestinationAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallRuleListRuleDestinationAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityFirewallRuleListRuleDestinationAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallRuleListRuleDestinationFqdns is an object of the kind security/firewall/rule-list/rules/destination/fqdns.
+//
+// security/firewall/rule-list/rules/destination/fqdns.
+//
+// Kind security/firewall/rule-list/rules/destination/fqdns. Access: read.
+type SecurityFirewallRuleListRuleDestinationFqdns struct{ node }
+
+// KindSecurityFirewallRuleListRuleDestinationFqdns is the kind of [SecurityFirewallRuleListRuleDestinationFqdns], for a load.
+const KindSecurityFirewallRuleListRuleDestinationFqdns = "security/firewall/rule-list/rules/destination/fqdns"
+
+// Kind returns security/firewall/rule-list/rules/destination/fqdns.
+func (SecurityFirewallRuleListRuleDestinationFqdns) Kind() string {
+	return KindSecurityFirewallRuleListRuleDestinationFqdns
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallRuleListRuleDestinationFqdns) Ref() Ref[SecurityFirewallRuleListRuleDestinationFqdns] {
+	return Ref[SecurityFirewallRuleListRuleDestinationFqdns]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallRuleListRuleDestinationFqdns.AppService] with its state.
+func (o SecurityFirewallRuleListRuleDestinationFqdns) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallRuleListRuleDestinationFqdns) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityFirewallRuleListRuleDestinationFqdns) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallRuleListRuleDestinationGeo is an object of the kind security/firewall/rule-list/rules/destination/geo.
+//
+// security/firewall/rule-list/rules/destination/geo.
+//
+// Kind security/firewall/rule-list/rules/destination/geo. Access: read.
+type SecurityFirewallRuleListRuleDestinationGeo struct{ node }
+
+// KindSecurityFirewallRuleListRuleDestinationGeo is the kind of [SecurityFirewallRuleListRuleDestinationGeo], for a load.
+const KindSecurityFirewallRuleListRuleDestinationGeo = "security/firewall/rule-list/rules/destination/geo"
+
+// Kind returns security/firewall/rule-list/rules/destination/geo.
+func (SecurityFirewallRuleListRuleDestinationGeo) Kind() string {
+	return KindSecurityFirewallRuleListRuleDestinationGeo
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallRuleListRuleDestinationGeo) Ref() Ref[SecurityFirewallRuleListRuleDestinationGeo] {
+	return Ref[SecurityFirewallRuleListRuleDestinationGeo]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallRuleListRuleDestinationGeo.AppService] with its state.
+func (o SecurityFirewallRuleListRuleDestinationGeo) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallRuleListRuleDestinationGeo) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityFirewallRuleListRuleDestinationGeo) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallRuleListRuleDestinationPort is an object of the kind security/firewall/rule-list/rules/destination/ports.
+//
+// security/firewall/rule-list/rules/destination/ports.
+//
+// Kind security/firewall/rule-list/rules/destination/ports. Access: read.
+type SecurityFirewallRuleListRuleDestinationPort struct{ node }
+
+// KindSecurityFirewallRuleListRuleDestinationPort is the kind of [SecurityFirewallRuleListRuleDestinationPort], for a load.
+const KindSecurityFirewallRuleListRuleDestinationPort = "security/firewall/rule-list/rules/destination/ports"
+
+// Kind returns security/firewall/rule-list/rules/destination/ports.
+func (SecurityFirewallRuleListRuleDestinationPort) Kind() string {
+	return KindSecurityFirewallRuleListRuleDestinationPort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallRuleListRuleDestinationPort) Ref() Ref[SecurityFirewallRuleListRuleDestinationPort] {
+	return Ref[SecurityFirewallRuleListRuleDestinationPort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallRuleListRuleDestinationPort.AppService] with its state.
+func (o SecurityFirewallRuleListRuleDestinationPort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallRuleListRuleDestinationPort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityFirewallRuleListRuleDestinationPort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallRuleListRuleICMP is an object of the kind security/firewall/rule-list/rules/icmp.
+//
+// security/firewall/rule-list/rules/icmp.
+//
+// Kind security/firewall/rule-list/rules/icmp. Access: read.
+type SecurityFirewallRuleListRuleICMP struct{ node }
+
+// KindSecurityFirewallRuleListRuleICMP is the kind of [SecurityFirewallRuleListRuleICMP], for a load.
+const KindSecurityFirewallRuleListRuleICMP = "security/firewall/rule-list/rules/icmp"
+
+// Kind returns security/firewall/rule-list/rules/icmp.
+func (SecurityFirewallRuleListRuleICMP) Kind() string { return KindSecurityFirewallRuleListRuleICMP }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallRuleListRuleICMP) Ref() Ref[SecurityFirewallRuleListRuleICMP] {
+	return Ref[SecurityFirewallRuleListRuleICMP]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallRuleListRuleICMP.AppService] with its state.
+func (o SecurityFirewallRuleListRuleICMP) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallRuleListRuleICMP) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityFirewallRuleListRuleICMP) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallRuleListRuleSource is an object of the kind security/firewall/rule-list/rules/source.
+//
+// security/firewall/rule-list/rules/source.
+//
+// Kind security/firewall/rule-list/rules/source. Access: read.
+type SecurityFirewallRuleListRuleSource struct{ node }
+
+// KindSecurityFirewallRuleListRuleSource is the kind of [SecurityFirewallRuleListRuleSource], for a load.
+const KindSecurityFirewallRuleListRuleSource = "security/firewall/rule-list/rules/source"
+
+// Kind returns security/firewall/rule-list/rules/source.
+func (SecurityFirewallRuleListRuleSource) Kind() string {
+	return KindSecurityFirewallRuleListRuleSource
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallRuleListRuleSource) Ref() Ref[SecurityFirewallRuleListRuleSource] {
+	return Ref[SecurityFirewallRuleListRuleSource]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o SecurityFirewallRuleListRuleSource) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o SecurityFirewallRuleListRuleSource) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// VLANs follows the links vlans. vlans.
+func (o SecurityFirewallRuleListRuleSource) VLANs() Links[Object] {
+	return linksOf[Object](o.node, "vlans", "")
+}
+
+// IpiCategory follows the links ipi-category. ipi-category.
+func (o SecurityFirewallRuleListRuleSource) IpiCategory() Links[SecurityIPIntelligenceBlacklistCategory] {
+	return linksOf[SecurityIPIntelligenceBlacklistCategory](o.node, "ipi-category", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o SecurityFirewallRuleListRuleSource) Addresses() (Parts[SecurityFirewallRuleListRuleSourceAddress], error) {
+	return partsOf[SecurityFirewallRuleListRuleSourceAddress](o.node, "addresses")
+}
+
+// Fqdns returns the parts fqdns. fqdns.
+func (o SecurityFirewallRuleListRuleSource) Fqdns() (Parts[SecurityFirewallRuleListRuleSourceFqdns], error) {
+	return partsOf[SecurityFirewallRuleListRuleSourceFqdns](o.node, "fqdns")
+}
+
+// Geo returns the parts geo. geo.
+func (o SecurityFirewallRuleListRuleSource) Geo() (Parts[SecurityFirewallRuleListRuleSourceGeo], error) {
+	return partsOf[SecurityFirewallRuleListRuleSourceGeo](o.node, "geo")
+}
+
+// Ports returns the parts ports. ports.
+func (o SecurityFirewallRuleListRuleSource) Ports() (Parts[SecurityFirewallRuleListRuleSourcePort], error) {
+	return partsOf[SecurityFirewallRuleListRuleSourcePort](o.node, "ports")
+}
+
+// Identity returns identity. identity.
+func (o SecurityFirewallRuleListRuleSource) Identity() (SecurityFirewallRuleListRuleSourceIdentity, error) {
+	return blockOf[SecurityFirewallRuleListRuleSourceIdentity](o.node, "identity")
+}
+
+// SecurityFirewallRuleListRuleSourceAddress is an object of the kind security/firewall/rule-list/rules/source/addresses.
+//
+// security/firewall/rule-list/rules/source/addresses.
+//
+// Kind security/firewall/rule-list/rules/source/addresses. Access: read.
+type SecurityFirewallRuleListRuleSourceAddress struct{ node }
+
+// KindSecurityFirewallRuleListRuleSourceAddress is the kind of [SecurityFirewallRuleListRuleSourceAddress], for a load.
+const KindSecurityFirewallRuleListRuleSourceAddress = "security/firewall/rule-list/rules/source/addresses"
+
+// Kind returns security/firewall/rule-list/rules/source/addresses.
+func (SecurityFirewallRuleListRuleSourceAddress) Kind() string {
+	return KindSecurityFirewallRuleListRuleSourceAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallRuleListRuleSourceAddress) Ref() Ref[SecurityFirewallRuleListRuleSourceAddress] {
+	return Ref[SecurityFirewallRuleListRuleSourceAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallRuleListRuleSourceAddress.AppService] with its state.
+func (o SecurityFirewallRuleListRuleSourceAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallRuleListRuleSourceAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityFirewallRuleListRuleSourceAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallRuleListRuleSourceFqdns is an object of the kind security/firewall/rule-list/rules/source/fqdns.
+//
+// security/firewall/rule-list/rules/source/fqdns.
+//
+// Kind security/firewall/rule-list/rules/source/fqdns. Access: read.
+type SecurityFirewallRuleListRuleSourceFqdns struct{ node }
+
+// KindSecurityFirewallRuleListRuleSourceFqdns is the kind of [SecurityFirewallRuleListRuleSourceFqdns], for a load.
+const KindSecurityFirewallRuleListRuleSourceFqdns = "security/firewall/rule-list/rules/source/fqdns"
+
+// Kind returns security/firewall/rule-list/rules/source/fqdns.
+func (SecurityFirewallRuleListRuleSourceFqdns) Kind() string {
+	return KindSecurityFirewallRuleListRuleSourceFqdns
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallRuleListRuleSourceFqdns) Ref() Ref[SecurityFirewallRuleListRuleSourceFqdns] {
+	return Ref[SecurityFirewallRuleListRuleSourceFqdns]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallRuleListRuleSourceFqdns.AppService] with its state.
+func (o SecurityFirewallRuleListRuleSourceFqdns) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallRuleListRuleSourceFqdns) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityFirewallRuleListRuleSourceFqdns) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallRuleListRuleSourceGeo is an object of the kind security/firewall/rule-list/rules/source/geo.
+//
+// security/firewall/rule-list/rules/source/geo.
+//
+// Kind security/firewall/rule-list/rules/source/geo. Access: read.
+type SecurityFirewallRuleListRuleSourceGeo struct{ node }
+
+// KindSecurityFirewallRuleListRuleSourceGeo is the kind of [SecurityFirewallRuleListRuleSourceGeo], for a load.
+const KindSecurityFirewallRuleListRuleSourceGeo = "security/firewall/rule-list/rules/source/geo"
+
+// Kind returns security/firewall/rule-list/rules/source/geo.
+func (SecurityFirewallRuleListRuleSourceGeo) Kind() string {
+	return KindSecurityFirewallRuleListRuleSourceGeo
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallRuleListRuleSourceGeo) Ref() Ref[SecurityFirewallRuleListRuleSourceGeo] {
+	return Ref[SecurityFirewallRuleListRuleSourceGeo]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallRuleListRuleSourceGeo.AppService] with its state.
+func (o SecurityFirewallRuleListRuleSourceGeo) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallRuleListRuleSourceGeo) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityFirewallRuleListRuleSourceGeo) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallRuleListRuleSourceIdentity is an object of the kind security/firewall/rule-list/rules/source/identity.
+//
+// security/firewall/rule-list/rules/source/identity.
+//
+// Kind security/firewall/rule-list/rules/source/identity. Access: read.
+type SecurityFirewallRuleListRuleSourceIdentity struct{ node }
+
+// KindSecurityFirewallRuleListRuleSourceIdentity is the kind of [SecurityFirewallRuleListRuleSourceIdentity], for a load.
+const KindSecurityFirewallRuleListRuleSourceIdentity = "security/firewall/rule-list/rules/source/identity"
+
+// Kind returns security/firewall/rule-list/rules/source/identity.
+func (SecurityFirewallRuleListRuleSourceIdentity) Kind() string {
+	return KindSecurityFirewallRuleListRuleSourceIdentity
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallRuleListRuleSourceIdentity) Ref() Ref[SecurityFirewallRuleListRuleSourceIdentity] {
+	return Ref[SecurityFirewallRuleListRuleSourceIdentity]{o.NativeKey()}
+}
+
+// UserLists follows the links user-lists. user-lists.
+func (o SecurityFirewallRuleListRuleSourceIdentity) UserLists() Links[SecurityFirewallUserList] {
+	return linksOf[SecurityFirewallUserList](o.node, "user-lists", "")
+}
+
+// SubscriberGroups returns the parts subscriber-groups. subscriber-groups.
+func (o SecurityFirewallRuleListRuleSourceIdentity) SubscriberGroups() (Parts[SecurityFirewallRuleListRuleSourceIdentitySubscriberGroup], error) {
+	return partsOf[SecurityFirewallRuleListRuleSourceIdentitySubscriberGroup](o.node, "subscriber-groups")
+}
+
+// Subscribers returns the parts subscribers. subscribers.
+func (o SecurityFirewallRuleListRuleSourceIdentity) Subscribers() (Parts[SecurityFirewallRuleListRuleSourceIdentitySubscriber], error) {
+	return partsOf[SecurityFirewallRuleListRuleSourceIdentitySubscriber](o.node, "subscribers")
+}
+
+// UserGroups returns the parts user-groups. user-groups.
+func (o SecurityFirewallRuleListRuleSourceIdentity) UserGroups() (Parts[SecurityFirewallRuleListRuleSourceIdentityUserGroup], error) {
+	return partsOf[SecurityFirewallRuleListRuleSourceIdentityUserGroup](o.node, "user-groups")
+}
+
+// Users returns the parts users. users.
+func (o SecurityFirewallRuleListRuleSourceIdentity) Users() (Parts[SecurityFirewallRuleListRuleSourceIdentityUser], error) {
+	return partsOf[SecurityFirewallRuleListRuleSourceIdentityUser](o.node, "users")
+}
+
+// SecurityFirewallRuleListRuleSourceIdentitySubscriberGroup is an object of the kind security/firewall/rule-list/rules/source/identity/subscriber-groups.
+//
+// security/firewall/rule-list/rules/source/identity/subscriber-groups.
+//
+// Kind security/firewall/rule-list/rules/source/identity/subscriber-groups. Access: read.
+type SecurityFirewallRuleListRuleSourceIdentitySubscriberGroup struct{ node }
+
+// KindSecurityFirewallRuleListRuleSourceIdentitySubscriberGroup is the kind of [SecurityFirewallRuleListRuleSourceIdentitySubscriberGroup], for a load.
+const KindSecurityFirewallRuleListRuleSourceIdentitySubscriberGroup = "security/firewall/rule-list/rules/source/identity/subscriber-groups"
+
+// Kind returns security/firewall/rule-list/rules/source/identity/subscriber-groups.
+func (SecurityFirewallRuleListRuleSourceIdentitySubscriberGroup) Kind() string {
+	return KindSecurityFirewallRuleListRuleSourceIdentitySubscriberGroup
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallRuleListRuleSourceIdentitySubscriberGroup) Ref() Ref[SecurityFirewallRuleListRuleSourceIdentitySubscriberGroup] {
+	return Ref[SecurityFirewallRuleListRuleSourceIdentitySubscriberGroup]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o SecurityFirewallRuleListRuleSourceIdentitySubscriberGroup) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallRuleListRuleSourceIdentitySubscriber is an object of the kind security/firewall/rule-list/rules/source/identity/subscribers.
+//
+// security/firewall/rule-list/rules/source/identity/subscribers.
+//
+// Kind security/firewall/rule-list/rules/source/identity/subscribers. Access: read.
+type SecurityFirewallRuleListRuleSourceIdentitySubscriber struct{ node }
+
+// KindSecurityFirewallRuleListRuleSourceIdentitySubscriber is the kind of [SecurityFirewallRuleListRuleSourceIdentitySubscriber], for a load.
+const KindSecurityFirewallRuleListRuleSourceIdentitySubscriber = "security/firewall/rule-list/rules/source/identity/subscribers"
+
+// Kind returns security/firewall/rule-list/rules/source/identity/subscribers.
+func (SecurityFirewallRuleListRuleSourceIdentitySubscriber) Kind() string {
+	return KindSecurityFirewallRuleListRuleSourceIdentitySubscriber
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallRuleListRuleSourceIdentitySubscriber) Ref() Ref[SecurityFirewallRuleListRuleSourceIdentitySubscriber] {
+	return Ref[SecurityFirewallRuleListRuleSourceIdentitySubscriber]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o SecurityFirewallRuleListRuleSourceIdentitySubscriber) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallRuleListRuleSourceIdentityUserGroup is an object of the kind security/firewall/rule-list/rules/source/identity/user-groups.
+//
+// security/firewall/rule-list/rules/source/identity/user-groups.
+//
+// Kind security/firewall/rule-list/rules/source/identity/user-groups. Access: read.
+type SecurityFirewallRuleListRuleSourceIdentityUserGroup struct{ node }
+
+// KindSecurityFirewallRuleListRuleSourceIdentityUserGroup is the kind of [SecurityFirewallRuleListRuleSourceIdentityUserGroup], for a load.
+const KindSecurityFirewallRuleListRuleSourceIdentityUserGroup = "security/firewall/rule-list/rules/source/identity/user-groups"
+
+// Kind returns security/firewall/rule-list/rules/source/identity/user-groups.
+func (SecurityFirewallRuleListRuleSourceIdentityUserGroup) Kind() string {
+	return KindSecurityFirewallRuleListRuleSourceIdentityUserGroup
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallRuleListRuleSourceIdentityUserGroup) Ref() Ref[SecurityFirewallRuleListRuleSourceIdentityUserGroup] {
+	return Ref[SecurityFirewallRuleListRuleSourceIdentityUserGroup]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o SecurityFirewallRuleListRuleSourceIdentityUserGroup) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallRuleListRuleSourceIdentityUser is an object of the kind security/firewall/rule-list/rules/source/identity/users.
+//
+// security/firewall/rule-list/rules/source/identity/users.
+//
+// Kind security/firewall/rule-list/rules/source/identity/users. Access: read.
+type SecurityFirewallRuleListRuleSourceIdentityUser struct{ node }
+
+// KindSecurityFirewallRuleListRuleSourceIdentityUser is the kind of [SecurityFirewallRuleListRuleSourceIdentityUser], for a load.
+const KindSecurityFirewallRuleListRuleSourceIdentityUser = "security/firewall/rule-list/rules/source/identity/users"
+
+// Kind returns security/firewall/rule-list/rules/source/identity/users.
+func (SecurityFirewallRuleListRuleSourceIdentityUser) Kind() string {
+	return KindSecurityFirewallRuleListRuleSourceIdentityUser
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallRuleListRuleSourceIdentityUser) Ref() Ref[SecurityFirewallRuleListRuleSourceIdentityUser] {
+	return Ref[SecurityFirewallRuleListRuleSourceIdentityUser]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o SecurityFirewallRuleListRuleSourceIdentityUser) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallRuleListRuleSourcePort is an object of the kind security/firewall/rule-list/rules/source/ports.
+//
+// security/firewall/rule-list/rules/source/ports.
+//
+// Kind security/firewall/rule-list/rules/source/ports. Access: read.
+type SecurityFirewallRuleListRuleSourcePort struct{ node }
+
+// KindSecurityFirewallRuleListRuleSourcePort is the kind of [SecurityFirewallRuleListRuleSourcePort], for a load.
+const KindSecurityFirewallRuleListRuleSourcePort = "security/firewall/rule-list/rules/source/ports"
+
+// Kind returns security/firewall/rule-list/rules/source/ports.
+func (SecurityFirewallRuleListRuleSourcePort) Kind() string {
+	return KindSecurityFirewallRuleListRuleSourcePort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallRuleListRuleSourcePort) Ref() Ref[SecurityFirewallRuleListRuleSourcePort] {
+	return Ref[SecurityFirewallRuleListRuleSourcePort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityFirewallRuleListRuleSourcePort.AppService] with its state.
+func (o SecurityFirewallRuleListRuleSourcePort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityFirewallRuleListRuleSourcePort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityFirewallRuleListRuleSourcePort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
 // SecurityFirewallRuleStat is an object of the kind security/firewall/rule-stat.
 //
 // security/firewall/rule-stat.
@@ -6487,6 +16504,98 @@ func (o SecurityFirewallUserDomain) IfmapService() ([]string, error) {
 	return list(o.node, "ifmap-service", asWord[string])
 }
 
+// IdentityServer returns identity-server. identity-server.
+func (o SecurityFirewallUserDomain) IdentityServer() (SecurityFirewallUserDomainIdentityServer, error) {
+	return blockOf[SecurityFirewallUserDomainIdentityServer](o.node, "identity-server")
+}
+
+// IfmapServer returns ifmap-server. ifmap-server.
+func (o SecurityFirewallUserDomain) IfmapServer() (SecurityFirewallUserDomainIfmapServer, error) {
+	return blockOf[SecurityFirewallUserDomainIfmapServer](o.node, "ifmap-server")
+}
+
+// SecurityFirewallUserDomainIdentityServer is an object of the kind security/firewall/user-domain/identity-server.
+//
+// security/firewall/user-domain/identity-server.
+//
+// Kind security/firewall/user-domain/identity-server. Access: read.
+type SecurityFirewallUserDomainIdentityServer struct{ node }
+
+// KindSecurityFirewallUserDomainIdentityServer is the kind of [SecurityFirewallUserDomainIdentityServer], for a load.
+const KindSecurityFirewallUserDomainIdentityServer = "security/firewall/user-domain/identity-server"
+
+// Kind returns security/firewall/user-domain/identity-server.
+func (SecurityFirewallUserDomainIdentityServer) Kind() string {
+	return KindSecurityFirewallUserDomainIdentityServer
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallUserDomainIdentityServer) Ref() Ref[SecurityFirewallUserDomainIdentityServer] {
+	return Ref[SecurityFirewallUserDomainIdentityServer]{o.NativeKey()}
+}
+
+// IP returns ip. ip.
+func (o SecurityFirewallUserDomainIdentityServer) IP() (string, error) { return text(o.node, "ip") }
+
+// Login returns login. login.
+func (o SecurityFirewallUserDomainIdentityServer) Login() (string, error) {
+	return text(o.node, "login")
+}
+
+// Password returns password. password.
+func (o SecurityFirewallUserDomainIdentityServer) Password() (string, error) {
+	return text(o.node, "password")
+}
+
+// Port returns port. port. Default: 0.
+func (o SecurityFirewallUserDomainIdentityServer) Port() (int64, error) {
+	return integer(o.node, "port")
+}
+
+// Priority returns priority. priority.
+func (o SecurityFirewallUserDomainIdentityServer) Priority() (int64, error) {
+	return integer(o.node, "priority")
+}
+
+// SecurityFirewallUserDomainIfmapServer is an object of the kind security/firewall/user-domain/ifmap-server.
+//
+// security/firewall/user-domain/ifmap-server.
+//
+// Kind security/firewall/user-domain/ifmap-server. Access: read.
+type SecurityFirewallUserDomainIfmapServer struct{ node }
+
+// KindSecurityFirewallUserDomainIfmapServer is the kind of [SecurityFirewallUserDomainIfmapServer], for a load.
+const KindSecurityFirewallUserDomainIfmapServer = "security/firewall/user-domain/ifmap-server"
+
+// Kind returns security/firewall/user-domain/ifmap-server.
+func (SecurityFirewallUserDomainIfmapServer) Kind() string {
+	return KindSecurityFirewallUserDomainIfmapServer
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallUserDomainIfmapServer) Ref() Ref[SecurityFirewallUserDomainIfmapServer] {
+	return Ref[SecurityFirewallUserDomainIfmapServer]{o.NativeKey()}
+}
+
+// IP returns ip. ip.
+func (o SecurityFirewallUserDomainIfmapServer) IP() (string, error) { return text(o.node, "ip") }
+
+// Login returns login. login.
+func (o SecurityFirewallUserDomainIfmapServer) Login() (string, error) { return text(o.node, "login") }
+
+// Password returns password. password.
+func (o SecurityFirewallUserDomainIfmapServer) Password() (string, error) {
+	return text(o.node, "password")
+}
+
+// Port returns port. port. Default: 0.
+func (o SecurityFirewallUserDomainIfmapServer) Port() (int64, error) { return integer(o.node, "port") }
+
+// Priority returns priority. priority.
+func (o SecurityFirewallUserDomainIfmapServer) Priority() (int64, error) {
+	return integer(o.node, "priority")
+}
+
 // SecurityFirewallUserGroupEntity is an object of the kind security/firewall/user-group-entity.
 //
 // security/firewall/user-group-entity.
@@ -6567,6 +16676,62 @@ func (o SecurityFirewallUserList) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o SecurityFirewallUserList) TmPartition() (AuthPartition, error) {
 	return o.TmPartitionLink().Get()
+}
+
+// UserGroups returns the parts user-groups. user-groups.
+func (o SecurityFirewallUserList) UserGroups() (Parts[SecurityFirewallUserListUserGroup], error) {
+	return partsOf[SecurityFirewallUserListUserGroup](o.node, "user-groups")
+}
+
+// Users returns the parts users. users.
+func (o SecurityFirewallUserList) Users() (Parts[SecurityFirewallUserListUser], error) {
+	return partsOf[SecurityFirewallUserListUser](o.node, "users")
+}
+
+// SecurityFirewallUserListUserGroup is an object of the kind security/firewall/user-list/user-groups.
+//
+// security/firewall/user-list/user-groups.
+//
+// Kind security/firewall/user-list/user-groups. Access: read.
+type SecurityFirewallUserListUserGroup struct{ node }
+
+// KindSecurityFirewallUserListUserGroup is the kind of [SecurityFirewallUserListUserGroup], for a load.
+const KindSecurityFirewallUserListUserGroup = "security/firewall/user-list/user-groups"
+
+// Kind returns security/firewall/user-list/user-groups.
+func (SecurityFirewallUserListUserGroup) Kind() string { return KindSecurityFirewallUserListUserGroup }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallUserListUserGroup) Ref() Ref[SecurityFirewallUserListUserGroup] {
+	return Ref[SecurityFirewallUserListUserGroup]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o SecurityFirewallUserListUserGroup) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityFirewallUserListUser is an object of the kind security/firewall/user-list/users.
+//
+// security/firewall/user-list/users.
+//
+// Kind security/firewall/user-list/users. Access: read.
+type SecurityFirewallUserListUser struct{ node }
+
+// KindSecurityFirewallUserListUser is the kind of [SecurityFirewallUserListUser], for a load.
+const KindSecurityFirewallUserListUser = "security/firewall/user-list/users"
+
+// Kind returns security/firewall/user-list/users.
+func (SecurityFirewallUserListUser) Kind() string { return KindSecurityFirewallUserListUser }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFirewallUserListUser) Ref() Ref[SecurityFirewallUserListUser] {
+	return Ref[SecurityFirewallUserListUser]{o.NativeKey()}
+}
+
+// Description returns description. description.
+func (o SecurityFirewallUserListUser) Description() (string, error) {
+	return text(o.node, "description")
 }
 
 // SecurityFirewallUUIDDefaultAutogenerate is an object of the kind security/firewall/uuid-default-autogenerate.
@@ -6682,6 +16847,11 @@ func (o SecurityFlowspecRouteInjectorProfile) SecurityLogProfile() (SysLogConfig
 	return o.SecurityLogProfileLink().Get()
 }
 
+// PeerGroup returns peer-group. peer-group.
+func (o SecurityFlowspecRouteInjectorProfile) PeerGroup() (SecurityFlowspecRouteInjectorProfilePeerGroup, error) {
+	return blockOf[SecurityFlowspecRouteInjectorProfilePeerGroup](o.node, "peer-group")
+}
+
 // SecurityFlowspecRouteInjectorProfileNeighbor is an object of the kind security/flowspec-route-injector/profile/neighbor.
 //
 // security/flowspec-route-injector/profile/neighbor.
@@ -6749,6 +16919,76 @@ func (o SecurityFlowspecRouteInjectorProfileNeighbor) RemoteAs() (int64, error) 
 
 // RouterID returns router-id. router-id.
 func (o SecurityFlowspecRouteInjectorProfileNeighbor) RouterID() (model.Address, error) {
+	return address(o.node, "router-id")
+}
+
+// SecurityFlowspecRouteInjectorProfilePeerGroup is an object of the kind security/flowspec-route-injector/profile/peer-group.
+//
+// security/flowspec-route-injector/profile/peer-group.
+//
+// Kind security/flowspec-route-injector/profile/peer-group. Access: read.
+type SecurityFlowspecRouteInjectorProfilePeerGroup struct{ node }
+
+// KindSecurityFlowspecRouteInjectorProfilePeerGroup is the kind of [SecurityFlowspecRouteInjectorProfilePeerGroup], for a load.
+const KindSecurityFlowspecRouteInjectorProfilePeerGroup = "security/flowspec-route-injector/profile/peer-group"
+
+// Kind returns security/flowspec-route-injector/profile/peer-group.
+func (SecurityFlowspecRouteInjectorProfilePeerGroup) Kind() string {
+	return KindSecurityFlowspecRouteInjectorProfilePeerGroup
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityFlowspecRouteInjectorProfilePeerGroup) Ref() Ref[SecurityFlowspecRouteInjectorProfilePeerGroup] {
+	return Ref[SecurityFlowspecRouteInjectorProfilePeerGroup]{o.NativeKey()}
+}
+
+// AdjOut returns adj-out. adj-out.
+func (o SecurityFlowspecRouteInjectorProfilePeerGroup) AdjOut() (bool, error) {
+	return flag(o.node, "adj-out")
+}
+
+// BGPMultipleInstance returns bgp-multiple-instance. bgp-multiple-instance.
+func (o SecurityFlowspecRouteInjectorProfilePeerGroup) BGPMultipleInstance() (bool, error) {
+	return flag(o.node, "bgp-multiple-instance")
+}
+
+// ExtendedAsnCap returns extended-asn-cap. extended-asn-cap.
+func (o SecurityFlowspecRouteInjectorProfilePeerGroup) ExtendedAsnCap() (bool, error) {
+	return flag(o.node, "extended-asn-cap")
+}
+
+// GracefulRestart returns graceful-restart. graceful-restart.
+func (o SecurityFlowspecRouteInjectorProfilePeerGroup) GracefulRestart() (bool, error) {
+	return flag(o.node, "graceful-restart")
+}
+
+// GracefulRestartTime returns graceful-restart-time. graceful-restart-time.
+func (o SecurityFlowspecRouteInjectorProfilePeerGroup) GracefulRestartTime() (int64, error) {
+	return integer(o.node, "graceful-restart-time")
+}
+
+// HoldTime returns hold-time. hold-time.
+func (o SecurityFlowspecRouteInjectorProfilePeerGroup) HoldTime() (int64, error) {
+	return integer(o.node, "hold-time")
+}
+
+// LocalAddress returns local-address. local-address.
+func (o SecurityFlowspecRouteInjectorProfilePeerGroup) LocalAddress() (model.Address, error) {
+	return address(o.node, "local-address")
+}
+
+// LocalAs returns local-as. local-as.
+func (o SecurityFlowspecRouteInjectorProfilePeerGroup) LocalAs() (int64, error) {
+	return integer(o.node, "local-as")
+}
+
+// RemoteAs returns remote-as. remote-as.
+func (o SecurityFlowspecRouteInjectorProfilePeerGroup) RemoteAs() (int64, error) {
+	return integer(o.node, "remote-as")
+}
+
+// RouterID returns router-id. router-id.
+func (o SecurityFlowspecRouteInjectorProfilePeerGroup) RouterID() (model.Address, error) {
 	return address(o.node, "router-id")
 }
 
@@ -6888,6 +17128,350 @@ func (o SecurityHTTPProfile) TmPartitionLink() Link[AuthPartition] {
 // TmPartition follows the link tm-partition. tm-partition.
 func (o SecurityHTTPProfile) TmPartition() (AuthPartition, error) { return o.TmPartitionLink().Get() }
 
+// EvasionTechniques returns evasion-techniques. evasion-techniques.
+func (o SecurityHTTPProfile) EvasionTechniques() (SecurityHTTPProfileEvasionTechniques, error) {
+	return blockOf[SecurityHTTPProfileEvasionTechniques](o.node, "evasion-techniques")
+}
+
+// FileTypes returns file-types. file-types.
+func (o SecurityHTTPProfile) FileTypes() (SecurityHTTPProfileFileTypes, error) {
+	return blockOf[SecurityHTTPProfileFileTypes](o.node, "file-types")
+}
+
+// HTTPRfc returns http-rfc. http-rfc.
+func (o SecurityHTTPProfile) HTTPRfc() (SecurityHTTPProfileHTTPRfc, error) {
+	return blockOf[SecurityHTTPProfileHTTPRfc](o.node, "http-rfc")
+}
+
+// MandatoryHeaders returns mandatory-headers. mandatory-headers.
+func (o SecurityHTTPProfile) MandatoryHeaders() (SecurityHTTPProfileMandatoryHeaders, error) {
+	return blockOf[SecurityHTTPProfileMandatoryHeaders](o.node, "mandatory-headers")
+}
+
+// MaximumLength returns maximum-length. maximum-length.
+func (o SecurityHTTPProfile) MaximumLength() (SecurityHTTPProfileMaximumLength, error) {
+	return blockOf[SecurityHTTPProfileMaximumLength](o.node, "maximum-length")
+}
+
+// Methods returns methods. methods.
+func (o SecurityHTTPProfile) Methods() (SecurityHTTPProfileMethods, error) {
+	return blockOf[SecurityHTTPProfileMethods](o.node, "methods")
+}
+
+// Response returns response. response.
+func (o SecurityHTTPProfile) Response() (SecurityHTTPProfileResponse, error) {
+	return blockOf[SecurityHTTPProfileResponse](o.node, "response")
+}
+
+// SecurityHTTPProfileEvasionTechniques is an object of the kind security/http/profile/evasion-techniques.
+//
+// security/http/profile/evasion-techniques.
+//
+// Kind security/http/profile/evasion-techniques. Access: read.
+type SecurityHTTPProfileEvasionTechniques struct{ node }
+
+// KindSecurityHTTPProfileEvasionTechniques is the kind of [SecurityHTTPProfileEvasionTechniques], for a load.
+const KindSecurityHTTPProfileEvasionTechniques = "security/http/profile/evasion-techniques"
+
+// Kind returns security/http/profile/evasion-techniques.
+func (SecurityHTTPProfileEvasionTechniques) Kind() string {
+	return KindSecurityHTTPProfileEvasionTechniques
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityHTTPProfileEvasionTechniques) Ref() Ref[SecurityHTTPProfileEvasionTechniques] {
+	return Ref[SecurityHTTPProfileEvasionTechniques]{o.NativeKey()}
+}
+
+// Alarm returns alarm. alarm. Default: enabled.
+func (o SecurityHTTPProfileEvasionTechniques) Alarm() (bool, error) { return flag(o.node, "alarm") }
+
+// Block returns block. block. Default: disabled.
+func (o SecurityHTTPProfileEvasionTechniques) Block() (bool, error) { return flag(o.node, "block") }
+
+// SecurityHTTPProfileFileTypes is an object of the kind security/http/profile/file-types.
+//
+// security/http/profile/file-types.
+//
+// Kind security/http/profile/file-types. Access: read.
+type SecurityHTTPProfileFileTypes struct{ node }
+
+// KindSecurityHTTPProfileFileTypes is the kind of [SecurityHTTPProfileFileTypes], for a load.
+const KindSecurityHTTPProfileFileTypes = "security/http/profile/file-types"
+
+// Kind returns security/http/profile/file-types.
+func (SecurityHTTPProfileFileTypes) Kind() string { return KindSecurityHTTPProfileFileTypes }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityHTTPProfileFileTypes) Ref() Ref[SecurityHTTPProfileFileTypes] {
+	return Ref[SecurityHTTPProfileFileTypes]{o.NativeKey()}
+}
+
+// Alarm returns alarm. alarm. Default: enabled.
+func (o SecurityHTTPProfileFileTypes) Alarm() (bool, error) { return flag(o.node, "alarm") }
+
+// Allowed returns allowed. allowed. Default: false.
+func (o SecurityHTTPProfileFileTypes) Allowed() (bool, error) { return flag(o.node, "allowed") }
+
+// Block returns block. block. Default: disabled.
+func (o SecurityHTTPProfileFileTypes) Block() (bool, error) { return flag(o.node, "block") }
+
+// Disallowed returns disallowed. disallowed. Default: false.
+func (o SecurityHTTPProfileFileTypes) Disallowed() (bool, error) { return flag(o.node, "disallowed") }
+
+// Values follows the links values. values.
+func (o SecurityHTTPProfileFileTypes) Values() Links[SecurityHTTPFileType] {
+	return linksOf[SecurityHTTPFileType](o.node, "values", "")
+}
+
+// SecurityHTTPProfileHTTPRfc is an object of the kind security/http/profile/http-rfc.
+//
+// security/http/profile/http-rfc.
+//
+// Kind security/http/profile/http-rfc. Access: read.
+type SecurityHTTPProfileHTTPRfc struct{ node }
+
+// KindSecurityHTTPProfileHTTPRfc is the kind of [SecurityHTTPProfileHTTPRfc], for a load.
+const KindSecurityHTTPProfileHTTPRfc = "security/http/profile/http-rfc"
+
+// Kind returns security/http/profile/http-rfc.
+func (SecurityHTTPProfileHTTPRfc) Kind() string { return KindSecurityHTTPProfileHTTPRfc }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityHTTPProfileHTTPRfc) Ref() Ref[SecurityHTTPProfileHTTPRfc] {
+	return Ref[SecurityHTTPProfileHTTPRfc]{o.NativeKey()}
+}
+
+// Alarm returns alarm. alarm. Default: enabled.
+func (o SecurityHTTPProfileHTTPRfc) Alarm() (bool, error) { return flag(o.node, "alarm") }
+
+// BadHostHeader returns bad-host-header. bad-host-header. Default: enabled.
+func (o SecurityHTTPProfileHTTPRfc) BadHostHeader() (bool, error) {
+	return flag(o.node, "bad-host-header")
+}
+
+// BadVersion returns bad-version. bad-version. Default: enabled.
+func (o SecurityHTTPProfileHTTPRfc) BadVersion() (bool, error) { return flag(o.node, "bad-version") }
+
+// Block returns block. block. Default: disabled.
+func (o SecurityHTTPProfileHTTPRfc) Block() (bool, error) { return flag(o.node, "block") }
+
+// BodyInGetHead returns body-in-get-head. body-in-get-head. Default: disabled.
+func (o SecurityHTTPProfileHTTPRfc) BodyInGetHead() (bool, error) {
+	return flag(o.node, "body-in-get-head")
+}
+
+// ChunkedWithContentLength returns chunked-with-content-length. chunked-with-content-length. Default: enabled.
+func (o SecurityHTTPProfileHTTPRfc) ChunkedWithContentLength() (bool, error) {
+	return flag(o.node, "chunked-with-content-length")
+}
+
+// ContentLengthIsPositive returns content-length-is-positive. content-length-is-positive. Default: enabled.
+func (o SecurityHTTPProfileHTTPRfc) ContentLengthIsPositive() (bool, error) {
+	return flag(o.node, "content-length-is-positive")
+}
+
+// HeaderNameWithoutValue returns header-name-without-value. header-name-without-value. Default: enabled.
+func (o SecurityHTTPProfileHTTPRfc) HeaderNameWithoutValue() (bool, error) {
+	return flag(o.node, "header-name-without-value")
+}
+
+// HighAsciiInHeaders returns high-ascii-in-headers. high-ascii-in-headers. Default: disabled.
+func (o SecurityHTTPProfileHTTPRfc) HighAsciiInHeaders() (bool, error) {
+	return flag(o.node, "high-ascii-in-headers")
+}
+
+// HostHeaderIsIP returns host-header-is-ip. host-header-is-ip. Default: disabled.
+func (o SecurityHTTPProfileHTTPRfc) HostHeaderIsIP() (bool, error) {
+	return flag(o.node, "host-header-is-ip")
+}
+
+// MaximumHeaders returns maximum-headers. maximum-headers. Default: 20.
+func (o SecurityHTTPProfileHTTPRfc) MaximumHeaders() (Number, error) {
+	return number(o.node, "maximum-headers")
+}
+
+// NullInBody returns null-in-body. null-in-body. Default: disabled.
+func (o SecurityHTTPProfileHTTPRfc) NullInBody() (bool, error) { return flag(o.node, "null-in-body") }
+
+// NullInHeaders returns null-in-headers. null-in-headers. Default: enabled.
+func (o SecurityHTTPProfileHTTPRfc) NullInHeaders() (bool, error) {
+	return flag(o.node, "null-in-headers")
+}
+
+// PostWithZeroLength returns post-with-zero-length. post-with-zero-length. Default: disabled.
+func (o SecurityHTTPProfileHTTPRfc) PostWithZeroLength() (bool, error) {
+	return flag(o.node, "post-with-zero-length")
+}
+
+// SeveralContentLength returns several-content-length. several-content-length. Default: enabled.
+func (o SecurityHTTPProfileHTTPRfc) SeveralContentLength() (bool, error) {
+	return flag(o.node, "several-content-length")
+}
+
+// UnparsableContent returns unparsable-content. unparsable-content. Default: enabled.
+func (o SecurityHTTPProfileHTTPRfc) UnparsableContent() (bool, error) {
+	return flag(o.node, "unparsable-content")
+}
+
+// LinefoldingInHeaders returns linefolding-in-headers. linefolding-in-headers.
+func (o SecurityHTTPProfileHTTPRfc) LinefoldingInHeaders() (bool, error) {
+	return flag(o.node, "linefolding-in-headers")
+}
+
+// SecurityHTTPProfileMandatoryHeaders is an object of the kind security/http/profile/mandatory-headers.
+//
+// security/http/profile/mandatory-headers.
+//
+// Kind security/http/profile/mandatory-headers. Access: read.
+type SecurityHTTPProfileMandatoryHeaders struct{ node }
+
+// KindSecurityHTTPProfileMandatoryHeaders is the kind of [SecurityHTTPProfileMandatoryHeaders], for a load.
+const KindSecurityHTTPProfileMandatoryHeaders = "security/http/profile/mandatory-headers"
+
+// Kind returns security/http/profile/mandatory-headers.
+func (SecurityHTTPProfileMandatoryHeaders) Kind() string {
+	return KindSecurityHTTPProfileMandatoryHeaders
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityHTTPProfileMandatoryHeaders) Ref() Ref[SecurityHTTPProfileMandatoryHeaders] {
+	return Ref[SecurityHTTPProfileMandatoryHeaders]{o.NativeKey()}
+}
+
+// Alarm returns alarm. alarm. Default: enabled.
+func (o SecurityHTTPProfileMandatoryHeaders) Alarm() (bool, error) { return flag(o.node, "alarm") }
+
+// Block returns block. block. Default: disabled.
+func (o SecurityHTTPProfileMandatoryHeaders) Block() (bool, error) { return flag(o.node, "block") }
+
+// Values returns values. values.
+func (o SecurityHTTPProfileMandatoryHeaders) Values() ([]string, error) {
+	return list(o.node, "values", asWord[string])
+}
+
+// SecurityHTTPProfileMaximumLength is an object of the kind security/http/profile/maximum-length.
+//
+// security/http/profile/maximum-length.
+//
+// Kind security/http/profile/maximum-length. Access: read.
+type SecurityHTTPProfileMaximumLength struct{ node }
+
+// KindSecurityHTTPProfileMaximumLength is the kind of [SecurityHTTPProfileMaximumLength], for a load.
+const KindSecurityHTTPProfileMaximumLength = "security/http/profile/maximum-length"
+
+// Kind returns security/http/profile/maximum-length.
+func (SecurityHTTPProfileMaximumLength) Kind() string { return KindSecurityHTTPProfileMaximumLength }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityHTTPProfileMaximumLength) Ref() Ref[SecurityHTTPProfileMaximumLength] {
+	return Ref[SecurityHTTPProfileMaximumLength]{o.NativeKey()}
+}
+
+// Alarm returns alarm. alarm. Default: enabled.
+func (o SecurityHTTPProfileMaximumLength) Alarm() (bool, error) { return flag(o.node, "alarm") }
+
+// Block returns block. block. Default: disabled.
+func (o SecurityHTTPProfileMaximumLength) Block() (bool, error) { return flag(o.node, "block") }
+
+// PostData returns post-data. post-data. Default: 0.
+func (o SecurityHTTPProfileMaximumLength) PostData() (Number, error) {
+	return number(o.node, "post-data")
+}
+
+// QueryString returns query-string. query-string. Default: 1024.
+func (o SecurityHTTPProfileMaximumLength) QueryString() (Number, error) {
+	return number(o.node, "query-string")
+}
+
+// Request returns request. request. Default: 0.
+func (o SecurityHTTPProfileMaximumLength) Request() (Number, error) { return number(o.node, "request") }
+
+// URI returns uri. uri. Default: 1024.
+func (o SecurityHTTPProfileMaximumLength) URI() (Number, error) { return number(o.node, "uri") }
+
+// SecurityHTTPProfileMethods is an object of the kind security/http/profile/methods.
+//
+// security/http/profile/methods.
+//
+// Kind security/http/profile/methods. Access: read.
+type SecurityHTTPProfileMethods struct{ node }
+
+// KindSecurityHTTPProfileMethods is the kind of [SecurityHTTPProfileMethods], for a load.
+const KindSecurityHTTPProfileMethods = "security/http/profile/methods"
+
+// Kind returns security/http/profile/methods.
+func (SecurityHTTPProfileMethods) Kind() string { return KindSecurityHTTPProfileMethods }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityHTTPProfileMethods) Ref() Ref[SecurityHTTPProfileMethods] {
+	return Ref[SecurityHTTPProfileMethods]{o.NativeKey()}
+}
+
+// Alarm returns alarm. alarm. Default: enabled.
+func (o SecurityHTTPProfileMethods) Alarm() (bool, error) { return flag(o.node, "alarm") }
+
+// Block returns block. block. Default: disabled.
+func (o SecurityHTTPProfileMethods) Block() (bool, error) { return flag(o.node, "block") }
+
+// Values returns values. values. Default: GET HEAD POST.
+func (o SecurityHTTPProfileMethods) Values() ([]string, error) {
+	return list(o.node, "values", asWord[string])
+}
+
+// SecurityHTTPProfileResponseType is a word of the method Type of [SecurityHTTPProfileResponse]. A device of a later version
+// can give another word.
+type SecurityHTTPProfileResponseType string
+
+// The words that the catalogue has.
+const (
+	SecurityHTTPProfileResponseTypeCustom    SecurityHTTPProfileResponseType = "custom"
+	SecurityHTTPProfileResponseTypeDefault   SecurityHTTPProfileResponseType = "default"
+	SecurityHTTPProfileResponseTypeRedirect  SecurityHTTPProfileResponseType = "redirect"
+	SecurityHTTPProfileResponseTypeSoapFault SecurityHTTPProfileResponseType = "soap-fault"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityHTTPProfileResponseType) Known() bool {
+	switch word {
+	case SecurityHTTPProfileResponseTypeCustom, SecurityHTTPProfileResponseTypeDefault, SecurityHTTPProfileResponseTypeRedirect, SecurityHTTPProfileResponseTypeSoapFault:
+		return true
+	}
+	return false
+}
+
+// SecurityHTTPProfileResponse is an object of the kind security/http/profile/response.
+//
+// security/http/profile/response.
+//
+// Kind security/http/profile/response. Access: read.
+type SecurityHTTPProfileResponse struct{ node }
+
+// KindSecurityHTTPProfileResponse is the kind of [SecurityHTTPProfileResponse], for a load.
+const KindSecurityHTTPProfileResponse = "security/http/profile/response"
+
+// Kind returns security/http/profile/response.
+func (SecurityHTTPProfileResponse) Kind() string { return KindSecurityHTTPProfileResponse }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityHTTPProfileResponse) Ref() Ref[SecurityHTTPProfileResponse] {
+	return Ref[SecurityHTTPProfileResponse]{o.NativeKey()}
+}
+
+// Body returns body. body.
+func (o SecurityHTTPProfileResponse) Body() (string, error) { return text(o.node, "body") }
+
+// Headers returns headers. headers.
+func (o SecurityHTTPProfileResponse) Headers() (string, error) { return text(o.node, "headers") }
+
+// Type returns type. type. Default: default.
+func (o SecurityHTTPProfileResponse) Type() (SecurityHTTPProfileResponseType, error) {
+	return word[SecurityHTTPProfileResponseType](o.node, "type")
+}
+
+// URL returns url. url.
+func (o SecurityHTTPProfileResponse) URL() (string, error) { return text(o.node, "url") }
+
 // SecurityIPIntelligenceBlacklistCategoryBlMatchDirection is a word of the method BlMatchDirection of [SecurityIPIntelligenceBlacklistCategory]. A device of a later version
 // can give another word.
 type SecurityIPIntelligenceBlacklistCategoryBlMatchDirection string
@@ -7024,6 +17608,116 @@ func (o SecurityIPIntelligenceFeedList) TmPartitionLink() Link[AuthPartition] {
 func (o SecurityIPIntelligenceFeedList) TmPartition() (AuthPartition, error) {
 	return o.TmPartitionLink().Get()
 }
+
+// Feeds returns the parts feeds. feeds.
+func (o SecurityIPIntelligenceFeedList) Feeds() (Parts[SecurityIPIntelligenceFeedListFeed], error) {
+	return partsOf[SecurityIPIntelligenceFeedListFeed](o.node, "feeds")
+}
+
+// SecurityIPIntelligenceFeedListFeedDefaultListType is a word of the method DefaultListType of [SecurityIPIntelligenceFeedListFeed]. A device of a later version
+// can give another word.
+type SecurityIPIntelligenceFeedListFeedDefaultListType string
+
+// The words that the catalogue has.
+const (
+	SecurityIPIntelligenceFeedListFeedDefaultListTypeWhitelist SecurityIPIntelligenceFeedListFeedDefaultListType = "whitelist"
+	SecurityIPIntelligenceFeedListFeedDefaultListTypeBlacklist SecurityIPIntelligenceFeedListFeedDefaultListType = "blacklist"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityIPIntelligenceFeedListFeedDefaultListType) Known() bool {
+	switch word {
+	case SecurityIPIntelligenceFeedListFeedDefaultListTypeWhitelist, SecurityIPIntelligenceFeedListFeedDefaultListTypeBlacklist:
+		return true
+	}
+	return false
+}
+
+// SecurityIPIntelligenceFeedListFeed is an object of the kind security/ip-intelligence/feed-list/feeds.
+//
+// security/ip-intelligence/feed-list/feeds.
+//
+// Kind security/ip-intelligence/feed-list/feeds. Access: read.
+type SecurityIPIntelligenceFeedListFeed struct{ node }
+
+// KindSecurityIPIntelligenceFeedListFeed is the kind of [SecurityIPIntelligenceFeedListFeed], for a load.
+const KindSecurityIPIntelligenceFeedListFeed = "security/ip-intelligence/feed-list/feeds"
+
+// Kind returns security/ip-intelligence/feed-list/feeds.
+func (SecurityIPIntelligenceFeedListFeed) Kind() string {
+	return KindSecurityIPIntelligenceFeedListFeed
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityIPIntelligenceFeedListFeed) Ref() Ref[SecurityIPIntelligenceFeedListFeed] {
+	return Ref[SecurityIPIntelligenceFeedListFeed]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityIPIntelligenceFeedListFeed.AppService] with its state.
+func (o SecurityIPIntelligenceFeedListFeed) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityIPIntelligenceFeedListFeed) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// DefaultBlacklistCategoryLink returns the link of [SecurityIPIntelligenceFeedListFeed.DefaultBlacklistCategory] with its state.
+func (o SecurityIPIntelligenceFeedListFeed) DefaultBlacklistCategoryLink() Link[SecurityIPIntelligenceBlacklistCategory] {
+	return linkOf[SecurityIPIntelligenceBlacklistCategory](o.node, "default-blacklist-category")
+}
+
+// DefaultBlacklistCategory follows the link default-blacklist-category. default-blacklist-category.
+func (o SecurityIPIntelligenceFeedListFeed) DefaultBlacklistCategory() (SecurityIPIntelligenceBlacklistCategory, error) {
+	return o.DefaultBlacklistCategoryLink().Get()
+}
+
+// DefaultListType returns default-list-type. default-list-type. Default: blacklist.
+func (o SecurityIPIntelligenceFeedListFeed) DefaultListType() (SecurityIPIntelligenceFeedListFeedDefaultListType, error) {
+	return word[SecurityIPIntelligenceFeedListFeedDefaultListType](o.node, "default-list-type")
+}
+
+// Description returns description. description.
+func (o SecurityIPIntelligenceFeedListFeed) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// Poll returns poll. poll.
+func (o SecurityIPIntelligenceFeedListFeed) Poll() (SecurityIPIntelligenceFeedListFeedPoll, error) {
+	return blockOf[SecurityIPIntelligenceFeedListFeedPoll](o.node, "poll")
+}
+
+// SecurityIPIntelligenceFeedListFeedPoll is an object of the kind security/ip-intelligence/feed-list/feeds/poll.
+//
+// security/ip-intelligence/feed-list/feeds/poll.
+//
+// Kind security/ip-intelligence/feed-list/feeds/poll. Access: read.
+type SecurityIPIntelligenceFeedListFeedPoll struct{ node }
+
+// KindSecurityIPIntelligenceFeedListFeedPoll is the kind of [SecurityIPIntelligenceFeedListFeedPoll], for a load.
+const KindSecurityIPIntelligenceFeedListFeedPoll = "security/ip-intelligence/feed-list/feeds/poll"
+
+// Kind returns security/ip-intelligence/feed-list/feeds/poll.
+func (SecurityIPIntelligenceFeedListFeedPoll) Kind() string {
+	return KindSecurityIPIntelligenceFeedListFeedPoll
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityIPIntelligenceFeedListFeedPoll) Ref() Ref[SecurityIPIntelligenceFeedListFeedPoll] {
+	return Ref[SecurityIPIntelligenceFeedListFeedPoll]{o.NativeKey()}
+}
+
+// Interval returns interval. interval.
+func (o SecurityIPIntelligenceFeedListFeedPoll) Interval() (int64, error) {
+	return integer(o.node, "interval")
+}
+
+// URL returns url. url.
+func (o SecurityIPIntelligenceFeedListFeedPoll) URL() (string, error) { return text(o.node, "url") }
+
+// User returns user. user.
+func (o SecurityIPIntelligenceFeedListFeedPoll) User() (string, error) { return text(o.node, "user") }
 
 // SecurityIPIntelligenceFqdnEntity is an object of the kind security/ip-intelligence/fqdn-entity.
 //
@@ -7242,6 +17936,147 @@ func (o SecurityIPIntelligencePolicy) TmPartition() (AuthPartition, error) {
 // FeedLists follows the links feed-lists. feed-lists.
 func (o SecurityIPIntelligencePolicy) FeedLists() Links[SecurityIPIntelligenceFeedList] {
 	return linksOf[SecurityIPIntelligenceFeedList](o.node, "feed-lists", "")
+}
+
+// BlacklistCategories returns the parts blacklist-categories. blacklist-categories.
+func (o SecurityIPIntelligencePolicy) BlacklistCategories() (Parts[SecurityIPIntelligencePolicyBlacklistCategory], error) {
+	return partsOf[SecurityIPIntelligencePolicyBlacklistCategory](o.node, "blacklist-categories")
+}
+
+// SecurityIPIntelligencePolicyBlacklistCategoryAction is a word of the method Action of [SecurityIPIntelligencePolicyBlacklistCategory]. A device of a later version
+// can give another word.
+type SecurityIPIntelligencePolicyBlacklistCategoryAction string
+
+// The words that the catalogue has.
+const (
+	SecurityIPIntelligencePolicyBlacklistCategoryActionAccept           SecurityIPIntelligencePolicyBlacklistCategoryAction = "accept"
+	SecurityIPIntelligencePolicyBlacklistCategoryActionDrop             SecurityIPIntelligencePolicyBlacklistCategoryAction = "drop"
+	SecurityIPIntelligencePolicyBlacklistCategoryActionUsePolicySetting SecurityIPIntelligencePolicyBlacklistCategoryAction = "use-policy-setting"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityIPIntelligencePolicyBlacklistCategoryAction) Known() bool {
+	switch word {
+	case SecurityIPIntelligencePolicyBlacklistCategoryActionAccept, SecurityIPIntelligencePolicyBlacklistCategoryActionDrop, SecurityIPIntelligencePolicyBlacklistCategoryActionUsePolicySetting:
+		return true
+	}
+	return false
+}
+
+// SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistHitOnly is a word of the method LogBlacklistHitOnly of [SecurityIPIntelligencePolicyBlacklistCategory]. A device of a later version
+// can give another word.
+type SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistHitOnly string
+
+// The words that the catalogue has.
+const (
+	SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistHitOnlyUsePolicySetting SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistHitOnly = "use-policy-setting"
+	SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistHitOnlyNo               SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistHitOnly = "no"
+	SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistHitOnlyYes              SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistHitOnly = "yes"
+	SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistHitOnlyLimited          SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistHitOnly = "limited"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistHitOnly) Known() bool {
+	switch word {
+	case SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistHitOnlyUsePolicySetting, SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistHitOnlyNo, SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistHitOnlyYes, SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistHitOnlyLimited:
+		return true
+	}
+	return false
+}
+
+// SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistWhitelistHit is a word of the method LogBlacklistWhitelistHit of [SecurityIPIntelligencePolicyBlacklistCategory]. A device of a later version
+// can give another word.
+type SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistWhitelistHit string
+
+// The words that the catalogue has.
+const (
+	SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistWhitelistHitNo               SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistWhitelistHit = "no"
+	SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistWhitelistHitYes              SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistWhitelistHit = "yes"
+	SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistWhitelistHitUsePolicySetting SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistWhitelistHit = "use-policy-setting"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistWhitelistHit) Known() bool {
+	switch word {
+	case SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistWhitelistHitNo, SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistWhitelistHitYes, SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistWhitelistHitUsePolicySetting:
+		return true
+	}
+	return false
+}
+
+// SecurityIPIntelligencePolicyBlacklistCategoryMatchDirectionOverride is a word of the method MatchDirectionOverride of [SecurityIPIntelligencePolicyBlacklistCategory]. A device of a later version
+// can give another word.
+type SecurityIPIntelligencePolicyBlacklistCategoryMatchDirectionOverride string
+
+// The words that the catalogue has.
+const (
+	SecurityIPIntelligencePolicyBlacklistCategoryMatchDirectionOverrideMatchDestination          SecurityIPIntelligencePolicyBlacklistCategoryMatchDirectionOverride = "match-destination"
+	SecurityIPIntelligencePolicyBlacklistCategoryMatchDirectionOverrideMatchSource               SecurityIPIntelligencePolicyBlacklistCategoryMatchDirectionOverride = "match-source"
+	SecurityIPIntelligencePolicyBlacklistCategoryMatchDirectionOverrideMatchSourceAndDestination SecurityIPIntelligencePolicyBlacklistCategoryMatchDirectionOverride = "match-source-and-destination"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityIPIntelligencePolicyBlacklistCategoryMatchDirectionOverride) Known() bool {
+	switch word {
+	case SecurityIPIntelligencePolicyBlacklistCategoryMatchDirectionOverrideMatchDestination, SecurityIPIntelligencePolicyBlacklistCategoryMatchDirectionOverrideMatchSource, SecurityIPIntelligencePolicyBlacklistCategoryMatchDirectionOverrideMatchSourceAndDestination:
+		return true
+	}
+	return false
+}
+
+// SecurityIPIntelligencePolicyBlacklistCategory is an object of the kind security/ip-intelligence/policy/blacklist-categories.
+//
+// security/ip-intelligence/policy/blacklist-categories.
+//
+// Kind security/ip-intelligence/policy/blacklist-categories. Access: read.
+type SecurityIPIntelligencePolicyBlacklistCategory struct{ node }
+
+// KindSecurityIPIntelligencePolicyBlacklistCategory is the kind of [SecurityIPIntelligencePolicyBlacklistCategory], for a load.
+const KindSecurityIPIntelligencePolicyBlacklistCategory = "security/ip-intelligence/policy/blacklist-categories"
+
+// Kind returns security/ip-intelligence/policy/blacklist-categories.
+func (SecurityIPIntelligencePolicyBlacklistCategory) Kind() string {
+	return KindSecurityIPIntelligencePolicyBlacklistCategory
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityIPIntelligencePolicyBlacklistCategory) Ref() Ref[SecurityIPIntelligencePolicyBlacklistCategory] {
+	return Ref[SecurityIPIntelligencePolicyBlacklistCategory]{o.NativeKey()}
+}
+
+// Action returns action. action. Default: use-policy-setting.
+func (o SecurityIPIntelligencePolicyBlacklistCategory) Action() (SecurityIPIntelligencePolicyBlacklistCategoryAction, error) {
+	return word[SecurityIPIntelligencePolicyBlacklistCategoryAction](o.node, "action")
+}
+
+// AppServiceLink returns the link of [SecurityIPIntelligencePolicyBlacklistCategory.AppService] with its state.
+func (o SecurityIPIntelligencePolicyBlacklistCategory) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityIPIntelligencePolicyBlacklistCategory) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityIPIntelligencePolicyBlacklistCategory) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// LogBlacklistHitOnly returns log-blacklist-hit-only. log-blacklist-hit-only. Default: use-policy-setting.
+func (o SecurityIPIntelligencePolicyBlacklistCategory) LogBlacklistHitOnly() (SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistHitOnly, error) {
+	return word[SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistHitOnly](o.node, "log-blacklist-hit-only")
+}
+
+// LogBlacklistWhitelistHit returns log-blacklist-whitelist-hit. log-blacklist-whitelist-hit. Default: use-policy-setting.
+func (o SecurityIPIntelligencePolicyBlacklistCategory) LogBlacklistWhitelistHit() (SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistWhitelistHit, error) {
+	return word[SecurityIPIntelligencePolicyBlacklistCategoryLogBlacklistWhitelistHit](o.node, "log-blacklist-whitelist-hit")
+}
+
+// MatchDirectionOverride returns match-direction-override. match-direction-override.
+func (o SecurityIPIntelligencePolicyBlacklistCategory) MatchDirectionOverride() (SecurityIPIntelligencePolicyBlacklistCategoryMatchDirectionOverride, error) {
+	return word[SecurityIPIntelligencePolicyBlacklistCategoryMatchDirectionOverride](o.node, "match-direction-override")
 }
 
 // SecurityLogAntifraudStorageField is an object of the kind security/log/antifraud-storage-field.
@@ -7506,6 +18341,76 @@ func (o SecurityLogProfile) Antifraud() (Parts[SecurityLogProfileAntifraud], err
 // Hidden returns hidden. hidden.
 func (o SecurityLogProfile) Hidden() (string, error) { return text(o.node, "hidden") }
 
+// IPIntelligence returns ip-intelligence. ip-intelligence.
+func (o SecurityLogProfile) IPIntelligence() (SecurityLogProfileIPIntelligence, error) {
+	return blockOf[SecurityLogProfileIPIntelligence](o.node, "ip-intelligence")
+}
+
+// NAT returns nat. nat.
+func (o SecurityLogProfile) NAT() (SecurityLogProfileNAT, error) {
+	return blockOf[SecurityLogProfileNAT](o.node, "nat")
+}
+
+// PortMisuse returns port-misuse. port-misuse.
+func (o SecurityLogProfile) PortMisuse() (SecurityLogProfilePortMisuse, error) {
+	return blockOf[SecurityLogProfilePortMisuse](o.node, "port-misuse")
+}
+
+// TrafficStatistics returns traffic-statistics. traffic-statistics.
+func (o SecurityLogProfile) TrafficStatistics() (SecurityLogProfileTrafficStatistics, error) {
+	return blockOf[SecurityLogProfileTrafficStatistics](o.node, "traffic-statistics")
+}
+
+// BotDefense returns the parts bot-defense. bot-defense.
+func (o SecurityLogProfile) BotDefense() (Parts[SecurityLogProfileBotDefense], error) {
+	return partsOf[SecurityLogProfileBotDefense](o.node, "bot-defense")
+}
+
+// DosApplication returns the parts dos-application. dos-application.
+func (o SecurityLogProfile) DosApplication() (Parts[SecurityLogProfileDosApplication], error) {
+	return partsOf[SecurityLogProfileDosApplication](o.node, "dos-application")
+}
+
+// ProtocolTransfer returns the parts protocol-transfer. protocol-transfer.
+func (o SecurityLogProfile) ProtocolTransfer() (Parts[SecurityLogProfileProtocolTransfer], error) {
+	return partsOf[SecurityLogProfileProtocolTransfer](o.node, "protocol-transfer")
+}
+
+// SSHProxy returns the parts ssh-proxy. ssh-proxy.
+func (o SecurityLogProfile) SSHProxy() (Parts[SecurityLogProfileSSHProxy], error) {
+	return partsOf[SecurityLogProfileSSHProxy](o.node, "ssh-proxy")
+}
+
+// AutoDiscovery returns auto-discovery. auto-discovery.
+func (o SecurityLogProfile) AutoDiscovery() (SecurityLogProfileAutoDiscovery, error) {
+	return blockOf[SecurityLogProfileAutoDiscovery](o.node, "auto-discovery")
+}
+
+// Classification returns classification. classification.
+func (o SecurityLogProfile) Classification() (SecurityLogProfileClassification, error) {
+	return blockOf[SecurityLogProfileClassification](o.node, "classification")
+}
+
+// Flowspec returns flowspec. flowspec.
+func (o SecurityLogProfile) Flowspec() (SecurityLogProfileFlowspec, error) {
+	return blockOf[SecurityLogProfileFlowspec](o.node, "flowspec")
+}
+
+// Netflow returns netflow. netflow.
+func (o SecurityLogProfile) Netflow() (SecurityLogProfileNetflow, error) {
+	return blockOf[SecurityLogProfileNetflow](o.node, "netflow")
+}
+
+// PacketFilter returns packet-filter. packet-filter.
+func (o SecurityLogProfile) PacketFilter() (SecurityLogProfilePacketFilter, error) {
+	return blockOf[SecurityLogProfilePacketFilter](o.node, "packet-filter")
+}
+
+// ProtocolInspection returns protocol-inspection. protocol-inspection.
+func (o SecurityLogProfile) ProtocolInspection() (SecurityLogProfileProtocolInspection, error) {
+	return blockOf[SecurityLogProfileProtocolInspection](o.node, "protocol-inspection")
+}
+
 // SecurityLogProfileAntifraud is an object of the kind security/log/profile/antifraud.
 //
 // security/log/profile/antifraud.
@@ -7553,7 +18458,7 @@ func (o SecurityLogProfileAntifraud) RemotePublisher() (SysLogConfigPublisher, e
 //
 // security/log/profile/antifraud/events.
 //
-// Kind security/log/profile/antifraud/events. Access: refer.
+// Kind security/log/profile/antifraud/events. Access: read.
 type SecurityLogProfileAntifraudEvent struct{ node }
 
 // KindSecurityLogProfileAntifraudEvent is the kind of [SecurityLogProfileAntifraudEvent], for a load.
@@ -7565,6 +18470,91 @@ func (SecurityLogProfileAntifraudEvent) Kind() string { return KindSecurityLogPr
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityLogProfileAntifraudEvent) Ref() Ref[SecurityLogProfileAntifraudEvent] {
 	return Ref[SecurityLogProfileAntifraudEvent]{o.NativeKey()}
+}
+
+// Type returns type. type.
+func (o SecurityLogProfileAntifraudEvent) Type() (SecurityLogProfileAntifraudEventType, error) {
+	return blockOf[SecurityLogProfileAntifraudEventType](o.node, "type")
+}
+
+// SecurityLogProfileAntifraudEventType is an object of the kind security/log/profile/antifraud/events/type.
+//
+// security/log/profile/antifraud/events/type.
+//
+// Kind security/log/profile/antifraud/events/type. Access: read.
+type SecurityLogProfileAntifraudEventType struct{ node }
+
+// KindSecurityLogProfileAntifraudEventType is the kind of [SecurityLogProfileAntifraudEventType], for a load.
+const KindSecurityLogProfileAntifraudEventType = "security/log/profile/antifraud/events/type"
+
+// Kind returns security/log/profile/antifraud/events/type.
+func (SecurityLogProfileAntifraudEventType) Kind() string {
+	return KindSecurityLogProfileAntifraudEventType
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileAntifraudEventType) Ref() Ref[SecurityLogProfileAntifraudEventType] {
+	return Ref[SecurityLogProfileAntifraudEventType]{o.NativeKey()}
+}
+
+// RateLimit returns rate-limit. rate-limit.
+func (o SecurityLogProfileAntifraudEventType) RateLimit() (int64, error) {
+	return integer(o.node, "rate-limit")
+}
+
+// Format returns format. format.
+func (o SecurityLogProfileAntifraudEventType) Format() (SecurityLogProfileAntifraudEventTypeFormat, error) {
+	return blockOf[SecurityLogProfileAntifraudEventTypeFormat](o.node, "format")
+}
+
+// SecurityLogProfileAntifraudEventTypeFormatType is a word of the method Type of [SecurityLogProfileAntifraudEventTypeFormat]. A device of a later version
+// can give another word.
+type SecurityLogProfileAntifraudEventTypeFormatType string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileAntifraudEventTypeFormatTypeNone        SecurityLogProfileAntifraudEventTypeFormatType = "none"
+	SecurityLogProfileAntifraudEventTypeFormatTypeDefault     SecurityLogProfileAntifraudEventTypeFormatType = "default"
+	SecurityLogProfileAntifraudEventTypeFormatTypeUserDefined SecurityLogProfileAntifraudEventTypeFormatType = "user-defined"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileAntifraudEventTypeFormatType) Known() bool {
+	switch word {
+	case SecurityLogProfileAntifraudEventTypeFormatTypeNone, SecurityLogProfileAntifraudEventTypeFormatTypeDefault, SecurityLogProfileAntifraudEventTypeFormatTypeUserDefined:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileAntifraudEventTypeFormat is an object of the kind security/log/profile/antifraud/events/type/format.
+//
+// security/log/profile/antifraud/events/type/format.
+//
+// Kind security/log/profile/antifraud/events/type/format. Access: read.
+type SecurityLogProfileAntifraudEventTypeFormat struct{ node }
+
+// KindSecurityLogProfileAntifraudEventTypeFormat is the kind of [SecurityLogProfileAntifraudEventTypeFormat], for a load.
+const KindSecurityLogProfileAntifraudEventTypeFormat = "security/log/profile/antifraud/events/type/format"
+
+// Kind returns security/log/profile/antifraud/events/type/format.
+func (SecurityLogProfileAntifraudEventTypeFormat) Kind() string {
+	return KindSecurityLogProfileAntifraudEventTypeFormat
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileAntifraudEventTypeFormat) Ref() Ref[SecurityLogProfileAntifraudEventTypeFormat] {
+	return Ref[SecurityLogProfileAntifraudEventTypeFormat]{o.NativeKey()}
+}
+
+// Type returns type. type.
+func (o SecurityLogProfileAntifraudEventTypeFormat) Type() (SecurityLogProfileAntifraudEventTypeFormatType, error) {
+	return word[SecurityLogProfileAntifraudEventTypeFormatType](o.node, "type")
+}
+
+// UserTemplate returns user-template. user-template.
+func (o SecurityLogProfileAntifraudEventTypeFormat) UserTemplate() (string, error) {
+	return text(o.node, "user-template")
 }
 
 // SecurityLogProfileApplicationFacility is a word of the method Facility of [SecurityLogProfileApplication]. A device of a later version
@@ -7866,6 +18856,1425 @@ func (o SecurityLogProfileApplication) ReportChallengeFailureMessages() (bool, e
 	return flag(o.node, "report-challenge-failure-messages")
 }
 
+// Format returns format. format.
+func (o SecurityLogProfileApplication) Format() (SecurityLogProfileApplicationFormat, error) {
+	return blockOf[SecurityLogProfileApplicationFormat](o.node, "format")
+}
+
+// Filter returns the parts filter. filter.
+func (o SecurityLogProfileApplication) Filter() (Parts[SecurityLogProfileApplicationFilter], error) {
+	return partsOf[SecurityLogProfileApplicationFilter](o.node, "filter")
+}
+
+// Servers returns the parts servers. servers.
+func (o SecurityLogProfileApplication) Servers() (Parts[SecurityLogProfileApplicationServer], error) {
+	return partsOf[SecurityLogProfileApplicationServer](o.node, "servers")
+}
+
+// SecurityLogProfileApplicationFilter is an object of the kind security/log/profile/application/filter.
+//
+// security/log/profile/application/filter.
+//
+// Kind security/log/profile/application/filter. Access: read.
+type SecurityLogProfileApplicationFilter struct{ node }
+
+// KindSecurityLogProfileApplicationFilter is the kind of [SecurityLogProfileApplicationFilter], for a load.
+const KindSecurityLogProfileApplicationFilter = "security/log/profile/application/filter"
+
+// Kind returns security/log/profile/application/filter.
+func (SecurityLogProfileApplicationFilter) Kind() string {
+	return KindSecurityLogProfileApplicationFilter
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileApplicationFilter) Ref() Ref[SecurityLogProfileApplicationFilter] {
+	return Ref[SecurityLogProfileApplicationFilter]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityLogProfileApplicationFilter.AppService] with its state.
+func (o SecurityLogProfileApplicationFilter) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityLogProfileApplicationFilter) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Values returns values. values.
+func (o SecurityLogProfileApplicationFilter) Values() ([]string, error) {
+	return list(o.node, "values", asWord[string])
+}
+
+// SecurityLogProfileApplicationFormatType is a word of the method Type of [SecurityLogProfileApplicationFormat]. A device of a later version
+// can give another word.
+type SecurityLogProfileApplicationFormatType string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileApplicationFormatTypePredefined  SecurityLogProfileApplicationFormatType = "predefined"
+	SecurityLogProfileApplicationFormatTypeUserDefined SecurityLogProfileApplicationFormatType = "user-defined"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileApplicationFormatType) Known() bool {
+	switch word {
+	case SecurityLogProfileApplicationFormatTypePredefined, SecurityLogProfileApplicationFormatTypeUserDefined:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileApplicationFormat is an object of the kind security/log/profile/application/format.
+//
+// security/log/profile/application/format.
+//
+// Kind security/log/profile/application/format. Access: read.
+type SecurityLogProfileApplicationFormat struct{ node }
+
+// KindSecurityLogProfileApplicationFormat is the kind of [SecurityLogProfileApplicationFormat], for a load.
+const KindSecurityLogProfileApplicationFormat = "security/log/profile/application/format"
+
+// Kind returns security/log/profile/application/format.
+func (SecurityLogProfileApplicationFormat) Kind() string {
+	return KindSecurityLogProfileApplicationFormat
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileApplicationFormat) Ref() Ref[SecurityLogProfileApplicationFormat] {
+	return Ref[SecurityLogProfileApplicationFormat]{o.NativeKey()}
+}
+
+// FieldDelimiter returns field-delimiter. field-delimiter. Default: ,.
+func (o SecurityLogProfileApplicationFormat) FieldDelimiter() (string, error) {
+	return text(o.node, "field-delimiter")
+}
+
+// FieldFormat returns field-format. field-format.
+func (o SecurityLogProfileApplicationFormat) FieldFormat() (string, error) {
+	return text(o.node, "field-format")
+}
+
+// FieldsValue returns fields. fields.
+func (o SecurityLogProfileApplicationFormat) FieldsValue() ([]string, error) {
+	return list(o.node, "fields", asWord[string])
+}
+
+// Type returns type. type. Default: predefined.
+func (o SecurityLogProfileApplicationFormat) Type() (SecurityLogProfileApplicationFormatType, error) {
+	return word[SecurityLogProfileApplicationFormatType](o.node, "type")
+}
+
+// UserString returns user-string. user-string.
+func (o SecurityLogProfileApplicationFormat) UserString() (string, error) {
+	return text(o.node, "user-string")
+}
+
+// SecurityLogProfileApplicationServer is an object of the kind security/log/profile/application/servers.
+//
+// security/log/profile/application/servers.
+//
+// Kind security/log/profile/application/servers. Access: read.
+type SecurityLogProfileApplicationServer struct{ node }
+
+// KindSecurityLogProfileApplicationServer is the kind of [SecurityLogProfileApplicationServer], for a load.
+const KindSecurityLogProfileApplicationServer = "security/log/profile/application/servers"
+
+// Kind returns security/log/profile/application/servers.
+func (SecurityLogProfileApplicationServer) Kind() string {
+	return KindSecurityLogProfileApplicationServer
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileApplicationServer) Ref() Ref[SecurityLogProfileApplicationServer] {
+	return Ref[SecurityLogProfileApplicationServer]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityLogProfileApplicationServer.AppService] with its state.
+func (o SecurityLogProfileApplicationServer) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityLogProfileApplicationServer) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// SecurityLogProfileAutoDiscovery is an object of the kind security/log/profile/auto-discovery.
+//
+// security/log/profile/auto-discovery.
+//
+// Kind security/log/profile/auto-discovery. Access: read.
+type SecurityLogProfileAutoDiscovery struct{ node }
+
+// KindSecurityLogProfileAutoDiscovery is the kind of [SecurityLogProfileAutoDiscovery], for a load.
+const KindSecurityLogProfileAutoDiscovery = "security/log/profile/auto-discovery"
+
+// Kind returns security/log/profile/auto-discovery.
+func (SecurityLogProfileAutoDiscovery) Kind() string { return KindSecurityLogProfileAutoDiscovery }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileAutoDiscovery) Ref() Ref[SecurityLogProfileAutoDiscovery] {
+	return Ref[SecurityLogProfileAutoDiscovery]{o.NativeKey()}
+}
+
+// LogPublisherLink returns the link of [SecurityLogProfileAutoDiscovery.LogPublisher] with its state.
+func (o SecurityLogProfileAutoDiscovery) LogPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "log-publisher")
+}
+
+// LogPublisher follows the link log-publisher. log-publisher.
+func (o SecurityLogProfileAutoDiscovery) LogPublisher() (SysLogConfigPublisher, error) {
+	return o.LogPublisherLink().Get()
+}
+
+// SecurityLogProfileBotDefense is an object of the kind security/log/profile/bot-defense.
+//
+// security/log/profile/bot-defense.
+//
+// Kind security/log/profile/bot-defense. Access: read.
+type SecurityLogProfileBotDefense struct{ node }
+
+// KindSecurityLogProfileBotDefense is the kind of [SecurityLogProfileBotDefense], for a load.
+const KindSecurityLogProfileBotDefense = "security/log/profile/bot-defense"
+
+// Kind returns security/log/profile/bot-defense.
+func (SecurityLogProfileBotDefense) Kind() string { return KindSecurityLogProfileBotDefense }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileBotDefense) Ref() Ref[SecurityLogProfileBotDefense] {
+	return Ref[SecurityLogProfileBotDefense]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityLogProfileBotDefense.AppService] with its state.
+func (o SecurityLogProfileBotDefense) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityLogProfileBotDefense) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// LocalPublisherLink returns the link of [SecurityLogProfileBotDefense.LocalPublisher] with its state.
+func (o SecurityLogProfileBotDefense) LocalPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "local-publisher")
+}
+
+// LocalPublisher follows the link local-publisher. local-publisher.
+func (o SecurityLogProfileBotDefense) LocalPublisher() (SysLogConfigPublisher, error) {
+	return o.LocalPublisherLink().Get()
+}
+
+// RemotePublisherLink returns the link of [SecurityLogProfileBotDefense.RemotePublisher] with its state.
+func (o SecurityLogProfileBotDefense) RemotePublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "remote-publisher")
+}
+
+// RemotePublisher follows the link remote-publisher. remote-publisher.
+func (o SecurityLogProfileBotDefense) RemotePublisher() (SysLogConfigPublisher, error) {
+	return o.RemotePublisherLink().Get()
+}
+
+// SendRemoteChallengeFailureMessages returns send-remote-challenge-failure-messages. send-remote-challenge-failure-messages.
+func (o SecurityLogProfileBotDefense) SendRemoteChallengeFailureMessages() (bool, error) {
+	return flag(o.node, "send-remote-challenge-failure-messages")
+}
+
+// Filter returns filter. filter.
+func (o SecurityLogProfileBotDefense) Filter() (SecurityLogProfileBotDefenseFilter, error) {
+	return blockOf[SecurityLogProfileBotDefenseFilter](o.node, "filter")
+}
+
+// SecurityLogProfileBotDefenseFilter is an object of the kind security/log/profile/bot-defense/filter.
+//
+// security/log/profile/bot-defense/filter.
+//
+// Kind security/log/profile/bot-defense/filter. Access: read.
+type SecurityLogProfileBotDefenseFilter struct{ node }
+
+// KindSecurityLogProfileBotDefenseFilter is the kind of [SecurityLogProfileBotDefenseFilter], for a load.
+const KindSecurityLogProfileBotDefenseFilter = "security/log/profile/bot-defense/filter"
+
+// Kind returns security/log/profile/bot-defense/filter.
+func (SecurityLogProfileBotDefenseFilter) Kind() string {
+	return KindSecurityLogProfileBotDefenseFilter
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileBotDefenseFilter) Ref() Ref[SecurityLogProfileBotDefenseFilter] {
+	return Ref[SecurityLogProfileBotDefenseFilter]{o.NativeKey()}
+}
+
+// LogAlarm returns log-alarm. log-alarm.
+func (o SecurityLogProfileBotDefenseFilter) LogAlarm() (bool, error) {
+	return flag(o.node, "log-alarm")
+}
+
+// LogBlock returns log-block. log-block.
+func (o SecurityLogProfileBotDefenseFilter) LogBlock() (bool, error) {
+	return flag(o.node, "log-block")
+}
+
+// LogBotSignatureMatchedRequests returns log-bot-signature-matched-requests. log-bot-signature-matched-requests.
+func (o SecurityLogProfileBotDefenseFilter) LogBotSignatureMatchedRequests() (bool, error) {
+	return flag(o.node, "log-bot-signature-matched-requests")
+}
+
+// LogBrowser returns log-browser. log-browser.
+func (o SecurityLogProfileBotDefenseFilter) LogBrowser() (bool, error) {
+	return flag(o.node, "log-browser")
+}
+
+// LogBrowserVerificationAction returns log-browser-verification-action. log-browser-verification-action.
+func (o SecurityLogProfileBotDefenseFilter) LogBrowserVerificationAction() (bool, error) {
+	return flag(o.node, "log-browser-verification-action")
+}
+
+// LogCaptcha returns log-captcha. log-captcha.
+func (o SecurityLogProfileBotDefenseFilter) LogCaptcha() (bool, error) {
+	return flag(o.node, "log-captcha")
+}
+
+// LogCaptchaChallengedRequests returns log-captcha-challenged-requests. log-captcha-challenged-requests.
+func (o SecurityLogProfileBotDefenseFilter) LogCaptchaChallengedRequests() (bool, error) {
+	return flag(o.node, "log-captcha-challenged-requests")
+}
+
+// LogChallengeFailureRequest returns log-challenge-failure-request. log-challenge-failure-request.
+func (o SecurityLogProfileBotDefenseFilter) LogChallengeFailureRequest() (bool, error) {
+	return flag(o.node, "log-challenge-failure-request")
+}
+
+// LogChallengedRequests returns log-challenged-requests. log-challenged-requests.
+func (o SecurityLogProfileBotDefenseFilter) LogChallengedRequests() (bool, error) {
+	return flag(o.node, "log-challenged-requests")
+}
+
+// LogDeviceIDCollectionRequest returns log-device-id-collection-request. log-device-id-collection-request.
+func (o SecurityLogProfileBotDefenseFilter) LogDeviceIDCollectionRequest() (bool, error) {
+	return flag(o.node, "log-device-id-collection-request")
+}
+
+// LogHoneyPotPage returns log-honey-pot-page. log-honey-pot-page.
+func (o SecurityLogProfileBotDefenseFilter) LogHoneyPotPage() (bool, error) {
+	return flag(o.node, "log-honey-pot-page")
+}
+
+// LogIllegalRequests returns log-illegal-requests. log-illegal-requests.
+func (o SecurityLogProfileBotDefenseFilter) LogIllegalRequests() (bool, error) {
+	return flag(o.node, "log-illegal-requests")
+}
+
+// LogLegalRequests returns log-legal-requests. log-legal-requests.
+func (o SecurityLogProfileBotDefenseFilter) LogLegalRequests() (bool, error) {
+	return flag(o.node, "log-legal-requests")
+}
+
+// LogMaliciousBot returns log-malicious-bot. log-malicious-bot.
+func (o SecurityLogProfileBotDefenseFilter) LogMaliciousBot() (bool, error) {
+	return flag(o.node, "log-malicious-bot")
+}
+
+// LogMobileApplication returns log-mobile-application. log-mobile-application.
+func (o SecurityLogProfileBotDefenseFilter) LogMobileApplication() (bool, error) {
+	return flag(o.node, "log-mobile-application")
+}
+
+// LogNone returns log-none. log-none.
+func (o SecurityLogProfileBotDefenseFilter) LogNone() (bool, error) { return flag(o.node, "log-none") }
+
+// LogRateLimit returns log-rate-limit. log-rate-limit.
+func (o SecurityLogProfileBotDefenseFilter) LogRateLimit() (bool, error) {
+	return flag(o.node, "log-rate-limit")
+}
+
+// LogRedirectToPool returns log-redirect-to-pool. log-redirect-to-pool.
+func (o SecurityLogProfileBotDefenseFilter) LogRedirectToPool() (bool, error) {
+	return flag(o.node, "log-redirect-to-pool")
+}
+
+// LogSuspiciousBrowser returns log-suspicious-browser. log-suspicious-browser.
+func (o SecurityLogProfileBotDefenseFilter) LogSuspiciousBrowser() (bool, error) {
+	return flag(o.node, "log-suspicious-browser")
+}
+
+// LogTCPReset returns log-tcp-reset. log-tcp-reset.
+func (o SecurityLogProfileBotDefenseFilter) LogTCPReset() (bool, error) {
+	return flag(o.node, "log-tcp-reset")
+}
+
+// LogTrustedBot returns log-trusted-bot. log-trusted-bot.
+func (o SecurityLogProfileBotDefenseFilter) LogTrustedBot() (bool, error) {
+	return flag(o.node, "log-trusted-bot")
+}
+
+// LogUnknown returns log-unknown. log-unknown.
+func (o SecurityLogProfileBotDefenseFilter) LogUnknown() (bool, error) {
+	return flag(o.node, "log-unknown")
+}
+
+// LogUntrustedBot returns log-untrusted-bot. log-untrusted-bot.
+func (o SecurityLogProfileBotDefenseFilter) LogUntrustedBot() (bool, error) {
+	return flag(o.node, "log-untrusted-bot")
+}
+
+// SecurityLogProfileClassification is an object of the kind security/log/profile/classification.
+//
+// security/log/profile/classification.
+//
+// Kind security/log/profile/classification. Access: read.
+type SecurityLogProfileClassification struct{ node }
+
+// KindSecurityLogProfileClassification is the kind of [SecurityLogProfileClassification], for a load.
+const KindSecurityLogProfileClassification = "security/log/profile/classification"
+
+// Kind returns security/log/profile/classification.
+func (SecurityLogProfileClassification) Kind() string { return KindSecurityLogProfileClassification }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileClassification) Ref() Ref[SecurityLogProfileClassification] {
+	return Ref[SecurityLogProfileClassification]{o.NativeKey()}
+}
+
+// LogAllClassificationMatches returns log-all-classification-matches. log-all-classification-matches.
+func (o SecurityLogProfileClassification) LogAllClassificationMatches() (bool, error) {
+	return flag(o.node, "log-all-classification-matches")
+}
+
+// LogPublisherLink returns the link of [SecurityLogProfileClassification.LogPublisher] with its state.
+func (o SecurityLogProfileClassification) LogPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "log-publisher")
+}
+
+// LogPublisher follows the link log-publisher. log-publisher.
+func (o SecurityLogProfileClassification) LogPublisher() (SysLogConfigPublisher, error) {
+	return o.LogPublisherLink().Get()
+}
+
+// SecurityLogProfileDosApplication is an object of the kind security/log/profile/dos-application.
+//
+// security/log/profile/dos-application.
+//
+// Kind security/log/profile/dos-application. Access: read.
+type SecurityLogProfileDosApplication struct{ node }
+
+// KindSecurityLogProfileDosApplication is the kind of [SecurityLogProfileDosApplication], for a load.
+const KindSecurityLogProfileDosApplication = "security/log/profile/dos-application"
+
+// Kind returns security/log/profile/dos-application.
+func (SecurityLogProfileDosApplication) Kind() string { return KindSecurityLogProfileDosApplication }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileDosApplication) Ref() Ref[SecurityLogProfileDosApplication] {
+	return Ref[SecurityLogProfileDosApplication]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityLogProfileDosApplication.AppService] with its state.
+func (o SecurityLogProfileDosApplication) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityLogProfileDosApplication) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// LocalPublisherLink returns the link of [SecurityLogProfileDosApplication.LocalPublisher] with its state.
+func (o SecurityLogProfileDosApplication) LocalPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "local-publisher")
+}
+
+// LocalPublisher follows the link local-publisher. local-publisher.
+func (o SecurityLogProfileDosApplication) LocalPublisher() (SysLogConfigPublisher, error) {
+	return o.LocalPublisherLink().Get()
+}
+
+// RemotePublisherLink returns the link of [SecurityLogProfileDosApplication.RemotePublisher] with its state.
+func (o SecurityLogProfileDosApplication) RemotePublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "remote-publisher")
+}
+
+// RemotePublisher follows the link remote-publisher. remote-publisher.
+func (o SecurityLogProfileDosApplication) RemotePublisher() (SysLogConfigPublisher, error) {
+	return o.RemotePublisherLink().Get()
+}
+
+// SecurityLogProfileFlowspec is an object of the kind security/log/profile/flowspec.
+//
+// security/log/profile/flowspec.
+//
+// Kind security/log/profile/flowspec. Access: read.
+type SecurityLogProfileFlowspec struct{ node }
+
+// KindSecurityLogProfileFlowspec is the kind of [SecurityLogProfileFlowspec], for a load.
+const KindSecurityLogProfileFlowspec = "security/log/profile/flowspec"
+
+// Kind returns security/log/profile/flowspec.
+func (SecurityLogProfileFlowspec) Kind() string { return KindSecurityLogProfileFlowspec }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileFlowspec) Ref() Ref[SecurityLogProfileFlowspec] {
+	return Ref[SecurityLogProfileFlowspec]{o.NativeKey()}
+}
+
+// LogPublisherLink returns the link of [SecurityLogProfileFlowspec.LogPublisher] with its state.
+func (o SecurityLogProfileFlowspec) LogPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "log-publisher")
+}
+
+// LogPublisher follows the link log-publisher. log-publisher.
+func (o SecurityLogProfileFlowspec) LogPublisher() (SysLogConfigPublisher, error) {
+	return o.LogPublisherLink().Get()
+}
+
+// SecurityLogProfileIPIntelligence is an object of the kind security/log/profile/ip-intelligence.
+//
+// security/log/profile/ip-intelligence.
+//
+// Kind security/log/profile/ip-intelligence. Access: read.
+type SecurityLogProfileIPIntelligence struct{ node }
+
+// KindSecurityLogProfileIPIntelligence is the kind of [SecurityLogProfileIPIntelligence], for a load.
+const KindSecurityLogProfileIPIntelligence = "security/log/profile/ip-intelligence"
+
+// Kind returns security/log/profile/ip-intelligence.
+func (SecurityLogProfileIPIntelligence) Kind() string { return KindSecurityLogProfileIPIntelligence }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileIPIntelligence) Ref() Ref[SecurityLogProfileIPIntelligence] {
+	return Ref[SecurityLogProfileIPIntelligence]{o.NativeKey()}
+}
+
+// AggregateRate returns aggregate-rate. aggregate-rate. Default: -1.
+func (o SecurityLogProfileIPIntelligence) AggregateRate() (int64, error) {
+	return integer(o.node, "aggregate-rate")
+}
+
+// LogPublisherLink returns the link of [SecurityLogProfileIPIntelligence.LogPublisher] with its state.
+func (o SecurityLogProfileIPIntelligence) LogPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "log-publisher")
+}
+
+// LogPublisher follows the link log-publisher. log-publisher.
+func (o SecurityLogProfileIPIntelligence) LogPublisher() (SysLogConfigPublisher, error) {
+	return o.LogPublisherLink().Get()
+}
+
+// LogRtbh returns log-rtbh. log-rtbh. Default: disabled.
+func (o SecurityLogProfileIPIntelligence) LogRtbh() (bool, error) { return flag(o.node, "log-rtbh") }
+
+// LogScrubber returns log-scrubber. log-scrubber. Default: disabled.
+func (o SecurityLogProfileIPIntelligence) LogScrubber() (bool, error) {
+	return flag(o.node, "log-scrubber")
+}
+
+// LogShun returns log-shun. log-shun. Default: disabled.
+func (o SecurityLogProfileIPIntelligence) LogShun() (bool, error) { return flag(o.node, "log-shun") }
+
+// LogTranslationFields returns log-translation-fields. log-translation-fields. Default: disabled.
+func (o SecurityLogProfileIPIntelligence) LogTranslationFields() (bool, error) {
+	return flag(o.node, "log-translation-fields")
+}
+
+// LogGeo returns log-geo. log-geo.
+func (o SecurityLogProfileIPIntelligence) LogGeo() (bool, error) { return flag(o.node, "log-geo") }
+
+// SecurityLogProfileNATEndInboundSession is a word of the method EndInboundSession of [SecurityLogProfileNAT]. A device of a later version
+// can give another word.
+type SecurityLogProfileNATEndInboundSession string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileNATEndInboundSessionBackupAllocationOnly SecurityLogProfileNATEndInboundSession = "backup-allocation-only"
+	SecurityLogProfileNATEndInboundSessionDisabled             SecurityLogProfileNATEndInboundSession = "disabled"
+	SecurityLogProfileNATEndInboundSessionEnabled              SecurityLogProfileNATEndInboundSession = "enabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileNATEndInboundSession) Known() bool {
+	switch word {
+	case SecurityLogProfileNATEndInboundSessionBackupAllocationOnly, SecurityLogProfileNATEndInboundSessionDisabled, SecurityLogProfileNATEndInboundSessionEnabled:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileNATStartInboundSession is a word of the method StartInboundSession of [SecurityLogProfileNAT]. A device of a later version
+// can give another word.
+type SecurityLogProfileNATStartInboundSession string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileNATStartInboundSessionBackupAllocationOnly SecurityLogProfileNATStartInboundSession = "backup-allocation-only"
+	SecurityLogProfileNATStartInboundSessionDisabled             SecurityLogProfileNATStartInboundSession = "disabled"
+	SecurityLogProfileNATStartInboundSessionEnabled              SecurityLogProfileNATStartInboundSession = "enabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileNATStartInboundSession) Known() bool {
+	switch word {
+	case SecurityLogProfileNATStartInboundSessionBackupAllocationOnly, SecurityLogProfileNATStartInboundSessionDisabled, SecurityLogProfileNATStartInboundSessionEnabled:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileNAT is an object of the kind security/log/profile/nat.
+//
+// security/log/profile/nat.
+//
+// Kind security/log/profile/nat. Access: read.
+type SecurityLogProfileNAT struct{ node }
+
+// KindSecurityLogProfileNAT is the kind of [SecurityLogProfileNAT], for a load.
+const KindSecurityLogProfileNAT = "security/log/profile/nat"
+
+// Kind returns security/log/profile/nat.
+func (SecurityLogProfileNAT) Kind() string { return KindSecurityLogProfileNAT }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileNAT) Ref() Ref[SecurityLogProfileNAT] {
+	return Ref[SecurityLogProfileNAT]{o.NativeKey()}
+}
+
+// EndInboundSession returns end-inbound-session. end-inbound-session. Default: disabled.
+func (o SecurityLogProfileNAT) EndInboundSession() (SecurityLogProfileNATEndInboundSession, error) {
+	return word[SecurityLogProfileNATEndInboundSession](o.node, "end-inbound-session")
+}
+
+// Errors returns errors. errors. Default: disabled.
+func (o SecurityLogProfileNAT) Errors() (bool, error) { return flag(o.node, "errors") }
+
+// LogPublisherLink returns the link of [SecurityLogProfileNAT.LogPublisher] with its state.
+func (o SecurityLogProfileNAT) LogPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "log-publisher")
+}
+
+// LogPublisher follows the link log-publisher. log-publisher.
+func (o SecurityLogProfileNAT) LogPublisher() (SysLogConfigPublisher, error) {
+	return o.LogPublisherLink().Get()
+}
+
+// LSNLegacyMode returns lsn-legacy-mode. lsn-legacy-mode. Default: disabled.
+func (o SecurityLogProfileNAT) LSNLegacyMode() (bool, error) { return flag(o.node, "lsn-legacy-mode") }
+
+// QuotaExceeded returns quota-exceeded. quota-exceeded. Default: disabled.
+func (o SecurityLogProfileNAT) QuotaExceeded() (bool, error) { return flag(o.node, "quota-exceeded") }
+
+// StartInboundSession returns start-inbound-session. start-inbound-session. Default: disabled.
+func (o SecurityLogProfileNAT) StartInboundSession() (SecurityLogProfileNATStartInboundSession, error) {
+	return word[SecurityLogProfileNATStartInboundSession](o.node, "start-inbound-session")
+}
+
+// LogSubscriberID returns log-subscriber-id. log-subscriber-id.
+func (o SecurityLogProfileNAT) LogSubscriberID() (bool, error) {
+	return flag(o.node, "log-subscriber-id")
+}
+
+// EndOutboundSession returns end-outbound-session. end-outbound-session.
+func (o SecurityLogProfileNAT) EndOutboundSession() (SecurityLogProfileNATEndOutboundSession, error) {
+	return blockOf[SecurityLogProfileNATEndOutboundSession](o.node, "end-outbound-session")
+}
+
+// RateLimit returns rate-limit. rate-limit.
+func (o SecurityLogProfileNAT) RateLimit() (SecurityLogProfileNATRateLimit, error) {
+	return blockOf[SecurityLogProfileNATRateLimit](o.node, "rate-limit")
+}
+
+// StartOutboundSession returns start-outbound-session. start-outbound-session.
+func (o SecurityLogProfileNAT) StartOutboundSession() (SecurityLogProfileNATStartOutboundSession, error) {
+	return blockOf[SecurityLogProfileNATStartOutboundSession](o.node, "start-outbound-session")
+}
+
+// Format returns format. format.
+func (o SecurityLogProfileNAT) Format() (SecurityLogProfileNATFormat, error) {
+	return blockOf[SecurityLogProfileNATFormat](o.node, "format")
+}
+
+// SecurityLogProfileNATEndOutboundSessionAction is a word of the method Action of [SecurityLogProfileNATEndOutboundSession]. A device of a later version
+// can give another word.
+type SecurityLogProfileNATEndOutboundSessionAction string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileNATEndOutboundSessionActionBackupAllocationOnly SecurityLogProfileNATEndOutboundSessionAction = "backup-allocation-only"
+	SecurityLogProfileNATEndOutboundSessionActionDisabled             SecurityLogProfileNATEndOutboundSessionAction = "disabled"
+	SecurityLogProfileNATEndOutboundSessionActionEnabled              SecurityLogProfileNATEndOutboundSessionAction = "enabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileNATEndOutboundSessionAction) Known() bool {
+	switch word {
+	case SecurityLogProfileNATEndOutboundSessionActionBackupAllocationOnly, SecurityLogProfileNATEndOutboundSessionActionDisabled, SecurityLogProfileNATEndOutboundSessionActionEnabled:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileNATEndOutboundSession is an object of the kind security/log/profile/nat/end-outbound-session.
+//
+// security/log/profile/nat/end-outbound-session.
+//
+// Kind security/log/profile/nat/end-outbound-session. Access: read.
+type SecurityLogProfileNATEndOutboundSession struct{ node }
+
+// KindSecurityLogProfileNATEndOutboundSession is the kind of [SecurityLogProfileNATEndOutboundSession], for a load.
+const KindSecurityLogProfileNATEndOutboundSession = "security/log/profile/nat/end-outbound-session"
+
+// Kind returns security/log/profile/nat/end-outbound-session.
+func (SecurityLogProfileNATEndOutboundSession) Kind() string {
+	return KindSecurityLogProfileNATEndOutboundSession
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileNATEndOutboundSession) Ref() Ref[SecurityLogProfileNATEndOutboundSession] {
+	return Ref[SecurityLogProfileNATEndOutboundSession]{o.NativeKey()}
+}
+
+// Action returns action. action. Default: disabled.
+func (o SecurityLogProfileNATEndOutboundSession) Action() (SecurityLogProfileNATEndOutboundSessionAction, error) {
+	return word[SecurityLogProfileNATEndOutboundSessionAction](o.node, "action")
+}
+
+// Elements returns elements. elements.
+func (o SecurityLogProfileNATEndOutboundSession) Elements() ([]string, error) {
+	return list(o.node, "elements", asWord[string])
+}
+
+// SecurityLogProfileNATFormat is an object of the kind security/log/profile/nat/format.
+//
+// security/log/profile/nat/format.
+//
+// Kind security/log/profile/nat/format. Access: read.
+type SecurityLogProfileNATFormat struct{ node }
+
+// KindSecurityLogProfileNATFormat is the kind of [SecurityLogProfileNATFormat], for a load.
+const KindSecurityLogProfileNATFormat = "security/log/profile/nat/format"
+
+// Kind returns security/log/profile/nat/format.
+func (SecurityLogProfileNATFormat) Kind() string { return KindSecurityLogProfileNATFormat }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileNATFormat) Ref() Ref[SecurityLogProfileNATFormat] {
+	return Ref[SecurityLogProfileNATFormat]{o.NativeKey()}
+}
+
+// EndInboundSession returns end-inbound-session. end-inbound-session.
+func (o SecurityLogProfileNATFormat) EndInboundSession() (SecurityLogProfileNATFormatEndInboundSession, error) {
+	return blockOf[SecurityLogProfileNATFormatEndInboundSession](o.node, "end-inbound-session")
+}
+
+// EndOutboundSession returns end-outbound-session. end-outbound-session.
+func (o SecurityLogProfileNATFormat) EndOutboundSession() (SecurityLogProfileNATFormatEndOutboundSession, error) {
+	return blockOf[SecurityLogProfileNATFormatEndOutboundSession](o.node, "end-outbound-session")
+}
+
+// Errors returns errors. errors.
+func (o SecurityLogProfileNATFormat) Errors() (SecurityLogProfileNATFormatErrors, error) {
+	return blockOf[SecurityLogProfileNATFormatErrors](o.node, "errors")
+}
+
+// QuotaExceeded returns quota-exceeded. quota-exceeded.
+func (o SecurityLogProfileNATFormat) QuotaExceeded() (SecurityLogProfileNATFormatQuotaExceeded, error) {
+	return blockOf[SecurityLogProfileNATFormatQuotaExceeded](o.node, "quota-exceeded")
+}
+
+// StartInboundSession returns start-inbound-session. start-inbound-session.
+func (o SecurityLogProfileNATFormat) StartInboundSession() (SecurityLogProfileNATFormatStartInboundSession, error) {
+	return blockOf[SecurityLogProfileNATFormatStartInboundSession](o.node, "start-inbound-session")
+}
+
+// StartOutboundSession returns start-outbound-session. start-outbound-session.
+func (o SecurityLogProfileNATFormat) StartOutboundSession() (SecurityLogProfileNATFormatStartOutboundSession, error) {
+	return blockOf[SecurityLogProfileNATFormatStartOutboundSession](o.node, "start-outbound-session")
+}
+
+// SecurityLogProfileNATFormatEndInboundSessionFieldList is a word of the method FieldList of [SecurityLogProfileNATFormatEndInboundSession]. A device of a later version
+// can give another word.
+type SecurityLogProfileNATFormatEndInboundSessionFieldList string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileNATFormatEndInboundSessionFieldListContextName           SecurityLogProfileNATFormatEndInboundSessionFieldList = "context_name"
+	SecurityLogProfileNATFormatEndInboundSessionFieldListDuration              SecurityLogProfileNATFormatEndInboundSessionFieldList = "duration"
+	SecurityLogProfileNATFormatEndInboundSessionFieldListRouteDomain           SecurityLogProfileNATFormatEndInboundSessionFieldList = "route_domain"
+	SecurityLogProfileNATFormatEndInboundSessionFieldListSubID                 SecurityLogProfileNATFormatEndInboundSessionFieldList = "sub_id"
+	SecurityLogProfileNATFormatEndInboundSessionFieldListTranslatedDestPort    SecurityLogProfileNATFormatEndInboundSessionFieldList = "translated_dest_port"
+	SecurityLogProfileNATFormatEndInboundSessionFieldListTranslatedSrcPort     SecurityLogProfileNATFormatEndInboundSessionFieldList = "translated_src_port"
+	SecurityLogProfileNATFormatEndInboundSessionFieldListDestIP                SecurityLogProfileNATFormatEndInboundSessionFieldList = "dest_ip"
+	SecurityLogProfileNATFormatEndInboundSessionFieldListEventName             SecurityLogProfileNATFormatEndInboundSessionFieldList = "event_name"
+	SecurityLogProfileNATFormatEndInboundSessionFieldListSrcIP                 SecurityLogProfileNATFormatEndInboundSessionFieldList = "src_ip"
+	SecurityLogProfileNATFormatEndInboundSessionFieldListTimestamp             SecurityLogProfileNATFormatEndInboundSessionFieldList = "timestamp"
+	SecurityLogProfileNATFormatEndInboundSessionFieldListTranslatedRouteDomain SecurityLogProfileNATFormatEndInboundSessionFieldList = "translated_route_domain"
+	SecurityLogProfileNATFormatEndInboundSessionFieldListDestPort              SecurityLogProfileNATFormatEndInboundSessionFieldList = "dest_port"
+	SecurityLogProfileNATFormatEndInboundSessionFieldListProtocol              SecurityLogProfileNATFormatEndInboundSessionFieldList = "protocol"
+	SecurityLogProfileNATFormatEndInboundSessionFieldListSrcPort               SecurityLogProfileNATFormatEndInboundSessionFieldList = "src_port"
+	SecurityLogProfileNATFormatEndInboundSessionFieldListTranslatedDestIP      SecurityLogProfileNATFormatEndInboundSessionFieldList = "translated_dest_ip"
+	SecurityLogProfileNATFormatEndInboundSessionFieldListTranslatedSrcIP       SecurityLogProfileNATFormatEndInboundSessionFieldList = "translated_src_ip"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileNATFormatEndInboundSessionFieldList) Known() bool {
+	switch word {
+	case SecurityLogProfileNATFormatEndInboundSessionFieldListContextName, SecurityLogProfileNATFormatEndInboundSessionFieldListDuration, SecurityLogProfileNATFormatEndInboundSessionFieldListRouteDomain, SecurityLogProfileNATFormatEndInboundSessionFieldListSubID, SecurityLogProfileNATFormatEndInboundSessionFieldListTranslatedDestPort, SecurityLogProfileNATFormatEndInboundSessionFieldListTranslatedSrcPort, SecurityLogProfileNATFormatEndInboundSessionFieldListDestIP, SecurityLogProfileNATFormatEndInboundSessionFieldListEventName, SecurityLogProfileNATFormatEndInboundSessionFieldListSrcIP, SecurityLogProfileNATFormatEndInboundSessionFieldListTimestamp, SecurityLogProfileNATFormatEndInboundSessionFieldListTranslatedRouteDomain, SecurityLogProfileNATFormatEndInboundSessionFieldListDestPort, SecurityLogProfileNATFormatEndInboundSessionFieldListProtocol, SecurityLogProfileNATFormatEndInboundSessionFieldListSrcPort, SecurityLogProfileNATFormatEndInboundSessionFieldListTranslatedDestIP, SecurityLogProfileNATFormatEndInboundSessionFieldListTranslatedSrcIP:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileNATFormatEndInboundSessionType is a word of the method Type of [SecurityLogProfileNATFormatEndInboundSession]. A device of a later version
+// can give another word.
+type SecurityLogProfileNATFormatEndInboundSessionType string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileNATFormatEndInboundSessionTypeFieldList   SecurityLogProfileNATFormatEndInboundSessionType = "field-list"
+	SecurityLogProfileNATFormatEndInboundSessionTypeNone        SecurityLogProfileNATFormatEndInboundSessionType = "none"
+	SecurityLogProfileNATFormatEndInboundSessionTypeUserDefined SecurityLogProfileNATFormatEndInboundSessionType = "user-defined"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileNATFormatEndInboundSessionType) Known() bool {
+	switch word {
+	case SecurityLogProfileNATFormatEndInboundSessionTypeFieldList, SecurityLogProfileNATFormatEndInboundSessionTypeNone, SecurityLogProfileNATFormatEndInboundSessionTypeUserDefined:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileNATFormatEndInboundSession is an object of the kind security/log/profile/nat/format/end-inbound-session.
+//
+// security/log/profile/nat/format/end-inbound-session.
+//
+// Kind security/log/profile/nat/format/end-inbound-session. Access: read.
+type SecurityLogProfileNATFormatEndInboundSession struct{ node }
+
+// KindSecurityLogProfileNATFormatEndInboundSession is the kind of [SecurityLogProfileNATFormatEndInboundSession], for a load.
+const KindSecurityLogProfileNATFormatEndInboundSession = "security/log/profile/nat/format/end-inbound-session"
+
+// Kind returns security/log/profile/nat/format/end-inbound-session.
+func (SecurityLogProfileNATFormatEndInboundSession) Kind() string {
+	return KindSecurityLogProfileNATFormatEndInboundSession
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileNATFormatEndInboundSession) Ref() Ref[SecurityLogProfileNATFormatEndInboundSession] {
+	return Ref[SecurityLogProfileNATFormatEndInboundSession]{o.NativeKey()}
+}
+
+// FieldList returns field-list. field-list.
+func (o SecurityLogProfileNATFormatEndInboundSession) FieldList() ([]SecurityLogProfileNATFormatEndInboundSessionFieldList, error) {
+	return list(o.node, "field-list", asWord[SecurityLogProfileNATFormatEndInboundSessionFieldList])
+}
+
+// FieldListDelimiter returns field-list-delimiter. field-list-delimiter.
+func (o SecurityLogProfileNATFormatEndInboundSession) FieldListDelimiter() (string, error) {
+	return text(o.node, "field-list-delimiter")
+}
+
+// Type returns type. type.
+func (o SecurityLogProfileNATFormatEndInboundSession) Type() (SecurityLogProfileNATFormatEndInboundSessionType, error) {
+	return word[SecurityLogProfileNATFormatEndInboundSessionType](o.node, "type")
+}
+
+// UserDefined returns user-defined. user-defined.
+func (o SecurityLogProfileNATFormatEndInboundSession) UserDefined() (string, error) {
+	return text(o.node, "user-defined")
+}
+
+// SecurityLogProfileNATFormatEndOutboundSessionFieldList is a word of the method FieldList of [SecurityLogProfileNATFormatEndOutboundSession]. A device of a later version
+// can give another word.
+type SecurityLogProfileNATFormatEndOutboundSessionFieldList string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileNATFormatEndOutboundSessionFieldListContextName           SecurityLogProfileNATFormatEndOutboundSessionFieldList = "context_name"
+	SecurityLogProfileNATFormatEndOutboundSessionFieldListDuration              SecurityLogProfileNATFormatEndOutboundSessionFieldList = "duration"
+	SecurityLogProfileNATFormatEndOutboundSessionFieldListRouteDomain           SecurityLogProfileNATFormatEndOutboundSessionFieldList = "route_domain"
+	SecurityLogProfileNATFormatEndOutboundSessionFieldListSubID                 SecurityLogProfileNATFormatEndOutboundSessionFieldList = "sub_id"
+	SecurityLogProfileNATFormatEndOutboundSessionFieldListTranslatedDestPort    SecurityLogProfileNATFormatEndOutboundSessionFieldList = "translated_dest_port"
+	SecurityLogProfileNATFormatEndOutboundSessionFieldListTranslatedSrcPort     SecurityLogProfileNATFormatEndOutboundSessionFieldList = "translated_src_port"
+	SecurityLogProfileNATFormatEndOutboundSessionFieldListDestIP                SecurityLogProfileNATFormatEndOutboundSessionFieldList = "dest_ip"
+	SecurityLogProfileNATFormatEndOutboundSessionFieldListEventName             SecurityLogProfileNATFormatEndOutboundSessionFieldList = "event_name"
+	SecurityLogProfileNATFormatEndOutboundSessionFieldListSrcIP                 SecurityLogProfileNATFormatEndOutboundSessionFieldList = "src_ip"
+	SecurityLogProfileNATFormatEndOutboundSessionFieldListTimestamp             SecurityLogProfileNATFormatEndOutboundSessionFieldList = "timestamp"
+	SecurityLogProfileNATFormatEndOutboundSessionFieldListTranslatedRouteDomain SecurityLogProfileNATFormatEndOutboundSessionFieldList = "translated_route_domain"
+	SecurityLogProfileNATFormatEndOutboundSessionFieldListDestPort              SecurityLogProfileNATFormatEndOutboundSessionFieldList = "dest_port"
+	SecurityLogProfileNATFormatEndOutboundSessionFieldListProtocol              SecurityLogProfileNATFormatEndOutboundSessionFieldList = "protocol"
+	SecurityLogProfileNATFormatEndOutboundSessionFieldListSrcPort               SecurityLogProfileNATFormatEndOutboundSessionFieldList = "src_port"
+	SecurityLogProfileNATFormatEndOutboundSessionFieldListTranslatedDestIP      SecurityLogProfileNATFormatEndOutboundSessionFieldList = "translated_dest_ip"
+	SecurityLogProfileNATFormatEndOutboundSessionFieldListTranslatedSrcIP       SecurityLogProfileNATFormatEndOutboundSessionFieldList = "translated_src_ip"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileNATFormatEndOutboundSessionFieldList) Known() bool {
+	switch word {
+	case SecurityLogProfileNATFormatEndOutboundSessionFieldListContextName, SecurityLogProfileNATFormatEndOutboundSessionFieldListDuration, SecurityLogProfileNATFormatEndOutboundSessionFieldListRouteDomain, SecurityLogProfileNATFormatEndOutboundSessionFieldListSubID, SecurityLogProfileNATFormatEndOutboundSessionFieldListTranslatedDestPort, SecurityLogProfileNATFormatEndOutboundSessionFieldListTranslatedSrcPort, SecurityLogProfileNATFormatEndOutboundSessionFieldListDestIP, SecurityLogProfileNATFormatEndOutboundSessionFieldListEventName, SecurityLogProfileNATFormatEndOutboundSessionFieldListSrcIP, SecurityLogProfileNATFormatEndOutboundSessionFieldListTimestamp, SecurityLogProfileNATFormatEndOutboundSessionFieldListTranslatedRouteDomain, SecurityLogProfileNATFormatEndOutboundSessionFieldListDestPort, SecurityLogProfileNATFormatEndOutboundSessionFieldListProtocol, SecurityLogProfileNATFormatEndOutboundSessionFieldListSrcPort, SecurityLogProfileNATFormatEndOutboundSessionFieldListTranslatedDestIP, SecurityLogProfileNATFormatEndOutboundSessionFieldListTranslatedSrcIP:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileNATFormatEndOutboundSessionType is a word of the method Type of [SecurityLogProfileNATFormatEndOutboundSession]. A device of a later version
+// can give another word.
+type SecurityLogProfileNATFormatEndOutboundSessionType string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileNATFormatEndOutboundSessionTypeFieldList   SecurityLogProfileNATFormatEndOutboundSessionType = "field-list"
+	SecurityLogProfileNATFormatEndOutboundSessionTypeNone        SecurityLogProfileNATFormatEndOutboundSessionType = "none"
+	SecurityLogProfileNATFormatEndOutboundSessionTypeUserDefined SecurityLogProfileNATFormatEndOutboundSessionType = "user-defined"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileNATFormatEndOutboundSessionType) Known() bool {
+	switch word {
+	case SecurityLogProfileNATFormatEndOutboundSessionTypeFieldList, SecurityLogProfileNATFormatEndOutboundSessionTypeNone, SecurityLogProfileNATFormatEndOutboundSessionTypeUserDefined:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileNATFormatEndOutboundSession is an object of the kind security/log/profile/nat/format/end-outbound-session.
+//
+// security/log/profile/nat/format/end-outbound-session.
+//
+// Kind security/log/profile/nat/format/end-outbound-session. Access: read.
+type SecurityLogProfileNATFormatEndOutboundSession struct{ node }
+
+// KindSecurityLogProfileNATFormatEndOutboundSession is the kind of [SecurityLogProfileNATFormatEndOutboundSession], for a load.
+const KindSecurityLogProfileNATFormatEndOutboundSession = "security/log/profile/nat/format/end-outbound-session"
+
+// Kind returns security/log/profile/nat/format/end-outbound-session.
+func (SecurityLogProfileNATFormatEndOutboundSession) Kind() string {
+	return KindSecurityLogProfileNATFormatEndOutboundSession
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileNATFormatEndOutboundSession) Ref() Ref[SecurityLogProfileNATFormatEndOutboundSession] {
+	return Ref[SecurityLogProfileNATFormatEndOutboundSession]{o.NativeKey()}
+}
+
+// FieldList returns field-list. field-list.
+func (o SecurityLogProfileNATFormatEndOutboundSession) FieldList() ([]SecurityLogProfileNATFormatEndOutboundSessionFieldList, error) {
+	return list(o.node, "field-list", asWord[SecurityLogProfileNATFormatEndOutboundSessionFieldList])
+}
+
+// FieldListDelimiter returns field-list-delimiter. field-list-delimiter.
+func (o SecurityLogProfileNATFormatEndOutboundSession) FieldListDelimiter() (string, error) {
+	return text(o.node, "field-list-delimiter")
+}
+
+// Type returns type. type.
+func (o SecurityLogProfileNATFormatEndOutboundSession) Type() (SecurityLogProfileNATFormatEndOutboundSessionType, error) {
+	return word[SecurityLogProfileNATFormatEndOutboundSessionType](o.node, "type")
+}
+
+// UserDefined returns user-defined. user-defined.
+func (o SecurityLogProfileNATFormatEndOutboundSession) UserDefined() (string, error) {
+	return text(o.node, "user-defined")
+}
+
+// SecurityLogProfileNATFormatErrorsFieldList is a word of the method FieldList of [SecurityLogProfileNATFormatErrors]. A device of a later version
+// can give another word.
+type SecurityLogProfileNATFormatErrorsFieldList string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileNATFormatErrorsFieldListContextName           SecurityLogProfileNATFormatErrorsFieldList = "context_name"
+	SecurityLogProfileNATFormatErrorsFieldListDuration              SecurityLogProfileNATFormatErrorsFieldList = "duration"
+	SecurityLogProfileNATFormatErrorsFieldListRouteDomain           SecurityLogProfileNATFormatErrorsFieldList = "route_domain"
+	SecurityLogProfileNATFormatErrorsFieldListSubID                 SecurityLogProfileNATFormatErrorsFieldList = "sub_id"
+	SecurityLogProfileNATFormatErrorsFieldListTranslatedDestPort    SecurityLogProfileNATFormatErrorsFieldList = "translated_dest_port"
+	SecurityLogProfileNATFormatErrorsFieldListTranslatedSrcPort     SecurityLogProfileNATFormatErrorsFieldList = "translated_src_port"
+	SecurityLogProfileNATFormatErrorsFieldListDestIP                SecurityLogProfileNATFormatErrorsFieldList = "dest_ip"
+	SecurityLogProfileNATFormatErrorsFieldListEventName             SecurityLogProfileNATFormatErrorsFieldList = "event_name"
+	SecurityLogProfileNATFormatErrorsFieldListSrcIP                 SecurityLogProfileNATFormatErrorsFieldList = "src_ip"
+	SecurityLogProfileNATFormatErrorsFieldListTimestamp             SecurityLogProfileNATFormatErrorsFieldList = "timestamp"
+	SecurityLogProfileNATFormatErrorsFieldListTranslatedRouteDomain SecurityLogProfileNATFormatErrorsFieldList = "translated_route_domain"
+	SecurityLogProfileNATFormatErrorsFieldListDestPort              SecurityLogProfileNATFormatErrorsFieldList = "dest_port"
+	SecurityLogProfileNATFormatErrorsFieldListProtocol              SecurityLogProfileNATFormatErrorsFieldList = "protocol"
+	SecurityLogProfileNATFormatErrorsFieldListSrcPort               SecurityLogProfileNATFormatErrorsFieldList = "src_port"
+	SecurityLogProfileNATFormatErrorsFieldListTranslatedDestIP      SecurityLogProfileNATFormatErrorsFieldList = "translated_dest_ip"
+	SecurityLogProfileNATFormatErrorsFieldListTranslatedSrcIP       SecurityLogProfileNATFormatErrorsFieldList = "translated_src_ip"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileNATFormatErrorsFieldList) Known() bool {
+	switch word {
+	case SecurityLogProfileNATFormatErrorsFieldListContextName, SecurityLogProfileNATFormatErrorsFieldListDuration, SecurityLogProfileNATFormatErrorsFieldListRouteDomain, SecurityLogProfileNATFormatErrorsFieldListSubID, SecurityLogProfileNATFormatErrorsFieldListTranslatedDestPort, SecurityLogProfileNATFormatErrorsFieldListTranslatedSrcPort, SecurityLogProfileNATFormatErrorsFieldListDestIP, SecurityLogProfileNATFormatErrorsFieldListEventName, SecurityLogProfileNATFormatErrorsFieldListSrcIP, SecurityLogProfileNATFormatErrorsFieldListTimestamp, SecurityLogProfileNATFormatErrorsFieldListTranslatedRouteDomain, SecurityLogProfileNATFormatErrorsFieldListDestPort, SecurityLogProfileNATFormatErrorsFieldListProtocol, SecurityLogProfileNATFormatErrorsFieldListSrcPort, SecurityLogProfileNATFormatErrorsFieldListTranslatedDestIP, SecurityLogProfileNATFormatErrorsFieldListTranslatedSrcIP:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileNATFormatErrorsType is a word of the method Type of [SecurityLogProfileNATFormatErrors]. A device of a later version
+// can give another word.
+type SecurityLogProfileNATFormatErrorsType string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileNATFormatErrorsTypeFieldList   SecurityLogProfileNATFormatErrorsType = "field-list"
+	SecurityLogProfileNATFormatErrorsTypeNone        SecurityLogProfileNATFormatErrorsType = "none"
+	SecurityLogProfileNATFormatErrorsTypeUserDefined SecurityLogProfileNATFormatErrorsType = "user-defined"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileNATFormatErrorsType) Known() bool {
+	switch word {
+	case SecurityLogProfileNATFormatErrorsTypeFieldList, SecurityLogProfileNATFormatErrorsTypeNone, SecurityLogProfileNATFormatErrorsTypeUserDefined:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileNATFormatErrors is an object of the kind security/log/profile/nat/format/errors.
+//
+// security/log/profile/nat/format/errors.
+//
+// Kind security/log/profile/nat/format/errors. Access: read.
+type SecurityLogProfileNATFormatErrors struct{ node }
+
+// KindSecurityLogProfileNATFormatErrors is the kind of [SecurityLogProfileNATFormatErrors], for a load.
+const KindSecurityLogProfileNATFormatErrors = "security/log/profile/nat/format/errors"
+
+// Kind returns security/log/profile/nat/format/errors.
+func (SecurityLogProfileNATFormatErrors) Kind() string { return KindSecurityLogProfileNATFormatErrors }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileNATFormatErrors) Ref() Ref[SecurityLogProfileNATFormatErrors] {
+	return Ref[SecurityLogProfileNATFormatErrors]{o.NativeKey()}
+}
+
+// FieldList returns field-list. field-list.
+func (o SecurityLogProfileNATFormatErrors) FieldList() ([]SecurityLogProfileNATFormatErrorsFieldList, error) {
+	return list(o.node, "field-list", asWord[SecurityLogProfileNATFormatErrorsFieldList])
+}
+
+// FieldListDelimiter returns field-list-delimiter. field-list-delimiter.
+func (o SecurityLogProfileNATFormatErrors) FieldListDelimiter() (string, error) {
+	return text(o.node, "field-list-delimiter")
+}
+
+// Type returns type. type.
+func (o SecurityLogProfileNATFormatErrors) Type() (SecurityLogProfileNATFormatErrorsType, error) {
+	return word[SecurityLogProfileNATFormatErrorsType](o.node, "type")
+}
+
+// UserDefined returns user-defined. user-defined.
+func (o SecurityLogProfileNATFormatErrors) UserDefined() (string, error) {
+	return text(o.node, "user-defined")
+}
+
+// SecurityLogProfileNATFormatQuotaExceededFieldList is a word of the method FieldList of [SecurityLogProfileNATFormatQuotaExceeded]. A device of a later version
+// can give another word.
+type SecurityLogProfileNATFormatQuotaExceededFieldList string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileNATFormatQuotaExceededFieldListContextName           SecurityLogProfileNATFormatQuotaExceededFieldList = "context_name"
+	SecurityLogProfileNATFormatQuotaExceededFieldListDuration              SecurityLogProfileNATFormatQuotaExceededFieldList = "duration"
+	SecurityLogProfileNATFormatQuotaExceededFieldListRouteDomain           SecurityLogProfileNATFormatQuotaExceededFieldList = "route_domain"
+	SecurityLogProfileNATFormatQuotaExceededFieldListSubID                 SecurityLogProfileNATFormatQuotaExceededFieldList = "sub_id"
+	SecurityLogProfileNATFormatQuotaExceededFieldListTranslatedDestPort    SecurityLogProfileNATFormatQuotaExceededFieldList = "translated_dest_port"
+	SecurityLogProfileNATFormatQuotaExceededFieldListTranslatedSrcPort     SecurityLogProfileNATFormatQuotaExceededFieldList = "translated_src_port"
+	SecurityLogProfileNATFormatQuotaExceededFieldListDestIP                SecurityLogProfileNATFormatQuotaExceededFieldList = "dest_ip"
+	SecurityLogProfileNATFormatQuotaExceededFieldListEventName             SecurityLogProfileNATFormatQuotaExceededFieldList = "event_name"
+	SecurityLogProfileNATFormatQuotaExceededFieldListSrcIP                 SecurityLogProfileNATFormatQuotaExceededFieldList = "src_ip"
+	SecurityLogProfileNATFormatQuotaExceededFieldListTimestamp             SecurityLogProfileNATFormatQuotaExceededFieldList = "timestamp"
+	SecurityLogProfileNATFormatQuotaExceededFieldListTranslatedRouteDomain SecurityLogProfileNATFormatQuotaExceededFieldList = "translated_route_domain"
+	SecurityLogProfileNATFormatQuotaExceededFieldListDestPort              SecurityLogProfileNATFormatQuotaExceededFieldList = "dest_port"
+	SecurityLogProfileNATFormatQuotaExceededFieldListProtocol              SecurityLogProfileNATFormatQuotaExceededFieldList = "protocol"
+	SecurityLogProfileNATFormatQuotaExceededFieldListSrcPort               SecurityLogProfileNATFormatQuotaExceededFieldList = "src_port"
+	SecurityLogProfileNATFormatQuotaExceededFieldListTranslatedDestIP      SecurityLogProfileNATFormatQuotaExceededFieldList = "translated_dest_ip"
+	SecurityLogProfileNATFormatQuotaExceededFieldListTranslatedSrcIP       SecurityLogProfileNATFormatQuotaExceededFieldList = "translated_src_ip"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileNATFormatQuotaExceededFieldList) Known() bool {
+	switch word {
+	case SecurityLogProfileNATFormatQuotaExceededFieldListContextName, SecurityLogProfileNATFormatQuotaExceededFieldListDuration, SecurityLogProfileNATFormatQuotaExceededFieldListRouteDomain, SecurityLogProfileNATFormatQuotaExceededFieldListSubID, SecurityLogProfileNATFormatQuotaExceededFieldListTranslatedDestPort, SecurityLogProfileNATFormatQuotaExceededFieldListTranslatedSrcPort, SecurityLogProfileNATFormatQuotaExceededFieldListDestIP, SecurityLogProfileNATFormatQuotaExceededFieldListEventName, SecurityLogProfileNATFormatQuotaExceededFieldListSrcIP, SecurityLogProfileNATFormatQuotaExceededFieldListTimestamp, SecurityLogProfileNATFormatQuotaExceededFieldListTranslatedRouteDomain, SecurityLogProfileNATFormatQuotaExceededFieldListDestPort, SecurityLogProfileNATFormatQuotaExceededFieldListProtocol, SecurityLogProfileNATFormatQuotaExceededFieldListSrcPort, SecurityLogProfileNATFormatQuotaExceededFieldListTranslatedDestIP, SecurityLogProfileNATFormatQuotaExceededFieldListTranslatedSrcIP:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileNATFormatQuotaExceededType is a word of the method Type of [SecurityLogProfileNATFormatQuotaExceeded]. A device of a later version
+// can give another word.
+type SecurityLogProfileNATFormatQuotaExceededType string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileNATFormatQuotaExceededTypeFieldList   SecurityLogProfileNATFormatQuotaExceededType = "field-list"
+	SecurityLogProfileNATFormatQuotaExceededTypeNone        SecurityLogProfileNATFormatQuotaExceededType = "none"
+	SecurityLogProfileNATFormatQuotaExceededTypeUserDefined SecurityLogProfileNATFormatQuotaExceededType = "user-defined"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileNATFormatQuotaExceededType) Known() bool {
+	switch word {
+	case SecurityLogProfileNATFormatQuotaExceededTypeFieldList, SecurityLogProfileNATFormatQuotaExceededTypeNone, SecurityLogProfileNATFormatQuotaExceededTypeUserDefined:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileNATFormatQuotaExceeded is an object of the kind security/log/profile/nat/format/quota-exceeded.
+//
+// security/log/profile/nat/format/quota-exceeded.
+//
+// Kind security/log/profile/nat/format/quota-exceeded. Access: read.
+type SecurityLogProfileNATFormatQuotaExceeded struct{ node }
+
+// KindSecurityLogProfileNATFormatQuotaExceeded is the kind of [SecurityLogProfileNATFormatQuotaExceeded], for a load.
+const KindSecurityLogProfileNATFormatQuotaExceeded = "security/log/profile/nat/format/quota-exceeded"
+
+// Kind returns security/log/profile/nat/format/quota-exceeded.
+func (SecurityLogProfileNATFormatQuotaExceeded) Kind() string {
+	return KindSecurityLogProfileNATFormatQuotaExceeded
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileNATFormatQuotaExceeded) Ref() Ref[SecurityLogProfileNATFormatQuotaExceeded] {
+	return Ref[SecurityLogProfileNATFormatQuotaExceeded]{o.NativeKey()}
+}
+
+// FieldList returns field-list. field-list.
+func (o SecurityLogProfileNATFormatQuotaExceeded) FieldList() ([]SecurityLogProfileNATFormatQuotaExceededFieldList, error) {
+	return list(o.node, "field-list", asWord[SecurityLogProfileNATFormatQuotaExceededFieldList])
+}
+
+// FieldListDelimiter returns field-list-delimiter. field-list-delimiter.
+func (o SecurityLogProfileNATFormatQuotaExceeded) FieldListDelimiter() (string, error) {
+	return text(o.node, "field-list-delimiter")
+}
+
+// Type returns type. type.
+func (o SecurityLogProfileNATFormatQuotaExceeded) Type() (SecurityLogProfileNATFormatQuotaExceededType, error) {
+	return word[SecurityLogProfileNATFormatQuotaExceededType](o.node, "type")
+}
+
+// UserDefined returns user-defined. user-defined.
+func (o SecurityLogProfileNATFormatQuotaExceeded) UserDefined() (string, error) {
+	return text(o.node, "user-defined")
+}
+
+// SecurityLogProfileNATFormatStartInboundSessionFieldList is a word of the method FieldList of [SecurityLogProfileNATFormatStartInboundSession]. A device of a later version
+// can give another word.
+type SecurityLogProfileNATFormatStartInboundSessionFieldList string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileNATFormatStartInboundSessionFieldListContextName           SecurityLogProfileNATFormatStartInboundSessionFieldList = "context_name"
+	SecurityLogProfileNATFormatStartInboundSessionFieldListDuration              SecurityLogProfileNATFormatStartInboundSessionFieldList = "duration"
+	SecurityLogProfileNATFormatStartInboundSessionFieldListRouteDomain           SecurityLogProfileNATFormatStartInboundSessionFieldList = "route_domain"
+	SecurityLogProfileNATFormatStartInboundSessionFieldListSubID                 SecurityLogProfileNATFormatStartInboundSessionFieldList = "sub_id"
+	SecurityLogProfileNATFormatStartInboundSessionFieldListTranslatedDestPort    SecurityLogProfileNATFormatStartInboundSessionFieldList = "translated_dest_port"
+	SecurityLogProfileNATFormatStartInboundSessionFieldListTranslatedSrcPort     SecurityLogProfileNATFormatStartInboundSessionFieldList = "translated_src_port"
+	SecurityLogProfileNATFormatStartInboundSessionFieldListDestIP                SecurityLogProfileNATFormatStartInboundSessionFieldList = "dest_ip"
+	SecurityLogProfileNATFormatStartInboundSessionFieldListEventName             SecurityLogProfileNATFormatStartInboundSessionFieldList = "event_name"
+	SecurityLogProfileNATFormatStartInboundSessionFieldListSrcIP                 SecurityLogProfileNATFormatStartInboundSessionFieldList = "src_ip"
+	SecurityLogProfileNATFormatStartInboundSessionFieldListTimestamp             SecurityLogProfileNATFormatStartInboundSessionFieldList = "timestamp"
+	SecurityLogProfileNATFormatStartInboundSessionFieldListTranslatedRouteDomain SecurityLogProfileNATFormatStartInboundSessionFieldList = "translated_route_domain"
+	SecurityLogProfileNATFormatStartInboundSessionFieldListDestPort              SecurityLogProfileNATFormatStartInboundSessionFieldList = "dest_port"
+	SecurityLogProfileNATFormatStartInboundSessionFieldListProtocol              SecurityLogProfileNATFormatStartInboundSessionFieldList = "protocol"
+	SecurityLogProfileNATFormatStartInboundSessionFieldListSrcPort               SecurityLogProfileNATFormatStartInboundSessionFieldList = "src_port"
+	SecurityLogProfileNATFormatStartInboundSessionFieldListTranslatedDestIP      SecurityLogProfileNATFormatStartInboundSessionFieldList = "translated_dest_ip"
+	SecurityLogProfileNATFormatStartInboundSessionFieldListTranslatedSrcIP       SecurityLogProfileNATFormatStartInboundSessionFieldList = "translated_src_ip"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileNATFormatStartInboundSessionFieldList) Known() bool {
+	switch word {
+	case SecurityLogProfileNATFormatStartInboundSessionFieldListContextName, SecurityLogProfileNATFormatStartInboundSessionFieldListDuration, SecurityLogProfileNATFormatStartInboundSessionFieldListRouteDomain, SecurityLogProfileNATFormatStartInboundSessionFieldListSubID, SecurityLogProfileNATFormatStartInboundSessionFieldListTranslatedDestPort, SecurityLogProfileNATFormatStartInboundSessionFieldListTranslatedSrcPort, SecurityLogProfileNATFormatStartInboundSessionFieldListDestIP, SecurityLogProfileNATFormatStartInboundSessionFieldListEventName, SecurityLogProfileNATFormatStartInboundSessionFieldListSrcIP, SecurityLogProfileNATFormatStartInboundSessionFieldListTimestamp, SecurityLogProfileNATFormatStartInboundSessionFieldListTranslatedRouteDomain, SecurityLogProfileNATFormatStartInboundSessionFieldListDestPort, SecurityLogProfileNATFormatStartInboundSessionFieldListProtocol, SecurityLogProfileNATFormatStartInboundSessionFieldListSrcPort, SecurityLogProfileNATFormatStartInboundSessionFieldListTranslatedDestIP, SecurityLogProfileNATFormatStartInboundSessionFieldListTranslatedSrcIP:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileNATFormatStartInboundSessionType is a word of the method Type of [SecurityLogProfileNATFormatStartInboundSession]. A device of a later version
+// can give another word.
+type SecurityLogProfileNATFormatStartInboundSessionType string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileNATFormatStartInboundSessionTypeFieldList   SecurityLogProfileNATFormatStartInboundSessionType = "field-list"
+	SecurityLogProfileNATFormatStartInboundSessionTypeNone        SecurityLogProfileNATFormatStartInboundSessionType = "none"
+	SecurityLogProfileNATFormatStartInboundSessionTypeUserDefined SecurityLogProfileNATFormatStartInboundSessionType = "user-defined"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileNATFormatStartInboundSessionType) Known() bool {
+	switch word {
+	case SecurityLogProfileNATFormatStartInboundSessionTypeFieldList, SecurityLogProfileNATFormatStartInboundSessionTypeNone, SecurityLogProfileNATFormatStartInboundSessionTypeUserDefined:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileNATFormatStartInboundSession is an object of the kind security/log/profile/nat/format/start-inbound-session.
+//
+// security/log/profile/nat/format/start-inbound-session.
+//
+// Kind security/log/profile/nat/format/start-inbound-session. Access: read.
+type SecurityLogProfileNATFormatStartInboundSession struct{ node }
+
+// KindSecurityLogProfileNATFormatStartInboundSession is the kind of [SecurityLogProfileNATFormatStartInboundSession], for a load.
+const KindSecurityLogProfileNATFormatStartInboundSession = "security/log/profile/nat/format/start-inbound-session"
+
+// Kind returns security/log/profile/nat/format/start-inbound-session.
+func (SecurityLogProfileNATFormatStartInboundSession) Kind() string {
+	return KindSecurityLogProfileNATFormatStartInboundSession
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileNATFormatStartInboundSession) Ref() Ref[SecurityLogProfileNATFormatStartInboundSession] {
+	return Ref[SecurityLogProfileNATFormatStartInboundSession]{o.NativeKey()}
+}
+
+// FieldList returns field-list. field-list.
+func (o SecurityLogProfileNATFormatStartInboundSession) FieldList() ([]SecurityLogProfileNATFormatStartInboundSessionFieldList, error) {
+	return list(o.node, "field-list", asWord[SecurityLogProfileNATFormatStartInboundSessionFieldList])
+}
+
+// FieldListDelimiter returns field-list-delimiter. field-list-delimiter.
+func (o SecurityLogProfileNATFormatStartInboundSession) FieldListDelimiter() (string, error) {
+	return text(o.node, "field-list-delimiter")
+}
+
+// Type returns type. type.
+func (o SecurityLogProfileNATFormatStartInboundSession) Type() (SecurityLogProfileNATFormatStartInboundSessionType, error) {
+	return word[SecurityLogProfileNATFormatStartInboundSessionType](o.node, "type")
+}
+
+// UserDefined returns user-defined. user-defined.
+func (o SecurityLogProfileNATFormatStartInboundSession) UserDefined() (string, error) {
+	return text(o.node, "user-defined")
+}
+
+// SecurityLogProfileNATFormatStartOutboundSessionFieldList is a word of the method FieldList of [SecurityLogProfileNATFormatStartOutboundSession]. A device of a later version
+// can give another word.
+type SecurityLogProfileNATFormatStartOutboundSessionFieldList string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileNATFormatStartOutboundSessionFieldListContextName           SecurityLogProfileNATFormatStartOutboundSessionFieldList = "context_name"
+	SecurityLogProfileNATFormatStartOutboundSessionFieldListDuration              SecurityLogProfileNATFormatStartOutboundSessionFieldList = "duration"
+	SecurityLogProfileNATFormatStartOutboundSessionFieldListRouteDomain           SecurityLogProfileNATFormatStartOutboundSessionFieldList = "route_domain"
+	SecurityLogProfileNATFormatStartOutboundSessionFieldListSubID                 SecurityLogProfileNATFormatStartOutboundSessionFieldList = "sub_id"
+	SecurityLogProfileNATFormatStartOutboundSessionFieldListTranslatedDestPort    SecurityLogProfileNATFormatStartOutboundSessionFieldList = "translated_dest_port"
+	SecurityLogProfileNATFormatStartOutboundSessionFieldListTranslatedSrcPort     SecurityLogProfileNATFormatStartOutboundSessionFieldList = "translated_src_port"
+	SecurityLogProfileNATFormatStartOutboundSessionFieldListDestIP                SecurityLogProfileNATFormatStartOutboundSessionFieldList = "dest_ip"
+	SecurityLogProfileNATFormatStartOutboundSessionFieldListEventName             SecurityLogProfileNATFormatStartOutboundSessionFieldList = "event_name"
+	SecurityLogProfileNATFormatStartOutboundSessionFieldListSrcIP                 SecurityLogProfileNATFormatStartOutboundSessionFieldList = "src_ip"
+	SecurityLogProfileNATFormatStartOutboundSessionFieldListTimestamp             SecurityLogProfileNATFormatStartOutboundSessionFieldList = "timestamp"
+	SecurityLogProfileNATFormatStartOutboundSessionFieldListTranslatedRouteDomain SecurityLogProfileNATFormatStartOutboundSessionFieldList = "translated_route_domain"
+	SecurityLogProfileNATFormatStartOutboundSessionFieldListDestPort              SecurityLogProfileNATFormatStartOutboundSessionFieldList = "dest_port"
+	SecurityLogProfileNATFormatStartOutboundSessionFieldListProtocol              SecurityLogProfileNATFormatStartOutboundSessionFieldList = "protocol"
+	SecurityLogProfileNATFormatStartOutboundSessionFieldListSrcPort               SecurityLogProfileNATFormatStartOutboundSessionFieldList = "src_port"
+	SecurityLogProfileNATFormatStartOutboundSessionFieldListTranslatedDestIP      SecurityLogProfileNATFormatStartOutboundSessionFieldList = "translated_dest_ip"
+	SecurityLogProfileNATFormatStartOutboundSessionFieldListTranslatedSrcIP       SecurityLogProfileNATFormatStartOutboundSessionFieldList = "translated_src_ip"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileNATFormatStartOutboundSessionFieldList) Known() bool {
+	switch word {
+	case SecurityLogProfileNATFormatStartOutboundSessionFieldListContextName, SecurityLogProfileNATFormatStartOutboundSessionFieldListDuration, SecurityLogProfileNATFormatStartOutboundSessionFieldListRouteDomain, SecurityLogProfileNATFormatStartOutboundSessionFieldListSubID, SecurityLogProfileNATFormatStartOutboundSessionFieldListTranslatedDestPort, SecurityLogProfileNATFormatStartOutboundSessionFieldListTranslatedSrcPort, SecurityLogProfileNATFormatStartOutboundSessionFieldListDestIP, SecurityLogProfileNATFormatStartOutboundSessionFieldListEventName, SecurityLogProfileNATFormatStartOutboundSessionFieldListSrcIP, SecurityLogProfileNATFormatStartOutboundSessionFieldListTimestamp, SecurityLogProfileNATFormatStartOutboundSessionFieldListTranslatedRouteDomain, SecurityLogProfileNATFormatStartOutboundSessionFieldListDestPort, SecurityLogProfileNATFormatStartOutboundSessionFieldListProtocol, SecurityLogProfileNATFormatStartOutboundSessionFieldListSrcPort, SecurityLogProfileNATFormatStartOutboundSessionFieldListTranslatedDestIP, SecurityLogProfileNATFormatStartOutboundSessionFieldListTranslatedSrcIP:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileNATFormatStartOutboundSessionType is a word of the method Type of [SecurityLogProfileNATFormatStartOutboundSession]. A device of a later version
+// can give another word.
+type SecurityLogProfileNATFormatStartOutboundSessionType string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileNATFormatStartOutboundSessionTypeFieldList   SecurityLogProfileNATFormatStartOutboundSessionType = "field-list"
+	SecurityLogProfileNATFormatStartOutboundSessionTypeNone        SecurityLogProfileNATFormatStartOutboundSessionType = "none"
+	SecurityLogProfileNATFormatStartOutboundSessionTypeUserDefined SecurityLogProfileNATFormatStartOutboundSessionType = "user-defined"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileNATFormatStartOutboundSessionType) Known() bool {
+	switch word {
+	case SecurityLogProfileNATFormatStartOutboundSessionTypeFieldList, SecurityLogProfileNATFormatStartOutboundSessionTypeNone, SecurityLogProfileNATFormatStartOutboundSessionTypeUserDefined:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileNATFormatStartOutboundSession is an object of the kind security/log/profile/nat/format/start-outbound-session.
+//
+// security/log/profile/nat/format/start-outbound-session.
+//
+// Kind security/log/profile/nat/format/start-outbound-session. Access: read.
+type SecurityLogProfileNATFormatStartOutboundSession struct{ node }
+
+// KindSecurityLogProfileNATFormatStartOutboundSession is the kind of [SecurityLogProfileNATFormatStartOutboundSession], for a load.
+const KindSecurityLogProfileNATFormatStartOutboundSession = "security/log/profile/nat/format/start-outbound-session"
+
+// Kind returns security/log/profile/nat/format/start-outbound-session.
+func (SecurityLogProfileNATFormatStartOutboundSession) Kind() string {
+	return KindSecurityLogProfileNATFormatStartOutboundSession
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileNATFormatStartOutboundSession) Ref() Ref[SecurityLogProfileNATFormatStartOutboundSession] {
+	return Ref[SecurityLogProfileNATFormatStartOutboundSession]{o.NativeKey()}
+}
+
+// FieldList returns field-list. field-list.
+func (o SecurityLogProfileNATFormatStartOutboundSession) FieldList() ([]SecurityLogProfileNATFormatStartOutboundSessionFieldList, error) {
+	return list(o.node, "field-list", asWord[SecurityLogProfileNATFormatStartOutboundSessionFieldList])
+}
+
+// FieldListDelimiter returns field-list-delimiter. field-list-delimiter.
+func (o SecurityLogProfileNATFormatStartOutboundSession) FieldListDelimiter() (string, error) {
+	return text(o.node, "field-list-delimiter")
+}
+
+// Type returns type. type.
+func (o SecurityLogProfileNATFormatStartOutboundSession) Type() (SecurityLogProfileNATFormatStartOutboundSessionType, error) {
+	return word[SecurityLogProfileNATFormatStartOutboundSessionType](o.node, "type")
+}
+
+// UserDefined returns user-defined. user-defined.
+func (o SecurityLogProfileNATFormatStartOutboundSession) UserDefined() (string, error) {
+	return text(o.node, "user-defined")
+}
+
+// SecurityLogProfileNATRateLimit is an object of the kind security/log/profile/nat/rate-limit.
+//
+// security/log/profile/nat/rate-limit.
+//
+// Kind security/log/profile/nat/rate-limit. Access: read.
+type SecurityLogProfileNATRateLimit struct{ node }
+
+// KindSecurityLogProfileNATRateLimit is the kind of [SecurityLogProfileNATRateLimit], for a load.
+const KindSecurityLogProfileNATRateLimit = "security/log/profile/nat/rate-limit"
+
+// Kind returns security/log/profile/nat/rate-limit.
+func (SecurityLogProfileNATRateLimit) Kind() string { return KindSecurityLogProfileNATRateLimit }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileNATRateLimit) Ref() Ref[SecurityLogProfileNATRateLimit] {
+	return Ref[SecurityLogProfileNATRateLimit]{o.NativeKey()}
+}
+
+// AggregateRate returns aggregate-rate. aggregate-rate. Default: -1.
+func (o SecurityLogProfileNATRateLimit) AggregateRate() (int64, error) {
+	return integer(o.node, "aggregate-rate")
+}
+
+// EndInboundSession returns end-inbound-session. end-inbound-session. Default: -1.
+func (o SecurityLogProfileNATRateLimit) EndInboundSession() (int64, error) {
+	return integer(o.node, "end-inbound-session")
+}
+
+// EndOutboundSession returns end-outbound-session. end-outbound-session. Default: -1.
+func (o SecurityLogProfileNATRateLimit) EndOutboundSession() (int64, error) {
+	return integer(o.node, "end-outbound-session")
+}
+
+// Errors returns errors. errors. Default: -1.
+func (o SecurityLogProfileNATRateLimit) Errors() (int64, error) { return integer(o.node, "errors") }
+
+// QuotaExceeded returns quota-exceeded. quota-exceeded. Default: -1.
+func (o SecurityLogProfileNATRateLimit) QuotaExceeded() (int64, error) {
+	return integer(o.node, "quota-exceeded")
+}
+
+// StartInboundSession returns start-inbound-session. start-inbound-session. Default: -1.
+func (o SecurityLogProfileNATRateLimit) StartInboundSession() (int64, error) {
+	return integer(o.node, "start-inbound-session")
+}
+
+// StartOutboundSession returns start-outbound-session. start-outbound-session. Default: -1.
+func (o SecurityLogProfileNATRateLimit) StartOutboundSession() (int64, error) {
+	return integer(o.node, "start-outbound-session")
+}
+
+// SecurityLogProfileNATStartOutboundSessionAction is a word of the method Action of [SecurityLogProfileNATStartOutboundSession]. A device of a later version
+// can give another word.
+type SecurityLogProfileNATStartOutboundSessionAction string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileNATStartOutboundSessionActionBackupAllocationOnly SecurityLogProfileNATStartOutboundSessionAction = "backup-allocation-only"
+	SecurityLogProfileNATStartOutboundSessionActionDisabled             SecurityLogProfileNATStartOutboundSessionAction = "disabled"
+	SecurityLogProfileNATStartOutboundSessionActionEnabled              SecurityLogProfileNATStartOutboundSessionAction = "enabled"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileNATStartOutboundSessionAction) Known() bool {
+	switch word {
+	case SecurityLogProfileNATStartOutboundSessionActionBackupAllocationOnly, SecurityLogProfileNATStartOutboundSessionActionDisabled, SecurityLogProfileNATStartOutboundSessionActionEnabled:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileNATStartOutboundSession is an object of the kind security/log/profile/nat/start-outbound-session.
+//
+// security/log/profile/nat/start-outbound-session.
+//
+// Kind security/log/profile/nat/start-outbound-session. Access: read.
+type SecurityLogProfileNATStartOutboundSession struct{ node }
+
+// KindSecurityLogProfileNATStartOutboundSession is the kind of [SecurityLogProfileNATStartOutboundSession], for a load.
+const KindSecurityLogProfileNATStartOutboundSession = "security/log/profile/nat/start-outbound-session"
+
+// Kind returns security/log/profile/nat/start-outbound-session.
+func (SecurityLogProfileNATStartOutboundSession) Kind() string {
+	return KindSecurityLogProfileNATStartOutboundSession
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileNATStartOutboundSession) Ref() Ref[SecurityLogProfileNATStartOutboundSession] {
+	return Ref[SecurityLogProfileNATStartOutboundSession]{o.NativeKey()}
+}
+
+// Action returns action. action. Default: disabled.
+func (o SecurityLogProfileNATStartOutboundSession) Action() (SecurityLogProfileNATStartOutboundSessionAction, error) {
+	return word[SecurityLogProfileNATStartOutboundSessionAction](o.node, "action")
+}
+
+// Elements returns elements. elements.
+func (o SecurityLogProfileNATStartOutboundSession) Elements() ([]string, error) {
+	return list(o.node, "elements", asWord[string])
+}
+
+// SecurityLogProfileNetflow is an object of the kind security/log/profile/netflow.
+//
+// security/log/profile/netflow.
+//
+// Kind security/log/profile/netflow. Access: read.
+type SecurityLogProfileNetflow struct{ node }
+
+// KindSecurityLogProfileNetflow is the kind of [SecurityLogProfileNetflow], for a load.
+const KindSecurityLogProfileNetflow = "security/log/profile/netflow"
+
+// Kind returns security/log/profile/netflow.
+func (SecurityLogProfileNetflow) Kind() string { return KindSecurityLogProfileNetflow }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileNetflow) Ref() Ref[SecurityLogProfileNetflow] {
+	return Ref[SecurityLogProfileNetflow]{o.NativeKey()}
+}
+
+// LogPublisherLink returns the link of [SecurityLogProfileNetflow.LogPublisher] with its state.
+func (o SecurityLogProfileNetflow) LogPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "log-publisher")
+}
+
+// LogPublisher follows the link log-publisher. log-publisher.
+func (o SecurityLogProfileNetflow) LogPublisher() (SysLogConfigPublisher, error) {
+	return o.LogPublisherLink().Get()
+}
+
 // SecurityLogProfileNetwork is an object of the kind security/log/profile/network.
 //
 // security/log/profile/network.
@@ -7902,6 +20311,317 @@ func (o SecurityLogProfileNetwork) PublisherLink() Link[SysLogConfigPublisher] {
 // Publisher follows the link publisher. publisher.
 func (o SecurityLogProfileNetwork) Publisher() (SysLogConfigPublisher, error) {
 	return o.PublisherLink().Get()
+}
+
+// Filter returns filter. filter.
+func (o SecurityLogProfileNetwork) Filter() (SecurityLogProfileNetworkFilter, error) {
+	return blockOf[SecurityLogProfileNetworkFilter](o.node, "filter")
+}
+
+// Format returns format. format.
+func (o SecurityLogProfileNetwork) Format() (SecurityLogProfileNetworkFormat, error) {
+	return blockOf[SecurityLogProfileNetworkFormat](o.node, "format")
+}
+
+// RateLimit returns rate-limit. rate-limit.
+func (o SecurityLogProfileNetwork) RateLimit() (SecurityLogProfileNetworkRateLimit, error) {
+	return blockOf[SecurityLogProfileNetworkRateLimit](o.node, "rate-limit")
+}
+
+// SecurityLogProfileNetworkFilter is an object of the kind security/log/profile/network/filter.
+//
+// security/log/profile/network/filter.
+//
+// Kind security/log/profile/network/filter. Access: read.
+type SecurityLogProfileNetworkFilter struct{ node }
+
+// KindSecurityLogProfileNetworkFilter is the kind of [SecurityLogProfileNetworkFilter], for a load.
+const KindSecurityLogProfileNetworkFilter = "security/log/profile/network/filter"
+
+// Kind returns security/log/profile/network/filter.
+func (SecurityLogProfileNetworkFilter) Kind() string { return KindSecurityLogProfileNetworkFilter }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileNetworkFilter) Ref() Ref[SecurityLogProfileNetworkFilter] {
+	return Ref[SecurityLogProfileNetworkFilter]{o.NativeKey()}
+}
+
+// LogACLMatchAccept returns log-acl-match-accept. log-acl-match-accept. Default: disabled.
+func (o SecurityLogProfileNetworkFilter) LogACLMatchAccept() (bool, error) {
+	return flag(o.node, "log-acl-match-accept")
+}
+
+// LogACLMatchDrop returns log-acl-match-drop. log-acl-match-drop. Default: disabled.
+func (o SecurityLogProfileNetworkFilter) LogACLMatchDrop() (bool, error) {
+	return flag(o.node, "log-acl-match-drop")
+}
+
+// LogACLMatchReject returns log-acl-match-reject. log-acl-match-reject. Default: disabled.
+func (o SecurityLogProfileNetworkFilter) LogACLMatchReject() (bool, error) {
+	return flag(o.node, "log-acl-match-reject")
+}
+
+// LogACLToBoxDeny returns log-acl-to-box-deny. log-acl-to-box-deny. Default: disabled.
+func (o SecurityLogProfileNetworkFilter) LogACLToBoxDeny() (bool, error) {
+	return flag(o.node, "log-acl-to-box-deny")
+}
+
+// LogGeoAlways returns log-geo-always. log-geo-always. Default: disabled.
+func (o SecurityLogProfileNetworkFilter) LogGeoAlways() (bool, error) {
+	return flag(o.node, "log-geo-always")
+}
+
+// LogIPErrors returns log-ip-errors. log-ip-errors. Default: disabled.
+func (o SecurityLogProfileNetworkFilter) LogIPErrors() (bool, error) {
+	return flag(o.node, "log-ip-errors")
+}
+
+// LogTCPErrors returns log-tcp-errors. log-tcp-errors. Default: disabled.
+func (o SecurityLogProfileNetworkFilter) LogTCPErrors() (bool, error) {
+	return flag(o.node, "log-tcp-errors")
+}
+
+// LogTCPEvents returns log-tcp-events. log-tcp-events. Default: disabled.
+func (o SecurityLogProfileNetworkFilter) LogTCPEvents() (bool, error) {
+	return flag(o.node, "log-tcp-events")
+}
+
+// LogTranslationFields returns log-translation-fields. log-translation-fields. Default: disabled.
+func (o SecurityLogProfileNetworkFilter) LogTranslationFields() (bool, error) {
+	return flag(o.node, "log-translation-fields")
+}
+
+// LogUserAlways returns log-user-always. log-user-always. Default: disabled.
+func (o SecurityLogProfileNetworkFilter) LogUserAlways() (bool, error) {
+	return flag(o.node, "log-user-always")
+}
+
+// LogUUIDField returns log-uuid-field. log-uuid-field.
+func (o SecurityLogProfileNetworkFilter) LogUUIDField() (bool, error) {
+	return flag(o.node, "log-uuid-field")
+}
+
+// SecurityLogProfileNetworkFormatFieldList is a word of the method FieldList of [SecurityLogProfileNetworkFormat]. A device of a later version
+// can give another word.
+type SecurityLogProfileNetworkFormatFieldList string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileNetworkFormatFieldListACLPolicyName         SecurityLogProfileNetworkFormatFieldList = "acl_policy_name"
+	SecurityLogProfileNetworkFormatFieldListACLPolicyType         SecurityLogProfileNetworkFormatFieldList = "acl_policy_type"
+	SecurityLogProfileNetworkFormatFieldListACLRuleName           SecurityLogProfileNetworkFormatFieldList = "acl_rule_name"
+	SecurityLogProfileNetworkFormatFieldListACLRuleUUID           SecurityLogProfileNetworkFormatFieldList = "acl_rule_uuid"
+	SecurityLogProfileNetworkFormatFieldListAction                SecurityLogProfileNetworkFormatFieldList = "action"
+	SecurityLogProfileNetworkFormatFieldListBigipHostname         SecurityLogProfileNetworkFormatFieldList = "bigip_hostname"
+	SecurityLogProfileNetworkFormatFieldListContextName           SecurityLogProfileNetworkFormatFieldList = "context_name"
+	SecurityLogProfileNetworkFormatFieldListContextType           SecurityLogProfileNetworkFormatFieldList = "context_type"
+	SecurityLogProfileNetworkFormatFieldListDateTime              SecurityLogProfileNetworkFormatFieldList = "date_time"
+	SecurityLogProfileNetworkFormatFieldListDestIP                SecurityLogProfileNetworkFormatFieldList = "dest_ip"
+	SecurityLogProfileNetworkFormatFieldListDestPort              SecurityLogProfileNetworkFormatFieldList = "dest_port"
+	SecurityLogProfileNetworkFormatFieldListDropReason            SecurityLogProfileNetworkFormatFieldList = "drop_reason"
+	SecurityLogProfileNetworkFormatFieldListManagementIPAddress   SecurityLogProfileNetworkFormatFieldList = "management_ip_address"
+	SecurityLogProfileNetworkFormatFieldListProtocol              SecurityLogProfileNetworkFormatFieldList = "protocol"
+	SecurityLogProfileNetworkFormatFieldListRouteDomain           SecurityLogProfileNetworkFormatFieldList = "route_domain"
+	SecurityLogProfileNetworkFormatFieldListSaTranslationPool     SecurityLogProfileNetworkFormatFieldList = "sa_translation_pool"
+	SecurityLogProfileNetworkFormatFieldListSaTranslationType     SecurityLogProfileNetworkFormatFieldList = "sa_translation_type"
+	SecurityLogProfileNetworkFormatFieldListSrcIP                 SecurityLogProfileNetworkFormatFieldList = "src_ip"
+	SecurityLogProfileNetworkFormatFieldListSrcPort               SecurityLogProfileNetworkFormatFieldList = "src_port"
+	SecurityLogProfileNetworkFormatFieldListTranslatedDestIP      SecurityLogProfileNetworkFormatFieldList = "translated_dest_ip"
+	SecurityLogProfileNetworkFormatFieldListTranslatedDestPort    SecurityLogProfileNetworkFormatFieldList = "translated_dest_port"
+	SecurityLogProfileNetworkFormatFieldListTranslatedIPProtocol  SecurityLogProfileNetworkFormatFieldList = "translated_ip_protocol"
+	SecurityLogProfileNetworkFormatFieldListTranslatedRouteDomain SecurityLogProfileNetworkFormatFieldList = "translated_route_domain"
+	SecurityLogProfileNetworkFormatFieldListTranslatedSrcIP       SecurityLogProfileNetworkFormatFieldList = "translated_src_ip"
+	SecurityLogProfileNetworkFormatFieldListTranslatedSrcPort     SecurityLogProfileNetworkFormatFieldList = "translated_src_port"
+	SecurityLogProfileNetworkFormatFieldListTranslatedVLAN        SecurityLogProfileNetworkFormatFieldList = "translated_vlan"
+	SecurityLogProfileNetworkFormatFieldListVLAN                  SecurityLogProfileNetworkFormatFieldList = "vlan"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileNetworkFormatFieldList) Known() bool {
+	switch word {
+	case SecurityLogProfileNetworkFormatFieldListACLPolicyName, SecurityLogProfileNetworkFormatFieldListACLPolicyType, SecurityLogProfileNetworkFormatFieldListACLRuleName, SecurityLogProfileNetworkFormatFieldListACLRuleUUID, SecurityLogProfileNetworkFormatFieldListAction, SecurityLogProfileNetworkFormatFieldListBigipHostname, SecurityLogProfileNetworkFormatFieldListContextName, SecurityLogProfileNetworkFormatFieldListContextType, SecurityLogProfileNetworkFormatFieldListDateTime, SecurityLogProfileNetworkFormatFieldListDestIP, SecurityLogProfileNetworkFormatFieldListDestPort, SecurityLogProfileNetworkFormatFieldListDropReason, SecurityLogProfileNetworkFormatFieldListManagementIPAddress, SecurityLogProfileNetworkFormatFieldListProtocol, SecurityLogProfileNetworkFormatFieldListRouteDomain, SecurityLogProfileNetworkFormatFieldListSaTranslationPool, SecurityLogProfileNetworkFormatFieldListSaTranslationType, SecurityLogProfileNetworkFormatFieldListSrcIP, SecurityLogProfileNetworkFormatFieldListSrcPort, SecurityLogProfileNetworkFormatFieldListTranslatedDestIP, SecurityLogProfileNetworkFormatFieldListTranslatedDestPort, SecurityLogProfileNetworkFormatFieldListTranslatedIPProtocol, SecurityLogProfileNetworkFormatFieldListTranslatedRouteDomain, SecurityLogProfileNetworkFormatFieldListTranslatedSrcIP, SecurityLogProfileNetworkFormatFieldListTranslatedSrcPort, SecurityLogProfileNetworkFormatFieldListTranslatedVLAN, SecurityLogProfileNetworkFormatFieldListVLAN:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileNetworkFormatType is a word of the method Type of [SecurityLogProfileNetworkFormat]. A device of a later version
+// can give another word.
+type SecurityLogProfileNetworkFormatType string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileNetworkFormatTypeFieldList   SecurityLogProfileNetworkFormatType = "field-list"
+	SecurityLogProfileNetworkFormatTypeNone        SecurityLogProfileNetworkFormatType = "none"
+	SecurityLogProfileNetworkFormatTypeUserDefined SecurityLogProfileNetworkFormatType = "user-defined"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileNetworkFormatType) Known() bool {
+	switch word {
+	case SecurityLogProfileNetworkFormatTypeFieldList, SecurityLogProfileNetworkFormatTypeNone, SecurityLogProfileNetworkFormatTypeUserDefined:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileNetworkFormat is an object of the kind security/log/profile/network/format.
+//
+// security/log/profile/network/format.
+//
+// Kind security/log/profile/network/format. Access: read.
+type SecurityLogProfileNetworkFormat struct{ node }
+
+// KindSecurityLogProfileNetworkFormat is the kind of [SecurityLogProfileNetworkFormat], for a load.
+const KindSecurityLogProfileNetworkFormat = "security/log/profile/network/format"
+
+// Kind returns security/log/profile/network/format.
+func (SecurityLogProfileNetworkFormat) Kind() string { return KindSecurityLogProfileNetworkFormat }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileNetworkFormat) Ref() Ref[SecurityLogProfileNetworkFormat] {
+	return Ref[SecurityLogProfileNetworkFormat]{o.NativeKey()}
+}
+
+// FieldList returns field-list. field-list.
+func (o SecurityLogProfileNetworkFormat) FieldList() ([]SecurityLogProfileNetworkFormatFieldList, error) {
+	return list(o.node, "field-list", asWord[SecurityLogProfileNetworkFormatFieldList])
+}
+
+// FieldListDelimiter returns field-list-delimiter. field-list-delimiter. Default: ,.
+func (o SecurityLogProfileNetworkFormat) FieldListDelimiter() (string, error) {
+	return text(o.node, "field-list-delimiter")
+}
+
+// Type returns type. type. Default: none.
+func (o SecurityLogProfileNetworkFormat) Type() (SecurityLogProfileNetworkFormatType, error) {
+	return word[SecurityLogProfileNetworkFormatType](o.node, "type")
+}
+
+// UserDefined returns user-defined. user-defined.
+func (o SecurityLogProfileNetworkFormat) UserDefined() (string, error) {
+	return text(o.node, "user-defined")
+}
+
+// SecurityLogProfileNetworkRateLimit is an object of the kind security/log/profile/network/rate-limit.
+//
+// security/log/profile/network/rate-limit.
+//
+// Kind security/log/profile/network/rate-limit. Access: read.
+type SecurityLogProfileNetworkRateLimit struct{ node }
+
+// KindSecurityLogProfileNetworkRateLimit is the kind of [SecurityLogProfileNetworkRateLimit], for a load.
+const KindSecurityLogProfileNetworkRateLimit = "security/log/profile/network/rate-limit"
+
+// Kind returns security/log/profile/network/rate-limit.
+func (SecurityLogProfileNetworkRateLimit) Kind() string {
+	return KindSecurityLogProfileNetworkRateLimit
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileNetworkRateLimit) Ref() Ref[SecurityLogProfileNetworkRateLimit] {
+	return Ref[SecurityLogProfileNetworkRateLimit]{o.NativeKey()}
+}
+
+// ACLMatchAccept returns acl-match-accept. acl-match-accept. Default: -1.
+func (o SecurityLogProfileNetworkRateLimit) ACLMatchAccept() (int64, error) {
+	return integer(o.node, "acl-match-accept")
+}
+
+// ACLMatchDrop returns acl-match-drop. acl-match-drop. Default: -1.
+func (o SecurityLogProfileNetworkRateLimit) ACLMatchDrop() (int64, error) {
+	return integer(o.node, "acl-match-drop")
+}
+
+// ACLMatchReject returns acl-match-reject. acl-match-reject. Default: -1.
+func (o SecurityLogProfileNetworkRateLimit) ACLMatchReject() (int64, error) {
+	return integer(o.node, "acl-match-reject")
+}
+
+// AggregateRate returns aggregate-rate. aggregate-rate. Default: -1.
+func (o SecurityLogProfileNetworkRateLimit) AggregateRate() (int64, error) {
+	return integer(o.node, "aggregate-rate")
+}
+
+// IPErrors returns ip-errors. ip-errors. Default: -1.
+func (o SecurityLogProfileNetworkRateLimit) IPErrors() (int64, error) {
+	return integer(o.node, "ip-errors")
+}
+
+// TCPErrors returns tcp-errors. tcp-errors. Default: -1.
+func (o SecurityLogProfileNetworkRateLimit) TCPErrors() (int64, error) {
+	return integer(o.node, "tcp-errors")
+}
+
+// TCPEvents returns tcp-events. tcp-events. Default: -1.
+func (o SecurityLogProfileNetworkRateLimit) TCPEvents() (int64, error) {
+	return integer(o.node, "tcp-events")
+}
+
+// SecurityLogProfilePacketFilter is an object of the kind security/log/profile/packet-filter.
+//
+// security/log/profile/packet-filter.
+//
+// Kind security/log/profile/packet-filter. Access: read.
+type SecurityLogProfilePacketFilter struct{ node }
+
+// KindSecurityLogProfilePacketFilter is the kind of [SecurityLogProfilePacketFilter], for a load.
+const KindSecurityLogProfilePacketFilter = "security/log/profile/packet-filter"
+
+// Kind returns security/log/profile/packet-filter.
+func (SecurityLogProfilePacketFilter) Kind() string { return KindSecurityLogProfilePacketFilter }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfilePacketFilter) Ref() Ref[SecurityLogProfilePacketFilter] {
+	return Ref[SecurityLogProfilePacketFilter]{o.NativeKey()}
+}
+
+// AggregateRate returns aggregate-rate. aggregate-rate.
+func (o SecurityLogProfilePacketFilter) AggregateRate() (int64, error) {
+	return integer(o.node, "aggregate-rate")
+}
+
+// LogPublisherLink returns the link of [SecurityLogProfilePacketFilter.LogPublisher] with its state.
+func (o SecurityLogProfilePacketFilter) LogPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "log-publisher")
+}
+
+// LogPublisher follows the link log-publisher. log-publisher.
+func (o SecurityLogProfilePacketFilter) LogPublisher() (SysLogConfigPublisher, error) {
+	return o.LogPublisherLink().Get()
+}
+
+// SecurityLogProfilePortMisuse is an object of the kind security/log/profile/port-misuse.
+//
+// security/log/profile/port-misuse.
+//
+// Kind security/log/profile/port-misuse. Access: read.
+type SecurityLogProfilePortMisuse struct{ node }
+
+// KindSecurityLogProfilePortMisuse is the kind of [SecurityLogProfilePortMisuse], for a load.
+const KindSecurityLogProfilePortMisuse = "security/log/profile/port-misuse"
+
+// Kind returns security/log/profile/port-misuse.
+func (SecurityLogProfilePortMisuse) Kind() string { return KindSecurityLogProfilePortMisuse }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfilePortMisuse) Ref() Ref[SecurityLogProfilePortMisuse] {
+	return Ref[SecurityLogProfilePortMisuse]{o.NativeKey()}
+}
+
+// AggregateRate returns aggregate-rate. aggregate-rate. Default: -1.
+func (o SecurityLogProfilePortMisuse) AggregateRate() (int64, error) {
+	return integer(o.node, "aggregate-rate")
+}
+
+// LogPublisherLink returns the link of [SecurityLogProfilePortMisuse.LogPublisher] with its state.
+func (o SecurityLogProfilePortMisuse) LogPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "log-publisher")
+}
+
+// LogPublisher follows the link log-publisher. log-publisher.
+func (o SecurityLogProfilePortMisuse) LogPublisher() (SysLogConfigPublisher, error) {
+	return o.LogPublisherLink().Get()
 }
 
 // SecurityLogProfileProtocolDNS is an object of the kind security/log/profile/protocol-dns.
@@ -7942,6 +20662,185 @@ func (o SecurityLogProfileProtocolDNS) Publisher() (SysLogConfigPublisher, error
 	return o.PublisherLink().Get()
 }
 
+// Filter returns filter. filter.
+func (o SecurityLogProfileProtocolDNS) Filter() (SecurityLogProfileProtocolDNSFilter, error) {
+	return blockOf[SecurityLogProfileProtocolDNSFilter](o.node, "filter")
+}
+
+// Format returns format. format.
+func (o SecurityLogProfileProtocolDNS) Format() (SecurityLogProfileProtocolDNSFormat, error) {
+	return blockOf[SecurityLogProfileProtocolDNSFormat](o.node, "format")
+}
+
+// SecurityLogProfileProtocolDNSFilter is an object of the kind security/log/profile/protocol-dns/filter.
+//
+// security/log/profile/protocol-dns/filter.
+//
+// Kind security/log/profile/protocol-dns/filter. Access: read.
+type SecurityLogProfileProtocolDNSFilter struct{ node }
+
+// KindSecurityLogProfileProtocolDNSFilter is the kind of [SecurityLogProfileProtocolDNSFilter], for a load.
+const KindSecurityLogProfileProtocolDNSFilter = "security/log/profile/protocol-dns/filter"
+
+// Kind returns security/log/profile/protocol-dns/filter.
+func (SecurityLogProfileProtocolDNSFilter) Kind() string {
+	return KindSecurityLogProfileProtocolDNSFilter
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileProtocolDNSFilter) Ref() Ref[SecurityLogProfileProtocolDNSFilter] {
+	return Ref[SecurityLogProfileProtocolDNSFilter]{o.NativeKey()}
+}
+
+// LogDNSDrop returns log-dns-drop. log-dns-drop. Default: disabled.
+func (o SecurityLogProfileProtocolDNSFilter) LogDNSDrop() (bool, error) {
+	return flag(o.node, "log-dns-drop")
+}
+
+// LogDNSFilteredDrop returns log-dns-filtered-drop. log-dns-filtered-drop. Default: disabled.
+func (o SecurityLogProfileProtocolDNSFilter) LogDNSFilteredDrop() (bool, error) {
+	return flag(o.node, "log-dns-filtered-drop")
+}
+
+// LogDNSMalformed returns log-dns-malformed. log-dns-malformed. Default: disabled.
+func (o SecurityLogProfileProtocolDNSFilter) LogDNSMalformed() (bool, error) {
+	return flag(o.node, "log-dns-malformed")
+}
+
+// LogDNSMalicious returns log-dns-malicious. log-dns-malicious. Default: disabled.
+func (o SecurityLogProfileProtocolDNSFilter) LogDNSMalicious() (bool, error) {
+	return flag(o.node, "log-dns-malicious")
+}
+
+// LogDNSReject returns log-dns-reject. log-dns-reject. Default: disabled.
+func (o SecurityLogProfileProtocolDNSFilter) LogDNSReject() (bool, error) {
+	return flag(o.node, "log-dns-reject")
+}
+
+// SecurityLogProfileProtocolDNSFormatFieldList is a word of the method FieldList of [SecurityLogProfileProtocolDNSFormat]. A device of a later version
+// can give another word.
+type SecurityLogProfileProtocolDNSFormatFieldList string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileProtocolDNSFormatFieldListAction       SecurityLogProfileProtocolDNSFormatFieldList = "action"
+	SecurityLogProfileProtocolDNSFormatFieldListAttackType   SecurityLogProfileProtocolDNSFormatFieldList = "attack_type"
+	SecurityLogProfileProtocolDNSFormatFieldListContextName  SecurityLogProfileProtocolDNSFormatFieldList = "context_name"
+	SecurityLogProfileProtocolDNSFormatFieldListDateTime     SecurityLogProfileProtocolDNSFormatFieldList = "date_time"
+	SecurityLogProfileProtocolDNSFormatFieldListDestIP       SecurityLogProfileProtocolDNSFormatFieldList = "dest_ip"
+	SecurityLogProfileProtocolDNSFormatFieldListDestPort     SecurityLogProfileProtocolDNSFormatFieldList = "dest_port"
+	SecurityLogProfileProtocolDNSFormatFieldListDNSQueryName SecurityLogProfileProtocolDNSFormatFieldList = "dns_query_name"
+	SecurityLogProfileProtocolDNSFormatFieldListDNSQueryType SecurityLogProfileProtocolDNSFormatFieldList = "dns_query_type"
+	SecurityLogProfileProtocolDNSFormatFieldListSrcIP        SecurityLogProfileProtocolDNSFormatFieldList = "src_ip"
+	SecurityLogProfileProtocolDNSFormatFieldListSrcPort      SecurityLogProfileProtocolDNSFormatFieldList = "src_port"
+	SecurityLogProfileProtocolDNSFormatFieldListVLAN         SecurityLogProfileProtocolDNSFormatFieldList = "vlan"
+	SecurityLogProfileProtocolDNSFormatFieldListRouteDomain  SecurityLogProfileProtocolDNSFormatFieldList = "route_domain"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileProtocolDNSFormatFieldList) Known() bool {
+	switch word {
+	case SecurityLogProfileProtocolDNSFormatFieldListAction, SecurityLogProfileProtocolDNSFormatFieldListAttackType, SecurityLogProfileProtocolDNSFormatFieldListContextName, SecurityLogProfileProtocolDNSFormatFieldListDateTime, SecurityLogProfileProtocolDNSFormatFieldListDestIP, SecurityLogProfileProtocolDNSFormatFieldListDestPort, SecurityLogProfileProtocolDNSFormatFieldListDNSQueryName, SecurityLogProfileProtocolDNSFormatFieldListDNSQueryType, SecurityLogProfileProtocolDNSFormatFieldListSrcIP, SecurityLogProfileProtocolDNSFormatFieldListSrcPort, SecurityLogProfileProtocolDNSFormatFieldListVLAN, SecurityLogProfileProtocolDNSFormatFieldListRouteDomain:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileProtocolDNSFormatType is a word of the method Type of [SecurityLogProfileProtocolDNSFormat]. A device of a later version
+// can give another word.
+type SecurityLogProfileProtocolDNSFormatType string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileProtocolDNSFormatTypeFieldList   SecurityLogProfileProtocolDNSFormatType = "field-list"
+	SecurityLogProfileProtocolDNSFormatTypeNone        SecurityLogProfileProtocolDNSFormatType = "none"
+	SecurityLogProfileProtocolDNSFormatTypeUserDefined SecurityLogProfileProtocolDNSFormatType = "user-defined"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileProtocolDNSFormatType) Known() bool {
+	switch word {
+	case SecurityLogProfileProtocolDNSFormatTypeFieldList, SecurityLogProfileProtocolDNSFormatTypeNone, SecurityLogProfileProtocolDNSFormatTypeUserDefined:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileProtocolDNSFormat is an object of the kind security/log/profile/protocol-dns/format.
+//
+// security/log/profile/protocol-dns/format.
+//
+// Kind security/log/profile/protocol-dns/format. Access: read.
+type SecurityLogProfileProtocolDNSFormat struct{ node }
+
+// KindSecurityLogProfileProtocolDNSFormat is the kind of [SecurityLogProfileProtocolDNSFormat], for a load.
+const KindSecurityLogProfileProtocolDNSFormat = "security/log/profile/protocol-dns/format"
+
+// Kind returns security/log/profile/protocol-dns/format.
+func (SecurityLogProfileProtocolDNSFormat) Kind() string {
+	return KindSecurityLogProfileProtocolDNSFormat
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileProtocolDNSFormat) Ref() Ref[SecurityLogProfileProtocolDNSFormat] {
+	return Ref[SecurityLogProfileProtocolDNSFormat]{o.NativeKey()}
+}
+
+// FieldList returns field-list. field-list.
+func (o SecurityLogProfileProtocolDNSFormat) FieldList() ([]SecurityLogProfileProtocolDNSFormatFieldList, error) {
+	return list(o.node, "field-list", asWord[SecurityLogProfileProtocolDNSFormatFieldList])
+}
+
+// FieldListDelimiter returns field-list-delimiter. field-list-delimiter. Default: ,.
+func (o SecurityLogProfileProtocolDNSFormat) FieldListDelimiter() (string, error) {
+	return text(o.node, "field-list-delimiter")
+}
+
+// Type returns type. type. Default: none.
+func (o SecurityLogProfileProtocolDNSFormat) Type() (SecurityLogProfileProtocolDNSFormatType, error) {
+	return word[SecurityLogProfileProtocolDNSFormatType](o.node, "type")
+}
+
+// UserDefined returns user-defined. user-defined.
+func (o SecurityLogProfileProtocolDNSFormat) UserDefined() (string, error) {
+	return text(o.node, "user-defined")
+}
+
+// SecurityLogProfileProtocolInspection is an object of the kind security/log/profile/protocol-inspection.
+//
+// security/log/profile/protocol-inspection.
+//
+// Kind security/log/profile/protocol-inspection. Access: read.
+type SecurityLogProfileProtocolInspection struct{ node }
+
+// KindSecurityLogProfileProtocolInspection is the kind of [SecurityLogProfileProtocolInspection], for a load.
+const KindSecurityLogProfileProtocolInspection = "security/log/profile/protocol-inspection"
+
+// Kind returns security/log/profile/protocol-inspection.
+func (SecurityLogProfileProtocolInspection) Kind() string {
+	return KindSecurityLogProfileProtocolInspection
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileProtocolInspection) Ref() Ref[SecurityLogProfileProtocolInspection] {
+	return Ref[SecurityLogProfileProtocolInspection]{o.NativeKey()}
+}
+
+// LogPacket returns log-packet. log-packet.
+func (o SecurityLogProfileProtocolInspection) LogPacket() (bool, error) {
+	return flag(o.node, "log-packet")
+}
+
+// LogPublisherLink returns the link of [SecurityLogProfileProtocolInspection.LogPublisher] with its state.
+func (o SecurityLogProfileProtocolInspection) LogPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "log-publisher")
+}
+
+// LogPublisher follows the link log-publisher. log-publisher.
+func (o SecurityLogProfileProtocolInspection) LogPublisher() (SysLogConfigPublisher, error) {
+	return o.LogPublisherLink().Get()
+}
+
 // SecurityLogProfileProtocolSIP is an object of the kind security/log/profile/protocol-sip.
 //
 // security/log/profile/protocol-sip.
@@ -7978,6 +20877,362 @@ func (o SecurityLogProfileProtocolSIP) PublisherLink() Link[SysLogConfigPublishe
 // Publisher follows the link publisher. publisher.
 func (o SecurityLogProfileProtocolSIP) Publisher() (SysLogConfigPublisher, error) {
 	return o.PublisherLink().Get()
+}
+
+// Filter returns filter. filter.
+func (o SecurityLogProfileProtocolSIP) Filter() (SecurityLogProfileProtocolSIPFilter, error) {
+	return blockOf[SecurityLogProfileProtocolSIPFilter](o.node, "filter")
+}
+
+// Format returns format. format.
+func (o SecurityLogProfileProtocolSIP) Format() (SecurityLogProfileProtocolSIPFormat, error) {
+	return blockOf[SecurityLogProfileProtocolSIPFormat](o.node, "format")
+}
+
+// SecurityLogProfileProtocolSIPFilter is an object of the kind security/log/profile/protocol-sip/filter.
+//
+// security/log/profile/protocol-sip/filter.
+//
+// Kind security/log/profile/protocol-sip/filter. Access: read.
+type SecurityLogProfileProtocolSIPFilter struct{ node }
+
+// KindSecurityLogProfileProtocolSIPFilter is the kind of [SecurityLogProfileProtocolSIPFilter], for a load.
+const KindSecurityLogProfileProtocolSIPFilter = "security/log/profile/protocol-sip/filter"
+
+// Kind returns security/log/profile/protocol-sip/filter.
+func (SecurityLogProfileProtocolSIPFilter) Kind() string {
+	return KindSecurityLogProfileProtocolSIPFilter
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileProtocolSIPFilter) Ref() Ref[SecurityLogProfileProtocolSIPFilter] {
+	return Ref[SecurityLogProfileProtocolSIPFilter]{o.NativeKey()}
+}
+
+// LogSIPDrop returns log-sip-drop. log-sip-drop. Default: disabled.
+func (o SecurityLogProfileProtocolSIPFilter) LogSIPDrop() (bool, error) {
+	return flag(o.node, "log-sip-drop")
+}
+
+// LogSIPGlobalFailures returns log-sip-global-failures. log-sip-global-failures. Default: disabled.
+func (o SecurityLogProfileProtocolSIPFilter) LogSIPGlobalFailures() (bool, error) {
+	return flag(o.node, "log-sip-global-failures")
+}
+
+// LogSIPMalformed returns log-sip-malformed. log-sip-malformed. Default: disabled.
+func (o SecurityLogProfileProtocolSIPFilter) LogSIPMalformed() (bool, error) {
+	return flag(o.node, "log-sip-malformed")
+}
+
+// LogSIPRedirectionResponses returns log-sip-redirection-responses. log-sip-redirection-responses. Default: disabled.
+func (o SecurityLogProfileProtocolSIPFilter) LogSIPRedirectionResponses() (bool, error) {
+	return flag(o.node, "log-sip-redirection-responses")
+}
+
+// LogSIPRequestFailures returns log-sip-request-failures. log-sip-request-failures. Default: disabled.
+func (o SecurityLogProfileProtocolSIPFilter) LogSIPRequestFailures() (bool, error) {
+	return flag(o.node, "log-sip-request-failures")
+}
+
+// LogSIPServerErrors returns log-sip-server-errors. log-sip-server-errors. Default: disabled.
+func (o SecurityLogProfileProtocolSIPFilter) LogSIPServerErrors() (bool, error) {
+	return flag(o.node, "log-sip-server-errors")
+}
+
+// SecurityLogProfileProtocolSIPFormatFieldList is a word of the method FieldList of [SecurityLogProfileProtocolSIPFormat]. A device of a later version
+// can give another word.
+type SecurityLogProfileProtocolSIPFormatFieldList string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileProtocolSIPFormatFieldListAction        SecurityLogProfileProtocolSIPFormatFieldList = "action"
+	SecurityLogProfileProtocolSIPFormatFieldListAttackType    SecurityLogProfileProtocolSIPFormatFieldList = "attack_type"
+	SecurityLogProfileProtocolSIPFormatFieldListContextName   SecurityLogProfileProtocolSIPFormatFieldList = "context_name"
+	SecurityLogProfileProtocolSIPFormatFieldListDateTime      SecurityLogProfileProtocolSIPFormatFieldList = "date_time"
+	SecurityLogProfileProtocolSIPFormatFieldListDestIP        SecurityLogProfileProtocolSIPFormatFieldList = "dest_ip"
+	SecurityLogProfileProtocolSIPFormatFieldListDestPort      SecurityLogProfileProtocolSIPFormatFieldList = "dest_port"
+	SecurityLogProfileProtocolSIPFormatFieldListSIPMethodType SecurityLogProfileProtocolSIPFormatFieldList = "sip_method_type"
+	SecurityLogProfileProtocolSIPFormatFieldListSIPCaller     SecurityLogProfileProtocolSIPFormatFieldList = "sip_caller"
+	SecurityLogProfileProtocolSIPFormatFieldListSIPCallee     SecurityLogProfileProtocolSIPFormatFieldList = "sip_callee"
+	SecurityLogProfileProtocolSIPFormatFieldListSrcIP         SecurityLogProfileProtocolSIPFormatFieldList = "src_ip"
+	SecurityLogProfileProtocolSIPFormatFieldListSrcPort       SecurityLogProfileProtocolSIPFormatFieldList = "src_port"
+	SecurityLogProfileProtocolSIPFormatFieldListVLAN          SecurityLogProfileProtocolSIPFormatFieldList = "vlan"
+	SecurityLogProfileProtocolSIPFormatFieldListRouteDomain   SecurityLogProfileProtocolSIPFormatFieldList = "route_domain"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileProtocolSIPFormatFieldList) Known() bool {
+	switch word {
+	case SecurityLogProfileProtocolSIPFormatFieldListAction, SecurityLogProfileProtocolSIPFormatFieldListAttackType, SecurityLogProfileProtocolSIPFormatFieldListContextName, SecurityLogProfileProtocolSIPFormatFieldListDateTime, SecurityLogProfileProtocolSIPFormatFieldListDestIP, SecurityLogProfileProtocolSIPFormatFieldListDestPort, SecurityLogProfileProtocolSIPFormatFieldListSIPMethodType, SecurityLogProfileProtocolSIPFormatFieldListSIPCaller, SecurityLogProfileProtocolSIPFormatFieldListSIPCallee, SecurityLogProfileProtocolSIPFormatFieldListSrcIP, SecurityLogProfileProtocolSIPFormatFieldListSrcPort, SecurityLogProfileProtocolSIPFormatFieldListVLAN, SecurityLogProfileProtocolSIPFormatFieldListRouteDomain:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileProtocolSIPFormatType is a word of the method Type of [SecurityLogProfileProtocolSIPFormat]. A device of a later version
+// can give another word.
+type SecurityLogProfileProtocolSIPFormatType string
+
+// The words that the catalogue has.
+const (
+	SecurityLogProfileProtocolSIPFormatTypeFieldList   SecurityLogProfileProtocolSIPFormatType = "field-list"
+	SecurityLogProfileProtocolSIPFormatTypeNone        SecurityLogProfileProtocolSIPFormatType = "none"
+	SecurityLogProfileProtocolSIPFormatTypeUserDefined SecurityLogProfileProtocolSIPFormatType = "user-defined"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityLogProfileProtocolSIPFormatType) Known() bool {
+	switch word {
+	case SecurityLogProfileProtocolSIPFormatTypeFieldList, SecurityLogProfileProtocolSIPFormatTypeNone, SecurityLogProfileProtocolSIPFormatTypeUserDefined:
+		return true
+	}
+	return false
+}
+
+// SecurityLogProfileProtocolSIPFormat is an object of the kind security/log/profile/protocol-sip/format.
+//
+// security/log/profile/protocol-sip/format.
+//
+// Kind security/log/profile/protocol-sip/format. Access: read.
+type SecurityLogProfileProtocolSIPFormat struct{ node }
+
+// KindSecurityLogProfileProtocolSIPFormat is the kind of [SecurityLogProfileProtocolSIPFormat], for a load.
+const KindSecurityLogProfileProtocolSIPFormat = "security/log/profile/protocol-sip/format"
+
+// Kind returns security/log/profile/protocol-sip/format.
+func (SecurityLogProfileProtocolSIPFormat) Kind() string {
+	return KindSecurityLogProfileProtocolSIPFormat
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileProtocolSIPFormat) Ref() Ref[SecurityLogProfileProtocolSIPFormat] {
+	return Ref[SecurityLogProfileProtocolSIPFormat]{o.NativeKey()}
+}
+
+// FieldList returns field-list. field-list.
+func (o SecurityLogProfileProtocolSIPFormat) FieldList() ([]SecurityLogProfileProtocolSIPFormatFieldList, error) {
+	return list(o.node, "field-list", asWord[SecurityLogProfileProtocolSIPFormatFieldList])
+}
+
+// FieldListDelimiter returns field-list-delimiter. field-list-delimiter. Default: ,.
+func (o SecurityLogProfileProtocolSIPFormat) FieldListDelimiter() (string, error) {
+	return text(o.node, "field-list-delimiter")
+}
+
+// Type returns type. type. Default: none.
+func (o SecurityLogProfileProtocolSIPFormat) Type() (SecurityLogProfileProtocolSIPFormatType, error) {
+	return word[SecurityLogProfileProtocolSIPFormatType](o.node, "type")
+}
+
+// UserDefined returns user-defined. user-defined.
+func (o SecurityLogProfileProtocolSIPFormat) UserDefined() (string, error) {
+	return text(o.node, "user-defined")
+}
+
+// SecurityLogProfileProtocolTransfer is an object of the kind security/log/profile/protocol-transfer.
+//
+// security/log/profile/protocol-transfer.
+//
+// Kind security/log/profile/protocol-transfer. Access: read.
+type SecurityLogProfileProtocolTransfer struct{ node }
+
+// KindSecurityLogProfileProtocolTransfer is the kind of [SecurityLogProfileProtocolTransfer], for a load.
+const KindSecurityLogProfileProtocolTransfer = "security/log/profile/protocol-transfer"
+
+// Kind returns security/log/profile/protocol-transfer.
+func (SecurityLogProfileProtocolTransfer) Kind() string {
+	return KindSecurityLogProfileProtocolTransfer
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileProtocolTransfer) Ref() Ref[SecurityLogProfileProtocolTransfer] {
+	return Ref[SecurityLogProfileProtocolTransfer]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityLogProfileProtocolTransfer.AppService] with its state.
+func (o SecurityLogProfileProtocolTransfer) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityLogProfileProtocolTransfer) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// PublisherLink returns the link of [SecurityLogProfileProtocolTransfer.Publisher] with its state.
+func (o SecurityLogProfileProtocolTransfer) PublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "publisher")
+}
+
+// Publisher follows the link publisher. publisher.
+func (o SecurityLogProfileProtocolTransfer) Publisher() (SysLogConfigPublisher, error) {
+	return o.PublisherLink().Get()
+}
+
+// SecurityLogProfileSSHProxy is an object of the kind security/log/profile/ssh-proxy.
+//
+// security/log/profile/ssh-proxy.
+//
+// Kind security/log/profile/ssh-proxy. Access: read.
+type SecurityLogProfileSSHProxy struct{ node }
+
+// KindSecurityLogProfileSSHProxy is the kind of [SecurityLogProfileSSHProxy], for a load.
+const KindSecurityLogProfileSSHProxy = "security/log/profile/ssh-proxy"
+
+// Kind returns security/log/profile/ssh-proxy.
+func (SecurityLogProfileSSHProxy) Kind() string { return KindSecurityLogProfileSSHProxy }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileSSHProxy) Ref() Ref[SecurityLogProfileSSHProxy] {
+	return Ref[SecurityLogProfileSSHProxy]{o.NativeKey()}
+}
+
+// AllowedChannelAction returns allowed-channel-action. allowed-channel-action. Default: disabled.
+func (o SecurityLogProfileSSHProxy) AllowedChannelAction() (bool, error) {
+	return flag(o.node, "allowed-channel-action")
+}
+
+// AppServiceLink returns the link of [SecurityLogProfileSSHProxy.AppService] with its state.
+func (o SecurityLogProfileSSHProxy) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityLogProfileSSHProxy) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// DisallowedChannelAction returns disallowed-channel-action. disallowed-channel-action. Default: disabled.
+func (o SecurityLogProfileSSHProxy) DisallowedChannelAction() (bool, error) {
+	return flag(o.node, "disallowed-channel-action")
+}
+
+// LogPublisherLink returns the link of [SecurityLogProfileSSHProxy.LogPublisher] with its state.
+func (o SecurityLogProfileSSHProxy) LogPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "log-publisher")
+}
+
+// LogPublisher follows the link log-publisher. log-publisher.
+func (o SecurityLogProfileSSHProxy) LogPublisher() (SysLogConfigPublisher, error) {
+	return o.LogPublisherLink().Get()
+}
+
+// NonSSHTraffic returns non-ssh-traffic. non-ssh-traffic. Default: disabled.
+func (o SecurityLogProfileSSHProxy) NonSSHTraffic() (bool, error) {
+	return flag(o.node, "non-ssh-traffic")
+}
+
+// SSHTimeout returns ssh-timeout. ssh-timeout. Default: disabled.
+func (o SecurityLogProfileSSHProxy) SSHTimeout() (bool, error) { return flag(o.node, "ssh-timeout") }
+
+// SuccessfulClientSideAuth returns successful-client-side-auth. successful-client-side-auth. Default: disabled.
+func (o SecurityLogProfileSSHProxy) SuccessfulClientSideAuth() (bool, error) {
+	return flag(o.node, "successful-client-side-auth")
+}
+
+// SuccessfulServerSideAuth returns successful-server-side-auth. successful-server-side-auth. Default: disabled.
+func (o SecurityLogProfileSSHProxy) SuccessfulServerSideAuth() (bool, error) {
+	return flag(o.node, "successful-server-side-auth")
+}
+
+// UnsuccessfulClientSideAuth returns unsuccessful-client-side-auth. unsuccessful-client-side-auth. Default: disabled.
+func (o SecurityLogProfileSSHProxy) UnsuccessfulClientSideAuth() (bool, error) {
+	return flag(o.node, "unsuccessful-client-side-auth")
+}
+
+// UnsuccessfulServerSideAuth returns unsuccessful-server-side-auth. unsuccessful-server-side-auth. Default: disabled.
+func (o SecurityLogProfileSSHProxy) UnsuccessfulServerSideAuth() (bool, error) {
+	return flag(o.node, "unsuccessful-server-side-auth")
+}
+
+// PartialClientSideAuth returns partial-client-side-auth. partial-client-side-auth.
+func (o SecurityLogProfileSSHProxy) PartialClientSideAuth() (bool, error) {
+	return flag(o.node, "partial-client-side-auth")
+}
+
+// PartialServerSideAuth returns partial-server-side-auth. partial-server-side-auth.
+func (o SecurityLogProfileSSHProxy) PartialServerSideAuth() (bool, error) {
+	return flag(o.node, "partial-server-side-auth")
+}
+
+// SecurityLogProfileTrafficStatistics is an object of the kind security/log/profile/traffic-statistics.
+//
+// security/log/profile/traffic-statistics.
+//
+// Kind security/log/profile/traffic-statistics. Access: read.
+type SecurityLogProfileTrafficStatistics struct{ node }
+
+// KindSecurityLogProfileTrafficStatistics is the kind of [SecurityLogProfileTrafficStatistics], for a load.
+const KindSecurityLogProfileTrafficStatistics = "security/log/profile/traffic-statistics"
+
+// Kind returns security/log/profile/traffic-statistics.
+func (SecurityLogProfileTrafficStatistics) Kind() string {
+	return KindSecurityLogProfileTrafficStatistics
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityLogProfileTrafficStatistics) Ref() Ref[SecurityLogProfileTrafficStatistics] {
+	return Ref[SecurityLogProfileTrafficStatistics]{o.NativeKey()}
+}
+
+// ActiveFlows returns active-flows. active-flows. Default: disabled.
+func (o SecurityLogProfileTrafficStatistics) ActiveFlows() (bool, error) {
+	return flag(o.node, "active-flows")
+}
+
+// LogPublisherLink returns the link of [SecurityLogProfileTrafficStatistics.LogPublisher] with its state.
+func (o SecurityLogProfileTrafficStatistics) LogPublisherLink() Link[SysLogConfigPublisher] {
+	return linkOf[SysLogConfigPublisher](o.node, "log-publisher")
+}
+
+// LogPublisher follows the link log-publisher. log-publisher.
+func (o SecurityLogProfileTrafficStatistics) LogPublisher() (SysLogConfigPublisher, error) {
+	return o.LogPublisherLink().Get()
+}
+
+// MissedFlows returns missed-flows. missed-flows. Default: disabled.
+func (o SecurityLogProfileTrafficStatistics) MissedFlows() (bool, error) {
+	return flag(o.node, "missed-flows")
+}
+
+// ReapedFlows returns reaped-flows. reaped-flows. Default: disabled.
+func (o SecurityLogProfileTrafficStatistics) ReapedFlows() (bool, error) {
+	return flag(o.node, "reaped-flows")
+}
+
+// Syncookies returns syncookies. syncookies. Default: disabled.
+func (o SecurityLogProfileTrafficStatistics) Syncookies() (bool, error) {
+	return flag(o.node, "syncookies")
+}
+
+// SyncookiesWhitelist returns syncookies-whitelist. syncookies-whitelist. Default: disabled.
+func (o SecurityLogProfileTrafficStatistics) SyncookiesWhitelist() (bool, error) {
+	return flag(o.node, "syncookies-whitelist")
+}
+
+// LogMissedFlows returns log-missed-flows. log-missed-flows.
+func (o SecurityLogProfileTrafficStatistics) LogMissedFlows() (bool, error) {
+	return flag(o.node, "log-missed-flows")
+}
+
+// LogReapedFlows returns log-reaped-flows. log-reaped-flows.
+func (o SecurityLogProfileTrafficStatistics) LogReapedFlows() (bool, error) {
+	return flag(o.node, "log-reaped-flows")
+}
+
+// LogSctiveFlows returns log-sctive-flows. log-sctive-flows.
+func (o SecurityLogProfileTrafficStatistics) LogSctiveFlows() (bool, error) {
+	return flag(o.node, "log-sctive-flows")
+}
+
+// LogSyncookies returns log-syncookies. log-syncookies.
+func (o SecurityLogProfileTrafficStatistics) LogSyncookies() (bool, error) {
+	return flag(o.node, "log-syncookies")
+}
+
+// LogSyncookiesWhitelist returns log-syncookies-whitelist. log-syncookies-whitelist.
+func (o SecurityLogProfileTrafficStatistics) LogSyncookiesWhitelist() (bool, error) {
+	return flag(o.node, "log-syncookies-whitelist")
 }
 
 // SecurityLogProtocolDNSStorageField is an object of the kind security/log/protocol-dns-storage-field.
@@ -8213,6 +21468,86 @@ func (o SecurityNATDestinationTranslation) Type() (SecurityNATDestinationTransla
 	return word[SecurityNATDestinationTranslationType](o.node, "type")
 }
 
+// Addresses returns the parts addresses. addresses.
+func (o SecurityNATDestinationTranslation) Addresses() (Parts[SecurityNATDestinationTranslationAddress], error) {
+	return partsOf[SecurityNATDestinationTranslationAddress](o.node, "addresses")
+}
+
+// Ports returns the parts ports. ports.
+func (o SecurityNATDestinationTranslation) Ports() (Parts[SecurityNATDestinationTranslationPort], error) {
+	return partsOf[SecurityNATDestinationTranslationPort](o.node, "ports")
+}
+
+// SecurityNATDestinationTranslationAddress is an object of the kind security/nat/destination-translation/addresses.
+//
+// security/nat/destination-translation/addresses.
+//
+// Kind security/nat/destination-translation/addresses. Access: read.
+type SecurityNATDestinationTranslationAddress struct{ node }
+
+// KindSecurityNATDestinationTranslationAddress is the kind of [SecurityNATDestinationTranslationAddress], for a load.
+const KindSecurityNATDestinationTranslationAddress = "security/nat/destination-translation/addresses"
+
+// Kind returns security/nat/destination-translation/addresses.
+func (SecurityNATDestinationTranslationAddress) Kind() string {
+	return KindSecurityNATDestinationTranslationAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityNATDestinationTranslationAddress) Ref() Ref[SecurityNATDestinationTranslationAddress] {
+	return Ref[SecurityNATDestinationTranslationAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityNATDestinationTranslationAddress.AppService] with its state.
+func (o SecurityNATDestinationTranslationAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityNATDestinationTranslationAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityNATDestinationTranslationAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityNATDestinationTranslationPort is an object of the kind security/nat/destination-translation/ports.
+//
+// security/nat/destination-translation/ports.
+//
+// Kind security/nat/destination-translation/ports. Access: read.
+type SecurityNATDestinationTranslationPort struct{ node }
+
+// KindSecurityNATDestinationTranslationPort is the kind of [SecurityNATDestinationTranslationPort], for a load.
+const KindSecurityNATDestinationTranslationPort = "security/nat/destination-translation/ports"
+
+// Kind returns security/nat/destination-translation/ports.
+func (SecurityNATDestinationTranslationPort) Kind() string {
+	return KindSecurityNATDestinationTranslationPort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityNATDestinationTranslationPort) Ref() Ref[SecurityNATDestinationTranslationPort] {
+	return Ref[SecurityNATDestinationTranslationPort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityNATDestinationTranslationPort.AppService] with its state.
+func (o SecurityNATDestinationTranslationPort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityNATDestinationTranslationPort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityNATDestinationTranslationPort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
 // SecurityNATPbaDebug is an object of the kind security/nat/pba-debug.
 //
 // security/nat/pba-debug.
@@ -8325,6 +21660,352 @@ func (o SecurityNATPolicyRule) PlaceBefore() (string, error) { return text(o.nod
 
 // Status returns status. status. Default: enabled.
 func (o SecurityNATPolicyRule) Status() (bool, error) { return flag(o.node, "status") }
+
+// Destination returns destination. destination.
+func (o SecurityNATPolicyRule) Destination() (SecurityNATPolicyRuleDestination, error) {
+	return blockOf[SecurityNATPolicyRuleDestination](o.node, "destination")
+}
+
+// Source returns source. source.
+func (o SecurityNATPolicyRule) Source() (SecurityNATPolicyRuleSource, error) {
+	return blockOf[SecurityNATPolicyRuleSource](o.node, "source")
+}
+
+// Translation returns translation. translation.
+func (o SecurityNATPolicyRule) Translation() (SecurityNATPolicyRuleTranslation, error) {
+	return blockOf[SecurityNATPolicyRuleTranslation](o.node, "translation")
+}
+
+// NextHop returns next-hop. next-hop.
+func (o SecurityNATPolicyRule) NextHop() (SecurityNATPolicyRuleNextHop, error) {
+	return blockOf[SecurityNATPolicyRuleNextHop](o.node, "next-hop")
+}
+
+// SecurityNATPolicyRuleDestination is an object of the kind security/nat/policy/rules/destination.
+//
+// security/nat/policy/rules/destination.
+//
+// Kind security/nat/policy/rules/destination. Access: read.
+type SecurityNATPolicyRuleDestination struct{ node }
+
+// KindSecurityNATPolicyRuleDestination is the kind of [SecurityNATPolicyRuleDestination], for a load.
+const KindSecurityNATPolicyRuleDestination = "security/nat/policy/rules/destination"
+
+// Kind returns security/nat/policy/rules/destination.
+func (SecurityNATPolicyRuleDestination) Kind() string { return KindSecurityNATPolicyRuleDestination }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityNATPolicyRuleDestination) Ref() Ref[SecurityNATPolicyRuleDestination] {
+	return Ref[SecurityNATPolicyRuleDestination]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o SecurityNATPolicyRuleDestination) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o SecurityNATPolicyRuleDestination) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// ProxyARP returns proxy-arp. proxy-arp.
+func (o SecurityNATPolicyRuleDestination) ProxyARP() (bool, error) { return flag(o.node, "proxy-arp") }
+
+// RouteAdvertisement returns route-advertisement. route-advertisement.
+func (o SecurityNATPolicyRuleDestination) RouteAdvertisement() (bool, error) {
+	return flag(o.node, "route-advertisement")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o SecurityNATPolicyRuleDestination) Addresses() (Parts[SecurityNATPolicyRuleDestinationAddress], error) {
+	return partsOf[SecurityNATPolicyRuleDestinationAddress](o.node, "addresses")
+}
+
+// Ports returns the parts ports. ports.
+func (o SecurityNATPolicyRuleDestination) Ports() (Parts[SecurityNATPolicyRuleDestinationPort], error) {
+	return partsOf[SecurityNATPolicyRuleDestinationPort](o.node, "ports")
+}
+
+// SecurityNATPolicyRuleDestinationAddress is an object of the kind security/nat/policy/rules/destination/addresses.
+//
+// security/nat/policy/rules/destination/addresses.
+//
+// Kind security/nat/policy/rules/destination/addresses. Access: read.
+type SecurityNATPolicyRuleDestinationAddress struct{ node }
+
+// KindSecurityNATPolicyRuleDestinationAddress is the kind of [SecurityNATPolicyRuleDestinationAddress], for a load.
+const KindSecurityNATPolicyRuleDestinationAddress = "security/nat/policy/rules/destination/addresses"
+
+// Kind returns security/nat/policy/rules/destination/addresses.
+func (SecurityNATPolicyRuleDestinationAddress) Kind() string {
+	return KindSecurityNATPolicyRuleDestinationAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityNATPolicyRuleDestinationAddress) Ref() Ref[SecurityNATPolicyRuleDestinationAddress] {
+	return Ref[SecurityNATPolicyRuleDestinationAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityNATPolicyRuleDestinationAddress.AppService] with its state.
+func (o SecurityNATPolicyRuleDestinationAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityNATPolicyRuleDestinationAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityNATPolicyRuleDestinationAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityNATPolicyRuleDestinationPort is an object of the kind security/nat/policy/rules/destination/ports.
+//
+// security/nat/policy/rules/destination/ports.
+//
+// Kind security/nat/policy/rules/destination/ports. Access: read.
+type SecurityNATPolicyRuleDestinationPort struct{ node }
+
+// KindSecurityNATPolicyRuleDestinationPort is the kind of [SecurityNATPolicyRuleDestinationPort], for a load.
+const KindSecurityNATPolicyRuleDestinationPort = "security/nat/policy/rules/destination/ports"
+
+// Kind returns security/nat/policy/rules/destination/ports.
+func (SecurityNATPolicyRuleDestinationPort) Kind() string {
+	return KindSecurityNATPolicyRuleDestinationPort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityNATPolicyRuleDestinationPort) Ref() Ref[SecurityNATPolicyRuleDestinationPort] {
+	return Ref[SecurityNATPolicyRuleDestinationPort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityNATPolicyRuleDestinationPort.AppService] with its state.
+func (o SecurityNATPolicyRuleDestinationPort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityNATPolicyRuleDestinationPort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityNATPolicyRuleDestinationPort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityNATPolicyRuleNextHopType is a word of the method Type of [SecurityNATPolicyRuleNextHop]. A device of a later version
+// can give another word.
+type SecurityNATPolicyRuleNextHopType string
+
+// The words that the catalogue has.
+const (
+	SecurityNATPolicyRuleNextHopTypeDefault SecurityNATPolicyRuleNextHopType = "default"
+	SecurityNATPolicyRuleNextHopTypePool    SecurityNATPolicyRuleNextHopType = "pool"
+	SecurityNATPolicyRuleNextHopTypeGateway SecurityNATPolicyRuleNextHopType = "gateway"
+	SecurityNATPolicyRuleNextHopTypeVLAN    SecurityNATPolicyRuleNextHopType = "vlan"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityNATPolicyRuleNextHopType) Known() bool {
+	switch word {
+	case SecurityNATPolicyRuleNextHopTypeDefault, SecurityNATPolicyRuleNextHopTypePool, SecurityNATPolicyRuleNextHopTypeGateway, SecurityNATPolicyRuleNextHopTypeVLAN:
+		return true
+	}
+	return false
+}
+
+// SecurityNATPolicyRuleNextHop is an object of the kind security/nat/policy/rules/next-hop.
+//
+// security/nat/policy/rules/next-hop.
+//
+// Kind security/nat/policy/rules/next-hop. Access: read.
+type SecurityNATPolicyRuleNextHop struct{ node }
+
+// KindSecurityNATPolicyRuleNextHop is the kind of [SecurityNATPolicyRuleNextHop], for a load.
+const KindSecurityNATPolicyRuleNextHop = "security/nat/policy/rules/next-hop"
+
+// Kind returns security/nat/policy/rules/next-hop.
+func (SecurityNATPolicyRuleNextHop) Kind() string { return KindSecurityNATPolicyRuleNextHop }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityNATPolicyRuleNextHop) Ref() Ref[SecurityNATPolicyRuleNextHop] {
+	return Ref[SecurityNATPolicyRuleNextHop]{o.NativeKey()}
+}
+
+// Gw returns gw. gw.
+func (o SecurityNATPolicyRuleNextHop) Gw() (model.Address, error) { return address(o.node, "gw") }
+
+// PoolLink returns the link of [SecurityNATPolicyRuleNextHop.Pool] with its state.
+func (o SecurityNATPolicyRuleNextHop) PoolLink() Link[LTMPool] {
+	return linkOf[LTMPool](o.node, "pool")
+}
+
+// Pool follows the link pool. pool.
+func (o SecurityNATPolicyRuleNextHop) Pool() (LTMPool, error) { return o.PoolLink().Get() }
+
+// Type returns type. type.
+func (o SecurityNATPolicyRuleNextHop) Type() (SecurityNATPolicyRuleNextHopType, error) {
+	return word[SecurityNATPolicyRuleNextHopType](o.node, "type")
+}
+
+// VLANLink returns the link of [SecurityNATPolicyRuleNextHop.VLAN] with its state.
+func (o SecurityNATPolicyRuleNextHop) VLANLink() Link[Object] { return linkOf[Object](o.node, "vlan") }
+
+// VLAN follows the link vlan. vlan.
+func (o SecurityNATPolicyRuleNextHop) VLAN() (Object, error) { return o.VLANLink().Get() }
+
+// SecurityNATPolicyRuleSource is an object of the kind security/nat/policy/rules/source.
+//
+// security/nat/policy/rules/source.
+//
+// Kind security/nat/policy/rules/source. Access: read.
+type SecurityNATPolicyRuleSource struct{ node }
+
+// KindSecurityNATPolicyRuleSource is the kind of [SecurityNATPolicyRuleSource], for a load.
+const KindSecurityNATPolicyRuleSource = "security/nat/policy/rules/source"
+
+// Kind returns security/nat/policy/rules/source.
+func (SecurityNATPolicyRuleSource) Kind() string { return KindSecurityNATPolicyRuleSource }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityNATPolicyRuleSource) Ref() Ref[SecurityNATPolicyRuleSource] {
+	return Ref[SecurityNATPolicyRuleSource]{o.NativeKey()}
+}
+
+// AddressLists follows the links address-lists. address-lists.
+func (o SecurityNATPolicyRuleSource) AddressLists() Links[Object] {
+	return linksOf[Object](o.node, "address-lists", "")
+}
+
+// PortLists follows the links port-lists. port-lists.
+func (o SecurityNATPolicyRuleSource) PortLists() Links[Object] {
+	return linksOf[Object](o.node, "port-lists", "")
+}
+
+// VLANs follows the links vlans. vlans.
+func (o SecurityNATPolicyRuleSource) VLANs() Links[Object] {
+	return linksOf[Object](o.node, "vlans", "")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o SecurityNATPolicyRuleSource) Addresses() (Parts[SecurityNATPolicyRuleSourceAddress], error) {
+	return partsOf[SecurityNATPolicyRuleSourceAddress](o.node, "addresses")
+}
+
+// Ports returns the parts ports. ports.
+func (o SecurityNATPolicyRuleSource) Ports() (Parts[SecurityNATPolicyRuleSourcePort], error) {
+	return partsOf[SecurityNATPolicyRuleSourcePort](o.node, "ports")
+}
+
+// SecurityNATPolicyRuleSourceAddress is an object of the kind security/nat/policy/rules/source/addresses.
+//
+// security/nat/policy/rules/source/addresses.
+//
+// Kind security/nat/policy/rules/source/addresses. Access: read.
+type SecurityNATPolicyRuleSourceAddress struct{ node }
+
+// KindSecurityNATPolicyRuleSourceAddress is the kind of [SecurityNATPolicyRuleSourceAddress], for a load.
+const KindSecurityNATPolicyRuleSourceAddress = "security/nat/policy/rules/source/addresses"
+
+// Kind returns security/nat/policy/rules/source/addresses.
+func (SecurityNATPolicyRuleSourceAddress) Kind() string {
+	return KindSecurityNATPolicyRuleSourceAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityNATPolicyRuleSourceAddress) Ref() Ref[SecurityNATPolicyRuleSourceAddress] {
+	return Ref[SecurityNATPolicyRuleSourceAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityNATPolicyRuleSourceAddress.AppService] with its state.
+func (o SecurityNATPolicyRuleSourceAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityNATPolicyRuleSourceAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityNATPolicyRuleSourceAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityNATPolicyRuleSourcePort is an object of the kind security/nat/policy/rules/source/ports.
+//
+// security/nat/policy/rules/source/ports.
+//
+// Kind security/nat/policy/rules/source/ports. Access: read.
+type SecurityNATPolicyRuleSourcePort struct{ node }
+
+// KindSecurityNATPolicyRuleSourcePort is the kind of [SecurityNATPolicyRuleSourcePort], for a load.
+const KindSecurityNATPolicyRuleSourcePort = "security/nat/policy/rules/source/ports"
+
+// Kind returns security/nat/policy/rules/source/ports.
+func (SecurityNATPolicyRuleSourcePort) Kind() string { return KindSecurityNATPolicyRuleSourcePort }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityNATPolicyRuleSourcePort) Ref() Ref[SecurityNATPolicyRuleSourcePort] {
+	return Ref[SecurityNATPolicyRuleSourcePort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityNATPolicyRuleSourcePort.AppService] with its state.
+func (o SecurityNATPolicyRuleSourcePort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityNATPolicyRuleSourcePort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityNATPolicyRuleSourcePort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityNATPolicyRuleTranslation is an object of the kind security/nat/policy/rules/translation.
+//
+// security/nat/policy/rules/translation.
+//
+// Kind security/nat/policy/rules/translation. Access: read.
+type SecurityNATPolicyRuleTranslation struct{ node }
+
+// KindSecurityNATPolicyRuleTranslation is the kind of [SecurityNATPolicyRuleTranslation], for a load.
+const KindSecurityNATPolicyRuleTranslation = "security/nat/policy/rules/translation"
+
+// Kind returns security/nat/policy/rules/translation.
+func (SecurityNATPolicyRuleTranslation) Kind() string { return KindSecurityNATPolicyRuleTranslation }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityNATPolicyRuleTranslation) Ref() Ref[SecurityNATPolicyRuleTranslation] {
+	return Ref[SecurityNATPolicyRuleTranslation]{o.NativeKey()}
+}
+
+// DestinationLink returns the link of [SecurityNATPolicyRuleTranslation.Destination] with its state.
+func (o SecurityNATPolicyRuleTranslation) DestinationLink() Link[SecurityNATDestinationTranslation] {
+	return linkOf[SecurityNATDestinationTranslation](o.node, "destination")
+}
+
+// Destination follows the link destination. destination.
+func (o SecurityNATPolicyRuleTranslation) Destination() (SecurityNATDestinationTranslation, error) {
+	return o.DestinationLink().Get()
+}
+
+// SourceLink returns the link of [SecurityNATPolicyRuleTranslation.Source] with its state.
+func (o SecurityNATPolicyRuleTranslation) SourceLink() Link[SecurityNATSourceTranslation] {
+	return linkOf[SecurityNATSourceTranslation](o.node, "source")
+}
+
+// Source returns source. source.
+func (o SecurityNATPolicyRuleTranslation) Source() (LinkOrWord[SecurityNATSourceTranslation], error) {
+	return linkOrWord[SecurityNATSourceTranslation](o.node, "source")
+}
 
 // SecurityNATSourceTranslationInboundMode is a word of the method InboundMode of [SecurityNATSourceTranslation]. A device of a later version
 // can give another word.
@@ -8505,6 +22186,278 @@ func (o SecurityNATSourceTranslation) NATStatsProfile() (LTMProfileNATStats, err
 // ProxyARP returns proxy-arp. proxy-arp.
 func (o SecurityNATSourceTranslation) ProxyARP() (bool, error) { return flag(o.node, "proxy-arp") }
 
+// Mapping returns mapping. mapping.
+func (o SecurityNATSourceTranslation) Mapping() (SecurityNATSourceTranslationMapping, error) {
+	return blockOf[SecurityNATSourceTranslationMapping](o.node, "mapping")
+}
+
+// Pcp returns pcp. pcp.
+func (o SecurityNATSourceTranslation) Pcp() (SecurityNATSourceTranslationPcp, error) {
+	return blockOf[SecurityNATSourceTranslationPcp](o.node, "pcp")
+}
+
+// PortBlockAllocation returns port-block-allocation. port-block-allocation.
+func (o SecurityNATSourceTranslation) PortBlockAllocation() (SecurityNATSourceTranslationPortBlockAllocation, error) {
+	return blockOf[SecurityNATSourceTranslationPortBlockAllocation](o.node, "port-block-allocation")
+}
+
+// Addresses returns the parts addresses. addresses.
+func (o SecurityNATSourceTranslation) Addresses() (Parts[SecurityNATSourceTranslationAddress], error) {
+	return partsOf[SecurityNATSourceTranslationAddress](o.node, "addresses")
+}
+
+// BackupAddresses returns the parts backup-addresses. backup-addresses.
+func (o SecurityNATSourceTranslation) BackupAddresses() (Parts[SecurityNATSourceTranslationBackupAddress], error) {
+	return partsOf[SecurityNATSourceTranslationBackupAddress](o.node, "backup-addresses")
+}
+
+// Ports returns the parts ports. ports.
+func (o SecurityNATSourceTranslation) Ports() (Parts[SecurityNATSourceTranslationPort], error) {
+	return partsOf[SecurityNATSourceTranslationPort](o.node, "ports")
+}
+
+// SecurityNATSourceTranslationAddress is an object of the kind security/nat/source-translation/addresses.
+//
+// security/nat/source-translation/addresses.
+//
+// Kind security/nat/source-translation/addresses. Access: read.
+type SecurityNATSourceTranslationAddress struct{ node }
+
+// KindSecurityNATSourceTranslationAddress is the kind of [SecurityNATSourceTranslationAddress], for a load.
+const KindSecurityNATSourceTranslationAddress = "security/nat/source-translation/addresses"
+
+// Kind returns security/nat/source-translation/addresses.
+func (SecurityNATSourceTranslationAddress) Kind() string {
+	return KindSecurityNATSourceTranslationAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityNATSourceTranslationAddress) Ref() Ref[SecurityNATSourceTranslationAddress] {
+	return Ref[SecurityNATSourceTranslationAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityNATSourceTranslationAddress.AppService] with its state.
+func (o SecurityNATSourceTranslationAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityNATSourceTranslationAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityNATSourceTranslationAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityNATSourceTranslationBackupAddress is an object of the kind security/nat/source-translation/backup-addresses.
+//
+// security/nat/source-translation/backup-addresses.
+//
+// Kind security/nat/source-translation/backup-addresses. Access: read.
+type SecurityNATSourceTranslationBackupAddress struct{ node }
+
+// KindSecurityNATSourceTranslationBackupAddress is the kind of [SecurityNATSourceTranslationBackupAddress], for a load.
+const KindSecurityNATSourceTranslationBackupAddress = "security/nat/source-translation/backup-addresses"
+
+// Kind returns security/nat/source-translation/backup-addresses.
+func (SecurityNATSourceTranslationBackupAddress) Kind() string {
+	return KindSecurityNATSourceTranslationBackupAddress
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityNATSourceTranslationBackupAddress) Ref() Ref[SecurityNATSourceTranslationBackupAddress] {
+	return Ref[SecurityNATSourceTranslationBackupAddress]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityNATSourceTranslationBackupAddress.AppService] with its state.
+func (o SecurityNATSourceTranslationBackupAddress) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityNATSourceTranslationBackupAddress) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityNATSourceTranslationBackupAddress) Description() (string, error) {
+	return text(o.node, "description")
+}
+
+// SecurityNATSourceTranslationMappingMode is a word of the method Mode of [SecurityNATSourceTranslationMapping]. A device of a later version
+// can give another word.
+type SecurityNATSourceTranslationMappingMode string
+
+// The words that the catalogue has.
+const (
+	SecurityNATSourceTranslationMappingModeAddressPoolingPaired       SecurityNATSourceTranslationMappingMode = "address-pooling-paired"
+	SecurityNATSourceTranslationMappingModeEndpointIndependentMapping SecurityNATSourceTranslationMappingMode = "endpoint-independent-mapping"
+	SecurityNATSourceTranslationMappingModeNone                       SecurityNATSourceTranslationMappingMode = "none"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityNATSourceTranslationMappingMode) Known() bool {
+	switch word {
+	case SecurityNATSourceTranslationMappingModeAddressPoolingPaired, SecurityNATSourceTranslationMappingModeEndpointIndependentMapping, SecurityNATSourceTranslationMappingModeNone:
+		return true
+	}
+	return false
+}
+
+// SecurityNATSourceTranslationMapping is an object of the kind security/nat/source-translation/mapping.
+//
+// security/nat/source-translation/mapping.
+//
+// Kind security/nat/source-translation/mapping. Access: read.
+type SecurityNATSourceTranslationMapping struct{ node }
+
+// KindSecurityNATSourceTranslationMapping is the kind of [SecurityNATSourceTranslationMapping], for a load.
+const KindSecurityNATSourceTranslationMapping = "security/nat/source-translation/mapping"
+
+// Kind returns security/nat/source-translation/mapping.
+func (SecurityNATSourceTranslationMapping) Kind() string {
+	return KindSecurityNATSourceTranslationMapping
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityNATSourceTranslationMapping) Ref() Ref[SecurityNATSourceTranslationMapping] {
+	return Ref[SecurityNATSourceTranslationMapping]{o.NativeKey()}
+}
+
+// Mode returns mode. mode. Default: address-pooling-paired.
+func (o SecurityNATSourceTranslationMapping) Mode() (SecurityNATSourceTranslationMappingMode, error) {
+	return word[SecurityNATSourceTranslationMappingMode](o.node, "mode")
+}
+
+// Timeout returns timeout. timeout. Default: 300.
+func (o SecurityNATSourceTranslationMapping) Timeout() (int64, error) {
+	return integer(o.node, "timeout")
+}
+
+// SecurityNATSourceTranslationPcp is an object of the kind security/nat/source-translation/pcp.
+//
+// security/nat/source-translation/pcp.
+//
+// Kind security/nat/source-translation/pcp. Access: read.
+type SecurityNATSourceTranslationPcp struct{ node }
+
+// KindSecurityNATSourceTranslationPcp is the kind of [SecurityNATSourceTranslationPcp], for a load.
+const KindSecurityNATSourceTranslationPcp = "security/nat/source-translation/pcp"
+
+// Kind returns security/nat/source-translation/pcp.
+func (SecurityNATSourceTranslationPcp) Kind() string { return KindSecurityNATSourceTranslationPcp }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityNATSourceTranslationPcp) Ref() Ref[SecurityNATSourceTranslationPcp] {
+	return Ref[SecurityNATSourceTranslationPcp]{o.NativeKey()}
+}
+
+// Dslite returns dslite. dslite.
+func (o SecurityNATSourceTranslationPcp) Dslite() (string, error) { return text(o.node, "dslite") }
+
+// ProfileLink returns the link of [SecurityNATSourceTranslationPcp.Profile] with its state.
+func (o SecurityNATSourceTranslationPcp) ProfileLink() Link[LTMProfilePcp] {
+	return linkOf[LTMProfilePcp](o.node, "profile")
+}
+
+// Profile follows the link profile. profile.
+func (o SecurityNATSourceTranslationPcp) Profile() (LTMProfilePcp, error) {
+	return o.ProfileLink().Get()
+}
+
+// SelfipLink returns the link of [SecurityNATSourceTranslationPcp.Selfip] with its state.
+func (o SecurityNATSourceTranslationPcp) SelfipLink() Link[NetSelf] {
+	return linkOf[NetSelf](o.node, "selfip")
+}
+
+// Selfip follows the link selfip. selfip.
+func (o SecurityNATSourceTranslationPcp) Selfip() (NetSelf, error) { return o.SelfipLink().Get() }
+
+// SecurityNATSourceTranslationPortBlockAllocation is an object of the kind security/nat/source-translation/port-block-allocation.
+//
+// security/nat/source-translation/port-block-allocation.
+//
+// Kind security/nat/source-translation/port-block-allocation. Access: read.
+type SecurityNATSourceTranslationPortBlockAllocation struct{ node }
+
+// KindSecurityNATSourceTranslationPortBlockAllocation is the kind of [SecurityNATSourceTranslationPortBlockAllocation], for a load.
+const KindSecurityNATSourceTranslationPortBlockAllocation = "security/nat/source-translation/port-block-allocation"
+
+// Kind returns security/nat/source-translation/port-block-allocation.
+func (SecurityNATSourceTranslationPortBlockAllocation) Kind() string {
+	return KindSecurityNATSourceTranslationPortBlockAllocation
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityNATSourceTranslationPortBlockAllocation) Ref() Ref[SecurityNATSourceTranslationPortBlockAllocation] {
+	return Ref[SecurityNATSourceTranslationPortBlockAllocation]{o.NativeKey()}
+}
+
+// BlockIdleTimeout returns block-idle-timeout. block-idle-timeout. Default: 3600.
+func (o SecurityNATSourceTranslationPortBlockAllocation) BlockIdleTimeout() (int64, error) {
+	return integer(o.node, "block-idle-timeout")
+}
+
+// BlockLifetime returns block-lifetime. block-lifetime. Default: 0.
+func (o SecurityNATSourceTranslationPortBlockAllocation) BlockLifetime() (int64, error) {
+	return integer(o.node, "block-lifetime")
+}
+
+// BlockSize returns block-size. block-size. Default: 64.
+func (o SecurityNATSourceTranslationPortBlockAllocation) BlockSize() (int64, error) {
+	return integer(o.node, "block-size")
+}
+
+// ClientBlockLimit returns client-block-limit. client-block-limit. Default: 1.
+func (o SecurityNATSourceTranslationPortBlockAllocation) ClientBlockLimit() (int64, error) {
+	return integer(o.node, "client-block-limit")
+}
+
+// ZombieTimeout returns zombie-timeout. zombie-timeout. Default: 0.
+func (o SecurityNATSourceTranslationPortBlockAllocation) ZombieTimeout() (int64, error) {
+	return integer(o.node, "zombie-timeout")
+}
+
+// PeriodicRefreshLog returns periodic-refresh-log. periodic-refresh-log.
+func (o SecurityNATSourceTranslationPortBlockAllocation) PeriodicRefreshLog() (int64, error) {
+	return integer(o.node, "periodic-refresh-log")
+}
+
+// SecurityNATSourceTranslationPort is an object of the kind security/nat/source-translation/ports.
+//
+// security/nat/source-translation/ports.
+//
+// Kind security/nat/source-translation/ports. Access: read.
+type SecurityNATSourceTranslationPort struct{ node }
+
+// KindSecurityNATSourceTranslationPort is the kind of [SecurityNATSourceTranslationPort], for a load.
+const KindSecurityNATSourceTranslationPort = "security/nat/source-translation/ports"
+
+// Kind returns security/nat/source-translation/ports.
+func (SecurityNATSourceTranslationPort) Kind() string { return KindSecurityNATSourceTranslationPort }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityNATSourceTranslationPort) Ref() Ref[SecurityNATSourceTranslationPort] {
+	return Ref[SecurityNATSourceTranslationPort]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecurityNATSourceTranslationPort.AppService] with its state.
+func (o SecurityNATSourceTranslationPort) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityNATSourceTranslationPort) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Description returns description. description.
+func (o SecurityNATSourceTranslationPort) Description() (string, error) {
+	return text(o.node, "description")
+}
+
 // SecurityPacketFilterDefaultRules is an object of the kind security/packet-filter/default-rules.
 //
 // security/packet-filter/default-rules.
@@ -8611,6 +22564,36 @@ func (o SecurityPacketFilterPolicyRule) Log() (bool, error) { return flag(o.node
 
 // Status returns status. status.
 func (o SecurityPacketFilterPolicyRule) Status() (bool, error) { return flag(o.node, "status") }
+
+// Ipv6ExtensionHeaders returns the parts ipv6-extension-headers. ipv6-extension-headers.
+func (o SecurityPacketFilterPolicyRule) Ipv6ExtensionHeaders() (Parts[SecurityPacketFilterPolicyRuleIpv6ExtensionHeader], error) {
+	return partsOf[SecurityPacketFilterPolicyRuleIpv6ExtensionHeader](o.node, "ipv6-extension-headers")
+}
+
+// SecurityPacketFilterPolicyRuleIpv6ExtensionHeader is an object of the kind security/packet-filter/policy/rules/ipv6-extension-headers.
+//
+// security/packet-filter/policy/rules/ipv6-extension-headers.
+//
+// Kind security/packet-filter/policy/rules/ipv6-extension-headers. Access: read.
+type SecurityPacketFilterPolicyRuleIpv6ExtensionHeader struct{ node }
+
+// KindSecurityPacketFilterPolicyRuleIpv6ExtensionHeader is the kind of [SecurityPacketFilterPolicyRuleIpv6ExtensionHeader], for a load.
+const KindSecurityPacketFilterPolicyRuleIpv6ExtensionHeader = "security/packet-filter/policy/rules/ipv6-extension-headers"
+
+// Kind returns security/packet-filter/policy/rules/ipv6-extension-headers.
+func (SecurityPacketFilterPolicyRuleIpv6ExtensionHeader) Kind() string {
+	return KindSecurityPacketFilterPolicyRuleIpv6ExtensionHeader
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityPacketFilterPolicyRuleIpv6ExtensionHeader) Ref() Ref[SecurityPacketFilterPolicyRuleIpv6ExtensionHeader] {
+	return Ref[SecurityPacketFilterPolicyRuleIpv6ExtensionHeader]{o.NativeKey()}
+}
+
+// Values returns values. values.
+func (o SecurityPacketFilterPolicyRuleIpv6ExtensionHeader) Values() ([]string, error) {
+	return list(o.node, "values", asWord[string])
+}
 
 // SecurityPacketFilterRuleStat is an object of the kind security/packet-filter/rule-stat.
 //
@@ -8732,7 +22715,7 @@ func (o SecurityPresentationTmuiProfileDetails) Ref() Ref[SecurityPresentationTm
 //
 // security/presentation/tmui/profile-list.
 //
-// Kind security/presentation/tmui/profile-list. Access: refer.
+// Kind security/presentation/tmui/profile-list. Access: read.
 type SecurityPresentationTmuiProfileList struct{ node }
 
 // KindSecurityPresentationTmuiProfileList is the kind of [SecurityPresentationTmuiProfileList], for a load.
@@ -8746,6 +22729,156 @@ func (SecurityPresentationTmuiProfileList) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityPresentationTmuiProfileList) Ref() Ref[SecurityPresentationTmuiProfileList] {
 	return Ref[SecurityPresentationTmuiProfileList]{o.NativeKey()}
+}
+
+// CustomSignature returns custom-signature. custom-signature.
+func (o SecurityPresentationTmuiProfileList) CustomSignature() (SecurityPresentationTmuiProfileListCustomSignature, error) {
+	return blockOf[SecurityPresentationTmuiProfileListCustomSignature](o.node, "custom-signature")
+}
+
+// Profile returns profile. profile.
+func (o SecurityPresentationTmuiProfileList) Profile() (SecurityPresentationTmuiProfileListProfile, error) {
+	return blockOf[SecurityPresentationTmuiProfileListProfile](o.node, "profile")
+}
+
+// User returns user. user.
+func (o SecurityPresentationTmuiProfileList) User() (SecurityPresentationTmuiProfileListUser, error) {
+	return blockOf[SecurityPresentationTmuiProfileListUser](o.node, "user")
+}
+
+// SecurityPresentationTmuiProfileListCustomSignature is an object of the kind security/presentation/tmui/profile-list/custom-signature.
+//
+// security/presentation/tmui/profile-list/custom-signature.
+//
+// Kind security/presentation/tmui/profile-list/custom-signature. Access: read.
+type SecurityPresentationTmuiProfileListCustomSignature struct{ node }
+
+// KindSecurityPresentationTmuiProfileListCustomSignature is the kind of [SecurityPresentationTmuiProfileListCustomSignature], for a load.
+const KindSecurityPresentationTmuiProfileListCustomSignature = "security/presentation/tmui/profile-list/custom-signature"
+
+// Kind returns security/presentation/tmui/profile-list/custom-signature.
+func (SecurityPresentationTmuiProfileListCustomSignature) Kind() string {
+	return KindSecurityPresentationTmuiProfileListCustomSignature
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityPresentationTmuiProfileListCustomSignature) Ref() Ref[SecurityPresentationTmuiProfileListCustomSignature] {
+	return Ref[SecurityPresentationTmuiProfileListCustomSignature]{o.NativeKey()}
+}
+
+// DNS returns dns. dns.
+func (o SecurityPresentationTmuiProfileListCustomSignature) DNS() (string, error) {
+	return text(o.node, "dns")
+}
+
+// Network returns network. network.
+func (o SecurityPresentationTmuiProfileListCustomSignature) Network() (string, error) {
+	return text(o.node, "network")
+}
+
+// SecurityPresentationTmuiProfileListProfile is an object of the kind security/presentation/tmui/profile-list/profile.
+//
+// security/presentation/tmui/profile-list/profile.
+//
+// Kind security/presentation/tmui/profile-list/profile. Access: read.
+type SecurityPresentationTmuiProfileListProfile struct{ node }
+
+// KindSecurityPresentationTmuiProfileListProfile is the kind of [SecurityPresentationTmuiProfileListProfile], for a load.
+const KindSecurityPresentationTmuiProfileListProfile = "security/presentation/tmui/profile-list/profile"
+
+// Kind returns security/presentation/tmui/profile-list/profile.
+func (SecurityPresentationTmuiProfileListProfile) Kind() string {
+	return KindSecurityPresentationTmuiProfileListProfile
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityPresentationTmuiProfileListProfile) Ref() Ref[SecurityPresentationTmuiProfileListProfile] {
+	return Ref[SecurityPresentationTmuiProfileListProfile]{o.NativeKey()}
+}
+
+// ApplicationSecurity returns application-security. application-security.
+func (o SecurityPresentationTmuiProfileListProfile) ApplicationSecurity() (string, error) {
+	return text(o.node, "application-security")
+}
+
+// ApplicationSecurityAcceleration returns application-security-acceleration. application-security-acceleration.
+func (o SecurityPresentationTmuiProfileListProfile) ApplicationSecurityAcceleration() (string, error) {
+	return text(o.node, "application-security-acceleration")
+}
+
+// ApplicationSecurityBehavioral returns application-security-behavioral. application-security-behavioral.
+func (o SecurityPresentationTmuiProfileListProfile) ApplicationSecurityBehavioral() (string, error) {
+	return text(o.node, "application-security-behavioral")
+}
+
+// ApplicationSecurityVolumetric returns application-security-volumetric. application-security-volumetric.
+func (o SecurityPresentationTmuiProfileListProfile) ApplicationSecurityVolumetric() (string, error) {
+	return text(o.node, "application-security-volumetric")
+}
+
+// ThresholdSensitivity returns threshold-sensitivity. threshold-sensitivity.
+func (o SecurityPresentationTmuiProfileListProfile) ThresholdSensitivity() (string, error) {
+	return text(o.node, "threshold-sensitivity")
+}
+
+// TmNameLink returns the link of [SecurityPresentationTmuiProfileListProfile.TmName] with its state.
+func (o SecurityPresentationTmuiProfileListProfile) TmNameLink() Link[SecurityDosProfile] {
+	return linkOf[SecurityDosProfile](o.node, "tm-name")
+}
+
+// TmName follows the link tm-name. tm-name.
+func (o SecurityPresentationTmuiProfileListProfile) TmName() (SecurityDosProfile, error) {
+	return o.TmNameLink().Get()
+}
+
+// SecurityPresentationTmuiProfileListUser is an object of the kind security/presentation/tmui/profile-list/user.
+//
+// security/presentation/tmui/profile-list/user.
+//
+// Kind security/presentation/tmui/profile-list/user. Access: read.
+type SecurityPresentationTmuiProfileListUser struct{ node }
+
+// KindSecurityPresentationTmuiProfileListUser is the kind of [SecurityPresentationTmuiProfileListUser], for a load.
+const KindSecurityPresentationTmuiProfileListUser = "security/presentation/tmui/profile-list/user"
+
+// Kind returns security/presentation/tmui/profile-list/user.
+func (SecurityPresentationTmuiProfileListUser) Kind() string {
+	return KindSecurityPresentationTmuiProfileListUser
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityPresentationTmuiProfileListUser) Ref() Ref[SecurityPresentationTmuiProfileListUser] {
+	return Ref[SecurityPresentationTmuiProfileListUser]{o.NativeKey()}
+}
+
+// CreationTime returns creation-time. creation-time. Unit: seconds since 1970. The device sets it.
+func (o SecurityPresentationTmuiProfileListUser) CreationTime() (time.Time, error) {
+	return moment(o.node, "creation-time")
+}
+
+// CreationUserLink returns the link of [SecurityPresentationTmuiProfileListUser.CreationUser] with its state.
+func (o SecurityPresentationTmuiProfileListUser) CreationUserLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "creation-user")
+}
+
+// CreationUser follows the link creation-user. creation-user. The device sets it.
+func (o SecurityPresentationTmuiProfileListUser) CreationUser() (AuthUser, error) {
+	return o.CreationUserLink().Get()
+}
+
+// ModifyTime returns modify-time. modify-time. Unit: seconds since 1970. The device sets it.
+func (o SecurityPresentationTmuiProfileListUser) ModifyTime() (time.Time, error) {
+	return moment(o.node, "modify-time")
+}
+
+// ModifyUserLink returns the link of [SecurityPresentationTmuiProfileListUser.ModifyUser] with its state.
+func (o SecurityPresentationTmuiProfileListUser) ModifyUserLink() Link[AuthUser] {
+	return linkOf[AuthUser](o.node, "modify-user")
+}
+
+// ModifyUser follows the link modify-user. modify-user. The device sets it.
+func (o SecurityPresentationTmuiProfileListUser) ModifyUser() (AuthUser, error) {
+	return o.ModifyUserLink().Get()
 }
 
 // SecurityPresentationTmuiSignatureDetails is an object of the kind security/presentation/tmui/signature-details.
@@ -8812,7 +22945,7 @@ func (o SecurityPresentationTmuiVirtualDetails) Ref() Ref[SecurityPresentationTm
 //
 // security/presentation/tmui/virtual-list.
 //
-// Kind security/presentation/tmui/virtual-list. Access: refer.
+// Kind security/presentation/tmui/virtual-list. Access: read.
 type SecurityPresentationTmuiVirtualList struct{ node }
 
 // KindSecurityPresentationTmuiVirtualList is the kind of [SecurityPresentationTmuiVirtualList], for a load.
@@ -8826,6 +22959,211 @@ func (SecurityPresentationTmuiVirtualList) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityPresentationTmuiVirtualList) Ref() Ref[SecurityPresentationTmuiVirtualList] {
 	return Ref[SecurityPresentationTmuiVirtualList]{o.NativeKey()}
+}
+
+// BotProfile returns bot-profile. bot-profile.
+func (o SecurityPresentationTmuiVirtualList) BotProfile() (SecurityPresentationTmuiVirtualListBotProfile, error) {
+	return blockOf[SecurityPresentationTmuiVirtualListBotProfile](o.node, "bot-profile")
+}
+
+// Server returns server. server.
+func (o SecurityPresentationTmuiVirtualList) Server() (SecurityPresentationTmuiVirtualListServer, error) {
+	return blockOf[SecurityPresentationTmuiVirtualListServer](o.node, "server")
+}
+
+// SecurityPresentationTmuiVirtualListBotProfile is an object of the kind security/presentation/tmui/virtual-list/bot-profile.
+//
+// security/presentation/tmui/virtual-list/bot-profile.
+//
+// Kind security/presentation/tmui/virtual-list/bot-profile. Access: read.
+type SecurityPresentationTmuiVirtualListBotProfile struct{ node }
+
+// KindSecurityPresentationTmuiVirtualListBotProfile is the kind of [SecurityPresentationTmuiVirtualListBotProfile], for a load.
+const KindSecurityPresentationTmuiVirtualListBotProfile = "security/presentation/tmui/virtual-list/bot-profile"
+
+// Kind returns security/presentation/tmui/virtual-list/bot-profile.
+func (SecurityPresentationTmuiVirtualListBotProfile) Kind() string {
+	return KindSecurityPresentationTmuiVirtualListBotProfile
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityPresentationTmuiVirtualListBotProfile) Ref() Ref[SecurityPresentationTmuiVirtualListBotProfile] {
+	return Ref[SecurityPresentationTmuiVirtualListBotProfile]{o.NativeKey()}
+}
+
+// TmNameLink returns the link of [SecurityPresentationTmuiVirtualListBotProfile.TmName] with its state.
+func (o SecurityPresentationTmuiVirtualListBotProfile) TmNameLink() Link[SecurityBotDefenseASMProfile] {
+	return linkOf[SecurityBotDefenseASMProfile](o.node, "tm-name")
+}
+
+// TmName follows the link tm-name. tm-name.
+func (o SecurityPresentationTmuiVirtualListBotProfile) TmName() (SecurityBotDefenseASMProfile, error) {
+	return o.TmNameLink().Get()
+}
+
+// SecurityPresentationTmuiVirtualListServer is an object of the kind security/presentation/tmui/virtual-list/server.
+//
+// security/presentation/tmui/virtual-list/server.
+//
+// Kind security/presentation/tmui/virtual-list/server. Access: read.
+type SecurityPresentationTmuiVirtualListServer struct{ node }
+
+// KindSecurityPresentationTmuiVirtualListServer is the kind of [SecurityPresentationTmuiVirtualListServer], for a load.
+const KindSecurityPresentationTmuiVirtualListServer = "security/presentation/tmui/virtual-list/server"
+
+// Kind returns security/presentation/tmui/virtual-list/server.
+func (SecurityPresentationTmuiVirtualListServer) Kind() string {
+	return KindSecurityPresentationTmuiVirtualListServer
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityPresentationTmuiVirtualListServer) Ref() Ref[SecurityPresentationTmuiVirtualListServer] {
+	return Ref[SecurityPresentationTmuiVirtualListServer]{o.NativeKey()}
+}
+
+// AttackStatus returns attack-status. attack-status.
+func (o SecurityPresentationTmuiVirtualListServer) AttackStatus() (string, error) {
+	return text(o.node, "attack-status")
+}
+
+// AutoDiscovery returns auto-discovery. auto-discovery.
+func (o SecurityPresentationTmuiVirtualListServer) AutoDiscovery() (string, error) {
+	return text(o.node, "auto-discovery")
+}
+
+// BandwidthBps returns bandwidth-bps. bandwidth-bps.
+func (o SecurityPresentationTmuiVirtualListServer) BandwidthBps() (int64, error) {
+	return integer(o.node, "bandwidth-bps")
+}
+
+// BandwidthCps returns bandwidth-cps. bandwidth-cps.
+func (o SecurityPresentationTmuiVirtualListServer) BandwidthCps() (int64, error) {
+	return integer(o.node, "bandwidth-cps")
+}
+
+// BandwidthPps returns bandwidth-pps. bandwidth-pps.
+func (o SecurityPresentationTmuiVirtualListServer) BandwidthPps() (int64, error) {
+	return integer(o.node, "bandwidth-pps")
+}
+
+// DstAddr returns dst-addr. dst-addr.
+func (o SecurityPresentationTmuiVirtualListServer) DstAddr() (model.Address, error) {
+	return address(o.node, "dst-addr")
+}
+
+// DstPort returns dst-port. dst-port.
+func (o SecurityPresentationTmuiVirtualListServer) DstPort() (int64, error) {
+	return integer(o.node, "dst-port")
+}
+
+// EvictingActive returns evicting-active. evicting-active.
+func (o SecurityPresentationTmuiVirtualListServer) EvictingActive() (string, error) {
+	return text(o.node, "evicting-active")
+}
+
+// HTTPAutoThreshold returns http-auto-threshold. http-auto-threshold.
+func (o SecurityPresentationTmuiVirtualListServer) HTTPAutoThreshold() (string, error) {
+	return text(o.node, "http-auto-threshold")
+}
+
+// HTTPBehavioralSignatureDos returns http-behavioral-signature-dos. http-behavioral-signature-dos.
+func (o SecurityPresentationTmuiVirtualListServer) HTTPBehavioralSignatureDos() (string, error) {
+	return text(o.node, "http-behavioral-signature-dos")
+}
+
+// L4Protocol returns l4-protocol. l4-protocol.
+func (o SecurityPresentationTmuiVirtualListServer) L4Protocol() (int64, error) {
+	return integer(o.node, "l4-protocol")
+}
+
+// L7Protocol returns l7-protocol. l7-protocol.
+func (o SecurityPresentationTmuiVirtualListServer) L7Protocol() (string, error) {
+	return text(o.node, "l7-protocol")
+}
+
+// Mask returns mask. mask.
+func (o SecurityPresentationTmuiVirtualListServer) Mask() (model.Address, error) {
+	return address(o.node, "mask")
+}
+
+// MaxBandwidthBps returns max-bandwidth-bps. max-bandwidth-bps.
+func (o SecurityPresentationTmuiVirtualListServer) MaxBandwidthBps() (int64, error) {
+	return integer(o.node, "max-bandwidth-bps")
+}
+
+// MaxBandwidthCps returns max-bandwidth-cps. max-bandwidth-cps.
+func (o SecurityPresentationTmuiVirtualListServer) MaxBandwidthCps() (int64, error) {
+	return integer(o.node, "max-bandwidth-cps")
+}
+
+// MaxBandwidthPps returns max-bandwidth-pps. max-bandwidth-pps.
+func (o SecurityPresentationTmuiVirtualListServer) MaxBandwidthPps() (int64, error) {
+	return integer(o.node, "max-bandwidth-pps")
+}
+
+// NetworkAutoThreshold returns network-auto-threshold. network-auto-threshold.
+func (o SecurityPresentationTmuiVirtualListServer) NetworkAutoThreshold() (string, error) {
+	return text(o.node, "network-auto-threshold")
+}
+
+// NetworkBehavioralSignatureDos returns network-behavioral-signature-dos. network-behavioral-signature-dos.
+func (o SecurityPresentationTmuiVirtualListServer) NetworkBehavioralSignatureDos() (string, error) {
+	return text(o.node, "network-behavioral-signature-dos")
+}
+
+// RouteDoman returns route-doman. route-doman.
+func (o SecurityPresentationTmuiVirtualListServer) RouteDoman() (string, error) {
+	return text(o.node, "route-doman")
+}
+
+// ScrubMonitored returns scrub-monitored. scrub-monitored.
+func (o SecurityPresentationTmuiVirtualListServer) ScrubMonitored() (string, error) {
+	return text(o.node, "scrub-monitored")
+}
+
+// ScrubbableAdvertisementMethod returns scrubbable-advertisement-method. scrubbable-advertisement-method.
+func (o SecurityPresentationTmuiVirtualListServer) ScrubbableAdvertisementMethod() (string, error) {
+	return text(o.node, "scrubbable-advertisement-method")
+}
+
+// ScrubbableBandwithThreshold returns scrubbable-bandwith-threshold. scrubbable-bandwith-threshold.
+func (o SecurityPresentationTmuiVirtualListServer) ScrubbableBandwithThreshold() (int64, error) {
+	return integer(o.node, "scrubbable-bandwith-threshold")
+}
+
+// ScrubbingActive returns scrubbing-active. scrubbing-active.
+func (o SecurityPresentationTmuiVirtualListServer) ScrubbingActive() (string, error) {
+	return text(o.node, "scrubbing-active")
+}
+
+// SrcAddr returns src-addr. src-addr.
+func (o SecurityPresentationTmuiVirtualListServer) SrcAddr() (model.Network, error) {
+	return network(o.node, "src-addr")
+}
+
+// SrcPort returns src-port. src-port.
+func (o SecurityPresentationTmuiVirtualListServer) SrcPort() (int64, error) {
+	return integer(o.node, "src-port")
+}
+
+// TmNameLink returns the link of [SecurityPresentationTmuiVirtualListServer.TmName] with its state.
+func (o SecurityPresentationTmuiVirtualListServer) TmNameLink() Link[LTMVirtual] {
+	return linkOf[LTMVirtual](o.node, "tm-name")
+}
+
+// TmName follows the link tm-name. tm-name.
+func (o SecurityPresentationTmuiVirtualListServer) TmName() (LTMVirtual, error) {
+	return o.TmNameLink().Get()
+}
+
+// TotalDiscoveredServices returns total-discovered-services. total-discovered-services.
+func (o SecurityPresentationTmuiVirtualListServer) TotalDiscoveredServices() (string, error) {
+	return text(o.node, "total-discovered-services")
+}
+
+// TrafficType returns traffic-type. traffic-type.
+func (o SecurityPresentationTmuiVirtualListServer) TrafficType() (string, error) {
+	return text(o.node, "traffic-type")
 }
 
 // SecurityProtectedServersAutoDiscoveryProtectedServer is an object of the kind security/protected-servers/auto-discovery/protected-server.
@@ -9139,6 +23477,31 @@ func (o SecurityProtocolInspectionCommonConfigComplianceMeta) Description() (str
 // ID returns id. id.
 func (o SecurityProtocolInspectionCommonConfigComplianceMeta) ID() (int64, error) {
 	return integer(o.node, "id")
+}
+
+// Compliances returns the parts compliances. compliances.
+func (o SecurityProtocolInspectionCommonConfigComplianceMeta) Compliances() (Parts[SecurityProtocolInspectionCommonConfigComplianceMetaCompliance], error) {
+	return partsOf[SecurityProtocolInspectionCommonConfigComplianceMetaCompliance](o.node, "compliances")
+}
+
+// SecurityProtocolInspectionCommonConfigComplianceMetaCompliance is an object of the kind security/protocol-inspection/common-config-compliance-meta/compliances.
+//
+// security/protocol-inspection/common-config-compliance-meta/compliances.
+//
+// Kind security/protocol-inspection/common-config-compliance-meta/compliances. Access: read.
+type SecurityProtocolInspectionCommonConfigComplianceMetaCompliance struct{ node }
+
+// KindSecurityProtocolInspectionCommonConfigComplianceMetaCompliance is the kind of [SecurityProtocolInspectionCommonConfigComplianceMetaCompliance], for a load.
+const KindSecurityProtocolInspectionCommonConfigComplianceMetaCompliance = "security/protocol-inspection/common-config-compliance-meta/compliances"
+
+// Kind returns security/protocol-inspection/common-config-compliance-meta/compliances.
+func (SecurityProtocolInspectionCommonConfigComplianceMetaCompliance) Kind() string {
+	return KindSecurityProtocolInspectionCommonConfigComplianceMetaCompliance
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityProtocolInspectionCommonConfigComplianceMetaCompliance) Ref() Ref[SecurityProtocolInspectionCommonConfigComplianceMetaCompliance] {
+	return Ref[SecurityProtocolInspectionCommonConfigComplianceMetaCompliance]{o.NativeKey()}
 }
 
 // SecurityProtocolInspectionCommonConfigServiceMeta is an object of the kind security/protocol-inspection/common-config-service-meta.
@@ -9607,6 +23970,16 @@ func (o SecurityProtocolInspectionProfile) SystemEnable() (SecurityProtocolInspe
 	return word[SecurityProtocolInspectionProfileSystemEnable](o.node, "system-enable")
 }
 
+// Services returns the parts services. services.
+func (o SecurityProtocolInspectionProfile) Services() (Parts[SecurityProtocolInspectionProfileService], error) {
+	return partsOf[SecurityProtocolInspectionProfileService](o.node, "services")
+}
+
+// System returns the parts system. system.
+func (o SecurityProtocolInspectionProfile) System() (Parts[SecurityProtocolInspectionProfileSystem], error) {
+	return partsOf[SecurityProtocolInspectionProfileSystem](o.node, "system")
+}
+
 // SecurityProtocolInspectionProfileStatus is an object of the kind security/protocol-inspection/profile-status.
 //
 // security/protocol-inspection/profile-status.
@@ -9625,6 +23998,237 @@ func (SecurityProtocolInspectionProfileStatus) Kind() string {
 // Ref returns the name of the object with its kind, which needs no view.
 func (o SecurityProtocolInspectionProfileStatus) Ref() Ref[SecurityProtocolInspectionProfileStatus] {
 	return Ref[SecurityProtocolInspectionProfileStatus]{o.NativeKey()}
+}
+
+// SecurityProtocolInspectionProfileService is an object of the kind security/protocol-inspection/profile/services.
+//
+// security/protocol-inspection/profile/services.
+//
+// Kind security/protocol-inspection/profile/services. Access: read.
+type SecurityProtocolInspectionProfileService struct{ node }
+
+// KindSecurityProtocolInspectionProfileService is the kind of [SecurityProtocolInspectionProfileService], for a load.
+const KindSecurityProtocolInspectionProfileService = "security/protocol-inspection/profile/services"
+
+// Kind returns security/protocol-inspection/profile/services.
+func (SecurityProtocolInspectionProfileService) Kind() string {
+	return KindSecurityProtocolInspectionProfileService
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityProtocolInspectionProfileService) Ref() Ref[SecurityProtocolInspectionProfileService] {
+	return Ref[SecurityProtocolInspectionProfileService]{o.NativeKey()}
+}
+
+// Status returns status. status.
+func (o SecurityProtocolInspectionProfileService) Status() (bool, error) {
+	return flag(o.node, "status")
+}
+
+// Compliance returns the parts compliance. compliance.
+func (o SecurityProtocolInspectionProfileService) Compliance() (Parts[SecurityProtocolInspectionProfileServiceCompliance], error) {
+	return partsOf[SecurityProtocolInspectionProfileServiceCompliance](o.node, "compliance")
+}
+
+// Ports returns the parts ports. ports.
+func (o SecurityProtocolInspectionProfileService) Ports() (Parts[SecurityProtocolInspectionProfileServicePort], error) {
+	return partsOf[SecurityProtocolInspectionProfileServicePort](o.node, "ports")
+}
+
+// Signature returns the parts signature. signature.
+func (o SecurityProtocolInspectionProfileService) Signature() (Parts[SecurityProtocolInspectionProfileServiceSignature], error) {
+	return partsOf[SecurityProtocolInspectionProfileServiceSignature](o.node, "signature")
+}
+
+// SecurityProtocolInspectionProfileServiceComplianceAction is a word of the method Action of [SecurityProtocolInspectionProfileServiceCompliance]. A device of a later version
+// can give another word.
+type SecurityProtocolInspectionProfileServiceComplianceAction string
+
+// The words that the catalogue has.
+const (
+	SecurityProtocolInspectionProfileServiceComplianceActionAccept SecurityProtocolInspectionProfileServiceComplianceAction = "accept"
+	SecurityProtocolInspectionProfileServiceComplianceActionDrop   SecurityProtocolInspectionProfileServiceComplianceAction = "drop"
+	SecurityProtocolInspectionProfileServiceComplianceActionReject SecurityProtocolInspectionProfileServiceComplianceAction = "reject"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityProtocolInspectionProfileServiceComplianceAction) Known() bool {
+	switch word {
+	case SecurityProtocolInspectionProfileServiceComplianceActionAccept, SecurityProtocolInspectionProfileServiceComplianceActionDrop, SecurityProtocolInspectionProfileServiceComplianceActionReject:
+		return true
+	}
+	return false
+}
+
+// SecurityProtocolInspectionProfileServiceCompliance is an object of the kind security/protocol-inspection/profile/services/compliance.
+//
+// security/protocol-inspection/profile/services/compliance.
+//
+// Kind security/protocol-inspection/profile/services/compliance. Access: read.
+type SecurityProtocolInspectionProfileServiceCompliance struct{ node }
+
+// KindSecurityProtocolInspectionProfileServiceCompliance is the kind of [SecurityProtocolInspectionProfileServiceCompliance], for a load.
+const KindSecurityProtocolInspectionProfileServiceCompliance = "security/protocol-inspection/profile/services/compliance"
+
+// Kind returns security/protocol-inspection/profile/services/compliance.
+func (SecurityProtocolInspectionProfileServiceCompliance) Kind() string {
+	return KindSecurityProtocolInspectionProfileServiceCompliance
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityProtocolInspectionProfileServiceCompliance) Ref() Ref[SecurityProtocolInspectionProfileServiceCompliance] {
+	return Ref[SecurityProtocolInspectionProfileServiceCompliance]{o.NativeKey()}
+}
+
+// Action returns action. action.
+func (o SecurityProtocolInspectionProfileServiceCompliance) Action() (SecurityProtocolInspectionProfileServiceComplianceAction, error) {
+	return word[SecurityProtocolInspectionProfileServiceComplianceAction](o.node, "action")
+}
+
+// ID returns id. id.
+func (o SecurityProtocolInspectionProfileServiceCompliance) ID() (int64, error) {
+	return integer(o.node, "id")
+}
+
+// Log returns log. log.
+func (o SecurityProtocolInspectionProfileServiceCompliance) Log() (bool, error) {
+	return flag(o.node, "log")
+}
+
+// Value returns value. value.
+func (o SecurityProtocolInspectionProfileServiceCompliance) Value() (string, error) {
+	return text(o.node, "value")
+}
+
+// SecurityProtocolInspectionProfileServicePort is an object of the kind security/protocol-inspection/profile/services/ports.
+//
+// security/protocol-inspection/profile/services/ports.
+//
+// Kind security/protocol-inspection/profile/services/ports. Access: read.
+type SecurityProtocolInspectionProfileServicePort struct{ node }
+
+// KindSecurityProtocolInspectionProfileServicePort is the kind of [SecurityProtocolInspectionProfileServicePort], for a load.
+const KindSecurityProtocolInspectionProfileServicePort = "security/protocol-inspection/profile/services/ports"
+
+// Kind returns security/protocol-inspection/profile/services/ports.
+func (SecurityProtocolInspectionProfileServicePort) Kind() string {
+	return KindSecurityProtocolInspectionProfileServicePort
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityProtocolInspectionProfileServicePort) Ref() Ref[SecurityProtocolInspectionProfileServicePort] {
+	return Ref[SecurityProtocolInspectionProfileServicePort]{o.NativeKey()}
+}
+
+// SecurityProtocolInspectionProfileServiceSignatureAction is a word of the method Action of [SecurityProtocolInspectionProfileServiceSignature]. A device of a later version
+// can give another word.
+type SecurityProtocolInspectionProfileServiceSignatureAction string
+
+// The words that the catalogue has.
+const (
+	SecurityProtocolInspectionProfileServiceSignatureActionAccept SecurityProtocolInspectionProfileServiceSignatureAction = "accept"
+	SecurityProtocolInspectionProfileServiceSignatureActionDrop   SecurityProtocolInspectionProfileServiceSignatureAction = "drop"
+	SecurityProtocolInspectionProfileServiceSignatureActionReject SecurityProtocolInspectionProfileServiceSignatureAction = "reject"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityProtocolInspectionProfileServiceSignatureAction) Known() bool {
+	switch word {
+	case SecurityProtocolInspectionProfileServiceSignatureActionAccept, SecurityProtocolInspectionProfileServiceSignatureActionDrop, SecurityProtocolInspectionProfileServiceSignatureActionReject:
+		return true
+	}
+	return false
+}
+
+// SecurityProtocolInspectionProfileServiceSignature is an object of the kind security/protocol-inspection/profile/services/signature.
+//
+// security/protocol-inspection/profile/services/signature.
+//
+// Kind security/protocol-inspection/profile/services/signature. Access: read.
+type SecurityProtocolInspectionProfileServiceSignature struct{ node }
+
+// KindSecurityProtocolInspectionProfileServiceSignature is the kind of [SecurityProtocolInspectionProfileServiceSignature], for a load.
+const KindSecurityProtocolInspectionProfileServiceSignature = "security/protocol-inspection/profile/services/signature"
+
+// Kind returns security/protocol-inspection/profile/services/signature.
+func (SecurityProtocolInspectionProfileServiceSignature) Kind() string {
+	return KindSecurityProtocolInspectionProfileServiceSignature
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityProtocolInspectionProfileServiceSignature) Ref() Ref[SecurityProtocolInspectionProfileServiceSignature] {
+	return Ref[SecurityProtocolInspectionProfileServiceSignature]{o.NativeKey()}
+}
+
+// Action returns action. action.
+func (o SecurityProtocolInspectionProfileServiceSignature) Action() (SecurityProtocolInspectionProfileServiceSignatureAction, error) {
+	return word[SecurityProtocolInspectionProfileServiceSignatureAction](o.node, "action")
+}
+
+// ID returns id. id.
+func (o SecurityProtocolInspectionProfileServiceSignature) ID() (int64, error) {
+	return integer(o.node, "id")
+}
+
+// Log returns log. log.
+func (o SecurityProtocolInspectionProfileServiceSignature) Log() (bool, error) {
+	return flag(o.node, "log")
+}
+
+// SecurityProtocolInspectionProfileSystemAction is a word of the method Action of [SecurityProtocolInspectionProfileSystem]. A device of a later version
+// can give another word.
+type SecurityProtocolInspectionProfileSystemAction string
+
+// The words that the catalogue has.
+const (
+	SecurityProtocolInspectionProfileSystemActionAccept SecurityProtocolInspectionProfileSystemAction = "accept"
+	SecurityProtocolInspectionProfileSystemActionDrop   SecurityProtocolInspectionProfileSystemAction = "drop"
+	SecurityProtocolInspectionProfileSystemActionReject SecurityProtocolInspectionProfileSystemAction = "reject"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityProtocolInspectionProfileSystemAction) Known() bool {
+	switch word {
+	case SecurityProtocolInspectionProfileSystemActionAccept, SecurityProtocolInspectionProfileSystemActionDrop, SecurityProtocolInspectionProfileSystemActionReject:
+		return true
+	}
+	return false
+}
+
+// SecurityProtocolInspectionProfileSystem is an object of the kind security/protocol-inspection/profile/system.
+//
+// security/protocol-inspection/profile/system.
+//
+// Kind security/protocol-inspection/profile/system. Access: read.
+type SecurityProtocolInspectionProfileSystem struct{ node }
+
+// KindSecurityProtocolInspectionProfileSystem is the kind of [SecurityProtocolInspectionProfileSystem], for a load.
+const KindSecurityProtocolInspectionProfileSystem = "security/protocol-inspection/profile/system"
+
+// Kind returns security/protocol-inspection/profile/system.
+func (SecurityProtocolInspectionProfileSystem) Kind() string {
+	return KindSecurityProtocolInspectionProfileSystem
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityProtocolInspectionProfileSystem) Ref() Ref[SecurityProtocolInspectionProfileSystem] {
+	return Ref[SecurityProtocolInspectionProfileSystem]{o.NativeKey()}
+}
+
+// Action returns action. action.
+func (o SecurityProtocolInspectionProfileSystem) Action() (SecurityProtocolInspectionProfileSystemAction, error) {
+	return word[SecurityProtocolInspectionProfileSystemAction](o.node, "action")
+}
+
+// ID returns id. id.
+func (o SecurityProtocolInspectionProfileSystem) ID() (int64, error) { return integer(o.node, "id") }
+
+// Log returns log. log.
+func (o SecurityProtocolInspectionProfileSystem) Log() (bool, error) { return flag(o.node, "log") }
+
+// Value returns value. value.
+func (o SecurityProtocolInspectionProfileSystem) Value() (string, error) {
+	return text(o.node, "value")
 }
 
 // SecurityProtocolInspectionService is an object of the kind security/protocol-inspection/service.
@@ -10170,6 +24774,131 @@ func (o SecurityScrubberProfile) ScrubberNetflowProtectedServer() (Parts[Securit
 // Value returns value. value.
 func (o SecurityScrubberProfile) Value() (string, error) { return text(o.node, "value") }
 
+// Action returns the parts action. action.
+func (o SecurityScrubberProfile) Action() (Parts[SecurityScrubberProfileAction], error) {
+	return partsOf[SecurityScrubberProfileAction](o.node, "action")
+}
+
+// Silverline returns silverline. silverline.
+func (o SecurityScrubberProfile) Silverline() (SecurityScrubberProfileSilverline, error) {
+	return blockOf[SecurityScrubberProfileSilverline](o.node, "silverline")
+}
+
+// SecurityScrubberProfileActionAdvertisementMethod is a word of the method AdvertisementMethod of [SecurityScrubberProfileAction]. A device of a later version
+// can give another word.
+type SecurityScrubberProfileActionAdvertisementMethod string
+
+// The words that the catalogue has.
+const (
+	SecurityScrubberProfileActionAdvertisementMethodBGPFlowspecMethod SecurityScrubberProfileActionAdvertisementMethod = "bgp-flowspec-method"
+	SecurityScrubberProfileActionAdvertisementMethodBGPMethod         SecurityScrubberProfileActionAdvertisementMethod = "bgp-method"
+	SecurityScrubberProfileActionAdvertisementMethodNoneMethod        SecurityScrubberProfileActionAdvertisementMethod = "none-method"
+	SecurityScrubberProfileActionAdvertisementMethodSilverlineMethod  SecurityScrubberProfileActionAdvertisementMethod = "silverline-method"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityScrubberProfileActionAdvertisementMethod) Known() bool {
+	switch word {
+	case SecurityScrubberProfileActionAdvertisementMethodBGPFlowspecMethod, SecurityScrubberProfileActionAdvertisementMethodBGPMethod, SecurityScrubberProfileActionAdvertisementMethodNoneMethod, SecurityScrubberProfileActionAdvertisementMethodSilverlineMethod:
+		return true
+	}
+	return false
+}
+
+// SecurityScrubberProfileActionBGPFlowspecAdvertisementAction is a word of the method BGPFlowspecAdvertisementAction of [SecurityScrubberProfileAction]. A device of a later version
+// can give another word.
+type SecurityScrubberProfileActionBGPFlowspecAdvertisementAction string
+
+// The words that the catalogue has.
+const (
+	SecurityScrubberProfileActionBGPFlowspecAdvertisementActionDrop      SecurityScrubberProfileActionBGPFlowspecAdvertisementAction = "drop"
+	SecurityScrubberProfileActionBGPFlowspecAdvertisementActionRedirect  SecurityScrubberProfileActionBGPFlowspecAdvertisementAction = "redirect"
+	SecurityScrubberProfileActionBGPFlowspecAdvertisementActionRateLimit SecurityScrubberProfileActionBGPFlowspecAdvertisementAction = "rate-limit"
+	SecurityScrubberProfileActionBGPFlowspecAdvertisementActionQos       SecurityScrubberProfileActionBGPFlowspecAdvertisementAction = "qos"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecurityScrubberProfileActionBGPFlowspecAdvertisementAction) Known() bool {
+	switch word {
+	case SecurityScrubberProfileActionBGPFlowspecAdvertisementActionDrop, SecurityScrubberProfileActionBGPFlowspecAdvertisementActionRedirect, SecurityScrubberProfileActionBGPFlowspecAdvertisementActionRateLimit, SecurityScrubberProfileActionBGPFlowspecAdvertisementActionQos:
+		return true
+	}
+	return false
+}
+
+// SecurityScrubberProfileAction is an object of the kind security/scrubber/profile/action.
+//
+// security/scrubber/profile/action.
+//
+// Kind security/scrubber/profile/action. Access: read.
+type SecurityScrubberProfileAction struct{ node }
+
+// KindSecurityScrubberProfileAction is the kind of [SecurityScrubberProfileAction], for a load.
+const KindSecurityScrubberProfileAction = "security/scrubber/profile/action"
+
+// Kind returns security/scrubber/profile/action.
+func (SecurityScrubberProfileAction) Kind() string { return KindSecurityScrubberProfileAction }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityScrubberProfileAction) Ref() Ref[SecurityScrubberProfileAction] {
+	return Ref[SecurityScrubberProfileAction]{o.NativeKey()}
+}
+
+// AdvertisementMethod returns advertisement-method. advertisement-method.
+func (o SecurityScrubberProfileAction) AdvertisementMethod() (SecurityScrubberProfileActionAdvertisementMethod, error) {
+	return word[SecurityScrubberProfileActionAdvertisementMethod](o.node, "advertisement-method")
+}
+
+// AppServiceLink returns the link of [SecurityScrubberProfileAction.AppService] with its state.
+func (o SecurityScrubberProfileAction) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecurityScrubberProfileAction) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// BGPFlowspecAdvertisementAction returns bgp-flowspec-advertisement-action. bgp-flowspec-advertisement-action.
+func (o SecurityScrubberProfileAction) BGPFlowspecAdvertisementAction() (SecurityScrubberProfileActionBGPFlowspecAdvertisementAction, error) {
+	return word[SecurityScrubberProfileActionBGPFlowspecAdvertisementAction](o.node, "bgp-flowspec-advertisement-action")
+}
+
+// BGPFlowspecDscpValue returns bgp-flowspec-dscp-value. bgp-flowspec-dscp-value.
+func (o SecurityScrubberProfileAction) BGPFlowspecDscpValue() (int64, error) {
+	return integer(o.node, "bgp-flowspec-dscp-value")
+}
+
+// BGPFlowspecRateLimit returns bgp-flowspec-rate-limit. bgp-flowspec-rate-limit.
+func (o SecurityScrubberProfileAction) BGPFlowspecRateLimit() (int64, error) {
+	return integer(o.node, "bgp-flowspec-rate-limit")
+}
+
+// BlacklistCategoryLink returns the link of [SecurityScrubberProfileAction.BlacklistCategory] with its state.
+func (o SecurityScrubberProfileAction) BlacklistCategoryLink() Link[SecurityIPIntelligenceBlacklistCategory] {
+	return linkOf[SecurityIPIntelligenceBlacklistCategory](o.node, "blacklist-category")
+}
+
+// BlacklistCategory follows the link blacklist-category. blacklist-category.
+func (o SecurityScrubberProfileAction) BlacklistCategory() (SecurityIPIntelligenceBlacklistCategory, error) {
+	return o.BlacklistCategoryLink().Get()
+}
+
+// NextHop returns next-hop. next-hop.
+func (o SecurityScrubberProfileAction) NextHop() (model.Address, error) {
+	return address(o.node, "next-hop")
+}
+
+// NextHopV6 returns next-hop-v6. next-hop-v6.
+func (o SecurityScrubberProfileAction) NextHopV6() (model.Address, error) {
+	return address(o.node, "next-hop-v6")
+}
+
+// RouteDomainName returns route-domain-name. route-domain-name.
+func (o SecurityScrubberProfileAction) RouteDomainName() (string, error) {
+	return text(o.node, "route-domain-name")
+}
+
 // SecurityScrubberProfileScrubberCategory is an object of the kind security/scrubber/profile/scrubber-categories.
 //
 // security/scrubber/profile/scrubber-categories.
@@ -10367,6 +25096,30 @@ func (o SecurityScrubberProfileScrubberVirtualServer) Ref() Ref[SecurityScrubber
 	return Ref[SecurityScrubberProfileScrubberVirtualServer]{o.NativeKey()}
 }
 
+// SecurityScrubberProfileSilverline is an object of the kind security/scrubber/profile/silverline.
+//
+// security/scrubber/profile/silverline.
+//
+// Kind security/scrubber/profile/silverline. Access: read.
+type SecurityScrubberProfileSilverline struct{ node }
+
+// KindSecurityScrubberProfileSilverline is the kind of [SecurityScrubberProfileSilverline], for a load.
+const KindSecurityScrubberProfileSilverline = "security/scrubber/profile/silverline"
+
+// Kind returns security/scrubber/profile/silverline.
+func (SecurityScrubberProfileSilverline) Kind() string { return KindSecurityScrubberProfileSilverline }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecurityScrubberProfileSilverline) Ref() Ref[SecurityScrubberProfileSilverline] {
+	return Ref[SecurityScrubberProfileSilverline]{o.NativeKey()}
+}
+
+// URL returns url. url.
+func (o SecurityScrubberProfileSilverline) URL() (string, error) { return text(o.node, "url") }
+
+// UserID returns user-id. user-id.
+func (o SecurityScrubberProfileSilverline) UserID() (string, error) { return text(o.node, "user-id") }
+
 // SecurityScrubberUnredirect is an object of the kind security/scrubber/unredirect.
 //
 // security/scrubber/unredirect.
@@ -10476,11 +25229,34 @@ func (o SecuritySharedObjectsPortList) PortLists() ([]string, error) {
 	return list(o.node, "port-lists", asWord[string])
 }
 
+// Ports returns the parts ports. ports.
+func (o SecuritySharedObjectsPortList) Ports() (Parts[SecuritySharedObjectsPortListPort], error) {
+	return partsOf[SecuritySharedObjectsPortListPort](o.node, "ports")
+}
+
+// SecuritySharedObjectsPortListPort is an object of the kind security/shared-objects/port-list/ports.
+//
+// security/shared-objects/port-list/ports.
+//
+// Kind security/shared-objects/port-list/ports. Access: read.
+type SecuritySharedObjectsPortListPort struct{ node }
+
+// KindSecuritySharedObjectsPortListPort is the kind of [SecuritySharedObjectsPortListPort], for a load.
+const KindSecuritySharedObjectsPortListPort = "security/shared-objects/port-list/ports"
+
+// Kind returns security/shared-objects/port-list/ports.
+func (SecuritySharedObjectsPortListPort) Kind() string { return KindSecuritySharedObjectsPortListPort }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySharedObjectsPortListPort) Ref() Ref[SecuritySharedObjectsPortListPort] {
+	return Ref[SecuritySharedObjectsPortListPort]{o.NativeKey()}
+}
+
 // SecuritySSHCiphers is an object of the kind security/ssh/ciphers.
 //
 // security/ssh/ciphers.
 //
-// Kind security/ssh/ciphers. Access: refer.
+// Kind security/ssh/ciphers. Access: read.
 type SecuritySSHCiphers struct{ node }
 
 // KindSecuritySSHCiphers is the kind of [SecuritySSHCiphers], for a load.
@@ -10493,6 +25269,278 @@ func (SecuritySSHCiphers) Kind() string { return KindSecuritySSHCiphers }
 func (o SecuritySSHCiphers) Ref() Ref[SecuritySSHCiphers] {
 	return Ref[SecuritySSHCiphers]{o.NativeKey()}
 }
+
+// Client returns client. client.
+func (o SecuritySSHCiphers) Client() (SecuritySSHCiphersClient, error) {
+	return blockOf[SecuritySSHCiphersClient](o.node, "client")
+}
+
+// Server returns server. server.
+func (o SecuritySSHCiphers) Server() (SecuritySSHCiphersServer, error) {
+	return blockOf[SecuritySSHCiphersServer](o.node, "server")
+}
+
+// SecuritySSHCiphersClient is an object of the kind security/ssh/ciphers/client.
+//
+// security/ssh/ciphers/client.
+//
+// Kind security/ssh/ciphers/client. Access: read.
+type SecuritySSHCiphersClient struct{ node }
+
+// KindSecuritySSHCiphersClient is the kind of [SecuritySSHCiphersClient], for a load.
+const KindSecuritySSHCiphersClient = "security/ssh/ciphers/client"
+
+// Kind returns security/ssh/ciphers/client.
+func (SecuritySSHCiphersClient) Kind() string { return KindSecuritySSHCiphersClient }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHCiphersClient) Ref() Ref[SecuritySSHCiphersClient] {
+	return Ref[SecuritySSHCiphersClient]{o.NativeKey()}
+}
+
+// Aes128Cbc returns aes128-cbc. aes128-cbc.
+func (o SecuritySSHCiphersClient) Aes128Cbc() (bool, error) { return flag(o.node, "aes128-cbc") }
+
+// Aes128Ctr returns aes128-ctr. aes128-ctr.
+func (o SecuritySSHCiphersClient) Aes128Ctr() (bool, error) { return flag(o.node, "aes128-ctr") }
+
+// Aes128GcmOpensshCom returns aes128-gcm-openssh-com. aes128-gcm-openssh-com.
+func (o SecuritySSHCiphersClient) Aes128GcmOpensshCom() (bool, error) {
+	return flag(o.node, "aes128-gcm-openssh-com")
+}
+
+// Aes192Cbc returns aes192-cbc. aes192-cbc.
+func (o SecuritySSHCiphersClient) Aes192Cbc() (bool, error) { return flag(o.node, "aes192-cbc") }
+
+// Aes192Ctr returns aes192-ctr. aes192-ctr.
+func (o SecuritySSHCiphersClient) Aes192Ctr() (bool, error) { return flag(o.node, "aes192-ctr") }
+
+// Aes256Cbc returns aes256-cbc. aes256-cbc.
+func (o SecuritySSHCiphersClient) Aes256Cbc() (bool, error) { return flag(o.node, "aes256-cbc") }
+
+// Aes256Ctr returns aes256-ctr. aes256-ctr.
+func (o SecuritySSHCiphersClient) Aes256Ctr() (bool, error) { return flag(o.node, "aes256-ctr") }
+
+// Aes256GcmOpensshCom returns aes256-gcm-openssh-com. aes256-gcm-openssh-com.
+func (o SecuritySSHCiphersClient) Aes256GcmOpensshCom() (bool, error) {
+	return flag(o.node, "aes256-gcm-openssh-com")
+}
+
+// Curve25519Sha256 returns curve25519-sha256. curve25519-sha256.
+func (o SecuritySSHCiphersClient) Curve25519Sha256() (bool, error) {
+	return flag(o.node, "curve25519-sha256")
+}
+
+// Curve25519Sha256LibsshOrg returns curve25519-sha256-libssh-org. curve25519-sha256-libssh-org.
+func (o SecuritySSHCiphersClient) Curve25519Sha256LibsshOrg() (bool, error) {
+	return flag(o.node, "curve25519-sha256-libssh-org")
+}
+
+// DiffieHellmanGroupExchangeSha256 returns diffie-hellman-group-exchange-sha256. diffie-hellman-group-exchange-sha256.
+func (o SecuritySSHCiphersClient) DiffieHellmanGroupExchangeSha256() (bool, error) {
+	return flag(o.node, "diffie-hellman-group-exchange-sha256")
+}
+
+// DiffieHellmanGroup1Sha1 returns diffie-hellman-group1-sha1. diffie-hellman-group1-sha1.
+func (o SecuritySSHCiphersClient) DiffieHellmanGroup1Sha1() (bool, error) {
+	return flag(o.node, "diffie-hellman-group1-sha1")
+}
+
+// DiffieHellmanGroup14Sha1 returns diffie-hellman-group14-sha1. diffie-hellman-group14-sha1.
+func (o SecuritySSHCiphersClient) DiffieHellmanGroup14Sha1() (bool, error) {
+	return flag(o.node, "diffie-hellman-group14-sha1")
+}
+
+// DiffieHellmanGroup14Sha256 returns diffie-hellman-group14-sha256. diffie-hellman-group14-sha256.
+func (o SecuritySSHCiphersClient) DiffieHellmanGroup14Sha256() (bool, error) {
+	return flag(o.node, "diffie-hellman-group14-sha256")
+}
+
+// DiffieHellmanGroup16Sha512 returns diffie-hellman-group16-sha512. diffie-hellman-group16-sha512.
+func (o SecuritySSHCiphersClient) DiffieHellmanGroup16Sha512() (bool, error) {
+	return flag(o.node, "diffie-hellman-group16-sha512")
+}
+
+// DiffieHellmanGroup18Sha512 returns diffie-hellman-group18-sha512. diffie-hellman-group18-sha512.
+func (o SecuritySSHCiphersClient) DiffieHellmanGroup18Sha512() (bool, error) {
+	return flag(o.node, "diffie-hellman-group18-sha512")
+}
+
+// EcdhSha2Nistp256 returns ecdh-sha2-nistp256. ecdh-sha2-nistp256.
+func (o SecuritySSHCiphersClient) EcdhSha2Nistp256() (bool, error) {
+	return flag(o.node, "ecdh-sha2-nistp256")
+}
+
+// EcdhSha2Nistp384 returns ecdh-sha2-nistp384. ecdh-sha2-nistp384.
+func (o SecuritySSHCiphersClient) EcdhSha2Nistp384() (bool, error) {
+	return flag(o.node, "ecdh-sha2-nistp384")
+}
+
+// EcdhSha2Nistp521 returns ecdh-sha2-nistp521. ecdh-sha2-nistp521.
+func (o SecuritySSHCiphersClient) EcdhSha2Nistp521() (bool, error) {
+	return flag(o.node, "ecdh-sha2-nistp521")
+}
+
+// ExtInfoC returns ext-info-c. ext-info-c.
+func (o SecuritySSHCiphersClient) ExtInfoC() (bool, error) { return flag(o.node, "ext-info-c") }
+
+// HmacSha1 returns hmac-sha1. hmac-sha1.
+func (o SecuritySSHCiphersClient) HmacSha1() (bool, error) { return flag(o.node, "hmac-sha1") }
+
+// HmacSha1EtmOpensshCom returns hmac-sha1-etm-openssh-com. hmac-sha1-etm-openssh-com.
+func (o SecuritySSHCiphersClient) HmacSha1EtmOpensshCom() (bool, error) {
+	return flag(o.node, "hmac-sha1-etm-openssh-com")
+}
+
+// HmacSha2256 returns hmac-sha2-256. hmac-sha2-256.
+func (o SecuritySSHCiphersClient) HmacSha2256() (bool, error) { return flag(o.node, "hmac-sha2-256") }
+
+// HmacSha2256EtmOpensshCom returns hmac-sha2-256-etm-openssh-com. hmac-sha2-256-etm-openssh-com.
+func (o SecuritySSHCiphersClient) HmacSha2256EtmOpensshCom() (bool, error) {
+	return flag(o.node, "hmac-sha2-256-etm-openssh-com")
+}
+
+// HmacSha2512 returns hmac-sha2-512. hmac-sha2-512.
+func (o SecuritySSHCiphersClient) HmacSha2512() (bool, error) { return flag(o.node, "hmac-sha2-512") }
+
+// HmacSha2512EtmOpensshCom returns hmac-sha2-512-etm-openssh-com. hmac-sha2-512-etm-openssh-com.
+func (o SecuritySSHCiphersClient) HmacSha2512EtmOpensshCom() (bool, error) {
+	return flag(o.node, "hmac-sha2-512-etm-openssh-com")
+}
+
+// ThreeDesCbc returns three-des-cbc. three-des-cbc.
+func (o SecuritySSHCiphersClient) ThreeDesCbc() (bool, error) { return flag(o.node, "three-des-cbc") }
+
+// SecuritySSHCiphersServer is an object of the kind security/ssh/ciphers/server.
+//
+// security/ssh/ciphers/server.
+//
+// Kind security/ssh/ciphers/server. Access: read.
+type SecuritySSHCiphersServer struct{ node }
+
+// KindSecuritySSHCiphersServer is the kind of [SecuritySSHCiphersServer], for a load.
+const KindSecuritySSHCiphersServer = "security/ssh/ciphers/server"
+
+// Kind returns security/ssh/ciphers/server.
+func (SecuritySSHCiphersServer) Kind() string { return KindSecuritySSHCiphersServer }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHCiphersServer) Ref() Ref[SecuritySSHCiphersServer] {
+	return Ref[SecuritySSHCiphersServer]{o.NativeKey()}
+}
+
+// Aes128Cbc returns aes128-cbc. aes128-cbc.
+func (o SecuritySSHCiphersServer) Aes128Cbc() (bool, error) { return flag(o.node, "aes128-cbc") }
+
+// Aes128Ctr returns aes128-ctr. aes128-ctr.
+func (o SecuritySSHCiphersServer) Aes128Ctr() (bool, error) { return flag(o.node, "aes128-ctr") }
+
+// Aes128GcmOpensshCom returns aes128-gcm-openssh-com. aes128-gcm-openssh-com.
+func (o SecuritySSHCiphersServer) Aes128GcmOpensshCom() (bool, error) {
+	return flag(o.node, "aes128-gcm-openssh-com")
+}
+
+// Aes192Cbc returns aes192-cbc. aes192-cbc.
+func (o SecuritySSHCiphersServer) Aes192Cbc() (bool, error) { return flag(o.node, "aes192-cbc") }
+
+// Aes192Ctr returns aes192-ctr. aes192-ctr.
+func (o SecuritySSHCiphersServer) Aes192Ctr() (bool, error) { return flag(o.node, "aes192-ctr") }
+
+// Aes256Cbc returns aes256-cbc. aes256-cbc.
+func (o SecuritySSHCiphersServer) Aes256Cbc() (bool, error) { return flag(o.node, "aes256-cbc") }
+
+// Aes256Ctr returns aes256-ctr. aes256-ctr.
+func (o SecuritySSHCiphersServer) Aes256Ctr() (bool, error) { return flag(o.node, "aes256-ctr") }
+
+// Aes256GcmOpensshCom returns aes256-gcm-openssh-com. aes256-gcm-openssh-com.
+func (o SecuritySSHCiphersServer) Aes256GcmOpensshCom() (bool, error) {
+	return flag(o.node, "aes256-gcm-openssh-com")
+}
+
+// Curve25519Sha256 returns curve25519-sha256. curve25519-sha256.
+func (o SecuritySSHCiphersServer) Curve25519Sha256() (bool, error) {
+	return flag(o.node, "curve25519-sha256")
+}
+
+// Curve25519Sha256LibsshOrg returns curve25519-sha256-libssh-org. curve25519-sha256-libssh-org.
+func (o SecuritySSHCiphersServer) Curve25519Sha256LibsshOrg() (bool, error) {
+	return flag(o.node, "curve25519-sha256-libssh-org")
+}
+
+// DiffieHellmanGroupExchangeSha256 returns diffie-hellman-group-exchange-sha256. diffie-hellman-group-exchange-sha256.
+func (o SecuritySSHCiphersServer) DiffieHellmanGroupExchangeSha256() (bool, error) {
+	return flag(o.node, "diffie-hellman-group-exchange-sha256")
+}
+
+// DiffieHellmanGroup1Sha1 returns diffie-hellman-group1-sha1. diffie-hellman-group1-sha1.
+func (o SecuritySSHCiphersServer) DiffieHellmanGroup1Sha1() (bool, error) {
+	return flag(o.node, "diffie-hellman-group1-sha1")
+}
+
+// DiffieHellmanGroup14Sha1 returns diffie-hellman-group14-sha1. diffie-hellman-group14-sha1.
+func (o SecuritySSHCiphersServer) DiffieHellmanGroup14Sha1() (bool, error) {
+	return flag(o.node, "diffie-hellman-group14-sha1")
+}
+
+// DiffieHellmanGroup14Sha256 returns diffie-hellman-group14-sha256. diffie-hellman-group14-sha256.
+func (o SecuritySSHCiphersServer) DiffieHellmanGroup14Sha256() (bool, error) {
+	return flag(o.node, "diffie-hellman-group14-sha256")
+}
+
+// DiffieHellmanGroup16Sha512 returns diffie-hellman-group16-sha512. diffie-hellman-group16-sha512.
+func (o SecuritySSHCiphersServer) DiffieHellmanGroup16Sha512() (bool, error) {
+	return flag(o.node, "diffie-hellman-group16-sha512")
+}
+
+// DiffieHellmanGroup18Sha512 returns diffie-hellman-group18-sha512. diffie-hellman-group18-sha512.
+func (o SecuritySSHCiphersServer) DiffieHellmanGroup18Sha512() (bool, error) {
+	return flag(o.node, "diffie-hellman-group18-sha512")
+}
+
+// EcdhSha2Nistp256 returns ecdh-sha2-nistp256. ecdh-sha2-nistp256.
+func (o SecuritySSHCiphersServer) EcdhSha2Nistp256() (bool, error) {
+	return flag(o.node, "ecdh-sha2-nistp256")
+}
+
+// EcdhSha2Nistp384 returns ecdh-sha2-nistp384. ecdh-sha2-nistp384.
+func (o SecuritySSHCiphersServer) EcdhSha2Nistp384() (bool, error) {
+	return flag(o.node, "ecdh-sha2-nistp384")
+}
+
+// EcdhSha2Nistp521 returns ecdh-sha2-nistp521. ecdh-sha2-nistp521.
+func (o SecuritySSHCiphersServer) EcdhSha2Nistp521() (bool, error) {
+	return flag(o.node, "ecdh-sha2-nistp521")
+}
+
+// ExtInfoC returns ext-info-c. ext-info-c.
+func (o SecuritySSHCiphersServer) ExtInfoC() (bool, error) { return flag(o.node, "ext-info-c") }
+
+// HmacSha1 returns hmac-sha1. hmac-sha1.
+func (o SecuritySSHCiphersServer) HmacSha1() (bool, error) { return flag(o.node, "hmac-sha1") }
+
+// HmacSha1EtmOpensshCom returns hmac-sha1-etm-openssh-com. hmac-sha1-etm-openssh-com.
+func (o SecuritySSHCiphersServer) HmacSha1EtmOpensshCom() (bool, error) {
+	return flag(o.node, "hmac-sha1-etm-openssh-com")
+}
+
+// HmacSha2256 returns hmac-sha2-256. hmac-sha2-256.
+func (o SecuritySSHCiphersServer) HmacSha2256() (bool, error) { return flag(o.node, "hmac-sha2-256") }
+
+// HmacSha2256EtmOpensshCom returns hmac-sha2-256-etm-openssh-com. hmac-sha2-256-etm-openssh-com.
+func (o SecuritySSHCiphersServer) HmacSha2256EtmOpensshCom() (bool, error) {
+	return flag(o.node, "hmac-sha2-256-etm-openssh-com")
+}
+
+// HmacSha2512 returns hmac-sha2-512. hmac-sha2-512.
+func (o SecuritySSHCiphersServer) HmacSha2512() (bool, error) { return flag(o.node, "hmac-sha2-512") }
+
+// HmacSha2512EtmOpensshCom returns hmac-sha2-512-etm-openssh-com. hmac-sha2-512-etm-openssh-com.
+func (o SecuritySSHCiphersServer) HmacSha2512EtmOpensshCom() (bool, error) {
+	return flag(o.node, "hmac-sha2-512-etm-openssh-com")
+}
+
+// ThreeDesCbc returns three-des-cbc. three-des-cbc.
+func (o SecuritySSHCiphersServer) ThreeDesCbc() (bool, error) { return flag(o.node, "three-des-cbc") }
 
 // SecuritySSHProfileLangEnvTolerance is a word of the method LangEnvTolerance of [SecuritySSHProfile]. A device of a later version
 // can give another word.
@@ -10572,6 +25620,675 @@ func (o SecuritySSHProfile) LangEnvTolerance() (SecuritySSHProfileLangEnvToleran
 	return word[SecuritySSHProfileLangEnvTolerance](o.node, "lang-env-tolerance")
 }
 
+// Actions returns the parts actions. actions.
+func (o SecuritySSHProfile) Actions() (Parts[SecuritySSHProfileAction], error) {
+	return partsOf[SecuritySSHProfileAction](o.node, "actions")
+}
+
+// SecuritySSHProfileAction is an object of the kind security/ssh/profile/actions.
+//
+// security/ssh/profile/actions.
+//
+// Kind security/ssh/profile/actions. Access: read.
+type SecuritySSHProfileAction struct{ node }
+
+// KindSecuritySSHProfileAction is the kind of [SecuritySSHProfileAction], for a load.
+const KindSecuritySSHProfileAction = "security/ssh/profile/actions"
+
+// Kind returns security/ssh/profile/actions.
+func (SecuritySSHProfileAction) Kind() string { return KindSecuritySSHProfileAction }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileAction) Ref() Ref[SecuritySSHProfileAction] {
+	return Ref[SecuritySSHProfileAction]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecuritySSHProfileAction.AppService] with its state.
+func (o SecuritySSHProfileAction) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecuritySSHProfileAction) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// AgentAction returns agent-action. agent-action.
+func (o SecuritySSHProfileAction) AgentAction() (SecuritySSHProfileActionAgentAction, error) {
+	return blockOf[SecuritySSHProfileActionAgentAction](o.node, "agent-action")
+}
+
+// LocalForwardAction returns local-forward-action. local-forward-action.
+func (o SecuritySSHProfileAction) LocalForwardAction() (SecuritySSHProfileActionLocalForwardAction, error) {
+	return blockOf[SecuritySSHProfileActionLocalForwardAction](o.node, "local-forward-action")
+}
+
+// OtherAction returns other-action. other-action.
+func (o SecuritySSHProfileAction) OtherAction() (SecuritySSHProfileActionOtherAction, error) {
+	return blockOf[SecuritySSHProfileActionOtherAction](o.node, "other-action")
+}
+
+// RemoteForwardAction returns remote-forward-action. remote-forward-action.
+func (o SecuritySSHProfileAction) RemoteForwardAction() (SecuritySSHProfileActionRemoteForwardAction, error) {
+	return blockOf[SecuritySSHProfileActionRemoteForwardAction](o.node, "remote-forward-action")
+}
+
+// RexecAction returns rexec-action. rexec-action.
+func (o SecuritySSHProfileAction) RexecAction() (SecuritySSHProfileActionRexecAction, error) {
+	return blockOf[SecuritySSHProfileActionRexecAction](o.node, "rexec-action")
+}
+
+// ScpDownAction returns scp-down-action. scp-down-action.
+func (o SecuritySSHProfileAction) ScpDownAction() (SecuritySSHProfileActionScpDownAction, error) {
+	return blockOf[SecuritySSHProfileActionScpDownAction](o.node, "scp-down-action")
+}
+
+// ScpUpAction returns scp-up-action. scp-up-action.
+func (o SecuritySSHProfileAction) ScpUpAction() (SecuritySSHProfileActionScpUpAction, error) {
+	return blockOf[SecuritySSHProfileActionScpUpAction](o.node, "scp-up-action")
+}
+
+// SftpDownAction returns sftp-down-action. sftp-down-action.
+func (o SecuritySSHProfileAction) SftpDownAction() (SecuritySSHProfileActionSftpDownAction, error) {
+	return blockOf[SecuritySSHProfileActionSftpDownAction](o.node, "sftp-down-action")
+}
+
+// SftpUpAction returns sftp-up-action. sftp-up-action.
+func (o SecuritySSHProfileAction) SftpUpAction() (SecuritySSHProfileActionSftpUpAction, error) {
+	return blockOf[SecuritySSHProfileActionSftpUpAction](o.node, "sftp-up-action")
+}
+
+// ShellAction returns shell-action. shell-action.
+func (o SecuritySSHProfileAction) ShellAction() (SecuritySSHProfileActionShellAction, error) {
+	return blockOf[SecuritySSHProfileActionShellAction](o.node, "shell-action")
+}
+
+// SubSystemAction returns sub-system-action. sub-system-action.
+func (o SecuritySSHProfileAction) SubSystemAction() (SecuritySSHProfileActionSubSystemAction, error) {
+	return blockOf[SecuritySSHProfileActionSubSystemAction](o.node, "sub-system-action")
+}
+
+// X11ForwardAction returns x11-forward-action. x11-forward-action.
+func (o SecuritySSHProfileAction) X11ForwardAction() (SecuritySSHProfileActionX11ForwardAction, error) {
+	return blockOf[SecuritySSHProfileActionX11ForwardAction](o.node, "x11-forward-action")
+}
+
+// SecuritySSHProfileActionAgentActionControl is a word of the method Control of [SecuritySSHProfileActionAgentAction]. A device of a later version
+// can give another word.
+type SecuritySSHProfileActionAgentActionControl string
+
+// The words that the catalogue has.
+const (
+	SecuritySSHProfileActionAgentActionControlAllow     SecuritySSHProfileActionAgentActionControl = "allow"
+	SecuritySSHProfileActionAgentActionControlDisallow  SecuritySSHProfileActionAgentActionControl = "disallow"
+	SecuritySSHProfileActionAgentActionControlTerminate SecuritySSHProfileActionAgentActionControl = "terminate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecuritySSHProfileActionAgentActionControl) Known() bool {
+	switch word {
+	case SecuritySSHProfileActionAgentActionControlAllow, SecuritySSHProfileActionAgentActionControlDisallow, SecuritySSHProfileActionAgentActionControlTerminate:
+		return true
+	}
+	return false
+}
+
+// SecuritySSHProfileActionAgentAction is an object of the kind security/ssh/profile/actions/agent-action.
+//
+// security/ssh/profile/actions/agent-action.
+//
+// Kind security/ssh/profile/actions/agent-action. Access: read.
+type SecuritySSHProfileActionAgentAction struct{ node }
+
+// KindSecuritySSHProfileActionAgentAction is the kind of [SecuritySSHProfileActionAgentAction], for a load.
+const KindSecuritySSHProfileActionAgentAction = "security/ssh/profile/actions/agent-action"
+
+// Kind returns security/ssh/profile/actions/agent-action.
+func (SecuritySSHProfileActionAgentAction) Kind() string {
+	return KindSecuritySSHProfileActionAgentAction
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileActionAgentAction) Ref() Ref[SecuritySSHProfileActionAgentAction] {
+	return Ref[SecuritySSHProfileActionAgentAction]{o.NativeKey()}
+}
+
+// Control returns control. control.
+func (o SecuritySSHProfileActionAgentAction) Control() (SecuritySSHProfileActionAgentActionControl, error) {
+	return word[SecuritySSHProfileActionAgentActionControl](o.node, "control")
+}
+
+// Log returns log. log.
+func (o SecuritySSHProfileActionAgentAction) Log() (bool, error) { return flag(o.node, "log") }
+
+// SecuritySSHProfileActionLocalForwardActionControl is a word of the method Control of [SecuritySSHProfileActionLocalForwardAction]. A device of a later version
+// can give another word.
+type SecuritySSHProfileActionLocalForwardActionControl string
+
+// The words that the catalogue has.
+const (
+	SecuritySSHProfileActionLocalForwardActionControlAllow     SecuritySSHProfileActionLocalForwardActionControl = "allow"
+	SecuritySSHProfileActionLocalForwardActionControlDisallow  SecuritySSHProfileActionLocalForwardActionControl = "disallow"
+	SecuritySSHProfileActionLocalForwardActionControlTerminate SecuritySSHProfileActionLocalForwardActionControl = "terminate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecuritySSHProfileActionLocalForwardActionControl) Known() bool {
+	switch word {
+	case SecuritySSHProfileActionLocalForwardActionControlAllow, SecuritySSHProfileActionLocalForwardActionControlDisallow, SecuritySSHProfileActionLocalForwardActionControlTerminate:
+		return true
+	}
+	return false
+}
+
+// SecuritySSHProfileActionLocalForwardAction is an object of the kind security/ssh/profile/actions/local-forward-action.
+//
+// security/ssh/profile/actions/local-forward-action.
+//
+// Kind security/ssh/profile/actions/local-forward-action. Access: read.
+type SecuritySSHProfileActionLocalForwardAction struct{ node }
+
+// KindSecuritySSHProfileActionLocalForwardAction is the kind of [SecuritySSHProfileActionLocalForwardAction], for a load.
+const KindSecuritySSHProfileActionLocalForwardAction = "security/ssh/profile/actions/local-forward-action"
+
+// Kind returns security/ssh/profile/actions/local-forward-action.
+func (SecuritySSHProfileActionLocalForwardAction) Kind() string {
+	return KindSecuritySSHProfileActionLocalForwardAction
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileActionLocalForwardAction) Ref() Ref[SecuritySSHProfileActionLocalForwardAction] {
+	return Ref[SecuritySSHProfileActionLocalForwardAction]{o.NativeKey()}
+}
+
+// Control returns control. control.
+func (o SecuritySSHProfileActionLocalForwardAction) Control() (SecuritySSHProfileActionLocalForwardActionControl, error) {
+	return word[SecuritySSHProfileActionLocalForwardActionControl](o.node, "control")
+}
+
+// Log returns log. log.
+func (o SecuritySSHProfileActionLocalForwardAction) Log() (bool, error) { return flag(o.node, "log") }
+
+// SecuritySSHProfileActionOtherActionControl is a word of the method Control of [SecuritySSHProfileActionOtherAction]. A device of a later version
+// can give another word.
+type SecuritySSHProfileActionOtherActionControl string
+
+// The words that the catalogue has.
+const (
+	SecuritySSHProfileActionOtherActionControlAllow     SecuritySSHProfileActionOtherActionControl = "allow"
+	SecuritySSHProfileActionOtherActionControlDisallow  SecuritySSHProfileActionOtherActionControl = "disallow"
+	SecuritySSHProfileActionOtherActionControlTerminate SecuritySSHProfileActionOtherActionControl = "terminate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecuritySSHProfileActionOtherActionControl) Known() bool {
+	switch word {
+	case SecuritySSHProfileActionOtherActionControlAllow, SecuritySSHProfileActionOtherActionControlDisallow, SecuritySSHProfileActionOtherActionControlTerminate:
+		return true
+	}
+	return false
+}
+
+// SecuritySSHProfileActionOtherAction is an object of the kind security/ssh/profile/actions/other-action.
+//
+// security/ssh/profile/actions/other-action.
+//
+// Kind security/ssh/profile/actions/other-action. Access: read.
+type SecuritySSHProfileActionOtherAction struct{ node }
+
+// KindSecuritySSHProfileActionOtherAction is the kind of [SecuritySSHProfileActionOtherAction], for a load.
+const KindSecuritySSHProfileActionOtherAction = "security/ssh/profile/actions/other-action"
+
+// Kind returns security/ssh/profile/actions/other-action.
+func (SecuritySSHProfileActionOtherAction) Kind() string {
+	return KindSecuritySSHProfileActionOtherAction
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileActionOtherAction) Ref() Ref[SecuritySSHProfileActionOtherAction] {
+	return Ref[SecuritySSHProfileActionOtherAction]{o.NativeKey()}
+}
+
+// Control returns control. control.
+func (o SecuritySSHProfileActionOtherAction) Control() (SecuritySSHProfileActionOtherActionControl, error) {
+	return word[SecuritySSHProfileActionOtherActionControl](o.node, "control")
+}
+
+// Log returns log. log.
+func (o SecuritySSHProfileActionOtherAction) Log() (bool, error) { return flag(o.node, "log") }
+
+// SecuritySSHProfileActionRemoteForwardActionControl is a word of the method Control of [SecuritySSHProfileActionRemoteForwardAction]. A device of a later version
+// can give another word.
+type SecuritySSHProfileActionRemoteForwardActionControl string
+
+// The words that the catalogue has.
+const (
+	SecuritySSHProfileActionRemoteForwardActionControlAllow     SecuritySSHProfileActionRemoteForwardActionControl = "allow"
+	SecuritySSHProfileActionRemoteForwardActionControlDisallow  SecuritySSHProfileActionRemoteForwardActionControl = "disallow"
+	SecuritySSHProfileActionRemoteForwardActionControlTerminate SecuritySSHProfileActionRemoteForwardActionControl = "terminate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecuritySSHProfileActionRemoteForwardActionControl) Known() bool {
+	switch word {
+	case SecuritySSHProfileActionRemoteForwardActionControlAllow, SecuritySSHProfileActionRemoteForwardActionControlDisallow, SecuritySSHProfileActionRemoteForwardActionControlTerminate:
+		return true
+	}
+	return false
+}
+
+// SecuritySSHProfileActionRemoteForwardAction is an object of the kind security/ssh/profile/actions/remote-forward-action.
+//
+// security/ssh/profile/actions/remote-forward-action.
+//
+// Kind security/ssh/profile/actions/remote-forward-action. Access: read.
+type SecuritySSHProfileActionRemoteForwardAction struct{ node }
+
+// KindSecuritySSHProfileActionRemoteForwardAction is the kind of [SecuritySSHProfileActionRemoteForwardAction], for a load.
+const KindSecuritySSHProfileActionRemoteForwardAction = "security/ssh/profile/actions/remote-forward-action"
+
+// Kind returns security/ssh/profile/actions/remote-forward-action.
+func (SecuritySSHProfileActionRemoteForwardAction) Kind() string {
+	return KindSecuritySSHProfileActionRemoteForwardAction
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileActionRemoteForwardAction) Ref() Ref[SecuritySSHProfileActionRemoteForwardAction] {
+	return Ref[SecuritySSHProfileActionRemoteForwardAction]{o.NativeKey()}
+}
+
+// Control returns control. control.
+func (o SecuritySSHProfileActionRemoteForwardAction) Control() (SecuritySSHProfileActionRemoteForwardActionControl, error) {
+	return word[SecuritySSHProfileActionRemoteForwardActionControl](o.node, "control")
+}
+
+// Log returns log. log.
+func (o SecuritySSHProfileActionRemoteForwardAction) Log() (bool, error) { return flag(o.node, "log") }
+
+// SecuritySSHProfileActionRexecActionControl is a word of the method Control of [SecuritySSHProfileActionRexecAction]. A device of a later version
+// can give another word.
+type SecuritySSHProfileActionRexecActionControl string
+
+// The words that the catalogue has.
+const (
+	SecuritySSHProfileActionRexecActionControlAllow     SecuritySSHProfileActionRexecActionControl = "allow"
+	SecuritySSHProfileActionRexecActionControlDisallow  SecuritySSHProfileActionRexecActionControl = "disallow"
+	SecuritySSHProfileActionRexecActionControlTerminate SecuritySSHProfileActionRexecActionControl = "terminate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecuritySSHProfileActionRexecActionControl) Known() bool {
+	switch word {
+	case SecuritySSHProfileActionRexecActionControlAllow, SecuritySSHProfileActionRexecActionControlDisallow, SecuritySSHProfileActionRexecActionControlTerminate:
+		return true
+	}
+	return false
+}
+
+// SecuritySSHProfileActionRexecAction is an object of the kind security/ssh/profile/actions/rexec-action.
+//
+// security/ssh/profile/actions/rexec-action.
+//
+// Kind security/ssh/profile/actions/rexec-action. Access: read.
+type SecuritySSHProfileActionRexecAction struct{ node }
+
+// KindSecuritySSHProfileActionRexecAction is the kind of [SecuritySSHProfileActionRexecAction], for a load.
+const KindSecuritySSHProfileActionRexecAction = "security/ssh/profile/actions/rexec-action"
+
+// Kind returns security/ssh/profile/actions/rexec-action.
+func (SecuritySSHProfileActionRexecAction) Kind() string {
+	return KindSecuritySSHProfileActionRexecAction
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileActionRexecAction) Ref() Ref[SecuritySSHProfileActionRexecAction] {
+	return Ref[SecuritySSHProfileActionRexecAction]{o.NativeKey()}
+}
+
+// Control returns control. control.
+func (o SecuritySSHProfileActionRexecAction) Control() (SecuritySSHProfileActionRexecActionControl, error) {
+	return word[SecuritySSHProfileActionRexecActionControl](o.node, "control")
+}
+
+// Log returns log. log.
+func (o SecuritySSHProfileActionRexecAction) Log() (bool, error) { return flag(o.node, "log") }
+
+// SecuritySSHProfileActionScpDownActionControl is a word of the method Control of [SecuritySSHProfileActionScpDownAction]. A device of a later version
+// can give another word.
+type SecuritySSHProfileActionScpDownActionControl string
+
+// The words that the catalogue has.
+const (
+	SecuritySSHProfileActionScpDownActionControlAllow     SecuritySSHProfileActionScpDownActionControl = "allow"
+	SecuritySSHProfileActionScpDownActionControlDisallow  SecuritySSHProfileActionScpDownActionControl = "disallow"
+	SecuritySSHProfileActionScpDownActionControlTerminate SecuritySSHProfileActionScpDownActionControl = "terminate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecuritySSHProfileActionScpDownActionControl) Known() bool {
+	switch word {
+	case SecuritySSHProfileActionScpDownActionControlAllow, SecuritySSHProfileActionScpDownActionControlDisallow, SecuritySSHProfileActionScpDownActionControlTerminate:
+		return true
+	}
+	return false
+}
+
+// SecuritySSHProfileActionScpDownAction is an object of the kind security/ssh/profile/actions/scp-down-action.
+//
+// security/ssh/profile/actions/scp-down-action.
+//
+// Kind security/ssh/profile/actions/scp-down-action. Access: read.
+type SecuritySSHProfileActionScpDownAction struct{ node }
+
+// KindSecuritySSHProfileActionScpDownAction is the kind of [SecuritySSHProfileActionScpDownAction], for a load.
+const KindSecuritySSHProfileActionScpDownAction = "security/ssh/profile/actions/scp-down-action"
+
+// Kind returns security/ssh/profile/actions/scp-down-action.
+func (SecuritySSHProfileActionScpDownAction) Kind() string {
+	return KindSecuritySSHProfileActionScpDownAction
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileActionScpDownAction) Ref() Ref[SecuritySSHProfileActionScpDownAction] {
+	return Ref[SecuritySSHProfileActionScpDownAction]{o.NativeKey()}
+}
+
+// Control returns control. control.
+func (o SecuritySSHProfileActionScpDownAction) Control() (SecuritySSHProfileActionScpDownActionControl, error) {
+	return word[SecuritySSHProfileActionScpDownActionControl](o.node, "control")
+}
+
+// Log returns log. log.
+func (o SecuritySSHProfileActionScpDownAction) Log() (bool, error) { return flag(o.node, "log") }
+
+// SecuritySSHProfileActionScpUpActionControl is a word of the method Control of [SecuritySSHProfileActionScpUpAction]. A device of a later version
+// can give another word.
+type SecuritySSHProfileActionScpUpActionControl string
+
+// The words that the catalogue has.
+const (
+	SecuritySSHProfileActionScpUpActionControlAllow     SecuritySSHProfileActionScpUpActionControl = "allow"
+	SecuritySSHProfileActionScpUpActionControlDisallow  SecuritySSHProfileActionScpUpActionControl = "disallow"
+	SecuritySSHProfileActionScpUpActionControlTerminate SecuritySSHProfileActionScpUpActionControl = "terminate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecuritySSHProfileActionScpUpActionControl) Known() bool {
+	switch word {
+	case SecuritySSHProfileActionScpUpActionControlAllow, SecuritySSHProfileActionScpUpActionControlDisallow, SecuritySSHProfileActionScpUpActionControlTerminate:
+		return true
+	}
+	return false
+}
+
+// SecuritySSHProfileActionScpUpAction is an object of the kind security/ssh/profile/actions/scp-up-action.
+//
+// security/ssh/profile/actions/scp-up-action.
+//
+// Kind security/ssh/profile/actions/scp-up-action. Access: read.
+type SecuritySSHProfileActionScpUpAction struct{ node }
+
+// KindSecuritySSHProfileActionScpUpAction is the kind of [SecuritySSHProfileActionScpUpAction], for a load.
+const KindSecuritySSHProfileActionScpUpAction = "security/ssh/profile/actions/scp-up-action"
+
+// Kind returns security/ssh/profile/actions/scp-up-action.
+func (SecuritySSHProfileActionScpUpAction) Kind() string {
+	return KindSecuritySSHProfileActionScpUpAction
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileActionScpUpAction) Ref() Ref[SecuritySSHProfileActionScpUpAction] {
+	return Ref[SecuritySSHProfileActionScpUpAction]{o.NativeKey()}
+}
+
+// Control returns control. control.
+func (o SecuritySSHProfileActionScpUpAction) Control() (SecuritySSHProfileActionScpUpActionControl, error) {
+	return word[SecuritySSHProfileActionScpUpActionControl](o.node, "control")
+}
+
+// Log returns log. log.
+func (o SecuritySSHProfileActionScpUpAction) Log() (bool, error) { return flag(o.node, "log") }
+
+// SecuritySSHProfileActionSftpDownActionControl is a word of the method Control of [SecuritySSHProfileActionSftpDownAction]. A device of a later version
+// can give another word.
+type SecuritySSHProfileActionSftpDownActionControl string
+
+// The words that the catalogue has.
+const (
+	SecuritySSHProfileActionSftpDownActionControlAllow     SecuritySSHProfileActionSftpDownActionControl = "allow"
+	SecuritySSHProfileActionSftpDownActionControlDisallow  SecuritySSHProfileActionSftpDownActionControl = "disallow"
+	SecuritySSHProfileActionSftpDownActionControlTerminate SecuritySSHProfileActionSftpDownActionControl = "terminate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecuritySSHProfileActionSftpDownActionControl) Known() bool {
+	switch word {
+	case SecuritySSHProfileActionSftpDownActionControlAllow, SecuritySSHProfileActionSftpDownActionControlDisallow, SecuritySSHProfileActionSftpDownActionControlTerminate:
+		return true
+	}
+	return false
+}
+
+// SecuritySSHProfileActionSftpDownAction is an object of the kind security/ssh/profile/actions/sftp-down-action.
+//
+// security/ssh/profile/actions/sftp-down-action.
+//
+// Kind security/ssh/profile/actions/sftp-down-action. Access: read.
+type SecuritySSHProfileActionSftpDownAction struct{ node }
+
+// KindSecuritySSHProfileActionSftpDownAction is the kind of [SecuritySSHProfileActionSftpDownAction], for a load.
+const KindSecuritySSHProfileActionSftpDownAction = "security/ssh/profile/actions/sftp-down-action"
+
+// Kind returns security/ssh/profile/actions/sftp-down-action.
+func (SecuritySSHProfileActionSftpDownAction) Kind() string {
+	return KindSecuritySSHProfileActionSftpDownAction
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileActionSftpDownAction) Ref() Ref[SecuritySSHProfileActionSftpDownAction] {
+	return Ref[SecuritySSHProfileActionSftpDownAction]{o.NativeKey()}
+}
+
+// Control returns control. control.
+func (o SecuritySSHProfileActionSftpDownAction) Control() (SecuritySSHProfileActionSftpDownActionControl, error) {
+	return word[SecuritySSHProfileActionSftpDownActionControl](o.node, "control")
+}
+
+// Log returns log. log.
+func (o SecuritySSHProfileActionSftpDownAction) Log() (bool, error) { return flag(o.node, "log") }
+
+// SecuritySSHProfileActionSftpUpActionControl is a word of the method Control of [SecuritySSHProfileActionSftpUpAction]. A device of a later version
+// can give another word.
+type SecuritySSHProfileActionSftpUpActionControl string
+
+// The words that the catalogue has.
+const (
+	SecuritySSHProfileActionSftpUpActionControlAllow     SecuritySSHProfileActionSftpUpActionControl = "allow"
+	SecuritySSHProfileActionSftpUpActionControlDisallow  SecuritySSHProfileActionSftpUpActionControl = "disallow"
+	SecuritySSHProfileActionSftpUpActionControlTerminate SecuritySSHProfileActionSftpUpActionControl = "terminate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecuritySSHProfileActionSftpUpActionControl) Known() bool {
+	switch word {
+	case SecuritySSHProfileActionSftpUpActionControlAllow, SecuritySSHProfileActionSftpUpActionControlDisallow, SecuritySSHProfileActionSftpUpActionControlTerminate:
+		return true
+	}
+	return false
+}
+
+// SecuritySSHProfileActionSftpUpAction is an object of the kind security/ssh/profile/actions/sftp-up-action.
+//
+// security/ssh/profile/actions/sftp-up-action.
+//
+// Kind security/ssh/profile/actions/sftp-up-action. Access: read.
+type SecuritySSHProfileActionSftpUpAction struct{ node }
+
+// KindSecuritySSHProfileActionSftpUpAction is the kind of [SecuritySSHProfileActionSftpUpAction], for a load.
+const KindSecuritySSHProfileActionSftpUpAction = "security/ssh/profile/actions/sftp-up-action"
+
+// Kind returns security/ssh/profile/actions/sftp-up-action.
+func (SecuritySSHProfileActionSftpUpAction) Kind() string {
+	return KindSecuritySSHProfileActionSftpUpAction
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileActionSftpUpAction) Ref() Ref[SecuritySSHProfileActionSftpUpAction] {
+	return Ref[SecuritySSHProfileActionSftpUpAction]{o.NativeKey()}
+}
+
+// Control returns control. control.
+func (o SecuritySSHProfileActionSftpUpAction) Control() (SecuritySSHProfileActionSftpUpActionControl, error) {
+	return word[SecuritySSHProfileActionSftpUpActionControl](o.node, "control")
+}
+
+// Log returns log. log.
+func (o SecuritySSHProfileActionSftpUpAction) Log() (bool, error) { return flag(o.node, "log") }
+
+// SecuritySSHProfileActionShellActionControl is a word of the method Control of [SecuritySSHProfileActionShellAction]. A device of a later version
+// can give another word.
+type SecuritySSHProfileActionShellActionControl string
+
+// The words that the catalogue has.
+const (
+	SecuritySSHProfileActionShellActionControlAllow     SecuritySSHProfileActionShellActionControl = "allow"
+	SecuritySSHProfileActionShellActionControlDisallow  SecuritySSHProfileActionShellActionControl = "disallow"
+	SecuritySSHProfileActionShellActionControlTerminate SecuritySSHProfileActionShellActionControl = "terminate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecuritySSHProfileActionShellActionControl) Known() bool {
+	switch word {
+	case SecuritySSHProfileActionShellActionControlAllow, SecuritySSHProfileActionShellActionControlDisallow, SecuritySSHProfileActionShellActionControlTerminate:
+		return true
+	}
+	return false
+}
+
+// SecuritySSHProfileActionShellAction is an object of the kind security/ssh/profile/actions/shell-action.
+//
+// security/ssh/profile/actions/shell-action.
+//
+// Kind security/ssh/profile/actions/shell-action. Access: read.
+type SecuritySSHProfileActionShellAction struct{ node }
+
+// KindSecuritySSHProfileActionShellAction is the kind of [SecuritySSHProfileActionShellAction], for a load.
+const KindSecuritySSHProfileActionShellAction = "security/ssh/profile/actions/shell-action"
+
+// Kind returns security/ssh/profile/actions/shell-action.
+func (SecuritySSHProfileActionShellAction) Kind() string {
+	return KindSecuritySSHProfileActionShellAction
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileActionShellAction) Ref() Ref[SecuritySSHProfileActionShellAction] {
+	return Ref[SecuritySSHProfileActionShellAction]{o.NativeKey()}
+}
+
+// Control returns control. control.
+func (o SecuritySSHProfileActionShellAction) Control() (SecuritySSHProfileActionShellActionControl, error) {
+	return word[SecuritySSHProfileActionShellActionControl](o.node, "control")
+}
+
+// Log returns log. log.
+func (o SecuritySSHProfileActionShellAction) Log() (bool, error) { return flag(o.node, "log") }
+
+// SecuritySSHProfileActionSubSystemActionControl is a word of the method Control of [SecuritySSHProfileActionSubSystemAction]. A device of a later version
+// can give another word.
+type SecuritySSHProfileActionSubSystemActionControl string
+
+// The words that the catalogue has.
+const (
+	SecuritySSHProfileActionSubSystemActionControlAllow     SecuritySSHProfileActionSubSystemActionControl = "allow"
+	SecuritySSHProfileActionSubSystemActionControlDisallow  SecuritySSHProfileActionSubSystemActionControl = "disallow"
+	SecuritySSHProfileActionSubSystemActionControlTerminate SecuritySSHProfileActionSubSystemActionControl = "terminate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecuritySSHProfileActionSubSystemActionControl) Known() bool {
+	switch word {
+	case SecuritySSHProfileActionSubSystemActionControlAllow, SecuritySSHProfileActionSubSystemActionControlDisallow, SecuritySSHProfileActionSubSystemActionControlTerminate:
+		return true
+	}
+	return false
+}
+
+// SecuritySSHProfileActionSubSystemAction is an object of the kind security/ssh/profile/actions/sub-system-action.
+//
+// security/ssh/profile/actions/sub-system-action.
+//
+// Kind security/ssh/profile/actions/sub-system-action. Access: read.
+type SecuritySSHProfileActionSubSystemAction struct{ node }
+
+// KindSecuritySSHProfileActionSubSystemAction is the kind of [SecuritySSHProfileActionSubSystemAction], for a load.
+const KindSecuritySSHProfileActionSubSystemAction = "security/ssh/profile/actions/sub-system-action"
+
+// Kind returns security/ssh/profile/actions/sub-system-action.
+func (SecuritySSHProfileActionSubSystemAction) Kind() string {
+	return KindSecuritySSHProfileActionSubSystemAction
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileActionSubSystemAction) Ref() Ref[SecuritySSHProfileActionSubSystemAction] {
+	return Ref[SecuritySSHProfileActionSubSystemAction]{o.NativeKey()}
+}
+
+// Control returns control. control.
+func (o SecuritySSHProfileActionSubSystemAction) Control() (SecuritySSHProfileActionSubSystemActionControl, error) {
+	return word[SecuritySSHProfileActionSubSystemActionControl](o.node, "control")
+}
+
+// Log returns log. log.
+func (o SecuritySSHProfileActionSubSystemAction) Log() (bool, error) { return flag(o.node, "log") }
+
+// SecuritySSHProfileActionX11ForwardActionControl is a word of the method Control of [SecuritySSHProfileActionX11ForwardAction]. A device of a later version
+// can give another word.
+type SecuritySSHProfileActionX11ForwardActionControl string
+
+// The words that the catalogue has.
+const (
+	SecuritySSHProfileActionX11ForwardActionControlAllow     SecuritySSHProfileActionX11ForwardActionControl = "allow"
+	SecuritySSHProfileActionX11ForwardActionControlDisallow  SecuritySSHProfileActionX11ForwardActionControl = "disallow"
+	SecuritySSHProfileActionX11ForwardActionControlTerminate SecuritySSHProfileActionX11ForwardActionControl = "terminate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecuritySSHProfileActionX11ForwardActionControl) Known() bool {
+	switch word {
+	case SecuritySSHProfileActionX11ForwardActionControlAllow, SecuritySSHProfileActionX11ForwardActionControlDisallow, SecuritySSHProfileActionX11ForwardActionControlTerminate:
+		return true
+	}
+	return false
+}
+
+// SecuritySSHProfileActionX11ForwardAction is an object of the kind security/ssh/profile/actions/x11-forward-action.
+//
+// security/ssh/profile/actions/x11-forward-action.
+//
+// Kind security/ssh/profile/actions/x11-forward-action. Access: read.
+type SecuritySSHProfileActionX11ForwardAction struct{ node }
+
+// KindSecuritySSHProfileActionX11ForwardAction is the kind of [SecuritySSHProfileActionX11ForwardAction], for a load.
+const KindSecuritySSHProfileActionX11ForwardAction = "security/ssh/profile/actions/x11-forward-action"
+
+// Kind returns security/ssh/profile/actions/x11-forward-action.
+func (SecuritySSHProfileActionX11ForwardAction) Kind() string {
+	return KindSecuritySSHProfileActionX11ForwardAction
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileActionX11ForwardAction) Ref() Ref[SecuritySSHProfileActionX11ForwardAction] {
+	return Ref[SecuritySSHProfileActionX11ForwardAction]{o.NativeKey()}
+}
+
+// Control returns control. control.
+func (o SecuritySSHProfileActionX11ForwardAction) Control() (SecuritySSHProfileActionX11ForwardActionControl, error) {
+	return word[SecuritySSHProfileActionX11ForwardActionControl](o.node, "control")
+}
+
+// Log returns log. log.
+func (o SecuritySSHProfileActionX11ForwardAction) Log() (bool, error) { return flag(o.node, "log") }
+
 // SecuritySSHProfileAuthInfo is an object of the kind security/ssh/profile/auth-info.
 //
 // security/ssh/profile/auth-info.
@@ -10598,6 +26315,106 @@ func (o SecuritySSHProfileAuthInfo) AppServiceLink() Link[SysApplicationService]
 // AppService follows the link app-service. app-service.
 func (o SecuritySSHProfileAuthInfo) AppService() (SysApplicationService, error) {
 	return o.AppServiceLink().Get()
+}
+
+// ProxyClientAuth returns proxy-client-auth. proxy-client-auth.
+func (o SecuritySSHProfileAuthInfo) ProxyClientAuth() (SecuritySSHProfileAuthInfoProxyClientAuth, error) {
+	return blockOf[SecuritySSHProfileAuthInfoProxyClientAuth](o.node, "proxy-client-auth")
+}
+
+// ProxyServerAuth returns proxy-server-auth. proxy-server-auth.
+func (o SecuritySSHProfileAuthInfo) ProxyServerAuth() (SecuritySSHProfileAuthInfoProxyServerAuth, error) {
+	return blockOf[SecuritySSHProfileAuthInfoProxyServerAuth](o.node, "proxy-server-auth")
+}
+
+// RealServerAuth returns real-server-auth. real-server-auth.
+func (o SecuritySSHProfileAuthInfo) RealServerAuth() (SecuritySSHProfileAuthInfoRealServerAuth, error) {
+	return blockOf[SecuritySSHProfileAuthInfoRealServerAuth](o.node, "real-server-auth")
+}
+
+// SecuritySSHProfileAuthInfoProxyClientAuth is an object of the kind security/ssh/profile/auth-info/proxy-client-auth.
+//
+// security/ssh/profile/auth-info/proxy-client-auth.
+//
+// Kind security/ssh/profile/auth-info/proxy-client-auth. Access: read.
+type SecuritySSHProfileAuthInfoProxyClientAuth struct{ node }
+
+// KindSecuritySSHProfileAuthInfoProxyClientAuth is the kind of [SecuritySSHProfileAuthInfoProxyClientAuth], for a load.
+const KindSecuritySSHProfileAuthInfoProxyClientAuth = "security/ssh/profile/auth-info/proxy-client-auth"
+
+// Kind returns security/ssh/profile/auth-info/proxy-client-auth.
+func (SecuritySSHProfileAuthInfoProxyClientAuth) Kind() string {
+	return KindSecuritySSHProfileAuthInfoProxyClientAuth
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileAuthInfoProxyClientAuth) Ref() Ref[SecuritySSHProfileAuthInfoProxyClientAuth] {
+	return Ref[SecuritySSHProfileAuthInfoProxyClientAuth]{o.NativeKey()}
+}
+
+// PrivateKey returns private-key. private-key.
+func (o SecuritySSHProfileAuthInfoProxyClientAuth) PrivateKey() (string, error) {
+	return text(o.node, "private-key")
+}
+
+// PublicKey returns public-key. public-key.
+func (o SecuritySSHProfileAuthInfoProxyClientAuth) PublicKey() (string, error) {
+	return text(o.node, "public-key")
+}
+
+// SecuritySSHProfileAuthInfoProxyServerAuth is an object of the kind security/ssh/profile/auth-info/proxy-server-auth.
+//
+// security/ssh/profile/auth-info/proxy-server-auth.
+//
+// Kind security/ssh/profile/auth-info/proxy-server-auth. Access: read.
+type SecuritySSHProfileAuthInfoProxyServerAuth struct{ node }
+
+// KindSecuritySSHProfileAuthInfoProxyServerAuth is the kind of [SecuritySSHProfileAuthInfoProxyServerAuth], for a load.
+const KindSecuritySSHProfileAuthInfoProxyServerAuth = "security/ssh/profile/auth-info/proxy-server-auth"
+
+// Kind returns security/ssh/profile/auth-info/proxy-server-auth.
+func (SecuritySSHProfileAuthInfoProxyServerAuth) Kind() string {
+	return KindSecuritySSHProfileAuthInfoProxyServerAuth
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileAuthInfoProxyServerAuth) Ref() Ref[SecuritySSHProfileAuthInfoProxyServerAuth] {
+	return Ref[SecuritySSHProfileAuthInfoProxyServerAuth]{o.NativeKey()}
+}
+
+// PrivateKey returns private-key. private-key.
+func (o SecuritySSHProfileAuthInfoProxyServerAuth) PrivateKey() (string, error) {
+	return text(o.node, "private-key")
+}
+
+// PublicKey returns public-key. public-key.
+func (o SecuritySSHProfileAuthInfoProxyServerAuth) PublicKey() (string, error) {
+	return text(o.node, "public-key")
+}
+
+// SecuritySSHProfileAuthInfoRealServerAuth is an object of the kind security/ssh/profile/auth-info/real-server-auth.
+//
+// security/ssh/profile/auth-info/real-server-auth.
+//
+// Kind security/ssh/profile/auth-info/real-server-auth. Access: read.
+type SecuritySSHProfileAuthInfoRealServerAuth struct{ node }
+
+// KindSecuritySSHProfileAuthInfoRealServerAuth is the kind of [SecuritySSHProfileAuthInfoRealServerAuth], for a load.
+const KindSecuritySSHProfileAuthInfoRealServerAuth = "security/ssh/profile/auth-info/real-server-auth"
+
+// Kind returns security/ssh/profile/auth-info/real-server-auth.
+func (SecuritySSHProfileAuthInfoRealServerAuth) Kind() string {
+	return KindSecuritySSHProfileAuthInfoRealServerAuth
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileAuthInfoRealServerAuth) Ref() Ref[SecuritySSHProfileAuthInfoRealServerAuth] {
+	return Ref[SecuritySSHProfileAuthInfoRealServerAuth]{o.NativeKey()}
+}
+
+// PublicKey returns public-key. public-key.
+func (o SecuritySSHProfileAuthInfoRealServerAuth) PublicKey() (string, error) {
+	return text(o.node, "public-key")
 }
 
 // SecuritySSHProfileRule is an object of the kind security/ssh/profile/rules.
@@ -10643,6 +26460,682 @@ func (o SecuritySSHProfileRule) IdentityUsers() ([]string, error) {
 
 // Log returns log. log. Default: no.
 func (o SecuritySSHProfileRule) Log() (bool, error) { return flag(o.node, "log") }
+
+// Actions returns the parts actions. actions.
+func (o SecuritySSHProfileRule) Actions() (Parts[SecuritySSHProfileRuleAction], error) {
+	return partsOf[SecuritySSHProfileRuleAction](o.node, "actions")
+}
+
+// SecuritySSHProfileRuleAction is an object of the kind security/ssh/profile/rules/actions.
+//
+// security/ssh/profile/rules/actions.
+//
+// Kind security/ssh/profile/rules/actions. Access: read.
+type SecuritySSHProfileRuleAction struct{ node }
+
+// KindSecuritySSHProfileRuleAction is the kind of [SecuritySSHProfileRuleAction], for a load.
+const KindSecuritySSHProfileRuleAction = "security/ssh/profile/rules/actions"
+
+// Kind returns security/ssh/profile/rules/actions.
+func (SecuritySSHProfileRuleAction) Kind() string { return KindSecuritySSHProfileRuleAction }
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileRuleAction) Ref() Ref[SecuritySSHProfileRuleAction] {
+	return Ref[SecuritySSHProfileRuleAction]{o.NativeKey()}
+}
+
+// AppServiceLink returns the link of [SecuritySSHProfileRuleAction.AppService] with its state.
+func (o SecuritySSHProfileRuleAction) AppServiceLink() Link[SysApplicationService] {
+	return linkOf[SysApplicationService](o.node, "app-service")
+}
+
+// AppService follows the link app-service. app-service.
+func (o SecuritySSHProfileRuleAction) AppService() (SysApplicationService, error) {
+	return o.AppServiceLink().Get()
+}
+
+// Log returns log. log. Default: no.
+func (o SecuritySSHProfileRuleAction) Log() (bool, error) { return flag(o.node, "log") }
+
+// AgentAction returns agent-action. agent-action.
+func (o SecuritySSHProfileRuleAction) AgentAction() (SecuritySSHProfileRuleActionAgentAction, error) {
+	return blockOf[SecuritySSHProfileRuleActionAgentAction](o.node, "agent-action")
+}
+
+// LocalForwardAction returns local-forward-action. local-forward-action.
+func (o SecuritySSHProfileRuleAction) LocalForwardAction() (SecuritySSHProfileRuleActionLocalForwardAction, error) {
+	return blockOf[SecuritySSHProfileRuleActionLocalForwardAction](o.node, "local-forward-action")
+}
+
+// OtherAction returns other-action. other-action.
+func (o SecuritySSHProfileRuleAction) OtherAction() (SecuritySSHProfileRuleActionOtherAction, error) {
+	return blockOf[SecuritySSHProfileRuleActionOtherAction](o.node, "other-action")
+}
+
+// RemoteForwardAction returns remote-forward-action. remote-forward-action.
+func (o SecuritySSHProfileRuleAction) RemoteForwardAction() (SecuritySSHProfileRuleActionRemoteForwardAction, error) {
+	return blockOf[SecuritySSHProfileRuleActionRemoteForwardAction](o.node, "remote-forward-action")
+}
+
+// RexecAction returns rexec-action. rexec-action.
+func (o SecuritySSHProfileRuleAction) RexecAction() (SecuritySSHProfileRuleActionRexecAction, error) {
+	return blockOf[SecuritySSHProfileRuleActionRexecAction](o.node, "rexec-action")
+}
+
+// ScpDownAction returns scp-down-action. scp-down-action.
+func (o SecuritySSHProfileRuleAction) ScpDownAction() (SecuritySSHProfileRuleActionScpDownAction, error) {
+	return blockOf[SecuritySSHProfileRuleActionScpDownAction](o.node, "scp-down-action")
+}
+
+// ScpUpAction returns scp-up-action. scp-up-action.
+func (o SecuritySSHProfileRuleAction) ScpUpAction() (SecuritySSHProfileRuleActionScpUpAction, error) {
+	return blockOf[SecuritySSHProfileRuleActionScpUpAction](o.node, "scp-up-action")
+}
+
+// SftpDownAction returns sftp-down-action. sftp-down-action.
+func (o SecuritySSHProfileRuleAction) SftpDownAction() (SecuritySSHProfileRuleActionSftpDownAction, error) {
+	return blockOf[SecuritySSHProfileRuleActionSftpDownAction](o.node, "sftp-down-action")
+}
+
+// SftpUpAction returns sftp-up-action. sftp-up-action.
+func (o SecuritySSHProfileRuleAction) SftpUpAction() (SecuritySSHProfileRuleActionSftpUpAction, error) {
+	return blockOf[SecuritySSHProfileRuleActionSftpUpAction](o.node, "sftp-up-action")
+}
+
+// ShellAction returns shell-action. shell-action.
+func (o SecuritySSHProfileRuleAction) ShellAction() (SecuritySSHProfileRuleActionShellAction, error) {
+	return blockOf[SecuritySSHProfileRuleActionShellAction](o.node, "shell-action")
+}
+
+// SubSystemAction returns sub-system-action. sub-system-action.
+func (o SecuritySSHProfileRuleAction) SubSystemAction() (SecuritySSHProfileRuleActionSubSystemAction, error) {
+	return blockOf[SecuritySSHProfileRuleActionSubSystemAction](o.node, "sub-system-action")
+}
+
+// X11ForwardAction returns x11-forward-action. x11-forward-action.
+func (o SecuritySSHProfileRuleAction) X11ForwardAction() (SecuritySSHProfileRuleActionX11ForwardAction, error) {
+	return blockOf[SecuritySSHProfileRuleActionX11ForwardAction](o.node, "x11-forward-action")
+}
+
+// SecuritySSHProfileRuleActionAgentActionControl is a word of the method Control of [SecuritySSHProfileRuleActionAgentAction]. A device of a later version
+// can give another word.
+type SecuritySSHProfileRuleActionAgentActionControl string
+
+// The words that the catalogue has.
+const (
+	SecuritySSHProfileRuleActionAgentActionControlAllow     SecuritySSHProfileRuleActionAgentActionControl = "allow"
+	SecuritySSHProfileRuleActionAgentActionControlDisallow  SecuritySSHProfileRuleActionAgentActionControl = "disallow"
+	SecuritySSHProfileRuleActionAgentActionControlTerminate SecuritySSHProfileRuleActionAgentActionControl = "terminate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecuritySSHProfileRuleActionAgentActionControl) Known() bool {
+	switch word {
+	case SecuritySSHProfileRuleActionAgentActionControlAllow, SecuritySSHProfileRuleActionAgentActionControlDisallow, SecuritySSHProfileRuleActionAgentActionControlTerminate:
+		return true
+	}
+	return false
+}
+
+// SecuritySSHProfileRuleActionAgentAction is an object of the kind security/ssh/profile/rules/actions/agent-action.
+//
+// security/ssh/profile/rules/actions/agent-action.
+//
+// Kind security/ssh/profile/rules/actions/agent-action. Access: read.
+type SecuritySSHProfileRuleActionAgentAction struct{ node }
+
+// KindSecuritySSHProfileRuleActionAgentAction is the kind of [SecuritySSHProfileRuleActionAgentAction], for a load.
+const KindSecuritySSHProfileRuleActionAgentAction = "security/ssh/profile/rules/actions/agent-action"
+
+// Kind returns security/ssh/profile/rules/actions/agent-action.
+func (SecuritySSHProfileRuleActionAgentAction) Kind() string {
+	return KindSecuritySSHProfileRuleActionAgentAction
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileRuleActionAgentAction) Ref() Ref[SecuritySSHProfileRuleActionAgentAction] {
+	return Ref[SecuritySSHProfileRuleActionAgentAction]{o.NativeKey()}
+}
+
+// Control returns control. control.
+func (o SecuritySSHProfileRuleActionAgentAction) Control() (SecuritySSHProfileRuleActionAgentActionControl, error) {
+	return word[SecuritySSHProfileRuleActionAgentActionControl](o.node, "control")
+}
+
+// Log returns log. log.
+func (o SecuritySSHProfileRuleActionAgentAction) Log() (bool, error) { return flag(o.node, "log") }
+
+// SecuritySSHProfileRuleActionLocalForwardActionControl is a word of the method Control of [SecuritySSHProfileRuleActionLocalForwardAction]. A device of a later version
+// can give another word.
+type SecuritySSHProfileRuleActionLocalForwardActionControl string
+
+// The words that the catalogue has.
+const (
+	SecuritySSHProfileRuleActionLocalForwardActionControlAllow     SecuritySSHProfileRuleActionLocalForwardActionControl = "allow"
+	SecuritySSHProfileRuleActionLocalForwardActionControlDisallow  SecuritySSHProfileRuleActionLocalForwardActionControl = "disallow"
+	SecuritySSHProfileRuleActionLocalForwardActionControlTerminate SecuritySSHProfileRuleActionLocalForwardActionControl = "terminate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecuritySSHProfileRuleActionLocalForwardActionControl) Known() bool {
+	switch word {
+	case SecuritySSHProfileRuleActionLocalForwardActionControlAllow, SecuritySSHProfileRuleActionLocalForwardActionControlDisallow, SecuritySSHProfileRuleActionLocalForwardActionControlTerminate:
+		return true
+	}
+	return false
+}
+
+// SecuritySSHProfileRuleActionLocalForwardAction is an object of the kind security/ssh/profile/rules/actions/local-forward-action.
+//
+// security/ssh/profile/rules/actions/local-forward-action.
+//
+// Kind security/ssh/profile/rules/actions/local-forward-action. Access: read.
+type SecuritySSHProfileRuleActionLocalForwardAction struct{ node }
+
+// KindSecuritySSHProfileRuleActionLocalForwardAction is the kind of [SecuritySSHProfileRuleActionLocalForwardAction], for a load.
+const KindSecuritySSHProfileRuleActionLocalForwardAction = "security/ssh/profile/rules/actions/local-forward-action"
+
+// Kind returns security/ssh/profile/rules/actions/local-forward-action.
+func (SecuritySSHProfileRuleActionLocalForwardAction) Kind() string {
+	return KindSecuritySSHProfileRuleActionLocalForwardAction
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileRuleActionLocalForwardAction) Ref() Ref[SecuritySSHProfileRuleActionLocalForwardAction] {
+	return Ref[SecuritySSHProfileRuleActionLocalForwardAction]{o.NativeKey()}
+}
+
+// Control returns control. control.
+func (o SecuritySSHProfileRuleActionLocalForwardAction) Control() (SecuritySSHProfileRuleActionLocalForwardActionControl, error) {
+	return word[SecuritySSHProfileRuleActionLocalForwardActionControl](o.node, "control")
+}
+
+// Log returns log. log.
+func (o SecuritySSHProfileRuleActionLocalForwardAction) Log() (bool, error) {
+	return flag(o.node, "log")
+}
+
+// SecuritySSHProfileRuleActionOtherActionControl is a word of the method Control of [SecuritySSHProfileRuleActionOtherAction]. A device of a later version
+// can give another word.
+type SecuritySSHProfileRuleActionOtherActionControl string
+
+// The words that the catalogue has.
+const (
+	SecuritySSHProfileRuleActionOtherActionControlAllow     SecuritySSHProfileRuleActionOtherActionControl = "allow"
+	SecuritySSHProfileRuleActionOtherActionControlDisallow  SecuritySSHProfileRuleActionOtherActionControl = "disallow"
+	SecuritySSHProfileRuleActionOtherActionControlTerminate SecuritySSHProfileRuleActionOtherActionControl = "terminate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecuritySSHProfileRuleActionOtherActionControl) Known() bool {
+	switch word {
+	case SecuritySSHProfileRuleActionOtherActionControlAllow, SecuritySSHProfileRuleActionOtherActionControlDisallow, SecuritySSHProfileRuleActionOtherActionControlTerminate:
+		return true
+	}
+	return false
+}
+
+// SecuritySSHProfileRuleActionOtherAction is an object of the kind security/ssh/profile/rules/actions/other-action.
+//
+// security/ssh/profile/rules/actions/other-action.
+//
+// Kind security/ssh/profile/rules/actions/other-action. Access: read.
+type SecuritySSHProfileRuleActionOtherAction struct{ node }
+
+// KindSecuritySSHProfileRuleActionOtherAction is the kind of [SecuritySSHProfileRuleActionOtherAction], for a load.
+const KindSecuritySSHProfileRuleActionOtherAction = "security/ssh/profile/rules/actions/other-action"
+
+// Kind returns security/ssh/profile/rules/actions/other-action.
+func (SecuritySSHProfileRuleActionOtherAction) Kind() string {
+	return KindSecuritySSHProfileRuleActionOtherAction
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileRuleActionOtherAction) Ref() Ref[SecuritySSHProfileRuleActionOtherAction] {
+	return Ref[SecuritySSHProfileRuleActionOtherAction]{o.NativeKey()}
+}
+
+// Control returns control. control.
+func (o SecuritySSHProfileRuleActionOtherAction) Control() (SecuritySSHProfileRuleActionOtherActionControl, error) {
+	return word[SecuritySSHProfileRuleActionOtherActionControl](o.node, "control")
+}
+
+// Log returns log. log.
+func (o SecuritySSHProfileRuleActionOtherAction) Log() (bool, error) { return flag(o.node, "log") }
+
+// SecuritySSHProfileRuleActionRemoteForwardActionControl is a word of the method Control of [SecuritySSHProfileRuleActionRemoteForwardAction]. A device of a later version
+// can give another word.
+type SecuritySSHProfileRuleActionRemoteForwardActionControl string
+
+// The words that the catalogue has.
+const (
+	SecuritySSHProfileRuleActionRemoteForwardActionControlAllow     SecuritySSHProfileRuleActionRemoteForwardActionControl = "allow"
+	SecuritySSHProfileRuleActionRemoteForwardActionControlDisallow  SecuritySSHProfileRuleActionRemoteForwardActionControl = "disallow"
+	SecuritySSHProfileRuleActionRemoteForwardActionControlTerminate SecuritySSHProfileRuleActionRemoteForwardActionControl = "terminate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecuritySSHProfileRuleActionRemoteForwardActionControl) Known() bool {
+	switch word {
+	case SecuritySSHProfileRuleActionRemoteForwardActionControlAllow, SecuritySSHProfileRuleActionRemoteForwardActionControlDisallow, SecuritySSHProfileRuleActionRemoteForwardActionControlTerminate:
+		return true
+	}
+	return false
+}
+
+// SecuritySSHProfileRuleActionRemoteForwardAction is an object of the kind security/ssh/profile/rules/actions/remote-forward-action.
+//
+// security/ssh/profile/rules/actions/remote-forward-action.
+//
+// Kind security/ssh/profile/rules/actions/remote-forward-action. Access: read.
+type SecuritySSHProfileRuleActionRemoteForwardAction struct{ node }
+
+// KindSecuritySSHProfileRuleActionRemoteForwardAction is the kind of [SecuritySSHProfileRuleActionRemoteForwardAction], for a load.
+const KindSecuritySSHProfileRuleActionRemoteForwardAction = "security/ssh/profile/rules/actions/remote-forward-action"
+
+// Kind returns security/ssh/profile/rules/actions/remote-forward-action.
+func (SecuritySSHProfileRuleActionRemoteForwardAction) Kind() string {
+	return KindSecuritySSHProfileRuleActionRemoteForwardAction
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileRuleActionRemoteForwardAction) Ref() Ref[SecuritySSHProfileRuleActionRemoteForwardAction] {
+	return Ref[SecuritySSHProfileRuleActionRemoteForwardAction]{o.NativeKey()}
+}
+
+// Control returns control. control.
+func (o SecuritySSHProfileRuleActionRemoteForwardAction) Control() (SecuritySSHProfileRuleActionRemoteForwardActionControl, error) {
+	return word[SecuritySSHProfileRuleActionRemoteForwardActionControl](o.node, "control")
+}
+
+// Log returns log. log.
+func (o SecuritySSHProfileRuleActionRemoteForwardAction) Log() (bool, error) {
+	return flag(o.node, "log")
+}
+
+// SecuritySSHProfileRuleActionRexecActionControl is a word of the method Control of [SecuritySSHProfileRuleActionRexecAction]. A device of a later version
+// can give another word.
+type SecuritySSHProfileRuleActionRexecActionControl string
+
+// The words that the catalogue has.
+const (
+	SecuritySSHProfileRuleActionRexecActionControlAllow     SecuritySSHProfileRuleActionRexecActionControl = "allow"
+	SecuritySSHProfileRuleActionRexecActionControlDisallow  SecuritySSHProfileRuleActionRexecActionControl = "disallow"
+	SecuritySSHProfileRuleActionRexecActionControlTerminate SecuritySSHProfileRuleActionRexecActionControl = "terminate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecuritySSHProfileRuleActionRexecActionControl) Known() bool {
+	switch word {
+	case SecuritySSHProfileRuleActionRexecActionControlAllow, SecuritySSHProfileRuleActionRexecActionControlDisallow, SecuritySSHProfileRuleActionRexecActionControlTerminate:
+		return true
+	}
+	return false
+}
+
+// SecuritySSHProfileRuleActionRexecAction is an object of the kind security/ssh/profile/rules/actions/rexec-action.
+//
+// security/ssh/profile/rules/actions/rexec-action.
+//
+// Kind security/ssh/profile/rules/actions/rexec-action. Access: read.
+type SecuritySSHProfileRuleActionRexecAction struct{ node }
+
+// KindSecuritySSHProfileRuleActionRexecAction is the kind of [SecuritySSHProfileRuleActionRexecAction], for a load.
+const KindSecuritySSHProfileRuleActionRexecAction = "security/ssh/profile/rules/actions/rexec-action"
+
+// Kind returns security/ssh/profile/rules/actions/rexec-action.
+func (SecuritySSHProfileRuleActionRexecAction) Kind() string {
+	return KindSecuritySSHProfileRuleActionRexecAction
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileRuleActionRexecAction) Ref() Ref[SecuritySSHProfileRuleActionRexecAction] {
+	return Ref[SecuritySSHProfileRuleActionRexecAction]{o.NativeKey()}
+}
+
+// Control returns control. control.
+func (o SecuritySSHProfileRuleActionRexecAction) Control() (SecuritySSHProfileRuleActionRexecActionControl, error) {
+	return word[SecuritySSHProfileRuleActionRexecActionControl](o.node, "control")
+}
+
+// Log returns log. log.
+func (o SecuritySSHProfileRuleActionRexecAction) Log() (bool, error) { return flag(o.node, "log") }
+
+// SecuritySSHProfileRuleActionScpDownActionControl is a word of the method Control of [SecuritySSHProfileRuleActionScpDownAction]. A device of a later version
+// can give another word.
+type SecuritySSHProfileRuleActionScpDownActionControl string
+
+// The words that the catalogue has.
+const (
+	SecuritySSHProfileRuleActionScpDownActionControlAllow     SecuritySSHProfileRuleActionScpDownActionControl = "allow"
+	SecuritySSHProfileRuleActionScpDownActionControlDisallow  SecuritySSHProfileRuleActionScpDownActionControl = "disallow"
+	SecuritySSHProfileRuleActionScpDownActionControlTerminate SecuritySSHProfileRuleActionScpDownActionControl = "terminate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecuritySSHProfileRuleActionScpDownActionControl) Known() bool {
+	switch word {
+	case SecuritySSHProfileRuleActionScpDownActionControlAllow, SecuritySSHProfileRuleActionScpDownActionControlDisallow, SecuritySSHProfileRuleActionScpDownActionControlTerminate:
+		return true
+	}
+	return false
+}
+
+// SecuritySSHProfileRuleActionScpDownAction is an object of the kind security/ssh/profile/rules/actions/scp-down-action.
+//
+// security/ssh/profile/rules/actions/scp-down-action.
+//
+// Kind security/ssh/profile/rules/actions/scp-down-action. Access: read.
+type SecuritySSHProfileRuleActionScpDownAction struct{ node }
+
+// KindSecuritySSHProfileRuleActionScpDownAction is the kind of [SecuritySSHProfileRuleActionScpDownAction], for a load.
+const KindSecuritySSHProfileRuleActionScpDownAction = "security/ssh/profile/rules/actions/scp-down-action"
+
+// Kind returns security/ssh/profile/rules/actions/scp-down-action.
+func (SecuritySSHProfileRuleActionScpDownAction) Kind() string {
+	return KindSecuritySSHProfileRuleActionScpDownAction
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileRuleActionScpDownAction) Ref() Ref[SecuritySSHProfileRuleActionScpDownAction] {
+	return Ref[SecuritySSHProfileRuleActionScpDownAction]{o.NativeKey()}
+}
+
+// Control returns control. control.
+func (o SecuritySSHProfileRuleActionScpDownAction) Control() (SecuritySSHProfileRuleActionScpDownActionControl, error) {
+	return word[SecuritySSHProfileRuleActionScpDownActionControl](o.node, "control")
+}
+
+// Log returns log. log.
+func (o SecuritySSHProfileRuleActionScpDownAction) Log() (bool, error) { return flag(o.node, "log") }
+
+// SecuritySSHProfileRuleActionScpUpActionControl is a word of the method Control of [SecuritySSHProfileRuleActionScpUpAction]. A device of a later version
+// can give another word.
+type SecuritySSHProfileRuleActionScpUpActionControl string
+
+// The words that the catalogue has.
+const (
+	SecuritySSHProfileRuleActionScpUpActionControlAllow     SecuritySSHProfileRuleActionScpUpActionControl = "allow"
+	SecuritySSHProfileRuleActionScpUpActionControlDisallow  SecuritySSHProfileRuleActionScpUpActionControl = "disallow"
+	SecuritySSHProfileRuleActionScpUpActionControlTerminate SecuritySSHProfileRuleActionScpUpActionControl = "terminate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecuritySSHProfileRuleActionScpUpActionControl) Known() bool {
+	switch word {
+	case SecuritySSHProfileRuleActionScpUpActionControlAllow, SecuritySSHProfileRuleActionScpUpActionControlDisallow, SecuritySSHProfileRuleActionScpUpActionControlTerminate:
+		return true
+	}
+	return false
+}
+
+// SecuritySSHProfileRuleActionScpUpAction is an object of the kind security/ssh/profile/rules/actions/scp-up-action.
+//
+// security/ssh/profile/rules/actions/scp-up-action.
+//
+// Kind security/ssh/profile/rules/actions/scp-up-action. Access: read.
+type SecuritySSHProfileRuleActionScpUpAction struct{ node }
+
+// KindSecuritySSHProfileRuleActionScpUpAction is the kind of [SecuritySSHProfileRuleActionScpUpAction], for a load.
+const KindSecuritySSHProfileRuleActionScpUpAction = "security/ssh/profile/rules/actions/scp-up-action"
+
+// Kind returns security/ssh/profile/rules/actions/scp-up-action.
+func (SecuritySSHProfileRuleActionScpUpAction) Kind() string {
+	return KindSecuritySSHProfileRuleActionScpUpAction
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileRuleActionScpUpAction) Ref() Ref[SecuritySSHProfileRuleActionScpUpAction] {
+	return Ref[SecuritySSHProfileRuleActionScpUpAction]{o.NativeKey()}
+}
+
+// Control returns control. control.
+func (o SecuritySSHProfileRuleActionScpUpAction) Control() (SecuritySSHProfileRuleActionScpUpActionControl, error) {
+	return word[SecuritySSHProfileRuleActionScpUpActionControl](o.node, "control")
+}
+
+// Log returns log. log.
+func (o SecuritySSHProfileRuleActionScpUpAction) Log() (bool, error) { return flag(o.node, "log") }
+
+// SecuritySSHProfileRuleActionSftpDownActionControl is a word of the method Control of [SecuritySSHProfileRuleActionSftpDownAction]. A device of a later version
+// can give another word.
+type SecuritySSHProfileRuleActionSftpDownActionControl string
+
+// The words that the catalogue has.
+const (
+	SecuritySSHProfileRuleActionSftpDownActionControlAllow     SecuritySSHProfileRuleActionSftpDownActionControl = "allow"
+	SecuritySSHProfileRuleActionSftpDownActionControlDisallow  SecuritySSHProfileRuleActionSftpDownActionControl = "disallow"
+	SecuritySSHProfileRuleActionSftpDownActionControlTerminate SecuritySSHProfileRuleActionSftpDownActionControl = "terminate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecuritySSHProfileRuleActionSftpDownActionControl) Known() bool {
+	switch word {
+	case SecuritySSHProfileRuleActionSftpDownActionControlAllow, SecuritySSHProfileRuleActionSftpDownActionControlDisallow, SecuritySSHProfileRuleActionSftpDownActionControlTerminate:
+		return true
+	}
+	return false
+}
+
+// SecuritySSHProfileRuleActionSftpDownAction is an object of the kind security/ssh/profile/rules/actions/sftp-down-action.
+//
+// security/ssh/profile/rules/actions/sftp-down-action.
+//
+// Kind security/ssh/profile/rules/actions/sftp-down-action. Access: read.
+type SecuritySSHProfileRuleActionSftpDownAction struct{ node }
+
+// KindSecuritySSHProfileRuleActionSftpDownAction is the kind of [SecuritySSHProfileRuleActionSftpDownAction], for a load.
+const KindSecuritySSHProfileRuleActionSftpDownAction = "security/ssh/profile/rules/actions/sftp-down-action"
+
+// Kind returns security/ssh/profile/rules/actions/sftp-down-action.
+func (SecuritySSHProfileRuleActionSftpDownAction) Kind() string {
+	return KindSecuritySSHProfileRuleActionSftpDownAction
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileRuleActionSftpDownAction) Ref() Ref[SecuritySSHProfileRuleActionSftpDownAction] {
+	return Ref[SecuritySSHProfileRuleActionSftpDownAction]{o.NativeKey()}
+}
+
+// Control returns control. control.
+func (o SecuritySSHProfileRuleActionSftpDownAction) Control() (SecuritySSHProfileRuleActionSftpDownActionControl, error) {
+	return word[SecuritySSHProfileRuleActionSftpDownActionControl](o.node, "control")
+}
+
+// Log returns log. log.
+func (o SecuritySSHProfileRuleActionSftpDownAction) Log() (bool, error) { return flag(o.node, "log") }
+
+// SecuritySSHProfileRuleActionSftpUpActionControl is a word of the method Control of [SecuritySSHProfileRuleActionSftpUpAction]. A device of a later version
+// can give another word.
+type SecuritySSHProfileRuleActionSftpUpActionControl string
+
+// The words that the catalogue has.
+const (
+	SecuritySSHProfileRuleActionSftpUpActionControlAllow     SecuritySSHProfileRuleActionSftpUpActionControl = "allow"
+	SecuritySSHProfileRuleActionSftpUpActionControlDisallow  SecuritySSHProfileRuleActionSftpUpActionControl = "disallow"
+	SecuritySSHProfileRuleActionSftpUpActionControlTerminate SecuritySSHProfileRuleActionSftpUpActionControl = "terminate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecuritySSHProfileRuleActionSftpUpActionControl) Known() bool {
+	switch word {
+	case SecuritySSHProfileRuleActionSftpUpActionControlAllow, SecuritySSHProfileRuleActionSftpUpActionControlDisallow, SecuritySSHProfileRuleActionSftpUpActionControlTerminate:
+		return true
+	}
+	return false
+}
+
+// SecuritySSHProfileRuleActionSftpUpAction is an object of the kind security/ssh/profile/rules/actions/sftp-up-action.
+//
+// security/ssh/profile/rules/actions/sftp-up-action.
+//
+// Kind security/ssh/profile/rules/actions/sftp-up-action. Access: read.
+type SecuritySSHProfileRuleActionSftpUpAction struct{ node }
+
+// KindSecuritySSHProfileRuleActionSftpUpAction is the kind of [SecuritySSHProfileRuleActionSftpUpAction], for a load.
+const KindSecuritySSHProfileRuleActionSftpUpAction = "security/ssh/profile/rules/actions/sftp-up-action"
+
+// Kind returns security/ssh/profile/rules/actions/sftp-up-action.
+func (SecuritySSHProfileRuleActionSftpUpAction) Kind() string {
+	return KindSecuritySSHProfileRuleActionSftpUpAction
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileRuleActionSftpUpAction) Ref() Ref[SecuritySSHProfileRuleActionSftpUpAction] {
+	return Ref[SecuritySSHProfileRuleActionSftpUpAction]{o.NativeKey()}
+}
+
+// Control returns control. control.
+func (o SecuritySSHProfileRuleActionSftpUpAction) Control() (SecuritySSHProfileRuleActionSftpUpActionControl, error) {
+	return word[SecuritySSHProfileRuleActionSftpUpActionControl](o.node, "control")
+}
+
+// Log returns log. log.
+func (o SecuritySSHProfileRuleActionSftpUpAction) Log() (bool, error) { return flag(o.node, "log") }
+
+// SecuritySSHProfileRuleActionShellActionControl is a word of the method Control of [SecuritySSHProfileRuleActionShellAction]. A device of a later version
+// can give another word.
+type SecuritySSHProfileRuleActionShellActionControl string
+
+// The words that the catalogue has.
+const (
+	SecuritySSHProfileRuleActionShellActionControlAllow     SecuritySSHProfileRuleActionShellActionControl = "allow"
+	SecuritySSHProfileRuleActionShellActionControlDisallow  SecuritySSHProfileRuleActionShellActionControl = "disallow"
+	SecuritySSHProfileRuleActionShellActionControlTerminate SecuritySSHProfileRuleActionShellActionControl = "terminate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecuritySSHProfileRuleActionShellActionControl) Known() bool {
+	switch word {
+	case SecuritySSHProfileRuleActionShellActionControlAllow, SecuritySSHProfileRuleActionShellActionControlDisallow, SecuritySSHProfileRuleActionShellActionControlTerminate:
+		return true
+	}
+	return false
+}
+
+// SecuritySSHProfileRuleActionShellAction is an object of the kind security/ssh/profile/rules/actions/shell-action.
+//
+// security/ssh/profile/rules/actions/shell-action.
+//
+// Kind security/ssh/profile/rules/actions/shell-action. Access: read.
+type SecuritySSHProfileRuleActionShellAction struct{ node }
+
+// KindSecuritySSHProfileRuleActionShellAction is the kind of [SecuritySSHProfileRuleActionShellAction], for a load.
+const KindSecuritySSHProfileRuleActionShellAction = "security/ssh/profile/rules/actions/shell-action"
+
+// Kind returns security/ssh/profile/rules/actions/shell-action.
+func (SecuritySSHProfileRuleActionShellAction) Kind() string {
+	return KindSecuritySSHProfileRuleActionShellAction
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileRuleActionShellAction) Ref() Ref[SecuritySSHProfileRuleActionShellAction] {
+	return Ref[SecuritySSHProfileRuleActionShellAction]{o.NativeKey()}
+}
+
+// Control returns control. control.
+func (o SecuritySSHProfileRuleActionShellAction) Control() (SecuritySSHProfileRuleActionShellActionControl, error) {
+	return word[SecuritySSHProfileRuleActionShellActionControl](o.node, "control")
+}
+
+// Log returns log. log.
+func (o SecuritySSHProfileRuleActionShellAction) Log() (bool, error) { return flag(o.node, "log") }
+
+// SecuritySSHProfileRuleActionSubSystemActionControl is a word of the method Control of [SecuritySSHProfileRuleActionSubSystemAction]. A device of a later version
+// can give another word.
+type SecuritySSHProfileRuleActionSubSystemActionControl string
+
+// The words that the catalogue has.
+const (
+	SecuritySSHProfileRuleActionSubSystemActionControlAllow     SecuritySSHProfileRuleActionSubSystemActionControl = "allow"
+	SecuritySSHProfileRuleActionSubSystemActionControlDisallow  SecuritySSHProfileRuleActionSubSystemActionControl = "disallow"
+	SecuritySSHProfileRuleActionSubSystemActionControlTerminate SecuritySSHProfileRuleActionSubSystemActionControl = "terminate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecuritySSHProfileRuleActionSubSystemActionControl) Known() bool {
+	switch word {
+	case SecuritySSHProfileRuleActionSubSystemActionControlAllow, SecuritySSHProfileRuleActionSubSystemActionControlDisallow, SecuritySSHProfileRuleActionSubSystemActionControlTerminate:
+		return true
+	}
+	return false
+}
+
+// SecuritySSHProfileRuleActionSubSystemAction is an object of the kind security/ssh/profile/rules/actions/sub-system-action.
+//
+// security/ssh/profile/rules/actions/sub-system-action.
+//
+// Kind security/ssh/profile/rules/actions/sub-system-action. Access: read.
+type SecuritySSHProfileRuleActionSubSystemAction struct{ node }
+
+// KindSecuritySSHProfileRuleActionSubSystemAction is the kind of [SecuritySSHProfileRuleActionSubSystemAction], for a load.
+const KindSecuritySSHProfileRuleActionSubSystemAction = "security/ssh/profile/rules/actions/sub-system-action"
+
+// Kind returns security/ssh/profile/rules/actions/sub-system-action.
+func (SecuritySSHProfileRuleActionSubSystemAction) Kind() string {
+	return KindSecuritySSHProfileRuleActionSubSystemAction
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileRuleActionSubSystemAction) Ref() Ref[SecuritySSHProfileRuleActionSubSystemAction] {
+	return Ref[SecuritySSHProfileRuleActionSubSystemAction]{o.NativeKey()}
+}
+
+// Control returns control. control.
+func (o SecuritySSHProfileRuleActionSubSystemAction) Control() (SecuritySSHProfileRuleActionSubSystemActionControl, error) {
+	return word[SecuritySSHProfileRuleActionSubSystemActionControl](o.node, "control")
+}
+
+// Log returns log. log.
+func (o SecuritySSHProfileRuleActionSubSystemAction) Log() (bool, error) { return flag(o.node, "log") }
+
+// SecuritySSHProfileRuleActionX11ForwardActionControl is a word of the method Control of [SecuritySSHProfileRuleActionX11ForwardAction]. A device of a later version
+// can give another word.
+type SecuritySSHProfileRuleActionX11ForwardActionControl string
+
+// The words that the catalogue has.
+const (
+	SecuritySSHProfileRuleActionX11ForwardActionControlAllow     SecuritySSHProfileRuleActionX11ForwardActionControl = "allow"
+	SecuritySSHProfileRuleActionX11ForwardActionControlDisallow  SecuritySSHProfileRuleActionX11ForwardActionControl = "disallow"
+	SecuritySSHProfileRuleActionX11ForwardActionControlTerminate SecuritySSHProfileRuleActionX11ForwardActionControl = "terminate"
+)
+
+// Known is true for a word that the catalogue has.
+func (word SecuritySSHProfileRuleActionX11ForwardActionControl) Known() bool {
+	switch word {
+	case SecuritySSHProfileRuleActionX11ForwardActionControlAllow, SecuritySSHProfileRuleActionX11ForwardActionControlDisallow, SecuritySSHProfileRuleActionX11ForwardActionControlTerminate:
+		return true
+	}
+	return false
+}
+
+// SecuritySSHProfileRuleActionX11ForwardAction is an object of the kind security/ssh/profile/rules/actions/x11-forward-action.
+//
+// security/ssh/profile/rules/actions/x11-forward-action.
+//
+// Kind security/ssh/profile/rules/actions/x11-forward-action. Access: read.
+type SecuritySSHProfileRuleActionX11ForwardAction struct{ node }
+
+// KindSecuritySSHProfileRuleActionX11ForwardAction is the kind of [SecuritySSHProfileRuleActionX11ForwardAction], for a load.
+const KindSecuritySSHProfileRuleActionX11ForwardAction = "security/ssh/profile/rules/actions/x11-forward-action"
+
+// Kind returns security/ssh/profile/rules/actions/x11-forward-action.
+func (SecuritySSHProfileRuleActionX11ForwardAction) Kind() string {
+	return KindSecuritySSHProfileRuleActionX11ForwardAction
+}
+
+// Ref returns the name of the object with its kind, which needs no view.
+func (o SecuritySSHProfileRuleActionX11ForwardAction) Ref() Ref[SecuritySSHProfileRuleActionX11ForwardAction] {
+	return Ref[SecuritySSHProfileRuleActionX11ForwardAction]{o.NativeKey()}
+}
+
+// Control returns control. control.
+func (o SecuritySSHProfileRuleActionX11ForwardAction) Control() (SecuritySSHProfileRuleActionX11ForwardActionControl, error) {
+	return word[SecuritySSHProfileRuleActionX11ForwardActionControl](o.node, "control")
+}
+
+// Log returns log. log.
+func (o SecuritySSHProfileRuleActionX11ForwardAction) Log() (bool, error) { return flag(o.node, "log") }
 
 // SecuritySSHSshpluginStats is an object of the kind security/ssh/sshplugin-stats.
 //

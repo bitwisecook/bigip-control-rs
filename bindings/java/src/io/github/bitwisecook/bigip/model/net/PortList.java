@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -70,5 +71,27 @@ public final class PortList extends TypedObject implements Named<PortList> {
      */
     public Optional<String> description() {
         return readText("description");
+    }
+
+    /**
+     * port-lists.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PortListPortList> portLists() {
+        return readParts("port-lists", PortListPortList.class);
+    }
+
+    /**
+     * ports.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, PortListPort> ports() {
+        return readParts("ports", PortListPort.class);
     }
 }

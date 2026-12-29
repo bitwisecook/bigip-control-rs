@@ -41,6 +41,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/afm-sweeper/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    AfmSweeperScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     ApmApiProtectionScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -51,6 +59,14 @@
         include_total {include-total text 1 {} {} 0 {}}
         predefined_report_name {predefined-report-name text 1 {} {} 0 {}}
         smtp_config {smtp-config text 1 {} {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/apm-api-protection/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    ApmApiProtectionScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     ApplicationSecurityAnomaliesReport {read {
         device {device text 1 {} {} 0 {}}
@@ -84,6 +100,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/application-security-anomalies/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     ApplicationSecurityIncidentsReport {read {
         device {device text 1 {} {} 0 {}}
@@ -133,6 +157,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/application-security-network/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    ApplicationSecurityNetworkScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     ApplicationSecurityReport {read {
         device {device text 1 {} {} 0 {}}
@@ -166,6 +198,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/application-security/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    ApplicationSecurityScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     AsmBypassReport {read {
         device {device text 1 {} {} 0 {}}
@@ -199,6 +239,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/asm-bypass/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    AsmBypassScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     AsmCpuReport {read {
         device {device text 1 {} {} 0 {}}
@@ -232,6 +280,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/asm-cpu/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    AsmCpuScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     AsmEnforcedEntitiesReport {read {
         device {device text 1 {} {} 0 {}}
@@ -297,6 +353,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/asm-memory/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    AsmMemoryScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     AsmPolicyChangesReport {read {
         device {device text 1 {} {} 0 {}}
@@ -327,6 +391,16 @@
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by words 1 {} {application attack-type microservice policy protocol request-type severity violation violation-rating virtual virus} 1 {}}
+        drilldown {drilldown block-map 0 analytics/asm-violation/report/drilldown {} 0 {}}
+        order_by {order-by block-map 0 analytics/asm-violation/report/order-by {} 0 {}}
+    }}
+    AsmViolationReportDrilldown {read {
+        entity {entity words 1 {} {application attack-type microservice policy protocol request-type severity violation violation-rating virtual virus} 1 {}}
+        values {values texts 1 {} {} 0 {}}
+    }}
+    AsmViolationReportOrderBy {read {
+        measure {measure words 1 {} {occurrences requests} 0 {}}
+        sort_type {sort-type words 1 {} {asc desc} 1 {}}
     }}
     AsmViolationScheduledReport {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -336,6 +410,18 @@
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
         predefined_report_name {predefined-report-name text 1 {} {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
+        email_addresses {email-addresses block-map 0 analytics/asm-violation/scheduled-report/email-addresses {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/asm-violation/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    AsmViolationScheduledReportEmailAddress {read {
+        email_address {email-address text 1 {} {} 0 {}}
+    }}
+    AsmViolationScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff words 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     BotDefenseEventReport {read {
         device {device text 1 {} {} 0 {}}
@@ -350,6 +436,16 @@
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override link 1 sys/smtp-server {} 0 {}}
         view_by {view-by words 1 {} {bot-category bot-classification implied-mitigation-action micro-service-type mobile-app-emulation-mode mobile-app-jailbroken mobile-app-version mobile-is-human-behavior profile virtual micro-service-name mobile-app-name} 1 {}}
+        drilldown {drilldown block-map 0 analytics/bot-defense-event/report/drilldown {} 0 {}}
+        order_by {order-by block-map 0 analytics/bot-defense-event/report/order-by {} 0 {}}
+    }}
+    BotDefenseEventReportDrilldown {read {
+        entity {entity words 1 {} {bot-category bot-classification implied-mitigation-action micro-service-type mobile-app-emulation-mode mobile-app-jailbroken mobile-app-version mobile-is-human-behavior profile virtual micro-service-name mobile-app-name} 1 {}}
+        values {values texts 1 {} {} 0 {}}
+    }}
+    BotDefenseEventReportOrderBy {read {
+        measure {measure text 1 {} occurrences 0 {}}
+        sort_type {sort-type words 1 {} {asc desc} 1 {}}
     }}
     CpuPerVipReport {read {
         email_addresses {email-addresses texts 1 {} {} 0 {}}
@@ -360,6 +456,16 @@
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
         view_by {view-by words 1 {} {slot virtual} 1 {}}
+        drilldown {drilldown block-map 0 analytics/cpu-per-vip/report/drilldown {} 0 {}}
+        order_by {order-by block-map 0 analytics/cpu-per-vip/report/order-by {} 0 {}}
+    }}
+    CpuPerVipReportDrilldown {read {
+        entity {entity words 1 {} {slot virtual} 1 {}}
+        values {values texts 1 {} {} 0 {}}
+    }}
+    CpuPerVipReportOrderBy {read {
+        measure {measure words 1 {} {avg-1min avg-5min avg-5sec} 0 {}}
+        sort_type {sort-type words 1 {} {asc desc} 1 {}}
     }}
     CpuReport {read {
         device {device text 1 {} {} 0 {}}
@@ -393,6 +499,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/cpu/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    CpuScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     DeviceTrafficReport {read {
         email_addresses {email-addresses texts 1 {} {} 0 {}}
@@ -403,6 +517,16 @@
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
         view_by {view-by words 1 {} {cpu-num slot-id} 1 {}}
+        drilldown {drilldown block-map 0 analytics/device-traffic/report/drilldown {} 0 {}}
+        order_by {order-by block-map 0 analytics/device-traffic/report/order-by {} 0 {}}
+    }}
+    DeviceTrafficReportDrilldown {read {
+        entity {entity words 1 {} {cpu-num slot-id} 1 {}}
+        values {values texts 1 {} {} 0 {}}
+    }}
+    DeviceTrafficReportOrderBy {read {
+        measure {measure words 1 {} {avg-client-concurrent-connections avg-server-concurrent-connections client-bits-in client-bits-out client-connections client-packets-in client-packets-out max-client-concurrent-connections max-server-concurrent-connections requests server-bits-in server-bits-out server-connections server-packets-in server-packets-out} 0 {}}
+        sort_type {sort-type words 1 {} {asc desc} 1 {}}
     }}
     DeviceTrafficScheduledReport {read {
         device_group {device-group link 1 cm/device-group {} 0 {}}
@@ -411,6 +535,18 @@
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
         predefined_report_name {predefined-report-name text 1 {} {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
+        email_addresses {email-addresses block 0 analytics/device-traffic/scheduled-report/email-addresses {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/device-traffic/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    DeviceTrafficScheduledReportEmailAddresses {read {
+        email_address {email-address text 1 {} {} 0 {}}
+    }}
+    DeviceTrafficScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff words 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     DiskInfoReport {read {
         device {device text 1 {} {} 0 {}}
@@ -444,6 +580,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/disk-info/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    DiskInfoScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     DnsCacheResolverReport {read {
         device {device text 1 {} {} 0 {}}
@@ -516,6 +660,18 @@
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
         predefined_report_name {predefined-report-name text 1 {} {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
+        email_addresses {email-addresses block 0 analytics/dns-protocol/scheduled-report/email-addresses {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/dns-protocol/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    DnsProtocolScheduledReportEmailAddresses {read {
+        email_address {email-address text 1 {} {} 0 {}}
+    }}
+    DnsProtocolScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff words 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     DnsRpzReport {read {
         email_addresses {email-addresses texts 1 {} {} 0 {}}
@@ -526,6 +682,16 @@
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
+        drilldown {drilldown block-map 0 analytics/dns-rpz/report/drilldown {} 0 {}}
+        order_by {order-by block-map 0 analytics/dns-rpz/report/order-by {} 0 {}}
+    }}
+    DnsRpzReportDrilldown {read {
+        entity {entity text 1 {} {} 0 {}}
+        values {values texts 1 {} {} 0 {}}
+    }}
+    DnsRpzReportOrderBy {read {
+        measure {measure words 1 {} {queries rpz-queries} 0 {}}
+        sort_type {sort-type words 1 {} {asc desc} 1 {}}
     }}
     DnsReport {read {
         device {device text 1 {} {} 0 {}}
@@ -559,6 +725,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/dns/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    DnsScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     DosL3Report {read {
         device {device text 1 {} {} 0 {}}
@@ -592,6 +766,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/dos-l3/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    DosL3ScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     DosL7Report {read {
         device {device text 1 {} {} 0 {}}
@@ -666,6 +848,16 @@
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
+        drilldown {drilldown block-map 0 analytics/fw-nat/report/drilldown {} 0 {}}
+        order_by {order-by block-map 0 analytics/fw-nat/report/order-by {} 0 {}}
+    }}
+    FwNatReportDrilldown {read {
+        entity {entity text 1 {} {} 0 {}}
+        values {values texts 1 {} {} 0 {}}
+    }}
+    FwNatReportOrderBy {read {
+        measure {measure words 1 {} {avg-source-translation-requests avg-source-translation-request-failures avg-destination-translation-requests avg-destination-translation-request-failures avg-active-translations avg-backup-pool-translations avg-log-attempts avg-log-failures avg-active-port-blocks avg-port-block-allocations avg-port-block-deallocations avg-zombie-port-blocks-created avg-zombie-port-blocks-deleted avg-active-clients-reached-limit avg-clients-reached-limit avg-pcp-request avg-pcp-response avg-pcp-error} 0 {}}
+        sort_type {sort-type words 1 {} {asc desc} 1 {}}
     }}
     FwNatScheduledReport {read {
         device_group {device-group link 1 cm/device-group {} 0 {}}
@@ -674,6 +866,18 @@
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
         predefined_report_name {predefined-report-name text 1 {} {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
+        email_addresses {email-addresses block 0 analytics/fw-nat/scheduled-report/email-addresses {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/fw-nat/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    FwNatScheduledReportEmailAddresses {read {
+        email_address {email-address text 1 {} {} 0 {}}
+    }}
+    FwNatScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff words 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     GlobalSettings {read {
         avrd_debug_mode {avrd-debug-mode text 1 {} disabled 0 {}}
@@ -759,6 +963,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/http/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    HttpScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     IpIntelligenceReport {read {
         device {device text 1 {} {} 0 {}}
@@ -792,6 +1004,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/ip-intelligence/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    IpIntelligenceScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     IpLayerReport {read {
         device {device text 1 {} {} 0 {}}
@@ -825,6 +1045,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/ip-layer/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    IpLayerScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     LsnPoolReport {read {
         device {device text 1 {} {} 0 {}}
@@ -858,6 +1086,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/lsn-pool/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    LsnPoolScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     MemoryPerProcessReport {read {
         email_addresses {email-addresses texts 1 {} {} 0 {}}
@@ -868,6 +1104,16 @@
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
         view_by {view-by words 1 {} {pid slot proc-name} 1 {}}
+        drilldown {drilldown block-map 0 analytics/memory-per-process/report/drilldown {} 0 {}}
+        order_by {order-by block-map 0 analytics/memory-per-process/report/order-by {} 0 {}}
+    }}
+    MemoryPerProcessReportDrilldown {read {
+        entity {entity words 1 {} {pid slot proc-name} 1 {}}
+        values {values texts 1 {} {} 0 {}}
+    }}
+    MemoryPerProcessReportOrderBy {read {
+        measure {measure words 1 {} {rss vsz} 0 {}}
+        sort_type {sort-type words 1 {} {asc desc} 1 {}}
     }}
     MemoryReport {read {
         device {device text 1 {} {} 0 {}}
@@ -901,6 +1147,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/memory/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    MemoryScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     NetworkReport {read {
         device {device text 1 {} {} 0 {}}
@@ -934,6 +1188,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/network/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    NetworkScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     NetworkStaleRules {read {
         drilldown {drilldown text 1 {} {} 0 {}}
@@ -974,6 +1236,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/pem/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    PemScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     PoolTrafficReport {read {
         device {device text 1 {} {} 0 {}}
@@ -1007,6 +1277,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/pool-traffic/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    PoolTrafficScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     PredefinedReport {read {
         absolute_time_range {absolute-time-range text 1 {} {} 0 {}}
@@ -1059,6 +1337,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/proc-cpu/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    ProcCpuScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     ProtocolInspectionReport {read {
         email_addresses {email-addresses texts 1 {} {} 0 {}}
@@ -1069,6 +1355,16 @@
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
         view_by {view-by words 1 {} {accuracy action attack-type dest-ip dest-port inspection-id perfimpact profile protocol reference risk service source-country src-ip subscriber support-id virtual vlan inspection-name} 1 {}}
+        drilldown {drilldown block-map 0 analytics/protocol-inspection/report/drilldown {} 0 {}}
+        order_by {order-by block-map 0 analytics/protocol-inspection/report/order-by {} 0 {}}
+    }}
+    ProtocolInspectionReportDrilldown {read {
+        entity {entity words 1 {} {accuracy action attack-type dest-ip dest-port inspection-id perfimpact profile protocol reference risk service source-country src-ip subscriber support-id virtual vlan inspection-name} 1 {}}
+        values {values texts 1 {} {} 0 {}}
+    }}
+    ProtocolInspectionReportOrderBy {read {
+        measure {measure words 1 {} {dest-ip-count last-updated occurrences source-ip-count virtual-count} 0 {}}
+        sort_type {sort-type words 1 {} {asc desc} 1 {}}
     }}
     ProtocolSecurityHttpReport {read {
         device {device text 1 {} {} 0 {}}
@@ -1102,6 +1398,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/protocol-security-http/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    ProtocolSecurityHttpScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     ProtocolSecurityReport {read {
         device {device text 1 {} {} 0 {}}
@@ -1135,6 +1439,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/protocol-security/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    ProtocolSecurityScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     Report {read {
         device {device text 1 {} {} 0 {}}
@@ -1184,6 +1496,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/sip-dos/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    SipDosScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     SipReport {read {
         device {device text 1 {} {} 0 {}}
@@ -1217,6 +1537,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/sip/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    SipScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     SslOrchestratorServiceVirtualReport {read {
         email_addresses {email-addresses texts 1 {} {} 0 {}}
@@ -1227,6 +1555,16 @@
         range {range text 1 {} {} 0 {}}
         smtp_config_override {smtp-config-override text 1 {} {} 0 {}}
         view_by {view-by text 1 {} {} 0 {}}
+        drilldown {drilldown block-map 0 analytics/ssl-orchestrator-service-virtual/report/drilldown {} 0 {}}
+        order_by {order-by block-map 0 analytics/ssl-orchestrator-service-virtual/report/order-by {} 0 {}}
+    }}
+    SslOrchestratorServiceVirtualReportDrilldown {read {
+        entity {entity text 1 {} {} 0 {}}
+        values {values texts 1 {} {} 0 {}}
+    }}
+    SslOrchestratorServiceVirtualReportOrderBy {read {
+        measure {measure words 1 {} {avg-server-side-concurrent-conns max-server-side-concurrent-conns server-side-bits-in server-side-bits-out server-side-conns} 0 {}}
+        sort_type {sort-type words 1 {} {asc desc} 1 {}}
     }}
     SslOrchestratorServiceVirtualScheduledReport {read {
         device_group {device-group link 1 cm/device-group {} 0 {}}
@@ -1235,6 +1573,18 @@
         include_total {include-total switch 1 {} {enabled disabled} 1 {}}
         predefined_report_name {predefined-report-name text 1 {} {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
+        email_addresses {email-addresses block 0 analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    SslOrchestratorServiceVirtualScheduledReportEmailAddresses {read {
+        email_address {email-address text 1 {} {} 0 {}}
+    }}
+    SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff words 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     SslOrchestratorReport {read {
         device {device text 1 {} {} 0 {}}
@@ -1268,6 +1618,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/ssl-orchestrator/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    SslOrchestratorScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     SwgBlockedReport {read {
         device {device text 1 {} {} 0 {}}
@@ -1301,6 +1659,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/swg-blocked/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    SwgBlockedScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     SwgReport {read {
         device {device text 1 {} {} 0 {}}
@@ -1334,6 +1700,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/swg/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    SwgScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     SystemMonitorReport {read {
         device {device text 1 {} {} 0 {}}
@@ -1383,6 +1757,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/tcp-analytics/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    TcpAnalyticsScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     TcpReport {read {
         device {device text 1 {} {} 0 {}}
@@ -1416,6 +1798,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/tcp/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    TcpScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     TmmDnsZoneReport {read {
         device {device text 1 {} {} 0 {}}
@@ -1465,6 +1855,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/traffic-classification/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    TrafficClassificationScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     UdpReport {read {
         device {device text 1 {} {} 0 {}}
@@ -1498,6 +1896,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/udp/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    UdpScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     UriType {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1535,6 +1941,14 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/vcmp/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    VcmpScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
     VirtualReport {read {
         device {device text 1 {} {} 0 {}}
@@ -1568,5 +1982,13 @@
         predefined_report_name {predefined-report-name link 1 analytics/predefined-report {} 0 {}}
         smtp_config {smtp-config link 1 sys/smtp-server {} 0 {}}
         device_group {device-group link 1 cm/device-group {} 0 {}}
+        multi_leveled_report {multi-leveled-report block 0 analytics/virtual/scheduled-report/multi-leveled-report {} 0 {}}
+    }}
+    VirtualScheduledReportMultiLeveledReport {read {
+        chart_path {chart-path texts 1 {} {} 0 {}}
+        limit {limit integer 1 {} {} 0 {}}
+        measures {measures texts 1 {} {} 0 {}}
+        time_diff {time-diff text 1 {} {last-hour last-day last-week last-month last-year} 0 {}}
+        view_by {view-by text 1 {} {} 0 {}}
     }}
 }

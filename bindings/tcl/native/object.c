@@ -228,7 +228,8 @@ cmd_object_users(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     return TCL_OK;
 }
 
-/* object_parts view ref field kind: a dictionary from the name of each part to its ref. */
+/* object_parts view ref field kind: a dictionary from the name of each part, or of each nested block of the
+ * field, to its ref. */
 int
 cmd_object_parts(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
@@ -245,6 +246,11 @@ cmd_object_parts(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     size_t cursor = 0;
     while ((found = bigip_model_next_part(object, field, kind, &cursor, &part, &error)) == BIGIP_GOT_VALUE) {
         Tcl_DictObjPut(NULL, parts, new_text(state, bigip_object_name(part)), key_out(state, bigip_object_ref(part)));
+    }
+    const bigip_observation *block;
+    for (size_t i = 0; (block = bigip_observation_block_at(object.observation, field, i)) != NULL; ++i) {
+        const bigip_key *ref = bigip_observation_key(block);
+        Tcl_DictObjPut(NULL, parts, new_text(state, bigip_key_name(ref)), key_out(state, ref));
     }
     arena_free(&arena);
     Tcl_SetObjResult(interp, parts);

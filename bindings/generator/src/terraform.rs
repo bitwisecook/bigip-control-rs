@@ -280,6 +280,8 @@ fn attribute(
         | Form::Link
         | Form::Monitors
         | Form::Parts
+        | Form::Block
+        | Form::Blocks { .. }
         | Form::Code
         | Form::Structure => Type::String,
     };
@@ -621,7 +623,7 @@ mod tests {
     use super::*;
 
     fn built() -> Schema {
-        let interface = Interface::built().unwrap_or_else(|conflict| panic!("{conflict}"));
+        let interface = Interface::without_blocks();
         schema(&interface).unwrap_or_else(|conflict| panic!("{conflict}"))
     }
 
@@ -722,7 +724,7 @@ mod tests {
                 reach(&nested.block, kinds, read);
             }
         }
-        let interface = Interface::built().unwrap();
+        let interface = Interface::without_blocks();
         let schema = built();
         let (mut kinds, mut read) = (BTreeSet::new(), BTreeSet::new());
         for resource in &schema.resources {
@@ -754,7 +756,7 @@ mod tests {
 
     #[test]
     fn a_list_of_words_has_its_default_as_a_list() {
-        let interface = Interface::built().unwrap();
+        let interface = Interface::without_blocks();
         let files = files(&interface).unwrap();
         let ltm = &files[std::path::Path::new("internal/schema/zz_ltm.go")];
         assert!(ltm.contains(
@@ -764,7 +766,7 @@ mod tests {
 
     #[test]
     fn the_files_are_one_for_each_module_with_the_catalogue() {
-        let interface = Interface::built().unwrap();
+        let interface = Interface::without_blocks();
         let files = files(&interface).unwrap();
         let catalogue = &files[std::path::Path::new("internal/schema/zz_catalogue.go")];
         assert!(catalogue.contains(&format!("const Catalogue = {}", quote(&interface.digest))));

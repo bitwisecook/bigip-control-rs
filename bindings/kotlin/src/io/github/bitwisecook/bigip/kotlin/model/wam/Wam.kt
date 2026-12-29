@@ -15,19 +15,30 @@ import io.github.bitwisecook.bigip.model.Link
 import io.github.bitwisecook.bigip.model.NumberOrWord
 import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.wam.AdPolicy
+import io.github.bitwisecook.bigip.model.wam.AdPolicyAd
 import io.github.bitwisecook.bigip.model.wam.Application
+import io.github.bitwisecook.bigip.model.wam.ApplicationHost
 import io.github.bitwisecook.bigip.model.wam.DomainList
 import io.github.bitwisecook.bigip.model.wam.ObjectType
+import io.github.bitwisecook.bigip.model.wam.ObjectTypeExtension
+import io.github.bitwisecook.bigip.model.wam.ObjectTypeMimeType
 import io.github.bitwisecook.bigip.model.wam.Policy
 import io.github.bitwisecook.bigip.model.wam.PolicyNodes
 import io.github.bitwisecook.bigip.model.wam.PolicyNodesInvalidations
 import io.github.bitwisecook.bigip.model.wam.PolicyNodesInvalidationsCacheContent
+import io.github.bitwisecook.bigip.model.wam.PolicyNodesInvalidationsCacheContentValue
 import io.github.bitwisecook.bigip.model.wam.PolicyNodesInvalidationsRequest
+import io.github.bitwisecook.bigip.model.wam.PolicyNodesInvalidationsRequestValues
 import io.github.bitwisecook.bigip.model.wam.PolicyNodesMatching
+import io.github.bitwisecook.bigip.model.wam.PolicyNodesMatchingValue
 import io.github.bitwisecook.bigip.model.wam.PolicyNodesProxy
 import io.github.bitwisecook.bigip.model.wam.PolicyNodesProxyOverride
+import io.github.bitwisecook.bigip.model.wam.PolicyNodesProxyOverrideValues
+import io.github.bitwisecook.bigip.model.wam.PolicyNodesProxyValues
 import io.github.bitwisecook.bigip.model.wam.PolicyNodesSubstitutions
+import io.github.bitwisecook.bigip.model.wam.PolicyNodesValue
 import io.github.bitwisecook.bigip.model.wam.PolicyNodesVariation
+import io.github.bitwisecook.bigip.model.wam.PolicyNodesVariationValue
 import io.github.bitwisecook.bigip.model.wam.ResourceConcatSet
 import io.github.bitwisecook.bigip.model.wam.ResourceDomainList
 import io.github.bitwisecook.bigip.model.wam.ResourceUrl
@@ -56,6 +67,26 @@ val AdPolicy.tmPartition: io.github.bitwisecook.bigip.model.auth.Partition?
 /** The link of [tmPartition], with the name of its target. It does not follow the link. */
 val AdPolicy.tmPartitionLink: Link<io.github.bitwisecook.bigip.model.auth.Partition>?
     get() = tmPartitionLink().orElse(null)
+
+/** ads. */
+val AdPolicy.ads: Map<String, AdPolicyAd>
+    get() = ads()
+
+/** app-service. */
+val AdPolicyAd.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val AdPolicyAd.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** preroll. Default: `no`. */
+val AdPolicyAd.preroll: Boolean?
+    get() = preroll().orElse(null)
+
+/** url. */
+val AdPolicyAd.url: String?
+    get() = url().orElse(null)
 
 /** app-service. */
 val Application.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -165,6 +196,34 @@ val Application.roiReportSmtpConfigLink: Link<io.github.bitwisecook.bigip.model.
 val Application.sendMetadata: Application.SendMetadata?
     get() = sendMetadata().orElse(null)
 
+/** hosts. */
+val Application.hosts: Map<String, ApplicationHost>
+    get() = hosts()
+
+/** app-service. */
+val ApplicationHost.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ApplicationHost.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** code. */
+val ApplicationHost.code: String?
+    get() = code().orElse(null)
+
+/** subdomain-number-of-http. */
+val ApplicationHost.subdomainNumberOfHttp: String?
+    get() = subdomainNumberOfHttp().orElse(null)
+
+/** subdomain-number-of-https. */
+val ApplicationHost.subdomainNumberOfHttps: String?
+    get() = subdomainNumberOfHttps().orElse(null)
+
+/** subdomain-prefix. Default: `wa`. */
+val ApplicationHost.subdomainPrefix: String?
+    get() = subdomainPrefix().orElse(null)
+
 /** app-service. */
 val DomainList.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
@@ -220,6 +279,32 @@ val ObjectType.predefined: String?
 /** symmetric-compression. */
 val ObjectType.symmetricCompression: Boolean?
     get() = symmetricCompression().orElse(null)
+
+/** extensions. */
+val ObjectType.extensions: Map<String, ObjectTypeExtension>
+    get() = extensions()
+
+/** mime-types. */
+val ObjectType.mimeTypes: Map<String, ObjectTypeMimeType>
+    get() = mimeTypes()
+
+/** app-service. */
+val ObjectTypeExtension.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ObjectTypeExtension.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** app-service. */
+val ObjectTypeMimeType.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val ObjectTypeMimeType.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
 
 /** app-service. */
 val Policy.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -677,6 +762,10 @@ val PolicyNodes.viewstateTag: String?
 val PolicyNodes.webpQuality: Long?
     get() = webpQuality().orNull()
 
+/** values. */
+val PolicyNodes.values: Map<String, PolicyNodesValue>
+    get() = values()
+
 /** active. */
 val PolicyNodesInvalidations.active: Boolean?
     get() = active().orElse(null)
@@ -762,6 +851,33 @@ val PolicyNodesInvalidationsCacheContent.requestDataType: String?
 val PolicyNodesInvalidationsCacheContent.valueCaseSensitive: Boolean?
     get() = valueCaseSensitive().orElse(null)
 
+/** values. */
+val PolicyNodesInvalidationsCacheContent.values:
+    Map<String, PolicyNodesInvalidationsCacheContentValue>
+    get() = values()
+
+/** app-service. */
+val PolicyNodesInvalidationsCacheContentValue.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PolicyNodesInvalidationsCacheContentValue.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** can-be-empty. Default: `no`. */
+val PolicyNodesInvalidationsCacheContentValue.canBeEmpty: Boolean?
+    get() = canBeEmpty().orElse(null)
+
+/** can-be-missing. Default: `no`. */
+val PolicyNodesInvalidationsCacheContentValue.canBeMissing: Boolean?
+    get() = canBeMissing().orElse(null)
+
+/** invert-match. Default: `no`. */
+val PolicyNodesInvalidationsCacheContentValue.invertMatch: Boolean?
+    get() = invertMatch().orElse(null)
+
 /** app-service. */
 val PolicyNodesInvalidationsRequest.appService:
     io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -796,6 +912,32 @@ val PolicyNodesInvalidationsRequest.description: String?
 val PolicyNodesInvalidationsRequest.valueCaseSensitive: String?
     get() = valueCaseSensitive().orElse(null)
 
+/** values. */
+val PolicyNodesInvalidationsRequest.values: PolicyNodesInvalidationsRequestValues?
+    get() = values().orElse(null)
+
+/** app-service. */
+val PolicyNodesInvalidationsRequestValues.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PolicyNodesInvalidationsRequestValues.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** can-be-empty. Default: `no`. */
+val PolicyNodesInvalidationsRequestValues.canBeEmpty: String?
+    get() = canBeEmpty().orElse(null)
+
+/** can-be-missing. Default: `no`. */
+val PolicyNodesInvalidationsRequestValues.canBeMissing: String?
+    get() = canBeMissing().orElse(null)
+
+/** invert-match. Default: `no`. */
+val PolicyNodesInvalidationsRequestValues.invertMatch: String?
+    get() = invertMatch().orElse(null)
+
 /** app-service. */
 val PolicyNodesMatching.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
@@ -829,6 +971,31 @@ val PolicyNodesMatching.description: String?
 val PolicyNodesMatching.valueCaseSensitive: Boolean?
     get() = valueCaseSensitive().orElse(null)
 
+/** values. */
+val PolicyNodesMatching.values: Map<String, PolicyNodesMatchingValue>
+    get() = values()
+
+/** app-service. */
+val PolicyNodesMatchingValue.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PolicyNodesMatchingValue.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** can-be-empty. Default: `no`. */
+val PolicyNodesMatchingValue.canBeEmpty: Boolean?
+    get() = canBeEmpty().orElse(null)
+
+/** can-be-missing. Default: `no`. */
+val PolicyNodesMatchingValue.canBeMissing: Boolean?
+    get() = canBeMissing().orElse(null)
+
+/** invert-match. Default: `no`. */
+val PolicyNodesMatchingValue.invertMatch: Boolean?
+    get() = invertMatch().orElse(null)
+
 /** app-service. */
 val PolicyNodesProxy.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
@@ -860,6 +1027,10 @@ val PolicyNodesProxy.description: String?
 /** value-case-sensitive. Default: `no`. */
 val PolicyNodesProxy.valueCaseSensitive: String?
     get() = valueCaseSensitive().orElse(null)
+
+/** values. */
+val PolicyNodesProxy.values: PolicyNodesProxyValues?
+    get() = values().orElse(null)
 
 /** app-service. */
 val PolicyNodesProxyOverride.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -893,6 +1064,53 @@ val PolicyNodesProxyOverride.description: String?
 /** value-case-sensitive. Default: `no`. */
 val PolicyNodesProxyOverride.valueCaseSensitive: String?
     get() = valueCaseSensitive().orElse(null)
+
+/** values. */
+val PolicyNodesProxyOverride.values: PolicyNodesProxyOverrideValues?
+    get() = values().orElse(null)
+
+/** app-service. */
+val PolicyNodesProxyOverrideValues.appService:
+    io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PolicyNodesProxyOverrideValues.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** can-be-empty. Default: `no`. */
+val PolicyNodesProxyOverrideValues.canBeEmpty: String?
+    get() = canBeEmpty().orElse(null)
+
+/** can-be-missing. Default: `no`. */
+val PolicyNodesProxyOverrideValues.canBeMissing: String?
+    get() = canBeMissing().orElse(null)
+
+/** invert-match. Default: `no`. */
+val PolicyNodesProxyOverrideValues.invertMatch: String?
+    get() = invertMatch().orElse(null)
+
+/** app-service. */
+val PolicyNodesProxyValues.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PolicyNodesProxyValues.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** can-be-empty. Default: `no`. */
+val PolicyNodesProxyValues.canBeEmpty: String?
+    get() = canBeEmpty().orElse(null)
+
+/** can-be-missing. Default: `no`. */
+val PolicyNodesProxyValues.canBeMissing: String?
+    get() = canBeMissing().orElse(null)
+
+/** invert-match. Default: `no`. */
+val PolicyNodesProxyValues.invertMatch: String?
+    get() = invertMatch().orElse(null)
 
 /** app-service. */
 val PolicyNodesSubstitutions.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -956,6 +1174,26 @@ val PolicyNodesSubstitutions.srcUrl: PolicyNodesSubstitutions.SrcUrl?
     get() = srcUrl().orElse(null)
 
 /** app-service. */
+val PolicyNodesValue.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PolicyNodesValue.appServiceLink: Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** can-be-empty. */
+val PolicyNodesValue.canBeEmpty: Boolean?
+    get() = canBeEmpty().orElse(null)
+
+/** can-be-missing. */
+val PolicyNodesValue.canBeMissing: Boolean?
+    get() = canBeMissing().orElse(null)
+
+/** invert-match. */
+val PolicyNodesValue.invertMatch: Boolean?
+    get() = invertMatch().orElse(null)
+
+/** app-service. */
 val PolicyNodesVariation.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
     get() = appService().orElse(null)
 
@@ -995,6 +1233,39 @@ val PolicyNodesVariation.description: String?
 /** value-case-sensitive. Default: `no`. */
 val PolicyNodesVariation.valueCaseSensitive: Boolean?
     get() = valueCaseSensitive().orElse(null)
+
+/** values. */
+val PolicyNodesVariation.values: Map<String, PolicyNodesVariationValue>
+    get() = values()
+
+/** app-service. */
+val PolicyNodesVariationValue.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
+    get() = appService().orElse(null)
+
+/** The link of [appService], with the name of its target. It does not follow the link. */
+val PolicyNodesVariationValue.appServiceLink:
+    Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>?
+    get() = appServiceLink().orElse(null)
+
+/** cache-as. */
+val PolicyNodesVariationValue.cacheAs: PolicyNodesVariationValue.CacheAs?
+    get() = cacheAs().orElse(null)
+
+/** can-be-empty. Default: `no`. */
+val PolicyNodesVariationValue.canBeEmpty: Boolean?
+    get() = canBeEmpty().orElse(null)
+
+/** can-be-missing. Default: `no`. */
+val PolicyNodesVariationValue.canBeMissing: Boolean?
+    get() = canBeMissing().orElse(null)
+
+/** match-all. Default: `no`. */
+val PolicyNodesVariationValue.matchAll: Boolean?
+    get() = matchAll().orElse(null)
+
+/** invert-match. */
+val PolicyNodesVariationValue.invertMatch: Boolean?
+    get() = invertMatch().orElse(null)
 
 /** app-service. */
 val ResourceConcatSet.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
