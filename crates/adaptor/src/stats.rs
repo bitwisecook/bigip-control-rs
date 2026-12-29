@@ -19,6 +19,7 @@
 //! the same samples.
 
 pub mod rest;
+pub mod rrd;
 
 /// Scoped connection table reads over native tmsh.
 pub mod tmsh {
