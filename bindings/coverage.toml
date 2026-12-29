@@ -5668,8 +5668,13 @@ source = "bindings/js/transport/tls-handshake.mts"
 fixture = "bindings/js/test/installed/tls-inspection.mjs"
 manual = "bindings/js/typescript.html#inspect-a-verified-tls-connection"
 
+[parity_contract.bindings.ruby]
+symbol = "BigIP::TLS.inspect_handshake"
+source = "bindings/ruby/lib/bigip/transport/tls.rb"
+fixture = "bindings/ruby/test/transport/tls_inspection_fixture.rb"
+manual = "bindings/ruby/docs/adaptor.html#inspect-a-verified-tls-connection"
+
 [parity_contract.open]
-ruby = "Expose the scoped verified connection and inspection callback."
 swift = "Expose the scoped verified connection and inspection callback."
 java = "Expose the scoped verified connection and inspection callback."
 kotlin = "Expose the scoped verified connection and inspection callback."

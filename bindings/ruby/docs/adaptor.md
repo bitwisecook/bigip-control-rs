@@ -409,3 +409,46 @@ exhausted deadline raises `BigIP::DeadlineError`. Independently attribute the
 physical serving member when the socket address is shared.
 
 [Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Inspect a verified TLS connection
+
+Use `BigIP::TLS.inspect_handshake` when the leaf and an exact TCP row must
+come from the same socket. The block sees the actual local and peer
+addresses and can exchange reviewed application data before the SDK
+closes the connection.
+
+```ruby
+require "bigip"
+
+exact_endpoint = lambda do |socket_address|
+  host = "#{socket_address.ip}%#{route_domain}"
+  literal = socket_address.ip.include?(":") ? "[#{host}]:#{socket_address.port}" : "#{host}:#{socket_address.port}"
+  BigIP::Endpoint.parse(literal)
+end
+
+inspection = BigIP::TLS.inspect_handshake(
+  endpoint, verification_name: "checkout.example", sni: :send, ca_pem: ca_pem, timeout: 5
+) do |socket|
+  tuple = BigIP::TcpTuple.new(client: exact_endpoint.call(socket.local),
+                              listener: exact_endpoint.call(socket.peer))
+  sample = driver.exact_tcp_connection(expected_member, tuple, providers: providers, timeout: socket.remaining)
+  raise "Expected one flow, got #{sample.match}" unless sample.match == :unique
+
+  sample
+end
+leaf_der = inspection.handshake.leaf_der
+sample = inspection.result
+```
+
+This example requires an independently established physical member and a
+direct path whose client-side tuple agrees with the device's view. A socket's
+IPv6 `scope_id` identifies an interface. Use the device's routing configuration
+to supply `route_domain`.
+
+Call `read`, `write` and `flush` on the Ruby thread that runs the
+block. Check the count after each write and bound management lookups with
+`remaining`. Trust rejection skips the block. A late success raises
+`BigIP::DeadlineError`. The SDK closes the socket before propagating Ruby
+exceptions or nonlocal exits.
+
+[Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)

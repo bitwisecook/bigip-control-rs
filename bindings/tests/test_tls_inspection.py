@@ -43,7 +43,7 @@ class Application(Recorder):
                 self.closed.append(self.client_address)
 
 
-def check(command):
+def check(command, *, keep_path=False):
     names, peers, closed, requests = [], [], [], []
     expected = []
 
@@ -73,7 +73,8 @@ def check(command):
                 result = subprocess.run(
                     [*command, f"127.0.0.1:{port}", ours[0].read_text(), other[0].read_text(),
                      f"localhost:{admin}", ours[0]],
-                    env=dict(os.environ, PATH=""), capture_output=True, timeout=30, check=False,
+                    env=None if keep_path else dict(os.environ, PATH=""),
+                    capture_output=True, timeout=30, check=False,
                 )
                 assert (result.returncode, result.stdout, result.stderr) == (0, b"TLS inspection verified\n", b""), result
     assert len(peers) == 1 and closed == [peers[0][0]], (peers, closed)
@@ -83,4 +84,6 @@ def check(command):
 
 
 if __name__ == "__main__":
-    check(sys.argv[1:])
+    command = sys.argv[1:]
+    keep_path = command[:1] == ["--keep-path"]
+    check(command[1:] if keep_path else command, keep_path=keep_path)

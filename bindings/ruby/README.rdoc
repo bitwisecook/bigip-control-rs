@@ -137,6 +137,18 @@ Both modes verify the DNS name. The returned observation owns the leaf DER,
 trust-root-set fingerprint and connection start time. Attribute the physical
 serving member independently when several appliances share the address.
 
+== Inspect a verified TLS connection
+
+Use {BigIP::TLS.inspect_handshake}[rdoc-ref:BigIP::TLS.inspect_handshake] to
+inspect the verified socket before it closes. The block receives the exact
+local and peer socket addresses and owned handshake evidence. Use
+BigIP::TLS::Connection#remaining for the budget in seconds, or read, write and
+flush approved application data on the same socket.
+
+The method returns BigIP::TLS::Inspection with the handshake and the block
+result. The SDK closes the socket on return and preserves exceptions and
+nonlocal exits. Use the borrowed socket on the Ruby thread that runs the block.
+
 == Parse BIG-IP endpoints
 
 This example parses endpoint strings from a configuration. An IP address is an

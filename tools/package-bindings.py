@@ -870,6 +870,8 @@ def ruby_package(package, scratch, env):
         keep_path = ["--keep-path"] if sys.platform == "darwin" and interpreter == "/usr/bin/ruby" else []
         run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py", *keep_path, interpreter, "-w",
             BINDING / "ruby/test/adaptor/tcp_evidence_fixture.rb", env=installed)
+        run(sys.executable, ROOT / "bindings/tests/test_tls_inspection.py", *keep_path, interpreter, "-w",
+            BINDING / "ruby/test/transport/tls_inspection_fixture.rb", env=installed)
         run(ruby, "-w", BINDING / "ruby/test/transport/driver_test.rb", env=installed)
         run(sys.executable, ROOT / "bindings/tests/test_tmsh_change.py", "--", ruby, "-w",
             BINDING / "ruby/test/driver/tmsh_change_test.rb", env=installed)
