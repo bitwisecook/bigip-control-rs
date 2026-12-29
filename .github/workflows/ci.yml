@@ -27,7 +27,7 @@ jobs:
       - name: Check out the SHA-256 repository
         run: |
           git clone --no-checkout "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" .
-          git fetch --no-tags origin "$GITHUB_REF"
+          git fetch --no-tags origin "$GITHUB_SHA"
           git checkout --detach "$GITHUB_SHA"
       - run: bash tools/sync-bigip-conf-tree-rs.sh
       # The runner can have an older stable release than `rust-version` asks for.

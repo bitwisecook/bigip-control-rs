@@ -128,6 +128,29 @@ does not prove a single device revision or visibility into objects the
 account could not see. An omitted selected field remains unread. Use a
 regular load when you need expanded child objects or change qualification.
 
+Build an owned `bigip_control::inventory::ProjectedSnapshot` from one or
+more captured projections when different queries should share the same
+data. The captures must agree on authority, member and software build.
+Repeated object keys are refused so a second capture cannot overwrite
+earlier evidence. The view records the oldest capture time, and each
+object keeps its source generation.
+
+```rust
+let captured = ProjectedSnapshot::new(&call, [virtuals, pools])?;
+let snapshot = captured.snapshot();
+let pool_scan = snapshot.scan(&call, pool_query)?;
+let first = pool_scan.page(&call, page_size, None)?;
+let linked_pool = snapshot.link(&virtual_key, "default-pool")?;
+```
+
+The pages and relationship lookups use the assembled view without more
+device I/O. Use `Snapshot::link` to distinguish an omitted link field
+from an explicitly unset one. Missing targets stay unresolved when the
+capture lacks coverage. The revision identifies this in-process view.
+Different collection requests can finish at different times, so it
+carries no device-wide consistency or proof of absence.
+
+
 A customer can implement only `ObservationSource`, or a user driver, as the [two entries](../layers.md#sources) say. Its `scan` can read a single key instead, or it can return an explicit unsupported outcome. A batch read can use a bounded number of `observe` calls instead. Direct reads and previews do not use an executor.
 
 A live write goes through a transaction, and always has a durable journal: the journal of the adaptor, or the durable execution ports of a host behind it. Another process finds the same run with `adaptor.run(id)`. An object has no implicit `save()`. These are three separate decisions:
