@@ -5640,7 +5640,7 @@ owner = "SDK observation integration"
 symbol = "tls::certificate_expiry_inventory"
 source = "crates/adaptor/src/tls.rs"
 fixture = "crates/adaptor/tests/tls.rs"
-manual = "docs/design/agent-sdk-acceptance.md"
+manual = "docs/design/agent-sdk-acceptance.html"
 
 [[parity_contract]]
 id = "execution.preview"
