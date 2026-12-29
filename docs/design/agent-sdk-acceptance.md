@@ -56,15 +56,44 @@ packaged CronJob, a fresh persistent volume, and an isolated fixture appliance.
 The immutable RC4 chart returned `invalid_data` on a fresh claim. A corrected
 chart using the same RC4 device-operations image published the encrypted
 archive, resumed cleanup in a replacement Job and admitted zero duplicate
-work on replay. Keep the immutable release gate open for the corrected RC5
-package until its own archive and chart reproduce those results. [Release
-evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/bc19bcf59809291430ec5ac05fffaee87541070e/docs/k3s-lab.md#backup-scheduling-on-k3s)
+work on replay. The exact RC5 archive checksums and all eleven deployed image
+configuration IDs matched in an isolated K3s namespace. The exact chart
+passed Helm smoke and two authenticated browser protocol checks, along with
+Chrome checks of both UIs. Its encrypted backup passed on a new persistent
+claim, resumed cleanup in a replacement Job and suppressed duplicate replay.
+[RC5 deployment and backup receipt](https://github.com/bitwisecook/bigip-estate-reference/blob/390b89b96e7c1b6a1aee60baf11ae25df4ff1c0d/docs/rc5-k3s-evidence.json)
 
 The independent lab2 capture establishes appliance-side encrypted backup
 evidence. SDK acceptance requires the reference consumer to repeat its checks
 through the public SDK carrier, streaming sink and recovery API. [Packaged
 recovery gate](https://github.com/bitwisecook/bigip-estate-reference/blob/13cb23d7d249cfb23bf7ffa0a943b2b7d7b6b3ce/docs/k3s-lab.md#backup-scheduling-on-k3s)
 · [Lab2 and K3s evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/4b14f83848884ad6698f34af865a43ffffaaa09c/docs/lab-validation.md#lab2-encrypted-backup-and-k3s-journal-recovery)
+
+## Audit refresh and federated queries
+
+With periodic collection disabled, lab1 and lab2 audit events brought scratch
+pool create, rename and delete operations into brokered search within 9.95
+seconds. Each operation advanced the discovery revision. To qualify the SDK
+consumer, run the same sequence against a fixed collection plan and verify
+that the affected scopes are reread, untouched scopes retain their source
+timestamps, and a failed refresh preserves the prior complete revision.
+[Audit refresh evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/390b89b96e7c1b6a1aee60baf11ae25df4ff1c0d/docs/lab-validation.md#audit-driven-search-refresh)
+
+The staged read-only F5Q evaluator returned scoped configuration, graph
+relationships and source-grouped scalars through the authenticated broker in
+Chrome on lab1–3. In the 480-origin fixture, the broker preserved scope and
+rejected contradictory device identities. Configuration search and per-agent
+F5Q admit up to 2,048 candidate origins. Live traffic and estate inventory
+still cap fan-out at 64. Broker scheduling belongs to the consumer. SDK
+acceptance requires immutable source identity and revision, bounded reads,
+cancellation, and explicit coverage for missing, refused or conflicting
+sources. Repeat the connected query using the published SDK and F5Q packages.
+[Live F5Q evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/390b89b96e7c1b6a1aee60baf11ae25df4ff1c0d/docs/lab-validation.md#live-f5q-on-lab13)
+· [Fan-out evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/390b89b96e7c1b6a1aee60baf11ae25df4ff1c0d/docs/mock-lab.md#estate-search-across-480-agent-origins)
+
+The newer audit, scale and F5Q builds are staged separately from the verified
+RC5 archive. Qualify those changes together in a subsequent immutable release
+before promoting the live deployment.
 
 ## Ownership and evidence
 
