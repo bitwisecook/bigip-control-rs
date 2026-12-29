@@ -5,6 +5,7 @@
 // module.
 
 import type { RawRrdHistory, RawRrdQuery } from "../driver/rrd.mjs";
+import type { RawRrdArchive } from "./rrd-archive.mjs";
 import type { NativeError } from "./errors.mjs";
 import type { RunState } from "./run.mjs";
 import type { Change, OrderedGroup } from "./preview.mjs";
@@ -160,6 +161,9 @@ type DriverSettingsRaw = [resolver: HostFunction | null, credentials: HostFuncti
 export interface Native {
   driverRrdHistory: Io<[driver: RawLeafDriver, resolver: HostFunction | null, credentials: HostFunction | null,
     query: RawRrdQuery], RawRrdHistory>;
+  deviceRrdArchive: Io<[DeviceHandle, readonly [string, string, string, string, string], number, number,
+    HostFunction], RawRrdArchive>;
+  slotRrdAnswer(slot: SlotHandle, ...parts: readonly (string | number | Uint8Array)[]): boolean;
   adaptorOpen: Io<[drivers: readonly (readonly [string, RawDriver])[], journal: string | null,
     resolver: HostFunction | null, credentials: HostFunction | null], AdaptorHandle>;
   adaptorDevice(adaptor: AdaptorHandle, authority: string): Result<DeviceHandle>;

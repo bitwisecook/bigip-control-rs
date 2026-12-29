@@ -5955,8 +5955,6 @@ owner = "SDK observation integration"
 [parity_contract.open]
 java = "Expose the provider contract and owned archive through JNI."
 kotlin = "Expose an idiomatic qualified provider and archive type."
-javascript = "Expose the native host provider and owned archive bytes."
-typescript = "Model the native host provider, receipt and archive types."
 ruby = "Expose qualified provider admission and owned bytes in the native library."
 tcl = "Expose qualified provider admission and bytearray results in the native package."
 wasm = "Qualify import of an archive and its evidence through an explicit trusted host."
@@ -5996,3 +5994,15 @@ symbol = "Device.rrdArchive"
 source = "bindings/swift/Sources/BigipAdaptor/RRDArchive.swift"
 fixture = "bindings/swift/Tests/BigipAdaptorTests/RRDArchiveTests.swift"
 manual = "bindings/swift/Sources/BigipAdaptor/BigipAdaptor.docc/RawRRDExport.md"
+
+[parity_contract.bindings.javascript]
+symbol = "Device.rrdArchive"
+source = "bindings/js/native/archive.c"
+fixture = "bindings/js/test/adaptor/rrd-archive.test.mjs"
+manual = "bindings/js/README.md#export-original-rrd-files"
+
+[parity_contract.bindings.typescript]
+symbol = "Device.rrdArchive"
+source = "bindings/js/adaptor/device.mts"
+fixture = "bindings/js/test/index.types.mts"
+manual = "bindings/js/typescript.md#export-original-rrd-files"

@@ -720,6 +720,14 @@ An error has the same classes as an [error of the front door](#errors). If your
 exchange failed, its error is the `cause`. The sync entry has the same operations with
 `{ ...settings, timeout }`.
 
+### Export original RRD files
+
+Use `device.rrdArchive(request, expected, provider, { signal })` with a
+qualified host provider. The result owns the original file bytes and a
+verified snapshot receipt. The sync entry uses synchronous provider methods
+and accepts a timeout in milliseconds. See the [provider contract and TypeScript
+example](typescript.md#export-original-rrd-files).
+
 ### Compose drivers and choose read freshness
 
 Give the adaptor one driver tree per authority. Use

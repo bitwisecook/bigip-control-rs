@@ -352,3 +352,42 @@ static napi_value device_restore(napi_env env, napi_callback_info info) {
     arena_free(&texts);
     return result == BIGIP_SUCCEEDED ? pair(env, NULL, transaction_value(env, tx)) : failed(env, error);
 }
+
+/* deviceRrdArchive(sync, call, device, origin, dataset, maxBytes, dispatch) */
+static napi_value device_rrd_archive(napi_env env, napi_callback_info info) {
+    ARGS(7)
+    bool sync;
+    wait_call *call;
+    uint32_t length;
+    uint64_t dataset, limit;
+    if (!form_of(env, args, &sync, &call)) return NULL;
+    if (napi_get_array_length(env, args[3], &length) != napi_ok || length != 5) {
+        napi_throw_type_error(env, NULL, "expected the five fields of an RRD origin");
+        return NULL;
+    }
+    if (!count_arg(env, args[4], &dataset, "expected an RRD dataset") ||
+        !count_arg(env, args[5], &limit, "expected a positive RRD byte limit")) return NULL;
+    if (dataset > BIGIP_RRD_CONNECTIONS || limit == 0 || limit > SIZE_MAX) {
+        napi_throw_range_error(env, NULL, "unknown RRD dataset or invalid byte limit");
+        return NULL;
+    }
+    napi_value parts[5];
+    for (uint32_t i = 0; i < 5; ++i) {
+        if (napi_get_element(env, args[3], i, &parts[i]) != napi_ok) return NULL;
+    }
+    job *self = new_job(env, OP_RRD_ARCHIVE, args[2], H_DEVICE);
+    if (self == NULL) return NULL;
+    self->call = wait_call_retain(call);
+    self->archive_dataset = (bigip_rrd_dataset)dataset;
+    self->archive_limit = (size_t)limit;
+    if (!archive_origin_arg(env, parts, &self->texts, &self->archive_origin)) {
+        job_free(env, self);
+        return NULL;
+    }
+    self->archive_provider = new_callback(env, args[6], RRD_ARCHIVE, sync);
+    if (self->archive_provider == NULL) {
+        job_free(env, self);
+        return NULL;
+    }
+    return run_job(env, self, sync);
+}

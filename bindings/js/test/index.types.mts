@@ -9,6 +9,11 @@ import {
   type Transaction,
 } from "bigip-control";
 import { RestDriver as SyncRestDriver, TmshDriver as SyncTmshDriver } from "bigip-control/sync";
+import type { Device as AsyncDevice } from "bigip-control/adaptor";
+import type { Device as SyncDevice } from "bigip-control/sync";
+import type {
+  RrdArchive, RrdArchiveOrigin, RrdArchiveProvider, RrdArchiveRequest, SyncRrdArchiveProvider,
+} from "bigip-control/profile";
 
 export const routeDomain: number | null = Endpoint.parse("/Common/App/[2001:db8::1%0]:any").routeDomain;
 export const monitorPath: string = MonitorPolicy.parse("min 1 of { /Common/tcp /Common/https }").monitors[0].folder.path;
@@ -144,3 +149,23 @@ declare const caFile: string | undefined;
 Connection.https("bigip.example:443", "deploy", { caFile });
 // @ts-expect-error: the authorities are PEM text
 Connection.https("bigip.example:443", "deploy", { caPem: new Uint8Array() });
+
+export function exportArchive(
+  device: AsyncDevice, origin: RrdArchiveOrigin, request: RrdArchiveRequest, provider: RrdArchiveProvider,
+  signal: AbortSignal,
+): Promise<RrdArchive> {
+  return device.rrdArchive(request, origin, provider, { signal });
+}
+
+export function exportSyncArchive(
+  device: SyncDevice, origin: RrdArchiveOrigin, request: RrdArchiveRequest, provider: SyncRrdArchiveProvider,
+): RrdArchive {
+  return device.rrdArchive(request, origin, provider, { timeout: 500 });
+}
+
+export function checkArchiveEntryTypes(
+  device: SyncDevice, origin: RrdArchiveOrigin, request: RrdArchiveRequest, provider: RrdArchiveProvider,
+): void {
+  // @ts-expect-error: a blocking device requires a synchronous provider.
+  void device.rrdArchive(request, origin, provider);
+}

@@ -187,4 +187,5 @@ function fixtureSend(fixture: FixtureHandle, request: RestRequest): FixtureAnswe
   return answered;
 }
 
-bindHost({ native: load, exchange, resolver, credentials, fixtureSend });
+bindHost({ native: load, bindCallback: callback => AsyncResource.bind(callback),
+  exchange, resolver, credentials, fixtureSend });

@@ -8,3 +8,8 @@ export type {
   Bytecode, Capture, ConnectionEndpoint, ConnectionRow, ConnectionSample, ConnectionTable, DeviceIdentity, EventTiming,
   LegCounters, NativeInstruction, ReplayReport, TimingSample,
 } from "./profile.mjs";
+
+export type {
+  RrdArchive, RrdArchiveConsistency, RrdArchiveOrigin, RrdArchiveProvider, RrdArchiveReceipt, RrdArchiveRequest,
+  RrdArchiveStream, SyncRrdArchiveProvider, SyncRrdArchiveStream,
+} from "./rrd-archive.mjs";

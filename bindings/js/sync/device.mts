@@ -12,6 +12,7 @@ import { draftsOn } from "../adaptor/draft.mjs";
 import type { DeviceHandle } from "../adaptor/host.mjs";
 import type { Key } from "../adaptor/key.mjs";
 import type { StoredPreview } from "../adaptor/preview.mjs";
+import { rrdArchiveOf, startRrdArchive } from "../adaptor/rrd-archive.mjs";
 import type { SyncOptions } from "../adaptor/run.mjs";
 import { statisticsFacet } from "../adaptor/statistics.mjs";
 import type { Statistics } from "../adaptor/statistics.mjs";
@@ -26,6 +27,9 @@ import type {
 import { nonNegativeInteger } from "../driver/composition.mjs";
 import { made, onlyLibrary } from "../internal.mjs";
 import type { KindName } from "../model/_catalogue.mjs";
+import type {
+  RrdArchive, RrdArchiveOrigin, RrdArchiveRequest, SyncRrdArchiveProvider,
+} from "../profile/rrd-archive.mjs";
 import type { SecretToken } from "../secret/index.mjs";
 import { WorkloadDrafts, statusRead, statusesOf } from "../workload/workload.mjs";
 import type { ObjectStatus, Placement, WorkloadDocument } from "../workload/workload.mjs";
@@ -152,6 +156,13 @@ export class Device {
   loadKept(options: KeptLoadOptions & SyncOptions): View {
     const maxAge = nonNegativeInteger(options?.maxAgeMilliseconds, "maxAgeMilliseconds");
     return block(options, calls.load(this.#handle, options, maxAge), viewOf, names.loadKept);
+  }
+
+  /** Exports verified original RRD bytes using a synchronous qualified provider. */
+  rrdArchive(
+    request: RrdArchiveRequest, expected: RrdArchiveOrigin, provider: SyncRrdArchiveProvider, options?: SyncOptions,
+  ): RrdArchive {
+    return block(options, startRrdArchive(this.#handle, request, expected, provider), rrdArchiveOf);
   }
 
   /** Reads statistics against a loaded view of this device, preserving integer values as bigint. */

@@ -7,7 +7,7 @@ import type { DeviceIdentity } from "../profile/profile.mjs";
 /** A fixed BIG-IP round-robin database (RRD). */
 export type RrdDataset = "cpu" | "memory" | "throughput" | "connections";
 
-const datasets: readonly RrdDataset[] = ["cpu", "memory", "throughput", "connections"];
+export const rrdDatasets: readonly RrdDataset[] = ["cpu", "memory", "throughput", "connections"];
 
 /** One bounded AVERAGE history window. */
 export interface RrdQuery {
@@ -48,7 +48,7 @@ export type RawRrdHistory = readonly [
 ];
 
 export function rrdSelection(query: RrdQuery): RawRrdQuery {
-  const dataset = datasets.indexOf(query.dataset);
+  const dataset = rrdDatasets.indexOf(query.dataset);
   const start = query.start instanceof Date ? query.start.getTime() / 1000 : NaN;
   const end = query.end instanceof Date ? query.end.getTime() / 1000 : NaN;
   const resolution = query.resolutionSeconds;
@@ -65,7 +65,7 @@ export function rrdSelection(query: RrdQuery): RawRrdQuery {
 export function rrdQueryOf(selection: RawRrdQuery): RrdQuery {
   const [dataset, start, end, resolutionSeconds] = selection;
   return Object.freeze({
-    dataset: datasets[dataset]!, start: new Date(start * 1000), end: new Date(end * 1000), resolutionSeconds,
+    dataset: rrdDatasets[dataset]!, start: new Date(start * 1000), end: new Date(end * 1000), resolutionSeconds,
   });
 }
 
