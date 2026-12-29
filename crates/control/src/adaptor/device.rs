@@ -72,6 +72,22 @@ impl Device {
         pool::run(move || device.samples(&call)).await
     }
 
+    /// Reads the fresh native persistence summary for a scoped query.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::persistence_count`].
+    pub async fn persistence_count(
+        &self,
+        call: &Call,
+        query: &bigip_adaptor::stats::persistence::PersistenceQuery,
+    ) -> Result<bigip_adaptor::stats::persistence::PersistenceCount, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.persistence_count(call, query);
+        }
+        let (device, call, query) = (self.0.clone(), call.clone(), query.clone());
+        pool::run(move || device.persistence_count(&call, &query)).await
+    }
+
     /// Reads the capabilities of the file carrier attached to this device.
     ///
     /// # Errors

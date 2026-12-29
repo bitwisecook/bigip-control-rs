@@ -366,6 +366,26 @@ impl AsyncDevice {
         )
     }
 
+    /// Reads a scoped, fresh persistence count over protected tmsh.
+    fn persistence_count<'py>(
+        &self,
+        py: Python<'py>,
+        query: &crate::persistence::PyPersistenceQuery,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        use crate::persistence::PyPersistenceCount;
+        let device = self.0.clone();
+        let query = query.0.clone();
+        if device.place() == blocking::Place::Caller {
+            let report = core(py, device.persistence_count(&Call::new(), &query))?;
+            return ready(py, object(py, PyPersistenceCount(report))?);
+        }
+        spawn(
+            py,
+            move |call| device.persistence_count(call, &query),
+            |py, report| object(py, PyPersistenceCount(report)),
+        )
+    }
+
     /// Reads the running licence report through a protected carrier.
     fn license_status<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         use crate::device::PyLicenseStatus;

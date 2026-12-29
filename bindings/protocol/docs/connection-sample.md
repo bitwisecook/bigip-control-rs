@@ -87,3 +87,24 @@ Ruby and Tcl use the same in-process lookup. Ruby returns an owned sample with
 `IPAddr` endpoints. Tcl returns a TclOO sample owned by the driver.
 [Ruby connection lookups](../../ruby/docs/index.md#look-up-connections-across-both-legs) ·
 [Tcl connection lookups](../../tcl/docs/index.md#look-up-connections-across-both-legs)
+
+## Count scoped persistence records
+
+A persistence count is a separate observation from a connection sample. For
+a pool member, the native tmsh read scopes the count to the pool, node address
+and node port. A diagnostic lookup can also select a client IP or a node IP.
+The SDK retains the selector and any explicit route domain, verifies the
+physical member and running build before and after the read, and records the
+host read start time.
+
+The SDK accepts the native summary only when its header, number of record
+lines and terminal total agree and the captured text fits the 64 KiB limit.
+A complete zero has no record lines. Missing, refused, oversized, or
+incomplete evidence is an error. The SDK keeps the count and discards native
+row content, which can include cookies or persistence tokens. A drain
+decision still needs fresh connection and member-state evidence.
+
+[Rust](../../../crates/control/docs/index.md#count-scoped-persistence-records) ·
+[C](../../c/docs/index.md#count-scoped-persistence-records) ·
+[Python](../../python/docs/api/index.rst#count-scoped-persistence-records) ·
+[F5 tmsh persistence options](https://docs.f5.com/cli/tmsh-reference/16.0.0/modules/ltm/ltm_persistence_persist-records/)

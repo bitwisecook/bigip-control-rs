@@ -18,6 +18,7 @@
 //! source and the values. The same device state through each driver gives
 //! the same samples.
 
+pub mod persistence;
 pub mod rest;
 
 use std::collections::BTreeMap;

@@ -695,6 +695,26 @@ counter is relative to the appliance.
    bigip_control.profile.connections.ConnectionSample
    bigip_control.profile.connections.sample_connections
 
+Count scoped persistence records
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Use :class:`bigip_control.PersistenceQuery` with a device whose driver has a
+protected tmsh carrier.
+
+.. code-block:: python
+
+   from bigip_control import PersistenceQuery
+
+   query = PersistenceQuery.pool_member("/Tenant/web", "192.0.2.10", 443, route_domain=0)
+   sample = device.persistence_count(query, timeout=5)
+   print(sample.member, sample.build, sample.read_started_at, sample.records)
+
+Use ``await device.persistence_count(query)`` with the asynchronous adaptor.
+``PersistenceQuery.client`` and ``PersistenceQuery.node`` accept scoped IP
+lookups. Use ``route_domain`` for a BIG-IP route domain. Unavailable or incomplete
+evidence raises an error. Each count carries its query and physical member,
+and contains no persistence keys.
+
 Read an AS3 document
 ~~~~~~~~~~~~~~~~~~~~
 

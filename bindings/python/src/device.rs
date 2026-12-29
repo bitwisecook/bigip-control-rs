@@ -364,6 +364,27 @@ impl PyDevice {
         .map(PyBaselineReadiness)
     }
 
+    /// Reads a scoped, fresh persistence count over protected tmsh.
+    #[pyo3(signature = (query, *, timeout = None))]
+    fn persistence_count(
+        &self,
+        py: Python<'_>,
+        query: &crate::persistence::PyPersistenceQuery,
+        timeout: Option<f64>,
+    ) -> PyResult<crate::persistence::PyPersistenceCount> {
+        let device = self.0.clone();
+        let caller = device.place() == CorePlace::Caller;
+        let query = query.0.clone();
+        wait(
+            py,
+            timeout,
+            caller,
+            || None,
+            move |call| device.persistence_count(call, &query),
+        )
+        .map(crate::persistence::PyPersistenceCount)
+    }
+
     /// Reads the running licence report through a protected carrier.
     #[pyo3(signature = (*, timeout = None))]
     fn license_status(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<PyLicenseStatus> {

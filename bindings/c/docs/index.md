@@ -335,6 +335,21 @@ device time or counter epoch is JSON null. Diagnostics carry unmatched rows
 and refused fields. Add a `bigip_driver_tmctl` over a qualified shell
 connection alongside the configuration driver to include it in route selection.
 
+## Count scoped persistence records
+
+Call `bigip_device_persistence_count` on a device with a protected tmsh source.
+For a retiring member, pass a JSON scope such as
+
+```json
+{"by":"pool_member","pool":"/Tenant/web","address":{"ip":"192.0.2.10","route_domain":0},"port":443}
+```
+
+The JSON result contains the physical device and build, query, read start time
+and record count. Free it with `bigip_text_free`. Only a successful result with
+a zero count establishes an empty table for the requested scope.
+
+[Persistence evidence](../../protocol/docs/connection-sample.md#count-scoped-persistence-records)
+
 ## Coordinate an estate stage
 
 Open an estate with `bigip_estate_open` over an adaptor backed by

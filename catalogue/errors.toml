@@ -867,6 +867,18 @@ facts = { class = "invalid", advice = "never", template = "the device returned m
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.persistence.byte-limit"
+facts = { class = "invalid", advice = "never", template = "the persistence response exceeded its byte limit" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.persistence.reply"
+facts = { class = "integrity", advice = "never", template = "the persistence response did not prove a complete count" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.device.identity-changed"
 facts = { class = "integrity", advice = "never", template = "the identity of the device changed during the read", protocol = "wrong_device" }
 

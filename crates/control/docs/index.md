@@ -12,6 +12,16 @@ Use the Rust packages to read BIG-IP configuration and to plan changes to it.
 
 [iControl REST routes and methods](../../../reference/rust/rest/index.html) · [tmsh command and topic reference](../../../reference/rust/tmsh/index.html)
 
+## Count scoped persistence records
+
+Call `Device::persistence_count` with a `stats::persistence::PersistenceQuery`
+on a device with a protected tmsh driver. Select a client or node IP, or the
+exact pool, address and port for a member. The synchronous and asynchronous
+device APIs share the same reader and return the physical member, build,
+query, read start time and count.
+
+[Persistence scope and completeness](../../../bindings/protocol/docs/connection-sample.md#count-scoped-persistence-records)
+
 ## API reference
 
 Open the [complete crate reference](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/index.html).

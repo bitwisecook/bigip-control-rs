@@ -5864,3 +5864,39 @@ symbol = "RestDriver.lookup_connections"
 source = "bindings/tcl/profile/profiler.tcl"
 fixture = "bindings/tcl/tests/driver/test-raw.tcl"
 manual = "bindings/tcl/docs/index.html#look-up-connections-across-both-legs"
+
+[[parity_contract]]
+id = "adaptor.persistence-count"
+layer = "Adaptor"
+rust = "rust:blocking::Device::persistence_count"
+scope = "Read a bounded native persistence count scoped to a client, node or pool member, with fresh physical identity and no persistence keys."
+owner = "SDK observation integration"
+
+[parity_contract.open]
+cpp = "Expose the native persistence count with typed selectors."
+go = "Expose the native persistence count with typed selectors."
+java = "Expose the native persistence count with typed selectors."
+kotlin = "Expose the native persistence count with typed selectors."
+swift = "Expose the native persistence count with typed selectors."
+javascript = "Expose the native persistence count with typed selectors."
+typescript = "Expose the native persistence count with typed selectors."
+ruby = "Expose the native persistence count with typed selectors."
+tcl = "Expose the native persistence count with typed selectors."
+wasm = "Qualify a protected browser-compatible persistence carrier."
+
+[parity_contract.bindings.rust]
+symbol = "Device::persistence_count"
+source = "crates/control/src/blocking.rs"
+fixture = "crates/control/tests/persistence_count.rs"
+
+[parity_contract.bindings.c]
+symbol = "bigip_device_persistence_count"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/adaptor/adaptor_test.c"
+manual = "bindings/c/docs/index.html#count-scoped-persistence-records"
+
+[parity_contract.bindings.python]
+symbol = "Device.persistence_count"
+source = "bindings/python/src/device.rs"
+fixture = "bindings/python/tests/adaptor/test_adaptor.py"
+manual = "bindings/python/docs/api/index.html#count-scoped-persistence-records"

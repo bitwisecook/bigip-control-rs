@@ -691,6 +691,13 @@ bool bigip_onboarding_task_rolled_back(const bigip_onboarding_task *task);
 /** Borrows the message identifier until the task is freed. NULL when absent. */
 const char *bigip_onboarding_task_message_id(const bigip_onboarding_task *task);
 
+/** Reads a scoped persistence count through protected tmsh.
+ *  Query JSON has "by" (client, node or pool_member) and "address" with "ip"
+ *  and optional "route_domain". Pool members also require "pool" and "port".
+ *  The result contains device identity, query, read start time, and record
+ *  count. Free it with bigip_text_free(). */
+bigip_result bigip_device_persistence_count(const bigip_device *device, const char *query,
+                                            const bigip_call *call, char **json, bigip_error **error);
 /** Reads a statistics facet for a kind against a loaded view of this device.
  *  JSON contains authority, samples, unjoined rows and refused fields.
  *  Each sample includes a recursive object key, source, epoch, time_unix_ns

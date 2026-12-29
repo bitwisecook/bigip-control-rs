@@ -8,6 +8,7 @@ import json
 import os
 import tempfile
 import unittest
+from ipaddress import IPv6Address
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -321,6 +322,55 @@ class AdaptorTest(unittest.TestCase):
                 self.assertEqual(tx.preview().blockers, [])
 
         asyncio.run(check_async())
+
+    def test_scoped_persistence_count_uses_its_native_driver_in_both_facades(self) -> None:
+        class PersistenceExchange(transport.Exchange):
+            verifies_tls = True
+            complete = True
+            reads = 0
+
+            def send(self, request: Request) -> Response:
+                assert (request.method, request.target) == ("POST", "/mgmt/tm/util/bash")
+                arguments = json.loads(request.content)["utilCmdArgs"]
+                if "show sys version" in arguments:
+                    output = "Sys::Version\nMain Package\n  Version  21.1.0.4\n  Build    0.0.3\n"
+                elif "list /cm device recursive self-device base-mac" in arguments:
+                    output = "cm device /Common/a {\n self-device true\n base-mac 02:00:00:00:00:01\n}\n"
+                else:
+                    assert "show ltm persistence persist-records pool /Tenant/web node-addr 2001:db8::1%12 node-port 8443" in arguments
+                    self.reads += 1
+                    output = "Sys::Persistent Connections\n"
+                    if self.complete:
+                        output += "Total records returned: 0\n"
+                return Response(200, (), json.dumps({
+                    "kind": "tm:util:bash:runstate",
+                    "commandResult": output + "\n__bigip_shell_status=0\n",
+                }).encode())
+
+        exchange = PersistenceExchange()
+        drivers = {"edge": TmshDriver(Connection.shell_over_rest(Connection.exchange(exchange)))}
+        ip = IPv6Address("2001:db8::1")
+        query = bigip_control.PersistenceQuery.pool_member("/Tenant/web", ip, 8443, route_domain=12)
+        self.assertEqual((query.by, query.ip, query.route_domain, query.port), ("pool_member", ip, 12, 8443))
+        with self.assertRaises(ValueError):
+            bigip_control.PersistenceQuery.client(IPv6Address("2001:db8::1%12"))
+        with Adaptor.open(drivers) as adaptor:
+            count = adaptor.device("edge").persistence_count(query, timeout=2)
+            self.assertEqual((count.records, count.query, count.member), (0, query, "baseMac:02:00:00:00:00:01"))
+            self.assertEqual(count.read_started_at.utcoffset().total_seconds(), 0)
+            exchange.complete = False
+            with self.assertRaises(BigipError) as incomplete:
+                adaptor.device("edge").persistence_count(query)
+            self.assertEqual(incomplete.exception.code, "bigip.persistence.reply")
+
+        async def check_async() -> None:
+            exchange.complete = True
+            async with AsyncAdaptor.open(drivers) as adaptor:
+                count = await adaptor.device("edge").persistence_count(query)
+                self.assertEqual((count.records, count.version, count.build), (0, "21.1.0.4", "0.0.3"))
+
+        asyncio.run(check_async())
+        self.assertEqual(exchange.reads, 3)
 
     def test_software_inventory_and_draft_in_both_facades(self) -> None:
         image = "BIGIP-21.1.0.4.0.0.3.iso"
