@@ -1,6 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+import { readFromHost } from "./browser-host.mjs";
 import { offline } from "./adaptor/call.mjs";
 import { argumentError, localError } from "./adaptor/errors.mjs";
 import { rrdQueryOf, rrdSelection } from "./driver/rrd.mjs";
@@ -75,21 +76,7 @@ export async function readHostedRrdHistory(
   }
   signal?.throwIfAborted();
   const target = Object.freeze({ member, version, build });
-  let cancel: (() => void) | undefined;
-  const aborted = new Promise<never>((_, reject) => {
-    if (signal) {
-      cancel = () => reject(signal.reason);
-      signal.addEventListener("abort", cancel, { once: true });
-    }
-  });
-  const result = await Promise.race([
-    aborted, Promise.resolve().then(() => {
-      signal?.throwIfAborted();
-      return read(rrdQueryOf(selection), target, signal);
-    }),
-  ]).finally(() => {
-    if (cancel) signal?.removeEventListener("abort", cancel);
-  });
+  const result = await readFromHost(() => read(rrdQueryOf(selection), target, signal), signal);
   signal?.throwIfAborted();
   if (result.device.member !== member || result.device.version !== version || result.device.build !== build) {
     throw localError("integrity", "bigip.device.identity-changed", "RRD host returned a different member or build");

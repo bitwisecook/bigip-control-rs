@@ -127,24 +127,7 @@ pub fn read(
     provider: &dyn Provider,
 ) -> Result<Archive, Problem> {
     let call = &call.fresh();
-    let identity = &expected.device;
-    if [
-        &expected.authority,
-        &identity.member,
-        &identity.version,
-        &identity.build,
-        &expected.boot_id,
-    ]
-    .iter()
-    .any(|value| value.trim().is_empty())
-    {
-        return Err(Problem::new(
-            Class::Invalid,
-            "bigip.rrd.archive-origin",
-            "raw RRD requires the authority, physical member, build and boot",
-        )
-        .delivered(Delivery::NotSent));
-    }
+    validate_origin(expected)?;
     call.check()?;
     verify_origin(expected, &provider.origin(call)?, Delivery::NotSent)?;
     call.check()?;
@@ -168,12 +151,66 @@ pub fn read(
     verify_origin(expected, &provider.origin(call)?, Delivery::Answered)?;
     call.check()
         .map_err(|error| error.delivered(Delivery::Answered))?;
+    let archive = verify_image(request, receipt, buffer.bytes)?;
+    call.check()
+        .map_err(|error| error.delivered(Delivery::Answered))?;
+    Ok(archive)
+}
+
+/// Verify an owned database image and both observations from an explicit trusted host.
+///
+/// The host must authenticate the same appliance as in [Provider] and establish
+/// snapshot consistency independently. These checks bind its evidence to the
+/// selected identity and the exact bytes imported by the caller.
+///
+/// # Errors
+/// Invalid input, a change of origin, an oversized image or invalid receipt.
+pub fn verify_import(
+    expected: &Origin,
+    before: &Origin,
+    after: &Origin,
+    request: Request,
+    receipt: Receipt,
+    bytes: Vec<u8>,
+) -> Result<Archive, Problem> {
+    validate_origin(expected)?;
+    verify_origin(expected, before, Delivery::Answered)?;
+    verify_origin(expected, &receipt.origin, Delivery::Answered)?;
+    verify_origin(expected, after, Delivery::Answered)?;
+    if bytes.len() > request.max_bytes.get() {
+        return Err(too_large());
+    }
+    verify_image(request, receipt, bytes)
+}
+
+fn validate_origin(expected: &Origin) -> Result<(), Problem> {
+    let identity = &expected.device;
+    if [
+        &expected.authority,
+        &identity.member,
+        &identity.version,
+        &identity.build,
+        &expected.boot_id,
+    ]
+    .iter()
+    .any(|value| value.trim().is_empty())
+    {
+        return Err(Problem::new(
+            Class::Invalid,
+            "bigip.rrd.archive-origin",
+            "raw RRD requires the authority, physical member, build and boot",
+        )
+        .delivered(Delivery::NotSent));
+    }
+    Ok(())
+}
+
+fn verify_image(request: Request, receipt: Receipt, bytes: Vec<u8>) -> Result<Archive, Problem> {
     if receipt.consistency == Consistency::Unverified {
         return Err(integrity(
             "the provider did not establish a consistent RRD snapshot",
         ));
     }
-    let bytes = buffer.bytes;
     if receipt.dataset != request.dataset
         || receipt.length != bytes.len()
         || receipt.digest != Digest::of(&bytes)
@@ -189,9 +226,16 @@ pub fn read(
     ) {
         return Err(integrity("the archive has no valid RRD file header"));
     }
-    call.check()
-        .map_err(|error| error.delivered(Delivery::Answered))?;
     Ok(Archive { receipt, bytes })
+}
+
+fn too_large() -> Problem {
+    Problem::new(
+        Class::Exhausted,
+        "bigip.rrd.archive-size",
+        "the RRD snapshot exceeds the selected byte limit",
+    )
+    .delivered(Delivery::Answered)
 }
 
 fn verify_origin(expected: &Origin, observed: &Origin, delivery: Delivery) -> Result<(), Problem> {

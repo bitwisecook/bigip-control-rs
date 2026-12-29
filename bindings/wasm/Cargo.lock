@@ -259,6 +259,8 @@ dependencies = [
  "bigip-control",
  "bigip-control-protocol",
  "bigip-transport-fixture",
+ "js-sys",
+ "serde",
  "serde_json",
  "wasm-bindgen",
 ]

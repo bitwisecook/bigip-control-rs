@@ -3,6 +3,8 @@
 
 // The browser package: what needs no device, over the WebAssembly module.
 
+import { bindRrdArchiveVerifier } from "./browser-rrd-archive.mjs";
+import type { RrdArchiveVerifier } from "./browser-rrd-archive.mjs";
 import { bindWebAssembly } from "./adaptor/call.mjs";
 import { argumentError } from "./adaptor/errors.mjs";
 import { observation } from "./adaptor/wire-observation.mjs";
@@ -14,6 +16,10 @@ import type { Statistics } from "./adaptor/statistics.mjs";
 import { viewOf } from "./adaptor/view.mjs";
 import type { View } from "./adaptor/view.mjs";
 
+export { importRrdArchive, readHostedRrdArchive } from "./browser-rrd-archive.mjs";
+export type { HostedRrdArchiveReader, RrdArchiveCapture, RrdArchiveVerifier } from "./browser-rrd-archive.mjs";
+export type { RrdArchive, RrdArchiveConsistency, RrdArchiveOrigin, RrdArchiveReceipt, RrdArchiveRequest }
+  from "./profile/rrd-archive.mjs";
 export { decodeRrdHistory, readHostedRrdHistory } from "./browser-rrd.mjs";
 export type { HostedRrdReader } from "./browser-rrd.mjs";
 export type { RrdDataset, RrdHistory, RrdQuery, RrdRow, RrdSample } from "./driver/rrd.mjs";
@@ -49,7 +55,8 @@ export const driverCapabilities = Object.freeze({
  * Await initialisation of the Wasm module first. Then call this function once for that
  * instance with its `invoke` export. Registration is synchronous and changes the
  * helper's binding in the current JavaScript module. The typed parsing and planning
- * calls that use this function operate on the supplied data.
+ * calls that use this function operate on the supplied data. Supply the initialized
+ * module’s `verifyRrdArchive` export in options to enable binary RRD imports.
  *
  * <a id="browser-module-protocol-diagram"></a>
  *
@@ -70,9 +77,16 @@ export const driverCapabilities = Object.freeze({
  *
  * {@includeCode ../wasm/examples/model/endpoint.mjs}
  */
-export function useModule(invoke: (request: string) => string): void {
+export function useModule(
+  invoke: (request: string) => string, options?: { readonly verifyRrdArchive?: RrdArchiveVerifier },
+): void {
   if (typeof invoke !== "function") throw argumentError("expected the invoke export of the WebAssembly module");
+  const verify = options?.verifyRrdArchive;
+  if (verify !== undefined && typeof verify !== "function") {
+    throw argumentError("expected the verifyRrdArchive export of the WebAssembly module");
+  }
   bindWebAssembly(invoke);
+  bindRrdArchiveVerifier(verify);
 }
 
 /**

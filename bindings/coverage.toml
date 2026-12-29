@@ -5952,9 +5952,6 @@ rust = "rust:stats::rrd::archive::read"
 scope = "Read original bounded RRD bytes through a qualified host provider, matching authority, physical member, build, boot, consistency, header and digest."
 owner = "SDK observation integration"
 
-[parity_contract.open]
-wasm = "Qualify import of an archive and its evidence through an explicit trusted host."
-
 [parity_contract.bindings.rust]
 symbol = "rrd_archive_with"
 source = "crates/control/src/blocking.rs"
@@ -6026,3 +6023,9 @@ symbol = "Device.rrd_archive"
 source = "bindings/tcl/adaptor/device.tcl"
 fixture = "bindings/tcl/tests/adaptor/test-rrd-archive.tcl"
 manual = "bindings/tcl/bigip.man#export-original-rrd-files"
+
+[parity_contract.bindings.wasm]
+symbol = "importRrdArchive / readHostedRrdArchive"
+source = "bindings/js/browser-rrd-archive.mts"
+fixture = "bindings/wasm/test/adaptor/rrd-archive.mjs"
+manual = "bindings/wasm/README.md#import-original-rrd-files"
