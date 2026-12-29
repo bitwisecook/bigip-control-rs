@@ -158,6 +158,7 @@ have an address that is not resolved.
 | `rest_bind` | `RestCatalogue request_target` | `rest.RESTRequestTarget` | `rest.request_target` |
 | `rest_inspect` | `RestDriver route` with `get/head/options` | `native.RestDriver.Inspect` | `rest.Route` with `get/head/options` |
 | `rest_inventory` | `RestDriver.inventory` | `native.RestDriver.Inventory` through the C ABI | `rest.inventory` through PyO3 |
+| `tls_verify_rollout` | `Adaptor verify_tls_rollout` | `native.VerifyTLSRollout` through the C ABI | `tls_rollout.verify_rollout` through PyO3 |
 
 The table gives the shared binding protocol. For the layered Go SDK, use
 `native.Open`, `Adaptor.Device` and `Device.Load`. A loaded view owns its
