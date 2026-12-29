@@ -160,3 +160,87 @@ import Testing
         #expect(error.code == "bigip.inventory.duplicate")
     }
 }
+
+@Test(.timeLimit(.minutes(1))) func aRestDriverRefreshesSelectedInventoryCollections() async throws {
+    let path = "/mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition"
+        + "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0"
+    let state = Mutex((reads: 0, generation: 12, blockNext: false))
+    let ready = AsyncStream<Void>.makeStream()
+    let release = AsyncStream<Void>.makeStream()
+    defer {
+        ready.continuation.finish()
+        release.continuation.finish()
+    }
+
+    let set = try await RestDriver(Connection.exchange { request in
+        #expect(request.method == "GET")
+        let body: String
+        switch request.target {
+        case "/mgmt/tm/sys/version":
+            body = """
+                {"entries":{"version":{"nestedStats":{"entries":{
+                    "Version":{"description":"21.1.0.1"},"Build":{"description":"0.0.26"}}}}}}
+                """
+        case "/mgmt/tm/cm/device":
+            body = #"{"items":[{"selfDevice":true,"machineId":"lab"}]}"#
+        case path:
+            let (generation, blocked) = state.withLock { state in
+                state.reads += 1
+                let blockNext = state.blockNext
+                state.blockNext = false
+                return (state.generation, blockNext)
+            }
+            if blocked {
+                ready.continuation.yield(())
+                for await _ in release.stream {}
+            }
+            body = """
+                {"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":1,"items":[
+                    {"name":"probe","partition":"Common","fullPath":"/Common/probe",
+                     "generation":\(generation),"interval":5}]}
+                """
+        default:
+            Issue.record("Unexpected route: \(request.target)")
+            return Response(status: 404, headers: [], body: [])
+        }
+        return Response(status: 200, headers: [Header("Content-Type", "application/json")], body: Array(body.utf8))
+    }).inventorySet([InventoryRequest(
+        authority: "site", kind: "ltm/monitor/http", partition: "Common",
+        fields: ["interval"], pageSize: 2, maxRows: 2)])
+
+    let scope = InventoryScope(kind: "ltm/monitor/http", partition: "Common")
+    let query = InventoryQuery(kind: scope.kind, partition: scope.partition)
+    let original = try await set.snapshot()
+    let originalScan = try await original.scan(query)
+    let projection = try set.projection(scope)
+    #expect(original.member == "machineId:lab" && original.view.authority == "site")
+    #expect(original.version == "21.1.0.1" && original.build == "0.0.26")
+    #expect(original.readAt == projection.readAt && projection.observations.first?.revision == 12)
+
+    try await set.refresh([])
+    #expect(state.withLock { $0.reads } == 1)
+    state.withLock {
+        $0.generation = 13
+        $0.blockNext = true
+    }
+    let pending = Task { try await set.refresh([scope]) }
+    defer { pending.cancel() }
+    var readyEvents = ready.stream.makeAsyncIterator()
+    try #require(await readyEvents.next() != nil)
+    pending.cancel()
+    await #expect(throws: CancellationError.self) {
+        try await pending.value
+    }
+    let cancelledScan = try await set.snapshot().scan(query)
+    #expect(originalScan.sharesRevision(with: cancelledScan))
+    release.continuation.finish()
+
+    try await set.refresh([scope, scope])
+    #expect(state.withLock { $0.reads } == 3)
+    let newScan = try await set.snapshot().scan(query)
+    #expect(!originalScan.sharesRevision(with: newScan))
+    let earlier = try await originalScan.page(limit: 2)
+    let newer = try await newScan.page(limit: 2)
+    #expect(earlier.rows.first?.revision == 12)
+    #expect(newer.rows.first?.revision == 13)
+}

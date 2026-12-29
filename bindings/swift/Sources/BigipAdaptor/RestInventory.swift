@@ -40,6 +40,13 @@ public struct InventoryRequest: Sendable {
             throw BigipError.argument("a REST inventory name contains a NUL byte")
         }
     }
+
+    fileprivate func native(in arena: Arena) -> bigip_rest_inventory_request {
+        bigip_rest_inventory_request(
+            authority: arena.cString(authority), kind: arena.cString(kind),
+            partition: arena.cString(partition), fields: arena.strings(fields),
+            field_count: fields.count, page_size: pageSize, max_rows: maxRows)
+    }
 }
 
 /// A bounded set of running observations for discovery.
@@ -90,10 +97,7 @@ private func readInventory(
 ) throws(BigipError) -> Handle {
     let arena = Arena()
     defer { withExtendedLifetime((arena, driver, providers)) {} }
-    var input = bigip_rest_inventory_request(
-        authority: arena.cString(projection.authority), kind: arena.cString(projection.kind),
-        partition: arena.cString(projection.partition), fields: arena.strings(projection.fields),
-        field_count: projection.fields.count, page_size: projection.pageSize, max_rows: projection.maxRows)
+    var input = projection.native(in: arena)
     let result = try make { bigip_driver_inventory_rest(driver.pointer, providers.pointer, &input, call, $0, $1) }
     return Handle(result, free: bigip_rest_inventory_free)
 }
@@ -117,23 +121,19 @@ public struct InventorySnapshot: Sendable {
     /// The start time of the oldest capture.
     public let readAt: Date
 
-    fileprivate init(taking pointer: OpaquePointer, captures: [Handle]) throws(BigipError) {
+    fileprivate init(taking pointer: OpaquePointer) throws(BigipError) {
         let handle = Handle(pointer, free: bigip_inventory_snapshot_free)
-        defer { withExtendedLifetime(captures) {} }
-        guard let first = captures.first,
-              let borrowed = bigip_inventory_snapshot_view(pointer),
-              let oldest = captures.map({ bigip_rest_inventory_read_at_ms($0.pointer) }).min()
-        else {
+        guard let borrowed = bigip_inventory_snapshot_view(pointer) else {
             throw .internal(ErrorDetail(
                 code: "bigip.swift.no-handle", errorClass: "internal",
                 message: "the inventory snapshot returned no view"))
         }
         native = handle
         view = View(handle: Handle(borrowed, free: { _ in withExtendedLifetime(handle) {} }))
-        member = text(bigip_rest_inventory_member(first.pointer)) ?? ""
-        version = text(bigip_rest_inventory_version(first.pointer)) ?? ""
-        build = text(bigip_rest_inventory_build(first.pointer)) ?? ""
-        readAt = Date(timeIntervalSince1970: Double(oldest) / 1_000)
+        member = text(bigip_inventory_snapshot_member(pointer)) ?? ""
+        version = text(bigip_inventory_snapshot_version(pointer)) ?? ""
+        build = text(bigip_inventory_snapshot_build(pointer)) ?? ""
+        readAt = Date(timeIntervalSince1970: Double(bigip_inventory_snapshot_read_at_ms(pointer)) / 1_000)
     }
 
     /// Index a local query without sending device requests.
@@ -202,7 +202,104 @@ extension RestDriver {
             let snapshot = try pointers.withUnsafeBufferPointer { inputs in
                 try make { bigip_inventory_snapshot_new(inputs.baseAddress, inputs.count, call, $0, $1) }
             }
-            return try InventorySnapshot(taking: snapshot, captures: captures)
+            return try InventorySnapshot(taking: snapshot)
+        }
+    }
+}
+
+
+/// One exact collection in an inventory set's original plan.
+public struct InventoryScope: Sendable {
+    public let kind: String
+    public let partition: String
+
+    public init(kind: String, partition: String) {
+        self.kind = kind
+        self.partition = partition
+    }
+
+    fileprivate func validate() throws(BigipError) {
+        guard !kind.utf8.contains(0), !partition.utf8.contains(0) else {
+            throw .argument("an inventory scope name contains a NUL byte")
+        }
+    }
+
+    fileprivate func native(in arena: Arena) -> bigip_inventory_scope {
+        bigip_inventory_scope(kind: arena.cString(kind), partition: arena.cString(partition))
+    }
+}
+
+/// A fixed capture plan with a connection to one verified member and build.
+/// Snapshots and projections can outlive the set.
+public struct InventorySet: Sendable {
+    private let native: Handle
+
+    fileprivate init(native: Handle) {
+        self.native = native
+    }
+
+    /// Rereads exactly the selected collections and publishes one revision on success.
+    /// An empty selection makes no device request. Failure and cancellation
+    /// retain the previous revision. A concurrent operation may report a busy set.
+    public func refresh(_ scopes: [InventoryScope]) async throws {
+        for scope in scopes { try scope.validate() }
+        let set = native
+        try await offThePool { call in
+            let arena = Arena()
+            defer { withExtendedLifetime((set, arena)) {} }
+            let inputs = scopes.map { $0.native(in: arena) }
+            try inputs.withUnsafeBufferPointer { selected in
+                try attempt { bigip_inventory_set_refresh(set.pointer, selected.baseAddress, selected.count, call, $0) }
+            }
+        }
+    }
+
+    /// Returns an immutable snapshot for local queries, without a device request.
+    public func snapshot() async throws -> InventorySnapshot {
+        let set = native
+        return try await offThePool { call in
+            defer { withExtendedLifetime(set) {} }
+            let pointer = try make { bigip_inventory_set_snapshot(set.pointer, call, $0, $1) }
+            return try InventorySnapshot(taking: pointer)
+        }
+    }
+
+    /// Copies one retained collection's observations and capture time without a device request.
+    public func projection(_ scope: InventoryScope) throws(BigipError) -> RestInventory {
+        try scope.validate()
+        let arena = Arena()
+        let set = native
+        defer { withExtendedLifetime((set, arena)) {} }
+        var input = scope.native(in: arena)
+        let pointer = try make { bigip_inventory_set_projection(set.pointer, &input, $0, $1) }
+        let capture = Handle(pointer, free: bigip_rest_inventory_free)
+        defer { withExtendedLifetime(capture) {} }
+        return RestInventory(borrowing: pointer)
+    }
+}
+
+extension RestDriver {
+    /// Captures a fixed plan of distinct collections for one authority.
+    /// Refreshes reuse the same native REST connection, projections and row budgets.
+    public func inventorySet(
+        _ projections: [InventoryRequest], providers: Providers = .inMemory
+    ) async throws -> InventorySet {
+        guard !projections.isEmpty else { throw BigipError.argument("an inventory set needs a collection") }
+        for projection in projections { try projection.validate() }
+        var credentials = providers
+        credentials.directory = nil
+        let provided = try cProviders(credentials)
+        let driver = handle
+        return try await offThePool { call in
+            let arena = Arena()
+            defer { withExtendedLifetime((arena, driver, provided)) {} }
+            let inputs = projections.map { $0.native(in: arena) }
+            let pointer = try inputs.withUnsafeBufferPointer { requests in
+                try make { bigip_driver_inventory_set(
+                    driver.pointer, provided.pointer, requests.baseAddress, requests.count, call, $0, $1)
+                }
+            }
+            return InventorySet(native: Handle(pointer, free: bigip_inventory_set_free))
         }
     }
 }

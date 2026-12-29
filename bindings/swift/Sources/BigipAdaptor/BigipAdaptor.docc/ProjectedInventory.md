@@ -73,3 +73,28 @@ its rows and optional ``InventoryCursor``. A cursor resumes only its original
 scan. Cancellation leaves the cursor usable for retry with a fresh task.
 A nil cursor marks the end of the local scan. Check `scan.hasCoverage`
 separately for source coverage.
+
+## Refresh selected inventory collections
+
+Use `RestDriver.inventorySet(_:providers:)` to retain a fixed capture plan
+on one verified member and running build. Pass the affected collection scopes
+to ``InventorySet/refresh(_:)`` after an audit event. A successful refresh
+publishes one revision. A failed or cancelled call keeps the prior revision
+available.
+
+```swift
+let set = try await driver.inventorySet([
+    InventoryRequest(authority: "site", kind: "ltm/pool", partition: "Common",
+                     fields: ["description"]),
+])
+let scope = InventoryScope(kind: "ltm/pool", partition: "Common")
+try await set.refresh([scope])
+let snapshot = try await set.snapshot()
+let poolCapture = try set.projection(scope)
+print(poolCapture.readAt)
+```
+
+``InventorySet/projection(_:)`` copies one collection and its original capture
+time. ``InventorySet/snapshot()`` returns the current immutable view for
+local scans and links. Earlier views and scans keep their revision and can
+outlive the set. Untouched collections keep their capture times.
