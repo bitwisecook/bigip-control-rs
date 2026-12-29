@@ -87,3 +87,19 @@ revert: ratio 2, neighbour ratio 1
 <!-- example: source bindings/swift/Examples/Consumer/Sources/Consumer/main.swift -->
 
 </details>
+
+## Project a running REST collection
+
+Import `BigipAdaptor` for the typed inventory extension on `RestDriver`.
+
+```swift
+let inventory = try await driver.inventory(
+    InventoryRequest(
+        authority: "site", kind: "ltm/monitor/http", partition: "Common",
+        fields: ["interval"], pageSize: 100, maxRows: 1000),
+    providers: providers)
+```
+
+The result owns its observations and records the physical member, software
+version, build and capture time. Use the projection for discovery and obtain
+fresh adaptor evidence for checked changes.

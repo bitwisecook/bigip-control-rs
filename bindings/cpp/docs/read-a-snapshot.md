@@ -72,3 +72,24 @@ Look for the default pool `/Tenant/App/backend` and the member address
 <!-- example: source bindings/cpp/examples/adaptor/archive.cpp -->
 
 </details>
+
+## Project a running REST collection
+
+With a native REST driver, select the catalogue fields and set a per-page
+limit and a total row budget.
+
+```cpp
+const auto inventory = driver.inventory({
+    "site", "ltm/monitor/http", "Common", {"interval"}, 100, 1000,
+});
+for (std::size_t i = 0; i < inventory.size(); ++i) {
+    const auto row = inventory.at(i);
+    const auto interval = row.field("interval");
+    // Use the object key, generation, and selected field.
+}
+```
+
+The result records the physical member, software version, build and capture
+time. Keep it alive while using its observations. Use projected rows for
+discovery. A checked change needs fresh evidence from the adaptor, and a
+missing row does not establish absence.
