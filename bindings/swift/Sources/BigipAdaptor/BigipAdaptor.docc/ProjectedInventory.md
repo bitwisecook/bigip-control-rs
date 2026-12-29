@@ -49,7 +49,6 @@ capture time. The captures may finish at different times. Duplicate
 objects, mixed authorities, and changed member identity or build cause
 assembly to fail.
 
-
 ## Page a captured inventory
 
 Index a local query with an ``InventoryQuery``. Omit the field selection to
@@ -73,3 +72,19 @@ its rows and optional ``InventoryCursor``. A cursor resumes only its original
 scan. Cancellation leaves the cursor usable for retry with a fresh task.
 A nil cursor marks the end of the local scan. Check `scan.hasCoverage`
 separately for source coverage.
+
+## Search a captured inventory
+
+Use ``InventorySnapshot/search(_:)`` to combine fuzzy names, typed or opaque
+field comparisons, and IP addresses on the same captured revision.
+
+```swift
+let matches = try await snapshot.search(InventorySearch(
+    criteria: [.name("checkot", maxEdits: 1), .address("192.0.2.1", routeDomain: .exact(42))],
+    kind: "ltm/virtual", partition: "Common", fields: ["destination"]))
+let page = try await matches.page(limit: 50)
+```
+
+An address predicate with no field searches across captured fields.
+The output projection controls which fields are returned. Continue with
+`page.next` on the same scan, and consult `matches.hasCoverage` separately.

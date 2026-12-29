@@ -12,6 +12,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import io.github.bitwisecook.bigip.adaptor.Estate;
 import io.github.bitwisecook.bigip.adaptor.InventoryScan;
 import io.github.bitwisecook.bigip.adaptor.InventorySnapshot;
+import io.github.bitwisecook.bigip.adaptor.InventorySearch;
 import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.adaptor.Providers;
 import io.github.bitwisecook.bigip.adaptor.Value;
@@ -52,11 +53,11 @@ public class DriverTest {
                         + "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0" -> response(200, """
                     {"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":1,"items":[
                         {"name":"probe","partition":"Common","fullPath":"/Common/probe","generation":12,"interval":5}]}""");
-                case "/mgmt/tm/ltm/virtual?%24select=fullPath%2Cgeneration%2Cname%2Cpartition%2Cpool"
+                case "/mgmt/tm/ltm/virtual?%24select=destination%2CfullPath%2Cgeneration%2Cname%2Cpartition%2Cpool"
                         + "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0" -> response(200, """
                     {"kind":"tm:ltm:virtual:virtualcollectionstate","totalItems":2,"items":[
-                        {"name":"a","partition":"Common","fullPath":"/Common/a","generation":1,"pool":"/Common/back"},
-                        {"name":"b","partition":"Common","fullPath":"/Common/b","generation":2,"pool":"/Common/missing"}]}""");
+                        {"name":"a","partition":"Common","fullPath":"/Common/a","generation":1,"pool":"/Common/back","destination":"/Common/192.0.2.1%42:443"},
+                        {"name":"b","partition":"Common","fullPath":"/Common/b","generation":2,"pool":"/Common/missing","destination":"/Common/192.0.2.1:443"}]}""");
                 case "/mgmt/tm/ltm/pool?%24select=fullPath%2Cgeneration%2Cname%2Cpartition"
                         + "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0" -> response(200, """
                     {"kind":"tm:ltm:pool:poolcollectionstate","totalItems":1,"items":[
@@ -166,7 +167,7 @@ public class DriverTest {
         device.beforeResponse = calls::incrementAndGet;
         var driver = new RestDriver(Connection.exchange(device));
         var pool = new InventoryRequest("site", "ltm/pool", "Common", List.of(), 2, 2);
-        var virtual = new InventoryRequest("site", "ltm/virtual", "Common", List.of("default-pool"), 2, 2);
+        var virtual = new InventoryRequest("site", "ltm/virtual", "Common", List.of("default-pool", "destination"), 2, 2);
         var front = new Key("ltm/virtual", "/Common/a");
         var pending = new Key("ltm/virtual", "/Common/b");
         var backend = new Key("ltm/pool", "/Common/back");
@@ -182,8 +183,27 @@ public class DriverTest {
             assert link.state() == InventorySnapshot.LinkState.RESOLVED;
             assert link.target().orElseThrow().equals(snapshot.observation(backend).orElseThrow());
             assert snapshot.link(pending, "default-pool").state() == InventorySnapshot.LinkState.NOT_LOADED;
-            selected = snapshot.scan(new InventoryScan.Query("ltm/virtual",
-                Optional.of("Common"), Optional.of(List.of()))).join();
+            selected = snapshot.search(new InventorySearch(List.of(
+                new InventorySearch.Address("192.0.2.1", Optional.empty(), InventorySearch.WrittenDomain.ANY)),
+                Optional.of("ltm/virtual"), Optional.of("Common"), Optional.of(List.of()))).join();
+            var exact = new InventorySearch(List.of(new InventorySearch.Name("/Common/aa", 1),
+                new InventorySearch.Address("192.0.2.1", Optional.of("destination"), new InventorySearch.ExactDomain(42)),
+                new InventorySearch.Field("destination", new InventorySearch.Equals(new Value.Endpoint("192.0.2.1%42:443")))));
+            var unqualified = new InventorySearch(List.of(new InventorySearch.Address(
+                "192.0.2.1", Optional.empty(), InventorySearch.WrittenDomain.UNQUALIFIED)));
+            try (var match = snapshot.search(exact).join(); var plain = snapshot.search(unqualified).join();
+                 var matchPage = match.page(2).join(); var plainPage = plain.page(2).join()) {
+                assert match.sharesRevision(plain) && !match.hasCoverage();
+                assert matchPage.rows().size() == 1 && matchPage.rows().getFirst().key().equals(front);
+                assert matchPage.next().isEmpty();
+                assert plainPage.rows().size() == 1 && plainPage.rows().getFirst().key().equals(pending);
+            }
+            try {
+                snapshot.search(new InventorySearch(List.of())).join();
+                throw new AssertionError("An empty search was accepted");
+            } catch (CompletionException error) {
+                assert ((BigipException) error.getCause()).code().equals("bigip.inventory.search");
+            }
             all = snapshot.scan(new InventoryScan.Query("ltm/virtual")).join();
         }
         try (selected; all; var first = selected.page(1).join()) {

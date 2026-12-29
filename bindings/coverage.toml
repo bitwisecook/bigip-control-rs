@@ -5997,11 +5997,6 @@ rust = "rust:inventory::Snapshot::search"
 scope = "Find names, typed or opaque properties, and route-domain-scoped addresses on one pinned revision without device requests. Continue the exact search and preserve unresolved coverage."
 owner = "SDK observation integration"
 
-[parity_contract.open]
-swift = "Expose typed pinned search and reuse native paging."
-java = "Expose typed pinned search through JNI."
-kotlin = "Wrap typed JNI pinned search."
-
 [parity_contract.bindings.rust]
 symbol = "Snapshot::search"
 source = "crates/adaptor/src/inventory.rs"
@@ -6052,3 +6047,18 @@ fixture = "bindings/go/adaptor/native/raw_test.go"
 symbol = "InventorySnapshot.search"
 source = "bindings/python/python/bigip_control/driver/rest.py"
 fixture = "bindings/python/tests/driver/test_rest.py"
+
+[parity_contract.bindings.swift]
+symbol = "InventorySnapshot.search"
+source = "bindings/swift/Sources/BigipAdaptor/RestInventory.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/RestInventoryTests.swift"
+
+[parity_contract.bindings.java]
+symbol = "InventorySnapshot.search"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/InventorySnapshot.java"
+fixture = "bindings/java/test/transport/DriverTest.java"
+
+[parity_contract.bindings.kotlin]
+symbol = "InventorySnapshot.search"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Inventory.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"

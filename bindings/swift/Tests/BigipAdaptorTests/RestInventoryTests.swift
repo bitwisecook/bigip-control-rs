@@ -48,7 +48,7 @@ import Testing
     let partition = "&%24filter=partition%20eq%20Common"
     let pools = "/mgmt/tm/ltm/pool?%24select=description%2CfullPath%2Cgeneration%2Cname%2Cpartition"
         + partition + "&%24top=2&%24skip=0"
-    let listeners = "/mgmt/tm/ltm/virtual?%24select=fullPath%2Cgeneration%2Cname%2Cpartition%2Cpool"
+    let listeners = "/mgmt/tm/ltm/virtual?%24select=destination%2CfullPath%2Cgeneration%2Cname%2Cpartition%2Cpool"
         + partition + "&%24top=3&%24skip=0"
     let requests = Mutex(0)
     let connection = try Connection.exchange { request in
@@ -73,9 +73,9 @@ import Testing
             body = """
                 {"kind":"tm:ltm:virtual:virtualcollectionstate","totalItems":2,"items":[
                     {"name":"front","partition":"Common","fullPath":"/Common/front",
-                     "generation":7,"pool":"/Common/back"},
+                     "generation":7,"pool":"/Common/back","destination":"/Common/192.0.2.1%42:443"},
                     {"name":"pending","partition":"Common","fullPath":"/Common/pending",
-                     "generation":9,"pool":"/Common/missing"}]}
+                     "generation":9,"pool":"/Common/missing","destination":"/Common/192.0.2.1:443"}]}
                 """
         default:
             Issue.record("Unexpected route: \(request.target)")
@@ -89,12 +89,14 @@ import Testing
         fields: ["description"], pageSize: 2, maxRows: 2)
     let virtual = InventoryRequest(
         authority: "site", kind: "ltm/virtual", partition: "Common",
-        fields: ["default-pool"], pageSize: 3, maxRows: 3)
+        fields: ["default-pool", "destination"], pageSize: 3, maxRows: 3)
     let front = Key(kind: "ltm/virtual", name: "/Common/front")
     let pending = Key(kind: "ltm/virtual", name: "/Common/pending")
     let backend = Key(kind: "ltm/pool", name: "/Common/back")
     let scan: InventoryScan
     let allFields: InventoryScan
+    let matching: InventoryScan
+    let unqualified: InventoryScan
     do {
         let retained: View
         do {
@@ -115,7 +117,22 @@ import Testing
                 Issue.record("An unread link was treated as known")
                 return
             }
-            scan = try await captured.scan(InventoryQuery(kind: "ltm/virtual", partition: "Common", fields: []))
+            let beforeSearch = requests.withLock { $0 }
+            scan = try await captured.search(InventorySearch(
+                criteria: [.address("192.0.2.1")], kind: "ltm/virtual", partition: "Common", fields: []))
+            matching = try await captured.search(InventorySearch(
+                criteria: [.name("frnt", maxEdits: 1), .address("192.0.2.1", routeDomain: .exact(42)),
+                           .equals(field: "destination", value: .endpoint("192.0.2.1%42:443"))],
+                kind: "ltm/virtual", fields: ["destination"]))
+            unqualified = try await captured.search(InventorySearch(
+                criteria: [.address("192.0.2.1", routeDomain: .unqualified)]))
+            do {
+                _ = try await captured.search(InventorySearch(criteria: []))
+                Issue.record("An empty search was accepted")
+            } catch let error as BigipError {
+                #expect(error.code == "bigip.inventory.search")
+            }
+            #expect(requests.withLock { $0 } == beforeSearch)
             allFields = try await captured.scan(InventoryQuery(kind: "ltm/virtual"))
             retained = captured.view
         }
@@ -125,6 +142,10 @@ import Testing
     let before = requests.withLock { $0 }
     #expect(scan.sharesRevision(with: allFields))
     #expect(!scan.hasCoverage)
+    #expect(matching.sharesRevision(with: unqualified) && !matching.hasCoverage)
+    let matchPage = try await matching.page(limit: 2)
+    #expect(matchPage.rows.map(\.key) == [front] && matchPage.next == nil)
+    #expect(try await unqualified.page(limit: 2).rows.map(\.key) == [pending])
 
     let cursor: InventoryCursor
     do {

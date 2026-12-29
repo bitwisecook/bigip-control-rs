@@ -98,6 +98,17 @@ public final class InventorySnapshot implements AutoCloseable {
             new InventoryScan(Native.scan(pointer, kind, partition, fields, call))), InventoryScan::close);
     }
 
+    /**
+     * Searches this revision locally. The returned scan owns its continuation scope.
+     * @param query typed predicates over pinned observations
+     * @return an owned scan
+     */
+    public CompletableFuture<InventoryScan> search(InventorySearch query) {
+        var document = query.encode();
+        return NativeCall.start(NativeCall.DIRECT, call -> handle.use(pointer ->
+            new InventoryScan(Native.search(pointer, document, call))), InventoryScan::close);
+    }
+
     /** Releases the snapshot. */
     @Override public void close() { cleanable.clean(); }
 
@@ -107,6 +118,7 @@ public final class InventorySnapshot implements AutoCloseable {
         static native void snapshotFree(long pointer);
         static native Object observation(long snapshot, byte[][] key);
         static native Object[] link(long snapshot, byte[][] key, byte[] field);
+        static native long search(long snapshot, byte[] document, long call);
         static native long scan(long snapshot, byte[] kind, byte[] partition, byte[][] fields, long call);
     }
 }

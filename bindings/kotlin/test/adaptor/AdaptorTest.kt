@@ -17,6 +17,7 @@ import io.github.bitwisecook.bigip.errors.StaleException
 import io.github.bitwisecook.bigip.errors.InvalidException
 import io.github.bitwisecook.bigip.kotlin.adaptor.Adaptor
 import io.github.bitwisecook.bigip.kotlin.adaptor.InventoryQuery
+import io.github.bitwisecook.bigip.kotlin.adaptor.InventorySearch
 import io.github.bitwisecook.bigip.adaptor.Key
 import io.github.bitwisecook.bigip.kotlin.adaptor.Providers
 import io.github.bitwisecook.bigip.kotlin.adaptor.Run
@@ -591,8 +592,18 @@ suspend fun aRestDriverProjectsRunningInventory() {
     val (scan, sibling) = driver.inventorySnapshot(listOf(request)).use { snapshot ->
         check(snapshot.member == "machineId:lab")
         check(snapshot.observation(Key("ltm/monitor/http", "/Common/probe"))?.revision()?.orElseThrow() == 12L)
-        snapshot.scan(InventoryQuery("ltm/monitor/http", fields = emptyList())) to
-            snapshot.scan(InventoryQuery("ltm/monitor/http"))
+        val beforeSearch = calls.get()
+        snapshot.search(InventorySearch(listOf(
+            InventorySearch.Criterion.Name("prbe", 1u),
+            InventorySearch.Criterion.Equals("interval", Value.Number(5)),
+        ), kind = "ltm/monitor/http")).use { matched ->
+            matched.page(2).use { page ->
+                check(page.rows.single().key().name() == "/Common/probe" && page.next == null)
+            }
+        }
+        check(calls.get() == beforeSearch)
+        snapshot.search(InventorySearch(listOf(InventorySearch.Criterion.Name("probe")),
+            kind = "ltm/monitor/http", fields = emptyList())) to snapshot.scan(InventoryQuery("ltm/monitor/http"))
     }
     val before = calls.get()
     scan.use {

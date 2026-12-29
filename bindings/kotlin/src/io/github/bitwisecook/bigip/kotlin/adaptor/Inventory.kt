@@ -4,9 +4,11 @@
 package io.github.bitwisecook.bigip.kotlin.adaptor
 
 import io.github.bitwisecook.bigip.adaptor.InventoryScan as JavaInventoryScan
+import io.github.bitwisecook.bigip.adaptor.InventorySearch as JavaInventorySearch
 import io.github.bitwisecook.bigip.adaptor.InventorySnapshot as JavaInventorySnapshot
 import io.github.bitwisecook.bigip.adaptor.Key
 import io.github.bitwisecook.bigip.adaptor.Observation
+import io.github.bitwisecook.bigip.adaptor.Value
 import java.util.Optional
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionException
@@ -35,6 +37,55 @@ data class InventoryQuery(val kind: String, val partition: String? = null, val f
     internal fun java() = JavaInventoryScan.Query(kind, Optional.ofNullable(partition), Optional.ofNullable(fields))
 }
 
+/**
+ * Search a pinned revision with all [criteria] required. Null [fields] keeps all observed fields,
+ * and an empty list keeps identity and provenance.
+ */
+data class InventorySearch(
+    val criteria: List<Criterion>,
+    val kind: String? = null,
+    val partition: String? = null,
+    val fields: List<String>? = null,
+) {
+    /** One predicate against an observed object. */
+    sealed interface Criterion {
+        data class Name(val text: String, val maxEdits: UByte = 0u) : Criterion
+        data class Equals(val field: String, val value: Value) : Criterion
+        data class TextContains(val field: String, val text: String) : Criterion
+        data class OpaqueContains(val field: String, val text: String) : Criterion
+        data class Null(val field: String) : Criterion
+        data class Unset(val field: String) : Criterion
+        /** The numeric IP excludes a port and route domain. A null field searches all observed fields. */
+        data class Address(val ip: String, val field: String? = null, val domain: RouteDomain = RouteDomain.Any) :
+            Criterion
+    }
+
+    /** Compare the route domain as written in the observation. */
+    sealed interface RouteDomain {
+        data object Any : RouteDomain
+        data object Unqualified : RouteDomain
+        data class Exact(val id: UInt) : RouteDomain
+    }
+
+    internal fun java() = JavaInventorySearch(
+        criteria.map { it.java() }, Optional.ofNullable(kind), Optional.ofNullable(partition), Optional.ofNullable(fields),
+    )
+
+    private fun Criterion.java(): JavaInventorySearch.Criterion = when (this) {
+        is Criterion.Name -> JavaInventorySearch.Name(text, maxEdits.toInt())
+        is Criterion.Equals -> JavaInventorySearch.Field(field, JavaInventorySearch.Equals(value))
+        is Criterion.TextContains -> JavaInventorySearch.Field(field, JavaInventorySearch.TextContains(text))
+        is Criterion.OpaqueContains -> JavaInventorySearch.Field(field, JavaInventorySearch.OpaqueContains(text))
+        is Criterion.Null -> JavaInventorySearch.Field(field, JavaInventorySearch.FieldState.NULL)
+        is Criterion.Unset -> JavaInventorySearch.Field(field, JavaInventorySearch.FieldState.UNSET)
+        is Criterion.Address -> JavaInventorySearch.Address(ip, Optional.ofNullable(field), when (val selector = domain) {
+            RouteDomain.Any -> JavaInventorySearch.WrittenDomain.ANY
+            RouteDomain.Unqualified -> JavaInventorySearch.WrittenDomain.UNQUALIFIED
+            is RouteDomain.Exact -> JavaInventorySearch.ExactDomain(selector.id.toLong())
+        })
+    }
+}
+
 /** A pinned view across related REST captures from one verified member. */
 class InventorySnapshot internal constructor(private val java: JavaInventorySnapshot) : AutoCloseable {
     val authority get() = java.authority()
@@ -54,6 +105,9 @@ class InventorySnapshot internal constructor(private val java: JavaInventorySnap
 
     /** Indexes a local query. The scan can outlive the snapshot. */
     suspend fun scan(query: InventoryQuery): InventoryScan = InventoryScan(java.scan(query.java()).awaitOwned())
+
+    /** Searches this revision locally. The returned scan owns its continuation scope. */
+    suspend fun search(query: InventorySearch): InventoryScan = InventoryScan(java.search(query.java()).awaitOwned())
 
     override fun close() = java.close()
 }

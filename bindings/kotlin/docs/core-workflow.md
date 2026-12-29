@@ -150,3 +150,29 @@ A cursor can resume only its original scan, even if another scan shares the
 same revision. Cancelling a page leaves its input cursor usable. A page owns
 the returned observations and closes its continuation when the page is closed.
 Check source coverage separately from page exhaustion.
+
+## Search a pinned inventory
+
+Use `InventorySnapshot.search` to search captured observations by name, typed
+or opaque field, or IP and written route domain. Search and paging suspend
+without sending another device request.
+
+```kotlin
+val query = InventorySearch(
+    criteria = listOf(
+        InventorySearch.Criterion.Name("checkot", maxEdits = 1u),
+        InventorySearch.Criterion.Address("192.0.2.1", domain = InventorySearch.RouteDomain.Exact(42u)),
+    ),
+    kind = "ltm/virtual",
+    fields = listOf("destination"),
+)
+snapshot.search(query).use { matches ->
+    matches.page(50).use { page ->
+        for (row in page.rows) println(row.key())
+    }
+}
+```
+
+Import `InventorySearch` from `io.github.bitwisecook.bigip.kotlin.adaptor`.
+Continue with `page.next` on the same scan while the owning page is open.
+Consult `matches.hasCoverage` before using exhaustion to infer absence.
