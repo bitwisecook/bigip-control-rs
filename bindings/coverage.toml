@@ -5868,7 +5868,6 @@ scope = "Read a bounded window from a fixed RRD dataset, verify the physical mem
 owner = "SDK observation integration"
 
 [parity_contract.open]
-go = "Expose history with a context-aware wait and typed timestamped rows."
 java = "Expose typed history and cancellation through JNI."
 kotlin = "Expose typed history through the native JNI binding."
 swift = "Expose native history and a cancellable read."
@@ -5896,3 +5895,9 @@ symbol = "Driver::rrd_history"
 source = "bindings/cpp/bigip/profile.hpp"
 fixture = "bindings/cpp/tests/transport/driver_test.cpp"
 manual = "bindings/cpp/docs/index.md#read-rrd-history"
+
+[parity_contract.bindings.go]
+symbol = "RestDriver.RRDHistory"
+source = "bindings/go/adaptor/native/rrd.go"
+fixture = "bindings/go/adaptor/native/rrd_test.go"
+manual = "bindings/go/docs/reference/adaptor/native.md#read-rrd-history"
