@@ -5712,7 +5712,7 @@ manual = "bindings/swift/docs/getting-started.html#read-configured-certificate-e
 symbol = "certificateExpiryInventory"
 source = "bindings/js/browser-certificate-expiry.mts"
 fixture = "bindings/wasm/test/adaptor/certificate-expiry.mjs"
-manual = "bindings/wasm/README.md#read-configured-certificate-expiry"
+manual = "bindings/wasm/README.html#read-configured-certificate-expiry"
 
 [[parity_contract]]
 id = "execution.preview"
