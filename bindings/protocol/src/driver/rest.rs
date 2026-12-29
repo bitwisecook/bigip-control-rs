@@ -22,9 +22,11 @@ pub(crate) use native::{inspect, inventory};
 #[cfg(not(target_family = "wasm"))]
 mod sampling;
 #[cfg(not(target_family = "wasm"))]
-pub(crate) use sampling::{connections, rrd_history, timing};
+pub(crate) use sampling::{connection_lookup, connections, rrd_history, timing};
 #[cfg(not(target_family = "wasm"))]
-pub use sampling::{sample_connections, sample_rrd_history, sample_rule_timing};
+pub use sampling::{
+    lookup_connections, sample_connections, sample_rrd_history, sample_rule_timing,
+};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
