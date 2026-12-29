@@ -431,6 +431,15 @@ and a `Declared.ApplyException` has the outcome of a rehearsal. The reads of
 
 [Java API reference](../../../java-api/io/github/bitwisecook/bigip/driver/Declared.html) · [Rules and limits](../../protocol/docs/declared.md)
 
+### Review an AS3 tenant
+
+`device.as3Workload(document, "Shop", "payments", requestId)` drafts deployment
+for the entire named tenant partition. Drafting makes no device request.
+Call `draft.compare()` to run AS3 comparison and load the baseline, then
+review its preview. AS3 can record comparison state on the device, so the
+caller needs write permission. The asynchronous adaptor returns a future
+from `compare()`.
+
 ## Use secrets
 
 Supply a durable journal and a resolver with `Providers.journal(journal).secrets(resolver)`.

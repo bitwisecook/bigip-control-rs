@@ -208,6 +208,29 @@ cmd_declared_workload(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 }
 
 int
+cmd_as3_workload(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *device = get_handle(interp, state, objv[0], DEVICE);
+    if (device == NULL) {
+        return TCL_ERROR;
+    }
+    Arena arena = {0};
+    const char *document = arena_text(&arena, state, objv[1]);
+    const char *tenant = arena_text(&arena, state, objv[2]);
+    const char *owner = arena_text(&arena, state, objv[3]);
+    const char *id = Tcl_GetCharLength(objv[4]) > 0 ? arena_text(&arena, state, objv[4]) : NULL;
+    bigip_transaction *tx = NULL;
+    bigip_error *error = NULL;
+    bigip_result result = bigip_device_as3_workload(device->pointer, document, tenant, owner, id, &tx, &error);
+    arena_free(&arena);
+    if (result != BIGIP_SUCCEEDED) {
+        return fail(interp, state, error);
+    }
+    Tcl_SetObjResult(interp, add_handle(state, TRANSACTION, tx, device));
+    return TCL_OK;
+}
+
+int
 cmd_restore(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
     Handle *device = get_handle(interp, state, objv[0], DEVICE);

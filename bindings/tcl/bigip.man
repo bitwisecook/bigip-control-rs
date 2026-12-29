@@ -618,6 +618,14 @@ declaration with a saved response. [method rehearse_declared] runs a plan on a
 device in memory. The field [const detail] of the error code is a dictionary with the
 reason or the outcome.
 [comment {example driver/declared.tcl}]
+[section {Review an AS3 tenant}]
+[list_begin definitions]
+[call [arg device] [method as3_workload] [arg document] [arg tenant] [arg owner] [opt {-request-id id}]]
+Drafts deployment for the entire named tenant partition. Drafting makes no device request.
+[call [arg tx] [method compare] [opt {-timeout ms}]]
+Runs the AS3 comparison and loads the baseline. AS3 can record its comparison state
+on the device, so the caller needs write permission. Review the preview before admitting a run.
+[list_end]
 [section {Use secrets}]
 Give the adaptor a resolver in its providers. A transaction holds a
 [uri SecretToken.html SecretToken], and the driver gets the value immediately before it

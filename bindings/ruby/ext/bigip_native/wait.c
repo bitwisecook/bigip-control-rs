@@ -42,6 +42,9 @@ wait_body(void *data)
     case OP_TX_LOAD:
         self->result = bigip_transaction_load(self->subject, call, &self->error);
         break;
+    case OP_TX_COMPARE:
+        self->result = bigip_transaction_compare(self->subject, call, &self->error);
+        break;
     case OP_QUALIFY:
         self->result = bigip_transaction_qualify(self->subject, call, (bigip_preview **) &self->out, &self->error);
         break;

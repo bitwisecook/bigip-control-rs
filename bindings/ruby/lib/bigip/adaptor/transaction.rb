@@ -145,6 +145,12 @@ module BigIP
       native_load(AdaptorNative.milliseconds(timeout))
     end
 
+    # Runs AS3 comparison and loads the baseline. AS3 can record state on the device.
+    # Requires write permission.
+    def compare(timeout: nil)
+      native_compare(AdaptorNative.milliseconds(timeout))
+    end
+
     # The pure Preview. It does no I/O.
     def preview
       native_preview

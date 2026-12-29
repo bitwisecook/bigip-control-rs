@@ -160,7 +160,7 @@ static napi_value device_transaction(napi_env env, napi_callback_info info) {
 /* The drafts of the baseline and of a workload. `texts` has the arguments in the order of control.h, and the request
  * ID last. `tokens` is the number of secret tokens. */
 typedef enum {
-    NATIVE, DECLARED, DECLARED_RETIREMENT, IAPP, IAPP_CHANGE, IAPP_RETIREMENT, LX, LX_INPUTS, LX_ACTION,
+    NATIVE, DECLARED, AS3, DECLARED_RETIREMENT, IAPP, IAPP_CHANGE, IAPP_RETIREMENT, LX, LX_INPUTS, LX_ACTION,
     PASSWORD, PROVISION, NETWORK, ONBOARD, PACKAGE, PACKAGE_CHANGE, PACKAGE_REMOVAL, SOFTWARE
 } draft;
 
@@ -172,6 +172,7 @@ static const struct {
 } drafts[] = {
     [NATIVE] = {"native", 3, false, 0},
     [DECLARED] = {"declared", 3, false, 0},
+    [AS3] = {"as3", 4, false, 0},
     [DECLARED_RETIREMENT] = {"retireDeclared", 3, false, 0},
     [IAPP] = {"createIapp", 4, true, 1},
     [IAPP_CHANGE] = {"reconfigureIapp", 4, true, 1},
@@ -235,6 +236,7 @@ static napi_value device_draft(napi_env env, napi_callback_info info) {
     switch ((draft)kind) {
     case NATIVE: result = bigip_device_workload(on, text[0], text[1], text[2], &tx, &error); break;
     case DECLARED: result = bigip_device_declared_workload(on, text[0], text[1], text[2], &tx, &error); break;
+    case AS3: result = bigip_device_as3_workload(on, text[0], text[1], text[2], text[3], &tx, &error); break;
     case DECLARED_RETIREMENT:
         result = bigip_device_declared_retirement(on, text[0], text[1], text[2], &tx, &error);
         break;

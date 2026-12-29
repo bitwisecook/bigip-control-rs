@@ -586,6 +586,37 @@ components:
 
         asyncio.run(check_async())
 
+    def test_as3_drafts_are_local_and_comparison_requires_a_route(self) -> None:
+        declaration = '{"class":"ADC","schemaVersion":"3.50.0","Shop":{"class":"Tenant","Web":{"class":"Application","template":"generic"}}}'
+        wire = Driver(fixture())
+        with Adaptor.open({"east-a": RestDriver(Connection.exchange(wire))}) as adaptor:
+            device = adaptor.device("east-a")
+            before = wire.sent
+            tx = device.as3_workload(declaration, tenant="Shop", owner="payments", request_id="shop")
+            self.assertEqual(tx.request_id, "shop")
+            self.assertIsNone(tx.run)
+            self.assertFalse(tx.preview().is_ready())
+            with self.assertRaises(BigipError) as wrong:
+                device.as3_workload(declaration, tenant="Other", owner="payments")
+            self.assertEqual(wrong.exception.code, "bigip.preview.path")
+            with self.assertRaises(BigipError) as invalid:
+                device.as3_workload("{", tenant="Shop", owner="payments")
+            self.assertEqual(invalid.exception.code, "bigip.preview.as3")
+            self.assertEqual(wire.sent, before)
+            with self.assertRaises(BigipError):
+                tx.compare(timeout=2)
+            self.assertIsNone(tx.run)
+
+        async def check_async() -> None:
+            async with AsyncAdaptor.open({"east-a": RestDriver(Connection.exchange(fixture()))}) as adaptor:
+                tx = adaptor.device("east-a").as3_workload(declaration, tenant="Shop", owner="payments")
+                self.assertIsNone(tx.run)
+                with self.assertRaises(BigipError):
+                    await tx.compare()
+                self.assertIsNone(tx.run)
+
+        asyncio.run(check_async())
+
     def test_baseline_and_workload_drafts_use_their_own_inputs(self) -> None:
         adaptor = Adaptor.open({"east-a": RestDriver(Connection.exchange(fixture()))})
         device = adaptor.device("east-a")

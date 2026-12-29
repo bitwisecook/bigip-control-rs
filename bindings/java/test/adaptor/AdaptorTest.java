@@ -107,6 +107,7 @@ public class AdaptorTest {
         assertionsOn();
         aLoadGivesATypedView();
         aTransactionCommitsAndReverts();
+        as3DraftingAndComparisonAreSeparate();
         aNamedEntryIsAddedOrDeleted();
         editsConvergePendingAndAStoredPreview();
         aDriverOfTheProgramCarriesASecret();
@@ -130,6 +131,33 @@ public class AdaptorTest {
         anExchangeCanLoadFromTheDeviceThatCallsIt();
         aCallEndsAfterTheProgramClosesTheAdaptor();
         System.out.println("adaptor: ok");
+    }
+
+    static void as3DraftingAndComparisonAreSeparate() {
+        String declaration = """
+            {"class":"ADC","schemaVersion":"3.50.0","Shop":{"class":"Tenant",
+             "Web":{"class":"Application","template":"generic"}}}
+            """;
+        try (var lab = fixture();
+             var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(Connection.fixture(lab))))) {
+            var device = adaptor.device("east-a");
+            try (var draft = device.as3Workload(declaration, "Shop", "payments", "shop")) {
+                assert draft.requestId().equals("shop");
+                assert !draft.preview().ready();
+                try {
+                    device.as3Workload(declaration, "Other", "payments", null).close();
+                    throw new AssertionError("an absent tenant must fail");
+                } catch (InvalidException expected) {
+                    assert expected.code().equals("bigip.preview.path");
+                }
+                try {
+                    draft.compare();
+                    throw new AssertionError("AS3 comparison requires an AS3 route");
+                } catch (BigipException expected) {
+                    assert lab.writes() == 0;
+                }
+            }
+        }
     }
 
     static void assertionsOn() {

@@ -127,3 +127,15 @@ declare const caFile: string | undefined;
 Connection.https("bigip.example:443", "deploy", { caFile });
 // @ts-expect-error: the authorities are PEM text
 Connection.https("bigip.example:443", "deploy", { caPem: new Uint8Array() });
+
+export function compareShop(device: import("bigip-control").Device, document: string): Promise<void> {
+  const draft: import("bigip-control").Draft = device.workloads.as3(document, { tenant: "Shop", owner: "payments", requestId: "shop" });
+  // @ts-expect-error: an AS3 draft requires the exact tenant.
+  void (() => device.workloads.as3(document, { owner: "payments", requestId: "shop" }));
+  return draft.compare();
+}
+
+export function compareShopSync(device: import("bigip-control/sync").Device, document: string): void {
+  using draft = device.workloads.as3(document, { tenant: "Shop", owner: "payments", requestId: "shop" });
+  draft.compare({ timeout: 500 });
+}

@@ -82,6 +82,13 @@ oo::class create ::bigip::adaptor::Device {
         return [my own ::bigip::adaptor::Transaction $handle]
     }
 
+    # Drafts deployment for one AS3 tenant. The declaration owns the entire tenant partition. No I/O.
+    method as3_workload {document tenant owner args} {
+        set options [::bigip::_options $args {-request-id {}}]
+        set handle [my Native as3_workload $document $tenant $owner [dict get $options -request-id]]
+        return [my own ::bigip::adaptor::Transaction $handle]
+    }
+
     # A transaction from the stored form of a preview. Qualify reads again.
     method restore {stored} {
         return [my own ::bigip::adaptor::Transaction [my Native restore $stored]]

@@ -163,6 +163,11 @@ module BigIP
       native_declared_workload(document, owner, request_id)
     end
 
+    # Drafts deployment for one AS3 tenant. The declaration owns the entire tenant partition. No I/O.
+    def as3_workload(document, tenant:, owner:, request_id: nil)
+      native_as3_workload(document, tenant, owner, request_id)
+    end
+
     # A Transaction from the stored form of a preview: a Hash, or its JSON text. Qualify reads
     # again.
     def restore(stored)

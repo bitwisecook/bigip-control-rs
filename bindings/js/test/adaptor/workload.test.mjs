@@ -9,7 +9,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-  Adaptor, Connection, Draft, InDoubtError, InvalidError, Key, RestDriver, SecretToken, Transaction,
+  Adaptor, BigipError, Connection, Draft, InDoubtError, InvalidError, Key, RestDriver, SecretToken, Transaction,
   defineWorkload,
 } from "bigip-control";
 import * as sync from "bigip-control/sync";
@@ -90,6 +90,32 @@ test("the core refuses a document that is not correct", { skip }, async () => {
     { code: "bigip.preview.path" });
   assert.throws(() => workloads.native(shop(), { placement: {}, requestId: "a" }), refused);
   await adaptor.close();
+});
+
+test("AS3 drafting is local and comparison uses the native route", { skip }, async () => {
+  const declaration = JSON.stringify({ class: "ADC", schemaVersion: "3.50.0", Shop: {
+    class: "Tenant", Web: { class: "Application", template: "generic" },
+  } });
+  const options = { ...common, tenant: "Shop" };
+  const lab = fixture();
+  const adaptor = await open(lab);
+  const { workloads } = adaptor.device("east-a");
+  const draft = workloads.as3(declaration, options);
+  assert.equal(draft.requestId, common.requestId);
+  assert.equal(draft.run, null);
+  assert.equal(draft.preview().ready, false);
+  assert.throws(() => workloads.as3(declaration, { ...options, tenant: "Other" }), { code: "bigip.preview.path" });
+  await assert.rejects(draft.compare(), BigipError);
+  assert.equal(draft.run, null);
+  assert.equal(lab.writes, 0);
+  await adaptor.close();
+
+  const syncLab = fixture();
+  using control = sync.Adaptor.open({ "east-a": new sync.RestDriver(sync.Connection.fixture(syncLab)) });
+  using syncDraft = control.device("east-a").workloads.as3(declaration, options);
+  assert.throws(() => syncDraft.compare(), BigipError);
+  assert.equal(syncDraft.run, null);
+  assert.equal(syncLab.writes, 0);
 });
 
 test("the status names the unknown and the absent", { skip }, async () => {

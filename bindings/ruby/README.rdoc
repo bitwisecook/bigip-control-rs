@@ -247,6 +247,16 @@ outcome.
 
   :include: driver/declared.rb
 
+== Review an AS3 tenant
+
+Use {BigIP::Device#as3_workload}[rdoc-ref:BigIP::Device#as3_workload] with
++tenant:+ and +owner:+ to draft deployment for the entire named tenant
+partition. Drafting makes no device request. Call
+{BigIP::Transaction#compare}[rdoc-ref:BigIP::Transaction#compare] to run AS3
+comparison and load the baseline, then review the preview. Comparison
+requires write permission because AS3 can record comparison state on the
+device.
+
 == Use secrets
 
 Give a durable journal a resolver with BigIP::Providers.journal. Stage a

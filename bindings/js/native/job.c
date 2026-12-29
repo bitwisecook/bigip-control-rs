@@ -23,7 +23,7 @@
 /* Jobs: one call that can do I/O. */
 
 enum {
-    OP_OPEN = 1, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE,
+    OP_OPEN = 1, OP_LOAD, OP_TX_LOAD, OP_TX_COMPARE, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE,
     OP_STATUS, OP_OUTCOME, OP_STOP, OP_REVERT, OP_RUN, OP_RECOVER, OP_PREPARED_COMMIT, OP_PREPARED_STOP,
     OP_ADOPT, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_FIND_RUN, OP_RUN_FOR_REQUEST,
     OP_WORKLOAD_STATUS, OP_READINESS, OP_LICENSE, OP_FIRST_CONTACT, OP_NETWORK, OP_SOFTWARE,
@@ -190,6 +190,9 @@ static void execute(job *self) {
         break;
     case OP_TX_LOAD:
         self->result = bigip_transaction_load(subject, call, error);
+        break;
+    case OP_TX_COMPARE:
+        self->result = bigip_transaction_compare(subject, call, error);
         break;
     case OP_QUALIFY:
         self->result = bigip_transaction_qualify(subject, call, (bigip_preview **)&self->out, error);

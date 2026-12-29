@@ -322,6 +322,9 @@ wait_thread_body(Wait *wait)
     case OP_TX_LOAD:
         wait->result = bigip_transaction_load(wait->subject, call, error);
         break;
+    case OP_TX_COMPARE:
+        wait->result = bigip_transaction_compare(wait->subject, call, error);
+        break;
     case OP_QUALIFY:
         wait->result = bigip_transaction_qualify(wait->subject, call, (bigip_preview **) out, error);
         break;
@@ -399,7 +402,7 @@ free_output(Operation op, void *out)
     case OP_PREPARED_STOP: case OP_RUN_STATUS: case OP_RUN_STOP: bigip_run_status_free(out); break;
     case OP_RECOVER: bigip_run_statuses_free(out); break;
     case OP_ADOPT: case OP_RELINQUISH: bigip_claims_free(out); break;
-    case OP_TX_LOAD: break;
+    case OP_TX_LOAD: case OP_TX_COMPARE: break;
     }
 }
 

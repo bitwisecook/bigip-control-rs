@@ -224,6 +224,11 @@ export class Draft extends DraftFacts implements AsyncDisposable {
     return wait(options, (sync, call) => native().txLoad(sync, call, this.#handle), nothing);
   }
 
+  /** Runs AS3 comparison and loads the baseline. AS3 can record state on the device. Requires write permission. */
+  async compare(options?: WaitOptions): Promise<void> {
+    return wait(options, (sync, call) => native().txCompare(sync, call, this.#handle), nothing);
+  }
+
   /** Reads the footprint again and checks it. No effect. */
   async qualify(options?: WaitOptions): Promise<Preview> {
     return wait(options, (sync, call) => native().txQualify(sync, call, this.#handle), previewOf);

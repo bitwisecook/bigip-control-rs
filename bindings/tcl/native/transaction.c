@@ -354,6 +354,18 @@ cmd_tx_load(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 }
 
 int
+cmd_tx_compare(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *tx = get_handle(interp, state, objv[0], TRANSACTION);
+    uint32_t limit;
+    if (tx == NULL || busy(interp, state) || limit_in(interp, objv[1], &limit) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    Wait wait = {.op = OP_TX_COMPARE, .subject = tx->pointer};
+    return wait_for(interp, state, &wait, limit);
+}
+
+int
 cmd_preview(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
     Handle *tx = get_handle(interp, state, objv[0], TRANSACTION);

@@ -661,6 +661,20 @@ impl AsyncDevice {
             .map(|tx| AsyncTransaction(shared(tx)))
     }
 
+    /// Drafts deployment for one AS3 tenant. The declaration owns the entire tenant partition. No I/O.
+    #[pyo3(signature = (document, *, tenant, owner, request_id = None))]
+    fn as3_workload(
+        &self,
+        py: Python<'_>,
+        document: &str,
+        tenant: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> PyResult<AsyncTransaction> {
+        crate::device::as3_workload(py, &self.0, document, tenant, owner, request_id)
+            .map(|tx| AsyncTransaction(shared(tx)))
+    }
+
     /// Plans a native workload document with explicit role placement. No I/O.
     #[pyo3(signature = (document, *, placement = None, request_id = None))]
     fn workload(
@@ -800,6 +814,16 @@ draft_methods!(AsyncTransaction {
         self.io(
             py,
             |tx, call| with_draft(tx, call, blocking::Transaction::load),
+            |py, ()| Ok(py.None()),
+        )
+    }
+
+    /// Runs AS3 comparison and loads the baseline. AS3 can record state on the device.
+    /// Requires write permission.
+    fn compare<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        self.io(
+            py,
+            |tx, call| with_draft(tx, call, blocking::Transaction::compare),
             |py, ()| Ok(py.None()),
         )
     }

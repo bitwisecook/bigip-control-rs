@@ -199,6 +199,15 @@ transaction_load(VALUE self, VALUE timeout)
 }
 
 static VALUE
+transaction_compare(VALUE self, VALUE timeout)
+{
+    handle *tx = TRANSACTION(self);
+    wait_call call = {.op = OP_TX_COMPARE, .subject = tx->pointer, .limit = limit_ms(timeout)};
+    wait_for(&call, tx->adaptor);
+    return self;
+}
+
+static VALUE
 transaction_preview(VALUE self)
 {
     handle *tx = TRANSACTION(self);
@@ -396,6 +405,7 @@ define_transaction_methods(void)
     rb_define_private_method(cTransaction, "native_secret", transaction_secret, 3);
     rb_define_private_method(cTransaction, "native_stored", transaction_stored, 0);
     rb_define_private_method(cTransaction, "native_load", transaction_load, 1);
+    rb_define_private_method(cTransaction, "native_compare", transaction_compare, 1);
     rb_define_private_method(cTransaction, "native_preview", transaction_preview, 0);
     rb_define_private_method(cTransaction, "native_check", transaction_check, 0);
     rb_define_private_method(cTransaction, "native_qualify", transaction_qualify, 1);

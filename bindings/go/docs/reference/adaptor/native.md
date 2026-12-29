@@ -344,6 +344,24 @@ or submitting through the transaction methods below.
 `adaptor.RunForRequest(ctx, requestID)` finds the admitted run by its request ID after a restart.
 
 
+### Review an AS3 tenant
+
+The declaration owns the entire named tenant partition. Drafting performs no
+device I/O. Comparison requires write permission because AS3 can record its
+comparison state on the device. Review the preview before admitting a run.
+
+```go
+draft, err := device.AS3Workload(document, "Shop", "payments", requestID)
+if err != nil {
+    return err
+}
+defer draft.Close()
+if err := draft.Compare(ctx); err != nil {
+    return err
+}
+preview, err := draft.Preview()
+```
+
 ## Change a device
 
 ```go
