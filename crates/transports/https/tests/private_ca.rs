@@ -14,7 +14,7 @@ use bigip_transport::HttpRequest;
 use bigip_transport_https::handshake::{self, Sni};
 use bigip_transport_https::{CaCertificates, Error, Https, Options};
 use rcgen::{BasicConstraints, CertificateParams, CertifiedIssuer, IsCa, KeyPair};
-use rustls::pki_types::PrivateKeyDer;
+use rustls::{CertificateError, pki_types::PrivateKeyDer};
 
 type Authority = CertifiedIssuer<'static, KeyPair>;
 
@@ -256,7 +256,6 @@ fn serving_probe_rejects_an_unknown_issuer_or_mismatched_name_without_sni() {
         let handshake::Error::Handshake(error) = error else {
             panic!("expected TLS verification failure: {error}");
         };
-        use rustls::CertificateError;
         let cause = error
             .get_ref()
             .and_then(|cause| cause.downcast_ref::<rustls::Error>());

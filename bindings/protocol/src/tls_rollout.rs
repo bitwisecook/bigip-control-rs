@@ -233,7 +233,8 @@ struct Handshake {
     path: Path,
     serving_member: Option<Text>,
     observed_at: Seconds,
-    fresh_handshake: bool,
+    #[serde(rename = "freshHandshake")]
+    fresh: bool,
     leaf: Option<Leaf>,
     selector_digest: Option<HexDigest>,
     chain_verified: bool,
@@ -251,7 +252,7 @@ impl TryFrom<Handshake> for HandshakeProof {
             path: value.path.try_into()?,
             serving_member: value.serving_member.map(|member| member.0),
             observed_at: value.observed_at.0,
-            fresh_handshake: value.fresh_handshake,
+            fresh_handshake: value.fresh,
             leaf: value.leaf.map(Into::into),
             selector_digest: value.selector_digest.map(|digest| digest.0),
             chain_verified: value.chain_verified,
