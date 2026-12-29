@@ -14,6 +14,7 @@ import (
 	"context"
 	"encoding/json"
 	"runtime"
+	"time"
 	"unsafe"
 )
 
@@ -116,8 +117,18 @@ type DeviceView struct {
 
 // Load reads the same objects from every device, some devices at the same time.
 // A device that fails has its error in place of its view, and does not stop the
-// others. The results are in the order of the names.
+// others. The results are in the order of the names. Each device answers.
 func (estate *Estate) Load(ctx context.Context, options LoadOptions) ([]DeviceView, error) {
+	return estate.LoadKept(ctx, options, 0)
+}
+
+// LoadKept loads the same scope as [Estate.Load]. It allows answers of the
+// caches by the rule of [Device.LoadKept].
+func (estate *Estate) LoadKept(ctx context.Context, options LoadOptions, maxAge time.Duration) ([]DeviceView, error) {
+	age, err := milliseconds(maxAge)
+	if err != nil {
+		return nil, err
+	}
 	ptr, ok := estate.h.use()
 	if !ok {
 		return nil, closedError("estate")
@@ -127,7 +138,7 @@ func (estate *Estate) Load(ctx context.Context, options LoadOptions) ([]DeviceVi
 	found, err := wait(ctx, []*handle{estate.h}, args,
 		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
 			settings.call = call
-			return C.bigip_estate_load((*C.bigip_estate)(ptr), settings, (**C.bigip_estate_views)(unsafe.Pointer(out)), problem)
+			return C.bigip_estate_load_kept((*C.bigip_estate)(ptr), settings, age, (**C.bigip_estate_views)(unsafe.Pointer(out)), problem)
 		})
 	if err != nil {
 		return nil, err

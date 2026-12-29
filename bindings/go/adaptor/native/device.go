@@ -134,10 +134,11 @@ func (device *Device) Load(ctx context.Context, options LoadOptions) (*View, err
 // requests fresh evidence. An earlier observation can be useful for display.
 // Transaction baselines, qualification and readback use fresh evidence.
 func (device *Device) LoadKept(ctx context.Context, options LoadOptions, maxAge time.Duration) (*View, error) {
-	if maxAge < 0 {
-		return nil, argumentError("the maximum observation age must be non-negative")
+	age, err := milliseconds(maxAge)
+	if err != nil {
+		return nil, err
 	}
-	return device.load(ctx, options, C.uint64_t(maxAge.Milliseconds()))
+	return device.load(ctx, options, age)
 }
 
 func (device *Device) load(ctx context.Context, options LoadOptions, maxAge C.uint64_t) (*View, error) {
@@ -178,7 +179,7 @@ func loadSettings(args *memory, options LoadOptions) *C.bigip_load_options {
 // newView copies a view, and takes it.
 func newView(loaded *C.bigip_view) *View {
 	// The view keeps the view of the library for an adoption that names it.
-	view := &View{authority: goText(C.bigip_view_authority(loaded))}
+	view := &View{authority: goText(C.bigip_view_authority(loaded)), readAt: readAt(loaded)}
 	free := func(p unsafe.Pointer) { C.bigip_view_free((*C.bigip_view)(p)) }
 	view.native = &libraryView{newHandle(unsafe.Pointer(loaded), free)}
 	runtime.SetFinalizer(view, (*View).Close)

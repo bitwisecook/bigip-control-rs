@@ -244,6 +244,10 @@ type RestDriver struct {
 	// Tmui is the tmui driver of the same device, for the items that only the
 	// Configuration utility writes, or nil.
 	Tmui *TmuiDriver
+	// Name is another name for the driver. Views give it as the source, and errors
+	// and the journal have it. An empty value is the type, such as rest. Two drivers
+	// of a device need two names. A recovery needs the name that the run had.
+	Name string
 }
 
 // TmshDriver is the tmsh driver over a connection, for reads and writes.
@@ -256,17 +260,23 @@ type TmshDriver struct {
 	ASM *Connection
 	// Shell is a shell of the same device, for ZoneRunner, or nil.
 	Shell *Connection
+	// Name is another name for the driver, as in [RestDriver].
+	Name string
 }
 
 // TmctlDriver reads statistics through a shell connection.
 type TmctlDriver struct {
 	Connection *Connection
+	// Name is another name for the driver, as in [RestDriver].
+	Name string
 }
 
 // ArchiveDriver is the archive driver (UCS, SCF or QKView) over a connection,
 // such as a [File] or [Bytes]. It is read-only.
 type ArchiveDriver struct {
 	Connection *Connection
+	// Name is another name for the driver, as in [RestDriver].
+	Name string
 }
 
 // ArchiveOptions selects an expected archive format and protected passphrase.
@@ -284,12 +294,12 @@ func (driver ArchiveDriver) WithOptions(options ArchiveOptions) Driver {
 		token := *options.Passphrase
 		options.Passphrase = &token
 	}
-	return configuredArchiveDriver{driver.Connection, options}
+	return configuredArchiveDriver{driver, options}
 }
 
 type configuredArchiveDriver struct {
-	connection *Connection
-	options    ArchiveOptions
+	ArchiveDriver
+	options ArchiveOptions
 }
 
 // TmuiDriver is the tmui driver over an HTTPS connection. It is an option of a
@@ -372,6 +382,9 @@ func (driver RestDriver) make(authority string) (*C.bigip_driver, error) {
 	if err := setTmui(made, authority, driver.Tmui); err != nil {
 		return nil, err
 	}
+	if err := named(made, driver.Name); err != nil {
+		return nil, err
+	}
 	return made, nil
 }
 
@@ -395,19 +408,27 @@ func (driver TmshDriver) make(authority string) (*C.bigip_driver, error) {
 	}); err != nil {
 		return nil, err
 	}
+	if err := named(made, driver.Name); err != nil {
+		return nil, err
+	}
 	return made, nil
 }
 
 func (driver TmctlDriver) make(authority string) (*C.bigip_driver, error) {
-	return makeDriver(driver.Connection, "tmctl driver of "+authority, func(c *C.bigip_connection, out **C.bigip_driver, problem **C.bigip_error) C.bigip_result {
+	made, err := makeDriver(driver.Connection, "tmctl driver of "+authority, func(c *C.bigip_connection, out **C.bigip_driver, problem **C.bigip_error) C.bigip_result {
 		return C.bigip_driver_tmctl(c, out, problem)
 	})
+	if err != nil {
+		return nil, err
+	}
+	if err := named(made, driver.Name); err != nil {
+		return nil, err
+	}
+	return made, nil
 }
 
 func (driver ArchiveDriver) make(authority string) (*C.bigip_driver, error) {
-	return makeDriver(driver.Connection, "archive driver of "+authority, func(c *C.bigip_connection, out **C.bigip_driver, problem **C.bigip_error) C.bigip_result {
-		return C.bigip_driver_archive(c, out, problem)
-	})
+	return configuredArchiveDriver{ArchiveDriver: driver}.make(authority)
 }
 
 func (driver configuredArchiveDriver) make(authority string) (*C.bigip_driver, error) {
@@ -421,10 +442,17 @@ func (driver configuredArchiveDriver) make(authority string) (*C.bigip_driver, e
 	if args.err != nil {
 		return nil, args.err
 	}
-	return makeDriver(driver.connection, "archive driver of "+authority,
+	made, err := makeDriver(driver.Connection, "archive driver of "+authority,
 		func(c *C.bigip_connection, out **C.bigip_driver, problem **C.bigip_error) C.bigip_result {
 			return C.bigip_driver_archive_with_options(c, format, token, out, problem)
 		})
+	if err != nil {
+		return nil, err
+	}
+	if err := named(made, driver.Name); err != nil {
+		return nil, err
+	}
+	return made, nil
 }
 
 // table makes the drivers of the library. The caller frees them.
