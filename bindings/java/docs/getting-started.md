@@ -215,3 +215,24 @@ run_java BigipEstate checkout-refused.json
   for the intended topology. Assign one LTM writer, verify the revision of each
   peer and check the serving path before publication on the GTM writer.
   See the [grouped design](../../../docs/design/checkout-workload.md#add-an-ha-pair).
+
+## Read configured certificate expiry
+
+Load the certificate-file kind into a view and project its expiry without
+making another request. The method is the same on views from a synchronous
+or asynchronous load.
+
+```java
+var view = device.load(LoadOptions.kinds("sys/file/ssl-cert").whole(true).partial(true));
+var inventory = view.certificateExpiryInventory();
+for (var file : inventory.files()) {
+    if (file.expiry() instanceof CertificateExpiryInventory.Expires expiry) {
+        System.out.println(file.key().name() + " " + expiry.at().seconds());
+    }
+}
+```
+
+Check completeness before treating an empty inventory as absence. A kept
+partial view retains a source refusal separately from each file's expiry.
+Timestamps carry signed Unix seconds and a nanosecond offset. The projection
+reports the configured file's expiry.

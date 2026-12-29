@@ -73,3 +73,29 @@ Check serving readiness and peer convergence before DNS publication.
 Kotlin. [Prepare checked stages](estate-stages.md) for direct device
 participants. Use a binding with ConfigSync and DNS traffic stages for the
 [HA and DNS rehearsal](../../../docs/guides/estate-deployment.md).
+
+## Read configured certificate expiry
+
+Use the certificate-expiry extension on a view returned by a suspending load.
+The property reads the view in memory.
+
+```kotlin
+import io.github.bitwisecook.bigip.adaptor.LoadOptions
+import io.github.bitwisecook.bigip.kotlin.adaptor.CertificateExpiry
+import io.github.bitwisecook.bigip.kotlin.adaptor.certificateExpiry
+
+val inventory = device.load(
+    LoadOptions.kinds("sys/file/ssl-cert").whole(true).partial(true),
+).certificateExpiry
+
+for (file in inventory.files) {
+    when (val expiry = file.expiry) {
+        is CertificateExpiry.Expires -> println("${file.key.name()} ${expiry.at.seconds()}")
+        is CertificateExpiry.Unavailable -> println("${file.key.name()} ${expiry.state}")
+    }
+}
+```
+
+The report keeps coverage and any source refusal separate from per-file expiry.
+A complete empty inventory means the source found no certificate files in scope.
+The result can outlive the adaptor.

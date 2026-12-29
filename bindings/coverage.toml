@@ -5678,6 +5678,18 @@ source = "bindings/js/adaptor/certificate-expiry.mts"
 fixture = "bindings/js/test/adaptor/certificate-expiry.test.mjs"
 manual = "bindings/js/README.md#read-configured-certificate-expiry"
 
+[parity_contract.bindings.java]
+symbol = "View.certificateExpiryInventory"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/View.java"
+fixture = "bindings/java/test/adaptor/CertificateExpiryTest.java"
+manual = "bindings/java/docs/getting-started.md#read-configured-certificate-expiry"
+
+[parity_contract.bindings.kotlin]
+symbol = "View.certificateExpiry"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/CertificateExpiry.kt"
+fixture = "bindings/kotlin/test/adaptor/CertificateExpiryTest.kt"
+manual = "bindings/kotlin/docs/getting-started.md#read-configured-certificate-expiry"
+
 [[parity_contract]]
 id = "execution.preview"
 layer = "Execution"
