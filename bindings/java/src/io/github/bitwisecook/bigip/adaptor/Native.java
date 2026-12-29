@@ -16,6 +16,7 @@ final class Native {
     private static RuntimeException error(byte[] record) { return BigipException.of(FromNative.details(record)); }
 
     static native long callNew();
+    static native long callNewWithTimeout(int timeoutMilliseconds);
     static native void callCancel(long call);
     static native void callFree(long call);
 

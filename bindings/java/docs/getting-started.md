@@ -237,6 +237,29 @@ partial view retains a source refusal separately from each file's expiry.
 Timestamps carry signed Unix seconds and a nanosecond offset. The projection
 reports the configured file's expiry.
 
+## Read an exact TCP connection
+
+Use `TmshDriver.tcpConnection` with the reviewed `TcpEvidence.Identity` and
+two literal `Endpoint` values containing explicit route domains and ports.
+The asynchronous JNI call uses the retained protected management connection.
+
+```java
+var query = new TcpEvidence.Tuple(Endpoint.parse("192.0.2.1%0:51000"),
+                                  Endpoint.parse("192.0.2.2%0:443"));
+var scope = new TcpEvidence.LocalListener("/Common/web", "/Common/192.0.2.2");
+var sample = tmsh.tcpConnection(query, enrolledMember, scope, providers, Duration.ofSeconds(5)).join();
+if (sample.match() instanceof TcpEvidence.Unique row) {
+    row.origin().ifPresent(System.out::println);
+}
+```
+
+Use `Exact` for member and software checks. `Owned` and `FloatingListener`
+also require the approved peer list and read ownership on both sides of the
+lookup. Listener scopes verify the named virtual and virtual-address paths.
+The future can cancel the native call. The exact `Instant` and match variant
+remain available after the native sample is freed. Independently verify the
+serving TLS selector when sharing a listener endpoint.
+
 ## Probe a serving TLS listener
 
 Use `TlsHandshake.probe` to collect the leaf actually served on a fresh connection.

@@ -3,9 +3,12 @@
 
 package io.github.bitwisecook.bigip.driver;
 
+import java.time.Duration;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
 import io.github.bitwisecook.bigip.adaptor.Providers;
+import io.github.bitwisecook.bigip.adaptor.RawRequest;
 import io.github.bitwisecook.bigip.transport.Connection;
 
 /**
@@ -103,6 +106,33 @@ public final class TmshDriver extends Driver {
      *     refuses it
      */
     public Tmsh.Output read(Tmsh.Query query, Providers providers) { return request(providers, query::run); }
+
+    /**
+     * Reads one exact TCP tuple over the retained tmsh carrier.
+     * A stale identity, owner or listener binding completes the future with a typed failure.
+     * Cancelling the future cancels the native call. The read does not open a journal.
+     * @param query client source and listener destination
+     * @param expected enrolled member and software
+     * @param scope checks required on both sides of the lookup
+     * @param providers login credentials
+     * @param timeout positive native deadline, rounded down to milliseconds
+     * @return future of owned evidence
+     */
+    public CompletableFuture<TcpEvidence.Sample> tcpConnection(
+        TcpEvidence.Tuple query, TcpEvidence.Identity expected, TcpEvidence.Scope scope,
+        Providers providers, Duration timeout
+    ) {
+        var request = new TcpEvidence.Request(query, expected, scope);
+        var connection = connection();
+        return RawRequest.start(Objects.requireNonNull(providers, "providers"), timeout, (provided, call) -> {
+            long pointer = connection.borrow();
+            try {
+                return request.read(pointer, provided, call);
+            } finally {
+                connection.giveBack();
+            }
+        });
+    }
 
     /**
      * Gives a writer that changes the device, over a connection that needs no password from the

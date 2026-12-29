@@ -100,6 +100,35 @@ The report keeps coverage and any source refusal separate from per-file expiry.
 A complete empty inventory means the source found no certificate files in scope.
 The result can outlive the adaptor.
 
+## Read an exact TCP connection
+
+The suspending `TmshDriver.tcpConnection` accepts an enrolled
+`TcpEvidence.Identity` and both client-side endpoints. Each endpoint needs a
+literal IP address, port and explicit route domain.
+
+```kotlin
+val query = TcpEvidence.Tuple(Endpoint.parse("192.0.2.1%0:51000"),
+                              Endpoint.parse("192.0.2.2%0:443"))
+val sample = tmsh.tcpConnection(
+    query, enrolledMember, timeout = 5.seconds,
+    scope = TcpEvidence.Scope.LocalListener("/Common/web", "/Common/192.0.2.2"),
+    providers = providers,
+)
+when (val match = sample.match) {
+    TcpEvidence.Match.Absent -> println("No matching connection")
+    is TcpEvidence.Match.Unique -> println(match.origin)
+    is TcpEvidence.Match.Ambiguous -> println(match.count)
+}
+```
+
+`Scope.Owned` and `Scope.FloatingListener` use the complete approved peer set
+and verify local ownership before and after the read. The local and floating
+listener scopes also verify the named virtual and virtual-address paths.
+Cancellation reaches the native call. The unique row keeps independently
+nullable translated-source and origin endpoints, and the sample keeps exact
+wall time. Independently verify the serving TLS selector when sharing a
+listener endpoint.
+
 ## Probe a serving TLS listener
 
 Call `TlsHandshake.probe` from a coroutine to collect the leaf actually served

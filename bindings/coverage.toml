@@ -5707,9 +5707,19 @@ source = "bindings/swift/Sources/BigipAdaptor/TCPEvidence.swift"
 fixture = "bindings/swift/Examples/Consumer/Sources/TCPEvidenceProbe/main.swift"
 manual = "swift-api/documentation/bigipadaptor/tcpevidence/index.html"
 
+[parity_contract.bindings.java]
+symbol = "TmshDriver.tcpConnection"
+source = "bindings/java/src/io/github/bitwisecook/bigip/driver/TmshDriver.java"
+fixture = "bindings/java/test/driver/TcpEvidenceTest.java"
+manual = "bindings/java/docs/getting-started.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.kotlin]
+symbol = "TmshDriver.tcpConnection"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/driver/Drivers.kt"
+fixture = "bindings/kotlin/test/driver/TcpEvidenceTest.kt"
+manual = "bindings/kotlin/docs/getting-started.html#read-an-exact-tcp-connection"
+
 [parity_contract.open]
-java = "Expose the exact member-pinned connection tuple read."
-kotlin = "Expose the exact member-pinned connection tuple read."
 tcl = "Expose the exact member-pinned connection tuple read."
 wasm = "Native tmsh read requires a trusted host carrier."
 
@@ -5774,9 +5784,19 @@ source = "bindings/swift/Sources/BigipAdaptor/TCPEvidence.swift"
 fixture = "bindings/swift/Examples/Consumer/Sources/TCPEvidenceProbe/main.swift"
 manual = "swift-api/documentation/bigipadaptor/tcpevidence/index.html"
 
+[parity_contract.bindings.java]
+symbol = "TmshDriver.tcpConnection"
+source = "bindings/java/src/io/github/bitwisecook/bigip/driver/TmshDriver.java"
+fixture = "bindings/java/test/driver/TcpEvidenceTest.java"
+manual = "bindings/java/docs/getting-started.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.kotlin]
+symbol = "TmshDriver.tcpConnection"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/driver/Drivers.kt"
+fixture = "bindings/kotlin/test/driver/TcpEvidenceTest.kt"
+manual = "bindings/kotlin/docs/getting-started.html#read-an-exact-tcp-connection"
+
 [parity_contract.open]
-java = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
-kotlin = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
 tcl = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
 wasm = "Native tmsh read requires a trusted host carrier."
 
@@ -5841,9 +5861,19 @@ source = "bindings/swift/Sources/BigipAdaptor/TCPEvidence.swift"
 fixture = "bindings/swift/Examples/Consumer/Sources/TCPEvidenceProbe/main.swift"
 manual = "swift-api/documentation/bigipadaptor/tcpevidence/index.html"
 
+[parity_contract.bindings.java]
+symbol = "TmshDriver.tcpConnection"
+source = "bindings/java/src/io/github/bitwisecook/bigip/driver/TmshDriver.java"
+fixture = "bindings/java/test/driver/TcpEvidenceTest.java"
+manual = "bindings/java/docs/getting-started.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.kotlin]
+symbol = "TmshDriver.tcpConnection"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/driver/Drivers.kt"
+fixture = "bindings/kotlin/test/driver/TcpEvidenceTest.kt"
+manual = "bindings/kotlin/docs/getting-started.html#read-an-exact-tcp-connection"
+
 [parity_contract.open]
-java = "Expose the exact virtual and address binding with local-only or floating ownership."
-kotlin = "Expose the exact virtual and address binding with local-only or floating ownership."
 tcl = "Expose the exact virtual and address binding with local-only or floating ownership."
 wasm = "Native tmsh read requires a trusted host carrier."
 
