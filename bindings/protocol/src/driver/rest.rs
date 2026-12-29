@@ -22,9 +22,9 @@ pub use native::inspect_session;
 #[cfg(not(target_family = "wasm"))]
 mod sampling;
 #[cfg(not(target_family = "wasm"))]
-pub(crate) use sampling::{connections, timing};
+pub(crate) use sampling::{connection_lookup, connections, timing};
 #[cfg(not(target_family = "wasm"))]
-pub use sampling::{sample_connections, sample_rule_timing};
+pub use sampling::{lookup_connections, sample_connections, sample_rule_timing};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

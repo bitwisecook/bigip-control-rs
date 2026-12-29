@@ -861,6 +861,12 @@ facts = { class = "unsupported", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.connection.row-limit"
+facts = { class = "invalid", advice = "never", template = "the device returned more connections than the requested row budget" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.device.identity-changed"
 facts = { class = "integrity", advice = "never", template = "the identity of the device changed during the read", protocol = "wrong_device" }
 

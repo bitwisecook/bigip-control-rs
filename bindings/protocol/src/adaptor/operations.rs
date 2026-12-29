@@ -35,6 +35,7 @@ pub(crate) fn invoke(
         "rest_inspect" => rest::inspect(input, transport),
         "profile_timing_sample" => rest::timing(input, transport),
         "connection_sample" => rest::connections(input, transport),
+        "connection_lookup" => rest::connection_lookup(input, transport),
         "declared_applications" => declared::applications(input, transport),
         "declared_application" => declared::application(input, transport),
         "declared_check" => declared::check(input, transport),

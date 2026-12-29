@@ -5,6 +5,7 @@
 
 use std::{
     net::IpAddr,
+    num::NonZeroUsize,
     str::FromStr,
     time::{SystemTime, UNIX_EPOCH},
 };
@@ -17,11 +18,16 @@ use bigip_driver_rest::{
     steps,
 };
 use bigip_profiler::{
-    CONNECTION_STATS_KIND, ConnectionLeg, ConnectionSnapshot, Counter, TimingSample,
-    decode_connections, decode_timing,
+    CONNECTION_STATS_KIND, Connection as NativeConnection, ConnectionLeg, Counter, TimingSample,
+    decode_connection_rows, decode_timing,
 };
 use bigip_transport::{HttpExchange, HttpRequest};
 use serde::Serialize;
+
+mod connection_filter;
+pub use connection_filter::{
+    ConnectionEnd, ConnectionLookup, ConnectionLookupSample, EndpointMatch,
+};
 
 const CONNECTION_STATS: &str = "/mgmt/tm/sys/connection";
 const RULE_STATS: &str = "/mgmt/tm/ltm/rule/{resource-id}/stats";
@@ -128,26 +134,79 @@ impl<E: HttpExchange> RestSamples<E> {
     ) -> Result<ConnectionSample, Problem> {
         let port = query.listener_port;
         let options = format!("cs-server-port,{port},all-properties");
-        let path = format!("{CONNECTION_STATS}?options={options}");
-        let table = self.read(call, &path, |body, warning| {
-            let link = body.get("selfLink")?.as_str()?;
-            let target = self.driver.exchange().page_path(link)?;
-            if !connection_scope(&target, &options) || !connection_envelope(body) {
-                return None;
-            }
-            if body.get("entries").is_none() {
-                return Some(ConnectionTable {
-                    query,
-                    connections: Vec::new(),
-                    warning,
-                });
-            }
-            connection_table(query, decode_connections(body, port, warning)?)
-        })?;
+        let (connections, warning) =
+            self.read_connection_rows(call, &options, None, |row| row.listener.port == Some(port))?;
         Ok(ConnectionSample {
             device: self.identity.clone(),
-            table,
+            table: ConnectionTable {
+                query,
+                connections,
+                warning,
+            },
         })
+    }
+
+    /// Asks the device for a conjunction of endpoint filters on the two legs.
+    /// Keeps the device identity, caller's selector, host time and any device
+    /// warning. Rows that do not prove the selector invalidate the response.
+    /// # Errors
+    /// Invalid filters, a role or transport error, an out-of-scope reply, a
+    /// response exceeding the row budget, or a change of identity.
+    pub fn lookup_connections(
+        &self,
+        call: &Call,
+        query: ConnectionLookup,
+    ) -> Result<ConnectionLookupSample, Problem> {
+        query.validate()?;
+        let read_started_at = bigip_call::clock::wall_time();
+        let options = query.options();
+        let (connections, warning) =
+            self.read_connection_rows(call, &options, Some(query.max_rows()), |row| {
+                query.matches(row)
+            })?;
+        Ok(ConnectionLookupSample {
+            device: self.identity.clone(),
+            query,
+            read_started_at,
+            connections,
+            warning,
+        })
+    }
+
+    fn read_connection_rows(
+        &self,
+        call: &Call,
+        options: &str,
+        limit: Option<NonZeroUsize>,
+        matches: impl Fn(&Connection) -> bool,
+    ) -> Result<(Vec<Connection>, Option<String>), Problem> {
+        // A literal percent in an address is the route-domain delimiter, not a URI escape.
+        let escaped = options.replace('%', "%25");
+        let path = format!("{CONNECTION_STATS}?options={escaped}");
+        self.read(call, &path, |body, warning| {
+            let link = body.get("selfLink")?.as_str()?;
+            let target = self.driver.exchange().page_path(link)?;
+            if !connection_scope(&target, options) || !connection_envelope(body) {
+                return None;
+            }
+            let Some(entries) = body.get("entries") else {
+                return Some(Ok((Vec::new(), warning)));
+            };
+            let count = entries.as_object()?.len();
+            if let Some(limit) = limit.filter(|limit| count > limit.get()) {
+                return Some(Err(Problem::new(
+                    Class::Invalid,
+                    "bigip.connection.row-limit",
+                    format!("the device returned {count} connections, exceeding the row budget of {limit}"),
+                )
+                .delivered(Delivery::Answered)));
+            }
+            let rows = decode_connection_rows(body)?
+                .into_iter()
+                .map(connection)
+                .collect::<Option<Vec<_>>>()?;
+            rows.iter().all(matches).then_some(Ok((rows, warning)))
+        })?
     }
 
     /// Reads the LTM log from a time to now, newest record first, as the
@@ -256,7 +315,7 @@ pub(crate) fn utc(time: SystemTime) -> Option<String> {
 }
 
 /// Verifies the echoed filter on the already origin-checked link. BIG-IP
-/// percent-encodes commas and can append a REST protocol version to the link.
+/// uses comma- or space-separated options and can append a REST protocol version.
 fn connection_scope(target: &str, options: &str) -> bool {
     let Some((CONNECTION_STATS, query)) = target.split_once('?') else {
         return false;
@@ -265,7 +324,11 @@ fn connection_scope(target: &str, options: &str) -> bool {
     let mut version_seen = false;
     for (name, value) in form_urlencoded::parse(query.as_bytes()) {
         match name.as_ref() {
-            "options" if !matched && value == options => matched = true,
+            "options"
+                if !matched && (value == options || value.split(' ').eq(options.split(','))) =>
+            {
+                matched = true;
+            }
             "ver"
                 if !version_seen
                     && value.split('.').all(|part| {
@@ -354,59 +417,54 @@ pub struct LegCounters {
     pub packets_sent: Option<Counter>,
 }
 
-fn connection_table(
-    query: ConnectionQuery,
-    snapshot: ConnectionSnapshot,
-) -> Option<ConnectionTable> {
-    let connections = snapshot
-        .connections
-        .into_iter()
-        .map(|row| {
-            Some(Connection {
-                client: endpoint(
-                    row.client_side.client_address.as_deref(),
-                    row.client_side.client_port,
-                )
-                .ok()??,
-                listener: endpoint(
-                    row.client_side.server_address.as_deref(),
-                    row.client_side.server_port,
-                )
-                .ok()??,
-                appliance: endpoint(
-                    row.server_side.client_address.as_deref(),
-                    row.server_side.client_port,
-                )
-                .ok()?,
-                origin: endpoint(
-                    row.server_side.server_address.as_deref(),
-                    row.server_side.server_port,
-                )
-                .ok()?,
-                ip_protocol: row
-                    .protocol
-                    .map(|value| u8::try_from(value.0))
-                    .transpose()
-                    .ok()?,
-                client_leg: counters(&row.client_side),
-                origin_leg: counters(&row.server_side),
-                idle_seconds: row.idle_seconds,
-                slot: row.slot,
-                tmm: row.tmm,
-            })
-        })
-        .collect::<Option<_>>()?;
-    Some(ConnectionTable {
-        query,
-        connections,
-        warning: snapshot.warning,
+fn connection(row: NativeConnection) -> Option<Connection> {
+    Some(Connection {
+        client: endpoint(
+            row.client_side.client_address.as_deref(),
+            row.client_side.client_port,
+        )
+        .ok()??,
+        listener: endpoint(
+            row.client_side.server_address.as_deref(),
+            row.client_side.server_port,
+        )
+        .ok()??,
+        appliance: endpoint(
+            row.server_side.client_address.as_deref(),
+            row.server_side.client_port,
+        )
+        .ok()?,
+        origin: endpoint(
+            row.server_side.server_address.as_deref(),
+            row.server_side.server_port,
+        )
+        .ok()?,
+        ip_protocol: row
+            .protocol
+            .map(|value| u8::try_from(value.0))
+            .transpose()
+            .ok()?,
+        client_leg: counters(&row.client_side),
+        origin_leg: counters(&row.server_side),
+        idle_seconds: row.idle_seconds,
+        slot: row.slot,
+        tmm: row.tmm,
     })
 }
 
+/// Distinguishes an omitted endpoint from malformed evidence. In particular,
+/// do not turn an out-of-range explicit route domain into an unqualified IP.
 fn endpoint(address: Option<&str>, port: Option<u16>) -> Result<Option<Endpoint>, ValueError> {
-    address
-        .map(|address| IPAddress::parse(address).map(|address| Endpoint { address, port }))
-        .transpose()
+    let Some(text) = address else {
+        return Ok(None);
+    };
+    let address = IPAddress::parse(text)?;
+    if text.contains('%') && address.route_domain.is_none() {
+        return Err(ValueError(
+            "the connection route domain is out of range".into(),
+        ));
+    }
+    Ok(Some(Endpoint { address, port }))
 }
 
 fn counters(leg: &ConnectionLeg) -> LegCounters {

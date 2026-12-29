@@ -5780,3 +5780,34 @@ owner = "SDK engine integration"
 [parity_contract.open]
 swift = "Expose preparation of an AS3 tenant workload transaction."
 kotlin = "Expose preparation of an AS3 tenant workload transaction."
+
+[[parity_contract]]
+id = "adaptor.filtered-connections"
+layer = "Adaptor"
+rust = "rust:stats::rest::RestSamples::lookup_connections"
+scope = "Read a bounded two-leg connection table through the native REST driver, retaining the device, endpoint roles, route domains, and observation scope."
+owner = "SDK observation integration"
+
+[parity_contract.open]
+c = "Expose typed connection filters and retain the scope of each sample."
+cpp = "Wrap the native typed connection lookup."
+go = "Expose typed filters and context-aware waits."
+java = "Expose typed filters through JNI."
+kotlin = "Wrap the typed JNI lookup."
+swift = "Expose typed filters and a cancellable native lookup."
+ruby = "Expose native endpoint-role selectors and observation results."
+tcl = "Expose endpoint-role selectors through the native package."
+javascript = "Expose typed filters through the native Node driver."
+typescript = "Declare and verify the native Node lookup."
+wasm = "Qualify a browser-supported transport for scoped live reads."
+
+[parity_contract.bindings.rust]
+symbol = "RestSamples::lookup_connections"
+source = "crates/adaptor/src/stats/rest.rs"
+fixture = "crates/adaptor/src/stats/rest/tests.rs"
+
+[parity_contract.bindings.python]
+symbol = "profile.connections.lookup_connections"
+source = "bindings/python/python/bigip_control/profile/connections.py"
+fixture = "bindings/python/tests/profile/test_connection_lookup.py"
+manual = "bindings/protocol/docs/connection-sample.html#find-a-flow-across-both-legs"
