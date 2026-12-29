@@ -5671,8 +5671,13 @@ source = "bindings/cpp/bigip/stats.hpp"
 fixture = "bindings/cpp/tests/adaptor/tcp_sample_test.cpp"
 manual = "bindings/cpp/docs/index.md#read-an-exact-tcp-connection"
 
+[parity_contract.bindings.go]
+symbol = "TmshDriver.ExactTCPConnection"
+source = "bindings/go/adaptor/native/tcp_cgo.go"
+fixture = "bindings/go/adaptor/native/tcp_test.go"
+manual = "bindings/go/docs/reference/adaptor/index.md#read-an-exact-tcp-connection"
+
 [parity_contract.open]
-go = "Expose the exact member-pinned connection tuple read."
 python = "Expose the exact member-pinned connection tuple read."
 javascript = "Expose the exact member-pinned connection tuple read."
 typescript = "Expose the exact member-pinned connection tuple read."
@@ -5708,8 +5713,13 @@ source = "bindings/cpp/bigip/stats.hpp"
 fixture = "bindings/cpp/tests/adaptor/tcp_sample_test.cpp"
 manual = "bindings/cpp/docs/index.md#read-an-exact-tcp-connection"
 
+[parity_contract.bindings.go]
+symbol = "TmshDriver.OwnedTCPConnection"
+source = "bindings/go/adaptor/native/tcp_cgo.go"
+fixture = "bindings/go/adaptor/native/tcp_test.go"
+manual = "bindings/go/docs/reference/adaptor/index.md#read-an-exact-tcp-connection"
+
 [parity_contract.open]
-go = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
 python = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
 javascript = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
 typescript = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
@@ -5745,8 +5755,13 @@ source = "bindings/cpp/bigip/stats.hpp"
 fixture = "bindings/cpp/tests/adaptor/tcp_sample_test.cpp"
 manual = "bindings/cpp/docs/index.md#read-an-exact-tcp-connection"
 
+[parity_contract.bindings.go]
+symbol = "TmshDriver.ListenerTCPConnection"
+source = "bindings/go/adaptor/native/tcp_cgo.go"
+fixture = "bindings/go/adaptor/native/tcp_test.go"
+manual = "bindings/go/docs/reference/adaptor/index.md#read-an-exact-tcp-connection"
+
 [parity_contract.open]
-go = "Expose the exact virtual and address binding with local-only or floating ownership."
 python = "Expose the exact virtual and address binding with local-only or floating ownership."
 javascript = "Expose the exact virtual and address binding with local-only or floating ownership."
 typescript = "Expose the exact virtual and address binding with local-only or floating ownership."

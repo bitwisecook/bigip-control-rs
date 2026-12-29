@@ -36,6 +36,47 @@ before interpreting an empty report as absence. For each file, use its expiry
 timestamp or the typed unavailable reason. The expiry describes the configured
 file and uses signed Unix seconds with a nanosecond offset.
 
+## Read an exact TCP connection
+
+Use `native.TmshDriver` with a native tmsh connection and a
+`profile.DeviceIdentity` containing the enrolled physical member, TMOS
+version and build. Give both client-side endpoints as `model.Destination`
+values with explicit route domains, including zero.
+
+```go
+query := native.TCPTuple{
+    Client:   model.NewDestination(netip.MustParseAddr("192.0.2.1"), 51000).In(0),
+    Listener: model.NewDestination(netip.MustParseAddr("192.0.2.2"), 443).In(0),
+}
+sample, err := driver.ListenerTCPConnection(ctx, providers, enrolled, query, native.TCPListenerScope{
+    VirtualServer:  "/Common/checkout",
+    VirtualAddress: "/Common/192.0.2.2",
+})
+if err != nil {
+    return err
+}
+if sample.Match == native.TCPUnique {
+    // Connection owns the client side and any reported server-side endpoints.
+    useConnection(sample.Connection)
+}
+```
+
+`ExactTCPConnection` verifies the physical member. `OwnedTCPConnection`
+also checks a reviewed floating group. `ListenerTCPConnection` verifies the
+named virtual server and virtual address around the exact read. Leave
+`TCPListenerScope.Owner` nil for a local-only address. Set it to the full
+floating group path, local CM name and complete peer set for a floating
+address. Ownership modes require protected management replies.
+
+A successful sample distinguishes `TCPAbsent`, `TCPUnique` and
+`TCPAmbiguous`. The unique row carries two independent optional server-side
+endpoints. Returned endpoints preserve route domains as reported. Use the
+context for a deadline or cancellation. The sample owns its values after
+the native handle and management connection close.
+
+[Native Go test](../../../adaptor/native/tcp_test.go) ·
+[Listener binding contract](../../../../../docs/design/agent-sdk-acceptance.md#verify-the-exact-listener-binding)
+
 ## Verify a fleet TLS rollout
 
 Use `native.VerifyTLSRollout(request, inventory, proofs, now)` with the
