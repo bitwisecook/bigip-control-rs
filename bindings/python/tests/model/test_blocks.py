@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from bigip_control import Adaptor, ArchiveDriver, BigipError, Connection
-from bigip_control.model import apm, ltm, net
+from bigip_control.model import apm, ltm, net, sys
 
 ARCHIVE = Path(__file__).parents[4] / "fixtures" / "blocks.scf"
 
@@ -15,6 +15,7 @@ class BlockTest(unittest.TestCase):
     def setUp(self) -> None:
         driver = ArchiveDriver(Connection.file(ARCHIVE), format="scf")
         device = Adaptor.open({"backup": driver}).device("backup")
+        self.device = device
         self.view = device.load([ltm.ProfileHttp, net.DnsResolver, net.TunnelsTunnel, apm.PolicyPolicyItem])
 
     def test_one_block_has_typed_fields_and_links(self) -> None:
@@ -43,6 +44,16 @@ class BlockTest(unittest.TestCase):
         rules = self.view.all(apm.PolicyPolicyItem)["/Common/start"].rules
         found = [(rule.caption, rule.next_item and rule.next_item.name) for rule in rules]
         self.assertEqual(found, [("Successful", "/Common/allow"), ("fallback", "/Common/deny")])
+
+    def test_the_facts_of_an_object_have_its_blocks(self) -> None:
+        view = self.device.load(sys.Snmp)
+        [snmp] = view.all(sys.Snmp).values()
+        disk = snmp.disk_monitors["root"]
+        self.assertEqual((disk.path, disk.minspace), ("/", 2000))
+        self.assertEqual(snmp.process_monitors["bigd"].max_processes, 1)
+        facts = view.observation(snmp.ref)
+        [found] = facts.blocks["disk-monitors"]
+        self.assertEqual(found.field("path").value, "/")
 
 
 if __name__ == "__main__":

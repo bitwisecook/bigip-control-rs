@@ -57,3 +57,17 @@ apm policy policy-item /Common/deny {
     caption Deny
     item-type ending
 }
+sys snmp {
+    disk-monitors {
+        root {
+            minspace 2000
+            path /
+        }
+    }
+    process-monitors {
+        bigd {
+            max-processes 1
+            process bigd
+        }
+    }
+}
