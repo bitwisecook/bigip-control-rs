@@ -3,8 +3,8 @@
 
 //! Paged configuration inventory from one immutable observation.
 //!
-//! First load a view through the Adaptor. A new load creates a new observation
-//! and callers start its inventory again. Reading a page makes no device request.
+//! Pin a loaded Adaptor view or assemble bounded REST projections. A new
+//! capture starts a new revision. Paging and link lookups make no device requests.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
@@ -12,11 +12,14 @@ use std::num::NonZeroUsize;
 use std::sync::Arc;
 use std::time::SystemTime;
 
-use bigip_call::{Call, Class, Problem};
-use bigip_object::{FieldState, Kind, ObjectRef, Observation, Presence, Provenance, ReadRefusal};
+use bigip_call::{Call, Class, DeviceIdentity, Problem};
+use bigip_object::{
+    FieldState, Kind, LinkError, Object, ObjectRef, Observation, Presence, Provenance, ReadRefusal,
+    Reason,
+};
 use bigip_planner::baseline::file_objects::{FileObject, KIND as FILE_KIND};
 
-use crate::View;
+use crate::{View, codec::rest::ProjectedInventory};
 
 /// One concrete kind, optionally restricted to a partition and selected fields.
 #[derive(Clone, Debug)]
@@ -81,12 +84,134 @@ impl<'a> Snapshot<'a> {
         self.view
     }
 
+    /// Follows one direct field using evidence from this observation.
+    ///
+    /// An omitted, opaque or unread field has an unresolved target, and an
+    /// absent target in a partial view stays unresolved.
+    ///
+    /// # Errors
+    /// The source or target could not be located or the field is unset.
+    pub fn link(&self, key: &ObjectRef, field: &str) -> Result<Object<'a>, LinkError> {
+        let unresolved = || LinkError {
+            object: key.clone(),
+            field: field.into(),
+            target: None,
+            kinds: Vec::new(),
+            reason: Reason::NotLoaded,
+        };
+        let observed = self.view.observation(key).ok_or_else(unresolved)?;
+        match observed.fields.get(field) {
+            Some(FieldState::Known { .. } | FieldState::ExplicitNull | FieldState::Unset) => {
+                self.view.get(key).ok_or_else(unresolved)?.link(field)
+            }
+            _ => Err(unresolved()),
+        }
+    }
+
     /// Indexes matching observations with the same revision, including named parts.
     ///
     /// # Errors
     /// Invalid scope, conflicting observations of the same key, or an ended call.
     pub fn scan(&self, call: &Call, query: Query) -> Result<Inventory<'a>, Problem> {
         Inventory::index(call, self.clone(), query)
+    }
+}
+
+/// An owned discovery view built from bounded REST captures of one member.
+///
+/// The revision identifies this in-process view. Collection requests may
+/// complete at different times. Their rows retain their own generations and
+/// the view grants no coverage for inferring absence.
+#[derive(Clone, Debug)]
+pub struct ProjectedSnapshot {
+    view: View,
+    identity: DeviceIdentity,
+    revision: Revision,
+}
+
+impl ProjectedSnapshot {
+    /// Assembles one or more scoped captures from the same authority and member/build.
+    ///
+    /// # Errors
+    /// No captures, conflicting source identity, a repeated object key, or an ended call.
+    pub fn new(
+        call: &Call,
+        captures: impl IntoIterator<Item = ProjectedInventory>,
+    ) -> Result<Self, Problem> {
+        call.check()?;
+        let mut captures = captures.into_iter();
+        let first = captures.next().ok_or_else(|| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.inventory.scope",
+                "an inventory snapshot needs a capture",
+            )
+        })?;
+        let authority = first.authority.clone();
+        let identity = first.identity.clone();
+        let mut read_at = first.read_at;
+        let mut rows = Vec::new();
+        let mut keys = BTreeSet::new();
+        for capture in std::iter::once(first).chain(captures) {
+            call.check()?;
+            if capture.authority != authority {
+                return Err(Problem::new(
+                    Class::Integrity,
+                    "bigip.inventory.authority",
+                    "an inventory capture belongs to a different configuration authority",
+                ));
+            }
+            if capture.identity != identity {
+                return Err(Problem::new(
+                    Class::Integrity,
+                    "bigip.device.identity-changed",
+                    "inventory captures came from different members or builds",
+                ));
+            }
+            read_at = read_at.min(capture.read_at);
+            for row in capture.observations {
+                call.check()?;
+                if *row.authority != authority {
+                    return Err(Problem::new(
+                        Class::Integrity,
+                        "bigip.inventory.authority",
+                        "an inventory record belongs to a different configuration authority",
+                    )
+                    .target(row.key.to_string()));
+                }
+                if !keys.insert(row.key.clone()) {
+                    return Err(Problem::new(
+                        Class::Integrity,
+                        "bigip.inventory.duplicate",
+                        "multiple captures include the same inventory key",
+                    )
+                    .target(row.key.to_string()));
+                }
+                rows.push(row);
+            }
+        }
+        let view = crate::observed(&authority, rows)?.with_read_at(read_at);
+        call.check()?;
+        Ok(Self {
+            view,
+            identity,
+            revision: Revision(Arc::new(())),
+        })
+    }
+
+    /// The physical member, version and build shared by the captures.
+    #[must_use]
+    pub fn identity(&self) -> &DeviceIdentity {
+        &self.identity
+    }
+
+    /// The view and its stable revision for related inventory scans and links.
+    #[must_use]
+    pub fn snapshot(&self) -> Snapshot<'_> {
+        Snapshot {
+            view: &self.view,
+            revision: self.revision.clone(),
+        }
     }
 }
 
