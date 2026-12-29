@@ -8,9 +8,10 @@ use std::{
         Arc, Mutex,
         atomic::{AtomicUsize, Ordering},
     },
-    time::{Duration, SystemTime},
+    time::Duration,
 };
 
+use bigip_call::clock::wall_time;
 use bigip_control::{
     Call, Class, Delivery, Problem,
     blocking::{Adaptor, CacheOptions, Device, Driver, ListDriver, ListRule, Providers},
@@ -119,7 +120,7 @@ fn address(ip: &str, domain: u32) -> PersistenceAddress {
 fn scoped_counts_are_fresh_and_attributed_through_the_driver_tree() {
     let fixture = Arc::new(Fixture::new(EMPTY));
     let device = device(&fixture);
-    let begun = SystemTime::now();
+    let begun = wall_time();
     for query in [
         PersistenceQuery::Client {
             address: address("192.0.2.10", 0),
@@ -142,7 +143,7 @@ fn scoped_counts_are_fresh_and_attributed_through_the_driver_tree() {
         assert_eq!(sample.device.member, "baseMac:02:00:00:00:00:01");
         assert_eq!(sample.device.version, "21.1.0.4");
         assert_eq!(sample.device.build, "0.0.3");
-        assert!(sample.read_started_at >= begun && sample.read_started_at <= SystemTime::now());
+        assert!(sample.read_started_at >= begun && sample.read_started_at <= wall_time());
     }
     let commands = fixture.commands.lock().unwrap();
     let expected: Vec<_> = [CLIENT, NODE, MEMBER, CLIENT]
