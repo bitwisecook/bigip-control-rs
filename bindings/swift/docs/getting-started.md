@@ -53,6 +53,26 @@ checks the pair. The result describes the saved archive at the time of capture.
 let matches = try certificate.matches(key)
 ```
 
+## Read configured certificate expiry
+
+Load the certificate file kind with whole-inventory coverage when the account can
+read every partition. Keep source refusals visible with `partial: true`.
+
+```swift
+let view = try await device.load(kinds: ["sys/file/ssl-cert"], whole: true, partial: true)
+let inventory = try view.certificateExpiryInventory()
+for file in inventory.files {
+    if case let .expires(time) = file.expiry {
+        print(file.key.name, time.seconds, time.nanoseconds)
+    }
+}
+```
+
+Check `inventory.complete` and `inventory.refusal` before using the result as a
+complete list. Each file also records whether its expiry was available. The
+projection uses the retained view and does no I/O. Use a fresh TLS connection
+to check the certificate served by each listener.
+
 ## Commit and restore a pool member
 
 <a id="checked-pool-diagram"></a>

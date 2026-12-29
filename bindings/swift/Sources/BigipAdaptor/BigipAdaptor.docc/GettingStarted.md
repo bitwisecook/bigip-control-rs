@@ -16,6 +16,26 @@ The example finds the client-side TLS profile on `/Shop/checkout`, then follows
 its certificate and key references. These observations describe the archive
 at the time of capture.
 
+## Read configured certificate expiry
+
+Load the certificate file kind with whole-inventory coverage when the account can
+read every partition. Keep source refusals visible with `partial: true`.
+
+```swift
+let view = try await device.load(kinds: ["sys/file/ssl-cert"], whole: true, partial: true)
+let inventory = try view.certificateExpiryInventory()
+for file in inventory.files {
+    if case let .expires(time) = file.expiry {
+        print(file.key.name, time.seconds, time.nanoseconds)
+    }
+}
+```
+
+Check `inventory.complete` and `inventory.refusal` before using the result as a
+complete list. Each file also records whether its expiry was available. The
+projection uses the retained view and does no I/O. Use a fresh TLS connection
+to check the certificate served by each listener.
+
 ## Run a checked change
 
 From the same directory, run the pool example.
