@@ -5789,7 +5789,6 @@ scope = "Read a bounded two-leg connection table through the native REST driver,
 owner = "SDK observation integration"
 
 [parity_contract.open]
-go = "Expose typed filters and context-aware waits."
 java = "Expose typed filters through JNI."
 kotlin = "Wrap the typed JNI lookup."
 swift = "Expose typed filters and a cancellable native lookup."
@@ -5821,3 +5820,9 @@ symbol = "Driver::lookup_connections"
 source = "bindings/cpp/bigip/profile.hpp"
 fixture = "bindings/cpp/tests/transport/driver_test.cpp"
 manual = "bindings/protocol/docs/connection-sample.html#find-a-flow-across-both-legs"
+
+[parity_contract.bindings.go]
+symbol = "RestDriver.LookupConnections"
+source = "bindings/go/adaptor/native/connection_lookup.go"
+fixture = "bindings/go/adaptor/native/connection_lookup_test.go"
+manual = "bindings/go/docs/index.html#look-up-connections-across-both-legs"

@@ -4,6 +4,7 @@ package profile
 
 import (
 	"net/netip"
+	"time"
 
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/model"
 )
@@ -53,4 +54,39 @@ type ConnectionTable struct {
 type ConnectionSample struct {
 	Device DeviceIdentity
 	Table  ConnectionTable
+}
+
+// ConnectionEnd identifies the endpoint that an observation filters.
+type ConnectionEnd uint32
+
+const (
+	Client ConnectionEnd = iota
+	Listener
+	TranslatedSource
+	Origin
+)
+
+// EndpointMatch selects an address, port, or both. Leave IP at its zero value
+// for a port-only match. RouteDomain can be set only with an IP.
+type EndpointMatch struct {
+	IP          netip.Addr
+	RouteDomain *model.RouteDomain
+	Port        *uint16
+}
+
+// ConnectionLookup is a conjunction of endpoint selectors and a positive row
+// budget. Every returned connection must match all the selectors.
+type ConnectionLookup struct {
+	Endpoints map[ConnectionEnd]EndpointMatch
+	MaxRows   int
+}
+
+// ConnectionLookupSample contains the observations and their exact query
+// scope. ReadStartedAt is the host read time in UTC, or nil if unavailable.
+type ConnectionLookupSample struct {
+	Device        DeviceIdentity
+	Query         ConnectionLookup
+	ReadStartedAt *time.Time
+	Connections   []Connection
+	Warning       *string
 }

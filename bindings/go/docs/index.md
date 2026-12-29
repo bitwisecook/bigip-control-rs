@@ -193,6 +193,28 @@ separate counters for the two legs.
 
 [Go API reference](../../../go-api/adaptor/native/RestDriver.html#SampleConnections)
 
+## Look up connections across both legs
+
+Use `LookupConnections` on a native REST driver to match the client, listener,
+translated source, or origin by address or port. Use `netip.Addr` with an
+optional BIG-IP route domain. Every row must match each selector and the reply
+must fit the specified row budget. Cancel the request with its context.
+
+```go
+sample, err := driver.LookupConnections(ctx, providers, profile.ConnectionLookup{
+    Endpoints: map[profile.ConnectionEnd]profile.EndpointMatch{
+        profile.Client: {IP: netip.MustParseAddr("192.0.2.80"), RouteDomain: new(model.RouteDomain(7))},
+        profile.Origin: {Port: new(uint16(8443))},
+    },
+    MaxRows: 200,
+})
+```
+
+The sample owns its query, rows, physical member identity and host read time.
+Use `errors.Is(err, bigip.ErrIntegrity)` when the response cannot prove the lookup scope.
+
+[Go API reference](../../../go-api/adaptor/native/RestDriver.html#LookupConnections)
+
 ## Plan a declared application
 
 The Declarative API of BIG-IP 21.1 holds all the objects of one application in one
