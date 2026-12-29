@@ -9,8 +9,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.TreeMap;
+import java.util.concurrent.CancellationException;
 import io.github.bitwisecook.bigip.NativeText;
 import io.github.bitwisecook.bigip.adaptor.Providers;
+import io.github.bitwisecook.bigip.profile.ConnectionLookup;
 import io.github.bitwisecook.bigip.profile.ConnectionSample;
 import io.github.bitwisecook.bigip.profile.RuleTiming;
 import io.github.bitwisecook.bigip.profile.TimingSample;
@@ -183,6 +185,30 @@ public final class RestDriver extends Driver {
         if (listenerPort < 0 || listenerPort > 65535) throw new IllegalArgumentException("Invalid listener port");
         return request(providers, (driver, provided, call) ->
             ConnectionSample.sample(driver, provided, listenerPort, call));
+    }
+
+    /**
+     * Finds connections that satisfy every selector in a bounded query.
+     *
+     * @param query scoped lookup on both legs
+     * @return the scoped observation
+     */
+    public ConnectionLookup.Sample lookupConnections(ConnectionLookup query) {
+        return lookupConnections(query, Providers.inMemory());
+    }
+
+    /**
+     * Finds connections that satisfy every selector in a bounded query. An interrupt ends the wait.
+     *
+     * @param query scoped lookup on both legs
+     * @param providers credentials of the account
+     * @return the scoped observation
+     * @throws io.github.bitwisecook.bigip.errors.IntegrityException if a reply cannot prove the lookup scope
+     */
+    public ConnectionLookup.Sample lookupConnections(ConnectionLookup query, Providers providers) {
+        Objects.requireNonNull(query, "query");
+        if (Thread.currentThread().isInterrupted()) throw new CancellationException("The connection lookup was interrupted");
+        return request(providers, (driver, provided, call) -> ConnectionSample.lookup(driver, provided, query, call));
     }
 
     /**

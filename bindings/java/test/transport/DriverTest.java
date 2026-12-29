@@ -2,11 +2,19 @@
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 
+import java.math.BigInteger;
+import java.net.Inet6Address;
 import java.nio.file.Path;
+import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
+import java.util.OptionalLong;
 import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import io.github.bitwisecook.bigip.adaptor.Estate;
 import io.github.bitwisecook.bigip.adaptor.Providers;
@@ -15,6 +23,8 @@ import io.github.bitwisecook.bigip.driver.RestMethod;
 import io.github.bitwisecook.bigip.driver.TmshDriver;
 import io.github.bitwisecook.bigip.errors.BigipException;
 import io.github.bitwisecook.bigip.errors.InvalidException;
+import io.github.bitwisecook.bigip.errors.IntegrityException;
+import io.github.bitwisecook.bigip.profile.ConnectionLookup;
 import io.github.bitwisecook.bigip.transport.Connection;
 import io.github.bitwisecook.bigip.transport.Exchange;
 import io.github.bitwisecook.bigip.transport.RestRequest;
@@ -130,6 +140,114 @@ public class DriverTest {
         assert sent.get() <= 1 : "the wait sent more requests";
     }
 
+    private static final String LOOKUP_TARGET = "/mgmt/tm/sys/connection?options=" +
+        "cs-client-addr,2001:db8::80%257,cs-client-port,4321,ss-server-port,8443,all-properties";
+
+    private static final class LookupDevice extends Device {
+        final AtomicInteger reads = new AtomicInteger();
+        final AtomicInteger lookups = new AtomicInteger();
+        int originPort = 8443;
+        Call beforeLookup = () -> {};
+
+        @Override public RestResponse send(RestRequest request) throws Exception {
+            reads.incrementAndGet();
+            assert request.method().equals("GET");
+            if (!request.target().equals(LOOKUP_TARGET)) return super.send(request);
+            lookups.incrementAndGet();
+            beforeLookup.run();
+            String body = """
+                {"kind":"tm:sys:connection:connectionstats","selfLink":"https://localhost%s&ver=21.1.0.1",
+                 "entries":{"row":{"nestedStats":{"entries":{
+                     "csClientAddr":{"description":"2001:db8::80%%7"},"csClientPort":{"value":4321},
+                     "csServerAddr":{"description":"192.0.2.9"},"csServerPort":{"value":443},
+                     "ssClientAddr":{"description":"192.0.2.10"},"ssClientPort":{"value":3210},
+                     "ssServerAddr":{"description":"198.51.100.10"},"ssServerPort":{"value":%d},
+                     "csBytesIn":{"value":18446744073709551615},"protocol":{"value":6},"slot":{"description":"1"}
+                 }}}}}""".formatted(LOOKUP_TARGET, originPort);
+            return RestResponse.of(200, Map.of("X-F5-API-Status", List.of("sampled")), body.getBytes(UTF_8));
+        }
+    }
+
+    private static void checkConnectionLookup() throws Exception {
+        var device = new LookupDevice();
+        var driver = new RestDriver(Connection.exchange(device));
+        var address = Inet6Address.getByAddress(null,
+            new byte[] {0x20, 1, 0x0d, (byte)0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, (byte)0x80}, -1);
+        var client = ConnectionLookup.Match.socket(address, OptionalLong.of(7), 4321);
+        var filters = new HashMap<>(Map.of(ConnectionLookup.End.CLIENT, client, ConnectionLookup.End.ORIGIN,
+            ConnectionLookup.Match.port(8443)));
+        var query = new ConnectionLookup(filters, 10);
+        filters.clear();
+        try {
+            driver.lookupConnections(new ConnectionLookup(Map.of(), 10));
+            throw new AssertionError("an empty lookup was accepted");
+        } catch (IllegalArgumentException expected) {
+            assert device.reads.get() == 0;
+        }
+        try {
+            ConnectionLookup.Match.port(0);
+            throw new AssertionError("a zero port was accepted");
+        } catch (IllegalArgumentException expected) {
+            assert device.reads.get() == 0;
+        }
+
+        Thread.currentThread().interrupt();
+        try {
+            driver.lookupConnections(query);
+            throw new AssertionError("an interrupted lookup returned");
+        } catch (CancellationException expected) {
+            assert Thread.currentThread().isInterrupted() && device.reads.get() == 0;
+        } finally {
+            Thread.interrupted();
+        }
+
+        var before = Instant.now();
+        var found = driver.lookupConnections(query);
+        var readStarted = found.readStartedAt().orElseThrow();
+        assert readStarted.compareTo(before) >= 0 && readStarted.compareTo(Instant.now()) <= 0 : readStarted;
+        assert found.query().equals(query) && found.query().endpoints().get(ConnectionLookup.End.CLIENT).equals(client);
+        assert found.device().member().equals("machineId:lab") && found.device().build().equals("0.0.26");
+        assert found.warning().orElseThrow().equals("sampled");
+        assert device.lookups.get() == 1 && found.connections().size() == 1;
+        var row = found.connections().getFirst();
+        assert row.client().routeDomain().orElseThrow() == 7 && row.origin().orElseThrow().port().orElseThrow() == 8443;
+        assert row.clientLeg().bytesReceived().orElseThrow().equals(BigInteger.ONE.shiftLeft(64).subtract(BigInteger.ONE));
+        assert row.originLeg().bytesReceived().isEmpty() && row.ipProtocol().orElseThrow() == 6;
+        assert row.slot().orElseThrow().equals("1");
+
+        device.originPort = 8444;
+        var refused = fails(() -> driver.lookupConnections(query));
+        assert refused instanceof IntegrityException && refused.code().equals("bigip.rest.reply") : refused;
+        assert device.lookups.get() == 2;
+
+        var entered = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        device.beforeLookup = () -> {
+            entered.countDown();
+            release.await();
+        };
+        var result = new CompletableFuture<Boolean>();
+        var waiter = Thread.ofPlatform().daemon().start(() -> {
+            try {
+                driver.lookupConnections(query);
+                result.complete(false);
+            } catch (CancellationException expected) {
+                result.complete(Thread.currentThread().isInterrupted());
+            } catch (Throwable error) {
+                result.completeExceptionally(error);
+            }
+        });
+        try {
+            assert entered.await(5, TimeUnit.SECONDS) : "lookup did not reach the device";
+            waiter.interrupt();
+            assert result.get(5, TimeUnit.SECONDS) : "lookup did not preserve the interrupt";
+            assert device.lookups.get() == 3 : "lookup sent another request";
+        } finally {
+            release.countDown();
+            waiter.join(5000);
+        }
+    }
+
     private static void checkTmshOverBash() {
         var ssh = Connection.ssh("bigip.invalid", "admin", Path.of("known_hosts"));
         new TmshDriver(Connection.tmshOverBash(ssh));
@@ -137,9 +255,10 @@ public class DriverTest {
             .code().equals("bigip.connection.carrier");
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws Exception {
         checkTmshOverBash();
         checkReads();
+        checkConnectionLookup();
         checkInterrupt();
     }
 }

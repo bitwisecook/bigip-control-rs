@@ -78,3 +78,7 @@ In Swift, call `try await driver.lookupConnections(query)` with a
 `ConnectionLookup`. The async API uses task cancellation. The native DocC
 guide includes selectors and error handling.
 [Swift DocC connection lookup](../../../swift-api/documentation/bigipadaptor/connectionlookups/index.html)
+
+Java and Kotlin expose the same scoped reader through JNI.
+[Java connection lookups](../../java/docs/index.md#look-up-connections-across-both-legs) ·
+[Kotlin connection lookups](../../kotlin/docs/core-workflow.md#look-up-connections-across-both-legs)

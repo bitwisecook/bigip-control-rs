@@ -10,8 +10,14 @@ import io.github.bitwisecook.bigip.driver.RestDriver as JavaRestDriver
 import io.github.bitwisecook.bigip.driver.TmctlDriver as JavaTmctlDriver
 import io.github.bitwisecook.bigip.driver.TmshDriver as JavaTmshDriver
 import io.github.bitwisecook.bigip.driver.TmuiDriver as JavaTmuiDriver
+import io.github.bitwisecook.bigip.kotlin.adaptor.Providers
+import io.github.bitwisecook.bigip.kotlin.profile.ConnectionLookup
+import io.github.bitwisecook.bigip.kotlin.profile.ConnectionLookupSample
 import io.github.bitwisecook.bigip.kotlin.transport.Connection
 import io.github.bitwisecook.bigip.secret.SecretToken
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.runInterruptible
 import kotlin.time.Duration
 import kotlin.time.toJavaDuration
 
@@ -79,6 +85,21 @@ class ComposedDriver internal constructor(override val java: JavaDriver.Composed
 class RestDriver(override val connection: Connection, val tmui: TmuiDriver? = null) : Driver() {
     override val java: JavaRestDriver = JavaRestDriver(connection.java).let { rest ->
         tmui?.let { rest.withTmui(it.java) } ?: rest
+    }
+
+    /**
+     * Reads one bounded connection table. Every row must match each selector.
+     * Coroutine cancellation ends the native wait. A reply that cannot prove
+     * the scope throws [io.github.bitwisecook.bigip.errors.IntegrityException].
+     */
+    suspend fun lookupConnections(
+        query: ConnectionLookup, providers: Providers = Providers.inMemory(),
+    ): ConnectionLookupSample = coroutineScope {
+        val nativeQuery = query.java()
+        val credentials = providers.java(this)
+        runInterruptible(Dispatchers.IO) {
+            ConnectionLookupSample(java.lookupConnections(nativeQuery, credentials))
+        }
     }
 }
 

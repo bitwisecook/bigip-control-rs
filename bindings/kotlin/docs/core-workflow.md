@@ -93,3 +93,29 @@ revert: ratio 2, neighbour ratio 1
 <!-- example: source bindings/kotlin/examples/adaptor/BigipCheckedChange.kt -->
 
 </details>
+
+
+## Look up connections across both legs
+
+Call the suspending `RestDriver.lookupConnections` with a scoped query. Supply
+a `UInt` route domain when matching an IP in that domain. Rows keep nullable
+ports and addresses on the origin leg and `ULong` traffic counters.
+
+```kotlin
+val query = ConnectionLookup(
+    endpoints = mapOf(
+        ConnectionEnd.CLIENT to EndpointMatch(
+            ip = InetAddress.getByAddress(byteArrayOf(192.toByte(), 0, 2, 80)), routeDomain = 7u
+        ),
+        ConnectionEnd.ORIGIN to EndpointMatch(port = 8443u)
+    ),
+    maxRows = 200
+)
+val sample = driver.lookupConnections(query)
+```
+
+Each row must match every selector. A reply that cannot prove the lookup scope
+throws `IntegrityException`. Cancelling the coroutine ends the native wait.
+
+[Shared connection evidence](../../protocol/docs/connection-sample.md#find-a-flow-across-both-legs) ·
+[Kotlin lookup reference](../../../kotlin-api/bigip-kotlin/io.github.bitwisecook.bigip.kotlin.driver/-rest-driver/lookup-connections.html)
