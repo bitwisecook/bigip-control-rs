@@ -5577,7 +5577,7 @@ manual = "bindings/cpp/docs/index.html#probe-a-serving-tls-listener"
 symbol = "native.ProbeTLSHandshake"
 source = "bindings/go/adaptor/native/tls_handshake.go"
 fixture = "bindings/go/adaptor/native/tls_handshake_test.go"
-manual = "bindings/go/docs/reference/adaptor/index.md#probe-a-serving-tls-listener"
+manual = "bindings/go/docs/reference/adaptor/index.html#probe-a-serving-tls-listener"
 
 [[parity_contract]]
 id = "transport.tmsh-over-bash"
