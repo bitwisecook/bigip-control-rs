@@ -19,11 +19,12 @@ MODULES = (
     "BigipEstate", "BigipModel", "BigipSecret", "BigipTransport",
 )
 SYMBOL_TARGETS = ("BigipModel", "BigipApplication", "BigipEstate")
-GUIDES = ("gettingstarted", "estate", "workloads", "onboarding", "connectionlookups")
+GUIDES = ("gettingstarted", "estate", "workloads", "onboarding", "connectionlookups", "persistencecounts")
 TOPICS = (
     *(module.lower() for module in MODULES),
     *(f"bigipadaptor/{guide}" for guide in GUIDES),
     "bigipadaptor/bigipdriver/restdriver/lookupconnections(_:providers:)",
+    "bigipadaptor/device/persistencecount(_:)",
 )
 
 

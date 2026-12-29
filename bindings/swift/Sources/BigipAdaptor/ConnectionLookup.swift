@@ -155,7 +155,7 @@ public struct ConnectionRow: Sendable, Hashable {
 /// A scoped observation of the connection table on one physical member.
 public struct ConnectionLookupSample: Sendable, Hashable {
     /// The physical member and software that produced the observation.
-    public struct Member: Sendable, Hashable {
+    public struct Member: Sendable, Hashable, Decodable {
         public let member: String
         public let version: String
         public let build: String

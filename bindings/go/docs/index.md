@@ -215,6 +215,21 @@ Use `errors.Is(err, bigip.ErrIntegrity)` when the response cannot prove the look
 
 [Go API reference](../../../go-api/adaptor/native/RestDriver.html#LookupConnections)
 
+## Count scoped persistence records
+
+Call `PersistenceCount` on a native adaptor device with a protected tmsh
+driver. Use `ClientPersistence`, `NodePersistence` or `PoolMemberPersistence`
+to select a scope. A `model.Address` preserves an explicit route domain zero.
+
+```go
+address := model.NewAddress(netip.MustParseAddr("2001:db8::1")).In(0)
+count, err := device.PersistenceCount(ctx, native.PoolMemberPersistence("/Tenant/App/web", address, 8443))
+```
+
+The result contains the exact count, query, physical member, running build and
+UTC read time. An incomplete reply returns an integrity error. Use the context
+to cancel the read. [Shared persistence contract](../../protocol/docs/connection-sample.md#count-scoped-persistence-records)
+
 ## Plan a declared application
 
 The Declarative API of BIG-IP 21.1 holds all the objects of one application in one

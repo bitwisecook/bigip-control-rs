@@ -266,7 +266,7 @@ public final class Device: Sendable {
 }
 
 /// The value of a JSON document that a call gives.
-private func document<Value: Decodable>(
+func document<Value: Decodable>(
     _ body: (UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>, UnsafeMutablePointer<OpaquePointer?>) -> bigip_result
 ) throws -> Value {
     var json: UnsafeMutablePointer<CChar>?

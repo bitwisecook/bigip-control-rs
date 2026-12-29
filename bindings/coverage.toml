@@ -5874,10 +5874,8 @@ owner = "SDK observation integration"
 
 [parity_contract.open]
 cpp = "Expose the native persistence count with typed selectors."
-go = "Expose the native persistence count with typed selectors."
 java = "Expose the native persistence count with typed selectors."
 kotlin = "Expose the native persistence count with typed selectors."
-swift = "Expose the native persistence count with typed selectors."
 javascript = "Expose the native persistence count with typed selectors."
 typescript = "Expose the native persistence count with typed selectors."
 ruby = "Expose the native persistence count with typed selectors."
@@ -5900,3 +5898,15 @@ symbol = "Device.persistence_count"
 source = "bindings/python/src/device.rs"
 fixture = "bindings/python/tests/adaptor/test_adaptor.py"
 manual = "bindings/python/docs/api/index.html#count-scoped-persistence-records"
+
+[parity_contract.bindings.go]
+symbol = "Device.PersistenceCount"
+source = "bindings/go/adaptor/native/persistence.go"
+fixture = "bindings/go/adaptor/native/persistence_test.go"
+manual = "bindings/go/docs/index.html#count-scoped-persistence-records"
+
+[parity_contract.bindings.swift]
+symbol = "Device.persistenceCount"
+source = "bindings/swift/Sources/BigipAdaptor/Persistence.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/PersistenceTests.swift"
+manual = "bindings/protocol/docs/connection-sample.html#count-scoped-persistence-records"
