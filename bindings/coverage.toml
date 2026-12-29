@@ -5644,8 +5644,13 @@ source = "bindings/cpp/bigip/tls.hpp"
 fixture = "bindings/cpp/tests/transport/tls_inspection_test.cpp"
 manual = "bindings/cpp/docs/index.html#inspect-a-verified-tls-connection"
 
+[parity_contract.bindings.go]
+symbol = "native.InspectTLSHandshake"
+source = "bindings/go/adaptor/native/tls_inspection.go"
+fixture = "bindings/go/adaptor/native/tls_inspection_test.go"
+manual = "bindings/go/docs/reference/adaptor/index.html#inspect-a-verified-tls-connection"
+
 [parity_contract.open]
-go = "Expose the scoped verified connection and inspection callback."
 python = "Expose the scoped verified connection and inspection callback."
 javascript = "Expose the scoped verified connection and inspection callback."
 typescript = "Expose the scoped verified connection and inspection callback."

@@ -13,6 +13,7 @@ import "C"
 import (
 	"bytes"
 	"net/netip"
+	"runtime/cgo"
 	"time"
 	"unsafe"
 
@@ -32,7 +33,7 @@ type TLSHandshakeOptions struct {
 	VerificationName string        // DNS name to verify in either SNI mode.
 	SNI              TLSSNIMode    // An explicit choice of sending or omitting SNI.
 	CAPEM            []byte        // The only PEM trust roots to use.
-	Timeout          time.Duration // Connection and handshake limit, rounded down to whole milliseconds.
+	Timeout          time.Duration // Handshake and inspection limit, rounded down to whole milliseconds.
 }
 
 // TLSHandshakeObservation owns the serving certificate and trust evidence.
@@ -50,13 +51,25 @@ type TLSHandshakeObservation struct {
 // millisecond. Use errors.Is with the [bigip] error sentinels to handle failure.
 // The observation does not attribute a shared endpoint to a physical member.
 func ProbeTLSHandshake(endpoint netip.AddrPort, options TLSHandshakeOptions) (TLSHandshakeObservation, error) {
+	return performTLSHandshake(endpoint, options, nil)
+}
+
+func validateTLSHandshake(endpoint netip.AddrPort, options TLSHandshakeOptions) error {
 	if !endpoint.IsValid() || endpoint.Port() == 0 {
-		return TLSHandshakeObservation{}, argumentError("the TLS endpoint needs a valid address and nonzero port")
+		return argumentError("the TLS endpoint needs a valid address and nonzero port")
 	}
 	if options.Timeout < time.Millisecond {
-		return TLSHandshakeObservation{}, argumentError("the TLS timeout must be at least one millisecond")
+		return argumentError("the TLS timeout must be at least one millisecond")
 	}
 	if err := checkABI(); err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func performTLSHandshake(endpoint netip.AddrPort, options TLSHandshakeOptions, inspection *tlsInspection) (TLSHandshakeObservation, error) {
+	if err := validateTLSHandshake(endpoint, options); err != nil {
 		return TLSHandshakeObservation{}, err
 	}
 
@@ -75,18 +88,40 @@ func ProbeTLSHandshake(endpoint netip.AddrPort, options TLSHandshakeOptions) (TL
 	}
 	var observation *C.bigip_tls_handshake
 	var problem *C.bigip_error
-	if C.bigip_tls_probe_handshake(address, name, C.uint32_t(options.SNI), roots,
-		C.uint64_t(options.Timeout.Milliseconds()), &observation, &problem) != C.BIGIP_SUCCEEDED {
-		return TLSHandshakeObservation{}, failure(problem)
+	timeout := C.uint64_t(options.Timeout.Milliseconds())
+	var status C.bigip_result
+	if inspection == nil {
+		status = C.bigip_tls_probe_handshake(address, name, C.uint32_t(options.SNI), roots,
+			timeout, &observation, &problem)
+	} else {
+		held := cgo.NewHandle(inspection)
+		defer held.Delete()
+		status = C.bigip_go_tls_inspect(address, name, C.uint32_t(options.SNI), roots,
+			timeout, C.uintptr_t(held), &observation, &problem)
+	}
+	if status != C.BIGIP_SUCCEEDED {
+		err := failure(problem)
+		if inspection != nil && inspection.err != nil {
+			return TLSHandshakeObservation{}, inspection.err
+		}
+		return TLSHandshakeObservation{}, err
 	}
 	defer C.bigip_tls_handshake_free(observation)
 	var summary C.bigip_tls_handshake_summary
-	if !C.bigip_tls_handshake_get_summary(observation, &summary) ||
-		summary.trust_roots_sha256.length != 32 || summary.leaf_der.length == 0 {
+	if !C.bigip_tls_handshake_get_summary(observation, &summary) {
 		return TLSHandshakeObservation{}, &bigip.Error{
 			Code: "bigip.go.fault", Class: bigip.ClassInternal, Message: "invalid native TLS handshake observation",
 		}
 	}
+	return tlsHandshakeObservation(summary)
+}
+
+func tlsHandshakeObservation(summary C.bigip_tls_handshake_summary) (TLSHandshakeObservation, error) {
+	if summary.trust_roots_sha256.length != 32 || summary.trust_roots_sha256.data == nil ||
+		summary.leaf_der.length == 0 || summary.leaf_der.data == nil {
+		return TLSHandshakeObservation{}, tlsInspectionFault("invalid native TLS handshake observation")
+	}
+
 	observedEndpoint, err := netip.ParseAddrPort(C.GoString(summary.endpoint))
 	if err != nil {
 		return TLSHandshakeObservation{}, &bigip.Error{

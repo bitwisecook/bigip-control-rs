@@ -34,3 +34,14 @@ const bigip_secret_resolver *bigip_go_secret_resolver(uintptr_t handle) {
 bool bigip_go_set_credentials(bigip_providers *providers, uintptr_t handle) {
     return bigip_providers_set_credentials(providers, credentials, (void *)handle, release);
 }
+
+static bool inspect_tls(void *context, uint64_t token, const bigip_tls_inspection_summary *summary) {
+    return bigipGoInspectTLS((uintptr_t)context, token, (bigip_tls_inspection_summary *)summary);
+}
+
+bigip_result bigip_go_tls_inspect(const char *endpoint, const char *name, uint32_t sni,
+    bigip_bytes roots, uint64_t timeout, uintptr_t handle, bigip_tls_handshake **out,
+    bigip_error **error) {
+    return bigip_tls_inspect_handshake(endpoint, name, sni, roots, timeout, inspect_tls,
+        (void *)handle, out, error);
+}

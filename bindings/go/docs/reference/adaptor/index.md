@@ -129,3 +129,49 @@ A failure returns the ordinary Go SDK error, including `bigip.ErrIntegrity`
 for a refused certificate and `bigip.ErrDeadline` when the handshake times out.
 
 [Serving evidence contract](../../../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Inspect a verified TLS connection
+
+Use `native.InspectTLSHandshake` when you need the exact socket used to
+observe the served certificate. The callback receives owned handshake
+evidence and the socket's actual local and peer `netip.AddrPort` values.
+
+```go
+evidence, err := native.InspectTLSHandshake(endpoint, options, func(conn *native.TLSConnection) error {
+    budget, err := conn.Remaining()
+    if err != nil {
+        return err
+    }
+    ctx, cancel := context.WithTimeout(ctx, budget)
+    defer cancel()
+
+    // routeDomain is the independently verified BIG-IP route domain.
+    query := native.TCPTuple{
+        Client:   model.NewDestination(conn.Local.Addr().WithZone(""), conn.Local.Port()).In(routeDomain),
+        Listener: model.NewDestination(conn.Peer.Addr().WithZone(""), conn.Peer.Port()).In(routeDomain),
+    }
+    sample, err := driver.ExactTCPConnection(ctx, providers, member, query)
+    if err != nil {
+        return err
+    }
+    if sample.Match != native.TCPUnique {
+        return fmt.Errorf("expected a unique connection, got %v", sample.Match)
+    }
+    return nil
+})
+```
+
+The example requires independently established physical member identity and a
+direct path whose client-side tuple agrees with the device's view. IPv6
+zones on the socket identify an interface. Supply the route domain from
+the device's configuration.
+
+The callback can use `io.Reader`, `io.Writer`, and `Flush` for explicitly
+approved application data on the same connection. Bound external lookups
+with `Remaining` and finish those lookups before returning. The SDK closes
+the connection on return, and later I/O returns `io.ErrClosedPipe`. Callback
+errors propagate unchanged. Panic or `runtime.Goexit` yields a typed SDK
+error. A trust refusal skips the callback and a late success yields no
+handshake observation.
+
+[Serving evidence contract](../../../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
