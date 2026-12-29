@@ -205,7 +205,7 @@ pub extern "C" fn bigip_certificate_expiry_at(
         return false;
     };
     out.write(ExpiryRow {
-        key: &row.key,
+        key: &raw const row.key,
         expires: row.expires,
         state: row.state,
         unread_reason: row.unread_reason,
