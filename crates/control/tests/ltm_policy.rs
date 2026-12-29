@@ -161,6 +161,33 @@ fn the_rules_of_a_policy_change_and_come_back() -> Result<(), Error> {
     Ok(())
 }
 
+/// BIG-IP gives each rule without an ordinal the ordinal 0, and then lists the
+/// rules by name.
+#[test]
+fn rules_without_an_ordinal_keep_the_order_of_the_program() -> Result<(), Error> {
+    for (fixture, device) in devices()? {
+        let mut tx = device.transaction(None);
+        add(&mut tx, &policy(), [("strategy", "first-match".into())]);
+        for name in ["zulu", "mike", "alpha"] {
+            add(&mut tx, &rule(name), [("actions", text(&[FORWARD]))]);
+        }
+        tx.load(&Call::new())?;
+        assert_eq!(tx.preview().blockers, []);
+        assert!(tx.commit(&Call::new())?.is_committed());
+        let rules = stored(&fixture).unwrap();
+        let mut rules: Vec<_> = rules
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|rule| (rule["ordinal"].as_i64(), rule["name"].as_str().unwrap()))
+            .collect();
+        rules.sort_unstable();
+        let expected = [(Some(0), "zulu"), (Some(1), "mike"), (Some(2), "alpha")];
+        assert_eq!(rules, expected);
+    }
+    Ok(())
+}
+
 /// The device takes two rules with one ordinal, and does not say which is first.
 #[test]
 fn two_rules_with_one_ordinal_are_refused() -> Result<(), Error> {
