@@ -5692,8 +5692,13 @@ source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/transport/TlsHa
 fixture = "bindings/kotlin/test/transport/TlsInspectionTest.kt"
 manual = "bindings/kotlin/docs/getting-started.html#inspect-a-verified-tls-connection"
 
+[parity_contract.bindings.tcl]
+symbol = "::bigip::tls inspect_handshake"
+source = "bindings/tcl/transport/tls.tcl"
+fixture = "bindings/tcl/tests/transport/test-tls-inspection.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/index.html#inspect-a-verified-tls-connection"
+
 [parity_contract.open]
-tcl = "Expose the scoped verified connection and inspection callback."
 wasm = "Native socket access required. The browser evaluates evidence supplied by an approved vantage."
 
 [[parity_contract]]

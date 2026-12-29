@@ -892,4 +892,26 @@ device. It prints [const {Registered east-a}].
 [para]
 [uri ../bindings/tcl/examples/adaptor/bash_route.tcl {Download the complete Tcl example}].
 [comment {example adaptor/bash_route.tcl}]
+[section {Inspect a verified TLS connection}]
+[cmd {::bigip::tls inspect_handshake}] [arg endpoint] [arg verification_name]
+[arg inspector] [option -ca_pem] [arg text] [opt {-sni named|omit}]
+[opt {-timeout milliseconds}]
+[para]
+After verifying trust, this command calls the Tcl command prefix [arg inspector]
+with a borrowed socket command and an evidence dictionary. The dictionary has
+[const local] and [const peer] addresses and an [const observation] with the
+same handshake fields as [method probe_handshake]. An address contains
+[const ip], [const port] and [const scope_id]. The returned dictionary also
+contains the callback's [const value].
+[para]
+The borrowed command accepts [method remaining] for whole milliseconds,
+[method read] [arg maxBytes], [method write] [arg bytes] and [method flush].
+Read and write bounds are 1 through 65536 bytes. An empty read means end of
+stream and a short write leaves the remaining input with the caller. The
+interpreter runs the inspection synchronously. The socket closes before the
+call returns or propagates an error, and the borrowed socket command expires.
+The deadline includes the handshake and the inspection. Bound outside work
+using the remaining time. A late callback result yields a deadline error.
+[para]
+[uri ../bindings/tcl/docs/reference/adaptor/index.html#inspect-a-verified-tls-connection {Scoped TLS example and ownership}]
 [manpage_end]

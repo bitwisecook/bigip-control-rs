@@ -204,6 +204,7 @@ int cmd_view_certificate_expiry(Tcl_Interp *interp, State *state, Tcl_Obj *const
 /* TLS rollout verification, in tls-rollout.c. */
 int cmd_verify_tls_rollout(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_probe_tls_handshake(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_inspect_tls_handshake(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_view_find(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_view_all(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_object_dict(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);

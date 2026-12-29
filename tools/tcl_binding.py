@@ -179,6 +179,8 @@ def test(root, package, env, abi):
                       ["test_private_ca.py", "--", shell, root / "bindings/tcl/examples/driver/inspect_rest.tcl"],
                       ["test_tls_handshake.py", Path(shell).absolute(),
                        root / "bindings/tcl/tests/transport/test-tls-handshake.tcl"],
+                      ["test_tls_inspection.py", Path(shell).absolute(),
+                       root / "bindings/tcl/tests/transport/test-tls-inspection.tcl"],
                       ["test_tcp_sample.py", Path(shell).absolute(),
                        root / "bindings/tcl/tests/driver/test-tcp-evidence.tcl"]):
             subprocess.run([sys.executable, root / "bindings/tests" / check[0], *check[1:]], cwd=root, env=test_env,

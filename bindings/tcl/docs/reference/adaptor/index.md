@@ -58,3 +58,33 @@ data. The result gives the verified name, connection start time and byte arrays
 for the served leaf DER and trust-root-set fingerprint. Establish physical member
 attribution separately before supplying an observation from a shared address to
 the fleet rollout verifier.
+
+## Inspect a verified TLS connection
+
+Use `::bigip::tls inspect_handshake` to capture an actual socket tuple or
+exchange reviewed application data on the live, verified TLS session.
+Pass a Tcl command prefix. The SDK appends the borrowed socket command
+and a dictionary containing `local`, `peer` and `observation`.
+
+```tcl
+proc servingTuple {socket evidence} {
+    # Use [$socket remaining] to bound any independent device readback.
+    return [list [dict get $evidence local] [dict get $evidence peer]]
+}
+set verified [::bigip::tls inspect_handshake 192.0.2.42:443 shop.example \
+    servingTuple -ca_pem $roots -sni named -timeout 3000]
+set tuple [dict get $verified value]
+set servingCertificate [dict get $verified observation leaf_der]
+```
+
+Each address contains `ip`, `port` and `scope_id`. The latter records an
+IPv6 interface scope and is zero for IPv4. Use `$socket read maxBytes`,
+`$socket write bytes` and `$socket flush` during the callback only. Reads
+and writes take 1 through 65536 bytes. Reads return a byte array, with
+an empty result at end of stream. Handle short writes using the returned
+count. Bound external work using the remaining milliseconds. The
+interpreter thread runs the handshake and the synchronous inspection.
+The connection closes before Tcl returns the result or propagates a
+callback error. A late successful callback returns a deadline error.
+Keep the returned evidence for comparison with independent, member-checked
+connection data when attributing a shared listener.
