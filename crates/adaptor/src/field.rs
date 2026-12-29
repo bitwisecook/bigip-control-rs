@@ -35,6 +35,11 @@ pub fn value<'v>(object: &'v Observation, field: &str) -> Result<Option<&'v Valu
     let (class, code, why) = match object.fields.get(field) {
         Some(FieldState::Known { value, .. }) => return Ok(Some(value)),
         Some(FieldState::ExplicitNull | FieldState::Unset) => return Ok(None),
+        _ if object.blocks.contains_key(field) => (
+            Class::Invalid,
+            NOT_READABLE,
+            "it is a nested block and has no value of its own: read its entries from the blocks of the object".to_owned(),
+        ),
         Some(FieldState::Opaque(_)) if declared => (
             Class::Invalid,
             NOT_READABLE,
@@ -86,6 +91,23 @@ mod tests {
 
     use super::*;
     use crate::codec::tmsh::read_text;
+
+    /// The disk monitors of SNMP are a list of blocks.
+    #[test]
+    fn a_nested_block_says_where_its_entries_are() {
+        let key = ObjectRef::new("sys/snmp", "");
+        let text = "sys snmp {\n    disk-monitors {\n        root {\n            path /\n        }\n    }\n}\n";
+        let plan = crate::ReadPlan {
+            kinds: [key.kind.clone()].into(),
+            ..crate::ReadPlan::default()
+        };
+        let batch = read_text(text, "/Common", &plan, "tmsh");
+        let view = crate::assemble("east", batch, &crate::Read::kind("sys/snmp")).unwrap();
+        let object = view.observation(&key).unwrap();
+        let problem = value(object, "disk-monitors").unwrap_err();
+        assert_eq!(problem.code, NOT_READABLE);
+        assert!(problem.message.contains("nested block"), "{problem:?}");
+    }
 
     /// `net vlan` has `fwd-mode`, and no public document gives its default.
     #[test]
