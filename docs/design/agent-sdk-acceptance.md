@@ -13,6 +13,7 @@ consumer to use the published SDK entry point for the matching case.
 | --- | --- | --- |
 | Inventory and saved state | Add bounded typed collection reads with continuation, provenance, coverage and observation revision. Distinguish running and saved configuration, and expose exact scoped rereads. | Replace an agent inventory shim. Interrupt and resume a scan, then invalidate its continuation when the source revision changes. Keep unknown fields and scoped object identities. |
 | Live traffic and health | Keep both sides of connection translation. Add scoped tuple and persistence queries with bounded collection and timestamps. Separate administrative state, monitor state, priority eligibility, traffic-group role and iQuery state. | Follow an actual connection through translation and preserve attribution when the same IP occurs in multiple scopes. Report timeout and truncation separately from an empty table. |
+| Probes and vantage | Bind each approved probe to its execution point, destination, requested protocol, trust policy and deadline. Return the observed protocol, peer and result with the applied source scope. | Compare HTTP/1.1 and HTTP/3 through one listener and from the backend vantage. Verify an unavailable UDP path fails the HTTP/3 request while the TCP path continues to serve. |
 | Logs, statistics and files | Add bounded, cancellable streaming for logs and protected artefacts. Preserve rotation gaps, source identity, sample time, length and digest. Qualify RRD reads by device, build, metric and window. | Replace the agent's read and audit-refresh shims. Exercise log rotation, a narrow reread after save, and archive streaming into a caller-owned sink. |
 | Estate observation and onboarding | Keep configured topology, modelled paths and observed data separate. Provide versioned graph fragments and scoped readiness evidence. Support brownfield reads without workload adoption or write permission. | Discover a hand-managed pair and a multi-site DNS estate. Keep role, placement and the unobserved segments visible. |
 | Workload attribution and planning | Expose a replaceable, bidirectional binding provider that reports source revision, conflicts and shared dependencies. Make placement a pure operation over immutable evidence and host rules. | Swap a description-based binding resolver for a sidecar, then replay placement with the same ownership and refusal rules. |
@@ -23,6 +24,123 @@ consumer to use the published SDK entry point for the matching case.
 | Encrypted UCS | Pin the archive and restore operation to a physical member. Use a protected streaming sink and independent inspection after a lost reply. Qualify same-appliance and replacement restore separately. | Verify the archive digest and restore effect through a reference consumer using host-supplied storage and secret references. |
 | Native bindings | Inventory every applicable Rust public contract. Expose native types, errors, lifecycle, cancellation and recovery in each binding. Native packages call the library in process. WebAssembly covers portable contracts and uses an explicit trusted host for privileged operations. | Run installed consumer tests with no SDK bridge executable available. Compare dispatch counts, exact integers, refusal types, receipt state and cancellation effects. |
 | Structured logs and OpenTelemetry | Reuse the [telemetry provider contracts](api/operations.md#telemetry-without-coupling). Expose structured events and optional host-configured OpenTelemetry logs, traces and metrics. Keep stable run and attempt IDs independent of sampling. | Correlate an SDK call and its queued work across restart. Verify redaction, bounded metric labels and unchanged execution with export disabled or unavailable. |
+
+## Protocol and vantage evidence
+
+The RC4 packaged probe verified HTTP/3 through the lab1 and lab2 client VLANs.
+Disabling the scoped UDP virtual made the HTTP/3 request time out, while
+HTTP/1.1 through the corresponding TCP virtual still returned 200. The server
+vantage separately reached the fixture origin. These observations distinguish
+the client-side path, the selected backend and the direct backend control.
+
+An isolated K3s test used the exact published probe image and existing broker
+mTLS to verify HTTP/1.1 and HTTP/3 against an in-cluster fixture. Keep this
+transport and package evidence separate from the appliance data path and from
+the SDK consumer check. For SDK closure, exercise the named probe through the
+published entry point and retain execution vantage, requested and observed
+protocol, member and peer identity where applicable, certificate verification,
+scope and the bounded failure. [Live VLAN evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/bc19bcf59809291430ec5ac05fffaee87541070e/docs/lab-validation.md#client-and-server-vlan-probes)
+· [Packaged K3s probe evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/bc19bcf59809291430ec5ac05fffaee87541070e/docs/rc4-k3s-quic-evidence.json)
+
+The staged K3s management probes verified the independently observed leaf and
+configured trust anchor for lab1 and lab2. These exact-pin jobs omitted SNI
+and hostname verification. A wrong pin produced `certificate_pin_mismatch`.
+Lab3 still yielded certificate metadata with the chain unverified because its
+issuer was unavailable. The SDK consumer check must expose the requested
+trust policy, the checks performed, and any unverified peer evidence. Exercise
+the wrong-pin and missing-issuer paths through the same published probe API.
+[Management TLS evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/fc7c9913980392b7ce38a7418f5f558d7d558b04/docs/lab-validation.md#management-tls-trust-on-lab13)
+
+On lab3, each backend returned HTTP 200 on direct reads from both VLANs. The
+pool virtual accepted TCP and reset before delivering HTTP headers. Connection
+table evidence identified the translated source and selected backend. Scoped
+header capture on the two guest data taps observed no matching translated leg
+during the forwarded requests. The precise TMM cause remains open. In a
+connected SDK replay, attribute every tuple to its collection source and time,
+retain the requested vantage and capture scope, and represent a backend
+selection independently from observed packet traversal.
+[HTTP reset and translation evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/fc7c9913980392b7ce38a7418f5f558d7d558b04/docs/lab-validation.md#lab3-http-reset-from-both-vlans)
+
+## Encrypted UCS recovery across worker restarts
+
+Start with a fresh private journal on durable storage. Publish one encrypted
+archive, interrupt cleanup, and restart the worker with the same journal.
+Require the same window and archive receipt after restart, successful retirement
+of the owned device artefact, and zero newly admitted work on a third invocation
+in the same window. Exercise reopening an existing journal at its original path
+as a separate compatibility case.
+
+The Control Offsite release workflow defines the three-invocation check using a
+packaged CronJob, a fresh persistent volume, and an isolated fixture appliance.
+The immutable RC4 chart returned `invalid_data` on a fresh claim. A corrected
+chart using the same RC4 device-operations image published the encrypted
+archive, resumed cleanup in a replacement Job and admitted zero duplicate
+work on replay. The exact RC5 archive checksums and all eleven deployed image
+configuration IDs matched in an isolated K3s namespace. The exact chart
+passed Helm smoke and two authenticated browser protocol checks, along with
+Chrome checks of both UIs. Its encrypted backup passed on a new persistent
+claim, resumed cleanup in a replacement Job and suppressed duplicate replay.
+[RC5 deployment and backup receipt](https://github.com/bitwisecook/bigip-estate-reference/blob/390b89b96e7c1b6a1aee60baf11ae25df4ff1c0d/docs/rc5-k3s-evidence.json)
+
+The independent lab2 capture establishes appliance-side encrypted backup
+evidence. SDK acceptance requires the reference consumer to repeat its checks
+through the public SDK carrier, streaming sink and recovery API. [Packaged
+recovery gate](https://github.com/bitwisecook/bigip-estate-reference/blob/13cb23d7d249cfb23bf7ffa0a943b2b7d7b6b3ce/docs/k3s-lab.md#backup-scheduling-on-k3s)
+· [Lab2 and K3s evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/4b14f83848884ad6698f34af865a43ffffaaa09c/docs/lab-validation.md#lab2-encrypted-backup-and-k3s-journal-recovery)
+
+## Audit refresh and federated queries
+
+With periodic collection disabled, lab1 and lab2 audit events brought scratch
+pool create, rename and delete operations into brokered search within 9.95
+seconds. Each operation advanced the discovery revision. To qualify the SDK
+consumer, run the same sequence against a fixed collection plan and verify
+that the affected scopes are reread, untouched scopes retain their source
+timestamps, and a failed refresh preserves the prior complete revision.
+[Audit refresh evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/390b89b96e7c1b6a1aee60baf11ae25df4ff1c0d/docs/lab-validation.md#audit-driven-search-refresh)
+
+The staged read-only F5Q evaluator returned scoped configuration, graph
+relationships and source-grouped scalars through the authenticated broker in
+Chrome on lab1–3. In the 480-origin fixture, the broker preserved scope and
+rejected contradictory device identities. Configuration search and per-agent
+F5Q admit up to 2,048 candidate origins. Live traffic and the unpaged
+inventory route still cap fan-out at 64. Broker scheduling belongs to the consumer. SDK
+acceptance requires immutable source identity and revision, bounded reads,
+cancellation, and explicit coverage for missing, refused or conflicting
+sources. Repeat the connected query using the published SDK and F5Q packages.
+[Live F5Q evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/390b89b96e7c1b6a1aee60baf11ae25df4ff1c0d/docs/lab-validation.md#live-f5q-on-lab13)
+· [Fan-out evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/390b89b96e7c1b6a1aee60baf11ae25df4ff1c0d/docs/mock-lab.md#estate-search-across-480-agent-origins)
+
+The private simulator served 4.8 million materialised REST records through
+120 agents. Chrome displayed the exact IP results in 379 ms including
+debounce, with coverage from all 120 sources. Three sampled property or
+absent-name queries returned partial coverage after upstream deadlines.
+In isolated index benchmarks, a one-device refresh fell from 132.74 to
+11.06 ms at 40,000 records and from 215.40 to 45.30 ms at 112,000 records,
+with identical search results. Track collection, decoding and browser
+latency separately from index updates. Full-estate runs at 100 million
+records and sustained WAN load remain open.
+[Sharded search and refresh measurements](https://github.com/bitwisecook/bigip-estate-reference/blob/706b7104d8b48f7021e94401c44dc55df0828d1b/docs/device-scale/index.html#sharded-search)
+
+The paged estate map retains a bounded snapshot and validates tracker
+authority and agent incarnation on every page. Chrome covered all 30,000
+simulated devices across 120 origins. An isolated 480-origin fixture checked
+lease replacement at the same address, a counted gap for an omitted device
+and a 16-read concurrency ceiling. The same broker build passed staged
+authenticated inventory, identity, IP search, F5Q and RRD checks on lab1–3.
+For the published SDK consumer replay, hold one inventory revision across
+pages, reject stale source identity and scope on continuation, and report
+omitted or timed-out sources explicitly. Map fan-out and snapshot retention
+belong to the broker.
+[Paged map and coverage evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/706b7104d8b48f7021e94401c44dc55df0828d1b/docs/lab-validation.md)
+
+The live namespace promoted seven RC5 image bases and retained staged overlays
+for audit, scale and F5Q. A scoped native lab1 deployment created a verified
+pool, and a second run refused an operator-owned pool whose generation stayed
+intact. Both Iggy jobs settled. A later check confirmed scratch cleanup. For
+SDK acceptance, repeat the successful deployment and ownership refusal through
+a published checked SDK consumer and preserve independent readback and queue
+settlement. Qualify a subsequent immutable release with the staged overlays.
+[Live RC5 deployment and refusal evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/fc7c9913980392b7ce38a7418f5f558d7d558b04/docs/lab-validation.md#live-rc5-promotion)
 
 ## Ownership and evidence
 

@@ -579,3 +579,23 @@ For a tool that speaks the binding protocol:
 - [`ApplicationPlan`](docs/typescript/application/application-plan.md)
 - [`ReplayInput`](docs/typescript/profile/replay-input.md)
 - [`Replay`](docs/typescript/profile/replay.md)
+
+
+## Project a running REST collection
+
+```typescript
+const snapshot = await driver.inventory({
+  authority: "site",
+  kind: "ltm/monitor/http",
+  partition: "Common",
+  fields: ["interval"],
+  pageSize: 100,
+  maxRows: 1000,
+}, { signal });
+```
+
+The Node.js driver returns copied observations and records the verified
+member, build, version and capture time. An object generation is a
+`bigint`. The sync entry exposes the same projection with a blocking wait.
+Use the result for discovery and load fresh adaptor evidence before a
+checked change.

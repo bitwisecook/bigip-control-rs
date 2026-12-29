@@ -93,3 +93,26 @@ revert: ratio 2, neighbour ratio 1
 <!-- example: source bindings/kotlin/examples/adaptor/BigipCheckedChange.kt -->
 
 </details>
+
+## Project a running REST collection
+
+Use the suspending read on a native REST driver.
+
+```kotlin
+val inventory = driver.inventory(
+    InventoryRequest(
+        authority = "site",
+        kind = "ltm/monitor/http",
+        partition = "Common",
+        fields = listOf("interval"),
+        pageSize = 100,
+        maxRows = 1000,
+    ),
+    providers,
+)
+```
+
+The copied rows have typed fields and object generations. The result records
+the physical member, software version, build and capture time. Coroutine
+cancellation ends the native wait. Use the rows for discovery and obtain
+fresh adaptor evidence for checked changes.
