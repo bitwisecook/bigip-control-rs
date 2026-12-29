@@ -14,6 +14,7 @@ import java.util.concurrent.Executor
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.future.future
 
 /** Runs a task on the thread that gives it: the start of a coroutine, which does no work of the program. */
@@ -60,6 +61,9 @@ class Providers private constructor(
         }
         return java
     }
+
+    // A native connection can ask for credentials after its opening coroutine returns.
+    internal fun javaForConnection(): JavaProviders = java(CoroutineScope(SupervisorJob() + Dispatchers.Default))
 
     companion object {
         /** A journal in memory, which ends with the process. */

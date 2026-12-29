@@ -150,3 +150,26 @@ A cursor can resume only its original scan, even if another scan shares the
 same revision. Cancelling a page leaves its input cursor usable. A page owns
 the returned observations and closes its continuation when the page is closed.
 Check source coverage separately from page exhaustion.
+
+## Refresh selected inventory collections
+
+Use `RestDriver.inventorySet` to capture a fixed plan on one REST member.
+Pass the affected collection scopes to `refresh` after an audit event.
+Cancelling a coroutine during a native refresh wait preserves the previous
+revision.
+
+```kotlin
+val pool = InventoryRequest("east-a", "ltm/pool", "Common", listOf("description"))
+driver.inventorySet(listOf(pool)).use { set ->
+    val scope = InventoryScope("ltm/pool", "Common")
+    set.refresh(listOf(scope))
+    set.snapshot().use { snapshot ->
+        println(snapshot.readAt)
+    }
+}
+```
+
+Use `projection` to read one retained collection and its capture time
+without device I/O. Snapshots and scans keep their original revision and
+can outlive the set. The native connection retains the credential callbacks
+for later refreshes.

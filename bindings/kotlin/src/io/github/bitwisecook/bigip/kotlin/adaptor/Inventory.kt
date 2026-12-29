@@ -4,14 +4,17 @@
 package io.github.bitwisecook.bigip.kotlin.adaptor
 
 import io.github.bitwisecook.bigip.adaptor.InventoryScan as JavaInventoryScan
+import io.github.bitwisecook.bigip.adaptor.InventorySet as JavaInventorySet
 import io.github.bitwisecook.bigip.adaptor.InventorySnapshot as JavaInventorySnapshot
 import io.github.bitwisecook.bigip.adaptor.Key
 import io.github.bitwisecook.bigip.adaptor.Observation
+import io.github.bitwisecook.bigip.adaptor.RestInventory
 import java.util.Optional
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CompletionException
 import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.future.await
 import kotlinx.coroutines.suspendCancellableCoroutine
 
 /** Wait for an owned result, releasing it if coroutine cancellation wins delivery. */
@@ -55,6 +58,28 @@ class InventorySnapshot internal constructor(private val java: JavaInventorySnap
     /** Indexes a local query. The scan can outlive the snapshot. */
     suspend fun scan(query: InventoryQuery): InventoryScan = InventoryScan(java.scan(query.java()).awaitOwned())
 
+    override fun close() = java.close()
+}
+
+/** One exact collection in an inventory set's original plan. */
+data class InventoryScope(val kind: String, val partition: String) {
+    internal fun java() = JavaInventorySet.Scope(kind, partition)
+}
+
+/** A fixed plan with a connection to one verified REST member. */
+class InventorySet internal constructor(private val java: JavaInventorySet) : AutoCloseable {
+    /** Rereads selected scopes. Cancellation during a native wait leaves the previous revision available. */
+    suspend fun refresh(scopes: List<InventoryScope>) {
+        java.refresh(scopes.map { it.java() }).await()
+    }
+
+    /** Opens the current immutable view for local queries. */
+    suspend fun snapshot(): InventorySnapshot = InventorySnapshot(java.snapshot().awaitOwned())
+
+    /** Copies one retained collection's observations and capture time without device I/O. */
+    fun projection(scope: InventoryScope): RestInventory = java.projection(scope.java())
+
+    /** Releases the set. Retained snapshots and projections remain usable. */
     override fun close() = java.close()
 }
 

@@ -6,6 +6,7 @@ package io.github.bitwisecook.bigip.kotlin.driver
 import io.github.bitwisecook.bigip.adaptor.RestInventory
 import io.github.bitwisecook.bigip.driver.InventoryRequest as JavaInventoryRequest
 import io.github.bitwisecook.bigip.kotlin.adaptor.InventorySnapshot
+import io.github.bitwisecook.bigip.kotlin.adaptor.InventorySet
 import io.github.bitwisecook.bigip.kotlin.adaptor.awaitOwned
 import io.github.bitwisecook.bigip.kotlin.adaptor.Providers
 import io.github.bitwisecook.bigip.driver.ArchiveDriver as JavaArchiveDriver
@@ -110,6 +111,12 @@ class RestDriver(override val connection: Connection, val tmui: TmuiDriver? = nu
     ): InventorySnapshot = coroutineScope {
         InventorySnapshot(java.inventorySnapshot(projections.map { it.java() }, providers.java(this)).awaitOwned())
     }
+
+    /** Captures a fixed plan. Later refreshes retain the same connection and credential callbacks. */
+    suspend fun inventorySet(
+        projections: List<InventoryRequest>, providers: Providers = Providers.inMemory(),
+    ): InventorySet =
+        InventorySet(java.inventorySet(projections.map { it.java() }, providers.javaForConnection()).awaitOwned())
 }
 
 /**

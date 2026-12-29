@@ -250,6 +250,9 @@ public abstract sealed class Driver implements Iterable<Driver> permits RestDriv
         static native io.github.bitwisecook.bigip.adaptor.InventorySnapshot inventorySnapshot(
             long driver, long providers, byte[][][] projections, int[] limits, long call);
 
+        static native io.github.bitwisecook.bigip.adaptor.InventorySet inventorySet(
+            long driver, long providers, byte[][][] projections, int[] limits, long call);
+
         static native byte[] requestTarget(byte[] route, byte[][] parameters, byte[][] query);
     }
 }

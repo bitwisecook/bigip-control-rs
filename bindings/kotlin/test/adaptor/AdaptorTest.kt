@@ -17,6 +17,7 @@ import io.github.bitwisecook.bigip.errors.StaleException
 import io.github.bitwisecook.bigip.errors.InvalidException
 import io.github.bitwisecook.bigip.kotlin.adaptor.Adaptor
 import io.github.bitwisecook.bigip.kotlin.adaptor.InventoryQuery
+import io.github.bitwisecook.bigip.kotlin.adaptor.InventoryScope
 import io.github.bitwisecook.bigip.adaptor.Key
 import io.github.bitwisecook.bigip.kotlin.adaptor.Providers
 import io.github.bitwisecook.bigip.kotlin.adaptor.Run
@@ -560,6 +561,8 @@ suspend fun aRestDriverProjectsRunningInventory() {
     val target = "/mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition" +
         "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0"
     val calls = AtomicInteger()
+    val generation = AtomicInteger(12)
+    val collectionReads = AtomicInteger()
     val driver = RestDriver(Connection.exchange(Exchange { request ->
         calls.incrementAndGet()
         check(request.method() == "GET")
@@ -569,11 +572,14 @@ suspend fun aRestDriverProjectsRunningInventory() {
                     "Version":{"description":"21.1.0.1"},"Build":{"description":"0.0.26"}}}}}}
             """.trimIndent()
             "/mgmt/tm/cm/device" -> """{"items":[{"selfDevice":true,"machineId":"lab"}]}"""
-            target -> """
+            target -> {
+                collectionReads.incrementAndGet()
+                """
                 {"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":2,"items":[
-                    {"name":"probe","partition":"Common","fullPath":"/Common/probe","generation":12,"interval":5},
+                    {"name":"probe","partition":"Common","fullPath":"/Common/probe","generation":${generation.get()},"interval":5},
                     {"name":"probe-b","partition":"Common","fullPath":"/Common/probe-b","generation":13,"interval":6}]}
-            """.trimIndent()
+                """.trimIndent()
+            }
             else -> error("Unexpected route ${request.target()}")
         }
         RestResponse.of(200, mapOf("Content-Type" to listOf("application/json")), body.toByteArray())
@@ -623,6 +629,29 @@ suspend fun aRestDriverProjectsRunningInventory() {
         }
     }
     check(calls.get() == before)
+
+    val scope = InventoryScope(request.kind, request.partition)
+    val query = InventoryQuery(scope.kind, scope.partition)
+    val (oldScan, refreshedScan) = driver.inventorySet(listOf(request)).use { set ->
+        val original = set.snapshot().use { snapshot ->
+            check(snapshot.readAt == set.projection(scope).readAt())
+            snapshot.scan(query)
+        }
+        val count = collectionReads.get()
+        set.refresh(emptyList())
+        check(collectionReads.get() == count)
+        generation.incrementAndGet()
+        set.refresh(listOf(scope, scope))
+        check(collectionReads.get() == count + 1)
+        original to set.snapshot().use { it.scan(query) }
+    }
+    oldScan.use { old ->
+        refreshedScan.use { refreshed ->
+            check(!old.sharesRevision(refreshed))
+            old.page(2).use { check(it.rows.first().revision().orElseThrow() == 12L) }
+            refreshed.page(2).use { check(it.rows.first().revision().orElseThrow() == 13L) }
+        }
+    }
 }
 
 private fun tmshOverBashRequiresNativeSsh() {

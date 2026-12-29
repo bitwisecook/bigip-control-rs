@@ -87,7 +87,7 @@ JNIEXPORT jbyteArray JNICALL Java_io_github_bitwisecook_bigip_driver_Driver_0002
 
 #define REST_INVENTORY "io/github/bitwisecook/bigip/adaptor/RestInventory"
 
-static jobject inventory_result(JNIEnv *env, const bigip_rest_inventory *inventory) {
+jobject rest_inventory_object(JNIEnv *env, const bigip_rest_inventory *inventory) {
     jni_context c;
     if (!context_init(env, &c)) return NULL;
     jclass type = (*env)->FindClass(env, REST_INVENTORY);
@@ -131,7 +131,7 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_driver_Driver_00024Na
                                         &request, CALL(call), &inventory, &error) != BIGIP_SUCCEEDED) {
             throw_error(env, error);
         } else {
-            result = inventory_result(env, inventory);
+            result = rest_inventory_object(env, inventory);
         }
     }
     bigip_rest_inventory_free(inventory);

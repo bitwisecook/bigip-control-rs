@@ -9,10 +9,15 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletionException;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicInteger;
 import io.github.bitwisecook.bigip.adaptor.Estate;
 import io.github.bitwisecook.bigip.adaptor.InventoryScan;
 import io.github.bitwisecook.bigip.adaptor.InventorySnapshot;
+import io.github.bitwisecook.bigip.adaptor.InventorySet;
 import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.adaptor.Providers;
 import io.github.bitwisecook.bigip.adaptor.Value;
@@ -220,11 +225,89 @@ public class DriverTest {
         }
     }
 
-    public static void main(String[] args) {
+    private static void checkScopedInventoryRefresh() throws Exception {
+        final String target = "/mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition"
+            + "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0";
+        var generation = new AtomicLong(9_007_199_254_740_993L);
+        var reads = new AtomicInteger();
+        var holdNext = new AtomicBoolean();
+        var started = new CountDownLatch(1);
+        var release = new CountDownLatch(1);
+        var driver = new RestDriver(Connection.exchange(new Device() {
+            @Override
+            public RestResponse send(RestRequest request) throws Exception {
+                if (!request.target().equals(target)) return super.send(request);
+                reads.incrementAndGet();
+                if (holdNext.getAndSet(false)) {
+                    started.countDown();
+                    if (!release.await(10, TimeUnit.SECONDS)) throw new IllegalStateException("Refresh fixture held");
+                }
+                return RestResponse.of(200, HEADERS, """
+                    {"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":1,"items":[
+                        {"name":"probe","partition":"Common","fullPath":"/Common/probe",
+                         "generation":%d,"interval":5}]}""".formatted(generation.get()).getBytes(UTF_8));
+            }
+        }));
+        var request = new InventoryRequest("site", "ltm/monitor/http", "Common", List.of("interval"), 2, 2);
+        var scope = new InventorySet.Scope(request.kind(), request.partition());
+        var query = new InventoryScan.Query(scope.kind());
+        InventoryScan prior;
+        InventoryScan updated;
+        try (var set = driver.inventorySet(List.of(request)).join(); var snapshot = set.snapshot().join()) {
+            var stored = set.projection(scope);
+            assert snapshot.authority().equals("site") && snapshot.member().equals("machineId:lab");
+            assert snapshot.version().equals("21.1.0.1") && snapshot.build().equals("0.0.26");
+            assert snapshot.readAt().equals(stored.readAt());
+            set.refresh(List.of()).join();
+            assert reads.get() == 1;
+            prior = snapshot.scan(query).join();
+
+            generation.incrementAndGet();
+            holdNext.set(true);
+            var pending = set.refresh(List.of(scope));
+            try {
+                assert started.await(5, TimeUnit.SECONDS);
+                assert pending.cancel(false);
+                try (var retained = snapshotAfterWait(set); var scan = retained.scan(query).join()) {
+                    assert prior.sharesRevision(scan);
+                }
+            } finally {
+                release.countDown();
+            }
+            set.refresh(List.of(scope, scope)).join();
+            assert reads.get() == 3;
+            try (var after = set.snapshot().join()) {
+                updated = after.scan(query).join();
+                assert !prior.sharesRevision(updated);
+            }
+        }
+        try (prior; updated; var oldPage = prior.page(2).join(); var newPage = updated.page(2).join()) {
+            assert oldPage.rows().getFirst().revision().orElseThrow() == 9_007_199_254_740_993L;
+            assert newPage.rows().getFirst().revision().orElseThrow() == 9_007_199_254_740_994L;
+        }
+    }
+
+    private static InventorySnapshot snapshotAfterWait(InventorySet set) throws InterruptedException {
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);
+        for (;;) {
+            try {
+                return set.snapshot().join();
+            } catch (CompletionException failure) {
+                if (!(failure.getCause() instanceof BigipException error)
+                    || !error.code().equals("bigip.inventory.busy") || System.nanoTime() >= deadline) {
+                    throw failure;
+                }
+                Thread.sleep(5);
+            }
+        }
+    }
+
+    public static void main(String[] args) throws Exception {
         checkTmshOverBash();
         checkReads();
         checkInventory();
         checkInventorySnapshot();
+        checkScopedInventoryRefresh();
         checkInterrupt();
     }
 }

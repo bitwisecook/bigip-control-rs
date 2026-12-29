@@ -401,6 +401,29 @@ contains the identity of the device and the counters.
 
 [Java sampling reference](../../../java-api/io/github/bitwisecook/bigip/driver/RestDriver.html#sampleRuleTiming(java.lang.String))
 
+## Refresh selected inventory collections
+
+Use `RestDriver.inventorySet` to capture a fixed plan on one verified REST
+member. Call `refresh` with the exact kinds and partitions affected by a
+change. A successful wait publishes one revision. A failed or cancelled
+native wait leaves the previous revision available.
+
+```java
+var pool = new InventoryRequest("east-a", "ltm/pool", "Common",
+    List.of("description"), 100, 1000);
+try (var set = driver.inventorySet(List.of(pool)).join()) {
+    var scope = new InventorySet.Scope("ltm/pool", "Common");
+    set.refresh(List.of(scope)).join();
+    try (var snapshot = set.snapshot().join()) {
+        System.out.println(snapshot.readAt());
+    }
+}
+```
+
+`projection` returns the retained rows and time for one collection.
+`snapshot` opens an immutable view for local scans and links. Both are local.
+Earlier snapshots and their scans remain usable after the set closes.
+
 ## Sample a connection table
 
 Give the example a listener port. An address is an `InetAddress`. A counter is a `BigInteger`,

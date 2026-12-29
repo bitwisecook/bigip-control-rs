@@ -13,6 +13,7 @@ import java.util.concurrent.CompletableFuture;
 import io.github.bitwisecook.bigip.NativeText;
 import io.github.bitwisecook.bigip.adaptor.Providers;
 import io.github.bitwisecook.bigip.adaptor.InventorySnapshot;
+import io.github.bitwisecook.bigip.adaptor.InventorySet;
 import io.github.bitwisecook.bigip.adaptor.RestInventory;
 import io.github.bitwisecook.bigip.profile.ConnectionSample;
 import io.github.bitwisecook.bigip.profile.RuleTiming;
@@ -147,8 +148,39 @@ public final class RestDriver extends Driver {
      */
     public CompletableFuture<InventorySnapshot> inventorySnapshot(List<InventoryRequest> projections,
                                                                   Providers providers) {
+        var encoded = encodeInventory(projections);
+        return requestAsync(providers, (driver, provided, call) ->
+            Native.inventorySnapshot(driver, provided, encoded.projections(), encoded.limits(), call),
+            InventorySnapshot::close);
+    }
+
+    /**
+     * Captures a fixed plan of distinct collections on the native REST connection.
+     * @param projections bounded projections of one authority
+     * @return the owned inventory set
+     */
+    public CompletableFuture<InventorySet> inventorySet(List<InventoryRequest> projections) {
+        return inventorySet(projections, Providers.inMemory());
+    }
+
+    /**
+     * Captures a fixed plan and retains the connection and the configured credentials provider.
+     * @param projections bounded projections of one authority
+     * @param providers credentials of the account
+     * @return the owned inventory set
+     */
+    public CompletableFuture<InventorySet> inventorySet(List<InventoryRequest> projections, Providers providers) {
+        var encoded = encodeInventory(projections);
+        return requestAsync(providers, (driver, provided, call) ->
+            Native.inventorySet(driver, provided, encoded.projections(), encoded.limits(), call),
+            InventorySet::close);
+    }
+
+    private record EncodedInventory(byte[][][] projections, int[] limits) {}
+
+    private static EncodedInventory encodeInventory(List<InventoryRequest> projections) {
         var requests = List.copyOf(projections);
-        if (requests.isEmpty()) throw new IllegalArgumentException("An inventory snapshot needs a capture");
+        if (requests.isEmpty()) throw new IllegalArgumentException("An inventory operation needs a capture");
         var encoded = new byte[requests.size()][][];
         var limits = new int[Math.multiplyExact(requests.size(), 2)];
         for (int i = 0; i < requests.size(); i++) {
@@ -164,8 +196,7 @@ public final class RestDriver extends Driver {
             limits[2 * i] = request.pageSize();
             limits[2 * i + 1] = request.maxRows();
         }
-        return requestAsync(providers, (driver, provided, call) ->
-            Native.inventorySnapshot(driver, provided, encoded, limits, call), InventorySnapshot::close);
+        return new EncodedInventory(encoded, limits);
     }
 
     /**

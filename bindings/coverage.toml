@@ -5970,8 +5970,6 @@ owner = "SDK observation integration"
 [parity_contract.open]
 ruby = "Expose retained collection refresh through the Ruby extension."
 tcl = "Expose retained collection refresh through the Tcl extension."
-java = "Expose retained collection refresh through JNI."
-kotlin = "Expose retained collection refresh through the Kotlin adaptor."
 javascript = "Expose retained collection refresh through native Node.js."
 typescript = "Expose typed retained collection refresh through native Node.js."
 wasm = "Qualify refresh through a browser-compatible projected inventory carrier."
@@ -6011,3 +6009,15 @@ symbol = "InventorySet.refresh"
 source = "bindings/python/python/bigip_control/driver/rest.py"
 fixture = "bindings/python/tests/driver/test_rest.py"
 manual = "bindings/python/docs/reference/adaptor/rest.md#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.java]
+symbol = "InventorySet.refresh"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/InventorySet.java"
+fixture = "bindings/java/test/transport/DriverTest.java"
+manual = "bindings/java/docs/index.md#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.kotlin]
+symbol = "InventorySet.refresh"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Inventory.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+manual = "bindings/kotlin/docs/core-workflow.md#refresh-selected-inventory-collections"

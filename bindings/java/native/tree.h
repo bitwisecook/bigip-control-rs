@@ -64,6 +64,7 @@ static inline jobjectArray objects(const jni_context *c, size_t count) {
 
 /* Copies one observation and its parts into a Java object tree. */
 jobject observation_tree(const jni_context *c, const bigip_observation *observation);
+jobject rest_inventory_object(JNIEnv *env, const bigip_rest_inventory *inventory);
 
 /* Puts a value in an array, and deletes the local reference of the value. */
 static inline void put(const jni_context *c, jobjectArray array, size_t index, jobject value) {
