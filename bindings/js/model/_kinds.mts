@@ -61,7 +61,7 @@ export type LinksInput<K extends string = string> = readonly LinkInput<K>[] | Li
 export type KindClass<T extends KindObject = KindObject> = ObjectClass<T>;
 
 type Form = "text" | "integer" | "flag" | "address" | "endpoint" | "network" | "link" | "links" | "monitors" | "parts"
-  | "code" | "structure" | "time" | "secret" | "list";
+  | "code" | "structure" | "time" | "secret" | "list" | "block" | "block-list" | "block-map";
 
 /** The facts of a field that its form does not give. */
 interface FieldFacts {
@@ -361,6 +361,10 @@ function valuesOf(object: KindObject): Record<string, unknown> {
       if (parts.size > 0) values[name] = parts;
       continue;
     }
+    if (form === "block" || form === "block-list" || form === "block-map") {
+      if (observation.blocks.get(id)?.length) values[name] = nested(observation, id, form, facts);
+      continue;
+    }
     const field = observation.fields.get(id);
     // A document gives few of the properties, so the others are not worth a line.
     if (field?.state === "unread" && observation.source !== "declaration") {
@@ -420,7 +424,7 @@ export class KindObject<K extends string = string> {
   get ref(): Key<K> { return this.#observation.key as Key<K>; }
   /** The full path, such as `/Common/web`. */
   get name(): string { return this.#observation.key.name; }
-  /** The object that has this part, or null. */
+  /** The object that has this part or this nested block, or null. */
   get parent(): KindObject | null {
     const parent = placeOf(this.#observation)?.parent;
     return parent ? objectOf(parent) : null;
@@ -475,6 +479,20 @@ export function objectIn(view: View, kinds: readonly string[], path: string): Ki
 function partsOf(object: ObservedObject, { to = [] }: FieldFacts): Parts<KindObject> {
   const parts = [...object.parts.values()].filter(({ key }) => key.kind === to[0]);
   return new FixedMap(parts.map(part => [part.key.name, objectOf(part)]));
+}
+
+/** The nested blocks of a field. It throws if the source did not give them. */
+function blocksIn(object: ObservedObject, id: string, facts: FieldFacts): KindObject[] {
+  const blocks = object.blocks.get(id) ?? [];
+  if (blocks.length === 0) checkParts(object, id, facts);
+  return blocks.map(objectOf);
+}
+
+/** The nested blocks of a field, in the form of the field. */
+function nested(object: ObservedObject, id: string, form: Form, facts: FieldFacts): unknown {
+  const blocks = blocksIn(object, id, facts);
+  if (form === "block") return blocks[0] ?? null;
+  return form === "block-list" ? Object.freeze(blocks) : new FixedMap(blocks.map(block => [block.name, block]));
 }
 
 /** Throws if the source did not give every part, so that an empty map always means that there is no part. */
@@ -736,6 +754,10 @@ function readers(Read: KindClass, name: string, id: string, form: Form, facts: F
       });
       return;
     }
+    case "block":
+    case "block-list":
+    case "block-map":
+      return getter(Read, name, function (this: KindObject) { return nested(this.observation, id, form, facts); });
     case "links":
       return getter(Read, name, function (this: KindObject) {
         return makeLinks(this.observation, id, undefined, facts.filter);

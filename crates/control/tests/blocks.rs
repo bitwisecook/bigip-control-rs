@@ -97,3 +97,23 @@ fn a_kind_of_block_has_no_objects_of_its_own() -> Result<(), Error> {
     assert!(refused.is_err());
     Ok(())
 }
+
+#[test]
+fn a_load_follows_a_link_in_a_block() -> Result<(), Error> {
+    let driver = ArchiveDriver::new(Connection::file(SAVED));
+    let driver = Driver::archive(&driver, Some(Format::Scf), None);
+    let device = Adaptor::open([("backup", driver)], Providers::in_memory())?.device("backup")?;
+    for path in [
+        "explicit-proxy.tunnel-name",
+        "explicit-proxy.dns-resolver.forward-zones",
+    ] {
+        device.load(
+            &Call::new(),
+            Read::all_of([ltm::ProfileHttp::KIND]).follow(path),
+        )?;
+    }
+    let wrong = Read::all_of([ltm::ProfileHttp::KIND]).follow("explicit-proxy.enabled");
+    let error = device.load(&Call::new(), wrong).unwrap_err();
+    assert_eq!(&*error.problem().code, "bigip.load.unknown");
+    Ok(())
+}

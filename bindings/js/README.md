@@ -116,6 +116,8 @@ console.log(pool.monitor?.policy.mode, pool.monitor?.monitors.names);
 | A link to many objects | `Links`: iterate over it, or use `names`, `of(Class)` and `settled()` |
 | A monitor rule | `MonitorRule` with `monitors` and `policy` |
 | Parts, such as the members of a pool | A read-only `Map` by name |
+| One nested block, such as `profile.explicitProxy` | An object with its own properties, or `null` |
+| Many nested blocks | An array in the order of the device, or a read-only `Map` if the blocks have names |
 | Anything else | `string`, as BIG-IP shows it |
 
 - **`null` has one meaning:** the field or the link is not set on the device.
@@ -160,6 +162,35 @@ for (const { object, field, owner } of certificate.usedBy) console.log(owner.nam
   passphrase in an archive does not show it.
 - `usedBy.complete` is true if the load read every kind that can use the object. If it is
   false, there can be more users.
+
+### Read a nested block
+
+Some fields hold a block with fields of its own. Each block has a class, such as
+`ProfileHttpExplicitProxy`:
+
+```js
+import { ProfileHttp } from "bigip-control/model/ltm";
+
+// Load an HTTP profile, and the DNS resolver that its explicit proxy uses.
+const view = await device.load({ kind: "ltm/profile/http", follow: ["explicit-proxy.dns-resolver"] });
+const profile = view.get(ProfileHttp, "/Common/proxy");
+
+// The block is an object with typed properties.
+const proxy = profile?.explicitProxy;
+console.log(proxy?.enabled, proxy?.hostNames);
+
+// A link in a block leads to its object. The forward zones of the resolver are blocks by name.
+for (const [name, zone] of proxy?.dnsResolver?.forwardZones ?? []) {
+  console.log(name, [...zone.nameservers.keys()]);
+}
+```
+
+- The `parent` of a block is the object that has it. The `usedBy` of a link target names the
+  field with its path, such as `explicit-proxy.tunnel-name`.
+- If a file leaves out a block, the object of the block is there, and each of its properties throws an
+  `UnsupportedError`. Only the device knows the values.
+- A block is only for reading. `profile.fieldState("explicit-proxy")` gives the text of the source,
+  and `profile.observation.blocks` gives the facts without types.
 
 ### Read a database variable in its type
 
@@ -781,7 +812,7 @@ try {
   const key = device.key("ltm/pool", path);
   const fresh = await device.load({ keys: [key] });
   const kept = await device.loadKept({ keys: [key], maxAgeMilliseconds: 10_000 });
-  console.log(fresh.get(key)?.presence, kept.get(key)?.presence);
+  console.log(fresh.observation(key)?.presence, kept.observation(key)?.presence);
 } finally {
   await adaptor.close();
 }

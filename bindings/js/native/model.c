@@ -4,8 +4,24 @@
  * The model: the interface of the generated classes, and the links between the objects of a view.
  */
 
-/* The observation at a path of indexes in a view: an object, then a part of it, and so on. NULL with a pending
- * exception. */
+/* The nested block of a field, from the name and the index at a place of a path, or NULL. */
+static const bigip_observation *block_arg(napi_env env, const bigip_observation *owner, napi_value field,
+                                          napi_value path, uint32_t place) {
+    arena texts = {0};
+    napi_value item;
+    uint32_t index = 0;
+    const bigip_observation *found = NULL;
+    const char *name = text_arg(env, field, &texts);
+    if (name != NULL && napi_get_element(env, path, place, &item) == napi_ok &&
+        napi_get_value_uint32(env, item, &index) == napi_ok) {
+        found = bigip_observation_block_at(owner, name, index);
+    }
+    arena_free(&texts);
+    return found;
+}
+
+/* The observation at a path in a view: the index of an object, then the index of a part of it, or the name of a
+ * field and the index of its block, and so on. NULL with a pending exception. */
 static const bigip_observation *observed_arg(napi_env env, const bigip_view *view, napi_value path) {
     const bigip_observation *found = NULL;
     uint32_t length = 0;
@@ -13,8 +29,14 @@ static const bigip_observation *observed_arg(napi_env env, const bigip_view *vie
         for (uint32_t i = 0; i < length; ++i) {
             napi_value item;
             uint32_t index = 0;
-            if (napi_get_element(env, path, i, &item) != napi_ok ||
-                napi_get_value_uint32(env, item, &index) != napi_ok) {
+            napi_valuetype type = napi_undefined;
+            if (napi_get_element(env, path, i, &item) == napi_ok) napi_typeof(env, item, &type);
+            if (type == napi_string && found != NULL) {
+                found = block_arg(env, found, item, path, ++i);
+                if (found == NULL) break;
+                continue;
+            }
+            if (type != napi_number || napi_get_value_uint32(env, item, &index) != napi_ok) {
                 found = NULL;
                 break;
             }

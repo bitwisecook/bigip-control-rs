@@ -45,6 +45,7 @@ export interface RawObject {
   readonly revision: bigint | null;
   readonly fields: readonly Field[];
   readonly parts: readonly (readonly [string, RawObject])[];
+  readonly blocks?: readonly (readonly [string, readonly RawObject[]])[];
   readonly sources?: readonly (readonly [string, string])[];
 }
 
@@ -80,7 +81,7 @@ export interface RawView {
 }
 
 /** The place of an object in a view: its index, then the index of a part of it, and so on. */
-export type ObjectIndex = readonly number[];
+export type ObjectIndex = readonly (number | string)[];
 
 /** One link: the name that it gives, the key of the object, the field, and why it leads to no object. */
 export type RawLink = readonly [name: string | null, key: RawKey | null, field: string, error: NativeError | null];

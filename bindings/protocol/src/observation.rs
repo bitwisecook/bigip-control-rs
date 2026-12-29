@@ -60,5 +60,10 @@ pub fn observation_out(observation: &Observation) -> Json {
             .iter()
             .map(|(name, part)| json!([name, observation_out(part)]))
             .collect::<Vec<_>>(),
+        "blocks": observation
+            .blocks
+            .iter()
+            .map(|(field, blocks)| json!([field, blocks.iter().map(observation_out).collect::<Vec<_>>()]))
+            .collect::<Vec<_>>(),
     })
 }

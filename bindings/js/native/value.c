@@ -190,6 +190,23 @@ static napi_value observation_value(napi_env env, const bigip_observation *obser
         napi_set_element(env, parts, (uint32_t)i, entry);
     }
     napi_set_named_property(env, object, "parts", parts);
+    /* The nested blocks of each field that has some: [field, blocks]. */
+    napi_value blocks;
+    napi_create_array(env, &blocks);
+    const char *field;
+    for (uint32_t i = 0; (field = bigip_observation_block_field_at(observed, i)) != NULL; ++i) {
+        napi_value entry, list;
+        napi_create_array_with_length(env, 2, &entry);
+        napi_create_array(env, &list);
+        const bigip_observation *block;
+        for (uint32_t j = 0; (block = bigip_observation_block_at(observed, field, j)) != NULL; ++j) {
+            napi_set_element(env, list, j, observation_value(env, block));
+        }
+        napi_set_element(env, entry, 0, string_or_null(env, field));
+        napi_set_element(env, entry, 1, list);
+        napi_set_element(env, blocks, i, entry);
+    }
+    napi_set_named_property(env, object, "blocks", blocks);
     return object;
 }
 

@@ -58,7 +58,7 @@ fn files(language: Language, interface: &Interface) -> Files {
         Language::Go => go::files(interface),
         Language::Java => java::files(interface),
         Language::Kotlin => kotlin::files(interface),
-        Language::JavaScript => js::files(&Interface::without_blocks()),
+        Language::JavaScript => js::files(interface),
         Language::Ruby => ruby::files(interface),
         Language::C => c::files(interface),
         Language::Cpp => cpp::files(interface),

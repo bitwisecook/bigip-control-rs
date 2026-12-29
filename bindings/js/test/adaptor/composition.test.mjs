@@ -35,7 +35,7 @@ for (const [mode, api] of [["async", asyncApi], ["sync", syncApi]]) {
       try {
         const device = adaptor.device("east");
         const key = device.key("ltm/pool", POOL);
-        assert.equal((await device.load({ keys: [key] })).get(key).source, "tmsh");
+        assert.equal((await device.load({ keys: [key] })).observation(key).source, "tmsh");
       } finally {
         await adaptor.close();
       }
@@ -53,7 +53,7 @@ for (const [mode, api] of [["async", asyncApi], ["sync", syncApi]]) {
       const device = adaptor.device("east");
       const writer = outside.device("east");
       const key = device.key("ltm/pool", POOL);
-      const ratio = view => view.get(key).parts.get(WEB1).field("ratio").value.value;
+      const ratio = view => view.observation(key).parts.get(WEB1).field("ratio").value.value;
       const kept = () => device.loadKept({ keys: [key], maxAgeMilliseconds: 60_000 });
       const first = kept();
       assert.equal(first instanceof Promise, mode === "async");
