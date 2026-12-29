@@ -4,7 +4,8 @@
 // The profiles of an iRule: counters, connections, captured records and bytecode.
 
 import { offline } from "../adaptor/call.mjs";
-import { frozen, made, onlyLibrary } from "../internal.mjs";
+import { rangeError } from "../adaptor/errors.mjs";
+import { frozen, made, neededOf, onlyLibrary, optionsOf } from "../internal.mjs";
 import type { Disassembly, Replay } from "../protocol/index.mjs";
 
 const hex = (bytes: Uint8Array): string => Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
@@ -133,6 +134,80 @@ export interface ConnectionSample {
   readonly table: ConnectionTable;
 }
 
+/** The endpoint role on the connection's client or origin leg. */
+export type ConnectionEnd = "client" | "listener" | "translatedSource" | "origin";
+
+/** Match an IP address with an optional route domain, a positive port, or both. */
+export type EndpointMatch =
+  | { readonly ip: string; readonly routeDomain?: number; readonly port?: number }
+  | { readonly ip?: never; readonly routeDomain?: never; readonly port: number };
+
+/** A conjunction of endpoint selectors and a positive row budget. */
+export interface ConnectionLookup {
+  readonly endpoints: Readonly<Partial<Record<ConnectionEnd, EndpointMatch>>>;
+  readonly maxRows: number;
+}
+
+/** Host read-start time, retained to nanosecond precision. */
+export interface ConnectionReadTime {
+  readonly secondsSinceEpoch: number;
+  readonly nanoseconds: number;
+}
+
+/** A scoped connection-table observation from a physical member. */
+export interface ConnectionLookupSample {
+  readonly device: Readonly<DeviceIdentity>;
+  readonly query: ConnectionLookup;
+  readonly readStartedAt: ConnectionReadTime;
+  readonly connections: readonly ConnectionRow[];
+  readonly warning: string | null;
+}
+
+type WireEnd = "client" | "listener" | "translated_source" | "origin";
+
+type WireMatch =
+  | { readonly type: "port"; readonly port: number }
+  | { readonly type: "address"; readonly ip: string; readonly route_domain?: number | null }
+  | { readonly type: "socket"; readonly ip: string; readonly route_domain?: number | null; readonly port: number };
+
+interface WireLookup {
+  readonly endpoints: Readonly<Partial<Record<WireEnd, WireMatch>>>;
+  readonly max_rows: number;
+}
+
+const connectionEnds = ["client", "listener", "translatedSource", "origin"] as const;
+
+/** @internal */
+export function lookupInput(query: ConnectionLookup): WireLookup {
+  const { endpoints, maxRows } = neededOf(query, ["endpoints", "maxRows"]);
+  if (!Number.isSafeInteger(maxRows) || maxRows <= 0) throw rangeError("maxRows must be a positive safe integer");
+  const supplied = optionsOf(endpoints, connectionEnds);
+  const selectors: Partial<Record<WireEnd, WireMatch>> = {};
+  for (const role of connectionEnds) {
+    if (!Object.hasOwn(supplied, role)) continue;
+    const { ip, routeDomain, port } = optionsOf(supplied[role], ["ip", "routeDomain", "port"]);
+    if (port !== undefined && (!Number.isInteger(port) || port < 1 || port > 65_535)) {
+      throw rangeError("a connection selector port must be an integer from 1 to 65535");
+    }
+    if (routeDomain !== undefined && (!Number.isInteger(routeDomain) || routeDomain < 0 || routeDomain > 0xffff_ffff)) {
+      throw rangeError("routeDomain must be an unsigned 32-bit integer");
+    }
+    const key = role === "translatedSource" ? "translated_source" : role;
+    if (ip === undefined) {
+      if (port === undefined || routeDomain !== undefined) {
+        throw rangeError("select an IP address or port and use a route domain only with an IP address");
+      }
+      selectors[key] = { type: "port", port };
+    } else {
+      if (typeof ip !== "string" || ip.length === 0) throw rangeError("ip must be a numeric IP address");
+      const address = routeDomain === undefined ? { ip } : { ip, route_domain: routeDomain };
+      selectors[key] = port === undefined ? { type: "address", ...address } : { type: "socket", ...address, port };
+    }
+  }
+  if (Object.keys(selectors).length === 0) throw rangeError("a connection lookup needs at least one selector");
+  return { endpoints: selectors, max_rows: maxRows };
+}
+
 interface RawEndpoint { readonly ip: string; readonly route_domain: number | null; readonly port: number | null }
 
 interface RawLeg {
@@ -140,14 +215,24 @@ interface RawLeg {
   readonly packets_received: Count; readonly packets_sent: Count;
 }
 
+interface RawRow {
+  readonly client: RawEndpoint; readonly listener: RawEndpoint;
+  readonly appliance: RawEndpoint | null; readonly origin: RawEndpoint | null;
+  readonly client_leg: RawLeg; readonly origin_leg: RawLeg;
+  readonly ip_protocol: number | null; readonly idle_seconds: Count; readonly slot: string | null; readonly tmm: Count;
+}
+
 interface RawTable {
   readonly query: { readonly listener_port: number };
-  readonly connections: readonly {
-    readonly client: RawEndpoint; readonly listener: RawEndpoint;
-    readonly appliance: RawEndpoint | null; readonly origin: RawEndpoint | null;
-    readonly client_leg: RawLeg; readonly origin_leg: RawLeg;
-    readonly ip_protocol: number | null; readonly idle_seconds: Count; readonly slot: string | null; readonly tmm: Count;
-  }[];
+  readonly connections: readonly RawRow[];
+  readonly warning: string | null;
+}
+
+interface RawLookupSample {
+  readonly device: DeviceIdentity;
+  readonly query: WireLookup;
+  readonly read_started_at: { readonly secs_since_epoch: number; readonly nanos_since_epoch: number };
+  readonly connections: readonly RawRow[];
   readonly warning: string | null;
 }
 
@@ -159,22 +244,47 @@ const legCounters = (value: RawLeg): LegCounters => ({
   packetsReceived: optionalCounter(value.packets_received), packetsSent: optionalCounter(value.packets_sent),
 });
 
+const connectionRow = (row: RawRow): ConnectionRow => ({
+  client: endpoint(row.client), listener: endpoint(row.listener),
+  appliance: row.appliance === null ? null : endpoint(row.appliance),
+  origin: row.origin === null ? null : endpoint(row.origin),
+  clientLeg: legCounters(row.client_leg), originLeg: legCounters(row.origin_leg),
+  ipProtocol: row.ip_protocol, idleSeconds: optionalCounter(row.idle_seconds),
+  slot: row.slot, tmm: optionalCounter(row.tmm),
+});
+
 export const connectionSampleOf = (
   { device, table }: { device: DeviceIdentity; table: RawTable },
 ): ConnectionSample => frozen({
   device,
   table: {
     listenerPort: table.query.listener_port,
-    connections: table.connections.map(row => ({
-      client: endpoint(row.client), listener: endpoint(row.listener),
-      appliance: row.appliance === null ? null : endpoint(row.appliance),
-      origin: row.origin === null ? null : endpoint(row.origin),
-      clientLeg: legCounters(row.client_leg), originLeg: legCounters(row.origin_leg),
-      ipProtocol: row.ip_protocol, idleSeconds: optionalCounter(row.idle_seconds),
-      slot: row.slot, tmm: optionalCounter(row.tmm),
-    })),
+    connections: table.connections.map(connectionRow),
     warning: table.warning,
   },
+});
+
+const endpointMatch = (match: WireMatch): EndpointMatch => {
+  if (match.type === "port") return { port: match.port };
+  const address = match.route_domain == null ? { ip: match.ip } : { ip: match.ip, routeDomain: match.route_domain };
+  return match.type === "address" ? address : { ...address, port: match.port };
+};
+
+/** @internal */
+export const connectionLookupOf = (raw: RawLookupSample): ConnectionLookupSample => frozen({
+  device: raw.device,
+  query: {
+    endpoints: Object.fromEntries(Object.entries(raw.query.endpoints).map(([role, match]) => [
+      role === "translated_source" ? "translatedSource" : role, endpointMatch(match),
+    ])),
+    maxRows: raw.query.max_rows,
+  },
+  readStartedAt: {
+    secondsSinceEpoch: raw.read_started_at.secs_since_epoch,
+    nanoseconds: raw.read_started_at.nanos_since_epoch,
+  },
+  connections: raw.connections.map(connectionRow),
+  warning: raw.warning,
 });
 
 /** Captured profiler records, and the virtual server, iRule and event to select from them. */

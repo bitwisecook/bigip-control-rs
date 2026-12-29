@@ -4,7 +4,7 @@ import {
   ArchiveDriver, ChainSecretResolver, Connection, DotEnvSecretResolver, Endpoint, EnvSecretResolver, Estate, EstateFixture,
   Exchange, MonitorPolicy, RestDriver, SecretAgent, BigipError, SecretMap, SecretToken, TmshDriver,
   estateSecrets, planRelease,
-  type DesiredManifest, type Ingress, type Key, type ReleasePlan, type SecretLookup, type SecretResolver,
+  type ConnectionLookup, type ConnectionLookupSample, type DesiredManifest, type Ingress, type Key, type ReleasePlan, type SecretLookup, type SecretResolver,
   type SecretResolverFunction, type TmshCommand, type TmshOutput, type TmshWriter, type Transaction,
 } from "bigip-control";
 import { RestDriver as SyncRestDriver, TmshDriver as SyncTmshDriver } from "bigip-control/sync";
@@ -79,6 +79,14 @@ export function changeWithoutPromises(): string {
 void (() => new SyncRestDriver(https).sampleConnections(443, settings));
 // @ts-expect-error: a sync read takes no signal.
 void (() => new SyncRestDriver(https).sampleConnections(443, { signal: AbortSignal.timeout(1) }));
+
+const flow: ConnectionLookup = { endpoints: { translatedSource: { ip: "192.0.2.5", routeDomain: 0 }, origin: { port: 8443 } }, maxRows: 25 };
+export const pendingFlow = (signal: AbortSignal): Promise<ConnectionLookupSample> => rest.lookupConnections(flow, { signal });
+export const scopedBytes = (): bigint | null => new SyncRestDriver(https).lookupConnections(flow).connections[0].clientLeg.bytesReceived;
+// @ts-expect-error: a route domain requires an IP address.
+void (() => rest.lookupConnections({ endpoints: { client: { routeDomain: 7 } }, maxRows: 25 }));
+// @ts-expect-error: the sync lookup takes no signal.
+void (() => new SyncRestDriver(https).lookupConnections(flow, { signal: AbortSignal.timeout(1) }));
 
 const custom = new RestDriver(Connection.exchange(new Exchange(({ method, target, headers, body }) =>
   fetch(new URL(target, "https://bigip"), { method, headers: { ...headers, authorization: "fixture" }, body }))));

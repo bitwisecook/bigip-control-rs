@@ -19,8 +19,8 @@ import { WriterSteps, tmshQuery } from "../driver/tmsh.mjs";
 import type { TmshCommand, TmshMode, TmshOutput, TmshQuery, WriterOptions } from "../driver/tmsh.mjs";
 import { frozen, made, onlyLibrary } from "../internal.mjs";
 import type { ObjectPath } from "../model/index.mjs";
-import { connectionSampleOf, timingSampleOf } from "../profile/profile.mjs";
-import type { ConnectionSample, TimingSample } from "../profile/profile.mjs";
+import { connectionLookupOf, connectionSampleOf, lookupInput, timingSampleOf } from "../profile/profile.mjs";
+import type { ConnectionLookup, ConnectionLookupSample, ConnectionSample, TimingSample } from "../profile/profile.mjs";
 import type { FoundSecret, SecretLookup } from "../secret/index.mjs";
 import { Connection as AnyConnection } from "../transport/connection.mjs";
 import type { RestAnswer, RestRequest } from "../transport/exchange.mjs";
@@ -117,6 +117,14 @@ export class RestDriver extends ConnectedDriver {
   /** Read the two legs of each connection to a listener port, from 0 to 65535. */
   sampleConnections(listenerPort: number, options?: SyncDriverOptions): ConnectionSample {
     return raw(this, "connection_sample", { listener_port: portOf(listenerPort) }, options, connectionSampleOf);
+  }
+
+  /**
+   * Read a bounded live connection table across both legs. Every row must match each selector.
+   * An out-of-scope reply throws `IntegrityError`.
+   */
+  lookupConnections(query: ConnectionLookup, options?: SyncDriverOptions): ConnectionLookupSample {
+    return raw(this, "connection_lookup", lookupInput(query), options, connectionLookupOf);
   }
 
   /** Read the path of each application of the Declarative API. */
