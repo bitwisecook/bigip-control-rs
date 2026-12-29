@@ -29,6 +29,7 @@ mod source;
 mod statistics;
 mod transaction;
 mod value;
+mod tls;
 mod view;
 
 /// The version of the interface between the package and this module, which

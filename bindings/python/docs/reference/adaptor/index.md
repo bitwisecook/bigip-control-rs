@@ -202,3 +202,24 @@ for unmatched rows and refused fields. A sample with unknown timing or
 counter epoch gives `None` for those properties. Include a
 `TmctlDriver` over a shell connection alongside REST or tmsh to allow tmctl
 in the ordered selection.
+
+## Read configured certificate expiry
+
+Load the certificate file kind, then project its expiry inventory in memory.
+The same function accepts views from the synchronous or asynchronous adaptor.
+
+```python
+from bigip_control.model.sys import FileSslCert
+from bigip_control.tls import certificate_expiry_inventory
+
+view = device.load(FileSslCert, whole=True, partial=True)
+inventory = certificate_expiry_inventory(view)
+for row in inventory.files:
+    print(row.key.name, row.expires_unix_ns, row.unavailable)
+```
+
+The report keeps authority, optional observation time, coverage, and any source
+refusal. Check `complete` before interpreting an empty report as absence.
+A configured file may have no usable expiry even when the kind was read in full.
+Timestamps are signed Unix nanoseconds. The projection uses file-level
+metadata, including any expiry reported for a bundle.

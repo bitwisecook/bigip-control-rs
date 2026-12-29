@@ -5654,6 +5654,12 @@ source = "bindings/cpp/bigip/tls.hpp"
 fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
 manual = "bindings/cpp/docs/index.md#read-configured-certificate-expiry"
 
+[parity_contract.bindings.python]
+symbol = "bigip_control.tls.certificate_expiry_inventory"
+source = "bindings/python/python/bigip_control/tls.py"
+fixture = "bindings/python/tests/adaptor/test_certificate_expiry.py"
+manual = "bindings/python/docs/reference/adaptor/index.md#read-configured-certificate-expiry"
+
 [[parity_contract]]
 id = "execution.preview"
 layer = "Execution"

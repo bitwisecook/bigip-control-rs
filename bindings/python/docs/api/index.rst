@@ -673,6 +673,26 @@ before and after the read, and returns the identity in the sample.
    bigip_control.profile.replay
    bigip_control.profile.disassemble
 
+Configured certificate expiry
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Load the certificate file kind, then use
+:func:`bigip_control.tls.certificate_expiry_inventory` to project file-level
+expiry from the view. This applies to both synchronous and asynchronous loads.
+The report separates an inventory refusal from unavailable expiry on one file.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.tls.certificate_expiry_inventory
+   bigip_control.tls.CertificateExpiryInventory
+   bigip_control.tls.CertificateFileExpiry
+   bigip_control.tls.ExpiryUnavailable
+   bigip_control.tls.ExpiryState
+   bigip_control.tls.UnreadReason
+   bigip_control.tls.InventoryRefusal
+
 Connection table
 ~~~~~~~~~~~~~~~~
 
