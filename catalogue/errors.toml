@@ -1125,6 +1125,30 @@ facts = { class = "internal", advice = "operator-action", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.inventory.authority"
+facts = { class = "integrity", advice = "operator-action", template = "an inventory record belongs to a different configuration authority" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.inventory.continuation"
+facts = { class = "stale", advice = "refresh", template = "the continuation belongs to another inventory scan" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.inventory.duplicate"
+facts = { class = "integrity", advice = "operator-action", template = "the observation contains conflicting records for one inventory key" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.inventory.scope"
+facts = { class = "invalid", advice = "never", template = "inventory requires a concrete kind and an exact partition name if supplied" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.journal.allocations"
 facts = { class = "unsupported", advice = "never", template = "" }
 
