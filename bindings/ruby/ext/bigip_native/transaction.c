@@ -153,22 +153,28 @@ transaction_converge(VALUE self, VALUE key, VALUE desired, VALUE managed)
     return self;
 }
 
-static VALUE
-transaction_secret(VALUE self, VALUE key, VALUE path, VALUE token)
+bigip_secret_token
+arena_secret_token(arena *memory, VALUE token)
 {
-    handle *tx = TRANSACTION(self);
     if (!rb_obj_is_kind_of(token, cSecretToken)) {
-        rb_raise(rb_eTypeError, "a secret field takes a BigIP::SecretToken, not %s", rb_obj_classname(token));
+        rb_raise(rb_eTypeError, "expected a BigIP::SecretToken, not %s", rb_obj_classname(token));
     }
-    arena *memory;
-    VALUE holder = arena_new(&memory);
-    size_t count = 0;
-    const char *const *names = arena_path(memory, path, &count);
-    bigip_secret_token place = {
+    return (bigip_secret_token) {
         arena_text(memory, rb_funcall(token, rb_intern("secret"), 0), "the secret"),
         arena_optional_text(memory, rb_funcall(token, rb_intern("source"), 0), "the source"),
         arena_optional_text(memory, rb_funcall(token, rb_intern("version"), 0), "the version"),
     };
+}
+
+static VALUE
+transaction_secret(VALUE self, VALUE key, VALUE path, VALUE token)
+{
+    handle *tx = TRANSACTION(self);
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    size_t count = 0;
+    const char *const *names = arena_path(memory, path, &count);
+    bigip_secret_token place = arena_secret_token(memory, token);
     bigip_error *error = NULL;
     edited(bigip_transaction_secret(tx->pointer, key_of(key), names, count, &place, &error), &error, tx->adaptor);
     RB_GC_GUARD(holder);

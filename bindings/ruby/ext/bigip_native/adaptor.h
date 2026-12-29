@@ -78,7 +78,8 @@ enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_OUTCOME, OP_RUN_STOP, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
     OP_ADOPT, OP_STATISTICS, OP_IDENTITY, OP_ACCESS, OP_INVOKE, OP_FAST_RENDER, OP_COMPARE,
-    OP_TEMPORARY_FILES, OP_INVOKE_DRIVERS
+    OP_TEMPORARY_FILES, OP_INVOKE_DRIVERS, OP_ONBOARDING_EXTENSION, OP_ONBOARDING_PREVIEW,
+    OP_ONBOARDING_CHANGES, OP_ONBOARDING_TASK
 };
 
 typedef struct {
@@ -218,6 +219,13 @@ void define_run_methods(void);
 
 /* as3.c */
 void define_as3_methods(void);
+
+/* The parts that onboarding.c shares. */
+bigip_secret_token arena_secret_token(arena *memory, VALUE token);
+VALUE owned_json(char *json);
+
+/* onboarding.c */
+void define_onboarding_methods(void);
 
 /* fixture.c */
 void define_fixture_methods(void);

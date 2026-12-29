@@ -20,15 +20,20 @@ proc ::adaptor_test::as3_reply {replies request} {
     return [dict create status $status headers {Content-Type application/json} body $body]
 }
 
-proc ::adaptor_test::an_as3_comparison_shows_the_objects {root} {
-    set folder [file join $root fixtures as3-deployment]
+# A driver that answers from a file of replies.
+proc ::adaptor_test::replies_driver {path} {
     set replies [dict create]
-    foreach line [split [string trim [read_text [file join $folder replies.tsv]]] \n] {
+    foreach line [split [string trim [read_text $path]] \n] {
         lassign [split $line \t] method path status body
         dict set replies [list $method $path] [list $status $body]
     }
+    return [exchange_driver [list ::adaptor_test::as3_reply $replies]]
+}
+
+proc ::adaptor_test::an_as3_comparison_shows_the_objects {root} {
+    set folder [file join $root fixtures as3-deployment]
     set adaptor [::bigip::Adaptor open \
-        [dict create east-a [exchange_driver [list ::adaptor_test::as3_reply $replies]]]]
+        [dict create east-a [replies_driver [file join $folder replies.tsv]]]]
     try {
         set device [$adaptor device east-a]
         set declaration [read_text [file join $folder declaration.json]]

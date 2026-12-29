@@ -1,0 +1,10 @@
+{
+  "class": "Device",
+  "schemaVersion": "1.9.0",
+  "async": true,
+  "Common": {
+    "class": "Tenant",
+    "internal": {"class": "VLAN", "tag": 10, "mtu": 9000},
+    "license": {"class": "License", "regKey": "fixture-document-value"}
+  }
+}

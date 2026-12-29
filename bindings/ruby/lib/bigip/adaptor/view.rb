@@ -30,6 +30,20 @@ module BigIP
       new(name.freeze, state, value, typed && typed.fetch("type").to_sym)
     end
 
+    # The field of a report, where a JSON value has the type.
+    def self.from_report(name, field) # :nodoc:
+      state = field.fetch("state").to_sym
+      value = field["value"]
+      value = JSON.generate(value) if state == :opaque && !value.is_a?(String)
+      type = case value
+             when Integer then :integer
+             when true, false then :flag
+             when Array then :list
+             when String then :text
+             end
+      new(name, state, AdaptorNative.deep_freeze(value), state == :known ? type : nil)
+    end
+
     def self.projected_value(typed)
       value = typed.fetch("value")
       case typed.fetch("type")

@@ -94,7 +94,8 @@ typedef enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_PREPARE, OP_COMMIT, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_STOP, OP_RUN_OUTCOME, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
     OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS,
-    OP_FAST_RENDER, OP_COMPARE, OP_TEMPORARY_FILES, OP_BASH_CAPABILITIES
+    OP_FAST_RENDER, OP_COMPARE, OP_TEMPORARY_FILES, OP_BASH_CAPABILITIES,
+    OP_ONBOARDING_EXTENSION, OP_ONBOARDING_PREVIEW, OP_ONBOARDING_CHANGES, OP_ONBOARDING_TASK
 } Operation;
 
 typedef struct {
@@ -245,6 +246,10 @@ int cmd_fast_retirement(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 int cmd_compare(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_tenant_reviews(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_temporary_files(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+
+/* Declarative Onboarding, in onboarding.c. */
+int cmd_onboarding_read(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_onboarding(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 
 /* Transactions and prepared transactions, in transaction.c. */
 int cmd_set_owner(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);

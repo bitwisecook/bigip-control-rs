@@ -25,11 +25,17 @@ func as3Fixture(t *testing.T, name string) []byte {
 	return text
 }
 
-// as3Device answers from the lines of replies.tsv: the method, the path, the
-// status and the body.
 func as3Device(t *testing.T) *native.Device {
+	t.Helper()
+	return deviceOfReplies(t, as3Fixture(t, "replies.tsv"))
+}
+
+// deviceOfReplies answers from lines with the method, the path, the status and
+// the body.
+func deviceOfReplies(t *testing.T, lines []byte) *native.Device {
+	t.Helper()
 	replies := map[string]*transport.Response{}
-	for line := range strings.Lines(string(as3Fixture(t, "replies.tsv"))) {
+	for line := range strings.Lines(string(lines)) {
 		part := strings.SplitN(strings.TrimSpace(line), "\t", 4)
 		status, err := strconv.Atoi(part[2])
 		if err != nil {

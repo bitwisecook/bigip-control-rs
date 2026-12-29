@@ -23,6 +23,7 @@ mod logout;
 mod node;
 mod objects;
 mod observation;
+mod onboarding;
 mod preview;
 mod run;
 mod secret;

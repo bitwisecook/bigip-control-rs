@@ -492,12 +492,86 @@ impl AsyncDevice {
             .map(|tx| AsyncTransaction(shared(tx)))
     }
 
+    /// Reads the extension and its schema range.
+    fn onboarding_extension<'py>(
+        &self,
+        py: Python<'py>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let device = self.0.clone();
+        if device.place() == blocking::Place::Caller {
+            let report = core(py, device.onboarding_extension(&Call::new()))?;
+            return ready(py, crate::onboarding::extension(py, report)?);
+        }
+        spawn(
+            py,
+            move |call| device.onboarding_extension(call),
+            crate::onboarding::extension,
+        )
+    }
+
+    /// Reads the scope of a deployment. It changes nothing.
+    fn onboarding_preview<'py>(
+        &self,
+        py: Python<'py>,
+        document: &Bound<'_, PyAny>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let document = crate::onboarding::document(py, document)?;
+        let device = self.0.clone();
+        if device.place() == blocking::Place::Caller {
+            let report = core(py, device.onboarding_preview(&Call::new(), &document))?;
+            return ready(py, crate::onboarding::preview(py, report)?);
+        }
+        spawn(
+            py,
+            move |call| device.onboarding_preview(call, &document),
+            crate::onboarding::preview,
+        )
+    }
+
+    /// Compares the native fields that a document sets with the device.
+    fn onboarding_changes<'py>(
+        &self,
+        py: Python<'py>,
+        document: &Bound<'_, PyAny>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let document = crate::onboarding::document(py, document)?;
+        let device = self.0.clone();
+        if device.place() == blocking::Place::Caller {
+            let report = core(py, device.onboarding_changes(&Call::new(), &document))?;
+            return ready(py, crate::onboarding::changes(py, report)?);
+        }
+        spawn(
+            py,
+            move |call| device.onboarding_changes(call, &document),
+            crate::onboarding::changes,
+        )
+    }
+
+    /// Reads one task. It starts no task.
+    fn onboarding_task<'py>(
+        &self,
+        py: Python<'py>,
+        id: &str,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let id = crate::onboarding::task_id(py, id)?;
+        let device = self.0.clone();
+        if device.place() == blocking::Place::Caller {
+            let report = core(py, device.onboarding_task(&Call::new(), &id))?;
+            return ready(py, crate::onboarding::task(py, report)?);
+        }
+        spawn(
+            py,
+            move |call| device.onboarding_task(call, &id),
+            crate::onboarding::task,
+        )
+    }
+
     /// Plans Declarative Onboarding from reviewed JSON and a versioned token. No I/O.
     #[pyo3(signature = (reviewed, document, request_id = None))]
     fn onboarding(
         &self,
         py: Python<'_>,
-        reviewed: &str,
+        reviewed: &Bound<'_, PyAny>,
         document: &Bound<'_, PyAny>,
         request_id: Option<&str>,
     ) -> PyResult<AsyncTransaction> {

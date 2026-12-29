@@ -744,6 +744,7 @@ bigip_adaptor_init(void)
     define_transaction_methods();
     define_run_methods();
     define_as3_methods();
+    define_onboarding_methods();
     define_fixture_methods();
     define_catalogue_methods();
     define_error_methods();

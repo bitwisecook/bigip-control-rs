@@ -100,6 +100,18 @@ wait_body(void *data)
     case OP_TEMPORARY_FILES:
         self->result = bigip_run_temporary_files(self->a, call, (bigip_temporary_files **) &self->out, &self->error);
         break;
+    case OP_ONBOARDING_EXTENSION:
+        self->result = bigip_device_onboarding_extension(self->a, call, (char **) &self->out, &self->error);
+        break;
+    case OP_ONBOARDING_PREVIEW:
+        self->result = bigip_device_onboarding_preview(self->a, self->b, call, (char **) &self->out, &self->error);
+        break;
+    case OP_ONBOARDING_CHANGES:
+        self->result = bigip_device_onboarding_changes(self->a, self->b, call, (char **) &self->out, &self->error);
+        break;
+    case OP_ONBOARDING_TASK:
+        self->result = bigip_device_onboarding_task(self->a, self->b, call, (char **) &self->out, &self->error);
+        break;
     case OP_INVOKE_DRIVERS:
         self->result = bigip_drivers_invoke(self->a, self->b, self->subject, call, (char **) &self->out, &self->error);
         break;
@@ -120,6 +132,7 @@ free_output(int op, void *out)
     case OP_OPEN: bigip_adaptor_free(out); break;
     case OP_LOAD: bigip_view_free(out); break;
     case OP_STATISTICS: case OP_IDENTITY: case OP_ACCESS: case OP_INVOKE: case OP_INVOKE_DRIVERS:
+    case OP_ONBOARDING_EXTENSION: case OP_ONBOARDING_PREVIEW: case OP_ONBOARDING_CHANGES: case OP_ONBOARDING_TASK:
         bigip_text_free(out); break;
     case OP_QUALIFY: bigip_preview_free(out); break;
     case OP_SUBMIT: case OP_ADAPTOR_RUN: bigip_run_free(out); break;
