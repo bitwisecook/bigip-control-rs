@@ -1,11 +1,14 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-import { native, unwrap } from "../adaptor/call.mjs";
+import { block, native, unwrap, wait } from "../adaptor/call.mjs";
+import type { Start } from "../adaptor/call.mjs";
+import type { SyncOptions, WaitOptions } from "../adaptor/run.mjs";
 import { keyOf, keyTexts } from "../adaptor/key.mjs";
 import type { Key } from "../adaptor/key.mjs";
 import type {
-  InventoryCapture, InventoryCursorHandle, InventoryLinkReason, InventoryScanHandle, InventorySnapshotHandle,
+  InventoryCapture, InventoryCursorHandle, InventoryLinkReason, InventoryScanHandle, InventoryScopeTexts,
+  InventorySetHandle, InventorySnapshotHandle,
 } from "../adaptor/host.mjs";
 import { rangeError } from "../adaptor/errors.mjs";
 import { copiedObservation, viewOf } from "../adaptor/view.mjs";
@@ -173,6 +176,54 @@ export class InventorySnapshot {
   /** Index one local query over the snapshot. */
   scan({ kind, partition, fields }: InventoryQuery): InventoryScan {
     return scanOf(unwrap(native().inventoryScan(this.#handle, kind, partition ?? null, fields ?? null)));
+  }
+
+  close(): void { native().close(this.#handle); }
+  [Symbol.dispose](): void { this.close(); }
+}
+
+/** One kind and partition from the set's original collection plan. */
+export type InventoryScope = Pick<InventoryRequest, "kind" | "partition">;
+
+function scopeTexts({ kind, partition }: InventoryScope): InventoryScopeTexts {
+  return [kind, partition];
+}
+
+export let inventorySetOf: (handle: InventorySetHandle) => InventorySet;
+export let syncInventorySetOf: (handle: InventorySetHandle) => InventorySet<SyncOptions, void>;
+
+/** Retained REST collections for one verified member. Readers can keep earlier snapshots across refreshes. */
+export class InventorySet<Options = WaitOptions, RefreshResult = Promise<void>> {
+  readonly #handle: InventorySetHandle;
+  readonly #performRefresh: (options: Options | undefined, start: Start<void>) => RefreshResult;
+
+  static {
+    inventorySetOf = handle => new InventorySet(handle, (options, start) => wait(options, start, () => undefined));
+    syncInventorySetOf = handle => new InventorySet(handle, (options, start) => block(options, start, () => undefined));
+  }
+
+  private constructor(
+    handle: InventorySetHandle, performRefresh: (options: Options | undefined, start: Start<void>) => RefreshResult,
+  ) {
+    this.#handle = handle;
+    this.#performRefresh = performRefresh;
+  }
+
+  /** Refresh selected collections as one revision. Failure or cancellation preserves the prior revision. */
+  refresh(scopes: readonly InventoryScope[], options?: Options): RefreshResult {
+    const captures = scopes.map(scopeTexts);
+    return this.#performRefresh(options, (sync, call) => native().inventoryRefresh(sync, call, this.#handle, captures));
+  }
+
+  /** Pin the current revision for local queries. */
+  snapshot(): InventorySnapshot {
+    return inventorySnapshotOf(unwrap(native().inventoryCurrent(this.#handle)));
+  }
+
+  /** Copy one retained projection and its capture time without contacting the source. */
+  projection(scope: InventoryScope): RestInventory {
+    const { observations, ...info } = unwrap(native().inventoryProjection(this.#handle, scopeTexts(scope)));
+    return Object.freeze({ ...info, observations: Object.freeze(observations.map(copiedObservation)) });
   }
 
   close(): void { native().close(this.#handle); }

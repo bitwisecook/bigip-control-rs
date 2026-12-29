@@ -759,6 +759,46 @@ A null continuation means the observed rows are exhausted. Read
 Projected REST captures leave coverage unproved. The sync entry exposes the same
 snapshot and scan types and acquires the snapshot without a Promise.
 
+### Refresh selected inventory collections
+
+Keep an inventory set when audit events or another caller identify which
+collections changed. Capture the initial plan once, then refresh by kind and
+partition. The set reuses the original connection, field selection and row
+budget.
+
+```javascript
+const pools = { kind: "ltm/pool", partition: "Common" };
+const listeners = { kind: "ltm/virtual", partition: "Common" };
+const set = await driver.inventorySet([
+  { authority: "site", ...pools, fields: ["description"] },
+  { authority: "site", ...listeners, fields: ["default-pool"] },
+], { signal });
+try {
+  const before = set.snapshot();
+  try {
+    await set.refresh([pools], { signal });
+    const after = set.snapshot();
+    try {
+      console.log(after.view().size, set.projection(listeners).readAtMilliseconds);
+    } finally {
+      after.close();
+    }
+  } finally {
+    before.close();
+  }
+} finally {
+  set.close();
+}
+```
+
+A batch advances the revision only after every selected collection succeeds.
+Duplicate scopes are read once, and an empty batch makes no device request.
+Failed or cancelled refreshes preserve the previous revision. Wait for refresh
+to settle before opening a new snapshot or projection. A snapshot already in
+use retains its original observations, and a copied projection retains its
+capture time. The sync entry takes `{ timeout }` in milliseconds in place of
+`{ signal }` and returns directly. Both entries use the Node-API extension.
+
 ### Compose drivers and choose read freshness
 
 Give the adaptor one driver tree per authority. Use

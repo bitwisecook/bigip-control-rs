@@ -20,6 +20,12 @@ also runs as TypeScript. `load()` and `loadKept()` return `Promise<View>` from
 the main entry and `View` from the sync entry. In both entries, a kept load
 requires `maxAgeMilliseconds`.
 
+The [scoped inventory refresh guide](README.md#refresh-selected-inventory-collections)
+uses the same `InventoryScope`, `InventorySnapshot` and `RestInventory` types in
+both entries. The main entry's `InventorySet.refresh` returns `Promise<void>`
+and accepts an `AbortSignal`. The sync entry returns `void` and accepts a
+timeout in milliseconds.
+
 ## Getting Started
 
 [Run the same Node.js exercises](docs/getting-started.md) to inspect an archive

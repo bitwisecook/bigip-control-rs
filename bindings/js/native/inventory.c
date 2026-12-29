@@ -165,3 +165,91 @@ static napi_value inventory_page(napi_env env, napi_callback_info info) {
     napi_set_element(env, value, 1, cursor);
     return pair(env, NULL, value);
 }
+
+static napi_value inventory_set(napi_env env, napi_callback_info info) {
+    return invoke_over(env, info, OP_INVENTORY_SET);
+}
+
+static bool inventory_scope(napi_env env, napi_value tuple, arena *texts, bigip_inventory_scope *scope) {
+    napi_value kind, partition;
+    return element(env, tuple, 0, &kind) && element(env, tuple, 1, &partition) &&
+        (scope->kind = text_arg(env, kind, texts)) != NULL &&
+        (scope->partition = text_arg(env, partition, texts)) != NULL;
+}
+
+static napi_value inventory_refresh(napi_env env, napi_callback_info info) {
+    ARGS(4)
+    bool sync;
+    wait_call *call;
+    uint32_t length;
+    if (!form_of(env, args, &sync, &call)) return NULL;
+    if (napi_get_array_length(env, args[3], &length) != napi_ok) {
+        napi_throw_type_error(env, NULL, "expected inventory scopes");
+        return NULL;
+    }
+    job *self = new_job(env, OP_INVENTORY_REFRESH, args[2], H_INVENTORY_SET);
+    if (self == NULL) return NULL;
+    self->call = wait_call_retain(call);
+    self->inventory_count = length;
+    if (length != 0) {
+        self->inventory_scopes = keep(&self->texts, calloc(length, sizeof *self->inventory_scopes));
+        if (self->inventory_scopes == NULL) {
+            job_free(env, self);
+            napi_throw_error(env, NULL, "there is not sufficient memory");
+            return NULL;
+        }
+    }
+    for (uint32_t i = 0; i < length; ++i) {
+        napi_value tuple;
+        if (!element(env, args[3], i, &tuple) ||
+            !inventory_scope(env, tuple, &self->texts, &self->inventory_scopes[i])) {
+            job_free(env, self);
+            return NULL;
+        }
+    }
+    return run_job(env, self, sync);
+}
+
+static napi_value inventory_current(napi_env env, napi_callback_info info) {
+    ARGS(1)
+    handle *self = handle_of(env, args[0], H_INVENTORY_SET);
+    if (self == NULL) return NULL;
+    bigip_inventory_snapshot *snapshot = NULL;
+    bigip_error *error = NULL;
+    if (bigip_inventory_set_snapshot(self->ptr, NULL, &snapshot, &error) != BIGIP_SUCCEEDED) return failed(env, error);
+    return pair(env, NULL, wrap(env, H_INVENTORY_SNAPSHOT, snapshot));
+}
+
+static napi_value inventory_projection(napi_env env, napi_callback_info info) {
+    ARGS(2)
+    handle *self = handle_of(env, args[0], H_INVENTORY_SET);
+    if (self == NULL) return NULL;
+    arena texts = {0};
+    bigip_inventory_scope scope;
+    bigip_rest_inventory *projection = NULL;
+    bigip_error *error = NULL;
+    if (!inventory_scope(env, args[1], &texts, &scope)) {
+        arena_free(&texts);
+        return NULL;
+    }
+    const bigip_result result = bigip_inventory_set_projection(self->ptr, &scope, &projection, &error);
+    arena_free(&texts);
+    if (result != BIGIP_SUCCEEDED) return failed(env, error);
+
+    napi_value value, time, rows;
+    napi_create_object(env, &value);
+    set_text(env, value, "authority", bigip_rest_inventory_authority(projection));
+    set_text(env, value, "member", bigip_rest_inventory_member(projection));
+    set_text(env, value, "version", bigip_rest_inventory_version(projection));
+    set_text(env, value, "build", bigip_rest_inventory_build(projection));
+    napi_create_double(env, (double)bigip_rest_inventory_read_at_ms(projection), &time);
+    napi_set_named_property(env, value, "readAtMilliseconds", time);
+    const size_t count_rows = bigip_rest_inventory_count(projection);
+    napi_create_array_with_length(env, count_rows, &rows);
+    for (size_t i = 0; i < count_rows; ++i) {
+        napi_set_element(env, rows, (uint32_t)i, observation_value(env, bigip_rest_inventory_at(projection, i)));
+    }
+    napi_set_named_property(env, value, "observations", rows);
+    bigip_rest_inventory_free(projection);
+    return pair(env, NULL, value);
+}

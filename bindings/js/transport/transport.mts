@@ -4,12 +4,12 @@
 // The drivers over a connection. RestDriver and TmshDriver also have the raw operations, which need no adaptor.
 
 import { wait } from "../adaptor/call.mjs";
-import { overInventory, SETTINGS, waitDriver } from "../adaptor/drivers.mjs";
+import { overInventory, overInventorySet, SETTINGS, waitDriver } from "../adaptor/drivers.mjs";
 import type { DriverSettings } from "../adaptor/drivers.mjs";
 import { rangeError } from "../adaptor/errors.mjs";
 import type { DriverOptions } from "../adaptor/run.mjs";
-import { inventoryCaptures, inventoryOf, inventorySelection, inventorySnapshotOf } from "../driver/inventory.mjs";
-import type { InventoryRequest, InventorySnapshot, RestInventory } from "../driver/inventory.mjs";
+import { inventoryCaptures, inventoryOf, inventorySelection, inventorySnapshotOf, inventorySetOf } from "../driver/inventory.mjs";
+import type { InventoryRequest, InventorySet, InventorySnapshot, RestInventory } from "../driver/inventory.mjs";
 import { applicationsOf, checkOf, declaredPath, readOf } from "../driver/declared.mjs";
 import type {
   DeclaredApplicationRead, DeclaredApplications, DeclaredCheck, DeclaredPlan,
@@ -98,7 +98,12 @@ export class RestDriver extends ConnectedDriver {
     return waitDriver(this, "connection_sample", { listener_port: portOf(listenerPort) }, options, connectionSampleOf);
   }
 
-  /** Capture related collections in one cancellable native wait. */
+  /** Capture a retained inventory set in one cancellable native wait. */
+  async inventorySet(requests: readonly InventoryRequest[], options?: DriverOptions): Promise<InventorySet> {
+    return wait(options, overInventorySet(this, inventoryCaptures(requests), options), inventorySetOf, SETTINGS);
+  }
+
+  /** Capture immutable projected inventory for a single revision. */
   async inventorySnapshot(requests: readonly InventoryRequest[], options?: DriverOptions): Promise<InventorySnapshot> {
     return wait(options, overInventory(this, inventoryCaptures(requests), options), inventorySnapshotOf, SETTINGS);
   }

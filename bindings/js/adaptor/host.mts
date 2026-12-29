@@ -24,12 +24,14 @@ export type PreparedHandle = Handle<"prepared">;
 export type RunHandle = Handle<"run">;
 export type SlotHandle = Handle<"slot">;
 export type ViewHandle = Handle<"view">;
+export type InventorySetHandle = Handle<"inventory-set">;
 export type InventorySnapshotHandle = Handle<"inventory-snapshot">;
 export type InventoryScanHandle = Handle<"inventory-scan">;
 export type InventoryCursorHandle = Handle<"inventory-cursor">;
 
 export type InventoryCapture = readonly [authority: string, kind: string, partition: string,
   fields: readonly string[], pageSize: number, maxRows: number];
+export type InventoryScopeTexts = readonly [kind: string, partition: string];
 export interface InventoryInfo {
   readonly authority: string;
   readonly member: string;
@@ -184,6 +186,12 @@ export interface Native {
   driverInvoke: Io<[driver: RawLeafDriver, ...DriverSettingsRaw], string>;
   inventorySnapshot: Io<[driver: RawLeafDriver, resolver: HostFunction | null, credentials: HostFunction | null,
     requests: readonly InventoryCapture[]], InventorySnapshotHandle>;
+  inventorySet: Io<[driver: RawLeafDriver, resolver: HostFunction | null, credentials: HostFunction | null,
+    requests: readonly InventoryCapture[]], InventorySetHandle>;
+  inventoryRefresh: Io<[handle: InventorySetHandle, scopes: readonly InventoryScopeTexts[]], void>;
+  inventoryCurrent(handle: InventorySetHandle): Result<InventorySnapshotHandle>;
+  inventoryProjection(handle: InventorySetHandle, scope: InventoryScopeTexts):
+    Result<InventoryInfo & { readonly observations: readonly RawObject[] }>;
   inventoryInfo(handle: InventorySnapshotHandle): InventoryInfo;
   inventoryView(handle: InventorySnapshotHandle): RawView;
   inventoryLink(handle: InventorySnapshotHandle, key: KeyTexts, field: string): Result<RawInventoryLink>;
@@ -247,7 +255,8 @@ export interface Native {
   outcomeAcceptIrreversible(outcome: OutcomeHandle): void;
   outcomeForbidIrreversible(outcome: OutcomeHandle): void;
   outcomeAcceptOrdered(outcome: OutcomeHandle): void;
-  close(handle: AdaptorHandle | DraftHandle | PreparedHandle | InventorySnapshotHandle | InventoryScanHandle | InventoryCursorHandle): void;
+  close(handle: AdaptorHandle | DraftHandle | PreparedHandle | InventorySetHandle | InventorySnapshotHandle |
+    InventoryScanHandle | InventoryCursorHandle): void;
   slotAnswer(slot: SlotHandle, status?: number, headers?: readonly string[], body?: Uint8Array): boolean;
   slotSecret(slot: SlotHandle, secret: Uint8Array | null): void;
   /** Fails the slot, and gives the number of the call that it serves. */

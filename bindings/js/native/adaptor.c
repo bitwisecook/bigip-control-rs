@@ -137,7 +137,7 @@ static napi_value invoke_over(napi_env env, napi_callback_info info, int op) {
         job_free(env, self);
         return error != NULL ? failed(env, error) : NULL;
     }
-    if (op == OP_INVENTORY_SNAPSHOT) {
+    if (op == OP_INVENTORY_SNAPSHOT || op == OP_INVENTORY_SET) {
         if (inventory_requests(env, args[5], self)) return run_job(env, self, sync);
         job_free(env, self);
         return NULL;

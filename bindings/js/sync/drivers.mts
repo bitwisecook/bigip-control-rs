@@ -4,13 +4,13 @@
 // The connection and the drivers of the sync entry. Their raw operations wait, and take only sync functions.
 
 import { block, blockSteps } from "../adaptor/call.mjs";
-import { blockDriver, overInventory, SETTINGS } from "../adaptor/drivers.mjs";
+import { blockDriver, overInventory, overInventorySet, SETTINGS } from "../adaptor/drivers.mjs";
 import type { Credential, DriverSettings } from "../adaptor/drivers.mjs";
 import type { DriverTree } from "../driver/composition.mjs";
 import type { FixtureAnswer } from "../adaptor/fixture.mjs";
 import type { SyncOptions } from "../adaptor/run.mjs";
-import { inventoryCaptures, inventoryOf, inventorySelection, inventorySnapshotOf } from "../driver/inventory.mjs";
-import type { InventoryRequest, InventorySnapshot, RestInventory } from "../driver/inventory.mjs";
+import { inventoryCaptures, inventoryOf, inventorySelection, inventorySnapshotOf, syncInventorySetOf } from "../driver/inventory.mjs";
+import type { InventoryRequest, InventorySet, InventorySnapshot, RestInventory } from "../driver/inventory.mjs";
 import { applicationsOf, checkOf, declaredPath, readOf } from "../driver/declared.mjs";
 import type {
   DeclaredApplicationRead, DeclaredApplications, DeclaredCheck, DeclaredPlan,
@@ -121,7 +121,12 @@ export class RestDriver extends ConnectedDriver {
     return raw(this, "connection_sample", { listener_port: portOf(listenerPort) }, options, connectionSampleOf);
   }
 
-  /** Capture related collections in one native wait. */
+  /** Capture a retained inventory set in one native wait. */
+  inventorySet(requests: readonly InventoryRequest[], options?: SyncDriverOptions): InventorySet<SyncOptions, void> {
+    return block(options, overInventorySet(this, inventoryCaptures(requests), options), syncInventorySetOf, SETTINGS);
+  }
+
+  /** Capture immutable projected inventory for a single revision. */
   inventorySnapshot(requests: readonly InventoryRequest[], options?: SyncDriverOptions): InventorySnapshot {
     return block(options, overInventory(this, inventoryCaptures(requests), options), inventorySnapshotOf, SETTINGS);
   }

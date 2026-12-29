@@ -23,3 +23,18 @@ export function linkFrom(driver: SyncRestDriver): InventoryLink | undefined {
     return key === undefined ? undefined : snapshot.link(key, "description");
   } finally { snapshot.close(); }
 }
+
+export async function refreshFrom(driver: RestDriver, signal: AbortSignal): Promise<bigint | undefined> {
+  const set = await driver.inventorySet(requests, { signal });
+  try {
+    await set.refresh(requests, { signal });
+    return set.projection(requests[0]).observations[0]?.revision ?? undefined;
+  } finally { set.close(); }
+}
+
+export function refreshSync(driver: SyncRestDriver): void {
+  const set = driver.inventorySet(requests);
+  try {
+    return set.refresh(requests, { timeout: 1_000 });
+  } finally { set.close(); }
+}

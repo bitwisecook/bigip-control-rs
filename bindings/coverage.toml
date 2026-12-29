@@ -5992,8 +5992,6 @@ scope = "Replace selected projected collections from a pinned member and publish
 owner = "SDK observation integration"
 
 [parity_contract.open]
-javascript = "Expose retained collection refresh through native Node.js."
-typescript = "Expose typed retained collection refresh through native Node.js."
 wasm = "Qualify refresh through a browser-compatible projected inventory carrier."
 
 [parity_contract.bindings.rust]
@@ -6055,3 +6053,15 @@ symbol = "::bigip::InventorySet"
 source = "bindings/tcl/driver/rest.tcl"
 fixture = "bindings/tcl/tests/driver/test-raw.tcl"
 manual = "bindings/tcl/bigip.man"
+
+[parity_contract.bindings.javascript]
+symbol = "InventorySet.refresh"
+source = "bindings/js/native/inventory.c"
+fixture = "bindings/js/test/transport/driver.test.mjs"
+manual = "bindings/js/README.md#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.typescript]
+symbol = "InventorySet.refresh"
+source = "bindings/js/driver/inventory.mts"
+fixture = "bindings/js/test/transport/inventory.types.mts"
+manual = "bindings/js/README.md#refresh-selected-inventory-collections"

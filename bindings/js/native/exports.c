@@ -57,6 +57,8 @@ static bool adaptor_init(napi_env env, napi_value exports) {
         {"fixtureVirtualProfiles", fixture_virtual_profiles}, {"fixtureLocks", fixture_locks},
         {"fixtureAnswer", fixture_answer}, {"callNew", call_new}, {"callId", call_id}, {"callCancel", call_cancel},
         {"inventorySnapshot", inventory_snapshot}, {"inventoryInfo", inventory_info},
+        {"inventorySet", inventory_set}, {"inventoryRefresh", inventory_refresh},
+        {"inventoryCurrent", inventory_current}, {"inventoryProjection", inventory_projection},
         {"inventoryView", inventory_view}, {"inventoryLink", inventory_link},
         {"inventoryScan", inventory_scan}, {"inventoryCoverage", inventory_coverage},
         {"inventorySharesRevision", inventory_shares_revision}, {"inventoryPage", inventory_page},
