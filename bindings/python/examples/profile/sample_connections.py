@@ -40,7 +40,8 @@ class FixtureConnections(Exchange):
             assert request.target == "/mgmt/tm/sys/connection?options=cs-server-port,443,all-properties"
             self.sample_reads += 1
             listener = {"csServerAddr": {"description": "192.0.2.10"}, "csServerPort": {"value": 443}}
-            body = {"kind": "tm:sys:connection:connectionstats", "entries": {
+            body = {"kind": "tm:sys:connection:connectionstats",
+                    "selfLink": f"https://localhost{request.target}", "entries": {
                 "selected": {"nestedStats": {"entries": {**listener,
                     "csClientAddr": {"description": "192.0.2.80%7"}, "csClientPort": {"value": 52001},
                     "csBytesIn": {"value": 2512}, "ssServerAddr": {"description": "198.51.100.10"},

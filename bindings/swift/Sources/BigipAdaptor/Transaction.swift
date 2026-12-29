@@ -213,6 +213,13 @@ public final class Transaction: Sendable {
         try await offThePool { call in try attempt { bigip_transaction_load(handle.pointer, call, $0) } }
     }
 
+    /// Runs AS3 comparison, then loads the baseline. AS3 can record state on the
+    /// device during comparison. The account needs write permission.
+    public func compare() async throws {
+        let handle = self.handle
+        try await offThePool { call in try attempt { bigip_transaction_compare(handle.pointer, call, $0) } }
+    }
+
     /// Reads the scope of the proposal again. Checks the baseline, capabilities and route
     /// without writing to the device.
     public func qualify() async throws -> Preview {
