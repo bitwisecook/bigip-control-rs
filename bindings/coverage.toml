@@ -5612,7 +5612,7 @@ manual = "bindings/java/docs/getting-started.html#probe-a-serving-tls-listener"
 symbol = "TlsHandshake.probe"
 source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/transport/TlsHandshake.kt"
 fixture = "bindings/kotlin/test/transport/TlsHandshakeTest.kt"
-manual = "bindings/kotlin/docs/getting-started.md#probe-a-serving-tls-listener"
+manual = "bindings/kotlin/docs/getting-started.html#probe-a-serving-tls-listener"
 
 [[parity_contract]]
 id = "transport.tmsh-over-bash"
