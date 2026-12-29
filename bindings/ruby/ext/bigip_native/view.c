@@ -342,6 +342,75 @@ view_permits(VALUE self, VALUE key)
     return rb_ensure(permits_body, (VALUE) variable, variable_free, (VALUE) variable);
 }
 
+static VALUE
+certificate_timestamp(bigip_certificate_timestamp value)
+{
+    return rb_assoc_new(LL2NUM(value.seconds), UINT2NUM(value.nanoseconds));
+}
+
+static VALUE
+certificate_expiry_body(VALUE data)
+{
+    bigip_certificate_expiry *report = (bigip_certificate_expiry *) data;
+    const char *states[] = {
+        [BIGIP_CERTIFICATE_EXPIRES] = "expires",
+        [BIGIP_CERTIFICATE_PRESENCE_UNKNOWN] = "presence_unknown",
+        [BIGIP_CERTIFICATE_EXPIRY_UNREAD] = "unread",
+        [BIGIP_CERTIFICATE_EXPIRY_MISSING] = "missing",
+        [BIGIP_CERTIFICATE_EXPIRY_INVALID] = "invalid",
+        [BIGIP_CERTIFICATE_EXPIRY_OUT_OF_RANGE] = "out_of_range",
+        [BIGIP_CERTIFICATE_EXPIRY_UNAVAILABLE] = "unavailable",
+    };
+    const char *reasons[] = {
+        [BIGIP_CERTIFICATE_NOT_REQUESTED] = "not_requested",
+        [BIGIP_CERTIFICATE_NOT_VISIBLE] = "not_visible",
+        [BIGIP_CERTIFICATE_TRUNCATED] = "truncated",
+        [BIGIP_CERTIFICATE_UNSUPPORTED] = "unsupported",
+        [BIGIP_CERTIFICATE_READ_FAILED] = "failed",
+    };
+    const size_t count = bigip_certificate_expiry_count(report);
+    VALUE files = rb_ary_new_capa((long) count);
+    for (size_t i = 0; i < count; ++i) {
+        bigip_certificate_expiry_row row;
+        if (!bigip_certificate_expiry_at(report, i, &row) || row.key == NULL) {
+            rb_raise(rb_eRuntimeError, "Invalid native certificate expiry row");
+        }
+        bigip_key *key = bigip_key_copy(row.key);
+        if (key == NULL) rb_raise(rb_eRuntimeError, "Missing native certificate expiry key");
+        VALUE owned = key_value(key, true, Qnil);
+        VALUE expires = row.state == BIGIP_CERTIFICATE_EXPIRES ? certificate_timestamp(row.expires) : Qnil;
+        const char *state = row.state < sizeof states / sizeof *states ? states[row.state] : NULL;
+        const char *reason = row.unread_reason < sizeof reasons / sizeof *reasons
+            ? reasons[row.unread_reason] : NULL;
+        rb_ary_push(files, rb_ary_new_from_args(5, owned, expires,
+            ID2SYM(rb_intern(state == NULL ? "unavailable" : state)),
+            reason == NULL ? Qnil : ID2SYM(rb_intern(reason)), str(row.reason_detail)));
+    }
+    bigip_certificate_timestamp read_at;
+    VALUE read = bigip_certificate_expiry_read_at(report, &read_at) ? certificate_timestamp(read_at) : Qnil;
+    bigip_certificate_expiry_refusal_record refusal;
+    VALUE refused = bigip_certificate_expiry_refusal(report, &refusal)
+        ? rb_ary_new_from_args(3, str(refusal.class_name), str(refusal.code), str(refusal.message)) : Qnil;
+    return rb_ary_new_from_args(5, str(bigip_certificate_expiry_authority(report)), read,
+        bigip_certificate_expiry_complete(report) ? Qtrue : Qfalse, refused, files);
+}
+
+static VALUE
+certificate_expiry_free(VALUE data)
+{
+    bigip_certificate_expiry_free((bigip_certificate_expiry *) data);
+    return Qnil;
+}
+
+static VALUE
+view_certificate_expiry(VALUE self)
+{
+    bigip_certificate_expiry *report = NULL;
+    bigip_error *error = NULL;
+    CHECK(bigip_view_certificate_expiry(VIEW(self), &report, &error));
+    return rb_ensure(certificate_expiry_body, (VALUE) report, certificate_expiry_free, (VALUE) report);
+}
+
 void
 define_view_methods(void)
 {
@@ -353,6 +422,7 @@ define_view_methods(void)
     rb_define_method(cViewHandle, "check_object", view_check_object, 2);
     rb_define_method(cViewHandle, "pair?", view_is_pair, 3);
     rb_define_method(cViewHandle, "refused", view_refused, 0);
+    rb_define_method(cViewHandle, "certificate_expiry", view_certificate_expiry, 0);
     rb_define_method(cViewHandle, "variable", view_variable, 2);
     rb_define_method(cViewHandle, "permits", view_permits, 1);
 }

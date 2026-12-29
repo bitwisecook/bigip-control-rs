@@ -347,3 +347,21 @@ rescue BigIP::Error => error
   raise unless error.retryable?
 end
 ```
+
+## Read configured certificate expiry
+
+Load the certificate-file kind into a view, then read the expiry inventory
+without any further device requests.
+
+```ruby
+view = device.load("sys/file/ssl-cert", whole: true, partial: true)
+inventory = view.certificate_expiry_inventory
+inventory.files.each do |file|
+  puts [file.key.name, file.expires_at || file.unavailable.state].join(" ")
+end
+```
+
+Check `complete?` before treating an empty inventory as absence. A refused kind
+has a source diagnostic when kept in a partial view. Each file has an exact
+UTC `Time` or a typed unavailable reason. The report describes the configured
+file and any file-level expiry for a bundle.

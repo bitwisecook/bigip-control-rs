@@ -801,7 +801,7 @@ def ruby_package(package, scratch, env):
     # minitest is a gem of Ruby itself.
     default = run("ruby", "-e", "print Gem.default_dir", env=env, capture=True)
     testing = dict(installed, GEM_PATH=f"{home}{os.pathsep}{default}")
-    for test in ("view", "drivers", "transaction", "secret", "wait", "run", "claim"):
+    for test in ("view", "drivers", "transaction", "secret", "wait", "run", "claim", "certificate_expiry"):
         run("ruby", "-w", BINDING / f"ruby/test/adaptor/{test}_test.rb", env=testing)
     run("ruby", "-w", BINDING / "ruby/test/model/kinds_test.rb", env=testing)
     check_error_table("ruby", "ruby", "-w", BINDING / "ruby/test/adaptor/errors_fixture.rb", env=installed)

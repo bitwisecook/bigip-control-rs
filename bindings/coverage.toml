@@ -5690,6 +5690,12 @@ source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Certifi
 fixture = "bindings/kotlin/test/adaptor/CertificateExpiryTest.kt"
 manual = "bindings/kotlin/docs/getting-started.md#read-configured-certificate-expiry"
 
+[parity_contract.bindings.ruby]
+symbol = "View#certificate_expiry_inventory"
+source = "bindings/ruby/lib/bigip/adaptor/view.rb"
+fixture = "bindings/ruby/test/adaptor/certificate_expiry_test.rb"
+manual = "bindings/ruby/docs/adaptor.md#read-configured-certificate-expiry"
+
 [[parity_contract]]
 id = "execution.preview"
 layer = "Execution"
