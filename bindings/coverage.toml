@@ -5867,8 +5867,11 @@ rust = "rust:stats::rest::RestSamples::rrd_history"
 scope = "Read a bounded window from a fixed RRD dataset, verify the physical member and build, and preserve the observed cadence and unknown values."
 owner = "SDK observation integration"
 
-[parity_contract.open]
-go = "Expose history with a context-aware wait and typed timestamped rows."
+[parity_contract.bindings.go]
+symbol = "RestDriver.RRDHistory"
+source = "bindings/go/adaptor/native/rrd.go"
+fixture = "bindings/go/adaptor/native/rrd_test.go"
+manual = "bindings/go/docs/reference/adaptor/native.md#read-rrd-history"
 
 [parity_contract.bindings.wasm]
 symbol = "readHostedRrdHistory"

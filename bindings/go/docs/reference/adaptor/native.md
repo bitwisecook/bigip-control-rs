@@ -593,6 +593,20 @@ retains its parent when it has one. Values use the same integer and text
 types as observations. `TimeUnixNS` and `Epoch` are nil when unknown.
 A `TmctlDriver` can participate in the driver order alongside REST or tmsh.
 
+## Read RRD history
+
+Use `RestDriver.RRDHistory(ctx, providers, query)` to sample device-wide
+CPU, TMM memory, throughput, or connections. Set `profile.RRDQuery.Start`
+and `End` to an absolute, whole-second window, with the start exclusive and
+the end inclusive. `ResolutionSeconds` requests an archive resolution.
+The result includes the observed interval when the returned rows establish
+one, the verified physical member and build, and the UTC read start time.
+
+The device login needs access to its REST shell utility. The context
+controls the wait. The result owns its rows and remains valid after the
+connection closes. A nil cell represents an unknown consolidated value.
+An observed zero has a non-nil cell with the value zero.
+
 ## Drafts of a typed model
 
 `View.Model` gives the typed objects of a view, with their links.
