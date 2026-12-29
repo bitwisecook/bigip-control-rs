@@ -5891,10 +5891,6 @@ rust = "rust:inventory::ProjectedSnapshot"
 scope = "Combine projected captures of the same member and inspect their objects and direct links in one immutable view, with missing scope left unresolved."
 owner = "SDK observation integration"
 
-[parity_contract.open]
-java = "Expose the owned snapshot and direct links through JNI."
-kotlin = "Wrap the JNI snapshot and direct links in Kotlin."
-
 [parity_contract.bindings.rust]
 symbol = "ProjectedSnapshot::new"
 source = "crates/adaptor/src/inventory.rs"
@@ -5951,6 +5947,18 @@ fixture = "bindings/tcl/tests/driver/test-raw.tcl"
 symbol = "NativeProjectedSnapshot::from_documents"
 source = "bindings/wasm/src/front.rs"
 fixture = "bindings/wasm/test/adaptor/projected-inventory.mjs"
+
+[parity_contract.bindings.java]
+symbol = "RestDriver.inventorySnapshot"
+source = "bindings/java/src/io/github/bitwisecook/bigip/driver/RestDriver.java"
+fixture = "bindings/java/test/transport/DriverTest.java"
+manual = "bindings/java/docs/client.html#page-a-captured-inventory"
+
+[parity_contract.bindings.kotlin]
+symbol = "RestDriver.inventorySnapshot"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/driver/Drivers.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+manual = "bindings/kotlin/docs/core-workflow.html#page-a-captured-inventory"
 
 [[parity_contract]]
 id = "adaptor.inventory-paging"

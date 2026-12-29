@@ -100,7 +100,13 @@ class InventorySnapshot internal constructor(private val java: JavaInventorySnap
     /** Resolves a direct configuration link within the captured view. */
     fun link(key: Key, field: String): InventoryLink {
         val link = java.link(key, field)
-        return InventoryLink(link.state(), link.target().orElse(null))
+        val state = when (checkNotNull(link.state()) { "Inventory link had no state" }) {
+            JavaInventorySnapshot.LinkState.RESOLVED -> InventoryLink.State.RESOLVED
+            JavaInventorySnapshot.LinkState.NOT_CONFIGURED -> InventoryLink.State.NOT_CONFIGURED
+            JavaInventorySnapshot.LinkState.NOT_FOUND -> InventoryLink.State.NOT_FOUND
+            JavaInventorySnapshot.LinkState.NOT_LOADED -> InventoryLink.State.NOT_LOADED
+        }
+        return InventoryLink(state, link.target().orElse(null))
     }
 
     /** Indexes a local query. The scan can outlive the snapshot. */
@@ -113,7 +119,15 @@ class InventorySnapshot internal constructor(private val java: JavaInventorySnap
 }
 
 /** A direct relationship and the evidence for resolving it. */
-data class InventoryLink(val state: JavaInventorySnapshot.LinkState, val target: Observation?)
+data class InventoryLink(val state: State, val target: Observation?) {
+    /** Whether the captured evidence resolves the link. */
+    enum class State {
+        RESOLVED,
+        NOT_CONFIGURED,
+        NOT_FOUND,
+        NOT_LOADED,
+    }
+}
 
 /** The continuation of one exact scan. */
 class InventoryCursor internal constructor(internal val java: JavaInventoryScan.Cursor) : AutoCloseable {

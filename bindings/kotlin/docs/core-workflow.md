@@ -121,8 +121,10 @@ fresh adaptor evidence for checked changes.
 
 Capture related REST collections with `inventorySnapshot`. Each collection has
 its own row limit. All captures must agree on authority and verified hardware and
-software identity. Duplicate object keys fail. Exact observation and link
-lookups use captured evidence.
+software identity. Duplicate object keys fail. Use `snapshot.link(key, "default-pool")`
+to follow a virtual server to its captured pool. The result uses
+`InventoryLink.State` to distinguish a resolved target, an unset field, a known
+absence, and insufficient evidence. A link lookup sends no device requests.
 
 ```kotlin
 rest.inventorySnapshot(listOf(
