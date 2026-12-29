@@ -52,9 +52,11 @@ object TcpEvidence {
 
     internal fun sample(native: JavaTcpEvidence.Sample): Sample {
         val device = native.device()
-        val match = when (val value = native.match()) {
+        val match = when (val value = checkNotNull(native.match())) {
             is JavaTcpEvidence.Absent -> Match.Absent
-            is JavaTcpEvidence.Unique -> Match.Unique(value.clientSide().tuple(), value.translatedSource().orElse(null), value.origin().orElse(null))
+            is JavaTcpEvidence.Unique -> Match.Unique(
+                value.clientSide().tuple(), value.translatedSource().orElse(null), value.origin().orElse(null),
+            )
             is JavaTcpEvidence.Ambiguous -> Match.Ambiguous(value.count())
         }
         return Sample(Identity(device.member(), device.version(), device.build()), native.query().tuple(), native.observedAt(), match)
