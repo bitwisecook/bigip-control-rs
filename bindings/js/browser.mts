@@ -24,7 +24,7 @@ export { Endpoint, Folder, MonitorPolicy, ObjectPath } from "./model/_values.mjs
 export { DecodedBytecode, RuleTiming, disassemble, replay } from "./profile/profile.mjs";
 export { SecretMap, SecretToken } from "./secret/secret.mjs";
 export type { Statistics, StatisticObject, StatisticSample, StatisticValue } from "./adaptor/statistics.mjs";
-export type { InventoryLink } from "./driver/inventory.mjs";
+export type { InventoryLink, InventoryLinkReason } from "./driver/inventory.mjs";
 export type { Key, KeyRecord } from "./adaptor/key.mjs";
 export type {
   Field, FieldRecord, ObservedObject, ObservedObjectRecord, Value, ValueRecord, View, ViewRecord,
