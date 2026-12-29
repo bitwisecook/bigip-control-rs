@@ -14,7 +14,7 @@ import type { SecretSource, SecretValue } from "../secret/index.mjs";
 import { asyncInSync, block, envelope, host, isAsyncFunction, native, openEnvelope, wait } from "./call.mjs";
 import type { Finish, Start } from "./call.mjs";
 import { argumentError, localError } from "./errors.mjs";
-import type { HostFunction, RawConnection, RawDriver, RawLeafDriver } from "./host.mjs";
+import type { HostFunction, InventoryCapture, InventorySnapshotHandle, RawConnection, RawDriver, RawLeafDriver } from "./host.mjs";
 import { fixtureHandle } from "./fixture.mjs";
 import type { DriverOptions, SyncOptions } from "./run.mjs";
 
@@ -133,6 +133,14 @@ export function overDriver(
 ): Start<string> {
   return (sync, call) => native().driverInvoke(sync, call, nativeDriver(driver, sync),
     ...nativeSettings(options, sync), envelope(operation, input));
+}
+
+/** Captures several projected collections through one native driver and one wait. */
+export function overInventory(
+  driver: ConnectedDriver, requests: readonly InventoryCapture[], options: DriverSettings | undefined,
+): Start<InventorySnapshotHandle> {
+  return (sync, call) => native().inventorySnapshot(sync, call, nativeDriver(driver, sync),
+    ...nativeSettings(options, sync), requests);
 }
 
 /** Starts one operation of a connected estate, with one driver for each authority. */

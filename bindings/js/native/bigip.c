@@ -77,6 +77,7 @@ static char *utf8(napi_env env, napi_value value) {
 #include "drivers.c"
 #include "adaptor.c"
 #include "device.c"
+#include "inventory.c"
 #include "claim.c"
 #include "transaction.c"
 #include "run.c"

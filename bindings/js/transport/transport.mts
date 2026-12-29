@@ -3,12 +3,13 @@
 
 // The drivers over a connection. RestDriver and TmshDriver also have the raw operations, which need no adaptor.
 
-import { waitDriver } from "../adaptor/drivers.mjs";
+import { wait } from "../adaptor/call.mjs";
+import { overInventory, SETTINGS, waitDriver } from "../adaptor/drivers.mjs";
 import type { DriverSettings } from "../adaptor/drivers.mjs";
 import { rangeError } from "../adaptor/errors.mjs";
 import type { DriverOptions } from "../adaptor/run.mjs";
-import { inventoryOf, inventorySelection } from "../driver/inventory.mjs";
-import type { InventoryRequest, RestInventory } from "../driver/inventory.mjs";
+import { inventoryCaptures, inventoryOf, inventorySelection, inventorySnapshotOf } from "../driver/inventory.mjs";
+import type { InventoryRequest, InventorySnapshot, RestInventory } from "../driver/inventory.mjs";
 import { applicationsOf, checkOf, declaredPath, readOf } from "../driver/declared.mjs";
 import type {
   DeclaredApplicationRead, DeclaredApplications, DeclaredCheck, DeclaredPlan,
@@ -95,6 +96,11 @@ export class RestDriver extends ConnectedDriver {
   /** Read the two legs of each connection to a listener port, from 0 to 65535. */
   async sampleConnections(listenerPort: number, options?: DriverOptions): Promise<ConnectionSample> {
     return waitDriver(this, "connection_sample", { listener_port: portOf(listenerPort) }, options, connectionSampleOf);
+  }
+
+  /** Capture related collections in one cancellable native wait. */
+  async inventorySnapshot(requests: readonly InventoryRequest[], options?: DriverOptions): Promise<InventorySnapshot> {
+    return wait(options, overInventory(this, inventoryCaptures(requests), options), inventorySnapshotOf, SETTINGS);
   }
 
   /** Read selected configuration fields and generations for discovery. */
