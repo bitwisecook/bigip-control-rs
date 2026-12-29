@@ -93,3 +93,23 @@ The result records the physical member, software version, build and capture
 time. Keep it alive while using its observations. Use projected rows for
 discovery. A checked change needs fresh evidence from the adaptor, and a
 missing row does not establish absence.
+
+## Read audit and LTM log evidence
+
+Construct a `bigip::LogReader` with the verified origin of the native file
+your host follows. Feed the input in chunks of at most 16 KiB. Each batch
+owns its origin, receipt time and evidence, so it can outlive the reader.
+
+```cpp
+bigip::LogReader logs({bigip::LogSource::audit, "site",
+                      {"machineId:lab", "21.1.0.4", "0.0.3"}});
+auto batch = logs.push(chunk, received_at_ms);
+for (const auto &hint : batch.evidence) {
+    if (hint.pool) schedule_pool_refresh(batch.origin, *hint.pool);
+}
+```
+
+Here, `chunk` holds bytes from the host transport and `received_at_ms`
+is the host's receipt time in Unix milliseconds. An oversized line produces
+an `oversize_frame` gap. On transport loss, call `logs.interrupted(received_at_ms)`
+and reconcile the affected source before resuming at a fresh line boundary.

@@ -68,7 +68,39 @@ static std::string cookies(const bigip::Driver &driver) {
     return text;
 }
 
+static void check_log_evidence() {
+    using bigip::LogKind;
+    using bigip::LogSource;
+    const auto batch = [] {
+        bigip::LogReader reader({LogSource::audit, "site", {"machineId:lab", "21.1.0.4", "0.0.3"}});
+        const std::string_view message = "Dec 28 04:14:30 foreign-host notice tmsh[4]: "
+            "01420002:5: AUDIT - pid=4 status=[Command OK] cmd_data=modify ltm pool "
+            "/Common/backend description never-retained\n";
+        const auto half = message.size() / 2;
+        assert(reader.push(message.substr(0, half), 21).evidence.empty());
+        const auto evidence = reader.push(message.substr(half), 22);
+        std::string large(16 * 1024, 'x');
+        assert(reader.push(large, 23).evidence.empty());
+        const auto gap = reader.push("overflow\n", 24);
+        assert(gap.evidence.size() == 1 && gap.evidence.front().kind == LogKind::oversize_frame);
+        assert(!gap.evidence.front().code && !gap.evidence.front().pool && !gap.evidence.front().member);
+        assert(reader.push(message.substr(0, half), 25).evidence.empty());
+        const auto interrupted = reader.interrupted(26);
+        assert(interrupted.evidence.size() == 1 && interrupted.evidence.front().kind == LogKind::interrupted);
+        assert(reader.push(message.substr(half), 27).evidence.empty());
+        assert(reader.push(message, 28).evidence.size() == 1);
+        return evidence;
+    }();
+    assert(batch.origin.source == LogSource::audit && batch.origin.authority == "site");
+    assert(batch.origin.device.member == "machineId:lab" && batch.origin.device.build == "0.0.3");
+    assert(batch.received_at_ms == 22 && batch.evidence.size() == 1);
+    const auto &event = batch.evidence.front();
+    assert(event.kind == LogKind::modified && event.code == "01420002");
+    assert(event.pool == "/Common/backend" && !event.member);
+}
+
 int main() {
+    check_log_evidence();
     using bigip::transport::Connection;
     static_assert(std::is_abstract_v<bigip::Exchange>);
     const auto device = std::make_shared<Device>();

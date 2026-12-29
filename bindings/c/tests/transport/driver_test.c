@@ -176,7 +176,56 @@ static void check_requests(void) {
     assert(lab.releases == 1);
 }
 
+static void check_log_evidence(void) {
+    static const char monitor[] = "Dec 24 03:55:37 payload-host notice mcpd[20903]: "
+        "01070638:5: Pool /Common/backend member 192.0.2.20:443 monitor status down.\n";
+    bigip_log_origin origin = {
+        BIGIP_LOG_LTM, "site", "machineId:lab", "21.1.0.4", "0.0.3"
+    };
+    bigip_log_reader *reader = NULL;
+    bigip_log_batch *batch = NULL;
+    bigip_error *error = NULL;
+    bigip_log_origin captured;
+    bigip_log_evidence row;
+
+    origin.source = 999;
+    assert(bigip_log_reader_new(&origin, &reader, &error) == BIGIP_FAILED && !reader);
+    check_message(&error, "bigip.c.argument");
+    origin.source = BIGIP_LOG_LTM;
+    assert(bigip_log_reader_new(&origin, &reader, &error) == BIGIP_SUCCEEDED && reader && !error);
+
+    const uint8_t *bytes = (const uint8_t *)monitor;
+    const size_t split = 39;
+    assert(bigip_log_reader_push(reader, bytes, split, 21, &batch, &error) == BIGIP_SUCCEEDED);
+    assert(bigip_log_batch_count(batch) == 0 && !bigip_log_batch_at(batch, 0, &row));
+    bigip_log_batch_free(batch);
+    assert(bigip_log_reader_push(reader, NULL, 1, 21, &batch, &error) == BIGIP_FAILED && !batch);
+    check_message(&error, "bigip.c.argument");
+    static const uint8_t oversized[16385] = {0};
+    assert(bigip_log_reader_push(reader, oversized, sizeof(oversized), 21, &batch, &error)
+           == BIGIP_FAILED && !batch);
+    check_message(&error, "bigip.c.argument");
+    assert(bigip_log_reader_push(reader, bytes + split, sizeof(monitor) - 1 - split, 22,
+           &batch, &error) == BIGIP_SUCCEEDED);
+    assert(bigip_log_batch_count(batch) == 1 && bigip_log_batch_received_at_ms(batch) == 22);
+    assert(bigip_log_batch_at(batch, 0, &row));
+    assert(row.kind == BIGIP_LOG_MONITOR_DOWN && strcmp(row.code, "01070638") == 0);
+    assert(strcmp(row.pool, "/Common/backend") == 0 && strcmp(row.member, "192.0.2.20:443") == 0);
+    bigip_log_batch_free(batch);
+
+    assert(bigip_log_reader_interrupted(reader, 24, &batch, &error) == BIGIP_SUCCEEDED && !error);
+    bigip_log_reader_free(reader);
+    assert(bigip_log_batch_origin(batch, &captured));
+    assert(captured.source == BIGIP_LOG_LTM && strcmp(captured.authority, "site") == 0);
+    assert(strcmp(captured.member, "machineId:lab") == 0 && strcmp(captured.build, "0.0.3") == 0);
+    assert(bigip_log_batch_count(batch) == 1 && bigip_log_batch_received_at_ms(batch) == 24);
+    assert(bigip_log_batch_at(batch, 0, &row) && row.kind == BIGIP_LOG_INTERRUPTED);
+    assert(!row.code && !row.pool && !row.member);
+    bigip_log_batch_free(batch);
+}
+
 int main(void) {
+    check_log_evidence();
     check_driver();
     check_requests();
 

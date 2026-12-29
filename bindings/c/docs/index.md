@@ -780,3 +780,20 @@ Put query parameters after `--`, as `NAME=VALUE` pairs. The program prints the
 HTTP status, all the headers and the original bytes of the body.
 
 <!-- example: source bindings/c/examples/driver/inspect_rest.c -->
+
+## Read audit and LTM log evidence
+
+Include [`bigip/logs.h`](../bigip/logs.h) and create a reader with
+`bigip_log_reader_new`. Supply the authority, verified physical member and
+software version, and whether the host opened the audit or LTM log. Feed
+newline-framed bytes through `bigip_log_reader_push` in chunks of at most
+16 KiB, with the host's receipt time in Unix milliseconds. The reader can
+finish a record started in a previous call.
+
+A returned batch belongs to the caller. Use `bigip_log_batch_count` and
+`bigip_log_batch_at` to enumerate its evidence and
+`bigip_log_batch_origin` to recover the provisioned scope. The strings remain
+valid until `bigip_log_batch_free`. On transport loss, use
+`bigip_log_reader_interrupted` to discard partial data and obtain a gap.
+A gap calls for a fresh observation. Use the pool scope of a hint to choose
+what to reread.
