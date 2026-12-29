@@ -83,6 +83,10 @@ final class Native {
     static native Object[] viewVariable(long view, byte[][] key, int part);
     static native Object[] viewRefused(long view);
     static native Object[] viewCertificateExpiry(long view);
+    static native Object[] verifyTlsRollout(byte[][] request, long notBefore, long expires, long maxAge,
+                                           byte[][][] required, byte[] scope, boolean complete,
+                                           byte[][][] configured, long[] configuredTimes,
+                                           byte[][][] proofs, long[] proofTimes, long now);
 
     static native void transactionFree(long tx);
     static native byte[] transactionRequestId(long tx);

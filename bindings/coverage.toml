@@ -5775,6 +5775,12 @@ source = "bindings/swift/Sources/BigipAdaptor/TLSRollout.swift"
 fixture = "bindings/swift/Tests/BigipAdaptorTests/TLSRolloutTests.swift"
 manual = "bindings/swift/Sources/BigipAdaptor/BigipAdaptor.docc/GettingStarted.md#verify-a-fleet-tls-rollout"
 
+[parity_contract.bindings.java]
+symbol = "TlsRollout.verify"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/TlsRollout.java"
+fixture = "bindings/java/test/adaptor/TlsRolloutTest.java"
+manual = "bindings/java/docs/getting-started.md#verify-a-fleet-tls-rollout"
+
 [[parity_contract]]
 id = "execution.preview"
 layer = "Execution"

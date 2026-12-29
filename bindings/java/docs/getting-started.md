@@ -236,3 +236,30 @@ Check completeness before treating an empty inventory as absence. A kept
 partial view retains a source refusal separately from each file's expiry.
 Timestamps carry signed Unix seconds and a nanosecond offset. The projection
 reports the configured file's expiry.
+
+## Verify a fleet TLS rollout
+
+Use `TlsRollout.verify` with the approved request, observed configuration
+inventory and independent handshakes. Each path identifies a physical member,
+qualified listener and selection route. For a test without SNI, use
+`TlsRollout.Profile.DEFAULT` with an empty server name. Still provide the
+reviewed verification name for that path. Timestamps are whole, unsigned Unix
+seconds as `BigInteger`.
+
+```java
+import io.github.bitwisecook.bigip.adaptor.TlsRollout;
+import java.math.BigInteger;
+import java.time.Instant;
+
+var now = BigInteger.valueOf(Instant.now().getEpochSecond());
+var report = TlsRollout.verify(request, inventory, proofs, now);
+var heldPaths = report.selections().stream()
+    .filter(selection -> selection.status() != TlsRollout.Status.VERIFIED)
+    .toList();
+```
+
+Check `report.complete()` before completing the rollout. A matching configured
+leaf can still produce `WRONG_SERVED_LEAF` when the listener serves a fallback.
+Inspect `scopeHolds()` for fleet-wide reasons and `selections()` for evidence
+status in approved path order. The verifier evaluates supplied evidence without
+making device requests.
