@@ -5664,7 +5664,7 @@ manual = "bindings/python/docs/reference/adaptor/index.html#read-configured-cert
 symbol = "(*View).CertificateExpiryInventory"
 source = "bindings/go/adaptor/native/tls.go"
 fixture = "bindings/go/adaptor/native/tls_test.go"
-manual = "bindings/go/docs/reference/adaptor/index.md#read-configured-certificate-expiry"
+manual = "bindings/go/docs/reference/adaptor/index.html#read-configured-certificate-expiry"
 
 [[parity_contract]]
 id = "execution.preview"
