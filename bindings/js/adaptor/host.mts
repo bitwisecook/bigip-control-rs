@@ -37,6 +37,7 @@ export interface InventoryInfo {
   readonly build: string;
   readonly readAtMilliseconds: number;
 }
+/** Why a captured configuration link did not resolve within the snapshot. */
 export type InventoryLinkReason = "not-configured" | "not-found" | "not-loaded";
 export type RawInventoryLink = readonly ["resolved", RawObject] | readonly [InventoryLinkReason, null];
 
