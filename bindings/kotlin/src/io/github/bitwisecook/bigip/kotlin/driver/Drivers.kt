@@ -5,7 +5,6 @@ package io.github.bitwisecook.bigip.kotlin.driver
 
 import io.github.bitwisecook.bigip.adaptor.RestInventory
 import io.github.bitwisecook.bigip.driver.InventoryRequest as JavaInventoryRequest
-import io.github.bitwisecook.bigip.kotlin.adaptor.Providers
 import io.github.bitwisecook.bigip.driver.ArchiveDriver as JavaArchiveDriver
 import io.github.bitwisecook.bigip.driver.ArchiveFormat
 import io.github.bitwisecook.bigip.driver.Driver as JavaDriver
