@@ -75,7 +75,7 @@ cmd_key(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     return TCL_OK;
 }
 
-/* load device kinds keys follow whole partial age timeout */
+/* load device kinds keys follow whole partial timeout */
 int
 cmd_load(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
@@ -83,16 +83,15 @@ cmd_load(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     if (device == NULL || busy(interp, state)) {
         return TCL_ERROR;
     }
-    Load load = {0};
+    bigip_load_options options = {0};
     int whole, partial;
     uint32_t limit;
     if (Tcl_GetBooleanFromObj(interp, objv[4], &whole) != TCL_OK ||
-        Tcl_GetBooleanFromObj(interp, objv[5], &partial) != TCL_OK || age_in(interp, objv[6], &load.max_age) != TCL_OK ||
-        limit_in(interp, objv[7], &limit) != TCL_OK) {
+        Tcl_GetBooleanFromObj(interp, objv[5], &partial) != TCL_OK || limit_in(interp, objv[6], &limit) != TCL_OK) {
         return TCL_ERROR;
     }
-    load.options.whole = whole != 0;
-    load.options.partial = partial != 0;
+    options.whole = whole != 0;
+    options.partial = partial != 0;
     Arena arena = {0};
     Tcl_Obj **items;
     Tcl_Size count = 0;
@@ -102,15 +101,15 @@ cmd_load(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
         status = key_in(interp, state, device->pointer, items[i], &keys[i]);
     }
     if (status == TCL_OK) {
-        load.options.keys = (const bigip_key *const *) keys;
-        load.options.key_count = (size_t) count;
-        status = texts_in(interp, state, &arena, objv[1], &load.options.kinds, &load.options.kind_count);
+        options.keys = (const bigip_key *const *) keys;
+        options.key_count = (size_t) count;
+        status = texts_in(interp, state, &arena, objv[1], &options.kinds, &options.kind_count);
     }
     if (status == TCL_OK) {
-        status = texts_in(interp, state, &arena, objv[3], &load.options.follow, &load.options.follow_count);
+        status = texts_in(interp, state, &arena, objv[3], &options.follow, &options.follow_count);
     }
     if (status == TCL_OK) {
-        Wait wait = {.op = OP_LOAD, .subject = device->pointer, .argument = &load};
+        Wait wait = {.op = OP_LOAD, .subject = device->pointer, .argument = &options};
         status = wait_for(interp, state, &wait, limit);
         if (status == TCL_OK) {
             Tcl_SetObjResult(interp, add_handle(state, VIEW, wait.out, NULL));
