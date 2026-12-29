@@ -619,6 +619,28 @@ means the view established absence. A limited or refused read retains its
 coverage separately from each file’s expiry. A key, bundle detail, or TLS
 handshake is outside this projection. The expiry describes the configured file.
 
+## Read an exact TCP connection
+
+`bigip::stats::TcpSampler` retains a native tmsh connection and an enrolled
+physical member, TMOS version and build. A `TcpTuple` takes both literal
+client-side endpoints, ports and explicit route domains, including zero.
+
+Use `exact` for the tuple and member, `owned` to check a reviewed floating
+group, or `listener` to verify the named virtual and virtual address.
+Set `TcpListenerScope::owner` for a floating listener and leave it empty
+for a local-only listener. The owner scope holds the full group path,
+local CM name and complete peer set. Ownership modes require protected
+management replies.
+
+The sample owns its values and carries a variant of `TcpAbsent`,
+`TcpConnection` or `TcpAmbiguous`. The unique row uses optionals for the
+two independent server-side endpoints. Pass `RequestOptions` for
+credentials, a call deadline or cancellation. Refusals raise typed BIG-IP
+exceptions.
+
+[Runnable C++ test](../tests/adaptor/tcp_sample_test.cpp) ·
+[Listener binding contract](../../../docs/design/agent-sdk-acceptance.md#verify-the-exact-listener-binding)
+
 ## Verify a fleet TLS rollout
 
 Pass the approved `Rollout`, `ConfiguredInventory` and independent

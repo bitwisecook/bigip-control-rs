@@ -13,6 +13,7 @@
 #include "bigip/tls.hpp"
 #include "bigip/driver.hpp"
 #include "bigip/profile.hpp"
+#include "bigip/stats.hpp"
 #include "bigip/application.hpp"
 #include "bigip/estate.hpp"
 

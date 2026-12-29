@@ -5659,9 +5659,19 @@ source = "crates/adaptor/src/codec/tmsh/connections.rs"
 fixture = "crates/control/tests/exact_connection.rs"
 manual = "docs/design/agent-sdk-acceptance.md#match-an-exact-client-side-tcp-tuple"
 
+[parity_contract.bindings.c]
+symbol = "bigip_connection_read_tcp"
+source = "bindings/c/bigip/stats.h"
+fixture = "bindings/c/tests/adaptor/tcp_sample_test.c"
+manual = "bindings/c/docs/index.md#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.cpp]
+symbol = "bigip::stats::TcpSampler::exact"
+source = "bindings/cpp/bigip/stats.hpp"
+fixture = "bindings/cpp/tests/adaptor/tcp_sample_test.cpp"
+manual = "bindings/cpp/docs/index.md#read-an-exact-tcp-connection"
+
 [parity_contract.open]
-c = "Expose the exact member-pinned connection tuple read."
-cpp = "Expose the exact member-pinned connection tuple read."
 go = "Expose the exact member-pinned connection tuple read."
 python = "Expose the exact member-pinned connection tuple read."
 javascript = "Expose the exact member-pinned connection tuple read."
@@ -5686,9 +5696,19 @@ source = "crates/adaptor/src/codec/tmsh/connections.rs"
 fixture = "crates/control/tests/exact_connection.rs"
 manual = "docs/design/agent-sdk-acceptance.md#attribute-a-tcp-tuple-to-the-active-traffic-group-member"
 
+[parity_contract.bindings.c]
+symbol = "bigip_connection_read_tcp"
+source = "bindings/c/bigip/stats.h"
+fixture = "bindings/c/tests/adaptor/tcp_sample_test.c"
+manual = "bindings/c/docs/index.md#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.cpp]
+symbol = "bigip::stats::TcpSampler::owned"
+source = "bindings/cpp/bigip/stats.hpp"
+fixture = "bindings/cpp/tests/adaptor/tcp_sample_test.cpp"
+manual = "bindings/cpp/docs/index.md#read-an-exact-tcp-connection"
+
 [parity_contract.open]
-c = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
-cpp = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
 go = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
 python = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
 javascript = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
@@ -5713,9 +5733,19 @@ source = "crates/adaptor/src/codec/tmsh/connections.rs"
 fixture = "crates/control/tests/exact_connection.rs"
 manual = "docs/design/agent-sdk-acceptance.md#verify-the-exact-listener-binding"
 
+[parity_contract.bindings.c]
+symbol = "bigip_connection_read_tcp"
+source = "bindings/c/bigip/stats.h"
+fixture = "bindings/c/tests/adaptor/tcp_sample_test.c"
+manual = "bindings/c/docs/index.md#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.cpp]
+symbol = "bigip::stats::TcpSampler::listener"
+source = "bindings/cpp/bigip/stats.hpp"
+fixture = "bindings/cpp/tests/adaptor/tcp_sample_test.cpp"
+manual = "bindings/cpp/docs/index.md#read-an-exact-tcp-connection"
+
 [parity_contract.open]
-c = "Expose the exact virtual and address binding with local-only or floating ownership."
-cpp = "Expose the exact virtual and address binding with local-only or floating ownership."
 go = "Expose the exact virtual and address binding with local-only or floating ownership."
 python = "Expose the exact virtual and address binding with local-only or floating ownership."
 javascript = "Expose the exact virtual and address binding with local-only or floating ownership."

@@ -30,6 +30,7 @@ mod logout;
 mod preview;
 pub(crate) mod raw;
 mod run;
+mod tcp;
 mod tls;
 mod tls_handshake;
 mod tls_rollout;

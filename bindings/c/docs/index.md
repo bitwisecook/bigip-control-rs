@@ -792,6 +792,30 @@ means the view established absence. A limited or refused read retains its
 coverage separately from each file’s expiry. A key, bundle detail, or TLS
 handshake is outside this projection. The expiry describes the configured file.
 
+## Read an exact TCP connection
+
+Use `bigip_connection_read_tcp` with a native tmsh connection and a
+`bigip_tcp_identity` holding the enrolled physical member, TMOS version
+and build. Supply both literal client-side endpoints and both route domains.
+A zero route domain is valid and must be marked present.
+
+Use `BIGIP_TCP_SCOPE_EXACT` for a member-pinned read or
+`BIGIP_TCP_SCOPE_OWNER` to check a reviewed floating group. Supply the
+exact virtual and virtual-address paths with `BIGIP_TCP_SCOPE_LOCAL_LISTENER`
+or `BIGIP_TCP_SCOPE_FLOATING_LISTENER` to validate the listener binding.
+Floating modes require the full group path, local CM name and complete
+peer set. Ownership modes require protected management replies.
+
+`bigip_tcp_sample_get_summary` distinguishes absence, a unique row and an
+ambiguous count. `bigip_tcp_sample_get_row` succeeds only for a unique row.
+Each server-side endpoint is optional. Release the sample with
+`bigip_tcp_sample_free` after reading its borrowed strings. The connection
+can be freed before the sample. Pass a `bigip_call` for a deadline or
+cancellation.
+
+[Runnable C test](../tests/adaptor/tcp_sample_test.c) ·
+[Listener binding contract](../../../docs/design/agent-sdk-acceptance.md#verify-the-exact-listener-binding)
+
 ## Verify a fleet TLS rollout
 
 Use `bigip_tls_verify_rollout()` from `bigip/tls_rollout.h` with the approved

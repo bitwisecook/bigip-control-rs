@@ -12,6 +12,7 @@
 #include "bigip/control.h"
 #include "bigip/tls.h"
 #include "bigip/profile.h"
+#include "bigip/stats.h"
 #include "bigip/application.h"
 #include "bigip/estate.h"
 
