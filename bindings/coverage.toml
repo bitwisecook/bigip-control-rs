@@ -5889,10 +5889,10 @@ manual = "docs/design/api/adaptor.html#read-rrd-history"
 symbol = "bigip_driver_rrd_history"
 source = "bindings/c/bigip/profile.h"
 fixture = "bindings/c/tests/transport/driver_test.c"
-manual = "bindings/c/docs/index.md#read-rrd-history"
+manual = "bindings/c/docs/index.html#read-rrd-history"
 
 [parity_contract.bindings.cpp]
 symbol = "Driver::rrd_history"
 source = "bindings/cpp/bigip/profile.hpp"
 fixture = "bindings/cpp/tests/transport/driver_test.cpp"
-manual = "bindings/cpp/docs/index.md#read-rrd-history"
+manual = "bindings/cpp/docs/index.html#read-rrd-history"
