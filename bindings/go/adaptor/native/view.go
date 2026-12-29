@@ -64,12 +64,14 @@ func field(source *C.bigip_field) Field {
 	return Field{Name: goText(source.name), State: FieldState(source.state), Value: value(&source.value)}
 }
 
-func observation(source *C.bigip_observation) *Observation {
+func observation(source *C.bigip_observation, retain bool) *Observation {
 	key := C.bigip_observation_key(source)
 	made := &Observation{
 		key:    goKey(key),
 		source: goText(C.bigip_observation_source(source)),
-		lent:   unsafe.Pointer(source),
+	}
+	if retain {
+		made.lent = unsafe.Pointer(source)
 	}
 	switch C.bigip_observation_presence(source) {
 	case 1:
@@ -96,7 +98,7 @@ func observation(source *C.bigip_observation) *Observation {
 	for index := range C.bigip_observation_part_count(source) {
 		made.parts = append(made.parts, Part{
 			Name:        goText(C.bigip_observation_part_name(source, index)),
-			Observation: observation(C.bigip_observation_part_at(source, index)),
+			Observation: observation(C.bigip_observation_part_at(source, index), retain),
 		})
 	}
 	return made

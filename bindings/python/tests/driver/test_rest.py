@@ -4,9 +4,10 @@ import json
 import os
 import time
 import unittest
+from datetime import timezone
 
 from bigip_control import Connection, InvalidError, Providers, RestDriver, TmshDriver
-from bigip_control.driver.rest import Response, Route
+from bigip_control.driver.rest import Response, Route, inventory
 from bigip_control.transport import Exchange
 
 
@@ -63,6 +64,40 @@ class RestTests(unittest.TestCase):
             shell = Connection.shell_over_rest(Connection.exchange(device))
             Route(TmshDriver(shell), "/mgmt/tm/ltm/virtual").get()
         self.assertEqual(device.requests, [])
+
+    def test_inventory_keeps_typed_fields_and_the_full_generation(self):
+        target = (
+            "/mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition"
+            "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0"
+        )
+
+        class InventoryAppliance(Appliance):
+            def send(self, request):
+                if request.target != target:
+                    return super().send(request)
+                self.requests.append((request.method, request.target))
+                body = {
+                    "kind": "tm:ltm:monitor:http:httpcollectionstate",
+                    "totalItems": 1,
+                    "items": [{
+                        "name": "probe", "fullPath": "/Common/probe", "partition": "Common",
+                        "generation": 9_007_199_254_740_993, "interval": 5,
+                    }],
+                }
+                return Response(200, (), json.dumps(body).encode())
+
+        peer = InventoryAppliance()
+        result = inventory(
+            RestDriver(Connection.exchange(peer)), authority="site", kind="ltm/monitor/http",
+            partition="Common", fields=("interval",), page_size=2, max_rows=2,
+        )
+        self.assertEqual((result.authority, result.member, result.version, result.build),
+                         ("site", "machineId:lab", "21.1.0.4", "0.0.3"))
+        self.assertEqual(result.read_at.tzinfo, timezone.utc)
+        row, = result.observations
+        self.assertEqual((row.key.name, row.revision), ("/Common/probe", 9_007_199_254_740_993))
+        self.assertEqual(row.field("interval").value, 5)
+        self.assertEqual(peer.requests, [("GET", target)])
 
     def test_the_limit_ends_the_wait(self):
         with self.assertRaises(TimeoutError):
