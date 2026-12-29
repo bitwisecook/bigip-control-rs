@@ -113,6 +113,20 @@ An archive and a live session have the same read API. A difference in provenance
 | `transaction` | Optional request ID and run deadlines → a transaction | No I/O. Binds a draft to the device and to the journal of the adaptor. |
 | `close` | Drain deadline → nothing | Stops new calls and releases the sessions that the appliance owns. A run that is not complete stays in the journal, and `adaptor.recover()` continues it. Does not change resources that the caller owns. |
 
+### Review an AS3 tenant
+
+With the `document-types` feature, parse the ADC declaration and call
+`blocking::Device::as3_workload` with the reviewed tenant, owner and request
+ID. Drafting makes no device request. The declaration covers the tenant's
+entire partition.
+
+Call `Transaction::compare` with a bounded `Call` to obtain the baseline and
+request an AS3 dry run for that tenant. This uses the appliance and requires
+write permission because AS3 can record comparison state. Review the
+transaction preview and tenant review before admission. Treat an
+unavailable comparison, a changed baseline or an unqualified deployment
+route as a hold.
+
 ### Bounded configuration discovery over REST
 
 The Rust `managed::ManagedReads` reader can inventory one concrete REST
