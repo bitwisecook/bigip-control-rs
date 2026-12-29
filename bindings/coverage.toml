@@ -5620,6 +5620,33 @@ fixture = "bindings/tcl/tests/transport/test-tls-handshake.tcl"
 manual = "bindings/tcl/docs/reference/adaptor/index.md#probe-a-serving-tls-listener"
 
 [[parity_contract]]
+id = "transport.tls-inspection"
+layer = "Transport"
+rust = "rust:transport::https::handshake::with_verified_connection"
+scope = "Inspect the exact verified live socket tuple within its deadline and optionally send reviewed application data."
+owner = "SDK transport integration"
+
+[parity_contract.bindings.rust]
+symbol = "transport::https::handshake::with_verified_connection"
+source = "crates/transports/https/src/handshake.rs"
+fixture = "crates/transports/https/tests/private_ca.rs"
+manual = "docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence"
+
+[parity_contract.open]
+c = "Expose the scoped verified connection and inspection callback."
+cpp = "Expose the scoped verified connection and inspection callback."
+go = "Expose the scoped verified connection and inspection callback."
+python = "Expose the scoped verified connection and inspection callback."
+javascript = "Expose the scoped verified connection and inspection callback."
+typescript = "Expose the scoped verified connection and inspection callback."
+ruby = "Expose the scoped verified connection and inspection callback."
+swift = "Expose the scoped verified connection and inspection callback."
+java = "Expose the scoped verified connection and inspection callback."
+kotlin = "Expose the scoped verified connection and inspection callback."
+tcl = "Expose the scoped verified connection and inspection callback."
+wasm = "Native socket access required. The browser evaluates evidence supplied by an approved vantage."
+
+[[parity_contract]]
 id = "transport.tmsh-over-bash"
 layer = "Transport"
 rust = "rust:transport::Connection::tmsh_over_bash"

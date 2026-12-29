@@ -3,10 +3,11 @@
 
 //! Private certificate authorities, against a TLS server on this host.
 
-use std::io::{BufRead, BufReader, Write};
+use std::io::{self, BufRead, BufReader, Read, Write};
 use std::net::{SocketAddr, TcpListener};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::mpsc;
 use std::thread::JoinHandle;
 use std::time::Duration;
 
@@ -250,10 +251,17 @@ fn serving_probe_rejects_an_unknown_issuer_or_mismatched_name_without_sni() {
     let untrusted = CaCertificates::from_pem(other.pem()).unwrap();
     for (name, roots) in [("localhost", &untrusted), ("wrong.example", &trusted)] {
         let (endpoint, server) = receive_handshake(&config);
-        let error = handshake::verify(endpoint, name, Sni::Omit, roots, Duration::from_secs(3))
-            .unwrap_err();
+        let error = handshake::with_verified_connection(
+            endpoint,
+            name,
+            Sni::Omit,
+            roots,
+            Duration::from_secs(3),
+            |_| -> io::Result<()> { panic!("inspect ran on an unverified connection") },
+        )
+        .unwrap_err();
         assert_eq!(server.join().unwrap(), None);
-        let handshake::Error::Handshake(error) = error else {
+        let handshake::InspectionError::Probe(handshake::Error::Handshake(error)) = error else {
             panic!("expected TLS verification failure: {error}");
         };
         let cause = error
@@ -302,4 +310,111 @@ fn serving_probe_times_out_against_a_stalled_peer() {
         error.kind(),
         std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock
     ));
+}
+
+const APPROVED_HEAD: &[u8] =
+    b"HEAD / HTTP/1.1\r\nHost: localhost\r\nConnection: keep-alive\r\n\r\n";
+const RESPONSE_HEAD: &[u8] = b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n";
+
+#[test]
+fn live_inspection_matches_the_socket_and_can_use_the_same_verified_session() {
+    let issuer = authority();
+    let trusted = CaCertificates::from_pem(issuer.pem()).unwrap();
+    let (config, expected_leaf) = server_config(&issuer);
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let endpoint = listener.local_addr().unwrap();
+    let (send_tuple, observe_tuple) = mpsc::channel();
+    let server = std::thread::spawn(move || {
+        let (tcp, client) = listener.accept().unwrap();
+        tcp.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
+        tcp.set_write_timeout(Some(Duration::from_secs(3))).unwrap();
+        send_tuple
+            .send((client, tcp.local_addr().unwrap()))
+            .unwrap();
+        let mut tls = rustls::StreamOwned::new(rustls::ServerConnection::new(config).unwrap(), tcp);
+        let mut request = vec![0; APPROVED_HEAD.len()];
+        tls.read_exact(&mut request).unwrap();
+        assert_eq!(request, APPROVED_HEAD);
+        assert_eq!(tls.conn.server_name(), None);
+        tls.write_all(RESPONSE_HEAD).unwrap();
+        tls.flush().unwrap();
+
+        // The socket stays open to return the response, then closes at scope exit.
+        match tls.read(&mut [0]) {
+            Ok(0) => {}
+            Err(error) if error.kind() == io::ErrorKind::UnexpectedEof => {}
+            result => panic!("expected the scoped TLS connection to close: {result:?}"),
+        }
+    });
+
+    let (evidence, tuple) = handshake::with_verified_connection(
+        endpoint,
+        "localhost",
+        Sni::Omit,
+        &trusted,
+        Duration::from_secs(3),
+        |live| -> io::Result<_> {
+            let tuple = observe_tuple.recv_timeout(live.remaining()?).unwrap();
+            assert_eq!(tuple, (live.local_addr(), live.peer_addr()));
+            assert_eq!(live.observation().leaf_der, expected_leaf);
+            live.write_all(APPROVED_HEAD)?;
+            live.flush()?;
+            let mut response = vec![0; RESPONSE_HEAD.len()];
+            live.read_exact(&mut response)?;
+            assert_eq!(response, RESPONSE_HEAD);
+            Ok(tuple)
+        },
+    )
+    .unwrap();
+    assert_eq!(tuple.1, endpoint);
+    assert_eq!(evidence.leaf_der, expected_leaf);
+    server.join().unwrap();
+}
+
+#[test]
+fn a_live_inspection_refusal_is_distinct_from_a_late_success() {
+    let issuer = authority();
+    let trusted = CaCertificates::from_pem(issuer.pem()).unwrap();
+    let (config, _) = server_config(&issuer);
+
+    let (endpoint, server) = receive_handshake(&config);
+    let error = handshake::with_verified_connection(
+        endpoint,
+        "localhost",
+        Sni::Send,
+        &trusted,
+        Duration::from_secs(3),
+        |_| Err::<(), _>(io::Error::other("connection row was ambiguous")),
+    )
+    .unwrap_err();
+    assert!(matches!(
+        error,
+        handshake::InspectionError::Inspection(error)
+            if error.to_string() == "connection row was ambiguous"
+    ));
+    server.join().unwrap();
+
+    let (endpoint, server) = receive_handshake(&config);
+    let error = handshake::with_verified_connection(
+        endpoint,
+        "localhost",
+        Sni::Send,
+        &trusted,
+        Duration::from_secs(1),
+        |live| -> io::Result<()> {
+            let (_sender, receiver) = mpsc::channel::<()>();
+            assert_eq!(
+                receiver.recv_timeout(live.remaining()? + Duration::from_millis(10)),
+                Err(mpsc::RecvTimeoutError::Timeout)
+            );
+            assert_eq!(
+                live.write(b"late data").unwrap_err().kind(),
+                io::ErrorKind::TimedOut
+            );
+            Ok(())
+        },
+    )
+    .unwrap_err();
+    assert!(matches!(error, handshake::InspectionError::Deadline));
+    server.join().unwrap();
 }

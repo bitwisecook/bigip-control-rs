@@ -409,14 +409,21 @@ supplies independent member attribution, selector readback and the reviewed
 trust-policy revision. In the browser, pass evidence collected at an approved
 vantage to the portable evaluator.
 
-Device Operations keeps the verified connection open while it matches the local
-and remote socket tuple against the candidate member's connection table. It
-also verifies traffic-group ownership before and after the read because a
-standby can carry a mirrored row. Consumer qualification needs the same live
-tuple and before-and-after ownership evidence at the probe vantage. The
-one-shot SDK probe closes its connection before returning. Where an iRule
-selects a leaf during the HTTP exchange, preserve the separately reviewed
-application probe as part of qualification.
+Use `handshake::with_verified_connection` when attribution needs a live
+connection. Its callback can match `local_addr()` and `peer_addr()` against the
+candidate member's connection table while the socket remains open. Use
+`remaining()` to bound those reads. The callback can also send an explicitly
+approved application request on that same TLS session. The SDK rejects a
+successful callback that finishes after the deadline and closes the socket
+on return. The callback's result remains separate from the TLS evidence.
+
+Device Operations checks traffic-group ownership before and after matching
+the exact tuple because a standby can carry a mirrored row. Preserve both
+checks and any reviewed HTTP probe during consumer qualification. Run the
+inspection at the approved vantage and keep a hold when the tuple, ownership,
+or selector evidence is ambiguous. The one-shot probe still closes its
+connection before returning. The [binding coverage manifest](../../bindings/coverage.toml)
+tracks the scoped Rust transport entry point separately as `transport.tls-inspection`.
 
 ### Read configured expiry
 

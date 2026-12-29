@@ -1,8 +1,9 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! One verified TLS handshake to a literal serving address.
+//! Verified TLS handshakes and scoped inspection at a literal serving address.
 
+use std::fmt;
 use std::io::{self, Read, Write};
 use std::net::{SocketAddr, TcpStream};
 use std::sync::Arc;
@@ -14,7 +15,7 @@ use bigip_call::{
 };
 use rustls::client::Resumption;
 use rustls::pki_types::{CertificateDer, DnsName};
-use rustls::{ClientConfig, ClientConnection, HandshakeKind, RootCertStore};
+use rustls::{ClientConfig, ClientConnection, HandshakeKind, RootCertStore, StreamOwned};
 use sha2::{Digest, Sha256};
 
 use crate::CaCertificates;
@@ -116,6 +117,139 @@ pub fn verify(
     authorities: &CaCertificates,
     timeout: Duration,
 ) -> Result<Observation, Error> {
+    open(endpoint, verification_name, sni, authorities, timeout).map(|(observation, _)| observation)
+}
+
+/// The verified connection borrowed for one inspection.
+///
+/// The local/peer pair comes from the same socket as the TLS evidence. Use it
+/// to correlate a live client-side flow and establish physical member identity.
+/// Data sent during inspection is chosen by the caller. TLS reads and writes
+/// share the original connection deadline.
+pub struct LiveConnection<'a> {
+    stream: &'a mut StreamOwned<ClientConnection, DeadlineSocket>,
+    observation: &'a Observation,
+    local_addr: SocketAddr,
+    peer_addr: SocketAddr,
+}
+
+impl fmt::Debug for LiveConnection<'_> {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        formatter
+            .debug_struct("LiveConnection")
+            .field("local_addr", &self.local_addr)
+            .field("peer_addr", &self.peer_addr)
+            .finish_non_exhaustive()
+    }
+}
+
+impl LiveConnection<'_> {
+    /// The client endpoint actually used by this connection.
+    #[must_use]
+    pub fn local_addr(&self) -> SocketAddr {
+        self.local_addr
+    }
+
+    /// The peer endpoint of this connection.
+    #[must_use]
+    pub fn peer_addr(&self) -> SocketAddr {
+        self.peer_addr
+    }
+
+    /// Certificate evidence from this connection.
+    #[must_use]
+    pub fn observation(&self) -> &Observation {
+        self.observation
+    }
+
+    /// The remaining budget for the inspection and its external reads.
+    ///
+    /// # Errors
+    /// Returns `TimedOut` once the original deadline has elapsed.
+    pub fn remaining(&self) -> io::Result<Duration> {
+        remaining(self.stream.sock.deadline)
+    }
+}
+
+impl Read for LiveConnection<'_> {
+    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+        self.remaining()?;
+        self.stream.read(buf)
+    }
+}
+
+impl Write for LiveConnection<'_> {
+    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+        self.remaining()?;
+        self.stream.write(buf)
+    }
+
+    fn flush(&mut self) -> io::Result<()> {
+        self.remaining()?;
+        self.stream.flush()
+    }
+}
+
+/// A verified connection could not be established or its inspection failed.
+#[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
+pub enum InspectionError<E> {
+    /// The probe did not obtain valid evidence within the deadline.
+    #[error(transparent)]
+    Probe(#[from] Error),
+    /// The caller could not establish the evidence required by the inspection.
+    #[error("TLS connection inspection failed: {0}")]
+    Inspection(#[source] E),
+    /// The verified connection outlived its inspection deadline.
+    #[error("TLS connection inspection deadline passed")]
+    Deadline,
+}
+
+/// Verify one fresh TLS connection, then inspect it before the socket closes.
+///
+/// The inspector receives a borrowed connection and can use its exact socket
+/// addresses to match an appliance connection row. The SDK keeps the socket
+/// open during inspection and closes it on return, including on failure. The
+/// inspector bounds external work using [`LiveConnection::remaining`]. The SDK
+/// refuses a successful inspection that returns after the deadline.
+///
+/// The inspector may send reviewed application data on the same connection.
+/// This function supplies no client credentials or application requests.
+///
+/// # Errors
+/// Returns [`InspectionError::Probe`] for invalid input, timeout, or failed TLS
+/// verification. Returns [`InspectionError::Inspection`] for an inspector error
+/// and [`InspectionError::Deadline`] for an inspection outside the deadline.
+pub fn with_verified_connection<T, E>(
+    endpoint: SocketAddr,
+    verification_name: &str,
+    sni: Sni,
+    authorities: &CaCertificates,
+    timeout: Duration,
+    inspect: impl FnOnce(&mut LiveConnection<'_>) -> Result<T, E>,
+) -> Result<(Observation, T), InspectionError<E>> {
+    let (observation, mut stream) = open(endpoint, verification_name, sni, authorities, timeout)?;
+    let local_addr = stream.sock.stream.local_addr().map_err(Error::from)?;
+    let peer_addr = stream.sock.stream.peer_addr().map_err(Error::from)?;
+    let mut live = LiveConnection {
+        stream: &mut stream,
+        observation: &observation,
+        local_addr,
+        peer_addr,
+    };
+    live.remaining().map_err(|_| InspectionError::Deadline)?;
+    let result = inspect(&mut live).map_err(InspectionError::Inspection)?;
+    live.remaining().map_err(|_| InspectionError::Deadline)?;
+    Ok((observation, result))
+}
+
+fn open(
+    endpoint: SocketAddr,
+    verification_name: &str,
+    sni: Sni,
+    authorities: &CaCertificates,
+    timeout: Duration,
+) -> Result<(Observation, StreamOwned<ClientConnection, DeadlineSocket>), Error> {
     let name =
         DnsName::try_from(verification_name.to_owned()).map_err(|_| Error::VerificationName)?;
     let mut roots = RootCertStore::empty();
@@ -162,14 +296,15 @@ pub fn verify(
             )
         })
         .ok_or(Error::NoFreshCertificate)?;
-    Ok(Observation {
+    let observation = Observation {
         endpoint,
         started_at,
         verified_name: verification_name.to_owned(),
         sni,
         trust_roots_sha256: trust.finalize().into(),
         leaf_der: leaf.to_vec(),
-    })
+    };
+    Ok((observation, StreamOwned::new(client, socket)))
 }
 
 fn remaining(deadline: Instant) -> io::Result<Duration> {
