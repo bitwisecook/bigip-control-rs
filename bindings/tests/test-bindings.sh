@@ -101,6 +101,8 @@ for language in "$@"; do
                 "${compiler[@]}" bindings/cpp/tests/adaptor/adaptor_test.cpp "$library" -lpthread -ldl -lm -o "$scratch/adaptor-test"
             fi
             "$scratch/adaptor-test" >&2
+            "${compiler[@]}" "bindings/$language/tests/adaptor/cache_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/cache-test"
+            "$scratch/cache-test" >&2
             "${compiler[@]}" "bindings/$language/tests/adaptor/as3_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/as3-test"
             "$scratch/as3-test" fixtures/as3-deployment >&2
             "${compiler[@]}" "bindings/$language/examples/adaptor/as3_tenant.$extension" "$library" -lpthread -ldl -lm -o "$scratch/as3-tenant"
@@ -142,10 +144,12 @@ for language in "$@"; do
             javac --release 21 -encoding UTF-8 -cp "$scratch/java" -d "$scratch/java" \
                 bindings/java/test/estate/EstateTest.java bindings/java/test/orchestrator/RolloutTest.java bindings/java/test/model/EndpointTest.java bindings/java/test/adaptor/ArchiveTest.java bindings/java/test/driver/TmshTest.java bindings/java/test/driver/RestTest.java bindings/java/test/driver/RestCatalogueFixture.java bindings/java/test/driver/RestCatalogueHttps.java bindings/java/test/driver/DeclaredTest.java bindings/java/test/secret/SecretsTest.java bindings/java/test/transport/DriverTest.java bindings/java/test/driver/TmshChangeTest.java bindings/java/test/errors/ErrorsTest.java \
                 bindings/java/examples/BigipLayers.java bindings/java/examples/BigipConnect.java bindings/java/examples/model/BigipEndpoint.java bindings/java/examples/adaptor/BigipArchive.java bindings/java/examples/adaptor/BigipCertificatePath.java bindings/java/examples/adaptor/BigipAs3Tenant.java bindings/java/examples/driver/BigipTmsh.java bindings/java/examples/driver/BigipRest.java bindings/java/examples/driver/BigipRestTarget.java bindings/java/examples/profile/BigipRuleTiming.java bindings/java/examples/profile/BigipSampleTiming.java bindings/java/examples/profile/BigipSampleConnections.java bindings/java/examples/driver/BigipDeclared.java bindings/java/examples/secret/BigipSecrets.java bindings/java/examples/secret/BigipWriteSecret.java bindings/java/examples/driver/BigipTmshChange.java bindings/java/examples/transport/BigipDriver.java bindings/java/examples/adaptor/BigipPoolMembers.java bindings/java/examples/adaptor/BigipMonitorTiming.java bindings/java/examples/adaptor/BigipVirtualConfiguration.java bindings/java/examples/driver/BigipInspectRest.java bindings/java/examples/orchestrator/BigipRollout.java bindings/java/examples/estate/BigipEstate.java bindings/java/examples/estate/BigipEstateReaders.java
-            javac --release 21 -encoding UTF-8 -cp "$scratch/java" -d "$scratch/java" bindings/java/test/adaptor/AdaptorTest.java bindings/java/test/adaptor/As3Test.java \
+            javac --release 21 -encoding UTF-8 -cp "$scratch/java" -d "$scratch/java" bindings/java/test/adaptor/AdaptorTest.java bindings/java/test/adaptor/CacheTest.java bindings/java/test/adaptor/As3Test.java \
                 bindings/java/test/model/KindsTest.java bindings/java/test/model/LinksTest.java bindings/java/test/model/ListsTest.java bindings/java/test/model/VariablesTest.java bindings/java/test/driver/ErrorMatrix.java
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
                 AdaptorTest >&2
+            java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
+                CacheTest >&2
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
                 KindsTest >&2
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
@@ -275,7 +279,7 @@ for language in "$@"; do
             ;;
         ruby)
             python3 tools/ruby_binding.py "${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a" >&2
-            for test in view drivers transaction secret wait run claim as3; do
+            for test in view drivers cache transaction secret wait run claim as3; do
                 ruby -w -Ibindings/ruby/lib "bindings/ruby/test/adaptor/${test}_test.rb" >&2
             done
             for test in kinds certificate_path lists variables; do
@@ -310,6 +314,10 @@ for language in "$@"; do
                 bindings/kotlin/test/adaptor/AdaptorTest.kt >&2
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \
                 -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-test:$kotlin_lib/kotlin-stdlib.jar:$coroutines" AdaptorTestKt >&2
+            kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scratch/kotlin-cache" \
+                bindings/kotlin/test/adaptor/CacheTest.kt >&2
+            java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \
+                -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-cache:$kotlin_lib/kotlin-stdlib.jar:$coroutines" CacheTestKt >&2
             kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scratch/kotlin-as3" \
                 bindings/kotlin/test/adaptor/As3Test.kt bindings/kotlin/examples/adaptor/BigipAs3Tenant.kt >&2
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \

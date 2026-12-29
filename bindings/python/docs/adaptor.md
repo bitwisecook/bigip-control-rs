@@ -59,6 +59,16 @@ A local write clears the cache. An outside writer can change the device
 while a kept answer is still within its limit. Qualification, readback and
 recovery read fresh evidence.
 
+`device.names(ltm.Pool)` reads the key of each pool without its settings.
+`names_kept` also permits a kept answer. `view.read_at` is the time of the
+oldest answer in a view. `device.caches()` gives a
+[`CacheStatus`](../../../python-api/api/bigip_control.driver.CacheStatus.html#bigip_control.driver.CacheStatus)
+for each cache. Call `device.clear_caches()` after a change by another program.
+
+If an authority has two drivers of one type, give one of them another `name`.
+A view gives the name as the source, and errors and the journal have it.
+A recovery needs the name that the run had.
+
 Run the fixture with
 `python3 bindings/python/examples/adaptor/compose_drivers.py`.
 It reports the tmsh source, then a kept ratio of 2 and a fresh ratio of 3.
@@ -222,6 +232,9 @@ for authority, found in Estate(adaptor).load(ltm.Pool).items():
     else:
         print(authority, len(found.all(ltm.Pool)))
 ```
+
+Each device answers `Estate.load`. Use `Estate.load_kept` with `max_age` to permit
+answers of the caches.
 
 ## Change many devices in one transaction
 

@@ -781,7 +781,28 @@ Uses the same selection and view ownership as [method load]. It permits an
 earlier observation only within both the call's age limit and the driver's
 cache limit. Zero requires fresh evidence. Ordinary loads, transaction
 baselines, qualification, readback and recovery use fresh evidence.
+[call [arg device] [method names] [arg class] [opt {-timeout ms}]]
+Reads the ref of each object of a class or a kind, without its settings. The
+device answers.
+[call [arg device] [method names_kept] [arg class] [arg maxAgeMs] [opt {-timeout ms}]]
+Does the same as [method names], and permits a cache answer by the rule of
+[method load_kept].
+[call [arg device] [method caches]]
+Gives a dictionary for each cache, with an inner cache before the outer one.
+The keys are [const entries], [const bytes], [const hits], [const misses] and
+[const writes]. It does not ask the device.
+[call [arg device] [method clear_caches]]
+Empties each cache of the device. Use it after a change by another program.
+[call [arg view] [method read_at]]
+Gives the time of the oldest answer in the view, in milliseconds since 1970.
+For an archive, it gives an empty string.
 [list_end]
+[para]
+The REST, tmsh, tmctl and archive drivers have the option [option -name]. The
+default is the type of the driver, such as [const rest]. Give one driver
+another name if an authority has two drivers of one type. A view gives the name
+as the source, and errors and the journal have it. A recovery needs the name
+that the run had.
 [para]
 [uri ../docs/design/api/adaptor.html#driver-composition-diagram {Linked driver composition diagram}] ·
 [uri ListDriver.html {ListDriver reference}] · [uri CachedDriver.html {CachedDriver reference}].

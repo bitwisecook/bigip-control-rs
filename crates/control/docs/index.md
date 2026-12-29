@@ -152,6 +152,8 @@ This program puts a cache in front of a list:
   `clear_caches`. With automatic ConfigSync, a peer can also get a write some seconds
   after the caches are empty.
 - **A view can have answers of different ages.** `read_at` gives the time of the oldest one.
+- **An estate load has the same three forms.** `Estate::load` can use the caches of each
+  device, `load_fresh` cannot, and `load_kept` takes an age.
 - **An archive does not go into a cache.** The driver opens the file one time, so open a
   new adaptor for a file that changed, also with `load_fresh`.
 - **All drivers of a list must reach one device.** The list compares the version, the build

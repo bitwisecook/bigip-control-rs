@@ -106,6 +106,8 @@ A read uses the next driver only when the previous one did not send. The first
 driver that can carry the whole change writes it. If the list must split a
 change into groups, call `Transaction.AcceptOrdered` before submitting.
 Existing `Open` calls with a `native.Drivers` map still use ordered entries.
+Set `Name` on a driver if an authority has two drivers of one type. A view gives the
+name as the source, and errors and the journal have it. A recovery needs the name that the run had.
 [See the shared driver tree and cache rules](../../../../../docs/design/api/adaptor.md#trees-of-drivers).
 
 `Providers` has three fields:
@@ -158,7 +160,13 @@ must satisfy both that call and the driver's cache limit. Transaction baselines,
 qualification, readback and recovery use fresh evidence.
 
 `Estate.Load` reads the same objects from every device of the adaptor, some at the same time. A
-device that fails has its error in place of its view.
+device that fails has its error in place of its view. Each device answers. `Estate.LoadKept`
+permits cache answers within an age, as `Device.LoadKept` does.
+
+`Device.Names(ctx, "ltm/pool")` reads the key of each object without its settings, and
+`Device.NamesKept` permits a cache answer. `View.ReadAt` gives the time of the oldest answer in
+a view. `Device.Caches` gives the entries, hits and misses of each cache. A cache does not see a
+change by another program, so call `Device.ClearCaches` after such a change.
 
 `Device.Identity` reads the version and the build. `Device.Access` reads the shell, the roles and
 the partitions of the account.

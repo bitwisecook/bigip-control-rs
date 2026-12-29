@@ -378,8 +378,24 @@ read. Check the native manual for the cache call in your language.
 - `Source::names` reads the names of a kind without its settings. REST has such a read. For another driver, the names come from a read of the whole kind.
 
 The cache does not see a change by another program.
+Empty the caches after such a change.
+
+Each language has the same calls. The spelling follows the rules of the language.
+
+| Call | Effect |
+| --- | --- |
+| Device and estate `load` | In a binding, each device answers. In Rust, use `load_fresh` for this read. |
+| Device and estate `load_kept` | Permits a cache answer within an age limit. Java, Kotlin, Ruby, Tcl and Node.js have it on the device only. |
+| Device `names`, `names_kept` | Read the key of each object of a kind, without its settings. |
+| Device `caches` | Gives the entries, bytes, hits, misses and open writes of each cache, with an inner cache before the outer one. It does not ask the device. |
+| Device `clear_caches` | Empties each cache of the device. |
+| View `read_at` | Gives the time of the oldest answer in the view. An archive has no such time. |
 
 ## Trees of drivers
+
+A REST, tmsh, tmctl or archive driver has a name. The default is its type, such as `rest`.
+Give a second driver of the same type another name. A view gives the name as the source of a
+field, and errors and the journal have it. A recovery needs the name that the run had.
 
 `Adaptor::open` takes one `Driver` for each device. A `Driver` can be a single native driver, a cache around a driver, or a
 [composed driver](../../glossary.rst#term-Composed-driver) with a selection rule.

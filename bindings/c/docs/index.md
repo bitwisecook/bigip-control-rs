@@ -114,6 +114,16 @@ the driver's age limit. Transaction baselines, readback and recovery use
 fresh evidence. Both load functions return before the caller can use the
 view.
 
+`bigip_estate_load` and `bigip_estate_load_kept` do the same for every device
+of an estate. `bigip_device_names` reads the keys of a kind without the
+settings, and `bigip_device_names_kept` accepts a kept answer.
+`bigip_view_read_at` gives the time of the oldest answer in a view.
+
+`bigip_device_caches` gives the entries, hits and misses of each cache. A cache
+does not see a change by another program. Call `bigip_device_clear_caches`
+after such a change. If an authority has two drivers of one type, give one of
+them another name with `bigip_driver_set_name` before you make the list. A recovery needs the name that the run had.
+
 ## Open an adaptor and change a pool
 
 [`control.h`](../bigip/control.h) is the front door. Make a connection to each

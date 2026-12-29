@@ -219,6 +219,16 @@ AS3 and of BIG-IP.
   `RestDriver`, `TmshDriver`, `TmctlDriver` or `ArchiveDriver`. `TmuiDriver` is only an option of a
   REST or tmsh driver. `ArchiveDriver(connection, format, passphrase)` takes an expected
   `ArchiveFormat` and the `SecretToken` of an encrypted UCS.
+- **Caches.** `driver.cached(maxAge, maxBytes)` keeps configuration answers in memory.
+  `device.load` always asks the device. `device.loadKept` permits an answer within both age limits.
+  `device.names(Pool::class)` reads the names of a kind without the settings, and
+  `namesKept` permits a kept answer. `view.readAt()` gives the time of the oldest answer.
+  `device.caches()` gives a `CacheStatus` for each cache. Call `device.clearCaches()`
+  after a change by another program. A transaction, a readback and a recovery never use
+  a cache.
+- **Names of drivers.** If an authority has two drivers of one type, give one of them
+  another name with `withName`. A view gives the name as the source, and errors and the
+  journal have it. A recovery needs the name that the run had.
 - **More than one driver.** A list, such as
   `listOf(TmshDriver(ssh), RestDriver(https))`, reaches one device through each
   driver in order. A live list also accepts a `TmctlDriver` for statistics.

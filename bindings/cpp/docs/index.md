@@ -89,6 +89,15 @@ Both reads are synchronous. The second can reuse an observation if its age
 is below both limits. Use a fresh view to check a change. The adaptor always
 uses fresh evidence for transaction baselines, readback and recovery.
 
+`bigip::Estate` has the same `load` and `load_kept`. `device.names<ltm::Pool>()`
+reads the names of a kind without the settings, and `names_kept` accepts a
+kept answer. `view.read_at()` gives the time of the oldest answer in the view.
+
+`device.caches()` gives the entries, hits and misses of each cache. A cache does
+not see a change by another program. Call `device.clear_caches()` after such a
+change. If an authority has two drivers of one type, give one of them another
+name with `named`. A recovery needs the name that the run had.
+
 ## Open an adaptor and change a pool
 
 [`control.hpp`](../bigip/control.hpp) is the front door. Make a connection to
