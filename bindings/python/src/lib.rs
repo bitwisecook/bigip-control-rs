@@ -6,6 +6,7 @@ use pyo3::prelude::*;
 mod adaptor;
 mod aio;
 mod as3;
+mod cache;
 mod call;
 mod connection;
 mod device;
@@ -62,6 +63,7 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<connection::PyRestDriver>()?;
     module.add_class::<connection::PyListDriver>()?;
     module.add_class::<connection::PyCachedDriver>()?;
+    module.add_class::<cache::PyCacheStatus>()?;
     module.add_class::<connection::PyTmshDriver>()?;
     module.add_class::<connection::PyTmctlDriver>()?;
     module.add_class::<connection::PyArchiveDriver>()?;

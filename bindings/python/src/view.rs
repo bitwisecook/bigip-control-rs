@@ -24,6 +24,13 @@ impl PyView {
         self.0.authority().into()
     }
 
+    /// The time of the oldest answer in the view, in UTC, or `None` if the
+    /// source does not tell it.
+    #[getter]
+    fn read_at(&self) -> Option<std::time::SystemTime> {
+        self.0.read_at()
+    }
+
     /// Each object of a kind, by its full path. It is empty only if the load
     /// read the kind and the source has no such object.
     fn all<'py>(&self, py: Python<'py>, kind: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyDict>> {

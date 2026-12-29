@@ -309,7 +309,8 @@ impl PyEstate {
     }
 
     /// Loads the same objects from each device, some at the same time. A device
-    /// that fails has its error in place of its view.
+    /// that fails has its error in place of its view. It reads the source even
+    /// with cached drivers.
     #[pyo3(signature = (kind = None, *, keys = None, follow = Vec::new(), whole = false, partial = false, timeout = None))]
     #[expect(clippy::too_many_arguments, reason = "the keyword arguments of Python")]
     fn load<'py>(
@@ -322,6 +323,25 @@ impl PyEstate {
         partial: bool,
         timeout: Option<f64>,
     ) -> PyResult<Bound<'py, PyDict>> {
+        self.load_kept(py, kind, 0.0, keys, follow, whole, partial, timeout)
+    }
+
+    /// Loads the same objects from each device, allowing kept answers as
+    /// `Device.load_kept` does.
+    #[pyo3(signature = (kind = None, *, max_age, keys = None, follow = Vec::new(), whole = false, partial = false, timeout = None))]
+    #[expect(clippy::too_many_arguments, reason = "the keyword arguments of Python")]
+    fn load_kept<'py>(
+        &self,
+        py: Python<'py>,
+        kind: Option<Kinds>,
+        max_age: f64,
+        keys: Option<Vec<PyKey>>,
+        follow: Vec<String>,
+        whole: bool,
+        partial: bool,
+        timeout: Option<f64>,
+    ) -> PyResult<Bound<'py, PyDict>> {
+        let max_age = crate::connection::cache_age(max_age)?;
         let read = read_of_kinds(kind, keys, follow, whole, partial);
         if read.kinds.is_empty() && read.names.is_empty() {
             return Err(PyValueError::new_err("give a kind or keys"));
@@ -333,7 +353,7 @@ impl PyEstate {
             .devices()
             .iter()
             .any(|device| device.place() == Place::Caller);
-        let work = move |call: &Call| Ok::<_, Error>(estate.load(call, read));
+        let work = move |call: &Call| Ok::<_, Error>(estate.load_kept(call, read, max_age));
         let found = PyDict::new(py);
         for (device, result) in wait(py, timeout, caller, || None, work)? {
             match result {

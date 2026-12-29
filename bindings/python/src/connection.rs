@@ -164,6 +164,13 @@ impl PyConnection {
 #[derive(Clone)]
 pub(crate) struct Entry(Driver, bool);
 
+fn named(driver: Driver, name: Option<&str>) -> Driver {
+    match name {
+        Some(name) => driver.named(name),
+        None => driver,
+    }
+}
+
 fn with_tmui(driver: Driver, tmui: Option<PyTmuiDriver>) -> (Driver, bool) {
     match tmui {
         Some(PyTmuiDriver(https)) => (driver.with_tmui(https.0), https.1),
@@ -192,10 +199,10 @@ impl PyRestDriver {
     /// Reads and writes through iControl REST. `tmui` writes the items that
     /// only the Configuration utility writes.
     #[new]
-    #[pyo3(signature = (connection, *, tmui = None))]
-    fn new(connection: PyConnection, tmui: Option<PyTmuiDriver>) -> Self {
+    #[pyo3(signature = (connection, *, tmui = None, name = None))]
+    fn new(connection: PyConnection, tmui: Option<PyTmuiDriver>, name: Option<&str>) -> Self {
         let driver = Driver::from(rest::RestDriver::new(connection.0.clone()));
-        let (driver, slow) = with_tmui(driver, tmui);
+        let (driver, slow) = with_tmui(named(driver, name), tmui);
         Self(Entry(driver, connection.1 || slow), connection)
     }
 
@@ -228,15 +235,16 @@ impl PyTmshDriver {
     /// routes, such as `Connection.asm_shell(shell)`. `shell` is a shell of
     /// the same device, for `ZoneRunner`. `tmui` is as for `RestDriver`.
     #[new]
-    #[pyo3(signature = (connection, *, tmui = None, asm = None, shell = None))]
+    #[pyo3(signature = (connection, *, tmui = None, asm = None, shell = None, name = None))]
     fn new(
         connection: PyConnection,
         tmui: Option<PyTmuiDriver>,
         asm: Option<PyConnection>,
         shell: Option<PyConnection>,
+        name: Option<&str>,
     ) -> Self {
         let driver = Driver::from(tmsh::TmshDriver::new(connection.0.clone()));
-        let (mut driver, mut slow) = with_tmui(driver, tmui);
+        let (mut driver, mut slow) = with_tmui(named(driver, name), tmui);
         if let Some(asm) = asm {
             slow |= asm.1;
             driver = driver.with_asm(asm.0);
@@ -268,9 +276,10 @@ pub(crate) struct PyTmctlDriver(Entry, PyConnection);
 #[pymethods]
 impl PyTmctlDriver {
     #[new]
-    fn new(connection: PyConnection) -> Self {
+    #[pyo3(signature = (connection, *, name = None))]
+    fn new(connection: PyConnection, name: Option<&str>) -> Self {
         let driver = Driver::from(tmctl::TmctlDriver::new(connection.0.clone()));
-        Self(Entry(driver, connection.1), connection)
+        Self(Entry(named(driver, name), connection.1), connection)
     }
 
     #[getter]
@@ -304,11 +313,12 @@ impl PyArchiveDriver {
     /// Reads a UCS, SCF or `QKView`. A passphrase token is resolved by the adaptor's
     /// providers only when the archive is encrypted.
     #[new]
-    #[pyo3(signature = (connection, *, format = None, passphrase = None))]
+    #[pyo3(signature = (connection, *, format = None, passphrase = None, name = None))]
     fn new(
         connection: PyConnection,
         format: Option<&str>,
         passphrase: Option<&Bound<'_, PyAny>>,
+        name: Option<&str>,
     ) -> PyResult<Self> {
         let format = format
             .map(archive::parse_format)
@@ -320,7 +330,7 @@ impl PyArchiveDriver {
             format,
             passphrase,
         );
-        Ok(Self(Entry(driver, connection.1), connection))
+        Ok(Self(Entry(named(driver, name), connection.1), connection))
     }
 
     /// The connection of the driver.

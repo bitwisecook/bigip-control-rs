@@ -21,7 +21,8 @@ use bigip_control::blocking;
 use bigip_control::logout;
 use pyo3::prelude::*;
 
-use crate::connection::{PyProviders, drivers_of};
+use crate::cache::PyCacheStatus;
+use crate::connection::{PyProviders, cache_age, drivers_of};
 use crate::device::{PyClaim, read_of};
 use crate::error::{core, raise};
 use crate::key::{KindName, Kinds, PyKey};
@@ -286,7 +287,7 @@ impl AsyncDevice {
         whole: bool,
         partial: bool,
     ) -> PyResult<Bound<'py, PyAny>> {
-        let max_age = crate::connection::cache_age(max_age)?;
+        let max_age = cache_age(max_age)?;
         let read = read_of(py, &self.0, kind, name, keys, follow, whole, partial)?;
         let device = self.0.clone();
         spawn(
@@ -294,6 +295,43 @@ impl AsyncDevice {
             move |call| device.load_kept(call, read, max_age),
             |py, view| object(py, PyView(view)),
         )
+    }
+
+    /// The key of each object of a kind, as `Device.names` does.
+    fn names<'py>(&self, py: Python<'py>, kind: KindName) -> PyResult<Bound<'py, PyAny>> {
+        self.names_kept(py, kind, 0.0)
+    }
+
+    /// The key of each object of a kind, as `Device.names_kept` does.
+    #[pyo3(signature = (kind, *, max_age))]
+    fn names_kept<'py>(
+        &self,
+        py: Python<'py>,
+        kind: KindName,
+        max_age: f64,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let max_age = cache_age(max_age)?;
+        let device = self.0.clone();
+        spawn(
+            py,
+            move |call| device.names_kept(call, &kind.0, max_age),
+            |py, keys| {
+                let keys = keys.into_iter().map(PyKey).collect::<Vec<_>>();
+                Ok(keys.into_pyobject(py)?.unbind())
+            },
+        )
+    }
+
+    /// As `Device.caches`. It does no I/O to the device, so it is not a
+    /// coroutine.
+    fn caches(&self, py: Python<'_>) -> PyResult<Vec<PyCacheStatus>> {
+        let caches = core(py, self.0.caches())?;
+        Ok(caches.into_iter().map(PyCacheStatus::from).collect())
+    }
+
+    /// As `Device.clear_caches`. It does no I/O, so it is not a coroutine.
+    fn clear_caches(&self, py: Python<'_>) -> PyResult<()> {
+        core(py, self.0.clear_caches())
     }
 
     /// Reads one statistics kind against the supplied view.

@@ -12,7 +12,9 @@ use bigip_control::{Call, Kind, ObjectRef, Read};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
+use crate::cache::PyCacheStatus;
 use crate::call::wait;
+use crate::connection::cache_age;
 use crate::error::core;
 use crate::key::{KindName, Kinds, PyKey};
 use crate::statistics::PyStatistics;
@@ -269,7 +271,7 @@ impl PyDevice {
         partial: bool,
         timeout: Option<f64>,
     ) -> PyResult<PyView> {
-        let max_age = crate::connection::cache_age(max_age)?;
+        let max_age = cache_age(max_age)?;
         let read = read_of(py, &self.0, kind, name, keys, follow, whole, partial)?;
         let device = self.0.clone();
         let caller = device.place() == CorePlace::Caller;
@@ -281,6 +283,43 @@ impl PyDevice {
             move |call| device.load_kept(call, read, max_age),
         )
         .map(PyView)
+    }
+
+    /// The key of each object of a kind, without its settings. It reads the
+    /// source even with a cached driver.
+    #[pyo3(signature = (kind, *, timeout = None))]
+    fn names(&self, py: Python<'_>, kind: KindName, timeout: Option<f64>) -> PyResult<Vec<PyKey>> {
+        self.names_kept(py, kind, 0.0, timeout)
+    }
+
+    /// The key of each object of a kind, allowing kept answers as `load_kept`
+    /// does.
+    #[pyo3(signature = (kind, *, max_age, timeout = None))]
+    fn names_kept(
+        &self,
+        py: Python<'_>,
+        kind: KindName,
+        max_age: f64,
+        timeout: Option<f64>,
+    ) -> PyResult<Vec<PyKey>> {
+        let max_age = cache_age(max_age)?;
+        let device = self.0.clone();
+        let caller = device.place() == CorePlace::Caller;
+        let work = move |call: &Call| device.names_kept(call, &kind.0, max_age);
+        let keys = wait(py, timeout, caller, || None, work)?;
+        Ok(keys.into_iter().map(PyKey).collect())
+    }
+
+    /// What each cache of the device holds, with an inner cache before the
+    /// outer one. No I/O to the device.
+    fn caches(&self, py: Python<'_>) -> PyResult<Vec<PyCacheStatus>> {
+        let caches = core(py, self.0.caches())?;
+        Ok(caches.into_iter().map(PyCacheStatus::from).collect())
+    }
+
+    /// Empties each cache of the device.
+    fn clear_caches(&self, py: Python<'_>) -> PyResult<()> {
+        core(py, self.0.clear_caches())
     }
 
     /// Reads a statistics facet for a kind in the supplied configuration view.

@@ -9,6 +9,7 @@ native protocols.
 """
 
 from bigip_control._native import CachedDriver as CachedDriver
+from bigip_control._native import CacheStatus as CacheStatus
 from bigip_control._native import ListDriver as ListDriver
 
-__all__ = ["CachedDriver", "ListDriver"]
+__all__ = ["CachedDriver", "CacheStatus", "ListDriver"]
