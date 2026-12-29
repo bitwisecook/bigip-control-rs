@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: MIT
 
 import assert from "node:assert/strict";
+import { once } from "node:events";
 import { test } from "node:test";
+import { Worker } from "node:worker_threads";
 import * as asyncApi from "bigip-control";
 import * as syncApi from "bigip-control/sync";
 
@@ -131,19 +133,44 @@ test("aborting a lookup retires the native wait even with an unsettled resolver"
   const estate = adaptor.estate();
   const controller = new AbortController();
   const cause = new Error("lookup cancelled");
-  let started;
+  let started, publish;
   const entered = new Promise(resolve => { started = resolve; });
+  const reply = new Promise(resolve => { publish = resolve; });
   const result = estate.workloadAssociations(byWorkload, (lookup, signal) => {
     assert.deepEqual(lookup, byWorkload);
     assert.equal(signal, controller.signal);
     started();
-    return new Promise(() => {});
+    return reply;
   }, { signal: controller.signal });
   await entered;
   controller.abort(cause);
   await assert.rejects(result, error => error === cause);
+  publish([{ source: "late registry", revision: "late", associations: [] }]);
   await assert.rejects(estate.workloadAssociations(byWorkload, () => {
     assert.fail("pre-cancelled resolver ran");
   }, { signal: controller.signal }), error => error === cause);
   assert.deepEqual((await estate.workloadAssociations(byWorkload, () => [])).sources, []);
+});
+
+
+test("terminating a worker releases an unanswered association callback", { timeout: 5000 }, async () => {
+  const worker = new Worker(`
+    const { parentPort, workerData } = require("node:worker_threads");
+    (async () => {
+      const { Adaptor, RestDriver, Connection } = await import(workerData.entry);
+      const adaptor = await Adaptor.open({
+        east: new RestDriver(Connection.exchange(() => { throw new Error("unexpected driver I/O"); })),
+      });
+      await adaptor.estate().workloadAssociations(workerData.lookup, () => {
+        parentPort.postMessage("observing");
+        return new Promise(() => {});
+      });
+    })().catch(error => { throw error; });
+  `, { eval: true, workerData: { entry: import.meta.resolve("bigip-control"), lookup: byWorkload } });
+  try {
+    assert.deepEqual(await once(worker, "message"), ["observing"]);
+    assert.equal(await worker.terminate(), 1);
+  } finally {
+    await worker.terminate();
+  }
 });
