@@ -359,6 +359,7 @@ type retainedView interface {
 	variable(key unsafe.Pointer, part variablePart) (VariableValue, VariableRange, error)
 	documentObject(pointer string, index int) (Key, error)
 	named(kinds []string, name string) (Key, error)
+	certificateExpiryInventory() (CertificateExpiryInventory, error)
 }
 
 // lentLinks are links with the key of each target in place of the object.

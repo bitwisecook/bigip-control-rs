@@ -5660,6 +5660,12 @@ source = "bindings/python/python/bigip_control/tls.py"
 fixture = "bindings/python/tests/adaptor/test_certificate_expiry.py"
 manual = "bindings/python/docs/reference/adaptor/index.md#read-configured-certificate-expiry"
 
+[parity_contract.bindings.go]
+symbol = "(*View).CertificateExpiryInventory"
+source = "bindings/go/adaptor/native/tls.go"
+fixture = "bindings/go/adaptor/native/tls_test.go"
+manual = "bindings/go/docs/reference/adaptor/index.md#read-configured-certificate-expiry"
+
 [[parity_contract]]
 id = "execution.preview"
 layer = "Execution"
