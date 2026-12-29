@@ -169,6 +169,32 @@ a published checked SDK consumer and preserve independent readback and queue
 settlement. Qualify the current staged overlays in an immutable release.
 [Live RC5 deployment and refusal evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/fc7c9913980392b7ce38a7418f5f558d7d558b04/docs/lab-validation.md#live-rc5-promotion)
 
+## Declared pool membership recovery
+
+On lab2, AS3 3.56.0 returned HTTP 422 after an authenticated HTTPS request
+and again after the documented management service restart. The declaration
+and realised member digests were unchanged. A read of the exact tenant's
+historical task classified the internal AS3 authentication denial. A
+supported AS3 update and successful live membership change and cleanup
+remain open.
+[Lab2 task and restart evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/7fab0057ec6c937ca8d817addd1cfba269b29801/docs/lab2-as3-provider-receipt-evidence.json)
+
+An isolated K3s fixture, running the candidate worker with the RC6
+orchestration runtime, recorded the accepted task on the consumed permit,
+classified a late 422, and held drain until independent member readback
+matched. The fixture made one submission and archived its provider receipt
+after that readback. The reference release build now runs the same receipt
+test against the image and worker at the package's pinned revisions.
+[Release fixture gate](https://github.com/bitwisecook/bigip-estate-reference/blob/7fab0057ec6c937ca8d817addd1cfba269b29801/deploy/release.sh)
+
+For the published SDK replay, bind each task observation to the exact
+physical member, tenant, task and durable attempt. Preserve the accepted
+receipt through restart, return a stable classification with vendor text
+redacted, and keep submission counts unchanged during recovery. Verify that
+even a completed task leaves drain gated on independent observation of the
+expected realised member set. A stale permit, a task from another tenant or
+member, or missing or contradictory readback must leave drain held.
+
 ## Ownership and evidence
 
 Keep site policy, external endpoint provider clients, watches, scheduling,
