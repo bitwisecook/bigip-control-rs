@@ -72,6 +72,22 @@ impl Device {
         pool::run(move || device.samples(&call)).await
     }
 
+    /// Reads one bounded RRD history window on the device's configured worker.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::rrd_history`].
+    pub async fn rrd_history(
+        &self,
+        call: &Call,
+        query: crate::stats::rrd::Query,
+    ) -> Result<crate::stats::rrd::Sample, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.rrd_history(call, query);
+        }
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.rrd_history(&call, query)).await
+    }
+
     /// Reads the capabilities of the file carrier attached to this device.
     ///
     /// # Errors

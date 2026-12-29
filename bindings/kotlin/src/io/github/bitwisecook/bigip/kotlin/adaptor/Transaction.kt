@@ -140,6 +140,11 @@ class Transaction internal constructor(private val tx: AsyncTransaction) : AutoC
         tx.load().await()
     }
 
+    /** Runs AS3 comparison, then loads the baseline. AS3 can record state and requires write permission. */
+    suspend fun compare() {
+        tx.compare().await()
+    }
+
     /** Reads the footprint again and checks it. No effect. */
     suspend fun qualify(): Preview = tx.qualify().await()
 

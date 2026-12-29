@@ -65,6 +65,7 @@ final class Native {
     static native long deviceOnboarding(long device, byte[] reviewed, byte[] secret, byte[] source,
                                         byte[] version, byte[] requestId);
     static native long deviceDeclaredWorkload(long device, byte[] document, byte[] owner, byte[] requestId);
+    static native long deviceAs3Workload(long device, byte[] document, byte[] tenant, byte[] owner, byte[] requestId);
     static native long deviceRestore(long device, byte[] stored);
     static native Object[] deviceAdopt(long device, byte[][][] keys, byte[] owner,
                                        byte[][] managed, byte[] actor, byte[] approval, long view, long call);
@@ -101,6 +102,7 @@ final class Native {
                                          byte[] secret, byte[] source, byte[] version);
     static native byte[] transactionStored(long tx);
     static native void transactionLoad(long tx, long call);
+    static native void transactionCompare(long tx, long call);
     static native Object[] transactionPreview(long tx);
     static native Object[] transactionCheck(long tx);
     static native void transactionAcceptIrreversible(long tx);
