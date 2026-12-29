@@ -5642,6 +5642,18 @@ source = "crates/adaptor/src/tls.rs"
 fixture = "crates/adaptor/tests/tls.rs"
 manual = "docs/design/agent-sdk-acceptance.md"
 
+[parity_contract.bindings.c]
+symbol = "bigip_view_certificate_expiry"
+source = "bindings/c/bigip/tls.h"
+fixture = "bindings/c/tests/adaptor/adaptor_test.c"
+manual = "bindings/c/docs/index.md#read-configured-certificate-expiry"
+
+[parity_contract.bindings.cpp]
+symbol = "bigip::tls::certificate_expiry_inventory"
+source = "bindings/cpp/bigip/tls.hpp"
+fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
+manual = "bindings/cpp/docs/index.md#read-configured-certificate-expiry"
+
 [[parity_contract]]
 id = "execution.preview"
 layer = "Execution"

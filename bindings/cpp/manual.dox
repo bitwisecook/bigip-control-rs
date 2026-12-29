@@ -30,6 +30,8 @@
  * For checked changes, see <a href="../bindings/cpp/docs/errors-and-recovery.html">
  * errors and recovery</a>, @ref cpp_checked_run_example and @ref cpp_estate_example.
  *
+ * For configured certificate metadata, see @ref bigip::tls::certificate_expiry_inventory.
+ *
  * For the typed API, see @ref cpp_endpoint_example,
  * @ref cpp_archive_example and @ref cpp_tmsh_example. For iControl REST, see
  * @ref cpp_rest_example and @ref cpp_rest_target_example.

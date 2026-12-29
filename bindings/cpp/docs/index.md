@@ -607,3 +607,14 @@ Put query parameters after `--`, as `NAME=VALUE` pairs. The program prints the
 HTTP status, all the headers and the original bytes of the body.
 
 <!-- example: source bindings/cpp/examples/driver/inspect_rest.cpp -->
+
+## Read configured certificate expiry
+
+Load `sys/file/ssl-cert` into a device view, then call `bigip::tls::certificate_expiry_inventory(view)`
+from `bigip/tls.hpp`. The projection reads the view in memory. The returned value owns its keys and metadata. Inspect each row’s `std::variant` for a timestamp or a typed unavailable reason.
+
+The inventory carries the view authority, observation time if known, and
+whether the read covered all certificate files. An empty complete inventory
+means the view established absence. A limited or refused read retains its
+coverage separately from each file’s expiry. A key, bundle detail, or TLS
+handshake is outside this projection. The expiry describes the configured file.
