@@ -201,7 +201,7 @@ mod tests {
         }
     }
 
-    fn input(scope: Value) -> Value {
+    fn input(scope: &Value) -> Value {
         json!({
             "expected": {"member": "baseMac:02:00:00:00:00:01", "version": "21.1.0.4", "build": "0.0.3"},
             "client": {"ip": "192.0.2.1", "port": 51000, "route_domain": 0},
@@ -214,7 +214,7 @@ mod tests {
     fn cancelled_read_and_duplicate_members_never_dispatch() {
         let driver = ConnectedDriver::Tmsh(Connection::tmsh(NoSend));
         let providers = Providers::in_memory();
-        let duplicates = input(json!({
+        let duplicates = input(&json!({
             "kind": "owner",
             "owner": {
                 "group": "/Common/floating",
@@ -227,13 +227,13 @@ mod tests {
 
         let call = Call::new();
         call.cancel();
-        let error = read(input(json!({"kind": "exact"})), &driver, &providers, &call).unwrap_err();
+        let error = read(input(&json!({"kind": "exact"})), &driver, &providers, &call).unwrap_err();
         assert_eq!(error.record()["code"], "bigip.call.cancelled");
     }
 
     #[test]
     fn tcp_requires_a_native_driver_and_preserves_signed_nanoseconds() {
-        let error = crate::invoke_value("tmsh_tcp_connection", input(json!({"kind": "exact"})))
+        let error = crate::invoke_value("tmsh_tcp_connection", input(&json!({"kind": "exact"})))
             .unwrap_err();
         assert!(error.message.contains("needs a driver"));
         let time = SystemTime::UNIX_EPOCH - std::time::Duration::from_nanos(9_007_199_254_740_993);
