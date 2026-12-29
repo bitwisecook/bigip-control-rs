@@ -5773,7 +5773,7 @@ manual = "bindings/ruby/docs/adaptor.html#verify-a-fleet-tls-rollout"
 symbol = "TLSRollout.verify"
 source = "bindings/swift/Sources/BigipAdaptor/TLSRollout.swift"
 fixture = "bindings/swift/Tests/BigipAdaptorTests/TLSRolloutTests.swift"
-manual = "bindings/swift/Sources/BigipAdaptor/BigipAdaptor.docc/GettingStarted.md#verify-a-fleet-tls-rollout"
+manual = "swift-api/documentation/bigipadaptor/tlsrollout/verify(_:inventory:handshakes:now:)/index.html"
 
 [[parity_contract]]
 id = "execution.preview"
