@@ -1,0 +1,11 @@
+digraph python_vlan_interface {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    view [label="Device.load\nLoad from the local SCF"];
+    vlan [label="Vlan\nSaved VLAN tag"];
+    attachment [label="VlanInterface\nNamed attachment and tagging settings"];
+    interface [label="Interface\nSeparate saved interface object"];
+    view -> vlan;
+    vlan -> attachment [label="interfaces"];
+    attachment -> interface [label="load by interface name"];
+}

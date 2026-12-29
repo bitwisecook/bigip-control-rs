@@ -1,0 +1,18 @@
+digraph python_object_draft_plan {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.32];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    draft [label="Draft.preview\nPlans local changes"];
+    plan [label="Plan\nContains ordered steps"];
+    blocked [label="PlanBlockedError\nIdentifies a prerequisite"];
+    review [label="Review\nRecords a code reference"];
+    step [label="Step\nOne planned operation"];
+    move [label="Move\nRenames in place"];
+    create [label="Create\nCreates or copies an object"];
+    delete [label="Delete\nRemoves an object"];
+    change [label="Change\nUpdates object fields"];
+    setting [label="Setting\nGives a value, links or clear"];
+    draft -> {blocked plan};
+    plan -> {review step};
+    step -> {move create delete change};
+    change -> setting;
+}

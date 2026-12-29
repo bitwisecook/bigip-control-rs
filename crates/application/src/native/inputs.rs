@@ -41,7 +41,7 @@ pub(super) fn with_artefacts(
     Ok(resolved)
 }
 
-fn is_rule(kind: &KindSchema) -> bool {
+pub(super) fn is_rule(kind: &KindSchema) -> bool {
     kind.code.is_some() && matches!(kind.kind.path().as_str(), "ltm/rule" | "gtm/rule")
 }
 

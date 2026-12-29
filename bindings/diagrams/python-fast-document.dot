@@ -1,0 +1,14 @@
+digraph python_fast_document {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    parse [label="fast.parse"];
+    general [label="FastApplicationDefinition"];
+    http [label="Built-in HTTP definition"];
+    parameters [label="HttpParameters"];
+    member [label="HttpParametersPoolMembers"];
+    parse -> general [label="Other template name"];
+    parse -> http [label="Recognised HTTP template"];
+    http -> parameters;
+    parameters -> member [label="Read the first member"];
+}

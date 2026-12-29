@@ -5,6 +5,11 @@
 //! list, create and properties pages of the metadata formats of PEM, their
 //! forms, and a connection that drops after a post.
 
+#![expect(
+    clippy::disallowed_methods,
+    reason = "a test runs on a host with a clock and threads"
+)]
+
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 

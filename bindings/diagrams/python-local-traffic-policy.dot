@@ -1,0 +1,15 @@
+digraph python_local_traffic_policy {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    view [label="Device.load\nLoad a scoped view from the SCF"];
+    policy [label="Policy\nRead the stored policy"];
+    rules [label="Policy.rules\nSelect rule entries by name"];
+    rule [label="PolicyRule.ordinal\nRead the configured position"];
+    link [label="PolicyLinks.strategy\nRead the saved strategy reference"];
+    strategy [label="PolicyStrategy.strategy\nRead the match strategy"];
+    view -> policy;
+    policy -> rules;
+    rules -> rule;
+    policy -> link [label="read links"];
+    link -> strategy [label="load with strategy"];
+}

@@ -1,0 +1,49 @@
+{
+  "class": "ADC",
+  "schemaVersion": "3.54.0",
+  "updateMode": "selective",
+  "controls": {
+    "class": "Controls",
+    "archiveTimestamp": "2026-12-24T18:30:00Z"
+  },
+  "shop": {
+    "class": "Tenant",
+    "web": {
+      "class": "Application",
+      "service": {
+        "class": "Service_HTTPS",
+        "virtualAddresses": ["192.0.2.10", "2001:db8::10/128"],
+        "pool": "pool",
+        "serverTLS": "tls",
+        "profileHTTP": { "bigip": "/Common/http" },
+        "iRules": ["/shop/web/rule"]
+      },
+      "pool": {
+        "class": "Pool",
+        "loadBalancingMode": "least-connections-member",
+        "monitors": ["http", { "use": "health" }],
+        "members": [
+          { "servicePort": 8443, "serverAddresses": ["198.51.100.1", "198.51.100.2"] }
+        ]
+      },
+      "health": {
+        "class": "Monitor",
+        "monitorType": "http",
+        "receive": "ok"
+      },
+      "rule": {
+        "class": "iRule",
+        "iRule": "when HTTP_REQUEST { return }"
+      },
+      "tls": {
+        "class": "TLS_Server",
+        "certificates": [{ "certificate": "certificate" }]
+      },
+      "certificate": {
+        "class": "Certificate",
+        "certificate": "fixture certificate",
+        "privateKey": "fixture-hush-key"
+      }
+    }
+  }
+}

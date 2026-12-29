@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 
-"""Build the Node-API module of the JavaScript binding for this platform."""
+"""Build the Node.js binding: the Node-API module for this platform, and the compiled TypeScript in dist."""
 
 import argparse
 import os
@@ -43,9 +43,19 @@ def build(library, output, *extra):
     return module
 
 
+def compile_source():
+    """Put the JavaScript and the declarations of the package in bindings/js/dist."""
+    if not (BINDING / "node_modules/typescript").is_dir():
+        subprocess.run(["npm", "ci", "--ignore-scripts", "--no-audit", "--no-fund"], cwd=BINDING, check=True)
+    subprocess.run(["npm", "run", "--silent", "build"], cwd=BINDING, check=True)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("library", type=Path, help="libbigip_control_c.a")
-    parser.add_argument("output", type=Path, nargs="?", default=BINDING / "native")
+    parser.add_argument("output", type=Path, nargs="?",
+                        help="a folder for the module only; without it, the module and dist go in bindings/js")
     args = parser.parse_args()
-    build(args.library, args.output)
+    build(args.library, args.output or BINDING / "native")
+    if not args.output:
+        compile_source()

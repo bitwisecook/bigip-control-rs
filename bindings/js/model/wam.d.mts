@@ -9,13 +9,17 @@
  */
 
 import * as $kinds from "./_kinds.mjs";
+import type * as $auth from "./auth.mjs";
+import type * as $sys from "./sys.mjs";
 
 /**
  * wam.
  *
  * Kind `wam`. Access: refer.
  */
-export class Wam extends $kinds.KindObject {
+export class Wam extends $kinds.KindObject<
+  "wam"
+> {
   static readonly KIND: "wam";
   static readonly ACCESS: "refer";
 }
@@ -25,17 +29,23 @@ export class Wam extends $kinds.KindObject {
  *
  * Kind `wam/ad-policy`. Access: read.
  */
-export class AdPolicy extends $kinds.KindObject {
+export class AdPolicy extends $kinds.KindObject<
+  "wam/ad-policy"
+> {
   static readonly KIND: "wam/ad-policy";
   static readonly ACCESS: "read";
   /** ad-insertion-order. Default: `sequential`. */
-  get adInsertionOrder(): string | null;
+  get adInsertionOrder(): $kinds.Word<"random" | "sequential"> | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -43,15 +53,19 @@ export class AdPolicy extends $kinds.KindObject {
  *
  * Kind `wam/application`. Access: read.
  */
-export class Application extends $kinds.KindObject {
+export class Application extends $kinds.KindObject<
+  "wam/application"
+> {
   static readonly KIND: "wam/application";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** code. */
   get code(): string | null;
   /** collect-roi-statistics. Default: `disabled`. */
-  get collectRoiStatistics(): string | null;
+  get collectRoiStatistics(): boolean | null;
   /** content-expiration-time. */
   get contentExpirationTime(): string | null;
   /** description. */
@@ -59,49 +73,78 @@ export class Application extends $kinds.KindObject {
   /** hints. Default: `0`. */
   get hints(): string | null;
   /** ibr-adaptive-lifetime. Default: `864000`. */
-  get ibrAdaptiveLifetime(): bigint | null;
+  get ibrAdaptiveLifetime(): number | null;
   /** ibr-default-lifetime. Default: `15724800`. */
-  get ibrDefaultLifetime(): bigint | null;
+  get ibrDefaultLifetime(): number | null;
   /** ibr-prefix. Default: `;wa`. */
   get ibrPrefix(): string | null;
   /** info-header. Default: `none`. */
-  get infoHeader(): string | null;
+  get infoHeader(): $kinds.Word<"none" | "standard" | "debug"> | null;
   /** multibox. Default: `disabled`. */
-  get multibox(): string | null;
+  get multibox(): $kinds.Word<"disabled" | "farm" | "symmetric"> | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** perf-monitor. */
-  get perfMonitor(): string | null;
+  get perfMonitor(): boolean | null;
   /** perf-monitor-data-retention-period. Default: `30`. */
-  get perfMonitorDataRetentionPeriod(): bigint | null;
+  get perfMonitorDataRetentionPeriod(): number | null;
   /** policy. */
-  get policy(): string | null;
+  get policy(): Policy | null;
+  /** The full path that `policy` gives, also if the load did not read the object. */
+  get policyName(): string | null;
   /** predefined. Default: `no`. */
   get predefined(): string | null;
   /** roi-report-collect-statistics. */
-  get roiReportCollectStatistics(): string | null;
+  get roiReportCollectStatistics():
+    | readonly $kinds.Word<
+      | "caching-bytes-saved"
+      | "client-ibred-links"
+      | "compression-bytes-saved"
+      | "icc-refed-links"
+      | "inlined-links"
+      | "caching-requests-saved"
+      | "client-ibred-links-recd"
+      | "icc-inlined-links"
+      | "image-opt-bytes-saved"
+      | "minification-bytes-saved"
+    >[]
+    | null;
   /** roi-report-email-addresses. */
-  get roiReportEmailAddresses(): string | null;
+  get roiReportEmailAddresses(): readonly string[] | null;
   /** roi-report-frequency. Default: `every-month`. */
-  get roiReportFrequency(): string | null;
+  get roiReportFrequency(): $kinds.Word<"every-month" | "every-week"> | null;
   /** roi-report-name. Default: `wam_roi_report`. */
   get roiReportName(): string | null;
   /** roi-report-next-time. */
   get roiReportNextTime(): string | null;
   /** roi-report-smtp-config. */
-  get roiReportSmtpConfig(): string | null;
+  get roiReportSmtpConfig(): $sys.SmtpServer | null;
+  /** The full path that `roiReportSmtpConfig` gives, also if the load did not read the object. */
+  get roiReportSmtpConfigName(): string | null;
   /** send-metadata. Default: `always`. */
-  get sendMetadata(): string | null;
+  get sendMetadata(): $kinds.Word<"never" | "always" | "uncompressed"> | null;
 }
 
 /**
  * wam/domain/list.
  *
- * Kind `wam/domain/list`. Access: refer.
+ * Kind `wam/domain/list`. Access: read.
  */
-export class DomainList extends $kinds.KindObject {
+export class DomainList extends $kinds.KindObject<
+  "wam/domain/list"
+> {
   static readonly KIND: "wam/domain/list";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** domains. */
+  get domains(): readonly string[] | null;
 }
 
 /**
@@ -109,25 +152,31 @@ export class DomainList extends $kinds.KindObject {
  *
  * Kind `wam/object-type`. Access: read.
  */
-export class ObjectType extends $kinds.KindObject {
+export class ObjectType extends $kinds.KindObject<
+  "wam/object-type"
+> {
   static readonly KIND: "wam/object-type";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** code. */
   get code(): string | null;
   /** compression. */
-  get compression(): string | null;
+  get compression(): $kinds.Word<"disabled" | "policy-controlled"> | null;
   /** description. */
   get description(): string | null;
   /** group. */
   get group(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined. Default: `no`. */
   get predefined(): string | null;
   /** symmetric-compression. */
-  get symmetricCompression(): string | null;
+  get symmetricCompression(): boolean | null;
 }
 
 /**
@@ -135,25 +184,33 @@ export class ObjectType extends $kinds.KindObject {
  *
  * Kind `wam/policy`. Access: read.
  */
-export class Policy extends $kinds.KindObject {
+export class Policy extends $kinds.KindObject<
+  "wam/policy"
+> {
   static readonly KIND: "wam/policy";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** code. */
-  get code(): string | null;
+  get code(): number | null;
   /** copy-from. */
-  get copyFrom(): string | null;
+  get copyFrom(): Policy | null;
+  /** The full path that `copyFrom` gives, also if the load did not read the object. */
+  get copyFromName(): string | null;
   /** description. */
   get description(): string | null;
   /** hints. Default: `0`. */
   get hints(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** predefined. Default: `no`. */
   get predefined(): string | null;
   /** publish-build. */
-  get publishBuild(): bigint | null;
+  get publishBuild(): number | null;
   /** publish-comment. */
   get publishComment(): string | null;
   /** published-on. */
@@ -161,7 +218,7 @@ export class Policy extends $kinds.KindObject {
   /** state. */
   get state(): string | null;
   /** nodes. */
-  get nodes(): string | null;
+  get nodes(): $kinds.Parts<PolicyNodes>;
 }
 
 /**
@@ -169,21 +226,256 @@ export class Policy extends $kinds.KindObject {
  *
  * Kind `wam/policy/nodes`. Access: read.
  */
-export class PolicyNodes extends $kinds.KindObject {
+export class PolicyNodes extends $kinds.KindObject<
+  "wam/policy/nodes"
+> {
   static readonly KIND: "wam/policy/nodes";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): Policy;
   /** invalidations. */
-  get invalidations(): string | null;
+  get invalidations(): $kinds.Parts<PolicyNodesInvalidations>;
   /** matching. */
-  get matching(): string | null;
+  get matching(): $kinds.Parts<PolicyNodesMatching>;
   /** proxy. */
   get proxy(): string | null;
   /** proxy-override. */
   get proxyOverride(): string | null;
   /** substitutions. */
-  get substitutions(): string | null;
+  get substitutions(): $kinds.Parts<PolicyNodesSubstitutions>;
   /** variation. */
-  get variation(): string | null;
+  get variation(): $kinds.Parts<PolicyNodesVariation>;
+  /** always-proxy. */
+  get alwaysProxy(): boolean | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** arg-alias. */
+  get argAlias(): string | null;
+  /** arg-direction. */
+  get argDirection(): $kinds.Word<"left-to-right" | "right-to-left"> | null;
+  /** arg-name. */
+  get argName(): string | null;
+  /** arg-ordinal. */
+  get argOrdinal(): string | null;
+  /** assembly-compression. */
+  get assemblyCompression(): $kinds.Word<"enable" | "disable"> | null;
+  /** assembly-compression-ows. */
+  get assemblyCompressionOws(): $kinds.Word<"enable" | "disable"> | null;
+  /** assembly-concatenation. */
+  get assemblyConcatenation(): $kinds.Word<"enable" | "disable"> | null;
+  /** assembly-concatenation-sets. */
+  get assemblyConcatenationSets(): string | null;
+  /** assembly-css-inlining. */
+  get assemblyCssInlining(): $kinds.Word<"enable" | "disable"> | null;
+  /** assembly-css-inlining-urls. */
+  get assemblyCssInliningUrls(): string | null;
+  /** assembly-css-reorder. */
+  get assemblyCssReorder(): $kinds.Word<"enable" | "disable"> | null;
+  /** assembly-css-reorder-cache-size. */
+  get assemblyCssReorderCacheSize(): number | null;
+  /** assembly-css-reorder-urls. */
+  get assemblyCssReorderUrls(): string | null;
+  /** assembly-dns-prefetch. */
+  get assemblyDnsPrefetch(): $kinds.Word<"enable" | "disable"> | null;
+  /** assembly-dns-prefetch-domain-lists. */
+  get assemblyDnsPrefetchDomainLists(): readonly string[] | null;
+  /** assembly-dns-prefetch-https-automatic. */
+  get assemblyDnsPrefetchHttpsAutomatic():
+    | $kinds.Word<"enable" | "disable">
+    | null;
+  /** assembly-dns-prefetch-https-enable. */
+  get assemblyDnsPrefetchHttpsEnable():
+    | $kinds.Word<"enable" | "disable">
+    | null;
+  /** assembly-ibr. */
+  get assemblyIbr(): $kinds.Word<"enable" | "disable"> | null;
+  /** assembly-icc-css-inlining-max-size. */
+  get assemblyIccCssInliningMaxSize(): number | null;
+  /** assembly-icc-force. */
+  get assemblyIccForce(): $kinds.Word<"enable" | "disable"> | null;
+  /** assembly-icc-image-max-size. */
+  get assemblyIccImageMaxSize(): number | null;
+  /** assembly-icc-js-inlining-max-size. */
+  get assemblyIccJsInliningMaxSize(): number | null;
+  /** assembly-icc-max-num-urls. */
+  get assemblyIccMaxNumUrls(): number | null;
+  /** assembly-icc-min-client-expiry. */
+  get assemblyIccMinClientExpiry(): number | null;
+  /** assembly-image-inlining. */
+  get assemblyImageInlining(): $kinds.Word<"enable" | "disable"> | null;
+  /** assembly-image-inlining-max-size. */
+  get assemblyImageInliningMaxSize(): number | null;
+  /** assembly-image-inlining-urls. */
+  get assemblyImageInliningUrls(): string | null;
+  /** assembly-intelligent-client-cache. */
+  get assemblyIntelligentClientCache():
+    | $kinds.Word<"enable" | "disable">
+    | null;
+  /** assembly-js-inlining. */
+  get assemblyJsInlining(): $kinds.Word<"enable" | "disable"> | null;
+  /** assembly-js-inlining-urls. */
+  get assemblyJsInliningUrls(): string | null;
+  /** assembly-js-reorder. */
+  get assemblyJsReorder(): $kinds.Word<"enable" | "disable"> | null;
+  /** assembly-js-reorder-cache-size. */
+  get assemblyJsReorderCacheSize(): number | null;
+  /** assembly-js-reorder-urls. */
+  get assemblyJsReorderUrls(): string | null;
+  /** assembly-minification. */
+  get assemblyMinification(): $kinds.Word<"enable" | "disable"> | null;
+  /** assembly-multiconnect. */
+  get assemblyMulticonnect(): $kinds.Word<"enable" | "disable"> | null;
+  /** assembly-on-proxies. */
+  get assemblyOnProxies(): $kinds.Word<"enable" | "disable"> | null;
+  /** assembly-pdf-linearization. */
+  get assemblyPdfLinearization(): $kinds.Word<"enable" | "disable"> | null;
+  /** cache-complete-only. */
+  get cacheCompleteOnly(): $kinds.Word<"enable" | "disable"> | null;
+  /** cache-first-hit. */
+  get cacheFirstHit(): boolean | null;
+  /** cache-mode. */
+  get cacheMode(): $kinds.Word<"memory-and-disk" | "memory-only"> | null;
+  /** cache-priority. */
+  get cachePriority(): $kinds.Word<"low" | "medium" | "high"> | null;
+  /** cache-stand-in-period. */
+  get cacheStandInPeriod(): number | null;
+  /** code. */
+  get code(): number | null;
+  /** coherency. */
+  get coherency(): $kinds.Word<"blade" | "cluster"> | null;
+  /** defaults-from. */
+  get defaultsFrom(): PolicyNodes | null;
+  /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
+  get defaultsFromName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** factor. */
+  get factor(): $kinds.Word<"preserve" | "1x1" | "2x1" | "1x2" | "2x2"> | null;
+  /** jpeg-progressive-encoding. */
+  get jpegProgressiveEncoding(): boolean | null;
+  /** jpeg-quality. */
+  get jpegQuality(): number | null;
+  /** jpeg-quality-is-relative. */
+  get jpegQualityIsRelative(): boolean | null;
+  /** jpeg-strip-exif. */
+  get jpegStripExif():
+    | $kinds.Word<"no" | "yes" | "if-safe" | "make-safe">
+    | null;
+  /** jpeg-strip-keeps-copyright. */
+  get jpegStripKeepsCopyright(): boolean | null;
+  /** jpegxr-quality. */
+  get jpegxrQuality(): number | null;
+  /** lifetime-cache-control-extensions. */
+  get lifetimeCacheControlExtensions(): readonly string[] | null;
+  /** lifetime-cache-max-age. */
+  get lifetimeCacheMaxAge(): number | null;
+  /** lifetime-honor-ows. */
+  get lifetimeHonorOws(): boolean | null;
+  /** lifetime-honor-ows-values. */
+  get lifetimeHonorOwsValues():
+    | readonly $kinds.Word<
+      | "all-values"
+      | "no-cache"
+      | "no-store"
+      | "no-transform"
+      | "max-age"
+      | "must-revalidate"
+      | "private"
+      | "proxy-revalidate"
+      | "s-maxage"
+    >[]
+    | null;
+  /** lifetime-honor-request. */
+  get lifetimeHonorRequest(): boolean | null;
+  /** lifetime-honor-request-values. */
+  get lifetimeHonorRequestValues():
+    | readonly $kinds.Word<
+      | "all-values"
+      | "no-cache"
+      | "no-store"
+      | "no-transform"
+      | "max-age"
+      | "max-stale"
+      | "min-fresh"
+    >[]
+    | null;
+  /** lifetime-http-heuristic. */
+  get lifetimeHttpHeuristic(): string | null;
+  /** lifetime-insert-no-cache. */
+  get lifetimeInsertNoCache(): boolean | null;
+  /** lifetime-preserve-response. */
+  get lifetimePreserveResponse(): boolean | null;
+  /** lifetime-preserve-response-values. */
+  get lifetimePreserveResponseValues():
+    | readonly $kinds.Word<
+      | "all-values"
+      | "no-cache"
+      | "no-store"
+      | "no-transform"
+      | "max-age"
+      | "must-revalidate"
+      | "private"
+      | "proxy-revalidate"
+      | "s-maxage"
+      | "custom-extension"
+    >[]
+    | null;
+  /** lifetime-response-max-age. */
+  get lifetimeResponseMaxAge(): number | null;
+  /** lifetime-response-s-maxage. */
+  get lifetimeResponseSMaxage(): number | null;
+  /** lifetime-stand-in-codes. */
+  get lifetimeStandInCodes(): readonly string[] | null;
+  /** lifetime-use-heuristic. */
+  get lifetimeUseHeuristic(): boolean | null;
+  /** none. */
+  get none(): $kinds.Word<"proxy" | "proxy-override"> | null;
+  /** object-max-size. */
+  get objectMaxSize(): number | "from-profile" | null;
+  /** object-min-size. */
+  get objectMinSize(): number | "from-profile" | null;
+  /** optimize-for-client. */
+  get optimizeForClient(): boolean | null;
+  /** optimize-image. */
+  get optimizeImage():
+    | $kinds.Word<"none" | "to-jpeg" | "to-gif" | "to-png" | "to-tiff">
+    | null;
+  /** options. */
+  get options():
+    | readonly $kinds.Word<"hidden" | "nodelete" | "nowrite">[]
+    | null;
+  /** order. */
+  get order(): number | null;
+  /** png-256-colors. */
+  get png256Colors(): boolean | null;
+  /** request-queueing. */
+  get requestQueueing(): $kinds.Word<"enable" | "disable"> | null;
+  /** response-codes-cached. */
+  get responseCodesCached(): readonly string[] | null;
+  /** value-case-sensitive. */
+  get valueCaseSensitive(): boolean | null;
+  /** video-acceleration-ad-policy. */
+  get videoAccelerationAdPolicy(): string | null;
+  /** video-optimization-ad-frequency. */
+  get videoOptimizationAdFrequency(): number | null;
+  /** video-optimization-fast-start. */
+  get videoOptimizationFastStart(): $kinds.Word<"enable" | "disable"> | null;
+  /** video-optimization-insert-ad. */
+  get videoOptimizationInsertAd(): $kinds.Word<"enable" | "disable"> | null;
+  /** video-optimization-max-bitrate. */
+  get videoOptimizationMaxBitrate(): number | null;
+  /** video-optimization-preroll-ad. */
+  get videoOptimizationPrerollAd(): $kinds.Word<"enable" | "disable"> | null;
+  /** viewstate-cache. */
+  get viewstateCache(): $kinds.Word<"yes" | "no"> | null;
+  /** viewstate-cache-size. */
+  get viewstateCacheSize(): number | null;
+  /** viewstate-tag. */
+  get viewstateTag(): string | null;
+  /** webp-quality. */
+  get webpQuality(): number | null;
 }
 
 /**
@@ -191,19 +483,25 @@ export class PolicyNodes extends $kinds.KindObject {
  *
  * Kind `wam/policy/nodes/invalidations`. Access: read.
  */
-export class PolicyNodesInvalidations extends $kinds.KindObject {
+export class PolicyNodesInvalidations extends $kinds.KindObject<
+  "wam/policy/nodes/invalidations"
+> {
   static readonly KIND: "wam/policy/nodes/invalidations";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): PolicyNodes;
   /** active. */
-  get active(): string | null;
+  get active(): boolean | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** broadcast. */
-  get broadcast(): string | null;
+  get broadcast(): boolean | null;
   /** description. */
   get description(): string | null;
   /** cache-content. */
-  get cacheContent(): string | null;
+  get cacheContent(): $kinds.Parts<PolicyNodesInvalidationsCacheContent>;
   /** request. */
   get request(): string | null;
 }
@@ -213,33 +511,57 @@ export class PolicyNodesInvalidations extends $kinds.KindObject {
  *
  * Kind `wam/policy/nodes/invalidations/cache-content`. Access: read.
  */
-export class PolicyNodesInvalidationsCacheContent extends $kinds.KindObject {
+export class PolicyNodesInvalidationsCacheContent extends $kinds.KindObject<
+  "wam/policy/nodes/invalidations/cache-content"
+> {
   static readonly KIND: "wam/policy/nodes/invalidations/cache-content";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): PolicyNodesInvalidations;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** arg-alias. */
   get argAlias(): string | null;
   /** arg-direction. Default: `left-to-right`. */
-  get argDirection(): string | null;
+  get argDirection(): $kinds.Word<"left-to-right" | "right-to-left"> | null;
   /** arg-name. */
   get argName(): string | null;
   /** arg-ordinal. Default: `0`. */
-  get argOrdinal(): bigint | null;
+  get argOrdinal(): number | null;
   /** description. */
   get description(): string | null;
   /** request-data-alias. */
   get requestDataAlias(): string | null;
   /** request-data-direction. Default: `left-to-right`. */
-  get requestDataDirection(): string | null;
+  get requestDataDirection():
+    | $kinds.Word<"left-to-right" | "right-to-left">
+    | null;
   /** request-data-name. */
   get requestDataName(): string | null;
   /** request-data-ordinal. Default: `0`. */
-  get requestDataOrdinal(): bigint | null;
+  get requestDataOrdinal(): number | null;
   /** request-data-type. Default: `undefined`. */
-  get requestDataType(): string | null;
+  get requestDataType():
+    | $kinds.Word<
+      | "host"
+      | "path"
+      | "extension"
+      | "method"
+      | "query-param"
+      | "unnamed-query-param"
+      | "path-segment"
+      | "cookie"
+      | "user-agent"
+      | "referrer"
+      | "protocol"
+      | "header"
+      | "client-ip"
+    >
+    | null;
   /** value-case-sensitive. Default: `no`. */
-  get valueCaseSensitive(): string | null;
+  get valueCaseSensitive(): boolean | null;
 }
 
 /**
@@ -247,11 +569,15 @@ export class PolicyNodesInvalidationsCacheContent extends $kinds.KindObject {
  *
  * Kind `wam/policy/nodes/invalidations/request`. Access: read.
  */
-export class PolicyNodesInvalidationsRequest extends $kinds.KindObject {
+export class PolicyNodesInvalidationsRequest extends $kinds.KindObject<
+  "wam/policy/nodes/invalidations/request"
+> {
   static readonly KIND: "wam/policy/nodes/invalidations/request";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** arg-alias. */
   get argAlias(): string | null;
   /** arg-direction. Default: `left-to-right`. */
@@ -259,7 +585,7 @@ export class PolicyNodesInvalidationsRequest extends $kinds.KindObject {
   /** arg-name. */
   get argName(): string | null;
   /** arg-ordinal. Default: `0`. */
-  get argOrdinal(): bigint | null;
+  get argOrdinal(): number | null;
   /** description. */
   get description(): string | null;
   /** value-case-sensitive. Default: `no`. */
@@ -271,23 +597,29 @@ export class PolicyNodesInvalidationsRequest extends $kinds.KindObject {
  *
  * Kind `wam/policy/nodes/matching`. Access: read.
  */
-export class PolicyNodesMatching extends $kinds.KindObject {
+export class PolicyNodesMatching extends $kinds.KindObject<
+  "wam/policy/nodes/matching"
+> {
   static readonly KIND: "wam/policy/nodes/matching";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): PolicyNodes;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** arg-alias. */
   get argAlias(): string | null;
   /** arg-direction. Default: `left-to-right`. */
-  get argDirection(): string | null;
+  get argDirection(): $kinds.Word<"left-to-right" | "right-to-left"> | null;
   /** arg-name. */
   get argName(): string | null;
   /** arg-ordinal. Default: `0`. */
-  get argOrdinal(): bigint | null;
+  get argOrdinal(): number | null;
   /** description. */
   get description(): string | null;
   /** value-case-sensitive. Default: `no`. */
-  get valueCaseSensitive(): string | null;
+  get valueCaseSensitive(): boolean | null;
 }
 
 /**
@@ -295,11 +627,15 @@ export class PolicyNodesMatching extends $kinds.KindObject {
  *
  * Kind `wam/policy/nodes/proxy`. Access: read.
  */
-export class PolicyNodesProxy extends $kinds.KindObject {
+export class PolicyNodesProxy extends $kinds.KindObject<
+  "wam/policy/nodes/proxy"
+> {
   static readonly KIND: "wam/policy/nodes/proxy";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** arg-alias. */
   get argAlias(): string | null;
   /** arg-direction. Default: `left-to-right`. */
@@ -307,7 +643,7 @@ export class PolicyNodesProxy extends $kinds.KindObject {
   /** arg-name. */
   get argName(): string | null;
   /** arg-ordinal. Default: `0`. */
-  get argOrdinal(): bigint | null;
+  get argOrdinal(): number | null;
   /** description. */
   get description(): string | null;
   /** value-case-sensitive. Default: `no`. */
@@ -319,11 +655,15 @@ export class PolicyNodesProxy extends $kinds.KindObject {
  *
  * Kind `wam/policy/nodes/proxy-override`. Access: read.
  */
-export class PolicyNodesProxyOverride extends $kinds.KindObject {
+export class PolicyNodesProxyOverride extends $kinds.KindObject<
+  "wam/policy/nodes/proxy-override"
+> {
   static readonly KIND: "wam/policy/nodes/proxy-override";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** arg-alias. */
   get argAlias(): string | null;
   /** arg-direction. Default: `left-to-right`. */
@@ -331,7 +671,7 @@ export class PolicyNodesProxyOverride extends $kinds.KindObject {
   /** arg-name. */
   get argName(): string | null;
   /** arg-ordinal. Default: `0`. */
-  get argOrdinal(): bigint | null;
+  get argOrdinal(): number | null;
   /** description. */
   get description(): string | null;
   /** value-case-sensitive. Default: `no`. */
@@ -343,37 +683,53 @@ export class PolicyNodesProxyOverride extends $kinds.KindObject {
  *
  * Kind `wam/policy/nodes/substitutions`. Access: read.
  */
-export class PolicyNodesSubstitutions extends $kinds.KindObject {
+export class PolicyNodesSubstitutions extends $kinds.KindObject<
+  "wam/policy/nodes/substitutions"
+> {
   static readonly KIND: "wam/policy/nodes/substitutions";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): PolicyNodes;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** dst-alias. */
   get dstAlias(): string | null;
   /** dst-direction. Default: `left-to-right`. */
-  get dstDirection(): string | null;
+  get dstDirection(): $kinds.Word<"left-to-right" | "right-to-left"> | null;
   /** dst-name. */
   get dstName(): string | null;
   /** dst-ordinal. Default: `0`. */
-  get dstOrdinal(): bigint | null;
+  get dstOrdinal(): number | null;
   /** dst-type. */
-  get dstType(): string | null;
+  get dstType():
+    | $kinds.Word<"query-param" | "unnamed-query-param" | "path-segment">
+    | null;
   /** dst-urls. */
-  get dstUrls(): string | null;
+  get dstUrls(): readonly string[] | null;
   /** src-alias. */
   get srcAlias(): string | null;
   /** src-direction. Default: `left-to-right`. */
-  get srcDirection(): string | null;
+  get srcDirection(): $kinds.Word<"left-to-right" | "right-to-left"> | null;
   /** src-name. */
   get srcName(): string | null;
   /** src-ordinal. Default: `0`. */
-  get srcOrdinal(): bigint | null;
+  get srcOrdinal(): number | null;
   /** src-type. */
-  get srcType(): string | null;
+  get srcType():
+    | $kinds.Word<
+      | "randomizer"
+      | "request-url"
+      | "query-param"
+      | "unnamed-query-param"
+      | "path-segment"
+    >
+    | null;
   /** src-url. Default: `absolute`. */
-  get srcUrl(): string | null;
+  get srcUrl(): $kinds.Word<"absolute" | "relative"> | null;
 }
 
 /**
@@ -381,27 +737,33 @@ export class PolicyNodesSubstitutions extends $kinds.KindObject {
  *
  * Kind `wam/policy/nodes/variation`. Access: read.
  */
-export class PolicyNodesVariation extends $kinds.KindObject {
+export class PolicyNodesVariation extends $kinds.KindObject<
+  "wam/policy/nodes/variation"
+> {
   static readonly KIND: "wam/policy/nodes/variation";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): PolicyNodes;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** arg-alias. */
   get argAlias(): string | null;
   /** arg-all. Default: `no`. */
-  get argAll(): string | null;
+  get argAll(): boolean | null;
   /** arg-ambiguous-as-unnamed. Default: `no`. */
-  get argAmbiguousAsUnnamed(): string | null;
+  get argAmbiguousAsUnnamed(): boolean | null;
   /** arg-direction. Default: `left-to-right`. */
-  get argDirection(): string | null;
+  get argDirection(): $kinds.Word<"left-to-right" | "right-to-left"> | null;
   /** arg-name. */
   get argName(): string | null;
   /** arg-ordinal. Default: `0`. */
-  get argOrdinal(): bigint | null;
+  get argOrdinal(): number | null;
   /** description. */
   get description(): string | null;
   /** value-case-sensitive. Default: `no`. */
-  get valueCaseSensitive(): string | null;
+  get valueCaseSensitive(): boolean | null;
 }
 
 /**
@@ -409,17 +771,23 @@ export class PolicyNodesVariation extends $kinds.KindObject {
  *
  * Kind `wam/resource/concat-set`. Access: read.
  */
-export class ResourceConcatSet extends $kinds.KindObject {
+export class ResourceConcatSet extends $kinds.KindObject<
+  "wam/resource/concat-set"
+> {
   static readonly KIND: "wam/resource/concat-set";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** members. */
   get members(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** type. */
-  get type(): string | null;
+  get type(): $kinds.Word<"css" | "js"> | null;
   /** url. */
   get url(): string | null;
 }
@@ -429,17 +797,23 @@ export class ResourceConcatSet extends $kinds.KindObject {
  *
  * Kind `wam/resource/domain-list`. Access: read.
  */
-export class ResourceDomainList extends $kinds.KindObject {
+export class ResourceDomainList extends $kinds.KindObject<
+  "wam/resource/domain-list"
+> {
   static readonly KIND: "wam/resource/domain-list";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** domains. */
-  get domains(): string | null;
+  get domains(): readonly string[] | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -447,15 +821,21 @@ export class ResourceDomainList extends $kinds.KindObject {
  *
  * Kind `wam/resource/url`. Access: read.
  */
-export class ResourceUrl extends $kinds.KindObject {
+export class ResourceUrl extends $kinds.KindObject<
+  "wam/resource/url"
+> {
   static readonly KIND: "wam/resource/url";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** type. */
-  get type(): string | null;
+  get type(): $kinds.Word<"css" | "js"> | null;
   /** url. */
   get url(): string | null;
 }
@@ -465,9 +845,13 @@ export class ResourceUrl extends $kinds.KindObject {
  *
  * Kind `wam/roi-statistics`. Access: read.
  */
-export class RoiStatistics extends $kinds.KindObject {
+export class RoiStatistics extends $kinds.KindObject<
+  "wam/roi-statistics"
+> {
   static readonly KIND: "wam/roi-statistics";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }

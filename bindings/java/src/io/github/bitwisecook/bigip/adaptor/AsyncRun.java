@@ -6,7 +6,24 @@ package io.github.bitwisecook.bigip.adaptor;
 import java.lang.ref.Cleaner;
 import java.util.concurrent.Executor;
 
-/** The async form of {@link Run}: a durable run. A free of this object does not stop the run. */
+/**
+ * An admitted run with asynchronous waits.
+ *
+ * <p>{@link #id()} returns the saved ID synchronously. {@link #status()} reads the journal
+ * through a {@link BigipFuture}. {@link #outcome()} can contact the device to continue this run.
+ * Releasing the handle leaves the journal record in place.
+ *
+ * <p><a href="../../../../../../bindings/java/docs/errors.html#java-execution-flow">
+ * <img src="../../../../../../docs/guides/execution-flow.svg" alt="The journal retains the same run after an uncertain attempt">
+ * </a></p>
+ *
+ * <h2 id="async-run-reopen">Reopen the original run</h2>
+ * <p>Use {@link AsyncAdaptor#run(String)} with the same run ID and journal. Cancel a
+ * {@link BigipFuture} to end its wait. Use {@link #stop()} to request a safe stop.
+ *
+ * <p><a href="../../../../../../bindings/java/docs/errors.html#recover-after-a-lost-commit-reply">Run the complete lost-reply fixture</a>.
+ * It reports one commit request. The fixture uses the blocking {@link Run} for the same journal operations.
+ */
 public final class AsyncRun {
     private final NativeMemory handle;
     private final Cleaner.Cleanable cleanable;

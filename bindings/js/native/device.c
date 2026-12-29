@@ -31,22 +31,28 @@ static bool key_arg(napi_env env, const handle *device, napi_value value, arena 
     return true;
 }
 
-/* deviceLoad(sync, call, device, kind, keys, follow, whole): keys are the texts of key_arg. */
-static napi_value device_load(napi_env env, napi_callback_info info) {
-    size_t count = 7;
-    napi_value args[7];
+/* Keys are the texts of key_arg. Only deviceLoadKept supplies an age after whole. */
+static napi_value load_device(napi_env env, napi_callback_info info, bool kept) {
+    size_t count = 8;
+    napi_value args[8];
     bool sync, ok, array = false;
     wait_call *call;
     uint32_t length = 0;
-    if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok || count < 7 ||
+    if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok || count < (kept ? 8u : 7u) ||
         !form_of(env, args, &sync, &call)) {
         return NULL;
     }
     job *self = new_job(env, OP_LOAD, args[2], H_DEVICE);
     if (self == NULL) return NULL;
     self->call = wait_call_retain(call);
+    if (kept && !count_arg(env, args[7], &self->max_age_ms, "expected a non-negative maximum age in milliseconds")) {
+        job_free(env, self);
+        return NULL;
+    }
     self->load.call = call_of(self->call);
-    self->load.kind = optional_text(env, args[3], &self->texts, &ok);
+    self->kind = optional_text(env, args[3], &self->texts, &ok);
+    self->load.kinds = &self->kind;
+    self->load.kind_count = self->kind != NULL;
     if (!ok || napi_is_array(env, args[4], &array) != napi_ok || !array ||
         napi_get_array_length(env, args[4], &length) != napi_ok ||
         (self->keys = keep(&self->texts, calloc(length ? length : 1, sizeof *self->keys))) == NULL) {
@@ -83,6 +89,9 @@ static napi_value device_load(napi_env env, napi_callback_info info) {
     }
     return run_job(env, self, sync);
 }
+
+static napi_value device_load(napi_env env, napi_callback_info info) { return load_device(env, info, false); }
+static napi_value device_load_kept(napi_env env, napi_callback_info info) { return load_device(env, info, true); }
 
 /* deviceStatistics(sync, call, device, view, kind) gives the facet as tagged JSON. */
 static napi_value device_statistics(napi_env env, napi_callback_info info) {
@@ -288,14 +297,16 @@ static napi_value device_workload_status(napi_env env, napi_callback_info info) 
     return run_job(env, self, sync);
 }
 
-/* deviceBaseline(sync, call, device, read, service|token|null) gives a report of the baseline as JSON. */
+/* deviceBaseline(sync, call, device, read, text|token|null) gives a report of the baseline as JSON. */
 static napi_value device_baseline(napi_env env, napi_callback_info info) {
     static const struct {
         const char *name;
         int op;
     } reads[] = {
         {"readiness", OP_READINESS}, {"license", OP_LICENSE}, {"firstContact", OP_FIRST_CONTACT},
-        {"network", OP_NETWORK}, {"software", OP_SOFTWARE},
+        {"network", OP_NETWORK}, {"software", OP_SOFTWARE}, {"onboardingExtension", OP_DO_EXTENSION},
+        {"onboardingPreview", OP_DO_PREVIEW}, {"onboardingChanges", OP_DO_CHANGES},
+        {"onboardingTask", OP_DO_TASK},
     };
     ARGS(5)
     bool sync;
@@ -314,6 +325,9 @@ static napi_value device_baseline(napi_env env, napi_callback_info info) {
     }
     self->op = reads[kind].op;
     if (self->op == OP_NETWORK && (self->service = text_arg(env, args[4], &self->texts)) == NULL) goto refused;
+    if ((self->op == OP_DO_PREVIEW || self->op == OP_DO_CHANGES) &&
+        (self->document = text_arg(env, args[4], &self->texts)) == NULL) goto refused;
+    if (self->op == OP_DO_TASK && (self->id = text_arg(env, args[4], &self->texts)) == NULL) goto refused;
     if (self->op == OP_FIRST_CONTACT && !token_arg(env, args[4], &self->texts, &self->token)) goto refused;
     return run_job(env, self, sync);
 

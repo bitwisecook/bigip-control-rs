@@ -12,6 +12,7 @@ The tests of every language use these files.
 | `profiler/` | iRule traces, bytecode records and timing replies |
 | `archives/` | A small UCS that `gpg --symmetric` encrypted. The passphrase is `dummy pass 1`. |
 | `archive-objects.scf`, `checkout.scf` | Saved configurations for the archive readers |
+| `lists.scf` | Fields that hold a list: words, numbers, networks, and an empty list |
 
 ## BIG-IP 21 output
 

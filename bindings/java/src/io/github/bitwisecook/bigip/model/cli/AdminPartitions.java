@@ -8,9 +8,10 @@ package io.github.bitwisecook.bigip.model.cli;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +19,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>cli/admin-partitions</code>. Access: read.
  */
-public final class AdminPartitions extends TypedObject {
+public final class AdminPartitions extends TypedObject implements Named<AdminPartitions> {
     /** The kind. */
     public static final String KIND = "cli/admin-partitions";
 
@@ -26,32 +27,36 @@ public final class AdminPartitions extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AdminPartitions(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, AdminPartitions> allIn(View view) {
-        return all(view, KIND, AdminPartitions::new);
+    public AdminPartitions(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * update-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> updatePartition() {
-        return readText("update-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> updatePartition() {
+        return updatePartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #updatePartition}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> updatePartitionLink() {
+        return readLink("update-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 }

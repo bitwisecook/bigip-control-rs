@@ -10,7 +10,7 @@ use bigip_control::driver::archive::ArchiveDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{
     Call, DraftPreview, Read,
-    blocking::{Adaptor, Drivers, Providers},
+    blocking::{Adaptor, Driver, Providers},
     driver::rest::RestDriver,
     order::{Blocked, Plan, Rules, Setting, Settings, Step},
 };
@@ -24,7 +24,7 @@ type Outcome<T = ()> = Result<T, Box<dyn Error>>;
 mod https;
 
 /// The archive at the path, or iControl REST as `support/https.rs` says.
-fn drivers(path: Option<&str>) -> Outcome<Drivers> {
+fn drivers(path: Option<&str>) -> Outcome<Driver> {
     Ok(match path {
         Some(path) => ArchiveDriver::new(Connection::file(path)).into(),
         None => RestDriver::new(https::connection()?).into(),
@@ -106,7 +106,7 @@ fn show(view: &View) -> Outcome {
             let field = match user.via {
                 Via::Text => "in text".to_owned(),
                 Via::Code => format!("in code, by {}", user.field),
-                Via::Field => user.field.to_owned(),
+                Via::Field | Via::Mention => user.field.to_owned(),
             };
             println!("  used by {} {field}", user.object);
         }
@@ -180,7 +180,8 @@ fn change(view: &View, remove: bool) -> Outcome<Plan> {
     draft.reviewed(find(view, "ltm rule", "/Shop/route")?)?;
     if remove {
         draft.delete(find(view, "ltm pool", "/Shop/images")?)?;
-        // A person must first make sure that the policy does not use this pool.
+        // The policy has the path /Shop/images in a condition, which is also the name of the pool.
+        // A person must first make sure that the policy does not use the pool.
         draft.reviewed(find(view, "ltm policy", "/Shop/paths")?)?;
     }
     Ok(draft.preview_with(&rules)?)

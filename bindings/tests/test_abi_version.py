@@ -35,13 +35,17 @@ def main():
         assert result.returncode == 0, result
 
         source = copy / args.file
-        text, count = VERSION.subn(lambda found: f"{found[1]}{int(found[2]) + 1}", source.read_text("utf-8"))
-        assert count == 1, f"{args.file} has {count} versions of the ABI"
+        text = source.read_text("utf-8")
+        versions = list(VERSION.finditer(text))
+        assert len(versions) == 1, f"{args.file} has {len(versions)} versions of the ABI"
+        version = int(versions[0][2])
+        required = version + 1
+        text = VERSION.sub(lambda found: f"{found[1]}{required}", text)
         source.write_text(text, encoding="utf-8")
         result = subprocess.run(args.command, cwd=copy, env=env, capture_output=True, text=True, timeout=120, check=False)
         output = result.stdout + result.stderr
         assert result.returncode != 0, result
-        for part in ("bigip.abi.version", "has version 1 ", "version 2", "from the same release"):
+        for part in ("bigip.abi.version", f"has version {version} ", f"version {required}", "from the same release"):
             assert part in output, output
     print("The package refused a native library with another version of the ABI")
 

@@ -134,13 +134,77 @@ static bool archive_driver(napi_env env, napi_value spec, const bigip_connection
            BIGIP_SUCCEEDED;
 }
 
-/* A driver from [kind, connection, tmui, asm, shell, format, secret, source, version]. */
-static bool driver_arg(napi_env env, napi_value spec, bool sync, arena *texts, bigip_driver **driver,
+static bool driver_arg(napi_env env, napi_value spec, bool sync, bool compose, arena *texts, bigip_driver **driver,
+                       bigip_error **error);
+
+/* A list from ["list", "ordered", children]. The library keeps each child on success. */
+static bool list_driver(napi_env env, napi_value rule_value, napi_value child_values, bool sync, arena *texts,
+                        bigip_driver **driver, bigip_error **error) {
+    char *rule = text_arg(env, rule_value, texts);
+    if (rule == NULL) return false;
+    uint32_t count;
+    if (strcmp(rule, "ordered") != 0 || napi_get_array_length(env, child_values, &count) != napi_ok || count == 0) {
+        napi_throw_type_error(env, NULL, "an ordered driver list needs one or more children");
+        return false;
+    }
+    bigip_driver **children = calloc(count, sizeof *children);
+    if (children == NULL) {
+        napi_throw_error(env, NULL, "there is not sufficient memory");
+        return false;
+    }
+    bool ok = true;
+    for (uint32_t i = 0; i < count; ++i) {
+        napi_value child;
+        if (!element(env, child_values, i, &child) || !driver_arg(env, child, sync, true, texts, &children[i], error)) {
+            ok = false;
+            break;
+        }
+    }
+    if (ok) {
+        ok = bigip_driver_list((const bigip_driver *const *)children, count, BIGIP_LIST_ORDERED, driver, error) ==
+             BIGIP_SUCCEEDED;
+    }
+    for (uint32_t i = 0; i < count; ++i) bigip_driver_free(children[i]);
+    free(children);
+    return ok;
+}
+
+/* A cache from ["cached", child, age in milliseconds, size in bytes]. */
+static bool cached_driver(napi_env env, napi_value spec, napi_value child_value, bool sync, arena *texts,
+                          bigip_driver **driver, bigip_error **error) {
+    napi_value age, size;
+    bigip_cache_options options = {0};
+    uint64_t bytes;
+    if (!element(env, spec, 2, &age) || !element(env, spec, 3, &size) ||
+        !count_arg(env, age, &options.max_age_ms, "expected a non-negative cache age") ||
+        !count_arg(env, size, &bytes, "expected a non-negative cache size")) {
+        return false;
+    }
+    if ((uint64_t)(size_t)bytes != bytes) {
+        napi_throw_range_error(env, NULL, "the cache size exceeds the platform limit");
+        return false;
+    }
+    options.max_bytes = (size_t)bytes;
+    bigip_driver *child = NULL;
+    if (!driver_arg(env, child_value, sync, true, texts, &child, error)) return false;
+    const bool ok = bigip_driver_cached(child, &options, driver, error) == BIGIP_SUCCEEDED;
+    bigip_driver_free(child);
+    return ok;
+}
+
+/* A leaf from [kind, connection, tmui, asm, shell, format, secret, source, version], or an adaptor composition. */
+static bool driver_arg(napi_env env, napi_value spec, bool sync, bool compose, arena *texts, bigip_driver **driver,
                        bigip_error **error) {
     napi_value kind_value, connection_value;
     if (!element(env, spec, 0, &kind_value) || !element(env, spec, 1, &connection_value)) return false;
     char *kind = text_arg(env, kind_value, texts);
     if (kind == NULL) return false;
+    if (compose && strcmp(kind, "list") == 0) {
+        napi_value children;
+        return element(env, spec, 2, &children) && list_driver(env, connection_value, children, sync, texts, driver, error);
+    }
+    if (compose && strcmp(kind, "cached") == 0)
+        return cached_driver(env, spec, connection_value, sync, texts, driver, error);
     bigip_result (*make)(const bigip_connection *, bigip_driver **, bigip_error **) = NULL;
     if (strcmp(kind, "rest") == 0) make = bigip_driver_rest;
     else if (strcmp(kind, "tmsh") == 0) make = bigip_driver_tmsh;
@@ -165,15 +229,15 @@ static bool driver_arg(napi_env env, napi_value spec, bool sync, arena *texts, b
     return true;
 }
 
-/* Adds [authority, driver] at the end of the drivers of the authority. */
-static bool add_driver(napi_env env, bigip_drivers *drivers, napi_value entry, bool sync, arena *texts,
+/* Registers an authority and its driver. */
+static bool add_driver(napi_env env, bigip_drivers *drivers, napi_value entry, bool sync, bool compose, arena *texts,
                        bigip_error **error) {
     napi_value authority_value, spec;
     if (!element(env, entry, 0, &authority_value) || !element(env, entry, 1, &spec)) return false;
     char *authority = text_arg(env, authority_value, texts);
     if (authority == NULL) return false;
     bigip_driver *driver = NULL;
-    if (!driver_arg(env, spec, sync, texts, &driver, error)) return false;
+    if (!driver_arg(env, spec, sync, compose, texts, &driver, error)) return false;
     const bigip_result result = bigip_drivers_add(drivers, authority, driver, error);
     bigip_driver_free(driver);
     return result == BIGIP_SUCCEEDED;

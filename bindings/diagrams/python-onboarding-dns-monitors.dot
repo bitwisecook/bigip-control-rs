@@ -1,0 +1,15 @@
+digraph python_onboarding_dns_monitors {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    block [label="GslbMonitor\nRead type, target and common timing"];
+    icmp [label="GslbMonitorGatewayIcmp\nRead attempts and probe interval"];
+    http [label="GslbMonitorHttp\nRead request and receive text"];
+    https [label="GslbMonitorHttps\nRead TLS options and certificate reference"];
+    tcp [label="GslbMonitorTcp\nRead configured stream text"];
+    udp [label="GslbMonitorUdp\nRead configured datagram text and timing"];
+    block -> icmp;
+    block -> http;
+    block -> https;
+    block -> tcp;
+    block -> udp;
+}

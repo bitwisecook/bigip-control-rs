@@ -3,6 +3,8 @@
 
 //! The name of each item in each language.
 
+use std::borrow::Cow;
+
 /// A language with generated classes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Language {
@@ -96,7 +98,7 @@ enum Case {
 /// The words of a catalogue name: `default-pool` and `ltm/monitor/http` give
 /// `default`, `pool` and `ltm`, `monitor`, `http`.
 fn words(name: &str) -> impl Iterator<Item = String> + '_ {
-    name.split(['-', '/', '_', '.', ':'])
+    name.split(['-', '/', '_', '.', ':', ' '])
         .filter(|w| !w.is_empty())
         .map(str::to_lowercase)
 }
@@ -136,8 +138,49 @@ fn cased(case: Case, name: &str) -> String {
     out
 }
 
-fn pascal(name: &str) -> String {
+pub(crate) fn pascal(name: &str) -> String {
     cased(Case::Pascal, name)
+}
+
+pub(crate) fn snake(name: &str) -> String {
+    cased(Case::Snake, name)
+}
+
+/// The abbreviations that a Go name has in one case, as the Go linters ask:
+/// `ltm/profile/client-ssl` gives `LTMProfileClientSSL`.
+const INITIALISMS: &[&str] = &[
+    "aaa", "aaaa", "ack", "acl", "api", "apm", "arp", "asm", "bgp", "ca", "cgnat", "cidr", "cli",
+    "cname", "cpu", "crl", "csrf", "css", "db", "dhcp", "dns", "dnssec", "dsa", "ecdsa", "eof",
+    "fips", "ftp", "gre", "gtm", "gui", "html", "http", "https", "icap", "icmp", "id", "igmp",
+    "imap", "ip", "json", "jwt", "ldap", "lsn", "ltm", "mac", "mime", "mptcp", "mss", "mtu", "mx",
+    "naptr", "nat", "nntp", "ntp", "oam", "ocsp", "oid", "pem", "pki", "ppp", "pptp", "ptr", "qps",
+    "ram", "rpc", "rsa", "rst", "rtp", "rtsp", "rtt", "saml", "sctp", "sip", "sla", "smb", "smtp",
+    "snat", "sni", "snmp", "soa", "sql", "srv", "ssh", "ssl", "sso", "ssrf", "svcb", "syn", "tcp",
+    "tftp", "tls", "tmm", "tsig", "ttl", "udp", "ui", "uid", "uri", "url", "utc", "uuid", "vlan",
+    "vm", "vpn", "vxlan", "waf", "wmi", "xff", "xml", "xss",
+];
+
+/// A Go name of a class, a field or a word.
+pub(crate) fn go(name: &str) -> String {
+    let mut out = String::new();
+    for word in words(name) {
+        let one = word
+            .strip_suffix('s')
+            .filter(|one| INITIALISMS.contains(one));
+        if INITIALISMS.contains(&&*word) {
+            out.push_str(&word.to_uppercase());
+        } else if let Some(one) = one {
+            out.push_str(&one.to_uppercase());
+            out.push('s');
+        } else {
+            out.push_str(&capital(&word));
+        }
+    }
+    // An identifier cannot start with a digit.
+    if out.starts_with(|c: char| c.is_ascii_digit()) {
+        out.insert(0, 'N');
+    }
+    out
 }
 
 /// The kind without its module: `ltm/pool` gives `pool`, and `cli` gives
@@ -173,10 +216,34 @@ fn runtime(language: Language, name: &str) -> bool {
         "Kind",
     ];
     const JAVA: &[&str] = &[
-        "Object", "String", "Class", "Integer", "Long", "Boolean", "Record", "Enum", "Void",
-        "Thread", "System", "Override", "Optional", "List", "Map", "Set",
+        "Object",
+        "String",
+        "Class",
+        "Integer",
+        "Long",
+        "Boolean",
+        "Record",
+        "Enum",
+        "Void",
+        "Thread",
+        "System",
+        "Override",
+        "Optional",
+        "List",
+        "Map",
+        "Set",
+        "Connection",
     ];
-    const KOTLIN: &[&str] = &["Any", "Unit", "Nothing", "String", "Int", "Long", "Boolean"];
+    const KOTLIN: &[&str] = &[
+        "Any",
+        "Unit",
+        "Nothing",
+        "String",
+        "Int",
+        "Long",
+        "Boolean",
+        "Connection",
+    ];
     const SWIFT: &[&str] = &[
         "Type", "Protocol", "Self", "String", "Int", "Bool", "Optional",
     ];
@@ -195,7 +262,6 @@ fn runtime(language: Language, name: &str) -> bool {
 /// The members of a generated class. A field with one of these names, without
 /// case and `_`, gets a suffix. The names are in snake case, and take the case of each language.
 const MEMBERS: &[&str] = &[
-    "key",
     "kind",
     "name",
     "parent",
@@ -205,7 +271,29 @@ const MEMBERS: &[&str] = &[
     "parts",
     "access",
     "field_state",
+    "links",
+    "used_by",
+    "matches",
 ];
+
+/// The member that names an object. A certificate entry has a field `key`, and
+/// `entry.key` must be that key, so the member has another name.
+const fn reference(language: Language) -> &'static str {
+    match language {
+        // `ref` is a reserved word.
+        Language::Rust => "object_ref",
+        Language::JavaScript
+        | Language::Python
+        | Language::Go
+        | Language::Java
+        | Language::Kotlin
+        | Language::Swift
+        | Language::Ruby
+        | Language::Tcl
+        | Language::Cpp => "ref",
+        Language::C => "key",
+    }
+}
 
 /// Members that a language gives every object, which a field must not hide.
 /// Names with a leading `_`, such as `__proto__` or `__class__`, are not here:
@@ -229,14 +317,23 @@ fn language_members(language: Language) -> &'static [&'static str] {
             "method",
             "freeze",
             "dup",
+            "word",
         ],
         Language::Java => &[
             "hashCode", "equals", "toString", "getClass", "wait", "notify",
         ],
         Language::Kotlin => &["hashCode", "equals", "toString"],
-        Language::Swift => &["description", "hash", "self"],
+        Language::Swift => &["hash", "self"],
         // The class methods of the runtime base in `bigip_control.model._kinds`.
-        Language::Python => &["key_of", "all_in"],
+        Language::Python => &["mro"],
+        // The methods of `object` in the Go package `objects`.
+        Language::Go => &["String", "NativeKey"],
+        // The base in `bigip/model/kinds.hpp`.
+        Language::Cpp => &["as", "is", "named", "edit"],
+        // The base in `model/kinds.tcl`, and the methods of every TclOO object.
+        Language::Tcl => &[
+            "names", "to_dict", "own", "destroy", "eval", "unknown", "variable", "varname",
+        ],
         _ => &[],
     }
 }
@@ -249,7 +346,7 @@ fn reserved(language: Language) -> &'static [&'static str] {
             "and", "as", "assert", "async", "await", "break", "class", "continue", "def", "del",
             "elif", "else", "except", "finally", "for", "from", "global", "if", "import", "in",
             "is", "lambda", "nonlocal", "not", "or", "pass", "raise", "return", "try", "while",
-            "with", "yield", "none", "true", "false", "type", "match",
+            "with", "yield",
         ],
         Language::Ruby => &[
             "alias", "and", "begin", "break", "case", "class", "def", "defined", "do", "else",
@@ -487,10 +584,20 @@ fn reserved(language: Language) -> &'static [&'static str] {
     }
 }
 
+/// The name of a constant. `UNRECOGNISED` is the constant of an unknown word.
+pub(crate) fn constant(word: &str) -> String {
+    let name = cased(Case::Snake, word).to_uppercase();
+    if name == "UNRECOGNISED" {
+        format!("{name}_WORD")
+    } else {
+        name
+    }
+}
+
 /// The name of a class.
 pub(crate) fn class(language: Language, kind: &str) -> String {
     let name = match language {
-        Language::Go => pascal(kind),
+        Language::Go => go(kind),
         Language::C => format!("bigip_{}", cased(Case::Snake, kind)),
         _ => pascal(local(kind)),
     };
@@ -501,9 +608,37 @@ pub(crate) fn class(language: Language, kind: &str) -> String {
     }
 }
 
+/// A path with its last word in the singular, if the word is a plural.
+pub(crate) fn singular(path: &str) -> Cow<'_, str> {
+    let (rest, one) = if let Some(rest) = path.strip_suffix("ies") {
+        (rest, "y")
+    } else if ["sses", "uses", "xes"]
+        .iter()
+        .any(|end| path.ends_with(end))
+    {
+        (&path[..path.len() - 2], "")
+    } else if ["ss", "us", "is", "ics", "settings", "options", "dns"]
+        .iter()
+        .any(|end| path.ends_with(end))
+    {
+        (path, "")
+    } else {
+        (path.strip_suffix('s').unwrap_or(path), "")
+    };
+    match one {
+        "" => Cow::Borrowed(rest),
+        _ => Cow::Owned(format!("{rest}{one}")),
+    }
+}
+
 /// The name of a module.
 pub(crate) fn module(language: Language, module: &str) -> String {
     match language {
+        // A namespace with one of these names would hide the `Task` of Swift or
+        // the transaction of the adaptor in each file that imports the model.
+        Language::Swift if ["task", "transaction"].contains(&module) => {
+            format!("{}Module", pascal(module))
+        }
         Language::Ruby | Language::Swift => pascal(module),
         Language::JavaScript => cased(Case::Camel, module),
         // A Java or Kotlin package is in lower case, without `_`.
@@ -514,7 +649,10 @@ pub(crate) fn module(language: Language, module: &str) -> String {
 
 /// The name of a field.
 pub(crate) fn field(language: Language, id: &str) -> String {
-    let name = cased(language.case(), id);
+    let name = match language {
+        Language::Go => go(id),
+        _ => cased(language.case(), id),
+    };
     // A field takes the suffix when it is the same as a member without case
     // and `_`, as the conflict check compares them: `proto` and `__proto__`.
     let folded = crate::fold(&name);
@@ -530,11 +668,61 @@ pub(crate) fn field(language: Language, id: &str) -> String {
     name
 }
 
+/// The words of a name in a document, with `-` between them: `allowSNATEnabled`
+/// gives `allow-snat-enabled`.
+pub(crate) fn hyphenated(id: &str) -> String {
+    let id: Vec<char> = id.replace("iRule", "Irule").chars().collect();
+    let mut words = String::new();
+    for (at, &c) in id.iter().enumerate() {
+        let before = at.checked_sub(1).map(|at| id[at]);
+        let after = id.get(at + 1).is_some_and(char::is_ascii_lowercase);
+        let starts = |before: char| !before.is_ascii_uppercase() || after;
+        if c.is_ascii_uppercase() && before.is_some_and(starts) {
+            words.push('-');
+        }
+        words.push(if c.is_ascii_alphanumeric() { c } else { '-' });
+    }
+    words
+}
+
+/// The name of a property of a document. A language with names in camel case
+/// keeps the name that the document has.
+pub(crate) fn document_member(language: Language, id: &str) -> String {
+    let is_camel = id.starts_with(|c: char| c.is_ascii_lowercase())
+        && id.chars().all(|c| c.is_ascii_alphanumeric());
+    let name = match (language, language.case()) {
+        (Language::Go, _) => go(&hyphenated(id)),
+        (_, Case::Camel) if is_camel => id.to_owned(),
+        (_, case) => cased(case, &hyphenated(id)),
+    };
+    // Each class has the place of its block as `node`.
+    let taken = name.eq_ignore_ascii_case("node")
+        || language_members(language).contains(&&*name)
+        || reserved(language).contains(&&*name);
+    if taken { format!("{name}_") } else { name }
+}
+
 /// The members of a generated class, in the case of the language.
 pub(crate) fn members(language: Language) -> Vec<String> {
+    // A field of C has the prefix `get_`, so it hides nothing.
+    if language == Language::C {
+        return Vec::new();
+    }
     MEMBERS
         .iter()
+        .chain([&reference(language)])
         .map(|m| cased(language.case(), m))
         .chain(language_members(language).iter().map(|m| (*m).to_owned()))
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::constant;
+
+    #[test]
+    fn a_word_does_not_take_the_name_of_an_unknown_word() {
+        assert_eq!(constant("round-robin"), "ROUND_ROBIN");
+        assert_eq!(constant("unrecognised"), "UNRECOGNISED_WORD");
+    }
 }

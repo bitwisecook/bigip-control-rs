@@ -6,7 +6,7 @@
 /// The catalogue that the generated sources come from.
 public enum Catalogue {
     /// The digest of the compiled catalogue.
-    public static let digest = "sha256:45897270e42a4025816b491157505ae2a45f0073c42204358e612748fbd70f7f"
+    public static let digest = "sha256:bf83df2e651f3e71d7876fb1acb0f2dc71251719ae8dbe27eda01abe60f2cb5f"
     /// The namespace of each module.
     public static let modules: [Swift.String] = [
         "Access",
@@ -30,12 +30,21 @@ public enum Catalogue {
         "Saas",
         "Security",
         "Sys",
-        "Task",
-        "Transaction",
+        "TaskModule",
+        "TransactionModule",
         "Util",
         "Vcmp",
         "Wam",
         "Wom",
         "Zonerunner",
     ]
+
+    /// The struct of each kind.
+    static let kinds: [any TypedObject.Type] =
+        [
+            Access.kinds, Adc.kinds, Analytics.kinds, ApiProtection.kinds, Apm.kinds, Asm.kinds, Auth.kinds, Cli.kinds,
+            Cloud.kinds, Cm.kinds, File.kinds, Gtm.kinds, Ilx.kinds, LiveUpdate.kinds, Ltm.kinds, Mgmt.kinds, Net.kinds,
+            Pem.kinds, Saas.kinds, Security.kinds, Sys.kinds, TaskModule.kinds, TransactionModule.kinds, Util.kinds,
+            Vcmp.kinds, Wam.kinds, Wom.kinds, Zonerunner.kinds,
+        ].flatMap { $0 }
 }

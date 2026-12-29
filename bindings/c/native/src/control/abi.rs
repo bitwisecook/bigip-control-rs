@@ -9,7 +9,7 @@ use bigip_control::{Class, Problem};
 use super::error::{ErrorOut, done};
 
 /// `BIGIP_ABI_VERSION` in `bigip/call.h`.
-const VERSION: u32 = 1;
+const VERSION: u32 = 2;
 
 /// The version of the ABI of this library.
 #[unsafe(no_mangle)]
@@ -49,7 +49,7 @@ mod tests {
             "java/src/io/github/bitwisecook/bigip/NativeLibrary.java",
             "int ABI_VERSION = ",
         ),
-        ("js/adaptor/native.mjs", "const ABI_VERSION = "),
+        ("js/adaptor/native.mts", "const ABI_VERSION = "),
         ("python/python/bigip_control/_abi.py", "_ABI_VERSION = "),
         ("python/src/lib.rs", "const ABI_VERSION: u32 = "),
         ("ruby/lib/bigip/adaptor/native.rb", "ABI_VERSION = "),

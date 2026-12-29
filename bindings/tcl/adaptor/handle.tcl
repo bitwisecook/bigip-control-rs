@@ -8,14 +8,14 @@
 #   set connection [::bigip::Connection exchange [::bigip::Exchange new $command]]
 #   set adaptor [::bigip::Adaptor open [dict create east-a [::bigip::RestDriver new $connection]]]
 #   set device [$adaptor device east-a]
-#   set pool [$device key ltm/pool /Common/checkout]
-#   set view [$device load -keys [list $pool]]
+#   set view [$device load -kinds ltm::Pool]
+#   set pool [$view get ltm::Pool /Common/checkout]
 #   set tx [$device transaction -request-id change-1]
-#   $tx set $pool {members /Common/web1:80 ratio} 5
+#   [[$tx edit $pool] part members /Common/web1:80] configure -ratio 5
 #   set outcome [$tx commit]
 #
 # An object owns the objects that it gives: an adaptor its devices and runs, a device its
-# transactions, a transaction its runs, prepared transactions and outcomes. Destroy an object to free its handle and the
+# views and transactions, a view its objects, a transaction its runs, prepared transactions and outcomes. Destroy an object to free its handle and the
 # objects that it owns.
 #
 # An error has -errorcode {BIGIP TYPE code fields}. TYPE is the class in capitals, such as INVALID

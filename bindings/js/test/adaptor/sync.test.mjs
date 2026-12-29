@@ -7,11 +7,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
-import * as main from "../../index.mjs";
+import * as main from "bigip-control";
 import {
-  Adaptor, BigipError, Connection, ConflictError, FixtureDevice, InvalidError, Prepared, Providers, RestDriver,
+  Adaptor, BigipError, Connection, ConflictError, FixtureDevice, InvalidError, Prepared, RestDriver,
   SecretToken, StaleError, TmshDriver, UnsupportedError, WaitTimeoutError,
-} from "../../sync/index.mjs";
+} from "bigip-control/sync";
+import { asksForAs3 } from "./lab.mjs";
 
 // The adaptor needs the native module, which tools/node_binding.py builds.
 let skip = false;
@@ -73,10 +74,10 @@ test("the sync entry refuses an async exchange, resolver and credentials functio
   });
   const resolver = async () => "dummy";
   assert.throws(() => Adaptor.open({ "east-a": new RestDriver(Connection.fixture(fixture())) },
-    { providers: Providers.inMemory().secrets(resolver) }), { code: "bigip.call.async-in-sync" });
+    { secrets: resolver }), { code: "bigip.call.async-in-sync" });
   const password = async () => "unused";
   assert.throws(() => Adaptor.open({ "east-a": new RestDriver(Connection.fixture(fixture())) },
-    { providers: Providers.inMemory().credentials(password) }), { code: "bigip.call.async-in-sync" });
+    { credentials: password }), { code: "bigip.call.async-in-sync" });
 });
 
 test("a sync driver and resolver run on the thread that waits", { skip }, () => {
@@ -86,7 +87,7 @@ test("a sync driver and resolver run on the thread that waits", { skip }, () => 
   const driver = { verifiesTls: true, send(request) { calls += 1; return lab.send(request); } };
   const resolver = { resolve: ({ location }) => (location === "probe-v1" ? "dummy-one" : null) };
   const adaptor = Adaptor.open({ "east-a": new RestDriver(Connection.exchange(driver)) },
-    { providers: Providers.inMemory().secrets(resolver) });
+    { secrets: resolver });
   const device = adaptor.device("east-a");
   const probe = device.key("ltm/monitor/http", "/P/probe");
   const refused = device.transaction();
@@ -121,7 +122,7 @@ test("a sync prepared transaction switches on commit, or stops", { skip }, () =>
   const tx = device.transaction();
   tx.set(item, ["caption"], "Begin");
   tx.set(pool, ["members", WEB1, "ratio"], 7);
-  tx.setHoldLimit(120n);
+  tx.setHoldLimitMs(120_000);
   const prepared = tx.prepare();
   assert.ok(prepared instanceof Prepared);
   assert.equal(prepared.preview.ready, true);
@@ -300,10 +301,10 @@ test("a sync adoption claims, blocks another owner and relinquishes", { skip }, 
 });
 
 test("the inputs of an iApp give a warning", { skip }, () => {
-  // A device with no iApp service, and a folder for it.
+  // A device with no iApp service and no AS3, and a folder for the service.
   const exchange = {
-    send: ({ target }) => ({
-      status: target.includes("/application/service/") ? 404 : 200,
+    send: request => ({
+      status: request.target.includes("/application/service/") || asksForAs3(request) ? 404 : 200,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ fullPath: "/P" }),
     }),

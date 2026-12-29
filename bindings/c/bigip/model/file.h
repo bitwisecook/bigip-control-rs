@@ -6,7 +6,7 @@
 #ifndef TCL_LSP_BIGIP_BINDING_MODEL_FILE_H
 #define TCL_LSP_BIGIP_BINDING_MODEL_FILE_H
 
-#include "kinds.h"
+#include "types.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -14,81 +14,9 @@ extern "C" {
 
 /**
  * @file
- * The kinds of the module `file`: a struct that reads each kind from an observation, and an
- * edit struct for each kind that the library can manage. kinds.h has the rules.
+ * The kinds of the module `file`: the functions that read each kind, and an edit struct for
+ * each kind that the library can manage. kinds.h has the rules.
  */
-
-/**
- * file/apm/aaa/kerberos-keytab-file.
- *
- * Kind `file/apm/aaa/kerberos-keytab-file`. Access: refer.
- */
-typedef struct bigip_file_apm_aaa_kerberos_keytab_file {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_file_apm_aaa_kerberos_keytab_file;
-
-/**
- * file/apm/aaa/ping-access-properties-files.
- *
- * Kind `file/apm/aaa/ping-access-properties-files`. Access: refer.
- */
-typedef struct bigip_file_apm_aaa_ping_access_properties_files {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_file_apm_aaa_ping_access_properties_files;
-
-/**
- * file/apm/aaa/securid-config-files.
- *
- * Kind `file/apm/aaa/securid-config-files`. Access: refer.
- */
-typedef struct bigip_file_apm_aaa_securid_config_files {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_file_apm_aaa_securid_config_files;
-
-/**
- * file/apm/epsec/epsec-file-object.
- *
- * Kind `file/apm/epsec/epsec-file-object`. Access: refer.
- */
-typedef struct bigip_file_apm_epsec_epsec_file_object {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_file_apm_epsec_epsec_file_object;
-
-/**
- * file/apm/policy/customization-group.
- *
- * Kind `file/apm/policy/customization-group`. Access: refer.
- */
-typedef struct bigip_file_apm_policy_customization_group {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_file_apm_policy_customization_group;
-
-/**
- * file/apm/policy/customization-image-file.
- *
- * Kind `file/apm/policy/customization-image-file`. Access: refer.
- */
-typedef struct bigip_file_apm_policy_customization_image_file {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_file_apm_policy_customization_image_file;
-
-/**
- * file/apm/policy/customization-template-file.
- *
- * Kind `file/apm/policy/customization-template-file`. Access: refer.
- */
-typedef struct bigip_file_apm_policy_customization_template_file {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_file_apm_policy_customization_template_file;
-
-/**
- * file/apm/resource/sandbox-file.
- *
- * Kind `file/apm/resource/sandbox-file`. Access: refer.
- */
-typedef struct bigip_file_apm_resource_sandbox_file {
-    const bigip_observation *observation; /**< The observation, which its view lends. */
-} bigip_file_apm_resource_sandbox_file;
 
 // file/apm/aaa/kerberos-keytab-file
 
@@ -96,11 +24,29 @@ typedef struct bigip_file_apm_resource_sandbox_file {
 #define BIGIP_FILE_APM_AAA_KERBEROS_KEYTAB_FILE_KIND "file/apm/aaa/kerberos-keytab-file"
 /** The access to `file/apm/aaa/kerberos-keytab-file`: `refer`. */
 #define BIGIP_FILE_APM_AAA_KERBEROS_KEYTAB_FILE_ACCESS "refer"
-/** True, and the object, if the observation has the kind `file/apm/aaa/kerberos-keytab-file`. */
+/** True, and the struct, if an object has the kind `file/apm/aaa/kerberos-keytab-file`. */
 static inline bool
-bigip_file_apm_aaa_kerberos_keytab_file_of(const bigip_observation *observation,
+bigip_file_apm_aaa_kerberos_keytab_file_of(bigip_object any,
                                            bigip_file_apm_aaa_kerberos_keytab_file *object) {
-    return bigip_model_of(observation, "file/apm/aaa/kerberos-keytab-file", &object->observation);
+    return bigip_model_of(any, "file/apm/aaa/kerberos-keytab-file", &object->object);
+}
+/** The `file/apm/aaa/kerberos-keytab-file` of a full name, or BIGIP_GOT_EMPTY if the device does
+ * not have it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_file_apm_aaa_kerberos_keytab_file_find(const bigip_view *view, const char *name,
+                                             bigip_file_apm_aaa_kerberos_keytab_file *object,
+                                             bigip_error **error) {
+    return bigip_model_find(view, "file/apm/aaa/kerberos-keytab-file", name, &object->object,
+                            error);
+}
+/** The next `file/apm/aaa/kerberos-keytab-file` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_file_apm_aaa_kerberos_keytab_file_next(const bigip_view *view, size_t *cursor,
+                                             bigip_file_apm_aaa_kerberos_keytab_file *object,
+                                             bigip_error **error) {
+    return bigip_model_next(view, "file/apm/aaa/kerberos-keytab-file", cursor, &object->object,
+                            error);
 }
 
 // file/apm/aaa/ping-access-properties-files
@@ -110,12 +56,26 @@ bigip_file_apm_aaa_kerberos_keytab_file_of(const bigip_observation *observation,
     "file/apm/aaa/ping-access-properties-files"
 /** The access to `file/apm/aaa/ping-access-properties-files`: `refer`. */
 #define BIGIP_FILE_APM_AAA_PING_ACCESS_PROPERTIES_FILES_ACCESS "refer"
-/** True, and the object, if the observation has the kind
- * `file/apm/aaa/ping-access-properties-files`. */
+/** True, and the struct, if an object has the kind `file/apm/aaa/ping-access-properties-files`. */
 static inline bool bigip_file_apm_aaa_ping_access_properties_files_of(
-    const bigip_observation *observation, bigip_file_apm_aaa_ping_access_properties_files *object) {
-    return bigip_model_of(observation, "file/apm/aaa/ping-access-properties-files",
-                          &object->observation);
+    bigip_object any, bigip_file_apm_aaa_ping_access_properties_files *object) {
+    return bigip_model_of(any, "file/apm/aaa/ping-access-properties-files", &object->object);
+}
+/** The `file/apm/aaa/ping-access-properties-files` of a full name, or BIGIP_GOT_EMPTY if the device
+ * does not have it. The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_file_apm_aaa_ping_access_properties_files_find(
+    const bigip_view *view, const char *name,
+    bigip_file_apm_aaa_ping_access_properties_files *object, bigip_error **error) {
+    return bigip_model_find(view, "file/apm/aaa/ping-access-properties-files", name,
+                            &object->object, error);
+}
+/** The next `file/apm/aaa/ping-access-properties-files` of the view, from a cursor that starts at
+ * 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_file_apm_aaa_ping_access_properties_files_next(
+    const bigip_view *view, size_t *cursor, bigip_file_apm_aaa_ping_access_properties_files *object,
+    bigip_error **error) {
+    return bigip_model_next(view, "file/apm/aaa/ping-access-properties-files", cursor,
+                            &object->object, error);
 }
 
 // file/apm/aaa/securid-config-files
@@ -124,11 +84,29 @@ static inline bool bigip_file_apm_aaa_ping_access_properties_files_of(
 #define BIGIP_FILE_APM_AAA_SECURID_CONFIG_FILES_KIND "file/apm/aaa/securid-config-files"
 /** The access to `file/apm/aaa/securid-config-files`: `refer`. */
 #define BIGIP_FILE_APM_AAA_SECURID_CONFIG_FILES_ACCESS "refer"
-/** True, and the object, if the observation has the kind `file/apm/aaa/securid-config-files`. */
+/** True, and the struct, if an object has the kind `file/apm/aaa/securid-config-files`. */
 static inline bool
-bigip_file_apm_aaa_securid_config_files_of(const bigip_observation *observation,
+bigip_file_apm_aaa_securid_config_files_of(bigip_object any,
                                            bigip_file_apm_aaa_securid_config_files *object) {
-    return bigip_model_of(observation, "file/apm/aaa/securid-config-files", &object->observation);
+    return bigip_model_of(any, "file/apm/aaa/securid-config-files", &object->object);
+}
+/** The `file/apm/aaa/securid-config-files` of a full name, or BIGIP_GOT_EMPTY if the device does
+ * not have it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_file_apm_aaa_securid_config_files_find(const bigip_view *view, const char *name,
+                                             bigip_file_apm_aaa_securid_config_files *object,
+                                             bigip_error **error) {
+    return bigip_model_find(view, "file/apm/aaa/securid-config-files", name, &object->object,
+                            error);
+}
+/** The next `file/apm/aaa/securid-config-files` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_file_apm_aaa_securid_config_files_next(const bigip_view *view, size_t *cursor,
+                                             bigip_file_apm_aaa_securid_config_files *object,
+                                             bigip_error **error) {
+    return bigip_model_next(view, "file/apm/aaa/securid-config-files", cursor, &object->object,
+                            error);
 }
 
 // file/apm/epsec/epsec-file-object
@@ -137,11 +115,28 @@ bigip_file_apm_aaa_securid_config_files_of(const bigip_observation *observation,
 #define BIGIP_FILE_APM_EPSEC_EPSEC_FILE_OBJECT_KIND "file/apm/epsec/epsec-file-object"
 /** The access to `file/apm/epsec/epsec-file-object`: `refer`. */
 #define BIGIP_FILE_APM_EPSEC_EPSEC_FILE_OBJECT_ACCESS "refer"
-/** True, and the object, if the observation has the kind `file/apm/epsec/epsec-file-object`. */
+/** True, and the struct, if an object has the kind `file/apm/epsec/epsec-file-object`. */
 static inline bool
-bigip_file_apm_epsec_epsec_file_object_of(const bigip_observation *observation,
+bigip_file_apm_epsec_epsec_file_object_of(bigip_object any,
                                           bigip_file_apm_epsec_epsec_file_object *object) {
-    return bigip_model_of(observation, "file/apm/epsec/epsec-file-object", &object->observation);
+    return bigip_model_of(any, "file/apm/epsec/epsec-file-object", &object->object);
+}
+/** The `file/apm/epsec/epsec-file-object` of a full name, or BIGIP_GOT_EMPTY if the device does not
+ * have it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_file_apm_epsec_epsec_file_object_find(const bigip_view *view, const char *name,
+                                            bigip_file_apm_epsec_epsec_file_object *object,
+                                            bigip_error **error) {
+    return bigip_model_find(view, "file/apm/epsec/epsec-file-object", name, &object->object, error);
+}
+/** The next `file/apm/epsec/epsec-file-object` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_file_apm_epsec_epsec_file_object_next(const bigip_view *view, size_t *cursor,
+                                            bigip_file_apm_epsec_epsec_file_object *object,
+                                            bigip_error **error) {
+    return bigip_model_next(view, "file/apm/epsec/epsec-file-object", cursor, &object->object,
+                            error);
 }
 
 // file/apm/policy/customization-group
@@ -150,11 +145,29 @@ bigip_file_apm_epsec_epsec_file_object_of(const bigip_observation *observation,
 #define BIGIP_FILE_APM_POLICY_CUSTOMIZATION_GROUP_KIND "file/apm/policy/customization-group"
 /** The access to `file/apm/policy/customization-group`: `refer`. */
 #define BIGIP_FILE_APM_POLICY_CUSTOMIZATION_GROUP_ACCESS "refer"
-/** True, and the object, if the observation has the kind `file/apm/policy/customization-group`. */
+/** True, and the struct, if an object has the kind `file/apm/policy/customization-group`. */
 static inline bool
-bigip_file_apm_policy_customization_group_of(const bigip_observation *observation,
+bigip_file_apm_policy_customization_group_of(bigip_object any,
                                              bigip_file_apm_policy_customization_group *object) {
-    return bigip_model_of(observation, "file/apm/policy/customization-group", &object->observation);
+    return bigip_model_of(any, "file/apm/policy/customization-group", &object->object);
+}
+/** The `file/apm/policy/customization-group` of a full name, or BIGIP_GOT_EMPTY if the device does
+ * not have it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_file_apm_policy_customization_group_find(const bigip_view *view, const char *name,
+                                               bigip_file_apm_policy_customization_group *object,
+                                               bigip_error **error) {
+    return bigip_model_find(view, "file/apm/policy/customization-group", name, &object->object,
+                            error);
+}
+/** The next `file/apm/policy/customization-group` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_file_apm_policy_customization_group_next(const bigip_view *view, size_t *cursor,
+                                               bigip_file_apm_policy_customization_group *object,
+                                               bigip_error **error) {
+    return bigip_model_next(view, "file/apm/policy/customization-group", cursor, &object->object,
+                            error);
 }
 
 // file/apm/policy/customization-image-file
@@ -164,12 +177,26 @@ bigip_file_apm_policy_customization_group_of(const bigip_observation *observatio
     "file/apm/policy/customization-image-file"
 /** The access to `file/apm/policy/customization-image-file`: `refer`. */
 #define BIGIP_FILE_APM_POLICY_CUSTOMIZATION_IMAGE_FILE_ACCESS "refer"
-/** True, and the object, if the observation has the kind
- * `file/apm/policy/customization-image-file`. */
+/** True, and the struct, if an object has the kind `file/apm/policy/customization-image-file`. */
 static inline bool bigip_file_apm_policy_customization_image_file_of(
-    const bigip_observation *observation, bigip_file_apm_policy_customization_image_file *object) {
-    return bigip_model_of(observation, "file/apm/policy/customization-image-file",
-                          &object->observation);
+    bigip_object any, bigip_file_apm_policy_customization_image_file *object) {
+    return bigip_model_of(any, "file/apm/policy/customization-image-file", &object->object);
+}
+/** The `file/apm/policy/customization-image-file` of a full name, or BIGIP_GOT_EMPTY if the device
+ * does not have it. The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_file_apm_policy_customization_image_file_find(
+    const bigip_view *view, const char *name,
+    bigip_file_apm_policy_customization_image_file *object, bigip_error **error) {
+    return bigip_model_find(view, "file/apm/policy/customization-image-file", name, &object->object,
+                            error);
+}
+/** The next `file/apm/policy/customization-image-file` of the view, from a cursor that starts at 0,
+ * or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_file_apm_policy_customization_image_file_next(
+    const bigip_view *view, size_t *cursor, bigip_file_apm_policy_customization_image_file *object,
+    bigip_error **error) {
+    return bigip_model_next(view, "file/apm/policy/customization-image-file", cursor,
+                            &object->object, error);
 }
 
 // file/apm/policy/customization-template-file
@@ -179,13 +206,27 @@ static inline bool bigip_file_apm_policy_customization_image_file_of(
     "file/apm/policy/customization-template-file"
 /** The access to `file/apm/policy/customization-template-file`: `refer`. */
 #define BIGIP_FILE_APM_POLICY_CUSTOMIZATION_TEMPLATE_FILE_ACCESS "refer"
-/** True, and the object, if the observation has the kind
- * `file/apm/policy/customization-template-file`. */
+/** True, and the struct, if an object has the kind `file/apm/policy/customization-template-file`.
+ */
 static inline bool bigip_file_apm_policy_customization_template_file_of(
-    const bigip_observation *observation,
-    bigip_file_apm_policy_customization_template_file *object) {
-    return bigip_model_of(observation, "file/apm/policy/customization-template-file",
-                          &object->observation);
+    bigip_object any, bigip_file_apm_policy_customization_template_file *object) {
+    return bigip_model_of(any, "file/apm/policy/customization-template-file", &object->object);
+}
+/** The `file/apm/policy/customization-template-file` of a full name, or BIGIP_GOT_EMPTY if the
+ * device does not have it. The name of the only object of its kind is NULL. */
+static inline bigip_got bigip_file_apm_policy_customization_template_file_find(
+    const bigip_view *view, const char *name,
+    bigip_file_apm_policy_customization_template_file *object, bigip_error **error) {
+    return bigip_model_find(view, "file/apm/policy/customization-template-file", name,
+                            &object->object, error);
+}
+/** The next `file/apm/policy/customization-template-file` of the view, from a cursor that starts at
+ * 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_file_apm_policy_customization_template_file_next(
+    const bigip_view *view, size_t *cursor,
+    bigip_file_apm_policy_customization_template_file *object, bigip_error **error) {
+    return bigip_model_next(view, "file/apm/policy/customization-template-file", cursor,
+                            &object->object, error);
 }
 
 // file/apm/resource/sandbox-file
@@ -194,11 +235,27 @@ static inline bool bigip_file_apm_policy_customization_template_file_of(
 #define BIGIP_FILE_APM_RESOURCE_SANDBOX_FILE_KIND "file/apm/resource/sandbox-file"
 /** The access to `file/apm/resource/sandbox-file`: `refer`. */
 #define BIGIP_FILE_APM_RESOURCE_SANDBOX_FILE_ACCESS "refer"
-/** True, and the object, if the observation has the kind `file/apm/resource/sandbox-file`. */
+/** True, and the struct, if an object has the kind `file/apm/resource/sandbox-file`. */
 static inline bool
-bigip_file_apm_resource_sandbox_file_of(const bigip_observation *observation,
+bigip_file_apm_resource_sandbox_file_of(bigip_object any,
                                         bigip_file_apm_resource_sandbox_file *object) {
-    return bigip_model_of(observation, "file/apm/resource/sandbox-file", &object->observation);
+    return bigip_model_of(any, "file/apm/resource/sandbox-file", &object->object);
+}
+/** The `file/apm/resource/sandbox-file` of a full name, or BIGIP_GOT_EMPTY if the device does not
+ * have it. The name of the only object of its kind is NULL. */
+static inline bigip_got
+bigip_file_apm_resource_sandbox_file_find(const bigip_view *view, const char *name,
+                                          bigip_file_apm_resource_sandbox_file *object,
+                                          bigip_error **error) {
+    return bigip_model_find(view, "file/apm/resource/sandbox-file", name, &object->object, error);
+}
+/** The next `file/apm/resource/sandbox-file` of the view, from a cursor that starts at 0, or
+ * BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got
+bigip_file_apm_resource_sandbox_file_next(const bigip_view *view, size_t *cursor,
+                                          bigip_file_apm_resource_sandbox_file *object,
+                                          bigip_error **error) {
+    return bigip_model_next(view, "file/apm/resource/sandbox-file", cursor, &object->object, error);
 }
 
 #ifdef __cplusplus

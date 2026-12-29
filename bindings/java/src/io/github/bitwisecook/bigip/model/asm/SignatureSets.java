@@ -8,39 +8,220 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.util.Optional;
 
 /**
- * asm/signature-sets.
+ * Signature set.
  *
- * <p>Kind <code>asm/signature-sets</code>. Access: refer.
+ * <p>Kind <code>asm/signature-sets</code>. Access: manage.
  */
-public final class SignatureSets extends TypedObject {
+public final class SignatureSets extends TypedObject implements Named<SignatureSets> {
     /** The kind. */
     public static final String KIND = "asm/signature-sets";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.MANAGE;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public SignatureSets(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public SignatureSets(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * Name. Only a replacement of the object changes it.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, SignatureSets> allIn(View view) {
-        return all(view, KIND, SignatureSets::new);
+    public Optional<String> nameValue() {
+        return readText("name");
+    }
+
+    /**
+     * User-defined. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> userDefined() {
+        return readFlag("user-defined");
+    }
+
+    /**
+     * Type. Default: <code>filter-based</code>. Only a replacement of the object changes it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<Type>> type() {
+        return readOpenWord("type", Type.values());
+    }
+
+    /**
+     * Default blocking actions: alarm. Default: <code>true</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> defaultAlarm() {
+        return readFlag("default-alarm");
+    }
+
+    /**
+     * Default blocking actions: block. Default: <code>true</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> defaultBlock() {
+        return readFlag("default-block");
+    }
+
+    /**
+     * Default blocking actions: learn. Default: <code>true</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> defaultLearn() {
+        return readFlag("default-learn");
+    }
+
+    /**
+     * Assign to policy by default.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> assignToPolicyByDefault() {
+        return readFlag("assign-to-policy-by-default");
+    }
+
+    /**
+     * Systems. One system on each line. A space in a name is %20. Only a filter-based set has it.
+     * The order has no meaning.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> systems() {
+        return readText("systems");
+    }
+
+    /**
+     * Filter: apply to.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> filterSignatureType() {
+        return readText("filter-signature-type");
+    }
+
+    /**
+     * Filter: comparison of the risk.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> filterRisk() {
+        return readText("filter-risk");
+    }
+
+    /**
+     * Filter: risk.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> filterRiskValue() {
+        return readText("filter-risk-value");
+    }
+
+    /**
+     * Filter: comparison of the accuracy.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> filterAccuracy() {
+        return readText("filter-accuracy");
+    }
+
+    /**
+     * Filter: accuracy.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> filterAccuracyValue() {
+        return readText("filter-accuracy-value");
+    }
+
+    /**
+     * Filter: user-defined.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> filterUserDefined() {
+        return readText("filter-user-defined");
+    }
+
+    /**
+     * Signatures. The name of one signature on each line. Only a manual set has it. The order has
+     * no meaning.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> signatures() {
+        return readText("signatures");
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>filter-based</code>. */
+        FILTER_BASED("filter-based"),
+        /** <code>manual</code>. */
+        MANUAL("manual"),
+        ;
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

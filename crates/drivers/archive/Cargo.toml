@@ -15,7 +15,7 @@ authors.workspace = true
 [features]
 # Reads the certificate files of an archive. A build that does not need
 # certificates leaves the parser out.
-certificates = ["dep:x509-parser", "dep:sha2"]
+certificates = ["dep:x509-parser", "dep:sha2", "bigip-archive/keys"]
 
 [dependencies]
 bigip-archive.workspace = true

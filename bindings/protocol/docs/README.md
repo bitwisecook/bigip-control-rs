@@ -6,9 +6,13 @@ Send one JSON object in UTF-8 with `version`, `operation` and `input`. The
 dispatcher rejects a request that has other fields at the top level. A request
 can be 16 MiB or smaller, with its envelope.
 
+Run the command-line examples from the source checkout. They use the
+[Rust protocol example](../examples/requests.rs) to dispatch the request locally.
+
 - [Monitor policy](monitor-policy.md)
 - [Estate preview](estate-preview.md)
 - [Application plan](application-plan.md)
+- [AS3, FAST or DO document](document-read.md)
 - [Profile replay](profile-replay.md)
 - [Profile disassembly](profile-disassemble.md)
 - [Rule timing](profile-timing.md)
@@ -23,8 +27,7 @@ can be 16 MiB or smaller, with its envelope.
 The response is `{"version":1,"catalogue":"…","result":…}` or
 `{"version":1,"catalogue":"…","error":{"code":"…","message":"…"}}`. The
 `catalogue` field is the digest of the catalogue that the library was built with, as `sha256:` and hex, the same form as the digest of a view.
-A process on the other side of the protocol compares it with its own digest, so
-two builds with different kinds or fields do not mix silently. Rust, Python, C, C++, Tcl, Java
+Compare digests when you exchange results between builds with different kinds or fields. Rust, Python, C, C++, Tcl, Java
 and Wasm return this envelope in the form that their manual describes. Go, Ruby,
 JavaScript and TypeScript return only the result. In those languages, a rejected
 operation is an error.
@@ -50,14 +53,13 @@ A binding makes its native error from this record.
 | `bigip.edit.refused` | A draft refused a change. |
 | `bigip.deploy.blocked` | A check refused the deployment. The message gives each reason. |
 
-The host binding reports the errors of its own process. Examples are a bridge that
-does not start, a cancelled request, a transport error and output that it cannot
-decode.
+The host binding also reports failures such as an unavailable native library,
+a cancelled request, a transport error or a reply it cannot decode.
 
 The [estate deployment guide](../../../docs/guides/estate-deployment.md) describes
 `estate_preview_drivers` and `estate_rehearse`. `estate_rehearse` operates on all hosts.
 
-A raw operation (`rest_inspect`, `profile_timing_sample`, `connection_sample`, the reads of a
+A raw operation (`rest_inspect`, `rest_inventory`, `profile_timing_sample`, `connection_sample`, the reads of a
 declared application, `tmsh_read` and `tmsh_change`) and `estate_preview_drivers` connect to a
 device. They operate only on a native host, on the drivers that the program gives to the call. A
 request never has the settings of a connection.

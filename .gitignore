@@ -9,3 +9,5 @@ __pycache__/
 
 # The temporary folder of a formatter that bigip-control-generate runs.
 .bigip-control-generate-*/
+/bindings/js/dist/
+/bindings/js/node_modules/

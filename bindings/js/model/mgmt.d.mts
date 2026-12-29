@@ -15,7 +15,9 @@ import * as $kinds from "./_kinds.mjs";
  *
  * Kind `mgmt`. Access: refer.
  */
-export class Mgmt extends $kinds.KindObject {
+export class Mgmt extends $kinds.KindObject<
+  "mgmt"
+> {
   static readonly KIND: "mgmt";
   static readonly ACCESS: "refer";
 }
@@ -23,30 +25,54 @@ export class Mgmt extends $kinds.KindObject {
 /**
  * mgmt/shared/settings/api-status/availability.
  *
- * Kind `mgmt/shared/settings/api-status/availability`. Access: refer.
+ * Kind `mgmt/shared/settings/api-status/availability`. Access: read.
  */
-export class SharedSettingsApiStatusAvailability extends $kinds.KindObject {
+export class SharedSettingsApiStatusAvailability extends $kinds.KindObject<
+  "mgmt/shared/settings/api-status/availability"
+> {
   static readonly KIND: "mgmt/shared/settings/api-status/availability";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** deprecatedapiallowed. */
+  get deprecatedapiallowed(): boolean | null;
+  /** earlyaccessapiallowed. */
+  get earlyaccessapiallowed(): boolean | null;
+  /** testonlyapiallowed. */
+  get testonlyapiallowed(): boolean | null;
 }
 
 /**
  * mgmt/shared/settings/api-status/log/resource.
  *
- * Kind `mgmt/shared/settings/api-status/log/resource`. Access: refer.
+ * Kind `mgmt/shared/settings/api-status/log/resource`. Access: read.
  */
-export class SharedSettingsApiStatusLogResource extends $kinds.KindObject {
+export class SharedSettingsApiStatusLogResource extends $kinds.KindObject<
+  "mgmt/shared/settings/api-status/log/resource"
+> {
   static readonly KIND: "mgmt/shared/settings/api-status/log/resource";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** deprecatedapiallowed. */
+  get deprecatedapiallowed(): boolean | null;
+  /** earlyaccessapiallowed. */
+  get earlyaccessapiallowed(): boolean | null;
+  /** testonlyapiallowed. */
+  get testonlyapiallowed(): boolean | null;
 }
 
 /**
  * mgmt/shared/settings/api-status/log/resource-property.
  *
- * Kind `mgmt/shared/settings/api-status/log/resource-property`. Access: refer.
+ * Kind `mgmt/shared/settings/api-status/log/resource-property`. Access: read.
  */
 export class SharedSettingsApiStatusLogResourceProperty
-  extends $kinds.KindObject {
+  extends $kinds.KindObject<
+    "mgmt/shared/settings/api-status/log/resource-property"
+  > {
   static readonly KIND: "mgmt/shared/settings/api-status/log/resource-property";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** deprecatedapiallowed. */
+  get deprecatedapiallowed(): boolean | null;
+  /** earlyaccessapiallowed. */
+  get earlyaccessapiallowed(): boolean | null;
+  /** testonlyapiallowed. */
+  get testonlyapiallowed(): boolean | null;
 }

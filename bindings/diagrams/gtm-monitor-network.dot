@@ -1,0 +1,34 @@
+digraph gtm_monitor_network {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+
+    load [label="Device.load\nRead monitor definitions"];
+    get [label="View.get\nSelect the native kind"];
+
+    gateway_icmp [label="MonitorGatewayIcmp"];
+    gateway_icmp_destination [label="destination"];
+    gateway_icmp_probe_attempts [label="probe_attempts"];
+    gateway_icmp_probe_interval [label="probe_interval"];
+
+    gtp [label="MonitorGtp"];
+    gtp_protocol_version [label="protocol_version"];
+    gtp_probe_interval [label="probe_interval"];
+    gtp_probe_timeout [label="probe_timeout"];
+
+    snmp [label="MonitorSnmp"];
+    snmp_port [label="port"];
+    snmp_probe_attempts [label="probe_attempts"];
+    snmp_probe_timeout [label="probe_timeout"];
+
+    snmp_link [label="MonitorSnmpLink"];
+    snmp_link_destination [label="destination"];
+    snmp_link_probe_attempts [label="probe_attempts"];
+    snmp_link_probe_interval [label="probe_interval"];
+
+    load -> get;
+    get -> { gateway_icmp gtp snmp snmp_link };
+    gateway_icmp -> { gateway_icmp_destination gateway_icmp_probe_attempts gateway_icmp_probe_interval };
+    gtp -> { gtp_protocol_version gtp_probe_interval gtp_probe_timeout };
+    snmp -> { snmp_port snmp_probe_attempts snmp_probe_timeout };
+    snmp_link -> { snmp_link_destination snmp_link_probe_attempts snmp_link_probe_interval };
+}

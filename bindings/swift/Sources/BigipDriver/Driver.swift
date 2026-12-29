@@ -6,12 +6,22 @@ import BigipSecret
 import BigipTransport
 import CBigip
 
-/// A driver over a connection: `RestDriver`, `TmshDriver`, `TmctlDriver` or `ArchiveDriver`. `Adaptor.open`
-/// takes one driver or a list of drivers for each authority. A driver keeps its connection, and
-/// its options do not change after the make.
-public class Driver: DriverOrder, @unchecked Sendable {
-    // The library makes a driver safe to share between threads, and the options are set once.
+/// One driver for an adaptor authority.
+///
+/// A driver can be a connection-backed leaf, a ``ListDriver``, or a ``CachedDriver``.
+/// The native handle retains its inputs. Pass the driver to `Adaptor.open(drivers:providers:)`.
+///
+/// [See how driver trees select routes](https://bitwisecook.github.io/bigip-control-rs/docs/design/api/adaptor.html#trees-of-drivers).
+public class AdaptorDriver: @unchecked Sendable {
     package let handle: Handle
+
+    package init(_ pointer: OpaquePointer) {
+        handle = Handle(pointer, free: bigip_driver_free)
+    }
+}
+
+/// A driver over a connection. Configure the leaf when you create it.
+public class Driver: AdaptorDriver, DriverOrder, @unchecked Sendable {
     /// The connection of the driver.
     public let connection: Connection
 
@@ -21,8 +31,8 @@ public class Driver: DriverOrder, @unchecked Sendable {
             -> bigip_result
     ) throws(BigipError) {
         let pointer = try BigipErrors.make { make(connection.handle.pointer, $0, $1) }
-        handle = Handle(pointer, free: bigip_driver_free)
         self.connection = connection
+        super.init(pointer)
     }
 
     /// This driver alone.
@@ -36,6 +46,7 @@ public class Driver: DriverOrder, @unchecked Sendable {
 
 /// The iControl REST driver, for reads and writes.
 public final class RestDriver: Driver, @unchecked Sendable {
+    /// - Parameter connection: The iControl REST connection to the device.
     /// - Parameter tmui: The tmui driver of the same device, for the items that only the
     ///   Configuration utility writes.
     public init(_ connection: Connection, tmui: TmuiDriver? = nil) throws(BigipError) {
@@ -47,6 +58,7 @@ public final class RestDriver: Driver, @unchecked Sendable {
 /// The tmsh driver, for reads and writes.
 public final class TmshDriver: Driver, @unchecked Sendable {
     /// - Parameters:
+    ///   - connection: The connection that carries tmsh commands to the device.
     ///   - tmui: The tmui driver of the same device, for the items that only the Configuration
     ///     utility writes.
     ///   - asm: A carrier of the `/mgmt/tm/asm` routes, such as `Connection.asmShell(_:)`.
@@ -80,9 +92,10 @@ public enum ArchiveFormat: String, Sendable, CaseIterable {
 /// The archive driver (UCS, SCF or QKView), over a file or bytes: read-only.
 public final class ArchiveDriver: Driver, @unchecked Sendable {
     /// - Parameters:
+    ///   - connection: The file or byte source for the saved configuration.
     ///   - format: The expected format. Nil infers it.
     ///   - passphrase: The passphrase of an encrypted UCS. The resolver of the providers gives its
-    ///     value for each read that needs it.
+    ///     value when the first read opens the file.
     public init(_ connection: Connection, format: ArchiveFormat? = nil, passphrase: SecretToken? = nil)
         throws(BigipError)
     {
@@ -101,6 +114,71 @@ public final class ArchiveDriver: Driver, @unchecked Sendable {
     }
 }
 
+/// The selection rule for a ``ListDriver``.
+public enum ListRule: Sendable {
+    /// A read falls back only after the previous driver did not send. The first
+    /// driver that can carry the whole change writes it. A transaction must accept
+    /// ordered groups if the list has to split the change among drivers.
+    case ordered
+
+    fileprivate var native: bigip_list_rule {
+        switch self {
+        case .ordered: bigip_list_rule(BIGIP_LIST_ORDERED)
+        }
+    }
+}
+
+/// An ordered composition of drivers for the same authority.
+///
+/// Create the leaves first. Give the list to the adaptor as one driver.
+/// See ``ListRule/ordered`` for fallback and the order of writes. Use
+/// ``CachedDriver`` if the caller can reuse earlier observations.
+///
+/// ```swift
+/// let ordered = try ListDriver([rest, tmsh], rule: .ordered)
+/// let cached = try CachedDriver(ordered, maxAgeMilliseconds: 1_000)
+/// ```
+///
+/// [Explore the shared driver diagram](https://bitwisecook.github.io/bigip-control-rs/docs/design/api/adaptor.html#driver-composition-diagram).
+public final class ListDriver: AdaptorDriver, @unchecked Sendable {
+    /// Retains the children in order. Construction performs no I/O.
+    public init(_ children: [AdaptorDriver], rule: ListRule = .ordered) throws(BigipError) {
+        let pointers = children.map { Optional($0.handle.pointer) }
+        let pointer = try withExtendedLifetime(children) { () throws(BigipError) in
+            try pointers.withUnsafeBufferPointer { buffer throws(BigipError) in
+                try make { bigip_driver_list(buffer.baseAddress, buffer.count, rule.native, $0, $1) }
+            }
+        }
+        super.init(pointer)
+    }
+}
+
+/// A configuration cache over one driver, which can itself be a composition.
+///
+/// Read with `Device.loadKept` to accept a saved observation within both age
+/// limits. `Device.load`, transaction baselines, qualification, readback and
+/// recovery use fresh evidence.
+///
+/// [See the shared cache rules](https://bitwisecook.github.io/bigip-control-rs/docs/design/api/adaptor.html#caches).
+public final class CachedDriver: AdaptorDriver, @unchecked Sendable {
+    /// Retains the driver and applies the supplied age and approximate size limits.
+    ///
+    /// - Parameters:
+    ///   - driver: The leaf or composition to wrap.
+    ///   - maxAgeMilliseconds: The maximum age of a kept answer.
+    ///   - maxBytes: The approximate memory limit in bytes.
+    public init(_ driver: AdaptorDriver, maxAgeMilliseconds: UInt64, maxBytes: Int = 64 * 1024 * 1024)
+        throws(BigipError)
+    {
+        guard maxBytes >= 0 else { throw BigipError.argument("cache size must not be negative") }
+        var options = bigip_cache_options(max_age_ms: maxAgeMilliseconds, max_bytes: maxBytes)
+        let pointer = try withExtendedLifetime(driver) { () throws(BigipError) in
+            try make { bigip_driver_cached(driver.handle.pointer, &options, $0, $1) }
+        }
+        super.init(pointer)
+    }
+}
+
 /// The tmui driver over an HTTPS connection. It is not a driver of the adaptor: give it to the
 /// `tmui` option of a REST or tmsh driver.
 public final class TmuiDriver: Sendable {
@@ -115,11 +193,8 @@ public final class TmuiDriver: Sendable {
     }
 }
 
-/// The drivers of one authority, in order: one driver, or a list such as
-/// `[try TmshDriver(ssh), try RestDriver(https)]`. A read uses the next driver only when the one
-/// before it did not send. A write goes through the first driver that carries the whole change;
-/// when none does, it runs as ordered groups, which need `Transaction.acceptOrdered()`. A live
-/// list can include tmctl for statistics alongside REST and tmsh configuration drivers.
+/// The leaf order accepted by the original `Adaptor.open(_:providers:)` entry point.
+/// Use ``ListDriver`` to compose drivers explicitly.
 public protocol DriverOrder: Sendable {
     /// The drivers, in order.
     var drivers: [Driver] { get }

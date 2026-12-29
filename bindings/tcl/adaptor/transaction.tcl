@@ -5,26 +5,43 @@
 
 # A transaction: a draft bound to a device and its journal. A path names a field, such as
 # {members /Common/web1:80 ratio}. A value is text, or an integer if its text is a decimal
-# integer. A value from ::bigip::value keeps its type, such as [::bigip::value text 80].
+# integer. A value from ::bigip::value keeps its type, such as [::bigip::value text 80]. A key is an
+# object of a view or a ref. The method edit gives the fields with their types.
 oo::class create ::bigip::adaptor::Transaction {
     superclass ::bigip::adaptor::Handle
     variable runObject
 
     method request_id {} {return [my Native request_id]}
 
-    method set {key path value} {my Native set $key $path $value}
+    # The typed edit of an object, as in model/edit.tcl.
+    method edit {object} {
+        return [my own ::bigip::model::Edit [self] [::bigip::model::_ref $object]]
+    }
+
+    # Creates an object of a class, such as `create ltm::Pool /Common/web -description checkout`, and
+    # returns its edit.
+    method create {class name args} {
+        set ref [list [::bigip::model::kind $class] $name]
+        set edit [my own ::bigip::model::Edit [self] $ref]
+        set fields [$edit Encoded $args secrets]
+        my add $ref $fields
+        dict for {id token} $secrets {my secret $ref $id $token}
+        return $edit
+    }
+
+    method set {key path value} {my Native set [::bigip::model::_ref $key] $path $value}
     # Gives a field back its default.
-    method clear {key path} {my Native clear $key $path}
+    method clear {key path} {my Native clear [::bigip::model::_ref $key] $path}
     # A value that another resource gives later.
-    method pending {key path source} {my Native pending $key $path $source}
+    method pending {key path source} {my Native pending [::bigip::model::_ref $key] $path $source}
     # Creates an object. `fields` is a dictionary from a field to its value.
-    method add {key fields} {my Native add $key $fields}
-    method delete {key} {my Native delete $key}
+    method add {key fields} {my Native add [::bigip::model::_ref $key] $fields}
+    method delete {key} {my Native delete [::bigip::model::_ref $key]}
 
     # Sets how the change of an owner that traffic uses, a WAF policy or an access profile, goes
     # into effect: copy or in-place. With in-place the store and the apply run before the switch,
     # and the in_place of the preview lists the owner. No I/O.
-    method activation {key mode} {my Native activation $key $mode}
+    method activation {key mode} {my Native activation [::bigip::model::_ref $key] $mode}
 
     # Makes each managed field have its desired value. A managed field without a desired value is
     # cleared, and a field that is not managed does not change. Without -managed, the fields of
@@ -32,16 +49,16 @@ oo::class create ::bigip::adaptor::Transaction {
     # [::bigip::pending source].
     method converge {key desired args} {
         set options [::bigip::_options $args {-managed {}}]
-        my Native converge $key $desired [dict get $options -managed] [dict exists $args -managed]
+        my Native converge [::bigip::model::_ref $key] $desired [dict get $options -managed] [dict exists $args -managed]
     }
 
     # Sets a field for a secret to a token, a ::bigip::SecretToken or the name of a secret. Only
     # the driver gets the value, from the resolver of the providers, just before the send.
     method secret {key path token} {
         if {[info object isa typeof $token ::bigip::SecretToken]} {
-            my Native secret $key $path [$token secret] [$token source] [$token version]
+            my Native secret [::bigip::model::_ref $key] $path [$token secret] [$token source] [$token version]
         } else {
-            my Native secret $key $path $token {} {}
+            my Native secret [::bigip::model::_ref $key] $path $token {} {}
         }
     }
 

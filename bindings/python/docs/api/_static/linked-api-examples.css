@@ -1,0 +1,4 @@
+.linked-api-example pre a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}

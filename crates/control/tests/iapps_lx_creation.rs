@@ -24,6 +24,8 @@ const PROCESSOR: &str = "https://localhost/mgmt/shared/iapp/processors/shop";
 const INPUT: &str = "fixture-private-parameter";
 
 struct State {
+    /// The one input of the template, or `None` when it is not installed.
+    input: Option<&'static str>,
     build: &'static str,
     created: bool,
     visible: bool,
@@ -37,6 +39,7 @@ struct Exchange(Mutex<State>);
 
 fn fixture(lose_reply: bool) -> (Device, Arc<Exchange>) {
     let exchange = Arc::new(Exchange(Mutex::new(State {
+        input: Some("token"),
         build: "0.0.3",
         created: false,
         visible: false,
@@ -63,6 +66,9 @@ fn block() -> Json {
 
 impl HttpExchange for Exchange {
     fn exchange(&self, _: &Call, req: &HttpRequest) -> Result<HttpReply, Problem> {
+        if let Some(reply) = bigip_transport_fixture::without_as3(req) {
+            return Ok(reply);
+        }
         let mut state = self.0.lock().unwrap();
         let reply = |status, body: Json| HttpReply {
             status,
@@ -83,12 +89,17 @@ impl HttpExchange for Exchange {
                     json!({"totalItems": items.len(), "items": items}),
                 ))
             }
+            ("GET", path)
+                if path == format!("{COLLECTION}/{TEMPLATE}") && state.input.is_none() =>
+            {
+                Ok(reply(404, json!({"code": 404})))
+            }
             ("GET", path) if path == format!("{COLLECTION}/{TEMPLATE}") => Ok(reply(
                 200,
                 json!({
                     "id": TEMPLATE, "name": "shop template", "state": "TEMPLATE", "generation": state.generation,
                     "configurationProcessorReference": {"link": state.processor},
-                    "inputProperties": [{"id": "token", "type": "STRING", "value": "never-copy-default"}],
+                    "inputProperties": [{"id": state.input, "type": "STRING", "value": "never-copy-default"}],
                 }),
             )),
             ("GET", path) if path == format!("{COLLECTION}/{ID}") => {
@@ -295,5 +306,67 @@ fn a_created_block_has_an_owner_under_its_allocated_uuid() {
     assert_eq!(claim.owner, "payments");
     let key = claim.object().unwrap();
     assert_eq!(key.name.as_deref(), Some(format!("/{ID}").as_str()));
+    std::fs::remove_dir_all(path).unwrap();
+}
+
+#[test]
+fn a_creation_warns_only_for_an_input_with_the_name_of_a_secret() {
+    for (input, count) in [("token", 1), ("adminPassword", 1), ("hostname", 0)] {
+        let (device, exchange) = fixture(false);
+        exchange.0.lock().unwrap().input = Some(input);
+        let mut tx = draft(&device);
+        tx.load(&Call::new()).unwrap();
+        let preview = tx.preview();
+        assert_eq!(preview.blockers, [], "{input}");
+        assert_eq!(preview.warnings.len(), count, "{input}");
+    }
+}
+
+#[test]
+fn a_creation_from_another_template_stops_in_the_preview() {
+    for (input, generation, code) in [
+        (Some("token"), 7, "bigip.preview.changed"),
+        (None, 6, "bigip.preview.absent"),
+    ] {
+        let (device, exchange) = fixture(false);
+        {
+            let mut state = exchange.0.lock().unwrap();
+            state.input = input;
+            state.generation = generation;
+        }
+        let mut tx = draft(&device);
+        tx.load(&Call::new()).unwrap();
+        let preview = tx.preview();
+        assert_eq!(preview.blockers.len(), 1, "{:?}", preview.blockers);
+        assert_eq!(preview.blockers[0].code, code);
+        assert_eq!(preview.units.len(), 0);
+    }
+}
+
+#[test]
+fn the_review_of_a_create_in_doubt_names_the_new_block() {
+    use bigip_control::journal::{FileStore, RunState};
+
+    let path = std::env::temp_dir().join(format!("bigip-lx-doubt-{}", std::process::id()));
+    let (_, exchange) = fixture(true);
+    let store = FileStore::open(&path).unwrap();
+    let rest = RestDriver::new(Connection::exchange(Arc::clone(&exchange)));
+    let adaptor = Adaptor::open([("edge", rest)], Providers::journal(&path).unwrap()).unwrap();
+    let mut tx = draft(&adaptor.device("edge").unwrap());
+    tx.load(&Call::new()).unwrap();
+    let codec = RestCodec::with_secrets(Arc::clone(&exchange), resolver(json!({"token": INPUT})));
+    let run = settled::settle(&store, codec, &tx, "payments", "create-shop");
+    assert_eq!(run.state, RunState::InDoubt);
+    let run = adaptor.run(&run.id).unwrap();
+    let review = run.review(&Call::new()).unwrap();
+    let [block] = review.present.as_slice() else {
+        panic!("{review:?}")
+    };
+    assert_eq!(block.key.name.as_deref(), Some(format!("/{ID}").as_str()));
+    assert_eq!(block.generation, Some(1));
+    exchange.0.lock().unwrap().created = false;
+    let absent = run.review(&Call::new()).unwrap();
+    assert_eq!(absent.present, []);
+    assert_ne!(absent.digest, review.digest);
     std::fs::remove_dir_all(path).unwrap();
 }

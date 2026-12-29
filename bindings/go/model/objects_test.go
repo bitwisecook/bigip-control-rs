@@ -10,7 +10,6 @@ import (
 	"encoding/json"
 	"errors"
 	"net/netip"
-	"os"
 	"path/filepath"
 	"testing"
 
@@ -23,10 +22,6 @@ const checkoutConfiguration = "../../../fixtures/objects/checkout.conf"
 
 func loadCheckout(t *testing.T, whole bool) *model.View {
 	t.Helper()
-	bridge := os.Getenv("BIGIP_TEST_BRIDGE")
-	if bridge == "" {
-		t.Skip("set BIGIP_TEST_BRIDGE to the built bridge to load views")
-	}
 	path, err := filepath.Abs(checkoutConfiguration)
 	if err != nil {
 		t.Fatal(err)
@@ -39,10 +34,10 @@ func loadCheckout(t *testing.T, whole bool) *model.View {
 	device := must[*native.Device](t)(adaptor.Device("east"))
 	defer device.Close()
 	loaded := must[*native.View](t)(device.Load(ctx, native.LoadOptions{
-		Kind: "ltm/virtual", Follow: []string{"default-pool.members"}, Whole: whole,
+		Kinds: []string{"ltm/virtual"}, Follow: []string{"default-pool.members"}, Whole: whole,
 	}))
 	defer loaded.Close()
-	return must[*model.View](t)(loaded.Model(bigip.Client{Executable: bridge}))
+	return must[*model.View](t)(loaded.Model(bigip.Client{}))
 }
 
 func must[T any](t *testing.T) func(T, error) T {

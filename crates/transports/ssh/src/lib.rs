@@ -21,8 +21,9 @@ mod shell;
 use std::fmt;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
+use bigip_call::clock::Instant;
 use bigip_call::credential::CredentialSlot;
 use bigip_call::{Call, Class, Delivery, Problem};
 use bigip_transport::{
@@ -345,21 +346,36 @@ pub enum SshError {
         status: u32,
         output: String,
     },
+    /// This route needs an authenticated Bash login.
+    #[error("the account did not prove a Bash login; no device command was sent")]
+    BashLogin,
     /// An incomplete output can look like a configuration without an object.
     #[error("{command}: {fault}")]
     Output {
         command: String,
         fault: &'static str,
     },
-    /// The device does not permit the export of an archive without a
-    /// passphrase, so nothing was saved.
+    /// The db variable `security.configexport` of the device is `false`, so
+    /// nothing was saved.
     #[error(
-        "the device does not permit the export of a UCS or an SCF without a passphrase; collect a UCS with a passphrase"
+        "the db variable security.configexport is false, so the SDK exports no UCS or SCF without a passphrase; use a UCS with a passphrase, or set permit_unencrypted_export"
     )]
     ExportForbidden,
+    /// The caller permitted an export without encryption, and the device did
+    /// not make the file.
+    #[error(
+        "{0}; the db variable security.configexport of the device is false, and the SDK does not change it"
+    )]
+    ExportRefused(Box<SshError>),
+    /// The device is in FIPS mode or Common Criteria mode, or its mode is not
+    /// known, so nothing was saved.
+    #[error(
+        "{0}, so the SDK exports no UCS or SCF without encryption; collect a UCS with a passphrase, or set permit_unencrypted_export"
+    )]
+    Unencrypted(String),
     /// The passphrase is not one that BIG-IP can take. Nothing was sent.
     #[error(
-        "the passphrase of a UCS cannot be empty, cannot begin or end with a space, and cannot have a quote, a dollar sign, a backslash, a backtick or a control character"
+        "the passphrase of a UCS has 1 to 256 characters: ASCII letters, digits, spaces and ! # % ( ) * + , - . = ? @ ^ _, with no space at the start or the end"
     )]
     Passphrase,
     /// The caller asked for an SCF with a passphrase. Nothing was sent.
@@ -788,15 +804,18 @@ fn problem(error: &SshError, sent: bool) -> Problem {
         SshError::KnownHosts { .. } | SshError::Authority(_) | SshError::Passphrase => {
             Class::Invalid
         }
-        SshError::ScfPassphrase => Class::Unsupported,
+        SshError::ScfPassphrase | SshError::BashLogin => Class::Unsupported,
         SshError::Exists { .. } => Class::Conflict,
         SshError::Password { .. } => Class::Unauthenticated,
-        SshError::ExportForbidden => Class::Denied,
+        SshError::ExportForbidden | SshError::ExportRefused(_) | SshError::Unencrypted(_) => {
+            Class::Denied
+        }
         SshError::Timeout(_) => Class::Deadline,
         _ => Class::Unavailable,
     };
     let code = match error {
         SshError::Connect { .. } => "bigip.transport.not-sent",
+        SshError::BashLogin => "bigip.transport.bash-login",
         _ => "bigip.transport.ssh",
     };
     // A problem has no source, so its message has the reason.
@@ -804,7 +823,10 @@ fn problem(error: &SshError, sent: bool) -> Problem {
         SshError::Connect { source, .. } => format!("{error}: {source}"),
         _ => error.to_string(),
     };
-    let problem = Problem::new(class, code, message);
+    let mut problem = Problem::new(class, code, message);
+    if let SshError::Connect { source, .. } | SshError::Io(source) = error {
+        problem = problem.os_error(source.kind());
+    }
     if sent {
         problem.delivered(Delivery::MaybeDelivered)
     } else {
@@ -826,6 +848,37 @@ fn only_reads(command: &str) -> bool {
         .split(';')
         .map(|part| part.split_whitespace().next());
     words.all(|word| matches!(word, Some("cd" | "list" | "show")))
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum LoginRequirement {
+    Any,
+    Bash,
+}
+
+const BASH_PROBE: &str =
+    r"[[ -n ${BASH_VERSINFO[0]-} ]] && ! shopt -oq posix && printf '%s\n' '__bigip_confirmed_bash'";
+
+fn bash_proved(reply: &Finished) -> bool {
+    reply.status == Some(0)
+        && reply.stderr.is_empty()
+        && reply.stdout == b"__bigip_confirmed_bash\n"
+}
+
+fn require_bash(open: &Open, deadline: Deadline) -> Result<(), Problem> {
+    if open.tmsh {
+        return Err(problem(&SshError::BashLogin, false));
+    }
+    let reply = open
+        .block_on(deadline, async |session| {
+            exchange(session, "the Bash login probe", Some(BASH_PROBE), None).await
+        })
+        .map_err(|error| problem(&error, false))?;
+    if bash_proved(&reply) {
+        Ok(())
+    } else {
+        Err(problem(&SshError::BashLogin, false))
+    }
 }
 
 /// Where the requests of one account go: to the kept connection, or to a new
@@ -946,6 +999,7 @@ impl Requests<'_> {
         &self,
         call: &Call,
         reads: bool,
+        login: LoginRequirement,
         admit: &dyn Fn() -> Result<(), Problem>,
         form: impl FnOnce(bool) -> Result<Form, SshError>,
     ) -> Result<Finished, Problem> {
@@ -962,6 +1016,10 @@ impl Requests<'_> {
                 .map_err(|error| problem(&error, false))?;
             (open, channel, deadline)
         };
+        if login == LoginRequirement::Bash {
+            call.check()?;
+            require_bash(&open, deadline)?;
+        }
         let (command, input) = form(open.tmsh).map_err(|error| problem(&error, false))?;
         admit()?;
         if let Some((kept, _)) = kept.filter(|_| !reads) {
@@ -992,7 +1050,7 @@ impl Requests<'_> {
         admit: &dyn Fn() -> Result<(), Problem>,
     ) -> Result<(bool, Finished), Problem> {
         let mut tmsh_login = false;
-        let finished = self.exchange(call, false, admit, |tmsh| {
+        let finished = self.exchange(call, false, LoginRequirement::Any, admit, |tmsh| {
             tmsh_login = tmsh;
             let (command, input) = if !tmsh {
                 (Some(forms.shell_command), forms.shell_input)
@@ -1020,24 +1078,30 @@ impl Requests<'_> {
     /// and the input to `tmsh -q`.
     fn tmsh(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         let reads = request.input.is_none() && request.command.as_deref().is_some_and(only_reads);
-        let finished = self.exchange(call, reads, &|| call.check(), |is_tmsh| {
-            Ok(match (is_tmsh, &request.command, &request.input) {
-                (true, Some(command), _) => (Some(command.clone()), None),
-                (true, None, Some(input)) => (None, Some(input.clone().into_bytes())),
-                (false, Some(command), _) => {
-                    (Some(format!("tmsh -q -c {}", shell_quote(command))), None)
-                }
-                (false, None, Some(input)) => {
-                    (Some("tmsh -q".into()), Some(input.clone().into_bytes()))
-                }
-                (_, None, None) => {
-                    return Err(SshError::Output {
-                        command: "tmsh".into(),
-                        fault: "the request has no command and no input",
-                    });
-                }
-            })
-        })?;
+        let finished = self.exchange(
+            call,
+            reads,
+            LoginRequirement::Any,
+            &|| call.check(),
+            |is_tmsh| {
+                Ok(match (is_tmsh, &request.command, &request.input) {
+                    (true, Some(command), _) => (Some(command.clone()), None),
+                    (true, None, Some(input)) => (None, Some(input.clone().into_bytes())),
+                    (false, Some(command), _) => {
+                        (Some(format!("tmsh -q -c {}", shell_quote(command))), None)
+                    }
+                    (false, None, Some(input)) => {
+                        (Some("tmsh -q".into()), Some(input.clone().into_bytes()))
+                    }
+                    (_, None, None) => {
+                        return Err(SshError::Output {
+                            command: "tmsh".into(),
+                            fault: "the request has no command and no input",
+                        });
+                    }
+                })
+            },
+        )?;
         Ok(TmshReply {
             stdout: String::from_utf8_lossy(&finished.stdout).into_owned(),
             stderr: String::from_utf8_lossy(&finished.stderr).into_owned(),
@@ -1054,6 +1118,7 @@ impl Requests<'_> {
         let finished = self.exchange(
             call,
             only_reads(tmsh_command),
+            LoginRequirement::Any,
             &|| call.check(),
             |is_tmsh| {
                 let command = if is_tmsh { tmsh_command } else { shell_command };
@@ -1079,9 +1144,15 @@ impl Requests<'_> {
     }
 
     /// Runs a command in the shell of the device.
-    fn shell(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+    fn shell(
+        &self,
+        call: &Call,
+        request: &ShellRequest,
+        reads: bool,
+        login: LoginRequirement,
+    ) -> Result<ShellReply, Problem> {
         let mut wrapped = false;
-        let finished = self.exchange(call, false, &|| call.check(), |is_tmsh| {
+        let finished = self.exchange(call, reads, login, &|| call.check(), |is_tmsh| {
             wrapped = is_tmsh;
             Ok((
                 Some(shell::command(is_tmsh, &request.command)),
@@ -1140,7 +1211,19 @@ impl TmshReadCarrier for SshConnection {
 
 impl ShellCarrier for SshConnection {
     fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
-        self.requests(call, |to| to.shell(call, request))
+        self.requests(call, |to| {
+            to.shell(call, request, false, LoginRequirement::Any)
+        })
+    }
+
+    fn read(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+        self.requests(call, |to| {
+            to.shell(call, request, true, LoginRequirement::Any)
+        })
+    }
+
+    fn part_size(&self) -> usize {
+        shell::PART
     }
 }
 
@@ -1186,7 +1269,57 @@ impl TmshReadCarrier for Ssh {
 
 impl ShellCarrier for Ssh {
     fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
-        self.requests(call, |to| to.shell(call, request))
+        self.requests(call, |to| {
+            to.shell(call, request, false, LoginRequirement::Any)
+        })
+    }
+
+    fn read(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+        self.requests(call, |to| {
+            to.shell(call, request, true, LoginRequirement::Any)
+        })
+    }
+
+    fn part_size(&self) -> usize {
+        shell::PART
+    }
+}
+
+/// A shell on an SSH account whose authenticated login must prove Bash.
+#[derive(Clone, Debug)]
+pub struct BashSsh(Ssh);
+
+impl BashSsh {
+    /// Uses the exact SSH authority, account, host key policy and credentials.
+    #[must_use]
+    pub const fn new(ssh: Ssh) -> Self {
+        Self(ssh)
+    }
+}
+
+impl ShellCarrier for BashSsh {
+    fn run(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+        self.0.requests(call, |to| {
+            to.shell(call, request, false, LoginRequirement::Bash)
+        })
+    }
+
+    fn read(&self, call: &Call, request: &ShellRequest) -> Result<ShellReply, Problem> {
+        self.0.requests(call, |to| {
+            to.shell(call, request, true, LoginRequirement::Bash)
+        })
+    }
+
+    fn protects_stdin(&self) -> bool {
+        true
+    }
+
+    fn protects_shell_replies(&self) -> bool {
+        true
+    }
+
+    fn part_size(&self) -> usize {
+        shell::PART
     }
 }
 
@@ -1323,7 +1456,8 @@ mod tests {
         let dir = TempDir::new();
         // Port 9 of this host takes no connection, and no name ends in
         // `.invalid`.
-        for authority in ["127.0.0.1:9", "bigip.invalid"] {
+        let refused = Some("ECONNREFUSED");
+        for (authority, os_error) in [("127.0.0.1:9", refused), ("bigip.invalid", None)] {
             let password = |_: &Call, _: &str, _: &str| Ok("fixture".into());
             let slot = CredentialSlot::with(Arc::new(password));
             let ssh = Ssh::new(authority, "admin", dir.known_hosts(), slot).unwrap();
@@ -1342,6 +1476,7 @@ mod tests {
                 assert_eq!(problem.class, Class::Unavailable, "{problem:?}");
                 assert_eq!(problem.code, "bigip.transport.not-sent");
                 assert_eq!(problem.delivery, Delivery::NotSent);
+                assert_eq!(problem.native.os_error.as_deref(), os_error);
                 assert!(problem.message.starts_with("cannot connect to "));
                 let (_, reason) = problem.message.split_once(": ").unwrap();
                 assert_ne!(reason, "");

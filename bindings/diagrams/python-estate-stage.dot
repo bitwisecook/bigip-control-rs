@@ -1,0 +1,16 @@
+digraph python_estate_stage {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    stage [label="Stage orders the participants"];
+    transaction [label="Estate transaction prepares"];
+    prepared [label="Prepared estate can commit"];
+    abort [label="Stop prepared work"];
+    status [label="Journal records the decision"];
+    recovery [label="Estate resolves uncertain switches"];
+    stage -> transaction [label="Select the devices"];
+    transaction -> prepared [label="Prepare"];
+    prepared -> abort [label="Before the decision"];
+    prepared -> status [label="Record the decision and switch"];
+    status -> recovery [label="Resolve an uncertain switch"];
+}

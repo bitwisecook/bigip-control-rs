@@ -9,7 +9,6 @@ import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.driver.ArchiveDriver;
 import io.github.bitwisecook.bigip.driver.ArchiveFormat;
 import io.github.bitwisecook.bigip.errors.BigipException;
-import io.github.bitwisecook.bigip.errors.NotLoadedException;
 import io.github.bitwisecook.bigip.model.ltm.Virtual;
 import io.github.bitwisecook.bigip.transport.Connection;
 
@@ -29,13 +28,12 @@ public class ArchiveTest {
             Files.delete(copy);
         }
         // The view does not need the adaptor or the file.
-        var virtuals = Virtual.allIn(view);
-        assert virtuals.get("/Tenant/App/checkout").rules().orElseThrow().size() == 1;
-        var omitted = virtuals.get("/Tenant/App/without-rules");
+        assert view.get(Virtual.class, "/Tenant/App/checkout").rules().size() == 1;
+        var omitted = view.get(Virtual.class, "/Tenant/App/without-rules");
         try {
             assert omitted.rules().isEmpty() && format != ArchiveFormat.QKVIEW;
             assert omitted.fieldState("rules") == FieldState.UNSET;
-        } catch (NotLoadedException unread) {
+        } catch (BigipException unread) {
             assert format == ArchiveFormat.QKVIEW : "an " + format + " gives each field";
         }
         try {

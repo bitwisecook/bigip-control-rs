@@ -3,6 +3,11 @@
 
 //! The number of devices of a stage that work at the same time.
 
+#![expect(
+    clippy::disallowed_methods,
+    reason = "a test runs on a host with a clock and threads"
+)]
+
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Duration;

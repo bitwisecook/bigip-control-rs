@@ -120,10 +120,16 @@ pub fn is_policy_text(kind: &Kind, field: &str) -> bool {
 /// Whether a word of this field takes a value.
 #[must_use]
 pub fn takes_value(field: &str, word: &str) -> bool {
+    value_words(field).contains(&word)
+}
+
+/// The words of this field that take a value.
+#[must_use]
+pub fn value_words(field: &str) -> &'static [&'static str] {
     if field == CONDITIONS {
-        OF_CONDITION.contains(&word)
+        &OF_CONDITION
     } else {
-        OF_ACTION.contains(&word)
+        &OF_ACTION
     }
 }
 

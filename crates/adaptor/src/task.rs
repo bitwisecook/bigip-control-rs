@@ -33,13 +33,11 @@ pub(crate) fn wait<T>(
             Ok(task) => running(task),
             Err(problem) => problem.class.is_transient(),
         };
-        // A browser has no thread that can sleep.
-        if !again || left.is_zero() || cfg!(target_family = "wasm") {
+        if !again || left.is_zero() {
             return found;
         }
         pause = pause.min(left);
-        call.sleep(pause);
-        if call.check().is_err() {
+        if call.sleep(pause).is_err() || call.check().is_err() {
             return found;
         }
         left -= pause;

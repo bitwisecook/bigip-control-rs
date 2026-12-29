@@ -38,14 +38,25 @@
 //! value never looks empty. A value that does not fit the field gives
 //! `bigip.view.not-recognised`.
 
+#[doc(hidden)]
+pub mod dynamic;
+mod link;
+mod network;
 mod runtime;
+#[cfg(feature = "model-sys")]
+mod tls;
+#[cfg(feature = "model-sys")]
+mod variables;
 
+pub use bigip_adaptor::document_view::{NativeObjects, native_objects};
 pub use bigip_object::{Address, Endpoint};
+pub use link::{Any, Links, MonitorRule, OrKeyword, Target, User};
+pub use network::Network;
 pub use runtime::{Access, EditBase, EditKind, PartsEdit, ReadKind, all, get};
 
 /// The digest of the compiled catalogue that the types come from.
 pub const CATALOGUE: &str =
-    "sha256:45897270e42a4025816b491157505ae2a45f0073c42204358e612748fbd70f7f";
+    "sha256:bf83df2e651f3e71d7876fb1acb0f2dc71251719ae8dbe27eda01abe60f2cb5f";
 
 /// The modules of the catalogue, each with the feature `model-<module>`.
 pub const MODULES: &[&str] = &[

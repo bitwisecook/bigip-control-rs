@@ -5,86 +5,127 @@
 
 import BigipAdaptor
 import BigipErrors
+import BigipSecret
+import Foundation
 
-/// The kinds of the module `mgmt`: a struct that reads each kind from an observation, and an
-/// edit struct for each kind that the library can manage.
-public enum Mgmt {}
+/// The kinds of the module `mgmt`: a struct for the objects of each kind, and an edit struct
+/// for each kind that the library can manage.
+public enum Mgmt {
+    static let kinds: [any BigipModel.TypedObject.Type] = [
+        Mgmt.self,
+        SharedSettingsApiStatusAvailability.self,
+        SharedSettingsApiStatusLogResource.self,
+        SharedSettingsApiStatusLogResourceProperty.self,
+    ]
+}
 
 extension Mgmt {
     /// mgmt.
     ///
     /// Kind `mgmt`. Access: refer.
-    public struct Mgmt: BigipModel.ModelObject {
+    public struct Mgmt: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "mgmt"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Mgmt.Mgmt")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
 
     /// mgmt/shared/settings/api-status/availability.
     ///
-    /// Kind `mgmt/shared/settings/api-status/availability`. Access: refer.
-    public struct SharedSettingsApiStatusAvailability: BigipModel.ModelObject {
+    /// Kind `mgmt/shared/settings/api-status/availability`. Access: read.
+    public struct SharedSettingsApiStatusAvailability: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "mgmt/shared/settings/api-status/availability"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Mgmt.SharedSettingsApiStatusAvailability")
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
+        /// deprecatedapiallowed.
+        public var deprecatedapiallowed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("deprecatedapiallowed") }
+        }
+
+        /// earlyaccessapiallowed.
+        public var earlyaccessapiallowed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("earlyaccessapiallowed") }
+        }
+
+        /// testonlyapiallowed.
+        public var testonlyapiallowed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("testonlyapiallowed") }
         }
     }
 
     /// mgmt/shared/settings/api-status/log/resource.
     ///
-    /// Kind `mgmt/shared/settings/api-status/log/resource`. Access: refer.
-    public struct SharedSettingsApiStatusLogResource: BigipModel.ModelObject {
+    /// Kind `mgmt/shared/settings/api-status/log/resource`. Access: read.
+    public struct SharedSettingsApiStatusLogResource: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "mgmt/shared/settings/api-status/log/resource"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Mgmt.SharedSettingsApiStatusLogResource")
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
+        /// deprecatedapiallowed.
+        public var deprecatedapiallowed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("deprecatedapiallowed") }
+        }
+
+        /// earlyaccessapiallowed.
+        public var earlyaccessapiallowed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("earlyaccessapiallowed") }
+        }
+
+        /// testonlyapiallowed.
+        public var testonlyapiallowed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("testonlyapiallowed") }
         }
     }
 
     /// mgmt/shared/settings/api-status/log/resource-property.
     ///
-    /// Kind `mgmt/shared/settings/api-status/log/resource-property`. Access: refer.
-    public struct SharedSettingsApiStatusLogResourceProperty: BigipModel.ModelObject {
+    /// Kind `mgmt/shared/settings/api-status/log/resource-property`. Access: read.
+    public struct SharedSettingsApiStatusLogResourceProperty: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "mgmt/shared/settings/api-status/log/resource-property"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(
-                observation, Self.kind, "BigipModel.Mgmt.SharedSettingsApiStatusLogResourceProperty")
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
+        /// deprecatedapiallowed.
+        public var deprecatedapiallowed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("deprecatedapiallowed") }
+        }
+
+        /// earlyaccessapiallowed.
+        public var earlyaccessapiallowed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("earlyaccessapiallowed") }
+        }
+
+        /// testonlyapiallowed.
+        public var testonlyapiallowed: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("testonlyapiallowed") }
         }
     }
 }

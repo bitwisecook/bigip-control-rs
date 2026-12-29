@@ -66,7 +66,7 @@ def read(adaptor: Adaptor, exchange: Faulty) -> dict[str, object]:
     device = adaptor.device("east-a")
     try:
         view = device.load(keys=[pool(POOL)])
-        result = view.get(pool(POOL)).presence
+        result = view.observation(pool(POOL)).presence
     except BigipError as error:
         result = shown(error)
     return {"result": result, "sends": exchange.sends}

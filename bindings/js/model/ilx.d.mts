@@ -9,13 +9,17 @@
  */
 
 import * as $kinds from "./_kinds.mjs";
+import type * as $auth from "./auth.mjs";
+import type * as $sys from "./sys.mjs";
 
 /**
  * ilx.
  *
  * Kind `ilx`. Access: refer.
  */
-export class Ilx extends $kinds.KindObject {
+export class Ilx extends $kinds.KindObject<
+  "ilx"
+> {
   static readonly KIND: "ilx";
   static readonly ACCESS: "refer";
 }
@@ -25,11 +29,17 @@ export class Ilx extends $kinds.KindObject {
  *
  * Kind `ilx/global-settings`. Access: read.
  */
-export class GlobalSettings extends $kinds.KindObject {
+export class GlobalSettings extends $kinds.KindObject<
+  "ilx/global-settings"
+> {
   static readonly KIND: "ilx/global-settings";
   static readonly ACCESS: "read";
   /** debug-port-blacklist. */
-  get debugPortBlacklist(): bigint | null;
+  get debugPortBlacklist(): number | null;
+  /** log-publisher. */
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
 }
 
 /**
@@ -37,7 +47,9 @@ export class GlobalSettings extends $kinds.KindObject {
  *
  * Kind `ilx/node-version`. Access: refer.
  */
-export class NodeVersion extends $kinds.KindObject {
+export class NodeVersion extends $kinds.KindObject<
+  "ilx/node-version"
+> {
   static readonly KIND: "ilx/node-version";
   static readonly ACCESS: "refer";
 }
@@ -47,11 +59,15 @@ export class NodeVersion extends $kinds.KindObject {
  *
  * Kind `ilx/plugin`. Access: read.
  */
-export class Plugin extends $kinds.KindObject {
+export class Plugin extends $kinds.KindObject<
+  "ilx/plugin"
+> {
   static readonly KIND: "ilx/plugin";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
   /** description. */
@@ -59,23 +75,29 @@ export class Plugin extends $kinds.KindObject {
   /** disabled. Default: `enabled`. */
   get disabled(): boolean | null;
   /** disk-space. */
-  get diskSpace(): bigint | null;
+  get diskSpace(): number | null;
   /** enabled. Default: `enabled`. */
   get enabled(): boolean | null;
   /** from-workspace. */
-  get fromWorkspace(): string | null;
+  get fromWorkspace(): Workspace | null;
+  /** The full path that `fromWorkspace` gives, also if the load did not read the object. */
+  get fromWorkspaceName(): string | null;
   /** log-publisher. Default: `/Common/local-db-publisher`. */
-  get logPublisher(): string | null;
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** plugin-id. Default: `0`. */
-  get pluginId(): bigint | null;
+  get pluginId(): number | null;
   /** revision. Default: `0`. */
-  get revision(): bigint | null;
+  get revision(): number | null;
   /** staged-directory. */
   get stagedDirectory(): string | null;
   /** extensions. */
-  get extensions(): string | null;
+  get extensions(): $kinds.Parts<PluginExtension>;
 }
 
 /**
@@ -83,43 +105,53 @@ export class Plugin extends $kinds.KindObject {
  *
  * Kind `ilx/plugin/extensions`. Access: read.
  */
-export class PluginExtensions extends $kinds.KindObject {
+export class PluginExtension extends $kinds.KindObject<
+  "ilx/plugin/extensions"
+> {
   static readonly KIND: "ilx/plugin/extensions";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): Plugin;
   /** allowed-route-domains. */
   get allowedRouteDomains(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** command-arguments. */
   get commandArguments(): string | null;
   /** command-options. */
   get commandOptions(): string | null;
   /** concurrency-mode. Default: `dedicated`. */
-  get concurrencyMode(): string | null;
+  get concurrencyMode(): $kinds.Word<"dedicated" | "single"> | null;
   /** data-groups. */
   get dataGroups(): string | null;
   /** debug-port-range-high. Default: `65535`. */
-  get debugPortRangeHigh(): bigint | null;
+  get debugPortRangeHigh(): number | null;
   /** debug-port-range-low. Default: `20000`. */
-  get debugPortRangeLow(): bigint | null;
+  get debugPortRangeLow(): number | null;
   /** default-route-domain. Default: `/Common/0`. */
   get defaultRouteDomain(): string | null;
   /** default-route-domain-id. Default: `0`. */
-  get defaultRouteDomainId(): bigint | null;
+  get defaultRouteDomainId(): number | null;
   /** description. */
   get description(): string | null;
   /** ext-cache-path. */
   get extCachePath(): string | null;
   /** heartbeat-interval. Default: `15`. */
-  get heartbeatInterval(): bigint | null;
+  get heartbeatInterval(): number | null;
   /** ilx-logging. Default: `disabled`. */
-  get ilxLogging(): string | null;
+  get ilxLogging(): boolean | null;
   /** max-restarts. Default: `5`. */
-  get maxRestarts(): bigint | null;
+  get maxRestarts(): number | null;
   /** restart-interval. Default: `60`. */
-  get restartInterval(): bigint | null;
+  get restartInterval(): number | null;
   /** trace-level. Default: `0`. */
-  get traceLevel(): bigint | null;
+  get traceLevel(): number | null;
+  /** log-publisher. */
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
 }
 
 /**
@@ -127,13 +159,45 @@ export class PluginExtensions extends $kinds.KindObject {
  *
  * Kind `ilx/workspace`. Access: read.
  */
-export class Workspace extends $kinds.KindObject {
+export class Workspace extends $kinds.KindObject<
+  "ilx/workspace"
+> {
   static readonly KIND: "ilx/workspace";
   static readonly ACCESS: "read";
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** staged-directory. The device sets it. */
   get stagedDirectory(): string | null;
   /** version. */
   get version(): string | null;
+  /** archive. */
+  get archive(): string | null;
+  /** ca-file. */
+  get caFile(): $sys.FileSslCert | null;
+  /** The full path that `caFile` gives, also if the load did not read the object. */
+  get caFileName(): string | null;
+  /** certificate-verification. */
+  get certificateVerification(): boolean | null;
+  /** extension. */
+  get extension(): string | null;
+  /** file. */
+  get file(): string | null;
+  /** from-archive. */
+  get fromArchive(): string | null;
+  /** from-plugin. */
+  get fromPlugin(): Plugin | null;
+  /** The full path that `fromPlugin` gives, also if the load did not read the object. */
+  get fromPluginName(): string | null;
+  /** from-uri. */
+  get fromUri(): string | null;
+  /** from-workspace. */
+  get fromWorkspace(): Workspace | null;
+  /** The full path that `fromWorkspace` gives, also if the load did not read the object. */
+  get fromWorkspaceName(): string | null;
+  /** node-version. */
+  get nodeVersion(): string | null;
+  /** rule. */
+  get rule(): string | null;
 }

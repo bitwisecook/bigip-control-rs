@@ -24,7 +24,7 @@ use pyo3::prelude::*;
 use crate::connection::{PyProviders, drivers_of};
 use crate::device::{PyClaim, read_of};
 use crate::error::{core, raise};
-use crate::key::PyKey;
+use crate::key::{KindName, Kinds, PyKey};
 use crate::preview::PyPreview;
 use crate::run::PyRunStatus;
 use crate::source::{PyPlace, add_source};
@@ -122,8 +122,9 @@ pub(crate) struct AsyncAdaptor(blocking::Adaptor);
 
 #[pymethods]
 impl AsyncAdaptor {
-    /// Opens an adaptor for the drivers of each authority: one driver, or a
-    /// list in order. No I/O on a device.
+    /// Opens an adaptor with one driver per authority. Use `ListDriver` with
+    /// `rule="ordered"` to combine drivers. A legacy list or tuple of drivers
+    /// uses the same ordered rule. No I/O on a device.
     #[staticmethod]
     #[pyo3(signature = (drivers, providers = None))]
     #[expect(
@@ -224,26 +225,73 @@ impl AsyncDevice {
     }
 
     /// The key of an object of a kind that the program does not know.
-    fn key(&self, py: Python<'_>, kind: &str, path: &str) -> PyResult<PyKey> {
-        core(py, self.0.key(kind, path)).map(PyKey)
+    #[expect(clippy::needless_pass_by_value, reason = "PyO3 extracts an owned kind")]
+    fn key(&self, py: Python<'_>, kind: KindName, path: &str) -> PyResult<PyKey> {
+        core(py, self.0.key(&kind.0, path)).map(PyKey)
+    }
+
+    /// The version and the build of the device.
+    fn identity<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        use crate::device::PyDeviceIdentity;
+        let device = self.0.clone();
+        spawn(
+            py,
+            move |call| device.identity(call),
+            |py, identity| object(py, PyDeviceIdentity(identity)),
+        )
+    }
+
+    /// What the account of the first connection can see, or `None`.
+    fn access<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        use crate::device::PyAccess;
+        let device = self.0.clone();
+        spawn(
+            py,
+            move |call| device.access(call),
+            |py, access| match access {
+                Some(access) => object(py, PyAccess(access)),
+                None => Ok(py.None()),
+            },
+        )
     }
 
     /// Loads objects into an immutable view, as `Device.load` does.
-    #[pyo3(signature = (kind = None, name = None, *, keys = None, follow = Vec::new(), whole = false))]
+    #[pyo3(signature = (kind = None, name = None, *, keys = None, follow = Vec::new(), whole = false, partial = false))]
+    #[expect(clippy::too_many_arguments, reason = "the keyword arguments of Python")]
     fn load<'py>(
         &self,
         py: Python<'py>,
-        kind: Option<&str>,
+        kind: Option<Kinds>,
         name: Option<&str>,
         keys: Option<Vec<PyKey>>,
         follow: Vec<String>,
         whole: bool,
+        partial: bool,
     ) -> PyResult<Bound<'py, PyAny>> {
-        let read = read_of(py, &self.0, kind, name, keys, follow, whole)?;
+        self.load_kept(py, kind, name, 0.0, keys, follow, whole, partial)
+    }
+
+    /// Awaits a view allowing kept answers less than `max_age` seconds old.
+    /// The cache's own age limit still applies. Zero always reads the source.
+    #[pyo3(signature = (kind = None, name = None, *, max_age, keys = None, follow = Vec::new(), whole = false, partial = false))]
+    #[expect(clippy::too_many_arguments, reason = "the keyword arguments of Python")]
+    fn load_kept<'py>(
+        &self,
+        py: Python<'py>,
+        kind: Option<Kinds>,
+        name: Option<&str>,
+        max_age: f64,
+        keys: Option<Vec<PyKey>>,
+        follow: Vec<String>,
+        whole: bool,
+        partial: bool,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let max_age = crate::connection::cache_age(max_age)?;
+        let read = read_of(py, &self.0, kind, name, keys, follow, whole, partial)?;
         let device = self.0.clone();
         spawn(
             py,
-            move |call| device.load(call, read),
+            move |call| device.load_kept(call, read, max_age),
             |py, view| object(py, PyView(view)),
         )
     }

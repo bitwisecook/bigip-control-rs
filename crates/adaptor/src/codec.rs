@@ -3,12 +3,16 @@
 //! change for its driver and decodes what the driver reads.
 
 pub mod archive;
+#[cfg(feature = "document-types")]
+pub(crate) mod as3;
 pub mod asm;
 pub(crate) mod blocks;
 pub mod declared;
 pub(crate) mod dns;
 mod exact;
 pub(crate) mod extensions;
+#[cfg(feature = "document-types")]
+mod fast;
 pub mod firewall;
 pub(crate) mod iapps;
 pub(crate) mod iapps_lx;
@@ -21,11 +25,12 @@ pub(crate) mod script;
 pub(crate) mod ssl;
 pub mod tmsh;
 pub mod tmui;
+pub(crate) mod variables;
 pub mod zonerunner;
 
 use std::borrow::Cow;
 use std::collections::BTreeSet;
-use std::sync::OnceLock;
+use std::sync::{LazyLock, OnceLock};
 
 use bigip_call::{Class, Problem};
 use bigip_object::catalogue::Part;
@@ -38,9 +43,11 @@ const NO_MONITOR: &str = "/Common/none";
 
 /// The kinds whose objects are in no partition. A bare name of one, such as
 /// `1.1`, is its full name. LAB-55 and LAB-59 show each one except the
-/// signature sets.
-const NO_FOLDER: [&str; 12] = [
+/// signatures, the signature sets and the server technologies.
+const NO_FOLDER: [&str; 14] = [
+    "asm/server-technologies",
     "asm/signature-sets",
+    "asm/signatures",
     "auth/partition",
     "auth/user",
     "net/interface",
@@ -54,10 +61,23 @@ const NO_FOLDER: [&str; 12] = [
     "sys/software/volume",
 ];
 
+/// The route of one AS3 tenant.
+pub(crate) const AS3_ROUTE: &str = "route:rest-as3-tenant:1";
+
+/// Whether the document of a unit has a token in place of a secret.
+pub(crate) fn is_protected(unit: &crate::port::Unit) -> bool {
+    #[cfg(feature = "document-types")]
+    if as3::is_protected(unit) {
+        return true;
+    }
+    declared::is_protected(unit)
+}
+
 /// True for a kind that only a service of the REST interface has.
 pub(crate) fn is_service_kind(kind: &bigip_object::Kind) -> bool {
     [
         declared::KIND,
+        bigip_planner::as3::KIND,
         bigip_planner::iapps_lx::KIND,
         bigip_planner::baseline::extensions::KIND,
         bigip_planner::baseline::onboarding::KIND,
@@ -120,6 +140,7 @@ fn in_folder(key: &bigip_object::ObjectRef) -> Option<&str> {
     if bigip_planner::baseline::step::is_step(&root.kind)
         || zonerunner::is_zonerunner(&root.kind)
         || root.kind.path() == bigip_planner::iapps_lx::KIND
+        || root.kind.path() == bigip_planner::as3::KIND
         || in_no_folder(std::slice::from_ref(&root.kind))
     {
         return None;
@@ -149,7 +170,7 @@ pub(crate) fn no_configuration(kind: &Kind) -> Problem {
     )
 }
 
-fn in_no_folder(kinds: &[Kind]) -> bool {
+pub(crate) fn in_no_folder(kinds: &[Kind]) -> bool {
     !kinds.is_empty() && kinds.iter().all(|kind| NO_FOLDER.contains(&&*kind.path()))
 }
 
@@ -199,6 +220,131 @@ pub(crate) fn leave_ungiven(input: &mut Input) {
             input.not_given.insert(name.into());
         }
     }
+}
+
+/// Writes a serial number as the archive codec does, and marks the facts of a
+/// certificate, of a key or of a database variable that only a file gives. No
+/// reply of a device has them.
+pub(crate) fn device_file(input: &mut Input) {
+    let fields: &[&str] = match input.kind.path().as_str() {
+        "sys/file/ssl-cert" | "sys/file/ssl-cert/bundle-certificates" => {
+            &["not-before", "public-key"]
+        }
+        "sys/file/ssl-key" => &["public-key"],
+        "sys/db" => &variables::FROM_FILE,
+        _ => return,
+    };
+    // Only a reply with the facts of the certificate has its fingerprint. BIG-IP
+    // leaves out a serial number of zero.
+    if input.words.contains_key("fingerprint") {
+        let given = input.words.remove("serial-number");
+        let given = given.unwrap_or_else(|| "none".into());
+        if let Some(serial) = serial_number(&given) {
+            input.words.insert("serial-number".into(), serial.into());
+        } else {
+            let reason = format!("{given} is not a serial number");
+            input.failed.insert("serial-number".into(), reason.into());
+        }
+    }
+    input
+        .not_given
+        .extend(fields.iter().map(|field| (*field).into()));
+    input.parts.iter_mut().for_each(device_file);
+}
+
+/// The bytes of a serial number as upper-case hexadecimal digits. BIG-IP writes
+/// a number of up to 64 bits as a decimal number with a sign, and a longer one as
+/// pairs with colons. Thus a negative number has its high bit set. The lab
+/// compared 906 certificates with openssl (21.1.0.4). BIG-IP writes a certificate
+/// with a real negative number, which RFC 5280 does not permit, in the same way.
+fn serial_number(given: &str) -> Option<String> {
+    let digits = if given == "none" {
+        "0".to_owned()
+    } else if let Ok(number) = given.parse::<i64>() {
+        format!("{number:X}")
+    } else if let Ok(number) = given.parse::<u64>() {
+        format!("{number:X}")
+    } else {
+        let pairs = given.replace(':', "").to_uppercase();
+        pairs.trim_start_matches('0').to_owned()
+    };
+    let known = !digits.is_empty() && digits.bytes().all(|byte| byte.is_ascii_hexdigit());
+    let zero = if digits.len() % 2 == 1 { "0" } else { "" };
+    known.then(|| format!("{zero}{digits}"))
+}
+
+/// Whether text can leave out a field that has no known default. A catalogue
+/// record has `unstated = "unread"` for it.
+pub(crate) fn is_unstated(kind: &Kind, name: &str) -> bool {
+    static UNSTATED: LazyLock<BTreeSet<&str>> = LazyLock::new(|| {
+        crate::catalogue()
+            .records_of(Part::Model, "field")
+            .filter(|field| field.get("unstated") == Some("unread"))
+            .map(|field| &*field.id)
+            .collect()
+    });
+    UNSTATED.contains(format!("{}#{name}", kind.path()).as_str())
+}
+
+/// Marks each field that text left out and that has no known default, in an
+/// object and in its parts.
+pub(crate) fn leave_unstated(input: &mut Input) {
+    let known = crate::schema().get(&input.kind);
+    for field in known.into_iter().flat_map(|known| &known.fields) {
+        let name = &*field.name;
+        let given = input.words.contains_key(name)
+            || input.lists.contains_key(name)
+            || input.collections.contains_key(name);
+        if !given && is_unstated(&input.kind, name) {
+            input.not_given.insert(name.into());
+        }
+    }
+    input.parts.iter_mut().for_each(leave_unstated);
+    leave_blocks(input);
+}
+
+/// Text leaves out a nested block, or a field in one, that has its default. A
+/// block that is not there is still a block, and a field without a known default
+/// is one that the text does not give.
+fn leave_blocks(input: &mut Input) {
+    let known = crate::schema().get(&input.kind);
+    for field in known.into_iter().flat_map(|known| &known.fields) {
+        if let Form::Block(kind) = &field.form
+            && !input.lists.contains_key(&*field.name)
+            && !input.blocks.contains_key(&*field.name)
+        {
+            let block = Input::new(kind.clone(), "");
+            input.blocks.insert((*field.name).into(), vec![block]);
+        }
+    }
+    let inherits = known.is_some_and(|known| known.get("defaults-from").is_some());
+    for block in input.blocks.values_mut().flatten() {
+        leave_members(block, inherits);
+    }
+}
+
+/// A profile without a value shows the value of its parent, which the text does
+/// not give, so there no default is certain.
+fn leave_members(block: &mut Input, inherits: bool) {
+    let known = crate::schema().get(&block.kind);
+    for field in known.into_iter().flat_map(|known| &known.fields) {
+        let name = &*field.name;
+        let given = block.words.contains_key(name)
+            || block.lists.contains_key(name)
+            || block.blocks.contains_key(name);
+        let certain = field.omitted.is_some() && !inherits;
+        match &field.form {
+            _ if given => {}
+            Form::Block(kind) => {
+                let inner = Input::new(kind.clone(), "");
+                block.blocks.insert(name.into(), vec![inner]);
+            }
+            _ if !certain => _ = block.not_given.insert(name.into()),
+            _ => {}
+        }
+    }
+    let inner = block.blocks.values_mut().flatten();
+    inner.for_each(|block| leave_members(block, inherits));
 }
 
 /// Takes away the folder that the text reader puts before the bare name of an
@@ -281,4 +427,50 @@ pub fn text_entries(kind: &Kind) -> impl Iterator<Item = (&'static str, Kind)> +
     fields
         .iter()
         .map(move |field| (*field, Kind::new(&format!("{path}/{field}"))))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_serial_number_has_the_form_of_an_archive() {
+        for (given, bytes) in [
+            ("1242546945", "4A0FC301"),
+            ("39713", "9B21"),
+            ("10", "0A"),
+            ("0", "00"),
+            ("none", "00"),
+            ("9223372036854775807", "7FFFFFFFFFFFFFFF"),
+            ("-9223372036854775808", "8000000000000000"),
+            ("-3254542028318338238", "D2D58B44BF819342"),
+            ("11:d2:bb:03:00:00:00:00:01", "11D2BB030000000001"),
+            ("01:d2:bb:03:00:00:00:00:01", "01D2BB030000000001"),
+        ] {
+            assert_eq!(serial_number(given).as_deref(), Some(bytes), "{given}");
+        }
+        assert_eq!(serial_number("(Negative)05:00"), None);
+        assert_eq!(serial_number(""), None);
+    }
+
+    #[test]
+    fn a_missing_serial_number_is_zero_only_in_a_reply_with_the_certificate() {
+        let file = |words: &[(&str, &str)]| {
+            let mut input = Input {
+                words: words
+                    .iter()
+                    .map(|(k, v)| ((*k).into(), (*v).into()))
+                    .collect(),
+                ..Input::new("sys/file/ssl-cert", "/Common/www.crt")
+            };
+            device_file(&mut input);
+            input
+        };
+        let read = file(&[("fingerprint", "SHA256/00")]);
+        assert_eq!(&*read.words["serial-number"], "00");
+        assert!(read.not_given.contains("public-key"));
+        assert!(!file(&[]).words.contains_key("serial-number"));
+        let strange = file(&[("fingerprint", "SHA256/00"), ("serial-number", "?")]);
+        assert!(strange.failed.contains_key("serial-number"));
+    }
 }

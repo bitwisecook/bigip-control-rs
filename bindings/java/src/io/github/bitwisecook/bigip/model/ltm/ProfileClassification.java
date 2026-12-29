@@ -8,9 +8,11 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +20,8 @@ import java.util.Optional;
  *
  * <p>Kind <code>ltm/profile/classification</code>. Access: read.
  */
-public final class ProfileClassification extends TypedObject {
+public final class ProfileClassification extends TypedObject
+        implements Named<ProfileClassification> {
     /** The kind. */
     public static final String KIND = "ltm/profile/classification";
 
@@ -26,70 +29,90 @@ public final class ProfileClassification extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileClassification(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, ProfileClassification> allIn(View view) {
-        return all(view, KIND, ProfileClassification::new);
+    public ProfileClassification(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * app-detection. Default: <code>on</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> appDetection() {
-        return readText("app-detection");
+    public Optional<AppDetection> appDetection() {
+        return readWord("app-detection", AppDetection.values());
     }
 
     /**
      * avr-publisher.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> avrPublisher() {
-        return readText("avr-publisher");
+    public Optional<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher> avrPublisher() {
+        return avrPublisherLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #avrPublisher}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>>
+            avrPublisherLink() {
+        return readLink(
+                "avr-publisher", io.github.bitwisecook.bigip.model.sys.LogConfigPublisher.class);
     }
 
     /**
      * avr-stat-collect. Default: <code>off</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> avrStatCollect() {
-        return readText("avr-stat-collect");
+    public Optional<AvrStatCollect> avrStatCollect() {
+        return readWord("avr-stat-collect", AvrStatCollect.values());
     }
 
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultsFrom() {
-        return readText("defaults-from");
+    public Optional<ProfileClassification> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProfileClassification>> defaultsFromLink() {
+        return readLink("defaults-from", ProfileClassification.class);
     }
 
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -98,70 +121,228 @@ public final class ProfileClassification extends TypedObject {
     /**
      * irule-event. Default: <code>on</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> iruleEvent() {
-        return readText("irule-event");
+    public Optional<IruleEventWord> iruleEvent() {
+        return readWord("irule-event", IruleEventWord.values());
     }
 
     /**
      * log-publisher.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> logPublisher() {
-        return readText("log-publisher");
+    public Optional<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher> logPublisher() {
+        return logPublisherLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #logPublisher}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.LogConfigPublisher>>
+            logPublisherLink() {
+        return readLink(
+                "log-publisher", io.github.bitwisecook.bigip.model.sys.LogConfigPublisher.class);
     }
 
     /**
      * log-unclassified-domain. Default: <code>off</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> logUnclassifiedDomain() {
-        return readText("log-unclassified-domain");
+    public Optional<LogUnclassifiedDomain> logUnclassifiedDomain() {
+        return readWord("log-unclassified-domain", LogUnclassifiedDomain.values());
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
      * preset. Default: <code>/Common/ce</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> preset() {
-        return readText("preset");
+    public Optional<ClassificationCe> preset() {
+        return presetLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #preset}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ClassificationCe>> presetLink() {
+        return readLink("preset", ClassificationCe.class);
     }
 
     /**
      * smtp-server.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> smtpServer() {
-        return readText("smtp-server");
+    public Optional<io.github.bitwisecook.bigip.model.sys.SmtpServer> smtpServer() {
+        return smtpServerLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #smtpServer}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>> smtpServerLink() {
+        return readLink("smtp-server", io.github.bitwisecook.bigip.model.sys.SmtpServer.class);
     }
 
     /**
      * urlcat. Default: <code>off</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> urlcat() {
-        return readText("urlcat");
+    public Optional<Urlcat> urlcat() {
+        return readWord("urlcat", Urlcat.values());
+    }
+
+    /** The words of <code>app-detection</code>. */
+    public enum AppDetection implements Word {
+        /** <code>on</code>. */
+        ON("on"),
+        /** <code>off</code>. */
+        OFF("off"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AppDetection(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>avr-stat-collect</code>. */
+    public enum AvrStatCollect implements Word {
+        /** <code>on</code>. */
+        ON("on"),
+        /** <code>off</code>. */
+        OFF("off"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AvrStatCollect(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>irule-event</code>. */
+    public enum IruleEventWord implements Word {
+        /** <code>on</code>. */
+        ON("on"),
+        /** <code>off</code>. */
+        OFF("off"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        IruleEventWord(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>log-unclassified-domain</code>. */
+    public enum LogUnclassifiedDomain implements Word {
+        /** <code>on</code>. */
+        ON("on"),
+        /** <code>off</code>. */
+        OFF("off"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        LogUnclassifiedDomain(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>urlcat</code>. */
+    public enum Urlcat implements Word {
+        /** <code>on</code>. */
+        ON("on"),
+        /** <code>off</code>. */
+        OFF("off"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Urlcat(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

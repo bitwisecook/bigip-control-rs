@@ -8,9 +8,13 @@ package io.github.bitwisecook.bigip.model.wom;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.Network;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +23,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>wom/server-discovery</code>. Access: read.
  */
-public final class ServerDiscovery extends TypedObject {
+public final class ServerDiscovery extends TypedObject implements Named<ServerDiscovery> {
     /** The kind. */
     public static final String KIND = "wom/server-discovery";
 
@@ -27,40 +31,33 @@ public final class ServerDiscovery extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ServerDiscovery(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, ServerDiscovery> allIn(View view) {
-        return all(view, KIND, ServerDiscovery::new);
+    public ServerDiscovery(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * auto-save. Default: <code>enabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> autoSave() {
-        return readText("auto-save");
+    public Optional<Boolean> autoSave() {
+        return readFlag("auto-save");
     }
 
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -69,18 +66,20 @@ public final class ServerDiscovery extends TypedObject {
     /**
      * filter-mode. Default: <code>exclude</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> filterMode() {
-        return readText("filter-mode");
+    public Optional<FilterMode> filterMode() {
+        return readWord("filter-mode", FilterMode.values());
     }
 
     /**
      * idle-time-limit. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong idleTimeLimit() {
         return readInteger("idle-time-limit");
@@ -89,8 +88,9 @@ public final class ServerDiscovery extends TypedObject {
     /**
      * ip-ttl-limit. Default: <code>5</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong ipTtlLimit() {
         return readInteger("ip-ttl-limit");
@@ -99,8 +99,9 @@ public final class ServerDiscovery extends TypedObject {
     /**
      * max-server-count. Default: <code>50</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong maxServerCount() {
         return readInteger("max-server-count");
@@ -109,8 +110,9 @@ public final class ServerDiscovery extends TypedObject {
     /**
      * min-idle-time. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong minIdleTime() {
         return readInteger("min-idle-time");
@@ -119,8 +121,9 @@ public final class ServerDiscovery extends TypedObject {
     /**
      * min-prefix-length-ipv4. Default: <code>32</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong minPrefixLengthIpv4() {
         return readInteger("min-prefix-length-ipv4");
@@ -129,8 +132,9 @@ public final class ServerDiscovery extends TypedObject {
     /**
      * min-prefix-length-ipv6. Default: <code>128</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong minPrefixLengthIpv6() {
         return readInteger("min-prefix-length-ipv6");
@@ -139,18 +143,20 @@ public final class ServerDiscovery extends TypedObject {
     /**
      * mode. Default: <code>enabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> mode() {
-        return readText("mode");
+    public Optional<Boolean> mode() {
+        return readFlag("mode");
     }
 
     /**
      * rtt-threshold. Default: <code>10</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong rttThreshold() {
         return readInteger("rtt-threshold");
@@ -159,20 +165,66 @@ public final class ServerDiscovery extends TypedObject {
     /**
      * subnet-filter.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> subnetFilter() {
-        return readText("subnet-filter");
+    public Optional<List<ValueOrText<Network>>> subnetFilter() {
+        return readList("subnet-filter", text -> ValueOrText.parse(text, Network::parse));
     }
 
     /**
      * time-unit. Default: <code>days</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> timeUnit() {
-        return readText("time-unit");
+    public Optional<TimeUnit> timeUnit() {
+        return readWord("time-unit", TimeUnit.values());
+    }
+
+    /** The words of <code>filter-mode</code>. */
+    public enum FilterMode implements Word {
+        /** <code>exclude</code>. */
+        EXCLUDE("exclude"),
+        /** <code>include</code>. */
+        INCLUDE("include"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        FilterMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>time-unit</code>. */
+    public enum TimeUnit implements Word {
+        /** <code>days</code>. */
+        DAYS("days"),
+        /** <code>hours</code>. */
+        HOURS("hours"),
+        /** <code>minutes</code>. */
+        MINUTES("minutes"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        TimeUnit(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

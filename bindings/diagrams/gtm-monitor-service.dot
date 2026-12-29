@@ -1,0 +1,33 @@
+digraph gtm_monitor_service {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+
+    load [label="Device.load\nRead monitor definitions"];
+    get [label="View.get\nSelect the native kind"];
+
+    radius [label="MonitorRadius"];
+    radius_destination [label="destination"];
+    radius_probe_timeout [label="probe_timeout"];
+
+    radius_accounting [label="MonitorRadiusAccounting"];
+    radius_accounting_check_until_up [label="check_until_up"];
+    radius_accounting_time_until_up [label="time_until_up"];
+    radius_accounting_manual_resume [label="manual_resume"];
+
+    wap [label="MonitorWap"];
+    wap_server_id [label="server_id"];
+    wap_session_id [label="session_id"];
+    wap_accounting_node [label="accounting_node"];
+
+    wmi [label="MonitorWmi"];
+    wmi_url [label="url"];
+    wmi_post [label="post"];
+    wmi_probe_timeout [label="probe_timeout"];
+
+    load -> get;
+    get -> { radius radius_accounting wap wmi };
+    radius -> { radius_destination radius_probe_timeout };
+    radius_accounting -> { radius_accounting_check_until_up radius_accounting_time_until_up radius_accounting_manual_resume };
+    wap -> { wap_server_id wap_session_id wap_accounting_node };
+    wmi -> { wmi_url wmi_post wmi_probe_timeout };
+}

@@ -8,9 +8,10 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +20,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>ltm/virtual/fw-active</code>. Access: read.
  */
-public final class VirtualFwActive extends TypedObject {
+public final class VirtualFwActive extends TypedObject implements Named<VirtualFwActive> {
     /** The kind. */
     public static final String KIND = "ltm/virtual/fw-active";
 
@@ -27,30 +28,22 @@ public final class VirtualFwActive extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public VirtualFwActive(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, VirtualFwActive> allIn(View view) {
-        return all(view, KIND, VirtualFwActive::new);
+    public VirtualFwActive(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * action. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> action() {
         return readText("action");
@@ -59,18 +52,33 @@ public final class VirtualFwActive extends TypedObject {
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -79,8 +87,9 @@ public final class VirtualFwActive extends TypedObject {
     /**
      * ip-protocol.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ipProtocol() {
         return readText("ip-protocol");
@@ -89,18 +98,31 @@ public final class VirtualFwActive extends TypedObject {
     /**
      * irule.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> irule() {
-        return readText("irule");
+    public Optional<Rule> irule() {
+        return iruleLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #irule}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Rule>> iruleLink() {
+        return readLink("irule", Rule.class);
     }
 
     /**
      * irule-sample-rate. Default: <code>1</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong iruleSampleRate() {
         return readInteger("irule-sample-rate");
@@ -109,8 +131,9 @@ public final class VirtualFwActive extends TypedObject {
     /**
      * log. Default: <code>no</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> log() {
         return readText("log");
@@ -119,8 +142,9 @@ public final class VirtualFwActive extends TypedObject {
     /**
      * place-after.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> placeAfter() {
         return readText("place-after");
@@ -129,8 +153,9 @@ public final class VirtualFwActive extends TypedObject {
     /**
      * place-before.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> placeBefore() {
         return readText("place-before");
@@ -139,38 +164,80 @@ public final class VirtualFwActive extends TypedObject {
     /**
      * rule-list.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> ruleList() {
-        return readText("rule-list");
+    public Optional<io.github.bitwisecook.bigip.model.security.FirewallRuleList> ruleList() {
+        return ruleListLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #ruleList}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.security.FirewallRuleList>>
+            ruleListLink() {
+        return readLink(
+                "rule-list", io.github.bitwisecook.bigip.model.security.FirewallRuleList.class);
     }
 
     /**
      * schedule.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> schedule() {
-        return readText("schedule");
+    public Optional<io.github.bitwisecook.bigip.model.security.FirewallSchedule> schedule() {
+        return scheduleLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #schedule}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.security.FirewallSchedule>>
+            scheduleLink() {
+        return readLink(
+                "schedule", io.github.bitwisecook.bigip.model.security.FirewallSchedule.class);
     }
 
     /**
      * service-policy.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> servicePolicy() {
-        return readText("service-policy");
+    public Optional<io.github.bitwisecook.bigip.model.net.ServicePolicy> servicePolicy() {
+        return servicePolicyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #servicePolicy}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.net.ServicePolicy>> servicePolicyLink() {
+        return readLink(
+                "service-policy", io.github.bitwisecook.bigip.model.net.ServicePolicy.class);
     }
 
     /**
      * status. Default: <code>enabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> status() {
         return readText("status");
@@ -179,10 +246,22 @@ public final class VirtualFwActive extends TypedObject {
     /**
      * virtual-server.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> virtualServer() {
-        return readText("virtual-server");
+    public Optional<Virtual> virtualServer() {
+        return virtualServerLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #virtualServer}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<Virtual>> virtualServerLink() {
+        return readLink("virtual-server", Virtual.class);
     }
 }

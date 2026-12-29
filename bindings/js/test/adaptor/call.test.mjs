@@ -8,7 +8,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Worker } from "node:worker_threads";
-import { Adaptor, Connection, RestDriver } from "../../index.mjs";
+import { Adaptor, Connection, RestDriver } from "bigip-control";
 import { skip, POOL, WEB1, fixture, setRatio } from "./lab.mjs";
 
 test("an abort ends the wait and not the run", { skip }, async () => {

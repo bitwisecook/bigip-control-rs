@@ -8,17 +8,22 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.time.Instant;
 import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * apm/aaa/oauth-provider.
  *
  * <p>Kind <code>apm/aaa/oauth-provider</code>. Access: read.
  */
-public final class AaaOauthProvider extends TypedObject {
+public final class AaaOauthProvider extends TypedObject implements Named<AaaOauthProvider> {
     /** The kind. */
     public static final String KIND = "apm/aaa/oauth-provider";
 
@@ -26,40 +31,46 @@ public final class AaaOauthProvider extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AaaOauthProvider(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, AaaOauthProvider> allIn(View view) {
-        return all(view, KIND, AaaOauthProvider::new);
+    public AaaOauthProvider(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * authentication-uri.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> authenticationUri() {
         return readText("authentication-uri");
@@ -68,8 +79,9 @@ public final class AaaOauthProvider extends TypedObject {
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -78,18 +90,31 @@ public final class AaaOauthProvider extends TypedObject {
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
      * token-uri.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> tokenUri() {
         return readText("token-uri");
@@ -98,8 +123,9 @@ public final class AaaOauthProvider extends TypedObject {
     /**
      * token-validation-scope-uri.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> tokenValidationScopeUri() {
         return readText("token-validation-scope-uri");
@@ -108,10 +134,276 @@ public final class AaaOauthProvider extends TypedObject {
     /**
      * type. Default: <code>f5</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> type() {
-        return readText("type");
+    public Optional<ValueOrText<Type>> type() {
+        return readOpenWord("type", Type.values());
+    }
+
+    /**
+     * allow-self-signed-jwk-cert. Default: <code>yes</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> allowSelfSignedJwkCert() {
+        return readFlag("allow-self-signed-jwk-cert");
+    }
+
+    /**
+     * auto-jwt-config-name.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<OauthJwtConfig> autoJwtConfigName() {
+        return autoJwtConfigNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #autoJwtConfigName}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<OauthJwtConfig>> autoJwtConfigNameLink() {
+        return readLink("auto-jwt-config-name", OauthJwtConfig.class);
+    }
+
+    /**
+     * discovery-interval. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong discoveryInterval() {
+        return readInteger("discovery-interval");
+    }
+
+    /**
+     * ignore-expired-cert. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<IgnoreExpiredCert>> ignoreExpiredCert() {
+        return readOpenWord("ignore-expired-cert", IgnoreExpiredCert.values());
+    }
+
+    /**
+     * introspect. Default: <code>undefined</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> introspect() {
+        return readText("introspect");
+    }
+
+    /**
+     * last-discovery-time. Unit: seconds since 1970. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Instant> lastDiscoveryTime() {
+        return readTime("last-discovery-time");
+    }
+
+    /**
+     * manual-jwt-config-name.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<OauthJwtConfig> manualJwtConfigName() {
+        return manualJwtConfigNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #manualJwtConfigName}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<OauthJwtConfig>> manualJwtConfigNameLink() {
+        return readLink("manual-jwt-config-name", OauthJwtConfig.class);
+    }
+
+    /**
+     * max-json-nesting-layers. Default: <code>8</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong maxJsonNestingLayers() {
+        return readInteger("max-json-nesting-layers");
+    }
+
+    /**
+     * max-response-size. Default: <code>131072</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong maxResponseSize() {
+        return readInteger("max-response-size");
+    }
+
+    /**
+     * openid-cfg-uri.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> openidCfgUri() {
+        return readText("openid-cfg-uri");
+    }
+
+    /**
+     * save-json-payload. Default: <code>disabled</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> saveJsonPayload() {
+        return readFlag("save-json-payload");
+    }
+
+    /**
+     * trusted-ca-bundle.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> trustedCaBundle() {
+        return trustedCaBundleLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #trustedCaBundle}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> trustedCaBundleLink() {
+        return readLink(
+                "trusted-ca-bundle", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
+    }
+
+    /**
+     * use-auto-jwt-config. Default: <code>true</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<UseAutoJwtConfig>> useAutoJwtConfig() {
+        return readOpenWord("use-auto-jwt-config", UseAutoJwtConfig.values());
+    }
+
+    /**
+     * userinfo-request-uri.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> userinfoRequestUri() {
+        return readText("userinfo-request-uri");
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>custom</code>. */
+        CUSTOM("custom"),
+        /** <code>f5</code>. */
+        F5("f5"),
+        /** <code>facebook</code>. */
+        FACEBOOK("facebook"),
+        /** <code>google</code>. */
+        GOOGLE("google"),
+        /** <code>ping</code>. */
+        PING("ping"),
+        /** <code>azure-ad</code>. */
+        AZURE_AD("azure-ad"),
+        /** <code>azure-ad-b2c</code>. */
+        AZURE_AD_B2C("azure-ad-b2c"),
+        /** <code>ms-identity-platform2</code>. */
+        MS_IDENTITY_PLATFORM2("ms-identity-platform2"),
+        /** <code>okta</code>. */
+        OKTA("okta"),
+        ;
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>ignore-expired-cert</code>. */
+    public enum IgnoreExpiredCert implements Word {
+        /** <code>true</code>. */
+        TRUE("true"),
+        /** <code>false</code>. */
+        FALSE("false"),
+        ;
+
+        private final String text;
+
+        IgnoreExpiredCert(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>use-auto-jwt-config</code>. */
+    public enum UseAutoJwtConfig implements Word {
+        /** <code>true</code>. */
+        TRUE("true"),
+        /** <code>false</code>. */
+        FALSE("false"),
+        ;
+
+        private final String text;
+
+        UseAutoJwtConfig(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

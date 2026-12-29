@@ -8,39 +8,213 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+import java.util.OptionalLong;
 
 /**
  * asm/tasks/export-signatures.
  *
- * <p>Kind <code>asm/tasks/export-signatures</code>. Access: refer.
+ * <p>Kind <code>asm/tasks/export-signatures</code>. Access: read.
  */
-public final class TasksExportSignatures extends TypedObject {
+public final class TasksExportSignatures extends TypedObject
+        implements Named<TasksExportSignatures> {
     /** The kind. */
     public static final String KIND = "asm/tasks/export-signatures";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public TasksExportSignatures(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public TasksExportSignatures(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * end-time. Unit: seconds since 1970. The device sets it.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, TasksExportSignatures> allIn(View view) {
-        return all(view, KIND, TasksExportSignatures::new);
+    public Optional<Instant> endTime() {
+        return readTime("end-time");
+    }
+
+    /**
+     * execution-start-time. Unit: seconds since 1970. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Instant> executionStartTime() {
+        return readTime("execution-start-time");
+    }
+
+    /**
+     * filename.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> filename() {
+        return readText("filename");
+    }
+
+    /**
+     * format. Default: <code>xml</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> format() {
+        return readText("format");
+    }
+
+    /**
+     * format-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> formatEnums() {
+        return readList("format-enums", text -> text);
+    }
+
+    /**
+     * id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> id() {
+        return readText("id");
+    }
+
+    /**
+     * inline. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> inline() {
+        return readFlag("inline");
+    }
+
+    /**
+     * is-base64. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> isBase64() {
+        return readFlag("is-base64");
+    }
+
+    /**
+     * last-update-micros. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong lastUpdateMicros() {
+        return readInteger("last-update-micros");
+    }
+
+    /**
+     * signatures-filter.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> signaturesFilter() {
+        return readText("signatures-filter");
+    }
+
+    /**
+     * start-time. Unit: seconds since 1970. The device sets it.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Instant> startTime() {
+        return readTime("start-time");
+    }
+
+    /**
+     * status. Default: <code>NEW</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<Status>> status() {
+        return readOpenWord("status", Status.values());
+    }
+
+    /**
+     * status-enums.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> statusEnums() {
+        return readList("status-enums", text -> text);
+    }
+
+    /**
+     * tag.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> tag() {
+        return readText("tag");
+    }
+
+    /** The words of <code>status</code>. */
+    public enum Status implements Word {
+        /** <code>NEW</code>. */
+        NEW("NEW"),
+        /** <code>COMPLETED</code>. */
+        COMPLETED("COMPLETED"),
+        /** <code>FAILURE</code>. */
+        FAILURE("FAILURE"),
+        ;
+
+        private final String text;
+
+        Status(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

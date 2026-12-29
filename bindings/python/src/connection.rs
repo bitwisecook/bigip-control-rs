@@ -5,13 +5,16 @@
 
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::time::Duration;
 
-use bigip_control::blocking::{Driver, Drivers, Providers as CoreProviders};
+use bigip_control::blocking::{
+    CacheOptions, Driver, ListDriver, ListRule, Providers as CoreProviders,
+};
 use bigip_control::credential::{CredentialProvider, Password};
 use bigip_control::driver::{archive, rest, tmctl, tmsh};
 use bigip_control::transport::{Connection, https};
 use bigip_control::{Call, Class, Problem};
-use pyo3::exceptions::PyTypeError;
+use pyo3::exceptions::{PyTypeError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyList, PyTuple};
 
@@ -354,7 +357,58 @@ impl PyTmuiDriver {
     }
 }
 
+/// An ordered composition of drivers for one adaptor authority.
+#[pyclass(frozen, module = "bigip_control.driver", name = "ListDriver")]
+pub(crate) struct PyListDriver(Entry);
+
+#[pymethods]
+impl PyListDriver {
+    /// Owns the children in the given order. A child can itself be a list or
+    /// a cached driver. `Adaptor.open` checks the completed tree.
+    #[new]
+    #[pyo3(signature = (drivers, *, rule))]
+    fn new(drivers: &Bound<'_, PyAny>, rule: &str) -> PyResult<Self> {
+        let rule = match rule {
+            "ordered" => ListRule::Ordered,
+            _ => return Err(PyValueError::new_err("rule must be 'ordered'")),
+        };
+        compose(drivers, rule).map(Self)
+    }
+}
+
+/// A configuration read cache for one driver or composition.
+#[pyclass(frozen, module = "bigip_control.driver", name = "CachedDriver")]
+pub(crate) struct PyCachedDriver(Entry);
+
+#[pymethods]
+impl PyCachedDriver {
+    /// Limits cache age in seconds and optionally limits approximate memory
+    /// in bytes. Use `Device.load_kept` to accept an answer from the cache.
+    #[new]
+    #[pyo3(signature = (driver, *, max_age, max_bytes = None))]
+    fn new(driver: &Bound<'_, PyAny>, max_age: f64, max_bytes: Option<usize>) -> PyResult<Self> {
+        let Entry(driver, is_async) = entry(driver)?;
+        let options = CacheOptions::new(cache_age(max_age)?);
+        let options = match max_bytes {
+            Some(bytes) => options.max_bytes(bytes),
+            None => options,
+        };
+        Ok(Self(Entry(driver.cached(options), is_async)))
+    }
+}
+
+pub(crate) fn cache_age(seconds: f64) -> PyResult<Duration> {
+    Duration::try_from_secs_f64(seconds)
+        .map_err(|_| PyValueError::new_err("max_age must be a finite number of seconds, 0 or more"))
+}
+
 fn entry(value: &Bound<'_, PyAny>) -> PyResult<Entry> {
+    if let Ok(d) = value.cast::<PyListDriver>() {
+        return Ok(d.get().0.clone());
+    }
+    if let Ok(d) = value.cast::<PyCachedDriver>() {
+        return Ok(d.get().0.clone());
+    }
     if let Ok(d) = value.cast::<PyRestDriver>() {
         return Ok(d.get().0.clone());
     }
@@ -367,33 +421,40 @@ fn entry(value: &Bound<'_, PyAny>) -> PyResult<Entry> {
     if let Ok(d) = value.cast::<PyArchiveDriver>() {
         return Ok(d.get().0.clone());
     }
+    if let Ok(connection) = value.cast::<PyConnection>() {
+        return Ok(Entry(connection.get().0.clone().into(), connection.get().1));
+    }
     if value.cast::<PyTmuiDriver>().is_ok() {
         return Err(PyTypeError::new_err(
             "a TmuiDriver goes to RestDriver(..., tmui=...) or TmshDriver(..., tmui=...)",
         ));
     }
     Err(PyTypeError::new_err(format!(
-        "an authority takes a RestDriver, a TmshDriver, a TmctlDriver, an ArchiveDriver or a list of them, not {}",
+        "expected a Connection, RestDriver, TmshDriver, TmctlDriver, ArchiveDriver, ListDriver or CachedDriver, not {}",
         value.get_type().name()?
     )))
 }
 
-/// The drivers of one authority: one driver, or a list in order. Also says
-/// whether a function of them is async.
-pub(crate) fn drivers_of(value: &Bound<'_, PyAny>) -> PyResult<(Drivers, bool)> {
-    let entries = if value.is_instance_of::<PyList>() || value.is_instance_of::<PyTuple>() {
-        value
-            .try_iter()?
-            .map(|item| entry(&item?))
-            .collect::<PyResult<Vec<_>>>()?
-    } else {
-        vec![entry(value)?]
-    };
-    let slow = entries.iter().any(|e| e.1);
-    Ok((
-        Drivers::from(entries.into_iter().map(|e| e.0).collect::<Vec<_>>()),
-        slow,
-    ))
+fn compose(drivers: &Bound<'_, PyAny>, rule: ListRule) -> PyResult<Entry> {
+    let entries = drivers
+        .try_iter()?
+        .map(|item| entry(&item?))
+        .collect::<PyResult<Vec<_>>>()?;
+    let is_async = entries.iter().any(|entry| entry.1);
+    let list = ListDriver::new(entries.into_iter().map(|entry| entry.0), rule);
+    Ok(Entry(list.into(), is_async))
+}
+
+/// The driver of one authority, including the legacy list or tuple form.
+/// The flag says if any child needs asynchronous Python callbacks.
+pub(crate) fn drivers_of(value: &Bound<'_, PyAny>) -> PyResult<(Driver, bool)> {
+    let Entry(driver, is_async) =
+        if value.is_instance_of::<PyList>() || value.is_instance_of::<PyTuple>() {
+            compose(value, ListRule::Ordered)?
+        } else {
+            entry(value)?
+        };
+    Ok((driver, is_async))
 }
 
 /// A credentials function of the program: `(authority, account)` gives the

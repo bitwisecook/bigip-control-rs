@@ -21,6 +21,26 @@ There are two planners:
 
 Both planners compile to the same checked execution plan.
 
+## Select scope before choosing the release stages
+
+The host supplies inventory, desired resources and policy. The estate planner selects the scope and dependencies. The release planner turns the selected topology into [stages](../glossary.rst#term-Stage). The checked executor owns applying a stage.
+
+<a id="planning-flow-diagram"></a>
+
+<!-- diagram: linked plan-flow -->
+
+![Desired resources enter the estate planner. Qualify the preview before admitting checked execution.](../guides/plan-flow.svg)
+
+[Plan a two-site release](../../bindings/python/docs/reference/application/plan.md) · [Qualify and execute a stage](execution-contracts.md) · [Diagram source](../guides/plan-flow.dot)
+
+<a id="planning-worked-example"></a>
+
+Run the fixture with the Python binding installed. Inspect the east canary and the allocations for both sites in the promotion stage.
+
+```bash
+python bindings/python/examples/estate/estate.py release fixtures/estate/checkout-two-site-release.json
+```
+
 ## Inputs and ownership
 
 | Versioned input | Source | Contract |
@@ -180,7 +200,7 @@ The labels, weights and gate sets in this example are the choices of one site.
 | `ReleaseControl.describe` | [Control](application-schema.md#controls), candidate placements and capabilities → eligible mechanisms, generated resources, dependencies, limits and selection unit | Supplies constraints before the final placement. |
 | `ReleaseControl.compile` | Selected mechanism, bound resources, verified start and requested settings → ordered actions, effective settings, exposure barriers, readback, drain and inverses | Must stay in the declared resources and the supported transitions. A setting that is not supported blocks the stage. |
 | `GatePolicy.evaluate` | Gate definition, scoped evidence, decision history and supplied time → pass, hold with wake condition, or reject with reason | Evidence providers collect measurements. Policies evaluate immutable input. |
-| Resource semantics: `ResourceSchema`, `Normaliser`, `ResourceComparator`, `ResourcePlanner` and `ResourceVerifier` | Kind and schema version, desired and observed values → normalised comparison, dependencies, changes, inverse and necessary capabilities | The roles of the [adaptor](api/adapter.md#one-meaning-for-each-field). Together they implement the resource semantics of a pack. It does not bind a worker, validate a plan or give authority to submit: these are three other interfaces. It must normalise both sides, so `/Common/192.0.2.10:443` and `192.0.2.10:443` are equal in `/Common`. Qualification at the worker validates them on the selected writer. |
+| Resource semantics: `ResourceSchema`, `Normaliser`, `ResourceComparator`, `ResourcePlanner` and `ResourceVerifier` | Kind and schema version, desired and observed values → normalised comparison, dependencies, changes, inverse and necessary capabilities | The roles of the [adaptor](api/adaptor.md#one-meaning-for-each-field). Together they implement the resource semantics of a pack. It does not bind a worker, validate a plan or give authority to submit: these are three other interfaces. It must normalise both sides, so `/Common/192.0.2.10:443` and `192.0.2.10:443` are equal in `/Common`. Qualification at the worker validates them on the selected writer. |
 | `Deployer` | Bundle and previous artefact → predicted effects, submission, inspection and restoration | Changes only its declared footprint. |
 
 Extensions return data and diagnostics. During planning, there are no side effects on a device and no access to a queue. Supply the time and the evidence as inputs. In the plan, record the exact version, the defaults and the materialised output of each extension. A host that is not written in Rust can submit the same versioned graph or stage representation through a validation API.

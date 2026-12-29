@@ -1,0 +1,12 @@
+digraph python_native_neighbours {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    load [label="Device.load\nRead saved network configuration"];
+    arp [label="Arp\nRead an IPv4 neighbour mapping"];
+    ndp [label="Ndp\nRead an IPv6 neighbour mapping"];
+    advertisement [label="RouterAdvertisement\nRead saved hop limit and interval bounds"];
+    prefix [label="RouterAdvertisementPrefix\nRead prefix length and lifetimes"];
+    load -> arp;
+    load -> ndp;
+    load -> advertisement -> prefix;
+}

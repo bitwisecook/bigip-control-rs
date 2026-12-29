@@ -1,0 +1,17 @@
+digraph python_dns_server {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    view [label="Device.load\nLoad a scoped view from the SCF"];
+    server [label="Server\nNamed DNS server configuration"];
+    addresses [label="ServerDevice.addresses\nRead addresses when the state is known"];
+    endpoint [label="ServerVirtualServer.destination\nRead the configured service endpoint"];
+    explicit [label="ServerVirtualServerLinks.explicit_link_name\nRead the named link and its evidence"];
+    link [label="ServerLinks.datacenter\nFind the configured data centre"];
+    centre [label="Datacenter\nRead location from the followed object"];
+    view -> server;
+    server -> addresses [label="devices"];
+    server -> endpoint [label="virtual_servers"];
+    endpoint -> explicit [label="links"];
+    server -> link [label="links"];
+    link -> centre [label="load with datacenter"];
+}

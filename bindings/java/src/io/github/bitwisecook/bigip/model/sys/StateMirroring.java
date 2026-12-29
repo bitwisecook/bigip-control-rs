@@ -8,9 +8,10 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +19,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>sys/state-mirroring</code>. Access: read.
  */
-public final class StateMirroring extends TypedObject {
+public final class StateMirroring extends TypedObject implements Named<StateMirroring> {
     /** The kind. */
     public static final String KIND = "sys/state-mirroring";
 
@@ -26,72 +27,68 @@ public final class StateMirroring extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public StateMirroring(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, StateMirroring> allIn(View view) {
-        return all(view, KIND, StateMirroring::new);
+    public StateMirroring(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * addr.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> addr() {
-        return readText("addr");
+    public Optional<Address> addr() {
+        return readAddress("addr");
     }
 
     /**
      * peer-addr.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> peerAddr() {
-        return readText("peer-addr");
+    public Optional<Address> peerAddr() {
+        return readAddress("peer-addr");
     }
 
     /**
      * secondary-addr.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> secondaryAddr() {
-        return readText("secondary-addr");
+    public Optional<Address> secondaryAddr() {
+        return readAddress("secondary-addr");
     }
 
     /**
      * secondary-peer-addr.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> secondaryPeerAddr() {
-        return readText("secondary-peer-addr");
+    public Optional<Address> secondaryPeerAddr() {
+        return readAddress("secondary-peer-addr");
     }
 
     /**
      * state.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> state() {
-        return readText("state");
+    public Optional<Boolean> state() {
+        return readFlag("state");
     }
 }

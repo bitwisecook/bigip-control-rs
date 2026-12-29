@@ -1,5 +1,7 @@
 # BIG-IP Rust bindings
 
+[Getting started](getting-started.md) · [Read a snapshot](read-a-snapshot.md) · [Check a change](check-a-change.md) · [Errors and recovery](errors-and-recovery.md) · [Shared architecture](../../../docs/design/workspace.md)
+
 Use the Rust packages to read BIG-IP configuration and to plan changes to it.
 
 [Read-only archive drivers](../../../reference/rust/archive/index.html)
@@ -67,6 +69,11 @@ let providers = Providers::in_memory().credentials(vault);
 let adaptor = blocking::Adaptor::open([("east-a", RestDriver::new(https))], providers)?;
 ```
 
+For an account that cannot get a token, put it in each iControl REST request
+with `https.with_account_in_each_request()`. The library then makes no login, and
+asks the credentials provider for the password for each request. It never
+changes to this by itself after a failed login.
+
 The certificate of a device must come from a public certificate authority. The
 `ca` of the options takes a `CaCertificates` with your own authorities, such as
 that of your company. Then only those are trusted. The first call fails with
@@ -83,8 +90,84 @@ let options = https::Options {
 ```
 
 A list of drivers for one authority, such as
-`Drivers::from([Driver::from(TmshDriver::new(ssh)), Driver::from(RestDriver::new(https))])`,
+`Driver::from([Driver::from(TmshDriver::new(ssh)), Driver::from(RestDriver::new(https))])`,
 reaches the device through each driver in that order.
+
+A program that does not choose a driver gives connections. `Driver::over([https, ssh])`
+takes the driver of each one, in this order:
+
+```rust,no_run
+use bigip_control::blocking::{Adaptor, Driver, Estate, Providers};
+use bigip_control::model::{self, ltm};
+use bigip_control::{Call, Error, Read, transport::Connection};
+
+fn pools(https: Connection, ssh: Connection) -> Result<(), Error> {
+    // HTTPS is first. SSH gives what iControl REST does not have.
+    let adaptor = Adaptor::open([("east", Driver::over([https, ssh]))], Providers::in_memory())?;
+
+    // Read two kinds from every device. A device can refuse one of them, for
+    // example because of the role of the account.
+    let read = Read::all_of(["ltm/pool", "ltm/rule"]).partial();
+    for (name, view) in Estate::new(adaptor, vec![]).load(&Call::new(), read) {
+        // A device that does not answer has an error here. Go on with the others.
+        let view = match view {
+            Ok(view) => view,
+            Err(error) => {
+                println!("{name}: {error}");
+                continue;
+            }
+        };
+
+        // A refused kind is an error with the reason of the device, and never an empty list.
+        println!("{name}: {} pools", model::all::<ltm::Pool>(&view)?.len());
+        for (kind, refusal) in view.refused() {
+            println!("{name}: {} was refused: {}", kind.path(), refusal.message);
+        }
+    }
+    Ok(())
+}
+```
+
+A driver, a cache and a list of drivers are all a `Driver`, so they nest in any order:
+
+| Tree | Use |
+| --- | --- |
+| `Driver::list([rest, tmsh])` | A read uses the first driver that answers. The next driver gives the fields that the first does not give, and answers if a request to the first was not sent. A write goes through the first driver that can carry it. |
+| `driver.cached(options)` | `load` and `names` can give an answer that the cache kept. |
+| `Driver::list([rest.cached(options), tmsh])` | Only the answers of iControl REST are kept. |
+| `Driver::list([rest, tmsh]).cached(options)` | The joined answers are kept. |
+
+This program puts a cache in front of a list:
+
+<!-- example: source crates/control/examples/cached_drivers.rs -->
+
+- **A cache is your choice.** Without `cached`, nothing is kept. The options give the
+  maximum age and the memory. The data is in memory only, and secret values are not in it.
+- **A write never uses a cache.** A transaction, its readback, an adoption and a recovery
+  read from the device. Each write, file transfer and ConfigSync push of this adaptor
+  empties the caches of all its devices. While a write runs or is in doubt, the caches of
+  its device give nothing.
+- **A cache does not see a change by another program,** such as the GUI or a ConfigSync
+  that starts on a peer. Use `load_fresh`, `load_kept` with a shorter age, or
+  `clear_caches`. With automatic ConfigSync, a peer can also get a write some seconds
+  after the caches are empty.
+- **A view can have answers of different ages.** `read_at` gives the time of the oldest one.
+- **An archive does not go into a cache.** The driver opens the file one time, so open a
+  new adaptor for a file that changed, also with `load_fresh`.
+- **All drivers of a list must reach one device.** The list compares the version, the build
+  and the base MAC before it uses a second driver, and before each write. If they are
+  different, the code is `bigip.device.identity-changed`. An account of one partition
+  sees no `/cm device` over tmsh, so the base MAC then comes from `/sys hardware`. A driver
+  whose account sees neither cannot write in a list. The code is
+  `bigip.device.identity-unknown`, and the message has the name of the driver.
+- **Each driver has a name,** such as `rest` or `tmsh`, and the journal keeps the name
+  for each change. Give a second driver of the same type a name with `named`. A recovery
+  uses the driver with that name. If the device does not have it, the run stays in doubt with
+  the code `bigip.recovery.driver`.
+
+`device.identity(&call)?` is one small read that shows if the device answers.
+`device.access(&call)?` gives the roles of the account. Use `sees_all_partitions` before
+you mark a read with `whole`.
 
 ## Share one REST session between processes
 
@@ -139,9 +222,14 @@ transfer.remove(&call, &staged.file)?;
 device must reach it from its management address. `files::artefact::make`
 makes a UCS, an SCF, a qkview or a capture, and gives the file, its size and
 its digest. A UCS saves the running configuration of all partitions first, so
-it needs `permit_save`. A passphrase is a secret reference. `Fetched::write_private`
-verifies the digest and publishes the contents to a new local file with
-owner-only permissions on Unix.
+it needs a permission: `true`, or `Permit` with `save`. A passphrase is a
+secret reference. From a device in FIPS mode or Common Criteria mode, the
+library gives out no UCS or SCF without encryption. Use a UCS with a passphrase,
+or set `unencrypted_export` in `Permit`. The result then says that this
+permission was used. The same permission is necessary while the db variable
+`security.configexport` is `false`. The library never changes it.
+`Fetched::write_private` verifies the digest and publishes the contents to a
+new local file with owner-only permissions on Unix.
 
 ## Bind and inspect catalogue routes
 
@@ -245,6 +333,16 @@ your listener port and run
 separate counters for the client and origin legs.
 
 <!-- example: source crates/control/examples/sample_connections.rs -->
+
+## Sample from an open device
+
+`Device::samples` gives the same reader for a device that is open. It uses the
+first REST driver of the device and its login, so there is no second login. A
+device without a REST driver gives `unsupported`.
+
+`ltm_log` of this reader gives the LTM log from a time to now, with the newest
+record first. A range without a record gives an empty text. When the log has too
+many lines (10,000 on 21.1.0.4), the error is `bigip.log.too-many-lines`.
 
 ## Plan a declared application
 
@@ -380,32 +478,60 @@ that you use, to keep the compile time short.
 bigip-control = { version = "0.1", features = ["model-ltm"] }
 ```
 
-Each kind has a type that reads an observation of a view. Each kind that the
+Each kind has a type that reads an object of a view. Each kind that the
 library can manage also has an edit type, which changes it through a
 `blocking::Transaction`.
 
 ```rust,ignore
 use bigip_control::model::{self, ltm};
 
+// Load one pool. This is the only step that reads from the device.
 let key = device.key(ltm::Pool::KIND, "/Common/checkout")?;
 let view = device.load(&call, &[key.clone()])?;
 let checkout: ltm::Pool = model::get(&view, &key)?;
-checkout.load_balancing_mode()?;       // Some("round-robin"), or None when it is not set
-checkout.members()["/Common/web1:80"].ratio()?;
 
+// Read the method that selects a member. The value is None if the device does not set it.
+let mode = checkout.load_balancing_mode()?;
+
+// Read the ratio of one member. The key is the full path of the node and the port.
+let ratio = checkout.members()["/Common/web1:80"].ratio()?;
+
+// Put two changes in one transaction. The device does not change yet.
 let mut tx = device.transaction(None);
 let mut edit = ltm::PoolEdit::new(&mut tx, &key)?;
 edit.members().at("/Common/web1:80").set_ratio(5);
 edit.clear_description();
+
+// Send the changes. The device makes all of them or none of them.
 tx.commit(&call)?;
 ```
 
-- A field gives `Ok(None)` when it is not set or is null. A field that the load
-  did not read gives the error `bigip.view.not-loaded`, so an absent value
-  never looks empty. A value that does not fit the field gives
-  `bigip.view.not-recognised`.
-- `model::all::<ltm::Pool>(&view)` gives each pool in a view, by its full path.
-  `ltm::Pool::try_from(observation)` refuses an observation of another kind.
+A link gives the object that it names. This program goes from a virtual server
+to its certificate and key, and shows if the two are a pair:
+
+<!-- example: source crates/control/examples/certificate_path.rs -->
+
+- A field gives `Ok(None)` when it is not set or is null. A value that is not
+  there for another reason is an error with the object, the field and the source:
+  `bigip.view.not-loaded` when the load did not read it, `bigip.view.not-provided`
+  when the source never gives it or leaves it out at a default that is not known,
+  and `bigip.view.not-readable` when the source has it and cannot read it. A value
+  that does not fit the field gives `bigip.view.not-recognised`.
+- A link to one kind gives the type of that kind, such as `ltm::Pool`. A link that
+  can have more kinds gives `model::Any`, and `get::<ltm::ProfileTcp>()` gives it as
+  a type. The method with the suffix `_name` gives only the path, and the load does
+  not need the target for it.
+- A list of links is a `model::Links`. Each link has its own result, so one object
+  that is not there hides no other. `of::<ltm::ProfileClientSsl>()` gives the
+  targets of one kind.
+- `profiles()` of a virtual server gives the profiles. `profiles_links()` gives each
+  link with its settings, such as the side of the connection.
+- `used_by()` gives the objects of the view that link to an object.
+- A field with fixed words is an enum. A word of a later version is `Other`. A field
+  with two opposite words, such as `enabled` and `disabled`, is a `bool`.
+- `model::all::<ltm::Pool>(&view)?` gives each pool in a view, by its full path.
+  It is an error if the load did not read the kind, or if the device refused it.
+  `ltm::Pool::try_from(object)` refuses an object of another kind.
 - A field takes the name of the catalogue in snake case. A field with the name
   of a member, such as `name`, gets the suffix `_value`. A reserved word gets
   the suffix `_`, such as `type_`.
@@ -413,7 +539,7 @@ tx.commit(&call)?;
   a `clear_` method. A parts field, such as `members`, gives a `PartsEdit`:
   `at(name)` edits one part, and `remove(name)` removes it.
 - `bigip-control-generate rust crates/control/src/model` writes the modules.
-  `runtime.rs` in that folder is written by hand.
+  `runtime.rs`, `link.rs` and `tls.rs` in that folder are written by hand.
 
 ## Follow linked objects and plan changes
 

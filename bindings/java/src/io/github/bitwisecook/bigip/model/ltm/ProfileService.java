@@ -8,39 +8,97 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.util.Optional;
 
 /**
  * ltm/profile/service.
  *
- * <p>Kind <code>ltm/profile/service</code>. Access: refer.
+ * <p>Kind <code>ltm/profile/service</code>. Access: read.
  */
-public final class ProfileService extends TypedObject {
+public final class ProfileService extends TypedObject implements Named<ProfileService> {
     /** The kind. */
     public static final String KIND = "ltm/profile/service";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileService(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public ProfileService(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * app-service.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, ProfileService> allIn(View view) {
-        return all(view, KIND, ProfileService::new);
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * type. Default: <code>inline</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<Type>> type() {
+        return readOpenWord("type", Type.values());
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>inline</code>. */
+        INLINE("inline"),
+        /** <code>captive-portal</code>. */
+        CAPTIVE_PORTAL("captive-portal"),
+        /** <code>icap</code>. */
+        ICAP("icap"),
+        /** <code>inline-http</code>. */
+        INLINE_HTTP("inline-http"),
+        /** <code>inline-http-explicit</code>. */
+        INLINE_HTTP_EXPLICIT("inline-http-explicit"),
+        /** <code>tap</code>. */
+        TAP("tap"),
+        ;
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

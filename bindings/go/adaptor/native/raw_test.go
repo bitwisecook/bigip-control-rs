@@ -271,7 +271,7 @@ ltm virtual /T/web {
 	}
 	driver := native.ArchiveDriver{Connection: connection(t)(native.File(source))}
 	_, device := open(t, native.Drivers{"east-a": {driver}}, native.Providers{})
-	view, err := device.Load(context.Background(), native.LoadOptions{Kind: "ltm/virtual", Follow: []string{"default-pool.members.node"}, Whole: true})
+	view, err := device.Load(context.Background(), native.LoadOptions{Kinds: []string{"ltm/virtual"}, Follow: []string{"default-pool.members.node"}, Whole: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -290,5 +290,41 @@ ltm virtual /T/web {
 	_ = view.Close()
 	if _, err := view.Model(bigip.Client{}); err == nil {
 		t.Error("a closed view gave a model")
+	}
+}
+
+func TestProjectedInventory(t *testing.T) {
+	const target = "/mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition" +
+		"&%24filter=partition%20eq%20Common&%24top=2&%24skip=0"
+	lab := &answering{before: func(request *transport.Request) (*transport.Response, error) {
+		if request.Method != http.MethodGet || len(request.Body) != 0 {
+			t.Errorf("unexpected request %s", request)
+		}
+		if request.Target != target {
+			return nil, nil
+		}
+		return &transport.Response{Status: 200, Header: http.Header{"Content-Type": {"application/json"}},
+			Body: []byte(`{"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":1,"items":[
+				{"name":"probe","partition":"Common","fullPath":"/Common/probe","generation":12,"interval":5}]}`)}, nil
+	}}
+	driver := native.RestDriver{Connection: over(t, lab)}
+	result, err := driver.Inventory(context.Background(), native.Providers{}, native.InventoryRequest{
+		Authority: "site", Kind: "ltm/monitor/http", Partition: "Common",
+		Fields: []string{"interval"}, PageSize: 2, MaxRows: 2,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Authority != "site" || result.Member != "machineId:lab" || result.Version != "21.1.0.1" ||
+		result.Build != "0.0.26" || result.ReadAt.UnixMilli() <= 0 || len(result.Observations) != 1 {
+		t.Fatalf("unexpected inventory: %+v", result)
+	}
+	row := result.Observations[0]
+	revision, known := row.Revision()
+	interval, present := row.Field("interval")
+	number, integer := interval.Value.Integer()
+	if row.Key().Name != "/Common/probe" || !known || revision != 12 || len(row.Fields()) != 1 ||
+		!present || interval.State != native.Known || !integer || number != 5 {
+		t.Fatalf("unexpected row: %v %d %v %+v", row.Key(), revision, known, interval)
 	}
 }

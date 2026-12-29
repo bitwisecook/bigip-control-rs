@@ -8,8 +8,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   Adaptor, ArchiveDriver, Connection, Estate, EstateFixture, Exchange, InvalidError, RestDriver, SecretToken, TmshDriver,
-} from "../../index.mjs";
-import * as sync from "../../sync/index.mjs";
+} from "bigip-control";
+import * as sync from "bigip-control/sync";
 import { skip, POOL, fixture, open, rejectsWith } from "./lab.mjs";
 
 const refused = name => error => {
@@ -46,7 +46,8 @@ test("a call without I/O refuses an unknown option", { skip }, async () => {
   const pool = device.key("ltm/pool", POOL);
   assert.throws(() => device.transaction({ requestID: "change-1" }), refused("requestID"));
   assert.throws(() => device.workloads.declared("{}", { owner: "shop", requestID: "a" }), refused("requestID"));
-  assert.throws(() => device.relinquish([pool], { owner: "shop", by: "ops" }), refused("by"));
+  await assert.rejects(device.relinquish([pool], { owner: "shop", by: "ops" }), refused("by"));
+  await assert.rejects(device.claims([pool], { timeout: 5 }), refused("timeout"));
   assert.throws(() => device.transaction().converge(pool, {}, { manged: [] }), refused("manged"));
   // An option can be undefined.
   const tx = device.transaction({ requestId: "change-1", owner: undefined });

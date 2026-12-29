@@ -8,8 +8,12 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -18,7 +22,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>ltm/profile/rewrite</code>. Access: read.
  */
-public final class ProfileRewrite extends TypedObject {
+public final class ProfileRewrite extends TypedObject implements Named<ProfileRewrite> {
     /** The kind. */
     public static final String KIND = "ltm/profile/rewrite";
 
@@ -26,100 +30,156 @@ public final class ProfileRewrite extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileRewrite(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, ProfileRewrite> allIn(View view) {
-        return all(view, KIND, ProfileRewrite::new);
+    public ProfileRewrite(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * bypass-list.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> bypassList() {
-        return readText("bypass-list");
+    public Optional<List<String>> bypassList() {
+        return readList("bypass-list", text -> text);
     }
 
     /**
      * client-caching-type. Default: <code>cache-css-js</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> clientCachingType() {
-        return readText("client-caching-type");
+    public Optional<ClientCachingType> clientCachingType() {
+        return readWord("client-caching-type", ClientCachingType.values());
     }
 
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultsFrom() {
-        return readText("defaults-from");
+    public Optional<ProfileRewrite> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProfileRewrite>> defaultsFromLink() {
+        return readLink("defaults-from", ProfileRewrite.class);
     }
 
     /**
      * java-ca-file.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> javaCaFile() {
-        return readText("java-ca-file");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> javaCaFile() {
+        return javaCaFileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #javaCaFile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> javaCaFileLink() {
+        return readLink("java-ca-file", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
     }
 
     /**
      * java-crl.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> javaCrl() {
-        return readText("java-crl");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCrl> javaCrl() {
+        return javaCrlLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #javaCrl}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCrl>> javaCrlLink() {
+        return readLink("java-crl", io.github.bitwisecook.bigip.model.sys.FileSslCrl.class);
     }
 
     /**
      * java-sign-key.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> javaSignKey() {
-        return readText("java-sign-key");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslKey> javaSignKey() {
+        return javaSignKeyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #javaSignKey}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslKey>> javaSignKeyLink() {
+        return readLink("java-sign-key", io.github.bitwisecook.bigip.model.sys.FileSslKey.class);
     }
 
     /**
      * java-sign-key-passphrase.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> javaSignKeyPassphrase() {
         return readText("java-sign-key-passphrase");
@@ -128,8 +188,9 @@ public final class ProfileRewrite extends TypedObject {
     /**
      * java-sign-key-passphrase-encrypted.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> javaSignKeyPassphraseEncrypted() {
         return readText("java-sign-key-passphrase-encrypted");
@@ -138,70 +199,145 @@ public final class ProfileRewrite extends TypedObject {
     /**
      * java-signer.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> javaSigner() {
-        return readText("java-signer");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> javaSigner() {
+        return javaSignerLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #javaSigner}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> javaSignerLink() {
+        return readLink("java-signer", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
     }
 
     /**
      * location-specific. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> locationSpecific() {
-        return readText("location-specific");
+    public Optional<Boolean> locationSpecific() {
+        return readFlag("location-specific");
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
      * rewrite-list.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> rewriteList() {
-        return readText("rewrite-list");
+    public Optional<List<String>> rewriteList() {
+        return readList("rewrite-list", text -> text);
     }
 
     /**
      * rewrite-mode. Default: <code>portal</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> rewriteMode() {
-        return readText("rewrite-mode");
+    public Optional<RewriteMode> rewriteMode() {
+        return readWord("rewrite-mode", RewriteMode.values());
     }
 
     /**
      * split-tunneling. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> splitTunneling() {
-        return readText("split-tunneling");
+    public Optional<Boolean> splitTunneling() {
+        return readFlag("split-tunneling");
     }
 
     /**
      * uri-rules.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> uriRules() {
-        return readText("uri-rules");
+    public Map<String, ProfileRewriteUriRule> uriRules() {
+        return readParts("uri-rules", ProfileRewriteUriRule.class);
+    }
+
+    /** The words of <code>client-caching-type</code>. */
+    public enum ClientCachingType implements Word {
+        /** <code>cache-all</code>. */
+        CACHE_ALL("cache-all"),
+        /** <code>cache-css-js</code>. */
+        CACHE_CSS_JS("cache-css-js"),
+        /** <code>cache-img-css-js</code>. */
+        CACHE_IMG_CSS_JS("cache-img-css-js"),
+        /** <code>no-cache</code>. */
+        NO_CACHE("no-cache"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ClientCachingType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>rewrite-mode</code>. */
+    public enum RewriteMode implements Word {
+        /** <code>portal</code>. */
+        PORTAL("portal"),
+        /** <code>uri-translation</code>. */
+        URI_TRANSLATION("uri-translation"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RewriteMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

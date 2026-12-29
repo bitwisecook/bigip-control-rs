@@ -6,6 +6,8 @@
 mod creation;
 mod inputs;
 
+pub(crate) use creation::new_block;
+
 use std::collections::BTreeSet;
 
 use bigip_application::iapps_lx::{self as model, Block, BlockId, Lifecycle, State};
@@ -335,6 +337,7 @@ pub(super) fn unit(change: &ChangeSet) -> Result<Option<Unit>, Problem> {
     Ok(Some(Unit {
         key: key.clone(),
         route: ROUTE.into(),
+        driver: None,
         guarantee: Guarantee::PerStep,
         baseline: baseline.provenance.revision,
         baseline_digest: baseline_digest(baseline),

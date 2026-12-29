@@ -1,0 +1,22 @@
+digraph gtm_monitor_firepass_real_server {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+
+    load [label="Device.load\nRead monitor definitions"];
+    get [label="View.get\nSelect the native kind"];
+
+    firepass [label="MonitorFirepass"];
+    firepass_concurrency [label="concurrency_limit"];
+    firepass_load [label="max_load_average"];
+    firepass_timeout [label="probe_timeout"];
+
+    real_server [label="MonitorRealServer"];
+    real_agent [label="agent"];
+    real_metrics [label="metrics"];
+    real_destination [label="destination"];
+
+    load -> get;
+    get -> { firepass real_server };
+    firepass -> { firepass_concurrency firepass_load firepass_timeout };
+    real_server -> { real_agent real_metrics real_destination };
+}

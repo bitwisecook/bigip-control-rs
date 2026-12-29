@@ -60,9 +60,16 @@ func (address Address) String() string {
 	return address.Addr.String() + address.scope.String()
 }
 
-// ParseAddress reads the form that String writes.
+// ParseAddress reads the form that String writes. The words any and any6 are
+// the addresses 0.0.0.0 and ::.
 func ParseAddress(text string) (Address, error) {
 	ip, domain, scoped := strings.Cut(text, "%")
+	switch ip {
+	case "any":
+		ip = "0.0.0.0"
+	case "any6":
+		ip = "::"
+	}
 	plain, err := netip.ParseAddr(ip)
 	if err != nil {
 		return Address{}, err
@@ -226,6 +233,70 @@ func (destination *Destination) UnmarshalText(text []byte) error {
 // UnmarshalBinary reads the form that String writes.
 func (destination *Destination) UnmarshalBinary(text []byte) error {
 	return destination.UnmarshalText(text)
+}
+
+// Network is an address and the number of its fixed bits, such as
+// 10.0.0.0%5/8. It keeps the bits of a host. Compare two networks with ==.
+type Network struct {
+	Address Address
+	// Bits is the length of the prefix.
+	Bits int
+	// Bare tells that the text has no length, such as 10.0.0.1 or any. BIG-IP
+	// keeps 10.0.0.1 and 10.0.0.1/32 as two entries of a list, so they are not
+	// equal.
+	Bare bool
+}
+
+// ParseNetwork reads the text of a network. A text without a length is one
+// address, and any is every address.
+func ParseNetwork(text string) (Network, error) {
+	plain, length, found := strings.Cut(text, "/")
+	address, err := ParseAddress(plain)
+	if err != nil {
+		return Network{}, fmt.Errorf("%q is not a network: %w", text, err)
+	}
+	if !found {
+		if strings.HasPrefix(plain, "any") {
+			return Network{Address: address, Bare: true}, nil
+		}
+		return Network{Address: address, Bits: address.BitLen(), Bare: true}, nil
+	}
+	bits, err := strconv.ParseUint(length, 10, 8)
+	if err != nil || int(bits) > address.BitLen() {
+		return Network{}, fmt.Errorf("%q is not a network", text)
+	}
+	return Network{Address: address, Bits: int(bits)}, nil
+}
+
+// Prefix returns the network without the route domain.
+func (network Network) Prefix() netip.Prefix {
+	return netip.PrefixFrom(network.Address.Addr, network.Bits)
+}
+
+// Contains compares the bits of an address, and does not compare the route
+// domain.
+func (network Network) Contains(address netip.Addr) bool {
+	return network.Prefix().Contains(address)
+}
+
+// String returns the text of BIG-IP.
+func (network Network) String() string {
+	text := network.Address.String()
+	switch {
+	case network.Bare && network.Bits == network.Address.BitLen():
+		return text
+	case network.Bare && network.Bits == 0 && network.Address.IsUnspecified():
+		plain, domain, scoped := strings.Cut(text, "%")
+		text = "any"
+		if plain == "::" {
+			text = "any6"
+		}
+		if scoped {
+			text += "%" + domain
+		}
+		return text
+	}
+	return text + "/" + strconv.Itoa(network.Bits)
 }
 
 // endpointMessage is the JSON form of both types in the bridge protocol. A

@@ -9,3 +9,43 @@
  */
 
 package io.github.bitwisecook.bigip.kotlin.model.mgmt
+
+import io.github.bitwisecook.bigip.model.mgmt.SharedSettingsApiStatusAvailability
+import io.github.bitwisecook.bigip.model.mgmt.SharedSettingsApiStatusLogResource
+import io.github.bitwisecook.bigip.model.mgmt.SharedSettingsApiStatusLogResourceProperty
+
+/** deprecatedapiallowed. */
+val SharedSettingsApiStatusAvailability.deprecatedapiallowed: Boolean?
+    get() = deprecatedapiallowed().orElse(null)
+
+/** earlyaccessapiallowed. */
+val SharedSettingsApiStatusAvailability.earlyaccessapiallowed: Boolean?
+    get() = earlyaccessapiallowed().orElse(null)
+
+/** testonlyapiallowed. */
+val SharedSettingsApiStatusAvailability.testonlyapiallowed: Boolean?
+    get() = testonlyapiallowed().orElse(null)
+
+/** deprecatedapiallowed. */
+val SharedSettingsApiStatusLogResource.deprecatedapiallowed: Boolean?
+    get() = deprecatedapiallowed().orElse(null)
+
+/** earlyaccessapiallowed. */
+val SharedSettingsApiStatusLogResource.earlyaccessapiallowed: Boolean?
+    get() = earlyaccessapiallowed().orElse(null)
+
+/** testonlyapiallowed. */
+val SharedSettingsApiStatusLogResource.testonlyapiallowed: Boolean?
+    get() = testonlyapiallowed().orElse(null)
+
+/** deprecatedapiallowed. */
+val SharedSettingsApiStatusLogResourceProperty.deprecatedapiallowed: Boolean?
+    get() = deprecatedapiallowed().orElse(null)
+
+/** earlyaccessapiallowed. */
+val SharedSettingsApiStatusLogResourceProperty.earlyaccessapiallowed: Boolean?
+    get() = earlyaccessapiallowed().orElse(null)
+
+/** testonlyapiallowed. */
+val SharedSettingsApiStatusLogResourceProperty.testonlyapiallowed: Boolean?
+    get() = testonlyapiallowed().orElse(null)

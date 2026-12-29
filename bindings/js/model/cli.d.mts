@@ -9,13 +9,17 @@
  */
 
 import * as $kinds from "./_kinds.mjs";
+import type * as $auth from "./auth.mjs";
+import type * as $sys from "./sys.mjs";
 
 /**
  * cli.
  *
  * Kind `cli`. Access: refer.
  */
-export class Cli extends $kinds.KindObject {
+export class Cli extends $kinds.KindObject<
+  "cli"
+> {
   static readonly KIND: "cli";
   static readonly ACCESS: "refer";
 }
@@ -25,11 +29,15 @@ export class Cli extends $kinds.KindObject {
  *
  * Kind `cli/admin-partitions`. Access: read.
  */
-export class AdminPartitions extends $kinds.KindObject {
+export class AdminPartitions extends $kinds.KindObject<
+  "cli/admin-partitions"
+> {
   static readonly KIND: "cli/admin-partitions";
   static readonly ACCESS: "read";
   /** update-partition. */
-  get updatePartition(): string | null;
+  get updatePartition(): $auth.Partition | null;
+  /** The full path that `updatePartition` gives, also if the load did not read the object. */
+  get updatePartitionName(): string | null;
 }
 
 /**
@@ -37,7 +45,9 @@ export class AdminPartitions extends $kinds.KindObject {
  *
  * Kind `cli/alias/private`. Access: read.
  */
-export class AliasPrivate extends $kinds.KindObject {
+export class AliasPrivate extends $kinds.KindObject<
+  "cli/alias/private"
+> {
   static readonly KIND: "cli/alias/private";
   static readonly ACCESS: "read";
   /** tm-command. */
@@ -45,9 +55,17 @@ export class AliasPrivate extends $kinds.KindObject {
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** user. */
   get user(): string | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** command. */
+  get command(): string | null;
 }
 
 /**
@@ -55,7 +73,9 @@ export class AliasPrivate extends $kinds.KindObject {
  *
  * Kind `cli/alias/shared`. Access: read.
  */
-export class AliasShared extends $kinds.KindObject {
+export class AliasShared extends $kinds.KindObject<
+  "cli/alias/shared"
+> {
   static readonly KIND: "cli/alias/shared";
   static readonly ACCESS: "read";
   /** tm-command. */
@@ -63,7 +83,15 @@ export class AliasShared extends $kinds.KindObject {
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** command. */
+  get command(): string | null;
 }
 
 /**
@@ -71,19 +99,21 @@ export class AliasShared extends $kinds.KindObject {
  *
  * Kind `cli/global-settings`. Access: read.
  */
-export class GlobalSettings extends $kinds.KindObject {
+export class GlobalSettings extends $kinds.KindObject<
+  "cli/global-settings"
+> {
   static readonly KIND: "cli/global-settings";
   static readonly ACCESS: "read";
   /** audit. */
-  get audit(): string | null;
+  get audit(): boolean | null;
   /** description. */
   get description(): string | null;
   /** idle-timeout. Default: `0`. */
-  get idleTimeout(): string | null;
+  get idleTimeout(): number | "disabled" | null;
   /** scf-backup-number. */
-  get scfBackupNumber(): bigint | null;
+  get scfBackupNumber(): number | null;
   /** service. */
-  get service(): string | null;
+  get service(): $kinds.Word<"number" | "name"> | null;
 }
 
 /**
@@ -91,7 +121,9 @@ export class GlobalSettings extends $kinds.KindObject {
  *
  * Kind `cli/history`. Access: refer.
  */
-export class History extends $kinds.KindObject {
+export class History extends $kinds.KindObject<
+  "cli/history"
+> {
   static readonly KIND: "cli/history";
   static readonly ACCESS: "refer";
 }
@@ -101,51 +133,74 @@ export class History extends $kinds.KindObject {
  *
  * Kind `cli/preference`. Access: read.
  */
-export class Preference extends $kinds.KindObject {
+export class Preference extends $kinds.KindObject<
+  "cli/preference"
+> {
   static readonly KIND: "cli/preference";
   static readonly ACCESS: "read";
   /** alias-path. */
-  get aliasPath(): string | null;
+  get aliasPath(): $kinds.Links<$sys.Folder>;
   /** confirm-edit. Default: `enabled`. */
-  get confirmEdit(): string | null;
+  get confirmEdit(): boolean | null;
   /** display-threshold. Default: `100`. */
-  get displayThreshold(): bigint | null;
+  get displayThreshold(): number | null;
   /** editor. Default: `vi`. */
-  get editor(): string | null;
-  /** history-date-time. */
-  get historyDateTime(): string | null;
+  get editor(): $kinds.Word<"nano" | "vi"> | null;
+  /** history-date-time. Default: `disabled`. */
+  get historyDateTime(): boolean | null;
   /** history-file-size. Default: `10000`. */
-  get historyFileSize(): bigint | null;
+  get historyFileSize(): number | null;
   /** history-size. Default: `500`. */
-  get historySize(): bigint | null;
+  get historySize(): number | null;
   /** keymap. Default: `default`. */
-  get keymap(): string | null;
+  get keymap(): $kinds.Word<"default" | "emacs" | "vi"> | null;
   /** list-all-properties. Default: `disabled`. */
-  get listAllProperties(): string | null;
+  get listAllProperties(): boolean | null;
   /** pager. Default: `enabled`. */
-  get pager(): string | null;
+  get pager(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** prompt. */
-  get prompt(): string | null;
+  get prompt(): readonly string[] | null;
   /** show-aliases. Default: `enabled`. */
-  get showAliases(): string | null;
+  get showAliases(): boolean | null;
   /** show-imported-versions. Default: `disabled`. */
-  get showImportedVersions(): string | null;
+  get showImportedVersions(): $kinds.Word<"disabled"> | null;
   /** stat-units. Default: `default`. */
-  get statUnits(): string | null;
+  get statUnits():
+    | $kinds.Word<
+      | "default"
+      | "exa"
+      | "gig"
+      | "kil"
+      | "meg"
+      | "peta"
+      | "raw"
+      | "tera"
+      | "yotta"
+      | "zetta"
+    >
+    | null;
   /** suppress-warnings. Default: `none`. */
-  get suppressWarnings(): string | null;
+  get suppressWarnings():
+    | readonly $kinds.Word<"all" | "config-version">[]
+    | null;
   /** table-indent-width. Default: `2`. */
-  get tableIndentWidth(): bigint | null;
+  get tableIndentWidth(): number | null;
   /** tcl-syntax-highlighting. Default: `disabled`. */
-  get tclSyntaxHighlighting(): string | null;
+  get tclSyntaxHighlighting(): boolean | null;
   /** user. */
   get user(): string | null;
   /** video. Default: `enabled`. */
-  get video(): string | null;
+  get video(): boolean | null;
   /** warn. Default: `bell`. */
-  get warn(): string | null;
+  get warn(): $kinds.Word<"bell" | "disabled" | "visual-bell"> | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -153,7 +208,9 @@ export class Preference extends $kinds.KindObject {
  *
  * Kind `cli/script`. Access: manage.
  */
-export class Script extends $kinds.KindObject {
+export class Script extends $kinds.KindObject<
+  "cli/script"
+> {
   static readonly KIND: "cli/script";
   static readonly ACCESS: "manage";
   /** Definition. */
@@ -161,90 +218,76 @@ export class Script extends $kinds.KindObject {
   /** Description. */
   get description(): string | null;
   /** Signature is not checked. Default: `false`. */
-  get ignoreVerification(): string | null;
+  get ignoreVerification(): boolean | null;
   /** Signing status. Default: `init`. The device sets it. */
-  get totalSigningStatus(): string | null;
+  get totalSigningStatus():
+    | $kinds.Word<"checksum" | "init" | "not-all-signed" | "one-cert-signed">
+    | null;
   /** Result of the signature check. Default: `none`. The device sets it. */
-  get verificationStatus(): string | null;
-  /** app-service. */
-  get appService(): string | null;
+  get verificationStatus():
+    | $kinds.Word<"checksum-verified" | "signature-verified">
+    | null;
+  /** Application service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** Checksum of the script. */
+  get scriptChecksum(): string | null;
+  /** Signature of the script. */
+  get scriptSignature(): string | null;
+  /** Key that signed the script. The device sets it. */
+  get signingKey(): $sys.FileSslKey | null;
+  /** The full path that `signingKey` gives, also if the load did not read the object. */
+  get signingKeyName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** proc. */
   get proc(): string | null;
   /** public-cert. */
   get publicCert(): string | null;
-  /** script-checksum. */
-  get scriptChecksum(): string | null;
-  /** script-signature. */
-  get scriptSignature(): string | null;
   /** signing-action. Default: `none`. */
   get signingAction(): string | null;
-  /** signing-key. */
-  get signingKey(): string | null;
 }
 
-/**
- * The changes to one `cli/script` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class ScriptEdit extends $kinds.KindEdit {
-  static readonly KIND: "cli/script";
+/** The fields of `cli/script` that an edit can set. */
+export interface ScriptFields {
   /** Definition. */
-  get definition(): never;
-  set definition(value: string);
-  /** Clears `definition`. */
-  clearDefinition(): void;
+  definition?: string;
   /** Description. */
-  get description(): never;
-  set description(value: string);
-  /** Clears `description`. */
-  clearDescription(): void;
+  description?: string;
   /** Signature is not checked. Default: `false`. */
-  get ignoreVerification(): never;
-  set ignoreVerification(value: string);
-  /** Clears `ignore-verification`. */
-  clearIgnoreVerification(): void;
-  /** app-service. */
-  get appService(): never;
-  set appService(value: string);
-  /** Clears `app-service`. */
-  clearAppService(): void;
+  ignoreVerification?: boolean;
+  /** Application service. */
+  appService?: $kinds.LinkInput<"sys/application/service">;
+  /** Checksum of the script. */
+  scriptChecksum?: string;
+  /** Signature of the script. */
+  scriptSignature?: string;
   /** tm-partition. */
-  get tmPartition(): never;
-  set tmPartition(value: string);
-  /** Clears `tm-partition`. */
-  clearTmPartition(): void;
+  tmPartition?: $kinds.LinkInput<"auth/partition">;
   /** proc. */
-  get proc(): never;
-  set proc(value: string);
-  /** Clears `proc`. */
-  clearProc(): void;
+  proc?: string;
   /** public-cert. */
-  get publicCert(): never;
-  set publicCert(value: string);
-  /** Clears `public-cert`. */
-  clearPublicCert(): void;
-  /** script-checksum. */
-  get scriptChecksum(): never;
-  set scriptChecksum(value: string);
-  /** Clears `script-checksum`. */
-  clearScriptChecksum(): void;
-  /** script-signature. */
-  get scriptSignature(): never;
-  set scriptSignature(value: string);
-  /** Clears `script-signature`. */
-  clearScriptSignature(): void;
+  publicCert?: string;
   /** signing-action. Default: `none`. */
-  get signingAction(): never;
-  set signingAction(value: string);
-  /** Clears `signing-action`. */
-  clearSigningAction(): void;
-  /** signing-key. */
-  get signingKey(): never;
-  set signingKey(value: string);
-  /** Clears `signing-key`. */
-  clearSigningKey(): void;
+  signingAction?: string;
+}
+
+/** The changes to one `cli/script` in a transaction. */
+export class ScriptEdit extends $kinds.KindEdit<
+  "cli/script",
+  ScriptFields,
+  keyof ScriptFields
+> {
+  static readonly KIND: "cli/script";
+  /** Creates the object with these fields. No I/O. */
+  static add(
+    tx: $kinds.EditTarget,
+    key: $kinds.Key<"cli/script">,
+    fields?: ScriptFields,
+  ): ScriptEdit;
 }
 
 /**
@@ -252,7 +295,9 @@ export class ScriptEdit extends $kinds.KindEdit {
  *
  * Kind `cli/transaction`. Access: refer.
  */
-export class TransactionObject extends $kinds.KindObject {
+export class TransactionObject extends $kinds.KindObject<
+  "cli/transaction"
+> {
   static readonly KIND: "cli/transaction";
   static readonly ACCESS: "refer";
 }
@@ -262,7 +307,9 @@ export class TransactionObject extends $kinds.KindObject {
  *
  * Kind `cli/version`. Access: read.
  */
-export class Version extends $kinds.KindObject {
+export class Version extends $kinds.KindObject<
+  "cli/version"
+> {
   static readonly KIND: "cli/version";
   static readonly ACCESS: "read";
   /** active. */

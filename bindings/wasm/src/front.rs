@@ -13,7 +13,7 @@ use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
 use std::time::Duration;
 
-use bigip_control::blocking::{self, Driver, Providers};
+use bigip_control::blocking::{self, CacheOptions, Driver, ListDriver, ListRule, Providers};
 use bigip_control::driver::{
     archive::{self, ArchiveDriver},
     rest::RestDriver,
@@ -21,11 +21,9 @@ use bigip_control::driver::{
 };
 use bigip_control::stats::{Facet, Reading, SourceId};
 use bigip_control::transport::{Connection, file::Bytes};
-use bigip_control::{
-    Call, Class, Desired, Error, FieldState, Kind, ObjectRef, Observation, Presence, Problem, Read,
-    Value, View,
-};
-use serde_json::{Map, Value as Json, json};
+use bigip_control::{Call, Class, Desired, Error, Kind, ObjectRef, Problem, Read, Value, View};
+use bigip_control_protocol::observation::observation_out;
+use serde_json::{Value as Json, json};
 use wasm_bindgen::prelude::*;
 
 type Outcome<T> = Result<T, Error>;
@@ -95,60 +93,6 @@ fn value_in(value: &Json) -> Outcome<Option<Value>> {
             _ => return Err(invalid("a value is a flag, a number, a text or a list")),
         },
     }))
-}
-
-/// A value out: the type and the value. An integer is text, so that a value
-/// past 2^53 stays exact.
-fn value_out(value: &Value) -> Json {
-    match value {
-        Value::Text(text) => json!({"type": "text", "value": text.as_ref()}),
-        Value::Integer(n) => json!({"type": "integer", "value": n.to_string()}),
-        Value::Flag(flag) => json!({"type": "flag", "value": flag}),
-        Value::Address(address) => json!({"type": "address", "value": address.to_string()}),
-        Value::Endpoint(endpoint) => json!({"type": "endpoint", "value": endpoint.to_string()}),
-        Value::List(items) => {
-            json!({"type": "list", "value": items.iter().map(value_out).collect::<Vec<_>>()})
-        }
-    }
-}
-
-fn key_out(key: &ObjectRef) -> Json {
-    json!({"kind": key.kind.path(), "name": key.name.as_deref()})
-}
-
-fn observation_out(observation: &Observation) -> Json {
-    let fields: Map<String, Json> = observation
-        .fields
-        .iter()
-        .map(|(name, state)| {
-            let field = match state {
-                FieldState::Known { value, .. } => {
-                    json!({"state": "known", "value": value_out(value)})
-                }
-                FieldState::ExplicitNull => json!({"state": "null"}),
-                FieldState::Unset => json!({"state": "unset"}),
-                FieldState::Unread(_) => json!({"state": "unread"}),
-                FieldState::Opaque(raw) => json!({"state": "opaque", "raw": raw}),
-            };
-            (name.to_string(), field)
-        })
-        .collect();
-    json!({
-        "key": key_out(&observation.key),
-        "source": observation.provenance.source,
-        "presence": match observation.presence {
-            Presence::Present => "present",
-            Presence::Absent => "absent",
-            Presence::Unknown(_) => "unknown",
-        },
-        "revision": observation.provenance.revision.map(|r| r.to_string()),
-        "fields": fields,
-        "parts": observation
-            .parts
-            .iter()
-            .map(|(name, part)| json!([name, observation_out(part)]))
-            .collect::<Vec<_>>(),
-    })
 }
 
 fn texts(value: &Json, what: &str) -> Outcome<Vec<String>> {
@@ -238,6 +182,13 @@ impl NativeFixture {
         self.0.virtual_profiles(virtual_server)
     }
 
+    /// Makes one later request fail, such as `PATCH` on a path that starts with
+    /// `/mgmt/tm/ltm/pool`. With `lose_reply` the device applies it and the reply
+    /// is lost. If not, the connection fails before the request.
+    pub fn fault(&self, method: &str, path: &str, lose_reply: bool) {
+        self.0.fault(method, path, lose_reply);
+    }
+
     /// The number of commits that the device applied.
     #[wasm_bindgen(getter)]
     #[must_use]
@@ -246,7 +197,75 @@ impl NativeFixture {
     }
 }
 
-/// The drivers of an adaptor, keyed by authority in driver order.
+/// One driver for a browser authority. It uses an archive, a fixture or a
+/// composition of drivers for the same source.
+#[wasm_bindgen]
+#[derive(Clone, Debug)]
+pub struct NativeDriver(Driver);
+
+#[wasm_bindgen]
+impl NativeDriver {
+    /// Makes a read-only driver from saved SCF, UCS or `QKView` bytes.
+    ///
+    /// # Errors
+    /// The record of the error for an unsupported format name.
+    pub fn archive(
+        name: &str,
+        bytes: &[u8],
+        format: Option<String>,
+    ) -> Result<NativeDriver, JsValue> {
+        let format = js(format
+            .map(|format| archive::parse_format(&format))
+            .transpose()
+            .map_err(Error::from))?;
+        let driver = ArchiveDriver::new(Connection::bytes(name, bytes.to_vec()));
+        Ok(Self(Driver::archive(&driver, format, None)))
+    }
+
+    /// Makes a driver that shares the state of the supplied fixture.
+    #[must_use]
+    pub fn fixture(fixture: &NativeFixture) -> NativeDriver {
+        Self(RestDriver::new(Connection::fixture(fixture.0.clone())).into())
+    }
+
+    /// Copies a leaf driver with a distinct name for observations and recovery.
+    /// Use stable, unique names when composing drivers of the same kind.
+    #[must_use]
+    pub fn named(&self, name: &str) -> NativeDriver {
+        Self(self.0.clone().named(name))
+    }
+
+    /// Combines drivers for one authority using the ordered selection rule.
+    /// This call consumes the child handles.
+    ///
+    /// # Errors
+    /// The record of the error for an empty composition.
+    pub fn ordered(children: Vec<NativeDriver>) -> Result<NativeDriver, JsValue> {
+        if children.is_empty() {
+            return Err(thrown(&invalid("give one or more driver children")));
+        }
+        Ok(Self(
+            ListDriver::new(
+                children.into_iter().map(|driver| driver.0),
+                ListRule::Ordered,
+            )
+            .into(),
+        ))
+    }
+
+    /// Wraps a copy of the driver in a configuration cache. Call
+    /// `useBrowserClock` before using a cache.
+    #[must_use]
+    pub fn cached(&self, max_age_ms: u32, max_bytes: usize) -> NativeDriver {
+        let options =
+            CacheOptions::new(Duration::from_millis(u64::from(max_age_ms))).max_bytes(max_bytes);
+        Self(self.0.clone().cached(options))
+    }
+}
+
+/// Drivers by authority. Supply one per authority, with `NativeDriver.ordered`
+/// for an explicit composition. Earlier repeated registrations use the same
+/// ordered selection rule.
 #[wasm_bindgen]
 #[derive(Debug, Default)]
 pub struct NativeDrivers(BTreeMap<String, Vec<Driver>>);
@@ -272,26 +291,24 @@ impl NativeDrivers {
         bytes: &[u8],
         format: Option<String>,
     ) -> Result<(), JsValue> {
-        let format = js(format
-            .map(|format| archive::parse_format(&format))
-            .transpose()
-            .map_err(Error::from))?;
-        let driver = ArchiveDriver::new(Connection::bytes(name, bytes.to_vec()));
-        self.0
-            .entry(authority.into())
-            .or_default()
-            .push(Driver::archive(&driver, format, None));
+        let driver = NativeDriver::archive(name, bytes, format)?;
+        self.add_driver(authority, &driver);
         Ok(())
     }
 
     /// Adds a fixture device. It shares the state of the fixture.
     #[wasm_bindgen(js_name = addFixture)]
     pub fn add_fixture(&mut self, authority: &str, fixture: &NativeFixture) {
-        let driver = RestDriver::new(Connection::fixture(fixture.0.clone()));
+        self.add_driver(authority, &NativeDriver::fixture(fixture));
+    }
+
+    /// Registers one driver for an authority. The caller retains its handle.
+    #[wasm_bindgen(js_name = addDriver)]
+    pub fn add_driver(&mut self, authority: &str, driver: &NativeDriver) {
         self.0
             .entry(authority.into())
             .or_default()
-            .push(driver.into());
+            .push(driver.0.clone());
     }
 }
 
@@ -476,6 +493,23 @@ impl NativeDevice {
         follow: &str,
         whole: bool,
     ) -> Result<NativeView, JsValue> {
+        self.load_view_kept(kind, keys, follow, whole, 0)
+    }
+
+    /// Reads a view and permits retained answers younger than the caller and
+    /// driver age limits. Use `loadView` for a fresh read of the source.
+    ///
+    /// # Errors
+    /// The record of the error.
+    #[wasm_bindgen(js_name = loadViewKept)]
+    pub fn load_view_kept(
+        &self,
+        kind: Option<String>,
+        keys: Vec<NativeKey>,
+        follow: &str,
+        whole: bool,
+        max_age_ms: u32,
+    ) -> Result<NativeView, JsValue> {
         let follow = js(parse(follow, "follow").and_then(|f| texts(&f, "follow")))?;
         let mut read = Read {
             names: keys.into_iter().map(|k| k.0).collect(),
@@ -484,11 +518,18 @@ impl NativeDevice {
             ..Read::default()
         };
         if let Some(kind) = kind {
-            read.kind = Some(Kind::new(&kind));
+            read.kinds.insert(Kind::new(&kind));
         } else if read.names.is_empty() {
             return Err(thrown(&invalid("give a kind or keys")));
         }
-        js(self.0.load(&Call::new(), read).map(NativeView))
+        js(self
+            .0
+            .load_kept(
+                &Call::new(),
+                read,
+                Duration::from_millis(u64::from(max_age_ms)),
+            )
+            .map(NativeView))
     }
 
     /// A transaction. No I/O.
@@ -910,6 +951,7 @@ impl NativeOutcome {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bigip_control_protocol::observation::value_out;
 
     #[test]
     fn a_value_crosses_as_json_and_back() {

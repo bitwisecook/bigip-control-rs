@@ -32,6 +32,8 @@
 //! `journal` is available on Unix.
 
 mod adaptor;
+#[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
+mod bash;
 pub mod blocking;
 mod connection;
 pub mod model;
@@ -40,6 +42,12 @@ pub mod record;
 mod workload_content;
 mod workload_placement;
 
+/// The roles of an account, and what they let it see and change.
+pub mod access {
+    #[doc(inline)]
+    pub use bigip_adaptor::access::{Access, AccountRef, LoginShell, Partition};
+}
+pub use bigip_adaptor::inventory;
 pub use bigip_adaptor::{ObservationSource, Preview, Read, UnitPreview, View};
 
 /// Device baseline observations and desired provisioning levels.
@@ -55,6 +63,15 @@ pub mod baseline {
             Entry, Extension, Footprint, History, InspectionFailure, Preview, SideEffect, Task,
             TaskId, TaskState,
         };
+        pub use bigip_adaptor::document_view::{
+            DocumentChanges, DocumentObject, DocumentProperty, DocumentView, Effect, FieldChange,
+            Unclear, document_view,
+        };
+        /// A declaration from typed objects or from JSON, with its links.
+        pub mod declaration {
+            pub use bigip_application::document::{Finding, Level, Link, Rule, Target};
+            pub use bigip_application::onboarding::*;
+        }
     }
     pub use bigip_adaptor::baseline::{file_objects, first_contact, ha, license, services};
     pub use bigip_planner::baseline::ProvisionLevel;
@@ -87,7 +104,7 @@ pub use bigip_call::{
 pub use bigip_execution::AuditPolicy;
 pub use bigip_object::{
     FieldState, Kind, ObjectId, ObjectRef, Observation, Origin, Presence, Provenance,
-    SourceDifference, UnreadReason, Value,
+    SourceDifference, UnreadReason, Value, ValueRange, VariableValue,
 };
 pub use bigip_planner::{
     Activation, Change, Desired, Edit, FieldPath, Operation, Proposed, Requirement,
@@ -106,6 +123,8 @@ pub fn pool(path: &str) -> ObjectRef {
 /// The transports: the interface of each one, and a module for each
 /// implementation.
 pub mod transport {
+    #[doc(hidden)]
+    pub use crate::connection::Carries;
     pub use crate::connection::Connection;
     #[doc(inline)]
     pub use bigip_transport::*;
@@ -156,6 +175,12 @@ pub mod driver {
     pub mod rest {
         #[doc(inline)]
         pub use bigip_driver_rest::*;
+    }
+
+    /// Typed operations for an explicitly selected Bash SSH login.
+    #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
+    pub mod bash {
+        pub use crate::bash::{BashCapabilities, BashDriver};
     }
 
     /// tmsh: `list`, transactions and merges, over a tmsh carrier.
@@ -236,14 +261,14 @@ pub use bigip_adaptor::projection;
 /// ```
 pub mod managed {
     pub use bigip_adaptor::codec::archive::{ArchiveCodec, ManagedArchive};
-    pub use bigip_adaptor::codec::rest::ManagedReads;
+    pub use bigip_adaptor::codec::rest::{InventoryRequest, ManagedReads, ProjectedInventory};
     pub use bigip_adaptor::codec::tmsh::managed_read;
 }
 /// Statistics facets, typed samples and catalogue identities.
 pub use bigip_adaptor::stats;
 /// The state that a device reports for each object of a workload.
 pub use bigip_adaptor::status;
-pub use bigip_adaptor::tls;
+pub use bigip_adaptor::{field, tls, variable};
 #[cfg(not(target_family = "wasm"))]
 pub use http;
 /// The encrypted local journal, and the coordinator session that uses it.
@@ -303,16 +328,29 @@ pub mod application {
     /// Declarative API workload documents and their offline rehearsal.
     pub mod declared {
         pub use bigip_adaptor::codec::declared::{
-            Action, ApplicationRead, Applications, Blocker, Change, Check, Comparison, Doubt,
-            ObservedApplication, ObservedResource, Plan, PlanError, ResourceAction, Unconfirmed,
+            Action, ApplicationRead, Applications, Blocker, Change, Check, Comparison,
+            DeclaredView, Doubt, ObservedApplication, ObservedResource, Plan, PlanError,
+            ResourceAction, Unconfirmed, document_view,
         };
         #[cfg(not(target_family = "wasm"))]
         pub use bigip_adaptor::codec::declared::{Applied, ApplyError, Fault, Rehearsal};
         pub use bigip_application::declared::*;
     }
 
+    /// AS3 declarations, and what a deployment of one tenant changes.
+    #[cfg(feature = "document-types")]
+    pub mod as3 {
+        pub use bigip_application::as3::*;
+        pub use bigip_planner::as3::files::{FileState, Reason, TemporaryFile};
+        pub use bigip_planner::as3::{Effect, ObjectChange, Review};
+    }
+
+    /// Templates of FAST. AS3 deploys what FAST renders.
+    #[cfg(feature = "document-types")]
+    pub use bigip_application::fast;
+
     pub use crate::blocking::{TrafficControl, TrafficScopes};
-    pub use bigip_application::{iapps, iapps_lx};
+    pub use bigip_application::{document, iapps, iapps_lx};
     pub use bigip_orchestrator::application::{
         Error, GateDecision, Ingress, Progress, Release, ReleaseStrategy, ReleaseView, Rollout,
         Scope, Share, Stage, StageIntent, Strategy, TrafficStage,
@@ -334,7 +372,7 @@ pub mod secret {
     #[doc(inline)]
     pub use bigip_call::secret::{
         FormatError, MapError, Problem, Refusal, SecretLookup, SecretMap, SecretToken, Secrets,
-        TokenError, find, is_secret_field, problem, tokens,
+        TokenError, find, is_secret, is_secret_field, problem, tokens,
     };
     #[cfg(not(target_family = "wasm"))]
     #[doc(inline)]

@@ -1,15 +1,30 @@
 # Endpoint
 
-[Python manual](index.md#api-reference)
+[Python manual](index.md#api-reference) · [Native `Endpoint`](../../../python-api/api/bigip_control.Endpoint.html#bigip_control.Endpoint) · [Native types](../../../docs/design/native-types.md)
 
 The destination of a virtual server or the endpoint of a pool member, in the configuration values of an estate manifest. An IP address has an `ipaddress` type from the standard library.
 
-## Example
+<a id="endpoint-origin-diagram"></a>
+
+<!-- diagram: linked python-interpret-input -->
+
+![An endpoint string enters Endpoint.parse. Python returns a typed endpoint or an error.](../../../docs/guides/python-interpret-input.svg)
+
+## Parse an IPv6 listener
+
+Run this example with the Python package installed. It prints the IPv6
+address, route domain 7, port 443 and the folder `/Common/App`.
+
+<a id="endpoint-example"></a>
+
+<!-- example-links: endpoint -->
 
 ```python
 from bigip_control import Endpoint
 
+# Parse an IPv6 address in a folder, with route domain 7 and port 443.
 endpoint = Endpoint.parse("/Common/App/[2001:db8::10%7]:443")
+# Each part has its own Python type. The address is an IPv6Address.
 print(endpoint.address, endpoint.route_domain, endpoint.port, endpoint.folder)
 ```
 

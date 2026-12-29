@@ -12,6 +12,9 @@ use super::{
     exit, has_tmsh_login, shell_quote,
 };
 
+/// The part of a file that one command carries. Its base64 is far below the
+/// limit of the output.
+pub(super) const PART: usize = 1024 * 1024;
 const TRAILER: &str = "__bigip_shell_status=";
 
 /// The exec command for a shell command. With a tmsh login, it goes through
@@ -134,11 +137,18 @@ impl ShellSession {
     /// # Errors
     /// Returns an error if the copy fails or the file changes during it.
     pub async fn read(&self, path: &str) -> Result<Vec<u8>, SshError> {
-        const PART: usize = 1024 * 1024;
-        if !self.tmsh_login {
-            let copied = download(&self.session, path, u64::MAX).await?;
-            return Ok(copied.unwrap_or_default());
+        if self.tmsh_login {
+            return self.read_by_shell(path).await;
         }
+        let copied = download(&self.session, path, u64::MAX).await?;
+        Ok(copied.unwrap_or_default())
+    }
+
+    /// Copies a file through the shell as base64, with either login.
+    ///
+    /// # Errors
+    /// As [`Self::read`].
+    pub async fn read_by_shell(&self, path: &str) -> Result<Vec<u8>, SshError> {
         let fault = |fault| SshError::Output {
             command: format!("dd if={path}"),
             fault,

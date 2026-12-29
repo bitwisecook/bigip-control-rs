@@ -8,9 +8,11 @@ package io.github.bitwisecook.bigip.model.pem;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +21,8 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>pem/profile/diameter-endpoint</code>. Access: read.
  */
-public final class ProfileDiameterEndpoint extends TypedObject {
+public final class ProfileDiameterEndpoint extends TypedObject
+        implements Named<ProfileDiameterEndpoint> {
     /** The kind. */
     public static final String KIND = "pem/profile/diameter-endpoint";
 
@@ -27,40 +30,44 @@ public final class ProfileDiameterEndpoint extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileDiameterEndpoint(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, ProfileDiameterEndpoint> allIn(View view) {
-        return all(view, KIND, ProfileDiameterEndpoint::new);
+    public ProfileDiameterEndpoint(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultsFrom() {
-        return readText("defaults-from");
+    public Optional<ProfileDiameterEndpoint> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProfileDiameterEndpoint>> defaultsFromLink() {
+        return readLink("defaults-from", ProfileDiameterEndpoint.class);
     }
 
     /**
      * destination-host.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> destinationHost() {
         return readText("destination-host");
@@ -69,8 +76,9 @@ public final class ProfileDiameterEndpoint extends TypedObject {
     /**
      * destination-realm.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> destinationRealm() {
         return readText("destination-realm");
@@ -79,8 +87,9 @@ public final class ProfileDiameterEndpoint extends TypedObject {
     /**
      * msg-max-retransmits.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong msgMaxRetransmits() {
         return readInteger("msg-max-retransmits");
@@ -89,8 +98,9 @@ public final class ProfileDiameterEndpoint extends TypedObject {
     /**
      * msg-retransmit-delay.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong msgRetransmitDelay() {
         return readInteger("msg-retransmit-delay");
@@ -99,8 +109,9 @@ public final class ProfileDiameterEndpoint extends TypedObject {
     /**
      * origin-host.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> originHost() {
         return readText("origin-host");
@@ -109,8 +120,9 @@ public final class ProfileDiameterEndpoint extends TypedObject {
     /**
      * origin-realm.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> originRealm() {
         return readText("origin-realm");
@@ -119,28 +131,54 @@ public final class ProfileDiameterEndpoint extends TypedObject {
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
      * pem-protocol-profile-gx.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> pemProtocolProfileGx() {
-        return readText("pem-protocol-profile-gx");
+    public Optional<ProtocolProfileGx> pemProtocolProfileGx() {
+        return pemProtocolProfileGxLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #pemProtocolProfileGx}, with the name of its target. It does not follow
+     * the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProtocolProfileGx>> pemProtocolProfileGxLink() {
+        return readLink("pem-protocol-profile-gx", ProtocolProfileGx.class);
     }
 
     /**
      * pem-protocol-profile-gy.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> pemProtocolProfileGy() {
         return readText("pem-protocol-profile-gy");
@@ -149,8 +187,9 @@ public final class ProfileDiameterEndpoint extends TypedObject {
     /**
      * product-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> productName() {
         return readText("product-name");
@@ -159,10 +198,67 @@ public final class ProfileDiameterEndpoint extends TypedObject {
     /**
      * supported-apps.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> supportedApps() {
-        return readText("supported-apps");
+    public Optional<SupportedApps> supportedApps() {
+        return readWord("supported-apps", SupportedApps.values());
+    }
+
+    /**
+     * gx-session-id-prefix.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> gxSessionIdPrefix() {
+        return readText("gx-session-id-prefix");
+    }
+
+    /**
+     * gy-session-id-prefix.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> gySessionIdPrefix() {
+        return readText("gy-session-id-prefix");
+    }
+
+    /**
+     * sd-session-id-prefix.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> sdSessionIdPrefix() {
+        return readText("sd-session-id-prefix");
+    }
+
+    /** The words of <code>supported-apps</code>. */
+    public enum SupportedApps implements Word {
+        /** <code>Gx</code>. */
+        GX("Gx"),
+        /** <code>Gy</code>. */
+        GY("Gy"),
+        /** <code>Sd</code>. */
+        SD("Sd"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SupportedApps(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

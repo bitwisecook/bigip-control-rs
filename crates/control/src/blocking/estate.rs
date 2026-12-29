@@ -18,6 +18,7 @@ use std::{
 
 use bigip_adaptor::baseline::ha::{Convergence, GroupAudit, GroupKind, GroupSync};
 use bigip_adaptor::port::Unit;
+use bigip_adaptor::{Read, View};
 use bigip_call::{Call, Class, Error, Problem, RunRef};
 use bigip_execution::RunState;
 use bigip_execution::estate::{
@@ -26,7 +27,8 @@ use bigip_execution::estate::{
 };
 
 use super::{
-    Adaptor, CommitOutcome, Estate, EstateTransaction, Irreversible, Place, Prepared, outcome_of,
+    Adaptor, CommitOutcome, Device, Estate, EstateTransaction, Irreversible, Place, Prepared,
+    outcome_of,
 };
 
 /// A checked estate preview and its prior group evidence.
@@ -130,14 +132,28 @@ fn prepare_each(
     {
         return transactions.iter_mut().enumerate().map(prepare).collect();
     }
-    let mut results: Vec<_> = transactions.iter().map(|_| None).collect();
-    let work = Mutex::new(transactions.iter_mut().enumerate().zip(&mut results));
-    let next = || work.lock().unwrap_or_else(PoisonError::into_inner).next();
+    let parallel = parallel.min(deferred.len());
+    each(transactions.iter_mut().enumerate(), parallel, prepare)
+}
+
+/// Does the work for each item, with at most `parallel` at the same time. A
+/// panic is the error of its item only.
+fn each<T: Send, R: Send>(
+    items: impl ExactSizeIterator<Item = T> + Send,
+    parallel: usize,
+    work: impl Fn(T) -> Result<R, Error> + Sync,
+) -> Vec<Result<R, Error>> {
+    if parallel <= 1 || cfg!(target_family = "wasm") {
+        return items.map(work).collect();
+    }
+    let mut results: Vec<_> = (0..items.len()).map(|_| None).collect();
+    let left = Mutex::new(items.zip(&mut results));
+    let next = || left.lock().unwrap_or_else(PoisonError::into_inner).next();
     std::thread::scope(|scope| {
-        for _ in 0..parallel.min(deferred.len()) {
+        for _ in 0..parallel {
             scope.spawn(|| {
-                while let Some((participant, result)) = next() {
-                    *result = catch_unwind(AssertUnwindSafe(|| prepare(participant))).ok();
+                while let Some((item, result)) = next() {
+                    *result = catch_unwind(AssertUnwindSafe(|| work(item))).ok();
                 }
             });
         }
@@ -149,7 +165,7 @@ fn prepare_each(
                 Err(Problem::new(
                     Class::Internal,
                     "bigip.estate.panic",
-                    "the prepare of a participant panicked",
+                    "the work for a device panicked",
                 )
                 .into())
             })
@@ -846,11 +862,7 @@ impl PreparedEstate {
             let run = handle.run();
             let held = self.adaptor.with_executor(&run.authority, |e| {
                 let record = e.for_estate(Some(&self.record.id)).keep(call, &run.id)?;
-                Ok(record.state == RunState::Prepared
-                    && record
-                        .locks
-                        .iter()
-                        .all(|l| l.state == bigip_execution::LockState::Held))
+                Ok(record.state == RunState::Prepared && record.holds_each_lock())
             })?;
             if !held && lost.is_none() {
                 lost = Some(run.authority.clone());
@@ -950,6 +962,27 @@ impl PreparedEstate {
 }
 
 impl Estate {
+    /// Loads the same read from every device of the estate, some at the same
+    /// time. Each device has its own result, so one that does not answer hides
+    /// no other.
+    #[must_use]
+    pub fn load(
+        &self,
+        call: &Call,
+        read: impl Into<Read>,
+    ) -> BTreeMap<String, Result<View, Error>> {
+        let read = read.into();
+        let devices = self.adaptor.devices();
+        let load = |device: &Device| device.load(call, read.clone());
+        let views = if devices.iter().any(|device| device.place() == Place::Caller) {
+            devices.iter().map(load).collect()
+        } else {
+            each(devices.iter(), self.parallel.min(devices.len()), load)
+        };
+        let names = devices.iter().map(|device| device.authority().to_owned());
+        names.zip(views).collect()
+    }
+
     /// Takes each estate transaction of the journal that has no final
     /// state, with a higher epoch. Without a decision it aborts every
     /// participant. With one it resolves each switch, switches the
@@ -1512,7 +1545,7 @@ fn begin_group_restore(
         refused_participant: index,
     });
     store.put_estate(record)?;
-    recover_group_restore(adaptor, record, call)?;
+    let waits = recover_group_restore(adaptor, record, call)?;
     if record.state == EstateState::Partial {
         let outcomes = record
             .participants
@@ -1538,7 +1571,10 @@ fn begin_group_restore(
             problem: Problem::new(
                 problem.class,
                 "bigip.estate.partial",
-                "the independent participant refused and the group reverted",
+                format!(
+                    "{label} refused, and the group went back: {}",
+                    problem.message
+                ),
             ),
             outcomes,
         })));
@@ -1563,28 +1599,33 @@ fn begin_group_restore(
         .filter(|run| matches!(run.state, RunState::NotCommitted | RunState::Refused))
         .filter(|run| run.id != failed_run)
         .and_then(|run| bigip_execution::problem_of(&run))
+        .or(waits)
         .unwrap_or_else(|| {
             Problem::new(
                 Class::Unavailable,
                 "bigip.estate.run",
-                "the estate is recovering group compensation after refusal",
+                format!(
+                    "{label} refused, and the group did not go back yet: {}",
+                    problem.message
+                ),
             )
         });
     Err(Error::in_doubt(RunRef(recovery_id), "", cause))
 }
 
 /// Settles the `ConfigSync` leg of a durably bound, committed group inverse.
+/// Gives the reason if a device cannot go back now.
 fn recover_group_restore(
     adaptor: &Adaptor,
     record: &mut EstateRecord,
     call: &Call,
-) -> Result<(), Error> {
+) -> Result<Option<Problem>, Error> {
     let Some(refused_index) = record
         .compensation
         .as_ref()
         .map(|choice| choice.refused_participant)
     else {
-        return Ok(());
+        return Ok(None);
     };
     if record.policy != ReleasePolicy::Revert
         || record.decision.is_none()
@@ -1594,7 +1635,7 @@ fn recover_group_restore(
             .is_none_or(|participant| participant.phase != Phase::Refused)
         || !stop_compensation_tail(adaptor, record, refused_index + 1, call)?
     {
-        return Ok(());
+        return Ok(None);
     }
     let before = &record.participants[..refused_index];
     let Some(index) = before
@@ -1608,14 +1649,14 @@ fn recover_group_restore(
             record.state = EstateState::Partial;
             adaptor.0.store.put_estate(record)?;
         }
-        return Ok(());
+        return Ok(None);
     };
     for participant in &before[index + 1..] {
         if participant.sync.is_none()
             && participant.phase == Phase::Reverted
             && !independent_inverse_verified(adaptor, record, participant, call)?
         {
-            return Ok(());
+            return Ok(None);
         }
     }
     if record.participants[index].sync.is_none() {
@@ -1623,27 +1664,27 @@ fn recover_group_restore(
     }
     let participant = record.participants[index].clone();
     let (Some(source), Some(forward)) = (&participant.run, &participant.sync) else {
-        return Ok(());
+        return Ok(None);
     };
     let Some(mut group) = reverse_group(forward, participant.revert_sync)? else {
-        return Ok(());
+        return Ok(None);
     };
     let store = adaptor.0.store.as_ref();
     let authority = &participant.authority;
     if let Err(error) = finish_deferred_inverse(adaptor, record, index, call, &group) {
-        if matches!(error, Error::InDoubt(_)) {
-            return Ok(());
-        }
-        return Err(error);
+        return match error {
+            Error::InDoubt(doubt) => Ok(Some(doubt.last_attempt)),
+            error => Err(error),
+        };
     }
     let Some(inverse) = record.participants[index].revert.as_deref() else {
-        return Ok(());
+        return Ok(None);
     };
     if !store
         .get(inverse)?
         .is_some_and(|run| run.authority == *authority && run.state == RunState::Committed)
     {
-        return Ok(());
+        return Ok(None);
     }
     let inverse_request = format!("revert-{source}");
     let outcome = restore_group_push(adaptor, record, index, call, &inverse_request, &mut group);
@@ -1660,10 +1701,10 @@ fn recover_group_restore(
 
             store.put_estate(record)?;
         }
-        Err(Error::InDoubt(_)) => {}
+        Err(Error::InDoubt(doubt)) => return Ok(Some(doubt.last_attempt)),
         Err(error) => return Err(error),
     }
-    Ok(())
+    Ok(None)
 }
 
 /// Stops the unstarted tail without driving any participant toward its switch.
@@ -1717,35 +1758,36 @@ fn recover_independent_inverse(
     record: &mut EstateRecord,
     index: usize,
     call: &Call,
-) -> Result<(), Error> {
+) -> Result<Option<Problem>, Error> {
     let store = adaptor.0.store.as_ref();
     let participant = record.participants[index].clone();
     if participant.traffic.is_some() {
-        return Ok(());
+        return Ok(None);
     }
     let Some(source) = participant.run.as_deref() else {
-        return Ok(());
+        return Ok(None);
     };
     let request = format!("revert-{source}");
     let inverse_id = bigip_execution::run_id(&request);
     let authority = &participant.authority;
     if participant.revert.is_none() {
         let Some(source) = store.get(source)?.filter(|run| run.authority == *authority) else {
-            return Ok(());
+            return Ok(None);
         };
         if source.state == RunState::Satisfied {
             if independent_no_effect_verified(adaptor, &participant, &source, call)? {
                 record.participants[index].phase = Phase::Reverted;
                 store.put_estate(record)?;
             }
-            return Ok(());
+            return Ok(None);
         }
         if source.state != RunState::Committed {
-            return Ok(());
+            return Ok(None);
         }
         let mut tx = outcome_of(adaptor, authority, &source)?.inverse_draft()?;
-        let Ok(preview) = tx.qualify(call) else {
-            return Ok(());
+        let preview = match tx.qualify(call) {
+            Ok(preview) => preview,
+            Err(error) => return Ok(Some(error.problem().clone())),
         };
         let inverse = adaptor.with_executor(authority, |executor| {
             Ok(executor
@@ -1754,14 +1796,15 @@ fn recover_independent_inverse(
                 .for_estate(Some(&record.id))
                 .admit_deferred_independent_inverse(call, index, &request, &preview, &tx.edits)?)
         });
-        let Ok(inverse) = inverse else {
-            return Ok(());
+        let inverse = match inverse {
+            Ok(inverse) => inverse,
+            Err(error) => return Ok(Some(error.problem().clone())),
         };
         bigip_execution::estate::record_independent_inverse(store, record, index, &inverse.0)?;
     }
     let bound = &record.participants[index];
     if bound.revert.as_deref() != Some(&inverse_id) {
-        return Ok(());
+        return Ok(None);
     }
     let inverse = RunRef(inverse_id);
     let driven = adaptor.with_executor(authority, |executor| {
@@ -1769,13 +1812,17 @@ fn recover_independent_inverse(
             .for_estate(Some(&record.id))
             .drive(call, &inverse)?)
     });
-    if driven.is_ok_and(|run| run.state == RunState::Committed)
+    let driven = match driven {
+        Ok(run) => run,
+        Err(error) => return Ok(Some(error.problem().clone())),
+    };
+    if driven.state == RunState::Committed
         && independent_inverse_verified(adaptor, record, bound, call)?
     {
         record.participants[index].phase = Phase::Reverted;
         store.put_estate(record)?;
     }
-    Ok(())
+    Ok(None)
 }
 
 fn independent_inverse_verified(

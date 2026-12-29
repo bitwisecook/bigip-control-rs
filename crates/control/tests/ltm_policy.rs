@@ -4,7 +4,7 @@
 //! The rules of an LTM policy over REST and over tmsh: each change goes into a
 //! draft and is published, and a revert gives the rules back.
 
-use bigip_control::blocking::{self, Driver, Drivers, Providers};
+use bigip_control::blocking::{self, Driver, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
@@ -24,10 +24,8 @@ fn open(tmsh: bool) -> Result<(Device, blocking::Adaptor), Error> {
     } else {
         Driver::from(RestDriver::new(Connection::exchange(fixture.clone())))
     };
-    let adaptor = blocking::Adaptor::open(
-        [("east-a", Drivers::from([driver]))],
-        Providers::in_memory(),
-    )?;
+    let adaptor =
+        blocking::Adaptor::open([("east-a", Driver::from([driver]))], Providers::in_memory())?;
     Ok((fixture, adaptor))
 }
 

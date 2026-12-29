@@ -8,16 +8,15 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
-
-import java.util.Map;
 
 /**
  * net/sfc-stats.
  *
  * <p>Kind <code>net/sfc-stats</code>. Access: refer.
  */
-public final class SfcStats extends TypedObject {
+public final class SfcStats extends TypedObject implements Named<SfcStats> {
     /** The kind. */
     public static final String KIND = "net/sfc-stats";
 
@@ -25,22 +24,13 @@ public final class SfcStats extends TypedObject {
     public static final Access ACCESS = Access.REFER;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public SfcStats(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, SfcStats> allIn(View view) {
-        return all(view, KIND, SfcStats::new);
+    public SfcStats(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 }

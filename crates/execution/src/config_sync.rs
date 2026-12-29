@@ -46,6 +46,14 @@ pub struct Record {
     pub evidence: Option<Convergence>,
 }
 
+impl Record {
+    /// Whether this push is unsettled and can still change the peer.
+    #[must_use]
+    pub fn reserves(&self, authority: &str) -> bool {
+        self.state.unsettled() && self.intent.target.peers.contains_key(authority)
+    }
+}
+
 /// The connections used while executing a group. A qualified writer must
 /// be the same endpoint used by its subsequent observations and push.
 pub trait Backend {
@@ -89,7 +97,7 @@ fn held(run: &str) -> Problem {
 /// The journal could not be read or a group holds the authority.
 pub fn check_pending(store: &dyn Store, authority: &str) -> Result<(), Problem> {
     for record in store.config_sync_records()? {
-        if record.state.unsettled() && record.intent.target.peers.contains_key(authority) {
+        if record.reserves(authority) {
             return Err(held(&record.id));
         }
     }

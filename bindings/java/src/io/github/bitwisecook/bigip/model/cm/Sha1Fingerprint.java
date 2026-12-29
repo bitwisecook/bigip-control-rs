@@ -8,16 +8,15 @@ package io.github.bitwisecook.bigip.model.cm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
-
-import java.util.Map;
 
 /**
  * cm/sha1-fingerprint.
  *
  * <p>Kind <code>cm/sha1-fingerprint</code>. Access: refer.
  */
-public final class Sha1Fingerprint extends TypedObject {
+public final class Sha1Fingerprint extends TypedObject implements Named<Sha1Fingerprint> {
     /** The kind. */
     public static final String KIND = "cm/sha1-fingerprint";
 
@@ -25,22 +24,13 @@ public final class Sha1Fingerprint extends TypedObject {
     public static final Access ACCESS = Access.REFER;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Sha1Fingerprint(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, Sha1Fingerprint> allIn(View view) {
-        return all(view, KIND, Sha1Fingerprint::new);
+    public Sha1Fingerprint(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 }

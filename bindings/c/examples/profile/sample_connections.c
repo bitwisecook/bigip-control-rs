@@ -1,5 +1,12 @@
 // SPDX-License-Identifier: MIT
 
+// Show the connections to a listener port, with the counters of the client side and the server side.
+//
+// The program reads a device with iControl REST. It changes nothing. Set BIGIP_HOST, BIGIP_USERNAME
+// and BIGIP_PASSWORD.
+//
+//   ./sample_connections 443
+
 #include "../connect.h"
 
 #include <arpa/inet.h>
@@ -9,6 +16,7 @@ static void print_text(bigip_bytes text) {
     if (text.length != 0) fwrite(text.data, 1, text.length, stdout);
 }
 
+// The device can leave a counter out. The program then shows "-".
 static void print_counter(bigip_optional_counter counter) {
     if (counter.present) printf("%" PRIu64, counter.value);
     else fputs("-", stdout);
@@ -21,9 +29,11 @@ static bool address_text(bigip_connection_endpoint endpoint, char text[INET6_ADD
 
 int main(int argc, char **argv) {
     if (argc != 2) stop("usage: sample_connections LISTENER_PORT");
+    // Get the port from the command line.
     char *end;
     const unsigned long listener = strtoul(argv[1], &end, 10);
     if (end == argv[1] || *end != '\0' || listener > UINT16_MAX) stop("invalid listener port");
+    // Read the connections. The sample also has the identity of the device.
     bigip_driver *driver = open_rest();
     bigip_providers *providers = open_providers();
     bigip_connection_sample *sample = NULL;
@@ -42,11 +52,13 @@ int main(int argc, char **argv) {
     putchar(' ');
     print_text(info.device.build);
     putchar('\n');
+    // The sample can have a warning about the table.
     if (info.has_warning) {
         print_text(info.warning);
         putchar('\n');
     }
 
+    // Show each connection: the client, the listener, the server and the counters.
     for (size_t i = 0; i < info.count; ++i) {
         bigip_connection_row row;
         char client[INET6_ADDRSTRLEN], endpoint[INET6_ADDRSTRLEN];
@@ -59,6 +71,7 @@ int main(int argc, char **argv) {
         if (row.client.has_route_domain) printf("%" PRIu32, row.client.route_domain);
         else putchar('-');
         printf(" %s %u\n", endpoint, (unsigned int)info.listener_port);
+        // A connection without a server, for example one that an iRule answers, has no origin.
         if (row.origin.family != 0) {
             if (!address_text(row.origin, endpoint)) {
                 bigip_connection_sample_free(sample);

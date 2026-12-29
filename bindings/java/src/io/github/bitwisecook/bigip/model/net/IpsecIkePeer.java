@@ -8,9 +8,16 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.BigipObject;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Links;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +26,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>net/ipsec/ike-peer</code>. Access: read.
  */
-public final class IpsecIkePeer extends TypedObject {
+public final class IpsecIkePeer extends TypedObject implements Named<IpsecIkePeer> {
     /** The kind. */
     public static final String KIND = "net/ipsec/ike-peer";
 
@@ -27,60 +34,90 @@ public final class IpsecIkePeer extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public IpsecIkePeer(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, IpsecIkePeer> allIn(View view) {
-        return all(view, KIND, IpsecIkePeer::new);
+    public IpsecIkePeer(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * ca-cert-file.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> caCertFile() {
-        return readText("ca-cert-file");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> caCertFile() {
+        return caCertFileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #caCertFile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> caCertFileLink() {
+        return readLink("ca-cert-file", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
     }
 
     /**
      * crl-file.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> crlFile() {
-        return readText("crl-file");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCrl> crlFile() {
+        return crlFileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #crlFile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCrl>> crlFileLink() {
+        return readLink("crl-file", io.github.bitwisecook.bigip.model.sys.FileSslCrl.class);
     }
 
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -89,8 +126,9 @@ public final class IpsecIkePeer extends TypedObject {
     /**
      * dpd-delay. Default: <code>30</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong dpdDelay() {
         return readInteger("dpd-delay");
@@ -99,18 +137,20 @@ public final class IpsecIkePeer extends TypedObject {
     /**
      * generate-policy. Default: <code>off</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> generatePolicy() {
-        return readText("generate-policy");
+    public Optional<GeneratePolicy> generatePolicy() {
+        return readWord("generate-policy", GeneratePolicy.values());
     }
 
     /**
      * lifetime. Default: <code>1440</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong lifetime() {
         return readInteger("lifetime");
@@ -119,38 +159,64 @@ public final class IpsecIkePeer extends TypedObject {
     /**
      * mode. Default: <code>main</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> mode() {
-        return readText("mode");
+    public Optional<Mode> mode() {
+        return readWord("mode", Mode.values());
     }
 
     /**
      * my-cert-file.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> myCertFile() {
-        return readText("my-cert-file");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> myCertFile() {
+        return myCertFileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #myCertFile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> myCertFileLink() {
+        return readLink("my-cert-file", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
     }
 
     /**
      * my-cert-key-file.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> myCertKeyFile() {
-        return readText("my-cert-key-file");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslKey> myCertKeyFile() {
+        return myCertKeyFileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #myCertKeyFile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslKey>> myCertKeyFileLink() {
+        return readLink("my-cert-key-file", io.github.bitwisecook.bigip.model.sys.FileSslKey.class);
     }
 
     /**
      * my-cert-key-passphrase.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> myCertKeyPassphrase() {
         return readText("my-cert-key-passphrase");
@@ -159,18 +225,20 @@ public final class IpsecIkePeer extends TypedObject {
     /**
      * my-id-type. Default: <code>address</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> myIdType() {
-        return readText("my-id-type");
+    public Optional<MyIdType> myIdType() {
+        return readWord("my-id-type", MyIdType.values());
     }
 
     /**
      * my-id-value.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> myIdValue() {
         return readText("my-id-value");
@@ -179,58 +247,75 @@ public final class IpsecIkePeer extends TypedObject {
     /**
      * nat-traversal. Default: <code>off</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> natTraversal() {
-        return readText("nat-traversal");
+    public Optional<NatTraversal> natTraversal() {
+        return readWord("nat-traversal", NatTraversal.values());
     }
 
     /**
      * passive. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> passive() {
-        return readText("passive");
+    public Optional<Boolean> passive() {
+        return readFlag("passive");
     }
 
     /**
      * peers-cert-file.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> peersCertFile() {
-        return readText("peers-cert-file");
+    public Optional<io.github.bitwisecook.bigip.model.sys.FileSslCert> peersCertFile() {
+        return peersCertFileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #peersCertFile}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.FileSslCert>> peersCertFileLink() {
+        return readLink("peers-cert-file", io.github.bitwisecook.bigip.model.sys.FileSslCert.class);
     }
 
     /**
      * peers-cert-type. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> peersCertType() {
-        return readText("peers-cert-type");
+    public Optional<PeersCertType> peersCertType() {
+        return readWord("peers-cert-type", PeersCertType.values());
     }
 
     /**
      * peers-id-type. Default: <code>address</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> peersIdType() {
-        return readText("peers-id-type");
+    public Optional<PeersIdType> peersIdType() {
+        return readWord("peers-id-type", PeersIdType.values());
     }
 
     /**
      * peers-id-value.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> peersIdValue() {
         return readText("peers-id-value");
@@ -239,48 +324,53 @@ public final class IpsecIkePeer extends TypedObject {
     /**
      * phase1-auth-method. Default: <code>rsa-signature</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> phase1AuthMethod() {
-        return readText("phase1-auth-method");
+    public Optional<Phase1AuthMethod> phase1AuthMethod() {
+        return readWord("phase1-auth-method", Phase1AuthMethod.values());
     }
 
     /**
      * phase1-encrypt-algorithm. Default: <code>3des</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> phase1EncryptAlgorithm() {
-        return readText("phase1-encrypt-algorithm");
+    public Optional<ValueOrText<Phase1EncryptAlgorithm>> phase1EncryptAlgorithm() {
+        return readOpenWord("phase1-encrypt-algorithm", Phase1EncryptAlgorithm.values());
     }
 
     /**
      * phase1-hash-algorithm. Default: <code>sha256</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> phase1HashAlgorithm() {
-        return readText("phase1-hash-algorithm");
+    public Optional<ValueOrText<Phase1HashAlgorithm>> phase1HashAlgorithm() {
+        return readOpenWord("phase1-hash-algorithm", Phase1HashAlgorithm.values());
     }
 
     /**
      * phase1-perfect-forward-secrecy. Default: <code>modp1024</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> phase1PerfectForwardSecrecy() {
-        return readText("phase1-perfect-forward-secrecy");
+    public Optional<Phase1PerfectForwardSecrecy> phase1PerfectForwardSecrecy() {
+        return readWord("phase1-perfect-forward-secrecy", Phase1PerfectForwardSecrecy.values());
     }
 
     /**
      * preshared-key.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> presharedKey() {
         return readText("preshared-key");
@@ -289,8 +379,9 @@ public final class IpsecIkePeer extends TypedObject {
     /**
      * preshared-key-encrypted.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> presharedKeyEncrypted() {
         return readText("preshared-key-encrypted");
@@ -299,38 +390,42 @@ public final class IpsecIkePeer extends TypedObject {
     /**
      * prf. Default: <code>sha256</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> prf() {
-        return readText("prf");
+    public Optional<Prf> prf() {
+        return readWord("prf", Prf.values());
     }
 
     /**
      * proxy-support. Default: <code>enabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> proxySupport() {
-        return readText("proxy-support");
+    public Optional<Boolean> proxySupport() {
+        return readFlag("proxy-support");
     }
 
     /**
      * remote-address.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> remoteAddress() {
-        return readText("remote-address");
+    public Optional<Address> remoteAddress() {
+        return readAddress("remote-address");
     }
 
     /**
      * replay-window-size. Default: <code>64</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong replayWindowSize() {
         return readInteger("replay-window-size");
@@ -339,40 +434,634 @@ public final class IpsecIkePeer extends TypedObject {
     /**
      * state. Default: <code>enabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> state() {
-        return readText("state");
+    public Optional<Boolean> state() {
+        return readFlag("state");
     }
 
     /**
      * traffic-selector.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of each link, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> trafficSelector() {
-        return readText("traffic-selector");
+    public Links<IpsecTrafficSelector> trafficSelector() {
+        return readLinks("traffic-selector", null, IpsecTrafficSelector.class);
     }
 
     /**
      * verify-cert. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> verifyCert() {
-        return readText("verify-cert");
+    public Optional<Boolean> verifyCert() {
+        return readFlag("verify-cert");
     }
 
     /**
      * version. Default: <code>v1</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> version() {
-        return readText("version");
+    public Optional<List<ValueOrText<Version>>> version() {
+        return readList("version", text -> openWord(text, Version.values()));
+    }
+
+    /**
+     * access-policy-template.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> accessPolicyTemplate() {
+        return readText("access-policy-template");
+    }
+
+    /**
+     * address-list.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> addressList() {
+        return readText("address-list");
+    }
+
+    /**
+     * debug-payloads.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> debugPayloads() {
+        return readText("debug-payloads");
+    }
+
+    /**
+     * ip-macro.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> ipMacro() {
+        return readText("ip-macro");
+    }
+
+    /**
+     * ip4-dhcp. Default: <code>any6</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Address> ip4Dhcp() {
+        return readAddress("ip4-dhcp");
+    }
+
+    /**
+     * ip4-dns. Default: <code>any6</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Address> ip4Dns() {
+        return readAddress("ip4-dns");
+    }
+
+    /**
+     * ip6-dhcp. Default: <code>any6</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Address> ip6Dhcp() {
+        return readAddress("ip6-dhcp");
+    }
+
+    /**
+     * ip6-dns. Default: <code>any6</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Address> ip6Dns() {
+        return readAddress("ip6-dns");
+    }
+
+    /**
+     * is-access-ipsec. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<IsAccessIpsec>> isAccessIpsec() {
+        return readOpenWord("is-access-ipsec", IsAccessIpsec.values());
+    }
+
+    /**
+     * local-port. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong localPort() {
+        return readInteger("local-port");
+    }
+
+    /**
+     * ocsp-cert-validator.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<BigipObject> ocspCertValidator() {
+        return ocspCertValidatorLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #ocspCertValidator}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<BigipObject>> ocspCertValidatorLink() {
+        return readLink("ocsp-cert-validator", BigipObject.class);
+    }
+
+    /**
+     * ocsp-ha-reauth. Unit: minutes. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong ocspHaReauth() {
+        return readInteger("ocsp-ha-reauth");
+    }
+
+    /**
+     * ocsp-jitter-percent. Unit: percent. Default: <code>10</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong ocspJitterPercent() {
+        return readInteger("ocsp-jitter-percent");
+    }
+
+    /**
+     * ocsp-lifetime. Unit: minutes. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong ocspLifetime() {
+        return readInteger("ocsp-lifetime");
+    }
+
+    /**
+     * ocsp-reauth-fail-open. Default: <code>false</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> ocspReauthFailOpen() {
+        return readFlag("ocsp-reauth-fail-open");
+    }
+
+    /**
+     * peer-dynamic-ip. Default: <code>any6</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Address> peerDynamicIp() {
+        return readAddress("peer-dynamic-ip");
+    }
+
+    /**
+     * phase1-encrypt-algorithms.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> phase1EncryptAlgorithms() {
+        return readList("phase1-encrypt-algorithms", text -> text);
+    }
+
+    /**
+     * phase1-hash-algorithms.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> phase1HashAlgorithms() {
+        return readList("phase1-hash-algorithms", text -> text);
+    }
+
+    /**
+     * phase1-perfect-forward-secrecies.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> phase1PerfectForwardSecrecies() {
+        return readList("phase1-perfect-forward-secrecies", text -> text);
+    }
+
+    /**
+     * prfs.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> prfs() {
+        return readList("prfs", text -> text);
+    }
+
+    /**
+     * remote-port. Default: <code>0</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong remotePort() {
+        return readInteger("remote-port");
+    }
+
+    /** The words of <code>generate-policy</code>. */
+    public enum GeneratePolicy implements Word {
+        /** <code>off</code>. */
+        OFF("off"),
+        /** <code>on</code>. */
+        ON("on"),
+        /** <code>unique</code>. */
+        UNIQUE("unique"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        GeneratePolicy(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>mode</code>. */
+    public enum Mode implements Word {
+        /** <code>main</code>. */
+        MAIN("main"),
+        /** <code>aggressive</code>. */
+        AGGRESSIVE("aggressive"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Mode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>my-id-type</code>. */
+    public enum MyIdType implements Word {
+        /** <code>address</code>. */
+        ADDRESS("address"),
+        /** <code>asn1dn</code>. */
+        ASN1DN("asn1dn"),
+        /** <code>fqdn</code>. */
+        FQDN("fqdn"),
+        /** <code>keyid-tag</code>. */
+        KEYID_TAG("keyid-tag"),
+        /** <code>user-fqdn</code>. */
+        USER_FQDN("user-fqdn"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        MyIdType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>nat-traversal</code>. */
+    public enum NatTraversal implements Word {
+        /** <code>on</code>. */
+        ON("on"),
+        /** <code>off</code>. */
+        OFF("off"),
+        /** <code>force</code>. */
+        FORCE("force"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        NatTraversal(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>peers-cert-type</code>. */
+    public enum PeersCertType implements Word {
+        /** <code>certfile</code>. */
+        CERTFILE("certfile"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        PeersCertType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>peers-id-type</code>. */
+    public enum PeersIdType implements Word {
+        /** <code>address</code>. */
+        ADDRESS("address"),
+        /** <code>asn1dn</code>. */
+        ASN1DN("asn1dn"),
+        /** <code>fqdn</code>. */
+        FQDN("fqdn"),
+        /** <code>keyid-tag</code>. */
+        KEYID_TAG("keyid-tag"),
+        /** <code>user-fqdn</code>. */
+        USER_FQDN("user-fqdn"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        PeersIdType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>phase1-auth-method</code>. */
+    public enum Phase1AuthMethod implements Word {
+        /** <code>pre-shared-key</code>. */
+        PRE_SHARED_KEY("pre-shared-key"),
+        /** <code>rsa-signature</code>. */
+        RSA_SIGNATURE("rsa-signature"),
+        /** <code>dss</code>. */
+        DSS("dss"),
+        /** <code>ecdsa-256</code>. */
+        ECDSA_256("ecdsa-256"),
+        /** <code>ecdsa-384</code>. */
+        ECDSA_384("ecdsa-384"),
+        /** <code>ecdsa-521</code>. */
+        ECDSA_521("ecdsa-521"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Phase1AuthMethod(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>phase1-encrypt-algorithm</code>. */
+    public enum Phase1EncryptAlgorithm implements Word {
+        /** <code>3des</code>. */
+        N3DES("3des"),
+        /** <code>aes</code>. */
+        AES("aes"),
+        /** <code>aes-gcm128</code>. */
+        AES_GCM128("aes-gcm128"),
+        /** <code>aes-gcm192</code>. */
+        AES_GCM192("aes-gcm192"),
+        /** <code>aes-gcm256</code>. */
+        AES_GCM256("aes-gcm256"),
+        /** <code>aes128</code>. */
+        AES128("aes128"),
+        /** <code>aes192</code>. */
+        AES192("aes192"),
+        /** <code>aes256</code>. */
+        AES256("aes256"),
+        /** <code>blowfish</code>. */
+        BLOWFISH("blowfish"),
+        /** <code>camellia</code>. */
+        CAMELLIA("camellia"),
+        /** <code>cast128</code>. */
+        CAST128("cast128"),
+        /** <code>des</code>. */
+        DES("des"),
+        ;
+
+        private final String text;
+
+        Phase1EncryptAlgorithm(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>phase1-hash-algorithm</code>. */
+    public enum Phase1HashAlgorithm implements Word {
+        /** <code>aes-gcm128</code>. */
+        AES_GCM128("aes-gcm128"),
+        /** <code>aes-gcm192</code>. */
+        AES_GCM192("aes-gcm192"),
+        /** <code>aes-gcm256</code>. */
+        AES_GCM256("aes-gcm256"),
+        /** <code>md5</code>. */
+        MD5("md5"),
+        /** <code>sha1</code>. */
+        SHA1("sha1"),
+        /** <code>sha256</code>. */
+        SHA256("sha256"),
+        /** <code>sha384</code>. */
+        SHA384("sha384"),
+        /** <code>sha512</code>. */
+        SHA512("sha512"),
+        ;
+
+        private final String text;
+
+        Phase1HashAlgorithm(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>phase1-perfect-forward-secrecy</code>. */
+    public enum Phase1PerfectForwardSecrecy implements Word {
+        /** <code>modp768</code>. */
+        MODP768("modp768"),
+        /** <code>modp1024</code>. */
+        MODP1024("modp1024"),
+        /** <code>modp1536</code>. */
+        MODP1536("modp1536"),
+        /** <code>modp2048</code>. */
+        MODP2048("modp2048"),
+        /** <code>modp3072</code>. */
+        MODP3072("modp3072"),
+        /** <code>modp4096</code>. */
+        MODP4096("modp4096"),
+        /** <code>modp6144</code>. */
+        MODP6144("modp6144"),
+        /** <code>modp8192</code>. */
+        MODP8192("modp8192"),
+        /** <code>ecp256</code>. */
+        ECP256("ecp256"),
+        /** <code>ecp384</code>. */
+        ECP384("ecp384"),
+        /** <code>ecp521</code>. */
+        ECP521("ecp521"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Phase1PerfectForwardSecrecy(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>prf</code>. */
+    public enum Prf implements Word {
+        /** <code>sha1</code>. */
+        SHA1("sha1"),
+        /** <code>sha256</code>. */
+        SHA256("sha256"),
+        /** <code>sha384</code>. */
+        SHA384("sha384"),
+        /** <code>sha512</code>. */
+        SHA512("sha512"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Prf(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>version</code>. */
+    public enum Version implements Word {
+        /** <code>v1</code>. */
+        V1("v1"),
+        /** <code>v2</code>. */
+        V2("v2"),
+        ;
+
+        private final String text;
+
+        Version(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>is-access-ipsec</code>. */
+    public enum IsAccessIpsec implements Word {
+        /** <code>false</code>. */
+        FALSE("false"),
+        /** <code>true</code>. */
+        TRUE("true"),
+        ;
+
+        private final String text;
+
+        IsAccessIpsec(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

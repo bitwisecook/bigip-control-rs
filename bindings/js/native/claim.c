@@ -41,10 +41,6 @@ static bool keys_arg(napi_env env, const handle *device, napi_value list, arena 
     return true;
 }
 
-static void keys_free(bigip_key **keys, size_t count) {
-    for (size_t i = 0; keys != NULL && i < count; ++i) bigip_key_free(keys[i]);
-}
-
 /* The value of a library error as the call of its form gives it: [error, null], or a Promise of it. */
 static napi_value refused(napi_env env, bigip_error *error, bool sync) {
     napi_value value = failed(env, error);
@@ -56,104 +52,65 @@ static napi_value refused(napi_env env, bigip_error *error, bool sync) {
     return promise;
 }
 
-/* deviceAdopt(sync, call, device, keys, owner, managed, actor, approval, view|null). */
-static napi_value device_adopt(napi_env env, napi_callback_info info) {
-    size_t count = 9;
-    napi_value args[9];
-    bool sync;
+/*
+ * A job of (sync, call, device, keys) at the start of the arguments, with the keys in the job. NULL with a pending
+ * exception, or with *value the result for a key that the library refused.
+ */
+static job *claim_job(napi_env env, int op, napi_value *args, bool *sync, napi_value *value) {
     wait_call *call;
-    if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok || count < 9 ||
-        !form_of(env, args, &sync, &call)) {
-        return NULL;
-    }
-    job *self = new_job(env, OP_ADOPT, args[2], H_DEVICE);
+    *value = NULL;
+    if (!form_of(env, args, sync, &call)) return NULL;
+    job *self = new_job(env, op, args[2], H_DEVICE);
     if (self == NULL) return NULL;
     self->call = wait_call_retain(call);
     bigip_error *error = NULL;
-    if (!keys_arg(env, self->subject, args[3], &self->texts, &self->keys, &self->key_count, &error)) {
-        job_free(env, self);
-        return NULL;
-    }
-    if (self->keys == NULL) {
-        job_free(env, self);
-        return refused(env, error, sync);
-    }
+    const bool read = keys_arg(env, self->subject, args[3], &self->texts, &self->keys, &self->key_count, &error);
+    if (read && self->keys != NULL) return self;
+    job_free(env, self);
+    if (read) *value = refused(env, error, *sync);
+    return NULL;
+}
+
+/* deviceAdopt(sync, call, device, keys, owner, managed, actor, approval, view|null). */
+static napi_value device_adopt(napi_env env, napi_callback_info info) {
+    ARGS(9)
+    bool sync;
+    napi_value value;
+    job *self = claim_job(env, OP_ADOPT, args, &sync, &value);
+    if (self == NULL) return value;
     if ((self->adoption.owner = text_arg(env, args[4], &self->texts)) == NULL ||
         !texts_arg(env, args[5], &self->texts, (const char ***)&self->adoption.managed,
                    &self->adoption.managed_count) ||
         (self->adoption.actor = text_arg(env, args[6], &self->texts)) == NULL ||
-        (self->adoption.approval = text_arg(env, args[7], &self->texts)) == NULL) {
-        job_free(env, self);
-        return NULL;
-    }
-    if (!is_nullish(env, args[8]) && !job_view(env, self, args[8])) {
+        (self->adoption.approval = text_arg(env, args[7], &self->texts)) == NULL ||
+        (!is_nullish(env, args[8]) && !job_view(env, self, args[8]))) {
         job_free(env, self);
         return NULL;
     }
     return run_job(env, self, sync);
 }
 
-/* deviceClaims(device, keys) gives one claim, or null, for each key. It reads the journal only. */
+/* deviceClaims(sync, call, device, keys) gives one claim, or null, for each key. It reads the journal only. */
 static napi_value device_claims(napi_env env, napi_callback_info info) {
-    ARGS(2)
-    arena texts = {0};
-    bigip_key **keys = NULL;
-    size_t key_count = 0;
-    bigip_error *error = NULL;
-    handle *device = handle_of(env, args[0], H_DEVICE);
-    if (device == NULL || !keys_arg(env, device, args[1], &texts, &keys, &key_count, &error)) {
-        arena_free(&texts);
-        return NULL;
-    }
+    ARGS(4)
+    bool sync;
     napi_value value;
-    bigip_claims *claims = NULL;
-    if (keys == NULL) {
-        value = failed(env, error);
-    } else if (bigip_device_claims(device->ptr, (const bigip_key *const *)keys, key_count, &claims, &error) !=
-               BIGIP_SUCCEEDED) {
-        value = failed(env, error);
-    } else {
-        value = pair(env, NULL, claims_value(env, claims));
-    }
-    bigip_claims_free(claims);
-    keys_free(keys, key_count);
-    arena_free(&texts);
-    return value;
+    job *self = claim_job(env, OP_CLAIMS, args, &sync, &value);
+    return self == NULL ? value : run_job(env, self, sync);
 }
 
-/* deviceRelinquish(device, keys, owner, actor, approval) gives the claim that ended for each key. */
+/* deviceRelinquish(sync, call, device, keys, owner, actor, approval) gives the claim that ended for each key. */
 static napi_value device_relinquish(napi_env env, napi_callback_info info) {
-    ARGS(5)
-    arena texts = {0};
-    bigip_key **keys = NULL;
-    size_t key_count = 0;
-    bigip_error *error = NULL;
-    bigip_adoption adoption;
-    memset(&adoption, 0, sizeof adoption);
-    handle *device = handle_of(env, args[0], H_DEVICE);
-    if (device == NULL || !keys_arg(env, device, args[1], &texts, &keys, &key_count, &error)) {
-        arena_free(&texts);
-        return NULL;
-    }
-    if (keys != NULL && ((adoption.owner = text_arg(env, args[2], &texts)) == NULL ||
-                         (adoption.actor = text_arg(env, args[3], &texts)) == NULL ||
-                         (adoption.approval = text_arg(env, args[4], &texts)) == NULL)) {
-        keys_free(keys, key_count);
-        arena_free(&texts);
-        return NULL;
-    }
+    ARGS(7)
+    bool sync;
     napi_value value;
-    bigip_claims *claims = NULL;
-    if (keys == NULL) {
-        value = failed(env, error);
-    } else if (bigip_device_relinquish(device->ptr, (const bigip_key *const *)keys, key_count, &adoption, &claims,
-                                       &error) != BIGIP_SUCCEEDED) {
-        value = failed(env, error);
-    } else {
-        value = pair(env, NULL, claims_value(env, claims));
+    job *self = claim_job(env, OP_RELINQUISH, args, &sync, &value);
+    if (self == NULL) return value;
+    if ((self->adoption.owner = text_arg(env, args[4], &self->texts)) == NULL ||
+        (self->adoption.actor = text_arg(env, args[5], &self->texts)) == NULL ||
+        (self->adoption.approval = text_arg(env, args[6], &self->texts)) == NULL) {
+        job_free(env, self);
+        return NULL;
     }
-    bigip_claims_free(claims);
-    keys_free(keys, key_count);
-    arena_free(&texts);
-    return value;
+    return run_job(env, self, sync);
 }

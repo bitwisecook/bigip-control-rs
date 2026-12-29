@@ -8,13 +8,32 @@ application and the profiler. The public functions are different for each
 host. If portable clients must have the same request and response shapes, use
 the offline protocol.
 
+## Choose the state store and delivery boundary
+
+The host supplies intent and controls scheduling. The orchestrator records the next authorised operation. A worker claims and executes that operation. Keep the durable state with the component that owns recovery.
+
+<a id="guide-hosts-and-execution-flow-diagram"></a>
+
+<!-- diagram: linked execution-flow -->
+
+![The host submits to the journal. A worker takes the authorised unit, verifies its effect and records the result.](execution-flow.svg)
+
+[Runtime contract](../design/api/runtime.md) · [Python run recovery](../design/async-calls.md#recovering-an-admitted-run) · [Diagram source](execution-flow.dot)
+
+<a id="guide-hosts-and-execution-flow-example"></a>
+
+Run the Python fixture with the binding installed. It reopens the same journalled run through the blocking and asynchronous facades. Both print committed.
+
+```bash
+python bindings/python/examples/adaptor/durable_run.py
+```
+
 ## Host capabilities
 
 | Host | Available functions |
 | --- | --- |
 | Rust | Native APIs for every layer. The orchestration of changes uses fixtures. |
-| `bigip-control-bridge` | Native read commands, offline estate and application plans, saved trace replay, bytecode disassembly, and the `binding` JSON entry point. |
-| Go, C, C++ and Java | Clients for the versioned offline operations through the local `bigip-control-bridge` process. Each manual describes the ownership of results and the host diagnostics. |
+| Go, C, C++ and Java | Versioned offline operations and native device APIs in the process of your program. |
 | Python, Ruby, Tcl, JavaScript and TypeScript | Loaded views, checked transactions and the versioned offline operations in the process of your program. |
 | Browser WebAssembly | Versioned offline operations in memory through the generated module. The host supplies files or captured data. |
 | VS Code | Read-only profiler views and CLI integration for configured BIG-IP access. Source links and the marks on edited ranges refer to the captured revision. |

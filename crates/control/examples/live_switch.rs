@@ -19,6 +19,11 @@
 //! BIGIP_SHELL='ssh lab bash -s' cargo run -p bigip-control --example live_switch -- JOURNAL [CASE...]
 //! ```
 
+#![expect(
+    clippy::disallowed_methods,
+    reason = "this program runs on a host with a clock and threads"
+)]
+
 mod support;
 
 use std::sync::Arc;

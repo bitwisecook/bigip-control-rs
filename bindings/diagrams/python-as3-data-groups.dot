@@ -1,0 +1,20 @@
+digraph python_as3_data_groups {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    document [label="as3.parse\nRead a local declaration"];
+    group [label="DataGroup\nRead storage and key types"];
+    internal [label="DataGroupInternal\nRecords supplied in the declaration"];
+    external [label="DataGroupExternal\nExternal storage declaration"];
+    strings [label="DataGroupInternalString.records\nString key entries"];
+    integers [label="DataGroupInternalInteger.records\nInteger key entries"];
+    networks [label="DataGroupInternalIp.records\nAddress or network key entries"];
+    string_record [label="DataGroupRecordsStringRecords\nString key and optional value"];
+    integer_record [label="DataGroupRecordsIntegerRecords\nInteger key and optional value"];
+    network_record [label="DataGroupRecordsIpRecords\nNetwork key and optional value"];
+    file [label="DeviceLink\nNamed device file reference"];
+    document -> group -> internal;
+    group -> external -> file;
+    internal -> strings -> string_record;
+    internal -> integers -> integer_record;
+    internal -> networks -> network_record;
+}

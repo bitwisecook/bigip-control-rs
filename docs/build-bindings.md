@@ -50,8 +50,8 @@ rustup target add wasm32-unknown-unknown
 cargo install --locked wasm-bindgen-cli --version 0.2.130
 ```
 
-To build only the Rust workspace and the bridge, run `make setup`. Then run
-`cargo build --locked --release --workspace --all-features`.
+To build the Rust libraries, run `make setup`. Then run
+`cargo build --locked --release --workspace --lib --all-features`.
 
 ## Native modules for your own driver
 
@@ -109,8 +109,7 @@ lappend auto_path [file normalize dist/tcl]
 package require bigip::binding 2.0
 ```
 
-The packaged TclOO clients use the native extension automatically. To use the
-subprocess JSON protocol instead, give an executable to `::bigip::Bridge new`.
+The packaged TclOO clients load the native extension automatically.
 
 ## Install from a bundle
 
@@ -120,19 +119,19 @@ You can also use a successful
 [binding build](https://github.com/bitwisecook/bigip-control-rs/actions/workflows/packages.yml)
 that contains packages. Some of those builds contain only the manuals.
 
-Extract the tarball and use the packages in `packages/`. For the process
-bindings, put the `bin` directory of the tarball on `PATH`.
+Extract the tarball and install the matching libraries and bindings from
+`packages/`.
 
 | Language | Package and installation |
 | --- | --- |
-| Rust | Extract the Cargo source archive. From the directory that contains the extracted sibling repositories, run `cargo build --locked --manifest-path bigip-control-rs/Cargo.toml`. Use the Rust crate through a Cargo path dependency. |
+| Rust | Extract the Cargo source archive. From the directory that contains the extracted sibling repositories, run `cargo build --locked --workspace --lib --manifest-path bigip-control-rs/Cargo.toml`. Use the Rust crate through a Cargo path dependency. |
 | Python | Run `python3 -m pip install packages/*.whl`. The abi3 wheel supports CPython 3.11+ and uses the native extension. The Linux wheel targets the glibc ABI of the build host. |
 | Ruby | Run `gem install --local packages/*.gem`, then `require "bigip"`. The gem is for the platform of the bundle. |
 | Tcl | Install Tcl 8.6, 9.0 or 9.1 and Tcllib. Extract the Tcl archive to a directory on `auto_path` or `TCLLIBPATH`. Then run `package require bigip::binding`. |
-| Java | Add the JAR to your classpath. For all classes except `Client`, add `-Djava.library.path=/path/to/packages --enable-native-access=ALL-UNNAMED` to the JVM command. |
+| Java | Add the JAR to your classpath. For typed APIs and `Client`, add `-Djava.library.path=/path/to/packages --enable-native-access=ALL-UNNAMED` to the JVM command. |
 | Kotlin | Install the Java package. Then add `bigip-control-*-kotlin.jar`, `kotlin-stdlib` and `kotlinx-coroutines-core-jvm` to your classpath. |
 | Swift | Extract the `bigip-control-*-swift.tar.gz` archive. In your `Package.swift`, add `.package(name: "BigipControl", path: "/path/to/bigip-control-swift/swift")`. The archive contains the C headers and the static library. SwiftPM does not accept its linker flag from a dependency by URL. |
-| C and C++ | Extract the headers and the static library. Add the `include` directory to the search path of your compiler. Link `lib/libbigip-control.a` with `-lpthread -ldl -lm`. The typed destination parser runs in your process. |
+| C and C++ | Extract the headers and the static library. Add the `include` directory to the search path of your compiler. Link `lib/libbigip-control.a` with `-lpthread -ldl -lm` on Linux. On macOS add `-framework Security -framework CoreFoundation -framework SystemConfiguration`. The typed API and offline JSON protocol run in your process. |
 | Go | Extract the proxy archive. For your local module, set `GOPROXY=file:///absolute/path/to/go-proxy` and `GONOSUMDB=github.com/bitwisecook/bigip-control-rs/bindings/go`. Then run `go get github.com/bitwisecook/bigip-control-rs/bindings/go@v0.1.0`. |
 | JavaScript and TypeScript | Run `npm install /path/to/packages/bigip-control-0.1.0.tgz` with the version of your bundle. Import `bigip-control`. It includes TypeScript declarations. |
 | WebAssembly | Install the `bigip-control-wasm-*.tgz` package and import `bigip-control-wasm`. Serve its Wasm file beside the ES module. |
@@ -141,15 +140,9 @@ A native library and its binding must come from the same bundle. Each binding
 checks the version of the ABI when it loads the library, and an old library gives
 the error `bigip.abi.version`.
 
-The bundle contains one shared native bridge. The bindings use the Rust code
-in three ways:
-
-- **Bridge process.** C, C++, Go and Java use the bridge for the versioned request API.
-- **Native module.** Go uses the Rust library in the same process for a driver that you
-  write.
-- **In process.** Python, Ruby, Tcl, JavaScript, TypeScript and WebAssembly use the Rust
-  library in the same process. The typed C, C++ and Java endpoint APIs use the Rust value parser
-  in the same process. Their archive readers also run in the same process.
+The SDKs run in their host process. C and C++ link the native library.
+Go links it through cgo. Java and Kotlin use the JNI library. Browser
+WebAssembly loads its generated module in the browser.
 
 ## Build the manuals
 
@@ -165,7 +158,7 @@ tools:
 - The Rust WebAssembly target
 
 The full build runs Rustdoc, Tcllib doctools, the Go documentation tools,
-Sphinx, Doxygen, Javadoc, RDoc, JSDoc and TypeDoc. Sphinx reads the installed
+Sphinx, Doxygen, Javadoc, RDoc and TypeDoc. Sphinx reads the installed
 Python binding.
 
 ```sh
@@ -195,10 +188,9 @@ You can also read the published manuals on
 [GitHub Pages](https://bitwisecook.github.io/bigip-control-rs/). See the
 [manual index](../bindings/README.md) for all language entries.
 
-The stack diagram is an SVG file, for browsers and offline manual packs. If
-you change the source of the diagram, use Mermaid CLI 12.2.0 to generate the
-file again:
+The manuals render the linked management stack diagram from its Graphviz
+source. Update the SVG for Markdown viewers after you change the source.
 
 ```sh
-mmdc -i docs/guides/management-stack.mmd -o docs/guides/management-stack.svg -b white
+dot -Tsvg docs/guides/management-stack.dot -o docs/guides/management-stack.svg
 ```

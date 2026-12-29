@@ -53,7 +53,7 @@ public final class ArchiveDriver extends Driver {
 
     /**
      * Returns a copy with the passphrase of an encrypted UCS. The resolver of the providers gives the
-     * value for each read that needs it, and never for a plain archive.
+     * value when the first read opens the file, and never for a plain archive.
      *
      * @param passphrase token of the passphrase
      * @return the new driver

@@ -3,7 +3,8 @@
 [Tcl API reference](index.md)
 
 `::bigip::IPAddress new host ?routeDomain?` accepts IPv4 and IPv6.
-`address` returns the normalised host, `family` returns the integer 4 or 6, and
+The host can have its route domain, as in `192.0.2.10%5`, and it can be `any` or `any6`.
+`text` returns the text that you gave. `address` returns the normalised host, `family` returns the integer 4 or 6, and
 `route_domain` returns the optional route domain ID.
 
 `$address endpoint ?port? ?folder?` renders an IP endpoint for a pool member
@@ -15,20 +16,26 @@ of zero stays in the endpoint.
 An IPv6 endpoint with a port has brackets, as in `[2001:db8::10]:443`. BIG-IP
 writes `2001:db8::10.443`. The readers accept the two forms.
 
-`::bigip::IPNetwork new cidr` accepts an IPv4 or IPv6 prefix. `cidr` and
-`family` describe the network. `$network contains $address` compares only the IP
+`::bigip::IPNetwork new text` accepts an IPv4 or IPv6 network. `text` returns the text that
+you gave: BIG-IP keeps `192.0.2.5` and `192.0.2.5/32` as different entries of a list. `address`,
+`prefix`, `route_domain`, `cidr` and `family` describe the network. One address has the prefix of
+its full length, and `any` has the prefix 0. `$network contains $address` compares only the IP
 address. It ignores the route domain. The `ip` package from Tcllib normalises
 addresses and calculates prefixes.
 
 ```tcl
 package require bigip::binding
 
+# Parse the address of the virtual server and the network of the site.
 set address [::bigip::IPAddress new 192.0.2.10 0]
 set network [::bigip::IPNetwork new 192.0.2.0/24]
 try {
+    # Make sure that the address is in the network of the site.
     if {![$network contains $address]} {
         error "virtual destination is outside the site's network"
     }
+
+    # Describe the virtual server for the manifest of an estate.
     set desired [::bigip::value dict [dict create \
         destination [::bigip::value text [$address endpoint 443 /Common/App]] \
         pool [::bigip::value text /Common/App/checkout-backend]]]

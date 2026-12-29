@@ -29,6 +29,24 @@ mod policy;
 mod traffic;
 pub mod waf;
 
+/// The base MAC of the device.
+pub const BASE_MAC: &str = "00:00:5e:00:53:01";
+
+/// The question of tmsh for the base MAC.
+pub const LIST_DEVICES: &str = "list /cm device recursive self-device base-mac";
+
+/// The REST form of [`list_devices`].
+fn local_device() -> HttpReply {
+    let device = json!({"selfDevice": "true", "baseMac": BASE_MAC});
+    reply(200, &json!({ "items": [device] }))
+}
+
+/// The answer to [`LIST_DEVICES`] of a device with this base MAC.
+#[must_use]
+pub fn list_devices(base_mac: &str) -> String {
+    format!("cm device /Common/fixture {{\n    base-mac {base_mac}\n    self-device true\n}}\n")
+}
+
 /// One pool member.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Member {
@@ -572,6 +590,7 @@ impl Device {
             let facts = firewall::Rule {
                 action: "accept".into(),
                 lists: vec![(*list).into()],
+                description: None,
             };
             ((*rule).to_owned(), facts)
         });
@@ -936,7 +955,14 @@ fn cycle_route(method: &str, route: &str) -> bool {
     let read = method == "GET"
         && [
             "/mgmt/tm/asm/policies",
+            "/mgmt/tm/asm/server-technologies",
             "/mgmt/tm/asm/signature-sets",
+            "/mgmt/tm/asm/signatures",
+            "/mgmt/tm/asm/signature-systems",
+            "/mgmt/tm/asm/attack-types",
+            "/mgmt/tm/asm/file-content-detection-formats",
+            "/mgmt/tm/asm/sub-violations/",
+            "/mgmt/tm/asm/violations",
             "/mgmt/tm/apm/profile/access",
             "/mgmt/tm/apm/policy/",
         ]
@@ -2262,6 +2288,7 @@ impl State {
                     .collect();
                 reply(200, &json!({ "items": items }))
             }
+            ("GET", r) if r.split('?').next() == Some("/mgmt/tm/cm/device") => local_device(),
             ("GET", "/mgmt/tm/sys/version") => reply(
                 200,
                 &json!({"entries": {"https://localhost/mgmt/tm/sys/version/0": {"nestedStats": {"entries": {
@@ -2362,6 +2389,7 @@ impl State {
         if let Some(answer) = self.firewall.rest(&request.method, &request.path) {
             return Some(match answer {
                 Ok(body) => reply(200, &body),
+                Err(text) if text.starts_with("01020036") => error(404, &text),
                 Err(text) => error(400, &text),
             });
         }
@@ -2372,9 +2400,43 @@ impl State {
     }
 }
 
+/// The folder that AS3 makes. A device of these tests has no AS3. The log does
+/// not have the read, so a count shows only the requests of a change.
+const AS3_FOLDER: &str = "/Common/appsvcs";
+
+/// Return the absent-folder response for `/Common/appsvcs` in a test exchange.
+#[must_use]
+pub fn without_as3(request: &HttpRequest) -> Option<HttpReply> {
+    let route = request.path.split('?').next();
+    (request.method == "GET" && route == Some("/mgmt/tm/sys/folder/~Common~appsvcs"))
+        .then(|| error(404, &no_folder()))
+}
+
+/// The start of the name of a fence of [`AS3_FOLDER`]. A read over tmsh also
+/// lists the fences of its object.
+const AS3_FOLDER_FENCE: &str = "bigip_fence_8de970035866_";
+
+/// As [`without_as3`], for a command of tmsh.
+#[must_use]
+pub fn without_as3_tmsh(command: &str) -> Option<TmshReply> {
+    if command.contains(AS3_FOLDER_FENCE) {
+        return Some(shown(String::new()));
+    }
+    command
+        .contains(&format!("list sys folder {AS3_FOLDER} "))
+        .then(|| tmsh_listing(Err(no_folder())))
+}
+
+fn no_folder() -> String {
+    format!("01020036:3: The requested folder ({AS3_FOLDER}) was not found.")
+}
+
 impl HttpExchange for Device {
     fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         call.check()?;
+        if let Some(reply) = without_as3(request) {
+            return Ok(reply);
+        }
         let mut state = self.state();
         state
             .log
@@ -2411,8 +2473,7 @@ impl HttpExchange for Device {
             Some(Point::AfterApply) => Err(lost_reply("the connection closed before the reply")),
             Some(Point::ReplyAfterApply(status, message)) => Ok(error(status, message)),
             Some(Point::Delay(delay)) => {
-                call.sleep(delay);
-                if call.check().is_err() {
+                if call.sleep(delay).is_err() || call.check().is_err() {
                     return Err(Problem::new(
                         bigip_call::Class::Unavailable,
                         "bigip.transport.no-reply",
@@ -2662,6 +2723,9 @@ fn fixed_answer(state: &State, command: &str) -> Option<String> {
             "sys folder {name} {{\n    traffic-group none\n}}\n"
         ));
     }
+    if command == LIST_DEVICES {
+        return Some(list_devices(BASE_MAC));
+    }
     if command == "show sys version" {
         return Some("Sys::Version\nMain Package\n  Product     BIG-IP\n  Version     21.1.0.4\n  Build       0.0.3\n".into());
     }
@@ -2757,7 +2821,7 @@ impl Device {
                 ] if inside => tmsh_monitor_line(&mut state, line, verb, name),
                 ["modify", "security", "firewall", "policy", name, rest @ ..] if inside => state
                     .firewall
-                    .line(name, rest)
+                    .line(line, name, rest)
                     .then_some(())
                     .ok_or_else(|| format!("01020036:3: The requested rule was not found: {line}")),
                 [] => Ok(()),
@@ -2798,6 +2862,9 @@ impl TmshCarrier for Device {
     /// the input.
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         call.check()?;
+        if let Some(reply) = request.command.as_deref().and_then(without_as3_tmsh) {
+            return Ok(reply);
+        }
         let text = request.command.as_ref().or(request.input.as_ref());
         let point = {
             let mut state = self.state();
@@ -2837,8 +2904,8 @@ impl TmshCarrier for Device {
             }
             Some(Point::Delay(delay)) => {
                 let reply = self.answer_tmsh(request);
-                call.sleep(delay);
-                call.check()
+                call.sleep(delay)
+                    .and_then(|()| call.check())
                     .map_err(|problem| problem.delivered(bigip_call::Delivery::MaybeDelivered))?;
                 Ok(reply)
             }

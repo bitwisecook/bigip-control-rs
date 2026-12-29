@@ -1,0 +1,12 @@
+digraph python_object_identity {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    partition [label="Partition\nTenantA"];
+    folder [label="Folder\n/TenantA/checkout"];
+    path [label="Object path\n/TenantA/checkout/backend"];
+    identity [label="Object ID\neast, ltm/pool, /TenantA/checkout/backend"];
+    partition -> folder [label="Contains"];
+    folder -> path [label="Qualifies the object name"];
+    path -> identity [label="Add the authority and kind"];
+}

@@ -5,7 +5,7 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import { View } from "../../adaptor/view.mjs";
+import { View } from "../../dist/adaptor/view.mjs";
 import { POOL, WEB1 } from "./lab.mjs";
 
 test("a view joins the differences of each field and gives them to its object", () => {

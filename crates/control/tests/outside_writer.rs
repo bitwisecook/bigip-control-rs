@@ -8,7 +8,7 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, AtomicU32, Ordering::SeqCst};
 
-use bigip_control::blocking::{self, Adaptor, Drivers, Estate, Providers, ReleasePolicy, Stage};
+use bigip_control::blocking::{self, Adaptor, Driver, Estate, Providers, ReleasePolicy, Stage};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::{
@@ -91,7 +91,7 @@ impl Line {
         reply
     }
 
-    fn drivers(&self, carrier: Carrier) -> Drivers {
+    fn drivers(&self, carrier: Carrier) -> Driver {
         match carrier {
             Carrier::Rest => RestDriver::new(Connection::exchange(self.clone())).into(),
             Carrier::Tmsh => TmshDriver::new(Connection::tmsh(self.clone())).into(),

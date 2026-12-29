@@ -5,9 +5,9 @@
 
 import test from "node:test";
 import assert from "node:assert/strict";
-import * as asyncApi from "../../index.mjs";
-import * as syncApi from "../../sync/index.mjs";
-import { BigipError, Connection, InvalidError, isBigipError, isRetryable } from "../../index.mjs";
+import * as asyncApi from "bigip-control";
+import * as syncApi from "bigip-control/sync";
+import { BigipError, Connection, InvalidError, isBigipError, isRetryable } from "bigip-control";
 import { skip, POOL, WEB1, WEB2, fixture, open } from "./lab.mjs";
 
 test("a load gives a typed view", { skip }, async () => {
@@ -90,14 +90,15 @@ for (const [form, api] of [["async", asyncApi], ["sync", syncApi]]) {
       const other = adaptor.device("east-b");
       const kind = "ltm/virtual";
       const view = await device.load({ keys: [device.key(kind, "/P/service")] });
-      assert.throws(() => device.statistics({}, kind), TypeError);
       if (form === "async") {
+        await assert.rejects(device.statistics({}, kind), TypeError);
         await assert.rejects(other.statistics(view, kind), { code: "bigip.key.invalid" });
         const controller = new AbortController();
         const reason = new Error("no read");
         controller.abort(reason);
         await assert.rejects(device.statistics(view, kind, { signal: controller.signal }), error => error === reason);
       } else {
+        assert.throws(() => device.statistics({}, kind), TypeError);
         assert.throws(() => other.statistics(view, kind), { code: "bigip.key.invalid" });
       }
       assert.equal(shellCalls, 0);
@@ -112,7 +113,7 @@ for (const [form, api] of [["async", asyncApi], ["sync", syncApi]]) {
       assert.deepEqual(sample.object, { kind, name: "/P/service", parent: null });
       assert.equal(sample.source, "tmctl");
       assert.equal(sample.values[`${kind}#clientside.pkts-in`], 9_007_199_254_740_993n);
-      assert.equal(sample.timeUnixNs, null);
+      assert.equal(sample.time, null);
       assert.equal(sample.epoch, null);
       assert.equal(facet.unjoined.length, 1);
       assert.equal(facet.refused[0].text, "bad");

@@ -22,7 +22,7 @@ type SwitchBack = BTreeMap<ObjectRef, ObjectRef>;
 
 /// The names of the owner kind of `owner` that traffic uses.
 fn used(baselines: &Baselines, owner: &ObjectRef) -> BTreeSet<String> {
-    if crate::codec::asm::is_waf(&owner.kind) {
+    if crate::codec::asm::is_policy(&owner.kind) {
         let names = waf_actions(baselines).map(|(.., named)| named.into());
         names.collect()
     } else {

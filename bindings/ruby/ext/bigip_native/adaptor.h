@@ -77,7 +77,7 @@ typedef struct exchange {
 enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_OUTCOME, OP_RUN_STOP, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
-    OP_ADOPT, OP_STATISTICS, OP_INVOKE
+    OP_ADOPT, OP_STATISTICS, OP_IDENTITY, OP_ACCESS, OP_INVOKE, OP_INVOKE_DRIVERS
 };
 
 typedef struct {
@@ -97,7 +97,8 @@ typedef struct {
     const void *a, *b;
     void *subject;
     uint32_t limit;      /* milliseconds, or 0 for none */
-    group *group;        /* for OP_OPEN and OP_INVOKE: the group of their callbacks */
+    uint64_t max_age_ms;  /* for OP_LOAD. Zero requires fresh evidence. */
+    group *group;        /* the group of callbacks for a standalone wait */
     const bigip_call *call;
     void *out;
     bigip_error *error;
@@ -140,6 +141,7 @@ const char *arena_optional_text(arena *self, VALUE value, const char *what);
 const char *const *arena_path(arena *self, VALUE path, size_t *count);
 void arena_data(arena *self, VALUE value, bigip_data *data);
 uint32_t limit_ms(VALUE milliseconds);
+uint64_t cache_number(VALUE value, const char *what);
 
 /* error.c */
 VALUE error_fields(const bigip_error *error);
@@ -191,6 +193,7 @@ void define_key_methods(void);
 /* view.c */
 VALUE observation_value(const bigip_observation *observation, const bigip_view *view, VALUE owner);
 VALUE view_differences(const bigip_view *view, VALUE owner);
+void define_view_methods(void);
 
 /* claim.c */
 VALUE claims_value(bigip_claims *claims);

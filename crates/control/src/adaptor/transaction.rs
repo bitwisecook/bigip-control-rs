@@ -21,7 +21,20 @@ fn poisoned() -> Error {
     .into()
 }
 
-/// A transaction, in the async form. Edits and the preview are sync.
+/// The async draft for one device.
+///
+/// Edits and [`preview`](Self::preview) are synchronous and do no I/O.
+/// Await [`load`](Self::load) to read the baseline and [`qualify`](Self::qualify)
+/// to check the proposal against current device evidence. These operations
+/// use a worker by default. A device configured with
+/// [`blocking::Place::Caller`] runs them on the calling thread.
+///
+/// Await [`submit`](Self::submit) to record the admitted run. Await
+/// [`commit`](Self::commit) to also drive that run to an outcome.
+///
+/// See the [fixture for async submission and run lookup](https://github.com/bitwisecook/bigip-control-rs/blob/4f42eff80bacbdbf3fe0947bc2b691bea4d36eae79c05d9f279a15c3c9817942/crates/control/tests/slice.rs#L161-L206)
+/// and the [admission and commit sequence](../../docs/design/execution-timelines.html#admit-and-commit).
+/// For synchronous callers, see [`blocking::Transaction`].
 #[derive(Debug)]
 pub struct Transaction(pub(super) Arc<Mutex<blocking::Transaction>>);
 
@@ -34,7 +47,8 @@ impl Transaction {
             .map_or_else(|_| String::new(), |tx| tx.request_id().to_owned())
     }
 
-    /// The run, from admission.
+    /// Returns an owned clone of the run handle once admission records it.
+    /// This accessor is synchronous. The handle can outlive the draft.
     #[must_use]
     pub fn run(&self) -> Option<Run> {
         self.0.lock().ok().and_then(|tx| tx.run().cloned()).map(Run)
@@ -127,6 +141,14 @@ impl Transaction {
         self.with(call, blocking::Transaction::load).await
     }
 
+    /// Compares each AS3 tenant with the device, then reads the baseline.
+    ///
+    /// # Errors
+    /// As [`blocking::Transaction::compare`].
+    pub async fn compare(&self, call: &Call) -> Result<(), Error> {
+        self.with(call, blocking::Transaction::compare).await
+    }
+
     /// Qualifies.
     ///
     /// # Errors
@@ -135,7 +157,8 @@ impl Transaction {
         self.with(call, blocking::Transaction::qualify).await
     }
 
-    /// Submits without a wait.
+    /// Qualifies the proposal and records the admitted run. Await this call
+    /// to obtain its handle, then await [`Run::outcome`] to drive the run.
     ///
     /// # Errors
     /// As [`blocking::Transaction::submit`].
@@ -145,8 +168,15 @@ impl Transaction {
             .map(Run)
     }
 
-    /// Submits, then waits. A cancelled wait drops this future; the run
-    /// continues, and [`Self::run`] has its handle.
+    /// Submits, then awaits the run outcome. The result is a
+    /// [`blocking::CommitOutcome`]. Its inverse is synchronous.
+    ///
+    /// Dropping this future does not stop work already queued on a worker.
+    /// Use [Call] to set a deadline or request cancellation. If admission
+    /// completed, [`Self::run`] returns the handle for the same run. Use a
+    /// fresh call to obtain its outcome.
+    ///
+    /// See [recover the run after a lost reply](../../crates/control/docs/errors-and-recovery.html#replay-a-lost-rest-commit-reply).
     ///
     /// # Errors
     /// As [`blocking::Transaction::commit`].

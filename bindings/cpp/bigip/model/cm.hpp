@@ -10,9 +10,18 @@
 
 /**
  * @file
- * The kinds of the module `cm`: a class that reads each kind from an observation, and an
- * edit class for each kind that the library can manage. kinds.hpp has the rules.
+ * The kinds of the module `cm`: a class for the objects of each kind, and an edit class for
+ * each kind that the library can manage. kinds.hpp has the rules.
  */
+
+namespace bigip::model::auth {
+class Partition;
+class User;
+} // namespace bigip::model::auth
+namespace bigip::model::sys {
+class ApplicationService;
+class HaGroup;
+} // namespace bigip::model::sys
 
 /** The kinds of the module `cm`. */
 namespace bigip::model::cm {
@@ -23,7 +32,7 @@ class Cert;
 class ConfigSync;
 class DeviceObject;
 class DeviceGroup;
-class DeviceGroupDevices;
+class DeviceGroupDevice;
 class FailoverStatus;
 class KeyObject;
 class RemoveFromTrust;
@@ -41,14 +50,15 @@ class WatchTrafficgroupDevice;
  *
  * Kind `cm`. Access: refer.
  */
-class Cm : public ::bigip::model::Object {
+class Cm : public ::bigip::model::Typed<Cm> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Cm(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Cm") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Cm(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Cm>(::std::move(view), observation) {}
 };
 
 /**
@@ -56,35 +66,36 @@ class Cm : public ::bigip::model::Object {
  *
  * Kind `cm/add-to-trust`. Access: read.
  */
-class AddToTrust : public ::bigip::model::Object {
+class AddToTrust : public ::bigip::model::Typed<AddToTrust> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/add-to-trust";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AddToTrust(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AddToTrust") {}
-    /** ca-device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AddToTrust(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AddToTrust>(::std::move(view), observation) {}
+    /** ca-device. */
     ::std::optional<bool> ca_device() const { return flag_("ca-device"); }
-    /** device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device. */
     ::std::optional<::std::string> device() const { return text_("device"); }
-    /** device-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-name. */
     ::std::optional<::std::string> device_name() const { return text_("device-name"); }
-    /** md5-fingerprint. @throws bigip::not_loaded_error If the load did not read it. */
+    /** md5-fingerprint. */
     ::std::optional<::std::string> md5_fingerprint() const { return text_("md5-fingerprint"); }
-    /** non-ca-device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** non-ca-device. */
     ::std::optional<bool> non_ca_device() const { return flag_("non-ca-device"); }
-    /** password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** password. */
     ::std::optional<::std::string> password() const { return text_("password"); }
-    /** port. @throws bigip::not_loaded_error If the load did not read it. */
+    /** port. */
     ::std::optional<::std::int64_t> port() const { return integer_("port"); }
-    /** serial. @throws bigip::not_loaded_error If the load did not read it. */
+    /** serial. */
     ::std::optional<::std::string> serial() const { return text_("serial"); }
-    /** sha1-fingerprint. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sha1-fingerprint. */
     ::std::optional<::std::string> sha1_fingerprint() const { return text_("sha1-fingerprint"); }
-    /** signature. @throws bigip::not_loaded_error If the load did not read it. */
+    /** signature. */
     ::std::optional<::std::string> signature() const { return text_("signature"); }
-    /** username. @throws bigip::not_loaded_error If the load did not read it. */
+    /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
 };
 
@@ -93,67 +104,76 @@ class AddToTrust : public ::bigip::model::Object {
  *
  * Kind `cm/cert`. Access: read.
  */
-class Cert : public ::bigip::model::Object {
+class Cert : public ::bigip::model::Typed<Cert> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/cert";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Cert(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Cert") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** cache-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Cert(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Cert>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** cache-path. */
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
-    /** certificate-key-size. @throws bigip::not_loaded_error If the load did not read it. */
+    /** certificate-key-size. */
     ::std::optional<::std::int64_t> certificate_key_size() const { return integer_("certificate-key-size"); }
-    /** certificate-text. @throws bigip::not_loaded_error If the load did not read it. */
+    /** certificate-text. */
     ::std::optional<::std::string> certificate_text() const { return text_("certificate-text"); }
-    /** checksum. @throws bigip::not_loaded_error If the load did not read it. */
+    /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
-    /** email. @throws bigip::not_loaded_error If the load did not read it. */
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
+    /** email. */
     ::std::optional<::std::string> email() const { return text_("email"); }
-    /** expiration-date. @throws bigip::not_loaded_error If the load did not read it. */
+    /** expiration-date. */
     ::std::optional<::std::int64_t> expiration_date() const { return integer_("expiration-date"); }
-    /** expiration-string. @throws bigip::not_loaded_error If the load did not read it. */
+    /** expiration-string. */
     ::std::optional<::std::string> expiration_string() const { return text_("expiration-string"); }
-    /** fingerprint. @throws bigip::not_loaded_error If the load did not read it. */
+    /** fingerprint. */
     ::std::optional<::std::string> fingerprint() const { return text_("fingerprint"); }
-    /** is-bundle. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** is-bundle. Default: `false`. */
     ::std::optional<::std::string> is_bundle() const { return text_("is-bundle"); }
-    /** is-dynamic. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** is-dynamic. Default: `false`. */
     ::std::optional<::std::string> is_dynamic() const { return text_("is-dynamic"); }
-    /** issuer. @throws bigip::not_loaded_error If the load did not read it. */
+    /** issuer. */
     ::std::optional<::std::string> issuer() const { return text_("issuer"); }
-    /** key-type. Default: `rsa-private`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** key-type. Default: `rsa-private`. */
     ::std::optional<::std::string> key_type() const { return text_("key-type"); }
-    /** last-update-time. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
-    /** mode. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
+    /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** revision. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** revision. Default: `0`. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
-    /** serial-number. @throws bigip::not_loaded_error If the load did not read it. */
+    /** serial-number. */
     ::std::optional<::std::string> serial_number() const { return text_("serial-number"); }
-    /** size. @throws bigip::not_loaded_error If the load did not read it. */
+    /** size. */
     ::std::optional<::std::int64_t> size() const { return integer_("size"); }
-    /** source-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** source-path. */
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
-    /** subject. @throws bigip::not_loaded_error If the load did not read it. */
+    /** subject. */
     ::std::optional<::std::string> subject() const { return text_("subject"); }
-    /** subject-alternative-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** subject-alternative-name. */
     ::std::optional<::std::string> subject_alternative_name() const { return text_("subject-alternative-name"); }
-    /** system-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** system-path. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
-    /** updated-by. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
-    /** version. @throws bigip::not_loaded_error If the load did not read it. */
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
+    /** version. */
     ::std::optional<::std::int64_t> version() const { return integer_("version"); }
 };
 
@@ -162,140 +182,226 @@ class Cert : public ::bigip::model::Object {
  *
  * Kind `cm/config-sync`. Access: refer.
  */
-class ConfigSync : public ::bigip::model::Object {
+class ConfigSync : public ::bigip::model::Typed<ConfigSync> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/config-sync";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit ConfigSync(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "ConfigSync") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    ConfigSync(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<ConfigSync>(::std::move(view), observation) {}
 };
+
+/** The words of `chassis-type` of `cm/device`. A field gives them as a bigip::model::Word. */
+enum class DeviceChassisType {
+    individual,  /**< `individual` */
+    viprion,     /**< `viprion` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(DeviceChassisType) noexcept {
+    return {{"individual", "viprion"}};
+}
+
+/** The words of `failover-state` of `cm/device`. A field gives them as a bigip::model::Word. */
+enum class DeviceFailoverState {
+    active,      /**< `active` */
+    standby,     /**< `standby` */
+    unknown,     /**< `unknown` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(DeviceFailoverState) noexcept {
+    return {{"active", "standby", "unknown"}};
+}
+
+/** The words of `self-device` of `cm/device`. A field gives them as a bigip::model::Word. */
+enum class DeviceSelfDevice {
+    true_,       /**< `true` */
+    false_,      /**< `false` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(DeviceSelfDevice) noexcept { return {{"true", "false"}}; }
+
+/** The words of `mgmt-unicast-mode` of `cm/device`. A field gives them as a bigip::model::Word. */
+enum class DeviceMgmtUnicastMode {
+    both,        /**< `both` */
+    ipv4,        /**< `ipv4` */
+    ipv6,        /**< `ipv6` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(DeviceMgmtUnicastMode) noexcept {
+    return {{"both", "ipv4", "ipv6"}};
+}
 
 /**
  * cm/device.
  *
  * Kind `cm/device`. Access: read.
  */
-class DeviceObject : public ::bigip::model::Object {
+class DeviceObject : public ::bigip::model::Typed<DeviceObject> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/device";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DeviceObject(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "DeviceObject") {}
-    /** active-modules. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> active_modules() const { return text_("active-modules"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** base-mac. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DeviceObject(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DeviceObject>(::std::move(view), observation) {}
+    /** active-modules. */
+    ::std::optional<::std::vector<::std::string>> active_modules() const {
+        return list_<::std::string>("active-modules");
+    }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** base-mac. */
     ::std::optional<::std::string> base_mac() const { return text_("base-mac"); }
-    /** build. @throws bigip::not_loaded_error If the load did not read it. */
+    /** build. */
     ::std::optional<::std::string> build() const { return text_("build"); }
-    /** cert. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> cert() const { return text_("cert"); }
-    /** chassis-id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** cert. */
+    ::bigip::model::Link<::bigip::model::cm::Cert> cert() const { return link_<::bigip::model::cm::Cert>("cert"); }
+    /** chassis-id. */
     ::std::optional<::std::string> chassis_id() const { return text_("chassis-id"); }
-    /** chassis-type. Default: `individual`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> chassis_type() const { return text_("chassis-type"); }
-    /** comment. @throws bigip::not_loaded_error If the load did not read it. */
+    /** chassis-type. Default: `individual`. */
+    ::std::optional<::bigip::model::Word<DeviceChassisType>> chassis_type() const {
+        return word_<DeviceChassisType>("chassis-type");
+    }
+    /** comment. */
     ::std::optional<::std::string> comment() const { return text_("comment"); }
-    /** configsync-ip. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> configsync_ip() const { return text_("configsync-ip"); }
-    /** contact. @throws bigip::not_loaded_error If the load did not read it. */
+    /** configsync-ip. */
+    ::std::optional<::bigip::Address> configsync_ip() const { return address_("configsync-ip"); }
+    /** contact. */
     ::std::optional<::std::string> contact() const { return text_("contact"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** edition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** edition. */
     ::std::optional<::std::string> edition() const { return text_("edition"); }
-    /** failover-state. Default: `unknown`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> failover_state() const { return text_("failover-state"); }
-    /** ha-capacity. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** failover-state. Default: `unknown`. */
+    ::std::optional<::bigip::model::Word<DeviceFailoverState>> failover_state() const {
+        return word_<DeviceFailoverState>("failover-state");
+    }
+    /** ha-capacity. Default: `0`. */
     ::std::optional<::std::int64_t> ha_capacity() const { return integer_("ha-capacity"); }
-    /** hostname. @throws bigip::not_loaded_error If the load did not read it. */
+    /** hostname. */
     ::std::optional<::std::string> hostname() const { return text_("hostname"); }
-    /** inactive-modules. @throws bigip::not_loaded_error If the load did not read it. */
+    /** inactive-modules. */
     ::std::optional<::std::string> inactive_modules() const { return text_("inactive-modules"); }
-    /** key. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> key_value() const { return text_("key"); }
-    /** location. @throws bigip::not_loaded_error If the load did not read it. */
+    /** key. */
+    ::bigip::model::Link<::bigip::model::cm::KeyObject> key() const {
+        return link_<::bigip::model::cm::KeyObject>("key");
+    }
+    /** location. */
     ::std::optional<::std::string> location() const { return text_("location"); }
-    /** management-ip. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> management_ip() const { return text_("management-ip"); }
-    /** marketing-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** management-ip. */
+    ::std::optional<::bigip::Address> management_ip() const { return address_("management-ip"); }
+    /** marketing-name. */
     ::std::optional<::std::string> marketing_name() const { return text_("marketing-name"); }
-    /** mirror-ip. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> mirror_ip() const { return text_("mirror-ip"); }
-    /** mirror-secondary-ip. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> mirror_secondary_ip() const { return text_("mirror-secondary-ip"); }
-    /** multicast-interface. @throws bigip::not_loaded_error If the load did not read it. */
+    /** mirror-ip. */
+    ::std::optional<::bigip::Address> mirror_ip() const { return address_("mirror-ip"); }
+    /** mirror-secondary-ip. */
+    ::std::optional<::bigip::Address> mirror_secondary_ip() const { return address_("mirror-secondary-ip"); }
+    /** multicast-interface. */
     ::std::optional<::std::string> multicast_interface() const { return text_("multicast-interface"); }
-    /** multicast-ip. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> multicast_ip() const { return text_("multicast-ip"); }
-    /** multicast-port. @throws bigip::not_loaded_error If the load did not read it. */
+    /** multicast-ip. */
+    ::std::optional<::bigip::Address> multicast_ip() const { return address_("multicast-ip"); }
+    /** multicast-port. */
     ::std::optional<::std::int64_t> multicast_port() const { return integer_("multicast-port"); }
-    /** optional-modules. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> optional_modules() const { return text_("optional-modules"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** platform-id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** optional-modules. */
+    ::std::optional<::std::vector<::std::string>> optional_modules() const {
+        return list_<::std::string>("optional-modules");
+    }
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** platform-id. */
     ::std::optional<::std::string> platform_id() const { return text_("platform-id"); }
-    /** product. @throws bigip::not_loaded_error If the load did not read it. */
+    /** product. */
     ::std::optional<::std::string> product() const { return text_("product"); }
-    /** self-device. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> self_device() const { return text_("self-device"); }
-    /** time-limited-modules. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> time_limited_modules() const { return text_("time-limited-modules"); }
-    /** time-zone. @throws bigip::not_loaded_error If the load did not read it. */
+    /** self-device. Default: `false`. */
+    ::std::optional<::bigip::model::Word<DeviceSelfDevice>> self_device() const {
+        return word_<DeviceSelfDevice>("self-device");
+    }
+    /** time-limited-modules. */
+    ::std::optional<::std::vector<::std::string>> time_limited_modules() const {
+        return list_<::std::string>("time-limited-modules");
+    }
+    /** time-zone. */
     ::std::optional<::std::string> time_zone() const { return text_("time-zone"); }
-    /** unicast-address. @throws bigip::not_loaded_error If the load did not read it. */
+    /** unicast-address. */
     ::std::optional<::std::string> unicast_address() const { return text_("unicast-address"); }
-    /** version. @throws bigip::not_loaded_error If the load did not read it. */
+    /** version. */
     ::std::optional<::std::string> version() const { return text_("version"); }
+    /** alternate-ip. */
+    ::std::optional<::std::string> alternate_ip() const { return text_("alternate-ip"); }
+    /** mgmt-unicast-mode. Default: `both`. */
+    ::std::optional<::bigip::model::Word<DeviceMgmtUnicastMode>> mgmt_unicast_mode() const {
+        return word_<DeviceMgmtUnicastMode>("mgmt-unicast-mode");
+    }
 };
+
+/** The words of `type` of `cm/device-group`. A field gives them as a bigip::model::Word. */
+enum class DeviceGroupType {
+    sync_only,     /**< `sync-only` */
+    sync_failover, /**< `sync-failover` */
+    unrecognised   /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(DeviceGroupType) noexcept {
+    return {{"sync-only", "sync-failover"}};
+}
 
 /**
  * cm/device-group.
  *
  * Kind `cm/device-group`. Access: read.
  */
-class DeviceGroup : public ::bigip::model::Object {
+class DeviceGroup : public ::bigip::model::Typed<DeviceGroup> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/device-group";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DeviceGroup(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "DeviceGroup") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** asm-sync. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> asm_sync() const { return text_("asm-sync"); }
-    /** auto-sync. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> auto_sync() const { return text_("auto-sync"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DeviceGroup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DeviceGroup>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** asm-sync. Default: `disabled`. */
+    ::std::optional<bool> asm_sync() const { return flag_("asm-sync"); }
+    /** auto-sync. Default: `disabled`. */
+    ::std::optional<bool> auto_sync() const { return flag_("auto-sync"); }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** full-load-on-sync. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> full_load_on_sync() const { return text_("full-load-on-sync"); }
-    /** hidden. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** full-load-on-sync. Default: `false`. */
+    ::std::optional<bool> full_load_on_sync() const { return flag_("full-load-on-sync"); }
+    /** hidden. Default: `false`. */
     ::std::optional<::std::string> hidden() const { return text_("hidden"); }
-    /** incremental-config-sync-size-max. Default: `1024`. @throws bigip::not_loaded_error If the load did not read it.
-     */
+    /** incremental-config-sync-size-max. Default: `1024`. */
     ::std::optional<::std::int64_t> incremental_config_sync_size_max() const {
         return integer_("incremental-config-sync-size-max");
     }
-    /** network-failover. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> network_failover() const { return text_("network-failover"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** save-on-auto-sync. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> save_on_auto_sync() const { return text_("save-on-auto-sync"); }
-    /** type. Default: `sync-only`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> type() const { return text_("type"); }
-    /** devices. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> devices() const { return text_("devices"); }
+    /** network-failover. Default: `enabled`. */
+    ::std::optional<bool> network_failover() const { return flag_("network-failover"); }
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** save-on-auto-sync. Default: `false`. */
+    ::std::optional<bool> save_on_auto_sync() const { return flag_("save-on-auto-sync"); }
+    /** type. Default: `sync-only`. */
+    ::std::optional<::bigip::model::Word<DeviceGroupType>> type() const { return word_<DeviceGroupType>("type"); }
+    /** devices. */
+    ::bigip::model::Parts<::bigip::model::cm::DeviceGroupDevice> devices() const {
+        return parts_<::bigip::model::cm::DeviceGroupDevice>("devices", "cm/device-group/devices");
+    }
 };
 
 /**
@@ -303,16 +409,16 @@ class DeviceGroup : public ::bigip::model::Object {
  *
  * Kind `cm/device-group/devices`. Access: read.
  */
-class DeviceGroupDevices : public ::bigip::model::Object {
+class DeviceGroupDevice : public ::bigip::model::Typed<DeviceGroupDevice> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/device-group/devices";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit DeviceGroupDevices(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "DeviceGroupDevices") {}
-    /** set-sync-leader. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    DeviceGroupDevice(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<DeviceGroupDevice>(::std::move(view), observation) {}
+    /** set-sync-leader. Default: `false`. */
     ::std::optional<bool> set_sync_leader() const { return flag_("set-sync-leader"); }
 };
 
@@ -321,66 +427,101 @@ class DeviceGroupDevices : public ::bigip::model::Object {
  *
  * Kind `cm/failover-status`. Access: refer.
  */
-class FailoverStatus : public ::bigip::model::Object {
+class FailoverStatus : public ::bigip::model::Typed<FailoverStatus> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/failover-status";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit FailoverStatus(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "FailoverStatus") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    FailoverStatus(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<FailoverStatus>(::std::move(view), observation) {}
 };
+
+/** The words of `key-type` of `cm/key`. A field gives them as a bigip::model::Word. */
+enum class KeyKeyType {
+    rsa_private, /**< `rsa-private` */
+    dsa_private, /**< `dsa-private` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(KeyKeyType) noexcept {
+    return {{"rsa-private", "dsa-private"}};
+}
+
+/** The words of `security-type` of `cm/key`. A field gives them as a bigip::model::Word. */
+enum class KeySecurityType {
+    normal,      /**< `normal` */
+    fips,        /**< `fips` */
+    password,    /**< `password` */
+    nethsm,      /**< `nethsm` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(KeySecurityType) noexcept {
+    return {{"normal", "fips", "password", "nethsm"}};
+}
 
 /**
  * cm/key.
  *
  * Kind `cm/key`. Access: read.
  */
-class KeyObject : public ::bigip::model::Object {
+class KeyObject : public ::bigip::model::Typed<KeyObject> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/key";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit KeyObject(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "KeyObject") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** cache-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    KeyObject(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<KeyObject>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** cache-path. */
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
-    /** certificate-text. @throws bigip::not_loaded_error If the load did not read it. */
+    /** certificate-text. */
     ::std::optional<::std::string> certificate_text() const { return text_("certificate-text"); }
-    /** checksum. @throws bigip::not_loaded_error If the load did not read it. */
+    /** checksum. */
     ::std::optional<::std::string> checksum() const { return text_("checksum"); }
-    /** create-time. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> create_time() const { return text_("create-time"); }
-    /** created-by. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> created_by() const { return text_("created-by"); }
-    /** is-dynamic. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** create-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> create_time() const { return time_("create-time"); }
+    /** created-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> created_by() const {
+        return link_<::bigip::model::auth::User>("created-by");
+    }
+    /** is-dynamic. Default: `false`. */
     ::std::optional<::std::string> is_dynamic() const { return text_("is-dynamic"); }
-    /** key-size. @throws bigip::not_loaded_error If the load did not read it. */
+    /** key-size. */
     ::std::optional<::std::int64_t> key_size() const { return integer_("key-size"); }
-    /** key-type. Default: `rsa-private`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> key_type() const { return text_("key-type"); }
-    /** last-update-time. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> last_update_time() const { return text_("last-update-time"); }
-    /** mode. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** key-type. Default: `rsa-private`. */
+    ::std::optional<::bigip::model::Word<KeyKeyType>> key_type() const { return word_<KeyKeyType>("key-type"); }
+    /** last-update-time. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> last_update_time() const { return time_("last-update-time"); }
+    /** mode. Default: `0`. */
     ::std::optional<::std::int64_t> mode() const { return integer_("mode"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** revision. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** revision. Default: `0`. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
-    /** security-type. Default: `normal`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> security_type() const { return text_("security-type"); }
-    /** size. @throws bigip::not_loaded_error If the load did not read it. */
+    /** security-type. Default: `normal`. */
+    ::std::optional<::bigip::model::Word<KeySecurityType>> security_type() const {
+        return word_<KeySecurityType>("security-type");
+    }
+    /** size. */
     ::std::optional<::std::int64_t> size() const { return integer_("size"); }
-    /** source-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** source-path. */
     ::std::optional<::std::string> source_path() const { return text_("source-path"); }
-    /** system-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** system-path. */
     ::std::optional<::std::string> system_path() const { return text_("system-path"); }
-    /** updated-by. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> updated_by() const { return text_("updated-by"); }
+    /** updated-by. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
+        return link_<::bigip::model::auth::User>("updated-by");
+    }
 };
 
 /**
@@ -388,20 +529,20 @@ class KeyObject : public ::bigip::model::Object {
  *
  * Kind `cm/remove-from-trust`. Access: read.
  */
-class RemoveFromTrust : public ::bigip::model::Object {
+class RemoveFromTrust : public ::bigip::model::Typed<RemoveFromTrust> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/remove-from-trust";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit RemoveFromTrust(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "RemoveFromTrust") {}
-    /** ca-device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    RemoveFromTrust(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<RemoveFromTrust>(::std::move(view), observation) {}
+    /** ca-device. */
     ::std::optional<bool> ca_device() const { return flag_("ca-device"); }
-    /** device-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** device-name. */
     ::std::optional<::std::string> device_name() const { return text_("device-name"); }
-    /** non-ca-device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** non-ca-device. */
     ::std::optional<bool> non_ca_device() const { return flag_("non-ca-device"); }
 };
 
@@ -410,15 +551,15 @@ class RemoveFromTrust : public ::bigip::model::Object {
  *
  * Kind `cm/sha1-fingerprint`. Access: refer.
  */
-class Sha1Fingerprint : public ::bigip::model::Object {
+class Sha1Fingerprint : public ::bigip::model::Typed<Sha1Fingerprint> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/sha1-fingerprint";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Sha1Fingerprint(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "Sha1Fingerprint") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Sha1Fingerprint(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Sha1Fingerprint>(::std::move(view), observation) {}
 };
 
 /**
@@ -426,15 +567,15 @@ class Sha1Fingerprint : public ::bigip::model::Object {
  *
  * Kind `cm/sniff-updates`. Access: refer.
  */
-class SniffUpdates : public ::bigip::model::Object {
+class SniffUpdates : public ::bigip::model::Typed<SniffUpdates> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/sniff-updates";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SniffUpdates(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "SniffUpdates") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SniffUpdates(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SniffUpdates>(::std::move(view), observation) {}
 };
 
 /**
@@ -442,109 +583,191 @@ class SniffUpdates : public ::bigip::model::Object {
  *
  * Kind `cm/sync-status`. Access: refer.
  */
-class SyncStatus : public ::bigip::model::Object {
+class SyncStatus : public ::bigip::model::Typed<SyncStatus> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/sync-status";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit SyncStatus(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "SyncStatus") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    SyncStatus(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<SyncStatus>(::std::move(view), observation) {}
 };
+
+/** The words of `auto-failback-enabled` of `cm/traffic-group`. A field gives them as a bigip::model::Word. */
+enum class TrafficGroupAutoFailbackEnabled {
+    enabled,     /**< `enabled` */
+    disabled,    /**< `disabled` */
+    false_,      /**< `false` */
+    true_,       /**< `true` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(TrafficGroupAutoFailbackEnabled) noexcept {
+    return {{"enabled", "disabled", "false", "true"}};
+}
+
+/** The words of `failover-method` of `cm/traffic-group`. A field gives them as a bigip::model::Word. */
+enum class TrafficGroupFailoverMethod {
+    ha_score,    /**< `ha-score` */
+    ha_order,    /**< `ha-order` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(TrafficGroupFailoverMethod) noexcept {
+    return {{"ha-score", "ha-order"}};
+}
+
+/** The words of `is-floating` of `cm/traffic-group`. A field gives them as a bigip::model::Word. */
+enum class TrafficGroupIsFloating {
+    false_,      /**< `false` */
+    true_,       /**< `true` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(TrafficGroupIsFloating) noexcept {
+    return {{"false", "true"}};
+}
 
 /**
  * cm/traffic-group.
  *
  * Kind `cm/traffic-group`. Access: read.
  */
-class TrafficGroup : public ::bigip::model::Object {
+class TrafficGroup : public ::bigip::model::Typed<TrafficGroup> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/traffic-group";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TrafficGroup(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TrafficGroup") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** auto-failback-enabled. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> auto_failback_enabled() const { return text_("auto-failback-enabled"); }
-    /** auto-failback-time. Default: `60`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TrafficGroup(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TrafficGroup>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** auto-failback-enabled. */
+    ::std::optional<::bigip::model::Word<TrafficGroupAutoFailbackEnabled>> auto_failback_enabled() const {
+        return word_<TrafficGroupAutoFailbackEnabled>("auto-failback-enabled");
+    }
+    /** auto-failback-time. Default: `60`. */
     ::std::optional<::std::int64_t> auto_failback_time() const { return integer_("auto-failback-time"); }
-    /** default-device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** default-device. */
     ::std::optional<::std::string> default_device() const { return text_("default-device"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** failover-method. Default: `ha-order`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> failover_method() const { return text_("failover-method"); }
-    /** ha-group. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ha_group() const { return text_("ha-group"); }
-    /** ha-load-factor. Default: `1`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** failover-method. Default: `ha-order`. */
+    ::std::optional<::bigip::model::Word<TrafficGroupFailoverMethod>> failover_method() const {
+        return word_<TrafficGroupFailoverMethod>("failover-method");
+    }
+    /** ha-group. */
+    ::bigip::model::Link<::bigip::model::sys::HaGroup> ha_group() const {
+        return link_<::bigip::model::sys::HaGroup>("ha-group");
+    }
+    /** ha-load-factor. Default: `1`. */
     ::std::optional<::std::int64_t> ha_load_factor() const { return integer_("ha-load-factor"); }
-    /** is-floating. Default: `true`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> is_floating() const { return text_("is-floating"); }
-    /** mac. @throws bigip::not_loaded_error If the load did not read it. */
+    /** is-floating. Default: `true`. */
+    ::std::optional<::bigip::model::Word<TrafficGroupIsFloating>> is_floating() const {
+        return word_<TrafficGroupIsFloating>("is-floating");
+    }
+    /** mac. */
     ::std::optional<::std::string> mac() const { return text_("mac"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** unit-id. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** unit-id. */
     ::std::optional<::std::int64_t> unit_id() const { return integer_("unit-id"); }
-    /** ha-order. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::vector<::std::string>> ha_order() const { return links_("ha-order"); }
+    /** ha-order. */
+    ::bigip::model::Links<::bigip::model::cm::DeviceObject> ha_order() const {
+        return links_<::bigip::model::cm::DeviceObject>("ha-order");
+    }
 };
+
+/** The words of `status` of `cm/trust-domain`. A field gives them as a bigip::model::Word. */
+enum class TrustDomainStatus {
+    initialized, /**< `initialized` */
+    not_set,     /**< `not-set` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(TrustDomainStatus) noexcept {
+    return {{"initialized", "not-set"}};
+}
 
 /**
  * cm/trust-domain.
  *
  * Kind `cm/trust-domain`. Access: read.
  */
-class TrustDomain : public ::bigip::model::Object {
+class TrustDomain : public ::bigip::model::Typed<TrustDomain> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/trust-domain";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TrustDomain(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "TrustDomain") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** ca-cert. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ca_cert() const { return text_("ca-cert"); }
-    /** ca-cert-bundle. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ca_cert_bundle() const { return text_("ca-cert-bundle"); }
-    /** ca-devices. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ca_devices() const { return text_("ca-devices"); }
-    /** ca-key. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ca_key() const { return text_("ca-key"); }
-    /** devices. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TrustDomain(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TrustDomain>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** ca-cert. */
+    ::bigip::model::Link<::bigip::model::cm::Cert> ca_cert() const {
+        return link_<::bigip::model::cm::Cert>("ca-cert");
+    }
+    /** ca-cert-bundle. */
+    ::bigip::model::Link<::bigip::model::cm::Cert> ca_cert_bundle() const {
+        return link_<::bigip::model::cm::Cert>("ca-cert-bundle");
+    }
+    /** ca-devices. */
+    ::bigip::model::Links<::bigip::model::cm::DeviceObject> ca_devices() const {
+        return links_<::bigip::model::cm::DeviceObject>("ca-devices");
+    }
+    /** ca-key. */
+    ::bigip::model::Link<::bigip::model::cm::KeyObject> ca_key() const {
+        return link_<::bigip::model::cm::KeyObject>("ca-key");
+    }
+    /** devices. */
     ::std::optional<::std::string> devices() const { return text_("devices"); }
-    /** guid. @throws bigip::not_loaded_error If the load did not read it. */
+    /** guid. */
     ::std::optional<::std::string> guid() const { return text_("guid"); }
-    /** md5-fingerprint. @throws bigip::not_loaded_error If the load did not read it. */
+    /** md5-fingerprint. */
     ::std::optional<::std::string> md5_fingerprint() const { return text_("md5-fingerprint"); }
-    /** tm-name. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-name. */
     ::std::optional<::std::string> tm_name() const { return text_("tm-name"); }
-    /** non-ca-devices. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> non_ca_devices() const { return text_("non-ca-devices"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** password. @throws bigip::not_loaded_error If the load did not read it. */
+    /** non-ca-devices. */
+    ::bigip::model::Links<::bigip::model::cm::DeviceObject> non_ca_devices() const {
+        return links_<::bigip::model::cm::DeviceObject>("non-ca-devices");
+    }
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** password. */
     ::std::optional<::std::string> password() const { return text_("password"); }
-    /** remove-device. @throws bigip::not_loaded_error If the load did not read it. */
+    /** remove-device. */
     ::std::optional<::std::string> remove_device() const { return text_("remove-device"); }
-    /** serial. @throws bigip::not_loaded_error If the load did not read it. */
+    /** serial. */
     ::std::optional<::std::string> serial() const { return text_("serial"); }
-    /** sha1-fingerprint. @throws bigip::not_loaded_error If the load did not read it. */
+    /** sha1-fingerprint. */
     ::std::optional<::std::string> sha1_fingerprint() const { return text_("sha1-fingerprint"); }
-    /** signature. @throws bigip::not_loaded_error If the load did not read it. */
+    /** signature. */
     ::std::optional<::std::string> signature() const { return text_("signature"); }
-    /** status. Default: `not-set`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> status() const { return text_("status"); }
-    /** trust-group. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> trust_group() const { return text_("trust-group"); }
-    /** username. @throws bigip::not_loaded_error If the load did not read it. */
+    /** status. Default: `not-set`. */
+    ::std::optional<::bigip::model::Word<TrustDomainStatus>> status() const {
+        return word_<TrustDomainStatus>("status");
+    }
+    /** trust-group. */
+    ::bigip::model::Link<::bigip::model::cm::DeviceGroup> trust_group() const {
+        return link_<::bigip::model::cm::DeviceGroup>("trust-group");
+    }
+    /** username. */
     ::std::optional<::std::string> username() const { return text_("username"); }
+    /** delete. */
+    ::std::optional<::std::vector<::std::string>> delete_() const { return list_<::std::string>("delete"); }
 };
 
 /**
@@ -552,15 +775,15 @@ class TrustDomain : public ::bigip::model::Object {
  *
  * Kind `cm/watch-devicegroup-device`. Access: refer.
  */
-class WatchDevicegroupDevice : public ::bigip::model::Object {
+class WatchDevicegroupDevice : public ::bigip::model::Typed<WatchDevicegroupDevice> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/watch-devicegroup-device";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit WatchDevicegroupDevice(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "WatchDevicegroupDevice") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WatchDevicegroupDevice(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WatchDevicegroupDevice>(::std::move(view), observation) {}
 };
 
 /**
@@ -568,15 +791,15 @@ class WatchDevicegroupDevice : public ::bigip::model::Object {
  *
  * Kind `cm/watch-sys-device`. Access: refer.
  */
-class WatchSysDevice : public ::bigip::model::Object {
+class WatchSysDevice : public ::bigip::model::Typed<WatchSysDevice> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/watch-sys-device";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit WatchSysDevice(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "WatchSysDevice") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WatchSysDevice(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WatchSysDevice>(::std::move(view), observation) {}
 };
 
 /**
@@ -584,15 +807,15 @@ class WatchSysDevice : public ::bigip::model::Object {
  *
  * Kind `cm/watch-trafficgroup-device`. Access: refer.
  */
-class WatchTrafficgroupDevice : public ::bigip::model::Object {
+class WatchTrafficgroupDevice : public ::bigip::model::Typed<WatchTrafficgroupDevice> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cm/watch-trafficgroup-device";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit WatchTrafficgroupDevice(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "WatchTrafficgroupDevice") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    WatchTrafficgroupDevice(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<WatchTrafficgroupDevice>(::std::move(view), observation) {}
 };
 
 } // namespace bigip::model::cm

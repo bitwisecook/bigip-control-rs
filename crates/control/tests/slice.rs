@@ -4,6 +4,11 @@
 //! The vertical slice: the sync and async forms, an estate stage and
 //! a revert, over the fixture device.
 
+#![expect(
+    clippy::disallowed_methods,
+    reason = "a test runs on a host with a clock and threads"
+)]
+
 use std::future::Future;
 use std::sync::Arc;
 use std::task::{Context, Poll, Wake, Waker};

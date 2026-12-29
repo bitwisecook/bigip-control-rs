@@ -8,9 +8,10 @@ package io.github.bitwisecook.bigip.model.gtm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +20,8 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>gtm/global-settings/load-balancing</code>. Access: read.
  */
-public final class GlobalSettingsLoadBalancing extends TypedObject {
+public final class GlobalSettingsLoadBalancing extends TypedObject
+        implements Named<GlobalSettingsLoadBalancing> {
     /** The kind. */
     public static final String KIND = "gtm/global-settings/load-balancing";
 
@@ -27,50 +29,44 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public GlobalSettingsLoadBalancing(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, GlobalSettingsLoadBalancing> allIn(View view) {
-        return all(view, KIND, GlobalSettingsLoadBalancing::new);
+    public GlobalSettingsLoadBalancing(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * failure-rcode. Default: <code>noerror</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> failureRcode() {
-        return readText("failure-rcode");
+    public Optional<FailureRcode> failureRcode() {
+        return readWord("failure-rcode", FailureRcode.values());
     }
 
     /**
      * failure-rcode-response. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> failureRcodeResponse() {
-        return readText("failure-rcode-response");
+    public Optional<Boolean> failureRcodeResponse() {
+        return readFlag("failure-rcode-response");
     }
 
     /**
      * failure-rcode-ttl. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong failureRcodeTtl() {
         return readInteger("failure-rcode-ttl");
@@ -79,18 +75,20 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
     /**
      * ignore-path-ttl. Default: <code>no</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> ignorePathTtl() {
-        return readText("ignore-path-ttl");
+    public Optional<Boolean> ignorePathTtl() {
+        return readFlag("ignore-path-ttl");
     }
 
     /**
      * qos-factor-bps. Default: <code>1000000</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong qosFactorBps() {
         return readInteger("qos-factor-bps");
@@ -99,8 +97,9 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
     /**
      * qos-factor-hit-ratio. Default: <code>10000</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong qosFactorHitRatio() {
         return readInteger("qos-factor-hit-ratio");
@@ -109,8 +108,9 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
     /**
      * qos-factor-hops. Default: <code>25</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong qosFactorHops() {
         return readInteger("qos-factor-hops");
@@ -119,8 +119,9 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
     /**
      * qos-factor-link-capacity. Default: <code>1</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong qosFactorLinkCapacity() {
         return readInteger("qos-factor-link-capacity");
@@ -129,8 +130,9 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
     /**
      * qos-factor-packet-rate. Default: <code>10000</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong qosFactorPacketRate() {
         return readInteger("qos-factor-packet-rate");
@@ -139,8 +141,9 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
     /**
      * qos-factor-rtt. Default: <code>10000</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong qosFactorRtt() {
         return readInteger("qos-factor-rtt");
@@ -149,8 +152,9 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
     /**
      * qos-factor-topology. Default: <code>10</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong qosFactorTopology() {
         return readInteger("qos-factor-topology");
@@ -159,8 +163,9 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
     /**
      * qos-factor-vs-capacity. Default: <code>1</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong qosFactorVsCapacity() {
         return readInteger("qos-factor-vs-capacity");
@@ -169,8 +174,9 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
     /**
      * qos-factor-vs-score. Default: <code>1</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong qosFactorVsScore() {
         return readInteger("qos-factor-vs-score");
@@ -179,18 +185,20 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
     /**
      * respect-fallback-dependency. Default: <code>no</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> respectFallbackDependency() {
-        return readText("respect-fallback-dependency");
+    public Optional<Boolean> respectFallbackDependency() {
+        return readFlag("respect-fallback-dependency");
     }
 
     /**
      * topology-allow-zero-scores. Default: <code>yes</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> topologyAllowZeroScores() {
         return readText("topology-allow-zero-scores");
@@ -199,20 +207,62 @@ public final class GlobalSettingsLoadBalancing extends TypedObject {
     /**
      * topology-longest-match. Default: <code>yes</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> topologyLongestMatch() {
-        return readText("topology-longest-match");
+    public Optional<Boolean> topologyLongestMatch() {
+        return readFlag("topology-longest-match");
     }
 
     /**
      * verify-vs-availability. Default: <code>yes</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> verifyVsAvailability() {
-        return readText("verify-vs-availability");
+    public Optional<Boolean> verifyVsAvailability() {
+        return readFlag("verify-vs-availability");
+    }
+
+    /**
+     * topology-prefer-edns0-client-subnet.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> topologyPreferEdns0ClientSubnet() {
+        return readFlag("topology-prefer-edns0-client-subnet");
+    }
+
+    /** The words of <code>failure-rcode</code>. */
+    public enum FailureRcode implements Word {
+        /** <code>noerror</code>. */
+        NOERROR("noerror"),
+        /** <code>formerr</code>. */
+        FORMERR("formerr"),
+        /** <code>servfail</code>. */
+        SERVFAIL("servfail"),
+        /** <code>nxdomain</code>. */
+        NXDOMAIN("nxdomain"),
+        /** <code>notimpl</code>. */
+        NOTIMPL("notimpl"),
+        /** <code>refused</code>. */
+        REFUSED("refused"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        FailureRcode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

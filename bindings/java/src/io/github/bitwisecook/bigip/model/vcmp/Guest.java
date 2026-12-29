@@ -8,10 +8,14 @@ package io.github.bitwisecook.bigip.model.vcmp;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Links;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -20,7 +24,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>vcmp/guest</code>. Access: read.
  */
-public final class Guest extends TypedObject {
+public final class Guest extends TypedObject implements Named<Guest> {
     /** The kind. */
     public static final String KIND = "vcmp/guest";
 
@@ -28,30 +32,22 @@ public final class Guest extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Guest(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, Guest> allIn(View view) {
-        return all(view, KIND, Guest::new);
+    public Guest(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * allowed-slots.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong allowedSlots() {
         return readInteger("allowed-slots");
@@ -60,18 +56,33 @@ public final class Guest extends TypedObject {
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * assigned-slots.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong assignedSlots() {
         return readInteger("assigned-slots");
@@ -80,8 +91,9 @@ public final class Guest extends TypedObject {
     /**
      * boot-priority. Default: <code>65535</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong bootPriority() {
         return readInteger("boot-priority");
@@ -90,8 +102,9 @@ public final class Guest extends TypedObject {
     /**
      * cores-per-slot. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong coresPerSlot() {
         return readInteger("cores-per-slot");
@@ -100,8 +113,9 @@ public final class Guest extends TypedObject {
     /**
      * hostname.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> hostname() {
         return readText("hostname");
@@ -110,8 +124,9 @@ public final class Guest extends TypedObject {
     /**
      * initial-hotfix.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> initialHotfix() {
         return readText("initial-hotfix");
@@ -120,8 +135,9 @@ public final class Guest extends TypedObject {
     /**
      * initial-image.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> initialImage() {
         return readText("initial-image");
@@ -130,38 +146,42 @@ public final class Guest extends TypedObject {
     /**
      * management-gw.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> managementGw() {
-        return readText("management-gw");
+    public Optional<Address> managementGw() {
+        return readAddress("management-gw");
     }
 
     /**
      * management-ip.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> managementIp() {
-        return readText("management-ip");
+    public Optional<ManagementIp> managementIp() {
+        return readWord("management-ip", ManagementIp.values());
     }
 
     /**
      * management-network. Default: <code>bridged</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> managementNetwork() {
-        return readText("management-network");
+    public Optional<ValueOrText<ManagementNetwork>> managementNetwork() {
+        return readOpenWord("management-network", ManagementNetwork.values());
     }
 
     /**
      * min-slots. Default: <code>1</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong minSlots() {
         return readInteger("min-slots");
@@ -170,8 +190,9 @@ public final class Guest extends TypedObject {
     /**
      * preferred-slots.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong preferredSlots() {
         return readInteger("preferred-slots");
@@ -180,8 +201,9 @@ public final class Guest extends TypedObject {
     /**
      * slots. Default: <code>1</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong slots() {
         return readInteger("slots");
@@ -190,8 +212,9 @@ public final class Guest extends TypedObject {
     /**
      * ssl-mode. Default: <code>shared</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> sslMode() {
         return readText("ssl-mode");
@@ -200,18 +223,20 @@ public final class Guest extends TypedObject {
     /**
      * state. Default: <code>configured</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> state() {
-        return readText("state");
+    public Optional<State> state() {
+        return readWord("state", State.values());
     }
 
     /**
      * sym-unit-key.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> symUnitKey() {
         return readText("sym-unit-key");
@@ -220,30 +245,120 @@ public final class Guest extends TypedObject {
     /**
      * traffic-profile.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> trafficProfile() {
-        return readText("traffic-profile");
+    public Optional<TrafficProfile> trafficProfile() {
+        return trafficProfileLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #trafficProfile}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<TrafficProfile>> trafficProfileLink() {
+        return readLink("traffic-profile", TrafficProfile.class);
     }
 
     /**
      * virtual-disk.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> virtualDisk() {
-        return readText("virtual-disk");
+    public Optional<VirtualDisk> virtualDisk() {
+        return virtualDiskLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #virtualDisk}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<VirtualDisk>> virtualDiskLink() {
+        return readLink("virtual-disk", VirtualDisk.class);
     }
 
     /**
      * vlans.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of each link, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<List<String>> vlans() {
-        return readNames("vlans");
+    public Links<io.github.bitwisecook.bigip.model.net.Vlan> vlans() {
+        return readLinks("vlans", null, io.github.bitwisecook.bigip.model.net.Vlan.class);
+    }
+
+    /** The words of <code>management-ip</code>. */
+    public enum ManagementIp implements Word {
+        /** <code>ip-address/netmask</code>. */
+        IP_ADDRESS_NETMASK("ip-address/netmask"),
+        /** <code>ip-address/prefixlen</code>. */
+        IP_ADDRESS_PREFIXLEN("ip-address/prefixlen"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ManagementIp(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>management-network</code>. */
+    public enum ManagementNetwork implements Word {
+        /** <code>bridged</code>. */
+        BRIDGED("bridged"),
+        /** <code>isolated</code>. */
+        ISOLATED("isolated"),
+        ;
+
+        private final String text;
+
+        ManagementNetwork(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>state</code>. */
+    public enum State implements Word {
+        /** <code>configured</code>. */
+        CONFIGURED("configured"),
+        /** <code>provisioned</code>. */
+        PROVISIONED("provisioned"),
+        /** <code>deployed</code>. */
+        DEPLOYED("deployed"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        State(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

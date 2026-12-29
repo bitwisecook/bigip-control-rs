@@ -10,7 +10,7 @@ use std::time::Duration;
 use base64::{Engine as _, engine::general_purpose::STANDARD};
 use bigip_adaptor::codec::tmsh::TmshCodec;
 use bigip_adaptor::port::{Outcome, Proof, Receipt, Recorder, Transactions, Unit};
-use bigip_control::blocking::{Adaptor, Device, Drivers, Providers};
+use bigip_control::blocking::{Adaptor, Device, Driver, Providers};
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{Call, Class, Delivery, Problem};
@@ -169,7 +169,7 @@ impl TmshCarrier for Fixture {
 
 fn device(fixture: &Arc<Fixture>) -> Device {
     let driver = TmshDriver::new(Connection::tmsh(fixture.clone()));
-    Adaptor::open([("edge", Drivers::from(driver))], Providers::in_memory())
+    Adaptor::open([("edge", Driver::from(driver))], Providers::in_memory())
         .unwrap()
         .device("edge")
         .unwrap()
@@ -652,7 +652,7 @@ fn a_connection_without_a_reboot_writer_previews_a_boot_and_cannot_send_it() {
         let driver = TmshDriver::new(Connection::tmsh(Arc::new(BootPreviewFixture::new(
             sync_mode,
         ))));
-        Adaptor::open([("edge", Drivers::from(driver))], Providers::in_memory())
+        Adaptor::open([("edge", Driver::from(driver))], Providers::in_memory())
             .unwrap()
             .device("edge")
             .unwrap()
@@ -788,7 +788,7 @@ fn boot_recovery_needs_the_same_writer_and_appliance_and_a_new_boot_instance() {
         let connect = |writer| Connection::tmsh(fixture.clone()).with_reboot_writer(writer);
         let driver = TmshDriver::new(connect("lab"));
         let adaptor =
-            Adaptor::open([("edge", Drivers::from(driver))], Providers::in_memory()).unwrap();
+            Adaptor::open([("edge", Driver::from(driver))], Providers::in_memory()).unwrap();
         let device = adaptor.device("edge").unwrap();
         let mut transaction = device.software_boot(&boot_request(action), case);
         let call = Call::new();
@@ -891,7 +891,7 @@ fn an_acknowledged_boot_waits_until_the_target_volume_answers() {
     });
     let connection = Connection::tmsh(fixture.clone()).with_reboot_writer("lab");
     let adaptor = Adaptor::open(
-        [("edge", Drivers::from(TmshDriver::new(connection.clone())))],
+        [("edge", Driver::from(TmshDriver::new(connection.clone())))],
         Providers::in_memory(),
     )
     .unwrap();

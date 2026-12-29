@@ -1,0 +1,65 @@
+{
+ "document": "declarative-api",
+ "version": "21.1.0",
+ "source": "https://techdocs.f5.com/en-us/bigip-21-1-0/big-ip-declarative-api/big-ip-declarative-api.html",
+ "license": "MIT",
+ "root": {
+  "type": "block",
+  "class": "Application"
+ },
+ "classes": {
+  "Application": {
+   "type": "block",
+   "properties": {
+    "name": {
+     "type": "text"
+    },
+    "partition": {
+     "type": "text",
+     "link": {
+      "by": [
+       "path"
+      ],
+      "kinds": [
+       "auth/partition"
+      ]
+     }
+    },
+    "resources": {
+     "type": "list",
+     "of": {
+      "type": "block",
+      "class": "Resource"
+     }
+    }
+   },
+   "required": [
+    "name",
+    "partition",
+    "resources"
+   ]
+  },
+  "Resource": {
+   "type": "block",
+   "properties": {
+    "kind": {
+     "type": "word",
+     "words": [
+      "tm:ltm:node",
+      "tm:ltm:pool",
+      "tm:ltm:profile:html",
+      "tm:ltm:virtual"
+     ]
+    },
+    "properties": {
+     "type": "block",
+     "native": "kind"
+    }
+   },
+   "required": [
+    "kind",
+    "properties"
+   ]
+  }
+ }
+}

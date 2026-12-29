@@ -1,0 +1,18 @@
+digraph python_native_https_udp_monitors {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    view [label="Device.load
+Read a scoped view from the SCF"];
+    https [label="MonitorHttps
+Saved request, response text and timing"];
+    tls [label="MonitorHttpsLinks.ssl_profile
+Named SSL profile reference"];
+    profile [label="ProfileServerSsl
+Followed profile and configured server name"];
+    udp [label="MonitorUdp
+Saved destination, datagram and timing"];
+    parent [label="MonitorUdpLinks.defaults_from
+Named defaults parent"];
+    view -> https -> tls -> profile;
+    view -> udp -> parent;
+}

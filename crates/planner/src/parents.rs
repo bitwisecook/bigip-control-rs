@@ -6,7 +6,7 @@
 
 use std::collections::BTreeMap;
 
-use bigip_call::secret::is_secret_field;
+use bigip_call::secret::is_secret;
 use bigip_object::{FieldState, Form, Kind, ObjectRef, Observation, Origin, Schema, Value};
 
 use crate::parts;
@@ -186,8 +186,12 @@ pub fn inherited(
         let value = text(state)?;
         // A source can leave out a field without a value.
         let own = child.fields.get(name).unwrap_or(&FieldState::Unset);
-        (is_own(name, state) && is_left_out(own) && text(own).as_ref() != Some(&value))
-            .then(|| (name.clone(), (!is_secret_field(name)).then_some(value)))
+        (is_own(name, state) && is_left_out(own) && text(own).as_ref() != Some(&value)).then(|| {
+            (
+                name.clone(),
+                (!is_secret(&kind.path(), name)).then_some(value),
+            )
+        })
     });
     fields.collect()
 }

@@ -8,9 +8,12 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +22,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>apm/policy/agent/aaa-rsa-aa</code>. Access: read.
  */
-public final class PolicyAgentAaaRsaAa extends TypedObject {
+public final class PolicyAgentAaaRsaAa extends TypedObject implements Named<PolicyAgentAaaRsaAa> {
     /** The kind. */
     public static final String KIND = "apm/policy/agent/aaa-rsa-aa";
 
@@ -27,80 +30,90 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyAgentAaaRsaAa(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PolicyAgentAaaRsaAa> allIn(View view) {
-        return all(view, KIND, PolicyAgentAaaRsaAa::new);
+    public PolicyAgentAaaRsaAa(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * answer-complexity-check. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> answerComplexityCheck() {
-        return readText("answer-complexity-check");
+    public Optional<Boolean> answerComplexityCheck() {
+        return readFlag("answer-complexity-check");
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * device-auth-option. Default: <code>nobind</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> deviceAuthOption() {
-        return readText("device-auth-option");
+    public Optional<ValueOrText<DeviceAuthOption>> deviceAuthOption() {
+        return readOpenWord("device-auth-option", DeviceAuthOption.values());
     }
 
     /**
      * device-auth-option-remember-me. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> deviceAuthOptionRememberMe() {
-        return readText("device-auth-option-remember-me");
+    public Optional<Boolean> deviceAuthOptionRememberMe() {
+        return readFlag("device-auth-option-remember-me");
     }
 
     /**
      * enroll-action. Default: <code>collect</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> enrollAction() {
-        return readText("enroll-action");
+    public Optional<ValueOrText<EnrollAction>> enrollAction() {
+        return readOpenWord("enroll-action", EnrollAction.values());
     }
 
     /**
      * enrollment-max-risk-score. Default: <code>1000</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong enrollmentMaxRiskScore() {
         return readInteger("enrollment-max-risk-score");
@@ -109,8 +122,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
     /**
      * max-logon-attempt. Default: <code>3</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong maxLogonAttempt() {
         return readInteger("max-logon-attempt");
@@ -119,48 +133,53 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
     /**
      * noresponse-challenge-action. Default: <code>deny</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> noresponseChallengeAction() {
-        return readText("noresponse-challenge-action");
+    public Optional<ValueOrText<NoresponseChallengeAction>> noresponseChallengeAction() {
+        return readOpenWord("noresponse-challenge-action", NoresponseChallengeAction.values());
     }
 
     /**
      * noresponse-enroll-action. Default: <code>allow</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> noresponseEnrollAction() {
-        return readText("noresponse-enroll-action");
+    public Optional<ValueOrText<NoresponseEnrollAction>> noresponseEnrollAction() {
+        return readOpenWord("noresponse-enroll-action", NoresponseEnrollAction.values());
     }
 
     /**
      * noresponse-logon-action. Default: <code>deny</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> noresponseLogonAction() {
-        return readText("noresponse-logon-action");
+    public Optional<ValueOrText<NoresponseLogonAction>> noresponseLogonAction() {
+        return readOpenWord("noresponse-logon-action", NoresponseLogonAction.values());
     }
 
     /**
      * out-of-band-phone. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> outOfBandPhone() {
-        return readText("out-of-band-phone");
+    public Optional<Boolean> outOfBandPhone() {
+        return readFlag("out-of-band-phone");
     }
 
     /**
      * out-of-band-phone-delay. Default: <code>5</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong outOfBandPhoneDelay() {
         return readInteger("out-of-band-phone-delay");
@@ -169,8 +188,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
     /**
      * out-of-band-phone-max-phone-num. Default: <code>2</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong outOfBandPhoneMaxPhoneNum() {
         return readInteger("out-of-band-phone-max-phone-num");
@@ -179,8 +199,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
     /**
      * out-of-band-phone-max-retries. Default: <code>60</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong outOfBandPhoneMaxRetries() {
         return readInteger("out-of-band-phone-max-retries");
@@ -189,8 +210,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
     /**
      * out-of-band-phone-min-phone-num. Default: <code>1</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong outOfBandPhoneMinPhoneNum() {
         return readInteger("out-of-band-phone-min-phone-num");
@@ -199,28 +221,42 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
      * security-question. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> securityQuestion() {
-        return readText("security-question");
+    public Optional<Boolean> securityQuestion() {
+        return readFlag("security-question");
     }
 
     /**
      * security-question-challenge-num. Default: <code>1</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong securityQuestionChallengeNum() {
         return readInteger("security-question-challenge-num");
@@ -229,8 +265,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
     /**
      * security-question-collect-num. Default: <code>3</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong securityQuestionCollectNum() {
         return readInteger("security-question-collect-num");
@@ -239,8 +276,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
     /**
      * security-question-dropdown-display-num. Default: <code>10</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong securityQuestionDropdownDisplayNum() {
         return readInteger("security-question-dropdown-display-num");
@@ -249,8 +287,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
     /**
      * security-question-max-answer-len. Default: <code>30</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong securityQuestionMaxAnswerLen() {
         return readInteger("security-question-max-answer-len");
@@ -259,8 +298,9 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
     /**
      * security-question-min-answer-len. Default: <code>2</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong securityQuestionMinAnswerLen() {
         return readInteger("security-question-min-answer-len");
@@ -269,18 +309,20 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
     /**
      * security-question-rotate-on-error. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> securityQuestionRotateOnError() {
-        return readText("security-question-rotate-on-error");
+    public Optional<Boolean> securityQuestionRotateOnError() {
+        return readFlag("security-question-rotate-on-error");
     }
 
     /**
      * server.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> server() {
         return readText("server");
@@ -289,30 +331,145 @@ public final class PolicyAgentAaaRsaAa extends TypedObject {
     /**
      * show-extended-error. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> showExtendedError() {
-        return readText("show-extended-error");
+    public Optional<Boolean> showExtendedError() {
+        return readFlag("show-extended-error");
     }
 
     /**
      * user-enrollment. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> userEnrollment() {
-        return readText("user-enrollment");
+    public Optional<Boolean> userEnrollment() {
+        return readFlag("user-enrollment");
     }
 
     /**
      * username-case-senstive. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> usernameCaseSenstive() {
-        return readText("username-case-senstive");
+    public Optional<Boolean> usernameCaseSenstive() {
+        return readFlag("username-case-senstive");
+    }
+
+    /** The words of <code>device-auth-option</code>. */
+    public enum DeviceAuthOption implements Word {
+        /** <code>nobind</code>. */
+        NOBIND("nobind"),
+        /** <code>bind</code>. */
+        BIND("bind"),
+        /** <code>last</code>. */
+        LAST("last"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        DeviceAuthOption(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>enroll-action</code>. */
+    public enum EnrollAction implements Word {
+        /** <code>collect</code>. */
+        COLLECT("collect"),
+        /** <code>last</code>. */
+        LAST("last"),
+        /** <code>nocollect</code>. */
+        NOCOLLECT("nocollect"),
+        ;
+
+        private final String text;
+
+        EnrollAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>noresponse-challenge-action</code>. */
+    public enum NoresponseChallengeAction implements Word {
+        /** <code>deny</code>. */
+        DENY("deny"),
+        /** <code>allow</code>. */
+        ALLOW("allow"),
+        /** <code>last</code>. */
+        LAST("last"),
+        ;
+
+        private final String text;
+
+        NoresponseChallengeAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>noresponse-enroll-action</code>. */
+    public enum NoresponseEnrollAction implements Word {
+        /** <code>allow</code>. */
+        ALLOW("allow"),
+        /** <code>deny</code>. */
+        DENY("deny"),
+        /** <code>last</code>. */
+        LAST("last"),
+        ;
+
+        private final String text;
+
+        NoresponseEnrollAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>noresponse-logon-action</code>. */
+    public enum NoresponseLogonAction implements Word {
+        /** <code>deny</code>. */
+        DENY("deny"),
+        /** <code>allow</code>. */
+        ALLOW("allow"),
+        /** <code>last</code>. */
+        LAST("last"),
+        ;
+
+        private final String text;
+
+        NoresponseLogonAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -9,3 +9,236 @@
  */
 
 package io.github.bitwisecook.bigip.kotlin.model.liveupdate
+
+import io.github.bitwisecook.bigip.kotlin.model.orNull
+import io.github.bitwisecook.bigip.model.liveupdate.AsmAttackSignaturesInstallations
+import io.github.bitwisecook.bigip.model.liveupdate.AsmAttackSignaturesUpdateFiles
+import io.github.bitwisecook.bigip.model.liveupdate.BehavioralWafInstallations
+import io.github.bitwisecook.bigip.model.liveupdate.BehavioralWafUpdateFiles
+import io.github.bitwisecook.bigip.model.liveupdate.BotSignaturesInstallations
+import io.github.bitwisecook.bigip.model.liveupdate.BotSignaturesUpdateFiles
+import io.github.bitwisecook.bigip.model.liveupdate.BrowserChallengesInstallations
+import io.github.bitwisecook.bigip.model.liveupdate.BrowserChallengesUpdateFiles
+import io.github.bitwisecook.bigip.model.liveupdate.ServerTechnologiesInstallations
+import io.github.bitwisecook.bigip.model.liveupdate.ServerTechnologiesUpdateFiles
+import kotlin.time.Instant
+
+/** id. */
+val AsmAttackSignaturesInstallations.id: String?
+    get() = id().orElse(null)
+
+/** last-update-micros. */
+val AsmAttackSignaturesInstallations.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** load-date-time. Unit: seconds since 1970. The device sets it. */
+val AsmAttackSignaturesInstallations.loadDateTime: Instant?
+    get() = loadDateTime().orNull()
+
+/** status. */
+val AsmAttackSignaturesInstallations.status: String?
+    get() = status().orElse(null)
+
+/** create-date-time. Unit: seconds since 1970. The device sets it. */
+val AsmAttackSignaturesUpdateFiles.createDateTime: Instant?
+    get() = createDateTime().orNull()
+
+/** filename. */
+val AsmAttackSignaturesUpdateFiles.filename: String?
+    get() = filename().orElse(null)
+
+/** id. */
+val AsmAttackSignaturesUpdateFiles.id: String?
+    get() = id().orElse(null)
+
+/** is-file-available. */
+val AsmAttackSignaturesUpdateFiles.isFileAvailable: Boolean?
+    get() = isFileAvailable().orElse(null)
+
+/** is-file-manually-uploaded. */
+val AsmAttackSignaturesUpdateFiles.isFileManuallyUploaded: Boolean?
+    get() = isFileManuallyUploaded().orElse(null)
+
+/** is-genesis. */
+val AsmAttackSignaturesUpdateFiles.isGenesis: Boolean?
+    get() = isGenesis().orElse(null)
+
+/** md5. */
+val AsmAttackSignaturesUpdateFiles.md5: String?
+    get() = md5().orElse(null)
+
+/** id. */
+val BehavioralWafInstallations.id: String?
+    get() = id().orElse(null)
+
+/** last-update-micros. */
+val BehavioralWafInstallations.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** load-date-time. Unit: seconds since 1970. The device sets it. */
+val BehavioralWafInstallations.loadDateTime: Instant?
+    get() = loadDateTime().orNull()
+
+/** status. */
+val BehavioralWafInstallations.status: String?
+    get() = status().orElse(null)
+
+/** create-date-time. Unit: seconds since 1970. The device sets it. */
+val BehavioralWafUpdateFiles.createDateTime: Instant?
+    get() = createDateTime().orNull()
+
+/** filename. */
+val BehavioralWafUpdateFiles.filename: String?
+    get() = filename().orElse(null)
+
+/** id. */
+val BehavioralWafUpdateFiles.id: String?
+    get() = id().orElse(null)
+
+/** is-file-available. */
+val BehavioralWafUpdateFiles.isFileAvailable: Boolean?
+    get() = isFileAvailable().orElse(null)
+
+/** is-file-manually-uploaded. */
+val BehavioralWafUpdateFiles.isFileManuallyUploaded: Boolean?
+    get() = isFileManuallyUploaded().orElse(null)
+
+/** is-genesis. */
+val BehavioralWafUpdateFiles.isGenesis: Boolean?
+    get() = isGenesis().orElse(null)
+
+/** md5. */
+val BehavioralWafUpdateFiles.md5: String?
+    get() = md5().orElse(null)
+
+/** id. */
+val BotSignaturesInstallations.id: String?
+    get() = id().orElse(null)
+
+/** last-update-micros. */
+val BotSignaturesInstallations.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** load-date-time. Unit: seconds since 1970. The device sets it. */
+val BotSignaturesInstallations.loadDateTime: Instant?
+    get() = loadDateTime().orNull()
+
+/** status. */
+val BotSignaturesInstallations.status: String?
+    get() = status().orElse(null)
+
+/** create-date-time. Unit: seconds since 1970. The device sets it. */
+val BotSignaturesUpdateFiles.createDateTime: Instant?
+    get() = createDateTime().orNull()
+
+/** filename. */
+val BotSignaturesUpdateFiles.filename: String?
+    get() = filename().orElse(null)
+
+/** id. */
+val BotSignaturesUpdateFiles.id: String?
+    get() = id().orElse(null)
+
+/** is-file-available. */
+val BotSignaturesUpdateFiles.isFileAvailable: Boolean?
+    get() = isFileAvailable().orElse(null)
+
+/** is-file-manually-uploaded. */
+val BotSignaturesUpdateFiles.isFileManuallyUploaded: Boolean?
+    get() = isFileManuallyUploaded().orElse(null)
+
+/** is-genesis. */
+val BotSignaturesUpdateFiles.isGenesis: Boolean?
+    get() = isGenesis().orElse(null)
+
+/** md5. */
+val BotSignaturesUpdateFiles.md5: String?
+    get() = md5().orElse(null)
+
+/** id. */
+val BrowserChallengesInstallations.id: String?
+    get() = id().orElse(null)
+
+/** last-update-micros. */
+val BrowserChallengesInstallations.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** load-date-time. Unit: seconds since 1970. The device sets it. */
+val BrowserChallengesInstallations.loadDateTime: Instant?
+    get() = loadDateTime().orNull()
+
+/** status. */
+val BrowserChallengesInstallations.status: String?
+    get() = status().orElse(null)
+
+/** create-date-time. Unit: seconds since 1970. The device sets it. */
+val BrowserChallengesUpdateFiles.createDateTime: Instant?
+    get() = createDateTime().orNull()
+
+/** filename. */
+val BrowserChallengesUpdateFiles.filename: String?
+    get() = filename().orElse(null)
+
+/** id. */
+val BrowserChallengesUpdateFiles.id: String?
+    get() = id().orElse(null)
+
+/** is-file-available. */
+val BrowserChallengesUpdateFiles.isFileAvailable: Boolean?
+    get() = isFileAvailable().orElse(null)
+
+/** is-file-manually-uploaded. */
+val BrowserChallengesUpdateFiles.isFileManuallyUploaded: Boolean?
+    get() = isFileManuallyUploaded().orElse(null)
+
+/** is-genesis. */
+val BrowserChallengesUpdateFiles.isGenesis: Boolean?
+    get() = isGenesis().orElse(null)
+
+/** md5. */
+val BrowserChallengesUpdateFiles.md5: String?
+    get() = md5().orElse(null)
+
+/** id. */
+val ServerTechnologiesInstallations.id: String?
+    get() = id().orElse(null)
+
+/** last-update-micros. */
+val ServerTechnologiesInstallations.lastUpdateMicros: Long?
+    get() = lastUpdateMicros().orNull()
+
+/** load-date-time. Unit: seconds since 1970. The device sets it. */
+val ServerTechnologiesInstallations.loadDateTime: Instant?
+    get() = loadDateTime().orNull()
+
+/** status. */
+val ServerTechnologiesInstallations.status: String?
+    get() = status().orElse(null)
+
+/** create-date-time. Unit: seconds since 1970. The device sets it. */
+val ServerTechnologiesUpdateFiles.createDateTime: Instant?
+    get() = createDateTime().orNull()
+
+/** filename. */
+val ServerTechnologiesUpdateFiles.filename: String?
+    get() = filename().orElse(null)
+
+/** id. */
+val ServerTechnologiesUpdateFiles.id: String?
+    get() = id().orElse(null)
+
+/** is-file-available. */
+val ServerTechnologiesUpdateFiles.isFileAvailable: Boolean?
+    get() = isFileAvailable().orElse(null)
+
+/** is-file-manually-uploaded. */
+val ServerTechnologiesUpdateFiles.isFileManuallyUploaded: Boolean?
+    get() = isFileManuallyUploaded().orElse(null)
+
+/** is-genesis. */
+val ServerTechnologiesUpdateFiles.isGenesis: Boolean?
+    get() = isGenesis().orElse(null)
+
+/** md5. */
+val ServerTechnologiesUpdateFiles.md5: String?
+    get() = md5().orElse(null)

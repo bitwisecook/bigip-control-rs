@@ -8,39 +8,150 @@ package io.github.bitwisecook.bigip.model.analytics;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.time.Instant;
+import java.util.Optional;
 
 /**
  * analytics/ssl-orchestrator-service-virtual/scheduled-report.
  *
- * <p>Kind <code>analytics/ssl-orchestrator-service-virtual/scheduled-report</code>. Access: refer.
+ * <p>Kind <code>analytics/ssl-orchestrator-service-virtual/scheduled-report</code>. Access: read.
  */
-public final class SslOrchestratorServiceVirtualScheduledReport extends TypedObject {
+public final class SslOrchestratorServiceVirtualScheduledReport extends TypedObject
+        implements Named<SslOrchestratorServiceVirtualScheduledReport> {
     /** The kind. */
     public static final String KIND = "analytics/ssl-orchestrator-service-virtual/scheduled-report";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public SslOrchestratorServiceVirtualScheduledReport(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public SslOrchestratorServiceVirtualScheduledReport(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * device-group.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, SslOrchestratorServiceVirtualScheduledReport> allIn(View view) {
-        return all(view, KIND, SslOrchestratorServiceVirtualScheduledReport::new);
+    public Optional<io.github.bitwisecook.bigip.model.cm.DeviceGroup> deviceGroup() {
+        return deviceGroupLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #deviceGroup}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.cm.DeviceGroup>> deviceGroupLink() {
+        return readLink("device-group", io.github.bitwisecook.bigip.model.cm.DeviceGroup.class);
+    }
+
+    /**
+     * first-time. Unit: seconds since 1970.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Instant> firstTime() {
+        return readTime("first-time");
+    }
+
+    /**
+     * frequency.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Frequency> frequency() {
+        return readWord("frequency", Frequency.values());
+    }
+
+    /**
+     * include-total.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> includeTotal() {
+        return readFlag("include-total");
+    }
+
+    /**
+     * predefined-report-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> predefinedReportName() {
+        return readText("predefined-report-name");
+    }
+
+    /**
+     * smtp-config.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<io.github.bitwisecook.bigip.model.sys.SmtpServer> smtpConfig() {
+        return smtpConfigLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #smtpConfig}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.SmtpServer>> smtpConfigLink() {
+        return readLink("smtp-config", io.github.bitwisecook.bigip.model.sys.SmtpServer.class);
+    }
+
+    /** The words of <code>frequency</code>. */
+    public enum Frequency implements Word {
+        /** <code>every-6-hours</code>. */
+        EVERY_6_HOURS("every-6-hours"),
+        /** <code>every-12-hours</code>. */
+        EVERY_12_HOURS("every-12-hours"),
+        /** <code>every-24-hours</code>. */
+        EVERY_24_HOURS("every-24-hours"),
+        /** <code>every-week</code>. */
+        EVERY_WEEK("every-week"),
+        /** <code>every-month</code>. */
+        EVERY_MONTH("every-month"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Frequency(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

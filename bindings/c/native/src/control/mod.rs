@@ -11,22 +11,28 @@
 //! struct that a handle lends stays valid until that handle is freed.
 
 mod abi;
+mod account;
 mod adaptor;
 mod call;
 mod claim;
 mod connection;
 mod device;
+mod document;
 mod error;
 mod estate;
 mod fixture;
 mod generated;
+mod inventory;
 mod key;
+mod lent;
+mod links;
 mod logout;
 mod preview;
 pub(crate) mod raw;
 mod run;
 mod transaction;
 mod value;
+mod variables;
 mod view;
 
 pub(crate) use call::CallHandle;

@@ -4,8 +4,9 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use bigip_control::blocking::{Adaptor, Drivers, Providers};
+use bigip_control::blocking::{Adaptor, Driver, Providers};
 use bigip_control::driver::{rest::RestDriver, tmctl::TmctlDriver, tmsh::TmshDriver};
+use bigip_control::stats::rrd::{Dataset, Query};
 use bigip_control::stats::{Connections, StatId};
 use bigip_control::transport::Connection;
 use bigip_control::{Call, ObjectRef, Problem, Read};
@@ -184,7 +185,7 @@ fn tmsh_uses_the_same_object_identity_and_a_rest_refusal_stops_ordered_reads() {
     let ordered = Adaptor::open(
         [(
             "east",
-            Drivers::from([
+            Driver::from([
                 RestDriver::new(rest_connection).into(),
                 TmshDriver::new(tmsh_connection).into(),
             ]),
@@ -207,7 +208,7 @@ fn tmsh_uses_the_same_object_identity_and_a_rest_refusal_stops_ordered_reads() {
     let fallback = Adaptor::open(
         [(
             "east",
-            Drivers::from([
+            Driver::from([
                 RestDriver::new(Connection::exchange(Arc::clone(&unavailable))).into(),
                 TmshDriver::new(Connection::tmsh(Arc::clone(&tmsh))).into(),
             ]),
@@ -298,7 +299,7 @@ fn automatic_tmctl_selection_checks_its_own_login_and_keeps_configuration_on_res
             [rest_driver.into(), shell_driver.into()]
         };
         let adaptor =
-            Adaptor::open([("east", Drivers::from(drivers))], Providers::in_memory()).unwrap();
+            Adaptor::open([("east", Driver::from(drivers))], Providers::in_memory()).unwrap();
         let device = adaptor.device("east").unwrap();
         let key = ObjectRef::new(KIND, NAME);
         let call = Call::new();
@@ -349,7 +350,7 @@ fn an_answered_tmctl_error_stops_fallback_and_the_rest_login_cannot_be_relabelle
     let adaptor = Adaptor::open(
         [(
             "east",
-            Drivers::from([
+            Driver::from([
                 TmctlDriver::new(shell_connection.clone()).into(),
                 config().into(),
             ]),
@@ -376,7 +377,7 @@ fn an_answered_tmctl_error_stops_fallback_and_the_rest_login_cannot_be_relabelle
     let error = Adaptor::open(
         [(
             "east",
-            Drivers::from([
+            Driver::from([
                 TmctlDriver::new(shell_connection.with_account("another-user")).into(),
                 config().into(),
             ]),
@@ -386,4 +387,76 @@ fn an_answered_tmctl_error_stops_fallback_and_the_rest_login_cannot_be_relabelle
     .unwrap_err();
     assert_eq!(error.problem().code, "bigip.adaptor.drivers");
     assert_eq!(shell.requests.lock().unwrap().as_slice(), [ROLE, BASH]);
+}
+
+struct Lab;
+
+impl HttpExchange for Lab {
+    fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+        const LOG: &str = "/mgmt/tm/sys/log/ltm/stats?options=range,2026-12-24T15:00:05Z";
+        if request.path == "/mgmt/tm/util/bash" {
+            assert_eq!(request.method, "POST");
+            let body: Json = serde_json::from_slice(&request.body).unwrap();
+            assert!(
+                body["utilCmdArgs"]
+                    .as_str()
+                    .unwrap()
+                    .contains("rrdtool fetch /var/rrd/memory AVERAGE")
+            );
+            return Ok(HttpReply {
+                status: 200,
+                headers: vec![],
+                body: serde_json::to_vec(&json!({
+                    "kind": "tm:util:bash:runstate",
+                    "commandResult": "Rtmmmemory Rtmmused\n1700000040: 65536 32768\n\n__bigip_shell_status=0\n",
+                })).unwrap(),
+            });
+        }
+        assert_eq!(request.method, "GET");
+        let body = match request.path.as_str() {
+            "/mgmt/tm/sys/version" => json!({"entries": {"v": {"nestedStats": {"entries": {
+                "Version": {"description": "21.1.0.4"}, "Build": {"description": "0.0.5"}
+            }}}}}),
+            "/mgmt/tm/cm/device" => json!({"items": [{"selfDevice": true, "machineId": "lab"}]}),
+            LOG => {
+                json!({"kind": "tm:sys:log:logstats", "apiRawValues": {"apiAnonymous": "record\n"}})
+            }
+            path => panic!("unexpected fixture path {path}"),
+        };
+        Ok(HttpReply {
+            status: 200,
+            headers: vec![],
+            body: serde_json::to_vec(&body).unwrap(),
+        })
+    }
+}
+
+#[test]
+fn an_open_device_gives_samples_and_the_log_with_its_rest_login() {
+    let since = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_798_124_405);
+    let call = Call::new();
+    let rest = RestDriver::new(Connection::exchange(Arc::new(Lab)));
+    let adaptor = Adaptor::open([("east", rest)], Providers::in_memory()).unwrap();
+    let device = adaptor.device("east").unwrap();
+    let samples = device.samples(&call).unwrap();
+    assert_eq!(samples.ltm_log(&call, since).unwrap(), "record\n");
+
+    let window = Query::new(Dataset::Memory, 1_700_000_000, 1_700_000_060, 60).unwrap();
+    let history = device.rrd_history(&call, window).unwrap();
+    assert_eq!(history.device.member, "machineId:lab");
+    assert_eq!(
+        history.history.rows[0].values,
+        [Some(65_536.), Some(32_768.)]
+    );
+
+    let source = Arc::new(bigip_adaptor::codec::rest::RestCodec::new(Lab));
+    let entry = bigip_control::blocking::Entry::Driver(source);
+    adaptor.add_source("east", entry, bigip_control::blocking::Place::Any);
+    device.samples(&call).unwrap();
+
+    let ssh = TmshDriver::new(Connection::tmsh(Arc::new(Tmsh(AtomicUsize::new(0)))));
+    let adaptor = Adaptor::open([("west", ssh)], Providers::in_memory()).unwrap();
+    let error = adaptor.device("west").unwrap().samples(&call).unwrap_err();
+    assert_eq!(error.problem().code, "bigip.connection.carrier");
+    assert_eq!(error.problem().native.device.as_deref(), Some("west"));
 }

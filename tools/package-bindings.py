@@ -2,7 +2,7 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-"""Build the management bridge and installable binding packages."""
+"""Build installable BIG-IP binding packages."""
 
 import argparse
 import json
@@ -31,10 +31,6 @@ NAME = f"bigip-control-{VERSION}"
 TARGET = Path(os.environ.get("CARGO_TARGET_DIR", ROOT / "target")).resolve()
 C_LIBRARY = TARGET / "release/libbigip_control_c.a"
 GO_MODULE = (BINDING / "go/go.mod").read_text().split()[1]
-# The folder of each layer of the JavaScript binding, as the subpath exports of its package give them.
-# A subpath in a layer, such as `./model/ltm`, is a file of the folder of its layer.
-JS_LAYERS = tuple(key.removeprefix("./") for key in json.loads((BINDING / "js/package.json").read_text())["exports"]
-                  if key != "." and "/" not in key.removeprefix("./"))
 
 REQUIREMENTS = {
     "cargo": ("git", "cargo"),
@@ -79,10 +75,10 @@ def requirements():
         version = subprocess.run(["go", "version"], capture_output=True, text=True, check=False)
         release = re.match(r"go version go(\d+)\.(\d+)", version.stdout)
         if not release or tuple(map(int, release.groups())) < (1, 22):
-            result["go"].append("Go 1.22+ toolchain")
+            result["go"].append("Go 1.26+ toolchain")
     if platform.system() not in ("Linux", "Darwin"):
         for name in result.keys() - {"cargo", "python", "wasm"}:
-            result[name].append("Linux or macOS bridge host")
+            result[name].append("Linux or macOS native SDK host")
     if not result["wasm"]:
         targets = run("rustup", "target", "list", "--installed", capture=True)
         if "wasm32-unknown-unknown" not in targets.splitlines():
@@ -133,7 +129,8 @@ def check_cargo_sources(packed, installed, env):
     root = installed / NAME
     # A target folder of its own: a shared one can hold paths of the repository.
     env = dict(env, CARGO_TARGET_DIR=str(installed / "target"), CARGO_PROFILE_DEV_DEBUG="0")
-    run("cargo", "build", "--locked", "--manifest-path", "bigip-control-rs/Cargo.toml", cwd=root, env=env)
+    run("cargo", "build", "--locked", "--workspace", "--lib",
+        "--manifest-path", "bigip-control-rs/Cargo.toml", cwd=root, env=env)
     # These bindings are workspaces of their own.
     for name in ("python", "wasm"):
         run("cargo", "metadata", "--locked", "--format-version", "1",
@@ -190,40 +187,48 @@ def c_package(package, scratch, env):
     run("cc", "-std=c11", "-O2", "-fPIC", "-c", BINDING / "c/bigip.c", "-o", obj)
     shutil.copyfile(C_LIBRARY, library)
     run("ar", "rcs", library, obj)
+    native_links = ["-lpthread", "-ldl", "-lm"]
+    if sys.platform == "darwin":
+        native_links += ["-framework", "Security", "-framework", "CoreFoundation",
+                         "-framework", "SystemConfiguration"]
     binary = scratch / "c-sdk-smoke"
+    offline_env = dict(env, PATH="")
     for compiler, source in (("cc", "layers.c"), ("c++", "layers.cpp")):
         example = native / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
-            "-I", native / "include", example, library, "-o", binary)
-        assert_response(run(binary, request_file(scratch), capture=True, env=env))
+            "-I", native / "include", example, library, *native_links, "-o", binary)
+        assert_response(run(binary, request_file(scratch), capture=True, env=offline_env))
+    run("cc", "-std=c11", "-I", native / "include", BINDING / "c/tests/protocol_test.c",
+        library, *native_links, "-o", binary)
+    run(binary, env=offline_env)
     for compiler, source, expected in (
         ("cc", "model/endpoint.c", "2001:db8::1 domain=0 port=0 folder=/Common/apps"),
         ("c++", "model/endpoint.cpp", "IPv6, 16 bytes domain=0 port=0 folder=/Common/apps"),
     ):
         example = native / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
-            "-I", native / "include", example, library, "-lpthread", "-ldl", "-lm", "-o", binary)
+            "-I", native / "include", example, library, *native_links, "-o", binary)
         assert run(binary, capture=True, env=env).strip() == expected
     run("cc", "-std=c11", "-I", native / "include",
-        BINDING / "c/tests/model/pool_member_endpoint_test.c", library, "-lpthread", "-ldl", "-lm",
+        BINDING / "c/tests/model/pool_member_endpoint_test.c", library, *native_links,
         "-o", binary)
     run(binary, env=env)
     archive_fixtures = ROOT.parent / "bigip-archive-rs" / "fixtures"
     run("cc", "-std=c11", "-I", native / "include",
-        BINDING / "c/tests/model/archive_options_test.c", library, "-lpthread", "-ldl", "-lm",
+        BINDING / "c/tests/model/archive_options_test.c", library, *native_links,
         "-o", binary)
     run(binary, archive_fixtures / "sample.ucs", archive_fixtures / "sample-encrypted.ucs",
         archive_fixtures / "sample.passphrase", env=env)
     for compiler, source in (("cc", "adaptor/archive.c"), ("c++", "adaptor/archive.cpp")):
         example = native / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
-            "-I", native / "include", example, library, "-lpthread", "-ldl", "-lm", "-o", binary)
+            "-I", native / "include", example, library, *native_links, "-o", binary)
         run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", binary, env=env)
     for compiler, source in (("cc", "adaptor/tmsh.c"), ("c++", "adaptor/tmsh.cpp"),
                              ("cc", "driver/rest.c"), ("c++", "driver/rest.cpp")):
         example = native / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
-            "-I", native / "include", example, library, "-lpthread", "-ldl", "-lm", "-o", binary)
+            "-I", native / "include", example, library, *native_links, "-o", binary)
     for compiler, source, check, *options in (
         ("cc", "estate/estate.c", "test_native_estate.py"),
         ("cc", "estate/estate_readers.c", "test_estate_readers.py"),
@@ -248,7 +253,7 @@ def c_package(package, scratch, env):
     ):
         example = native / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
-            "-I", native / "include", example, library, "-lpthread", "-ldl", "-lm", "-o", binary)
+            "-I", native / "include", example, library, *native_links, "-o", binary)
         run(sys.executable, ROOT / "bindings/tests" / check, *options, "--", binary, env=env)
     for compiler, source, check in (
         ("cc", "secret/write_secret.c", "test_write_secret.py"),
@@ -258,17 +263,17 @@ def c_package(package, scratch, env):
     ):
         example = native / ("c" if compiler == "cc" else "cpp") / "examples" / source
         run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17",
-            "-I", native / "include", example, library, "-lcurl", "-lpthread", "-ldl", "-lm", "-o", binary)
+            "-I", native / "include", example, library, "-lcurl", *native_links, "-o", binary)
         run(sys.executable, ROOT / "bindings/tests" / check, "--", binary, env=env)
     check_c_abi(native / "include", library)
     client = BINDING / "cpp/tests/adaptor/abi_test.cpp"
     check_old_library(native / "include", "c/bigip/call.h", "sh", "-c", 'c++ -std=c++17 -I. "$@" -o client && ./client',
-                      "sh", client, library, "-lpthread", "-ldl", "-lm", env=env)
+                      "sh", client, library, *native_links, env=env)
     # The tests of the typed layer: lifecycle, secrets, cancellation, errors and durable outcomes.
     for compiler, folder, extension in (("cc", "c", "c"), ("c++", "cpp", "cpp")):
         def build(source, folder=folder, compiler=compiler):
             run(compiler, "-std=c11" if compiler == "cc" else "-std=c++17", "-I", native / "include",
-                BINDING / folder / source, library, "-lpthread", "-ldl", "-lm", "-o", binary)
+                BINDING / folder / source, library, *native_links, "-o", binary)
 
         for test in ("adaptor/adaptor_test", "model/kinds_test", "secret/secrets_test", "transport/driver_test"):
             build(f"tests/{test}.{extension}")
@@ -324,14 +329,14 @@ def go_package(package, scratch, env):
     consumer.mkdir()
     shutil.copy(BINDING / "go/examples/main.go", consumer)
     shutil.copytree(BINDING / "go/examples/transport/driver", consumer / "driver")
-    (consumer / "go.mod").write_text(f"module smoke\ngo 1.22\nrequire {GO_MODULE} {version}\n")
+    (consumer / "go.mod").write_text(f"module smoke\ngo 1.26\nrequire {GO_MODULE} {version}\n")
     go_env = dict(env, GOPROXY=proxy.as_uri(), GOSUMDB="off", GOWORK="off",
                   GOMODCACHE=str(scratch / "go-cache"), GOCACHE=str(scratch / "go-build-cache"),
                   BIGIP_ARCHIVE_FIXTURES=str(ROOT.parent / "bigip-archive-rs" / "fixtures"))
     # The headers and the library come from the module, and from no other place.
     installed_env = dict(go_env, GOENV="off", GOFLAGS="", CGO_CPPFLAGS="", CGO_CFLAGS="",
                          CGO_LDFLAGS="", CPATH="", C_INCLUDE_PATH="",
-                         BIGIP_TEST_BRIDGE=shutil.which("bigip-control-bridge", path=env["PATH"]))
+                         BIGIP_FIXTURES=str(ROOT / "fixtures"))
     # All the tests of the module, with the fixtures at the places that they expect.
     layout = scratch / "go-module"
     (layout / "bindings").mkdir(parents=True)
@@ -352,7 +357,9 @@ def go_package(package, scratch, env):
                       env=installed_env)
     run("go", "mod", "download", GO_MODULE, cwd=consumer, env=installed_env)
     run("go", "test", f"{GO_MODULE}/adaptor/native", cwd=consumer, env=installed_env)
-    assert_response(run("go", "run", ".", request_file(scratch), cwd=consumer, env=go_env, capture=True))
+    client = scratch / "go-sdk-smoke"
+    run("go", "build", "-o", client, ".", cwd=consumer, env=go_env)
+    assert_response(run(client, request_file(scratch), cwd=consumer, env=dict(go_env, PATH=""), capture=True))
     run("go", "build", "-o", scratch / "go-driver", "./driver", cwd=consumer, env=go_env)
     run(sys.executable, ROOT / "bindings/tests/test_driver.py", "--", scratch / "go-driver", env=env)
     pack_tar(package / f"{NAME}-go-proxy.tar.gz", [(proxy, "go-proxy")])
@@ -368,9 +375,16 @@ def java_package(package, scratch, env):
     shutil.copytree(BINDING / "java/examples", package.parent / "java/examples")
     example = scratch / "java-example"
     example.mkdir()
-    run("javac", "-cp", jar, "-d", example, BINDING / "java/examples/BigipLayers.java")
-    assert_response(run("java", "-cp", f"{jar}{os.pathsep}{example}",
-                        "BigipLayers", request_file(scratch), env=env, capture=True))
+    run("javac", "--release", "21", "-encoding", "UTF-8", "-cp", jar, "-d", example,
+        BINDING / "java/examples/BigipLayers.java", BINDING / "java/test/client/ClientTest.java")
+    java_executable = shutil.which("java", path=env["PATH"])
+    if java_executable is None:
+        raise RuntimeError("The Java SDK requires a Java runtime")
+    client = (Path(java_executable).resolve(), "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea",
+              f"-Djava.library.path={package}", "-cp", f"{jar}{os.pathsep}{example}")
+    offline_env = dict(env, PATH="")
+    assert_response(run(*client, "BigipLayers", request_file(scratch), env=offline_env, capture=True))
+    run(*client, "ClientTest", env=offline_env)
     output = run("java", "--enable-native-access=ALL-UNNAMED", f"-Djava.library.path={package}", "-cp", jar,
                  BINDING / "java/examples/model/BigipEndpoint.java", env=env, capture=True)
     assert "IP address, 16 bytes" in output and "Port 0 (any)" in output
@@ -392,6 +406,9 @@ def java_package(package, scratch, env):
     # The tests of the typed layer: lifecycle, secrets, cancellation, errors and durable outcomes.
     run("javac", "--release", "21", "-encoding", "UTF-8", "-cp", f"{jar}{os.pathsep}{example}", "-d", example,
         BINDING / "java/test/adaptor/AdaptorTest.java", BINDING / "java/test/model/KindsTest.java",
+        BINDING / "java/test/adaptor/OnboardingTest.java",
+        BINDING / "java/test/adaptor/EstateStageTest.java",
+        BINDING / "java/test/model/LinksTest.java", BINDING / "java/test/model/VariablesTest.java",
         BINDING / "java/test/errors/ErrorsTest.java", BINDING / "java/test/driver/ErrorMatrix.java")
     java = ("java", "--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}",
             "-cp", f"{jar}{os.pathsep}{example}")
@@ -401,7 +418,11 @@ def java_package(package, scratch, env):
                       '-Djava.library.path="$1" -cp "classes:$2" "$3"',
                       loader, package, jar, BINDING / "java/examples/model/BigipEndpoint.java", env=env)
     run(*java, "AdaptorTest", env=env)
+    run(*java, "OnboardingTest", env=env)
+    run(*java, "EstateStageTest", env=env)
     run(*java, "KindsTest", env=env)
+    run(*java, "LinksTest", ROOT / "fixtures/tls-path/backup.ucs", env=env)
+    run(*java, "VariablesTest", ROOT / "fixtures/variables/backup.ucs", env=env)
     check_error_table("java", *java, "ErrorsTest", env=env)
     check_fault_table("java", *java, "ErrorMatrix", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_private_ca.py", "--typed", "--", *java, "BigipInspectRest", env=env)
@@ -487,9 +508,21 @@ def kotlin_package(package, scratch, env):
                       'javac --release 21 -d classes "$0" && cp="classes:$1" && shift && exec java -cp "$cp" "$@"',
                       loader, runtime, *options, "KindsTestKt", env=env)
     run(*java, "AdaptorTestKt", env=env)
+    run(*java, "OnboardingTestKt", env=env)
+    run(*java, "EstateStageTestKt", env=env)
     run(*java, "KindsTestKt", env=env)
+    run(*java, "LinksTestKt", ROOT / "fixtures/tls-path/backup.ucs", env=env)
+    run(*java, "VariablesTestKt", ROOT / "fixtures/variables/backup.ucs", env=env)
     check_error_table("kotlin", *java, "ErrorsTestKt", env=env)
     check_fault_table("kotlin", *java, "ErrorMatrixKt", env=env)
+
+    examples = scratch / "kotlin-estate-examples"
+    run("kotlinc", "-jvm-target", "21", "-cp", classpath, "-d", examples,
+        BINDING / "kotlin/examples/application/BigipRollout.kt",
+        BINDING / "kotlin/examples/estate/BigipEstateReaders.kt")
+    estate_java = ("java", *options, "-cp", os.pathsep.join((runtime, str(examples))))
+    run(sys.executable, ROOT / "bindings/tests/test_native_rollout.py", "--", *estate_java, "BigipRolloutKt", env=env)
+    run(sys.executable, ROOT / "bindings/tests/test_estate_readers.py", "--", *estate_java, "BigipEstateReadersKt", env=env)
 
 
 def swift_package(package, scratch, env):
@@ -517,19 +550,51 @@ def swift_package(package, scratch, env):
         source.extractall(old, filter="data")
     root = installed / "bigip-control-swift"
     (root / "tests").symlink_to(BINDING / "tests")
+    (installed / "fixtures").symlink_to(ROOT / "fixtures")
     # The library comes from the package, and from no other place.
     swift_env = {key: value for key, value in env.items() if key not in ("BIGIP_CONTROL_LIB_DIR", "CARGO_TARGET_DIR")}
     swift_env["BIGIP_ARCHIVE_FIXTURES"] = str(ROOT.parent / "bigip-archive-rs/fixtures")
     run("swift", "test", cwd=root / "swift", env=swift_env)
     consumer = root / "swift/Examples/Consumer"
-    output = run("swift", "run", "-q", cwd=consumer, env=swift_env, capture=True)
-    assert "committed: true" in output and "reverted: true" in output, output
+    output = run("swift", "run", "-q", "Consumer", cwd=consumer, env=swift_env, capture=True)
+    assert {
+        "preview: ratio 2 -> 5",
+        "commit: ratio 5, run committed",
+        "revert: ratio 2, neighbour ratio 1",
+    }.issubset(output.splitlines()), output
+    fixtures = ROOT / "fixtures/estate"
+    estate = run("swift", "run", "-q", "EstatePlanning",
+                 fixtures / "checkout-two-site-release.json",
+                 fixtures / "checkout-rehearsal.json", fixtures / "checkout.scf",
+                 cwd=consumer, env=swift_env, capture=True)
+    assert "Application checkout" in estate and "Stage 2 promotion" in estate, estate
+    assert "no driver for this authority" in estate, estate
     client = root / "swift/Tests/ErrorMatrix"
     run("swift", "build", cwd=client, env=swift_env)
     check_fault_table("swift", client / ".build/debug/ErrorMatrix", env=swift_env)
     # SwiftPM does not see a change of a system header, so each run is a new build.
     check_old_library(old / root.name, "c/bigip/call.h", "sh", "-c",
-                      'rm -rf "$0/.build" && swift run -q --package-path "$0"', "swift/Examples/Consumer", env=swift_env)
+                      'rm -rf "$0/.build" && swift run -q --package-path "$0" Consumer', "swift/Examples/Consumer", env=swift_env)
+
+
+def module_files(root, *entries):
+    """The entries and each file that they import, from ROOT."""
+    found, waiting = set(), [root / entry for entry in entries]
+    while waiting:
+        path = waiting.pop()
+        if path in found:
+            continue
+        found.add(path)
+        for name in re.findall(r"""(?:\bfrom|\bimport)[ (]*"(\.[^"]+)\.mjs\"""", path.read_text(encoding="utf-8")):
+            suffix = ".d.mts" if path.name.endswith(".d.mts") else ".mjs"
+            waiting.append((path.parent / f"{name}{suffix}").resolve())
+    return sorted(path.relative_to(root) for path in found)
+
+
+def js_targets(exports):
+    """Each path of the `exports` of a package, for `Path.glob`."""
+    return sorted({target.removeprefix("./") for conditions in exports.values() if conditions
+                   for target in conditions.values()})
 
 
 def npm_package(package, scratch, env, wasm=False):
@@ -549,17 +614,16 @@ def npm_package(package, scratch, env, wasm=False):
                         "./browser": {"types": "./browser.d.mts", "default": "./browser.mjs"},
                     }, "license": "MIT"}
         (stage / "package.json").write_text(json.dumps(manifest))
-        for name in ("browser.mjs", "browser.d.mts", "errors.mjs", "errors.d.mts", "internal.mjs", "index.d.mts"):
-            shutil.copy(BINDING / "js" / name, stage)
-        for layer in JS_LAYERS:
-            shutil.copytree(BINDING / "js" / layer, stage / layer)
+        node_binding.compile_source()
+        for path in module_files(BINDING / "js/dist", "browser.mjs", "browser.d.mts"):
+            (stage / path).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(BINDING / "js/dist" / path, stage / path)
         shutil.copy(BINDING / "wasm/README.md", stage)
     else:
-        for name in ("package.json", "index.mjs", "index.d.mts", "errors.mjs", "errors.d.mts", "internal.mjs",
-                     "README.md"):
+        for name in ("package.json", "README.md"):
             shutil.copy(BINDING / "js" / name, stage)
-        for layer in JS_LAYERS:
-            shutil.copytree(BINDING / "js" / layer, stage / layer)
+        node_binding.compile_source()
+        shutil.copytree(BINDING / "js/dist", stage / "dist")
         node_binding.build(C_LIBRARY, stage / "native")
     info = json.loads(run("npm", "pack", "--json", "--pack-destination", package, cwd=stage, capture=True))
     installed = scratch / ("unpacked-wasm" if wasm else "unpacked-js")
@@ -590,6 +654,7 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         run(sys.executable, ROOT / "bindings/tests/test_archive_fixture.py", "--", "node",
             BINDING / "wasm/test/adaptor/archive.mjs", entry, browser, archive_example.as_uri(), env=env)
         run("node", BINDING / "wasm/test/adaptor/statistics.mjs", entry, browser, env=env)
+        run("node", BINDING / "wasm/test/adaptor/commit.mjs", entry, env=env)
         estate_example = installed / "package/estate-example.mjs"
         shutil.copy(BINDING / "wasm/examples/estate/estate.mjs", estate_example)
         estate_test = (BINDING / "wasm/test/estate/estate.mjs", entry, browser, estate_example.as_uri(),
@@ -613,17 +678,16 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         package_dir.parent.mkdir(parents=True)
         (installed / "package").rename(package_dir)
         example = consumer / "example.mjs"
-        text = (BINDING / "js/examples/layers.mjs").read_text()
-        example.write_text(text.replace("../index.mjs", "bigip-control"))
+        shutil.copy(BINDING / "js/examples/layers.mjs", example)
         assert_response(run("node", example, request_file(scratch), env=env, capture=True))
-        for declaration in ("index.d.mts", "errors.d.mts", *(f"{layer}/index.d.mts" for layer in JS_LAYERS)):
-            if not (package_dir / declaration).is_file():
-                raise RuntimeError(f"The npm package is missing {declaration}")
+        for target in js_targets(json.loads((package_dir / "package.json").read_text())["exports"]):
+            if not any(package_dir.glob(target)):
+                raise RuntimeError(f"The npm package is missing {target}")
         native = consumer / "native.mjs"
         shutil.copy(BINDING / "js/test/installed/native.mjs", native)
         run("node", native, cwd=consumer, env=env)
-        check_old_library(package_dir, "adaptor/native.mjs", "node", "--input-type=module", "--eval",
-                          'import { FixtureDevice } from "./adaptor/index.mjs";'
+        check_old_library(package_dir, "dist/adaptor/native.mjs", "node", "--input-type=module", "--eval",
+                          'import { FixtureDevice } from "./dist/adaptor/index.mjs";'
                           'try { FixtureDevice.withPool("/Common/web", []); }'
                           "catch (error) { throw `${error.code}: ${error}`; }", env=env)
         # The tests of the typed layer, beside the installed files that they import: lifecycle, secrets,
@@ -638,7 +702,7 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         check_error_table("js", "node", tests / "errors.fixture.mjs", env=env)
         for entry in ("async", "sync"):
             check_fault_table(f"js {entry}", "node", tests / "error-matrix.fixture.mjs", entry, env=env)
-        entry = (package_dir / "index.mjs").as_uri()
+        entry = (package_dir / "dist/index.mjs").as_uri()
         smoke = f"""import {{ Endpoint }} from {json.dumps(entry)};
 const endpoint = Endpoint.parse("/Common/App/[2001:db8::1%0]:any");
 if (endpoint.folder.path !== "/Common/App" || endpoint.port !== 0 || endpoint.routeDomain !== 0) {{
@@ -651,15 +715,14 @@ if (endpoint.folder.path !== "/Common/App" || endpoint.port !== 0 || endpoint.ro
             ("profile/sample_timing", "test_timing_sample.py", "--taxonomy-codes"),
             ("profile/sample_connections", "test_connection_sample.py", "--taxonomy-codes"),
             ("driver/declared", "test_declared.py", "--taxonomy-codes"),
-            ("secret/secrets", "test_secrets.py"),
+            ("secret/secrets", "test_secrets.py", "--taxonomy-codes"),
             ("secret/write_secret", "test_write_secret.py"),
             ("driver/tmsh_change", "test_tmsh_change.py", "--example"),
             ("transport/driver", "test_driver.py"),
             ("driver/inspect_rest", "test_private_ca.py"),
         ):
             sample = consumer / f"{Path(name).name}.mjs"
-            text = (BINDING / f"js/examples/{name}.mjs").read_text()
-            sample.write_text(text.replace("../../index.mjs", "bigip-control"))
+            shutil.copy(BINDING / f"js/examples/{name}.mjs", sample)
             run(sys.executable, ROOT / "bindings/tests" / fixture, *options, "--", "node", sample, env=env)
 
 
@@ -752,6 +815,8 @@ def ruby_package(package, scratch, env):
         BINDING / "ruby/test/adaptor/archive_fixture_test.rb", env=installed)
     run("ruby", BINDING / "ruby/test/estate/estate_test.rb",
         ROOT / "fixtures/estate/checkout-rehearsal.json", env=installed)
+    run("ruby", BINDING / "ruby/test/estate/connected_preview_test.rb",
+        ROOT / "fixtures/estate/checkout-rehearsal.json", ROOT / "fixtures/estate/checkout.scf", env=installed)
     run("ruby", BINDING / "ruby/test/application/application_test.rb",
         ROOT / "fixtures/estate/checkout-two-site-release.json", env=installed)
 
@@ -814,12 +879,6 @@ def bundle(out, strict):
         package = stage / "packages"
         package.mkdir(parents=True)
         shutil.copy(ROOT / "LICENSE", stage)
-        if any(name in available for name in ("c-cpp", "go", "java", "javascript")):
-            run("cargo", "build", "--locked", "--release", "-p", "bigip-control-bridge", env=env)
-            binary = stage / "bin"
-            binary.mkdir()
-            shutil.copy2(TARGET / "release/bigip-control-bridge", binary)
-            env["PATH"] = str(binary) + os.pathsep + env["PATH"]
         if any(name in available for name in ("c-cpp", "go", "java", "javascript", "kotlin", "ruby", "swift")):
             run("cargo", "build", "--locked", "--release", "-p", "bigip-control-c", env=env)
         builders = {

@@ -9,27 +9,37 @@
 //! read it, and the areas that each reader of a file accepts. A program never
 //! gives a free path. Each transfer has a digest.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 use std::sync::{Arc, OnceLock};
 
 use base64::Engine as _;
-use bigip_call::{Advice, Call, Class, Delivery, Problem};
+use bigip_call::{Advice, Call, Class, Delivery, Problem, RetryClass};
 use bigip_driver_rest::RestDriver;
+use bigip_driver_tmsh::TmshDriver;
 use bigip_object::catalogue::{Catalogue, Part, Record};
-use bigip_transport::{FileCarrier, HttpExchange, ShellCarrier, ShellRequest, TmshCarrier};
+use bigip_transport::{
+    FileCarrier, HttpExchange, HttpRequest, ShellCarrier, ShellReply, ShellRequest, TmshCarrier,
+    TmshRequest,
+};
 use bigip_transport_shell_over_rest::ShellOverRest;
 use sha2::{Digest as _, Sha256};
 
 use crate::access::Access;
+use crate::cache::{Changes, Ongoing};
+use crate::codec::variables::descriptions;
+use crate::variable::Description;
 
 pub mod artefact;
+mod export;
 #[cfg(not(target_family = "wasm"))]
 mod local;
 #[cfg(not(target_family = "wasm"))]
 pub mod serve;
 #[cfg(all(feature = "ssh", not(target_family = "wasm")))]
 pub mod ssh_collection;
+
+pub use export::Permit;
 
 /// The carriers of one authenticated device connection, before role qualification.
 #[derive(Clone)]
@@ -97,8 +107,11 @@ impl FileSession {
             }),
             sftp: self.sftp.clone(),
             shell: self.shell.clone(),
+            tmsh: Some(Arc::clone(&self.tmsh)),
+            permit: false,
             partition_only: access.grants.partition_only(),
             areas: vec![],
+            changes: None,
         }
         .with_access(access)
     }
@@ -108,10 +121,12 @@ impl FileSession {
         call: &Call,
         request: &artefact::Artefact,
         access: &Access,
-        permit_save: bool,
+        permit: Permit,
     ) -> Result<artefact::ArtefactRef, Problem> {
         let transfer = self.transfer(access);
-        let call = &call.or_within(artefact::LIMIT);
+        let call = &call
+            .or_within(artefact::LIMIT)
+            .long_exchange(artefact::EXCHANGE);
         if let Some(exchange) = &self.rest
             && let artefact::Artefact::Ucs {
                 name,
@@ -123,10 +138,12 @@ impl FileSession {
                 driver = driver.with_secrets(Arc::clone(resolver));
             }
             let (made, identity) =
-                artefact::make_with(call, request, &transfer, access, permit_save, |_| {
+                artefact::make_with(call, request, &transfer, access, permit, |_| {
                     driver.carries_secrets()?;
                     let identity = driver.appliance_identity(call)?;
-                    driver.save_encrypted_ucs(call, name.as_str(), token)?;
+                    driver
+                        .save_encrypted_ucs(call, name.as_str(), token)
+                        .map_err(|problem| transfer.name_agent_sockets(call, problem))?;
                     Ok((identity, Vec::new()))
                 })?;
             driver
@@ -141,16 +158,62 @@ impl FileSession {
             &transfer,
             access,
             self.secrets.as_deref(),
-            permit_save,
+            permit,
         )
+    }
+
+    /// Saves the running configuration of the named partitions, once.
+    pub(crate) fn save(
+        &self,
+        call: &Call,
+        access: &Access,
+        partitions: &BTreeSet<Box<str>>,
+    ) -> Result<(), Problem> {
+        if partitions.is_empty() || partitions.contains("Common") {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.save.partitions",
+                "name one partition or more to save, without Common",
+            ));
+        }
+        let grants = &access.grants;
+        let (Some(body), Some(command)) = (
+            grants.rest_save(partitions),
+            grants.save_command(partitions),
+        ) else {
+            let names: Vec<&str> = partitions.iter().map(AsRef::as_ref).collect();
+            return Err(never(Problem::new(
+                Class::Denied,
+                "bigip.access.partition",
+                format!(
+                    "the roles of {} do not permit a save of {}",
+                    access.account.name,
+                    names.join(", ")
+                ),
+            )));
+        };
+        let call = &call.or_within(artefact::LIMIT);
+        if let Some(exchange) = &self.rest {
+            let request = HttpRequest::new("POST", "/mgmt/tm/sys/config").json(&body.to_string());
+            return RestDriver::new(Arc::clone(exchange))
+                .with_classifier(crate::classify)
+                .send_raw(call, &request, RetryClass::Once)
+                .map(|_| ());
+        }
+        let request = TmshRequest {
+            command: Some(command),
+            input: None,
+            secret: false,
+        };
+        TmshDriver::new(Arc::clone(&self.tmsh))
+            .with_classifier(crate::classify)
+            .run(call, &request, RetryClass::Once)
+            .map(|_| ())
     }
 }
 
 /// The size of a part through REST.
 const REST_PART: usize = 1024 * 1024;
-/// The size of a part through a device shell. Through REST, the shell carries
-/// its input as base64 in a script of at most 120 KiB.
-const SHELL_PART: usize = 48 * 1024;
 
 /// The error of a file operation: the one error taxonomy.
 pub type FileError = Problem;
@@ -389,6 +452,9 @@ pub struct Fetched {
     pub bytes: Vec<u8>,
     /// Its digest.
     pub digest: Digest,
+    /// The file is not encrypted, and only `permit_unencrypted_export` made
+    /// this download possible.
+    pub unencrypted_export: bool,
 }
 
 impl fmt::Debug for Fetched {
@@ -396,6 +462,7 @@ impl fmt::Debug for Fetched {
         f.debug_struct("Fetched")
             .field("size", &self.bytes.len())
             .field("digest", &self.digest)
+            .field("unencrypted_export", &self.unencrypted_export)
             .finish_non_exhaustive()
     }
 }
@@ -589,8 +656,12 @@ pub struct Transfer {
     rest: Option<RestDriver<Arc<dyn HttpExchange>>>,
     sftp: Option<Arc<dyn FileCarrier>>,
     shell: Option<Arc<dyn ShellCarrier>>,
+    tmsh: Option<Arc<dyn TmshCarrier>>,
+    /// The caller permits the export of a configuration without encryption.
+    permit: bool,
     partition_only: bool,
     areas: Vec<AreaCapability>,
+    changes: Option<Changes>,
 }
 
 impl fmt::Debug for Transfer {
@@ -599,9 +670,11 @@ impl fmt::Debug for Transfer {
             .field("rest", &self.rest.is_some())
             .field("sftp", &self.sftp.is_some())
             .field("shell", &self.shell.is_some())
+            .field("tmsh", &self.tmsh.is_some())
+            .field("permit_unencrypted_export", &self.permit)
             .field("partition_only", &self.partition_only)
             .field("areas", &self.areas)
-            .finish()
+            .finish_non_exhaustive()
     }
 }
 
@@ -624,6 +697,17 @@ fn quote(path: &str) -> String {
 }
 
 impl Transfer {
+    /// The same transfer, whose writes empty the caches of the device.
+    #[must_use]
+    pub fn watched_by(mut self, changes: &Changes) -> Self {
+        self.changes = Some(changes.clone());
+        self
+    }
+
+    fn writing(&self) -> Option<Ongoing> {
+        self.changes.as_ref().map(|changes| changes.during("file"))
+    }
+
     /// The file transfer of a session with this access, and no carrier yet.
     #[must_use]
     pub fn new(access: &Access) -> Self {
@@ -631,8 +715,11 @@ impl Transfer {
             rest: None,
             sftp: None,
             shell: None,
+            tmsh: None,
+            permit: false,
             partition_only: access.grants.partition_only(),
             areas: vec![],
+            changes: None,
         }
         .with_access(access)
     }
@@ -696,6 +783,111 @@ impl Transfer {
     pub fn with_shell(mut self, carrier: Arc<dyn ShellCarrier>, access: &Access) -> Self {
         self.shell = Some(carrier);
         self.with_access(access)
+    }
+
+    /// Permits downloads of a UCS or an SCF without encryption from a device in
+    /// FIPS mode or Common Criteria mode, or whose mode the SDK cannot read.
+    /// Without this, they are refused. [`Fetched::unencrypted_export`] shows
+    /// each download that needed it.
+    #[must_use]
+    pub const fn permit_unencrypted_export(mut self) -> Self {
+        self.permit = true;
+        self
+    }
+
+    /// Refuses to give out a file of a configuration without encryption, as
+    /// [`export`] says. True if only the permission makes the export possible.
+    fn check_export(
+        &self,
+        call: &Call,
+        file: &DeviceFile,
+        permit: bool,
+    ) -> Result<bool, FileError> {
+        let is_scf = file.area.as_str() == "scf";
+        if !is_scf && file.area.as_str() != "ucs" {
+            return Ok(false);
+        }
+        let Err(refused) = export::check(|variable| self.db_value(call, variable)) else {
+            return Ok(false);
+        };
+        if !is_scf && export::is_encrypted(&self.start(call, file)?) {
+            return Ok(false);
+        }
+        if permit {
+            return Ok(true);
+        }
+        Err(refused.target(file.path.as_ref()))
+    }
+
+    fn db_value(&self, call: &Call, variable: &str) -> Result<Option<String>, FileError> {
+        if let Some(rest) = &self.rest {
+            return match rest.get(call, &format!("/mgmt/tm/sys/db/{variable}")) {
+                Ok(reply) => Ok(Some(reply["value"].as_str().unwrap_or_default().into())),
+                Err(problem) if bigip_driver_rest::is_absent(&problem) => Ok(None),
+                Err(problem) => Err(problem),
+            };
+        }
+        if let Some(tmsh) = &self.tmsh {
+            let driver = TmshDriver::new(Arc::clone(tmsh)).with_classifier(crate::classify);
+            return export::tmsh_value(call, &driver, variable);
+        }
+        let Some(shell) = self.shell() else {
+            return Ok(Some(String::new()));
+        };
+        let command = format!("tmsh -q -c {}", quote(&export::list(variable)));
+        let reply = shell.read(call, &ShellRequest::new(command))?.finished()?;
+        Ok(export::shell_value(&reply))
+    }
+
+    /// The descriptions of the database variables, from the file of the defaults
+    /// of the device. No other source of a running device has them.
+    ///
+    /// # Errors
+    /// `denied` without a device shell, which only an administrator has; a
+    /// problem of the carrier.
+    pub fn variable_descriptions(
+        &self,
+        call: &Call,
+    ) -> Result<BTreeMap<String, Description>, FileError> {
+        const LIMIT: u64 = 8 * 1024 * 1024;
+        let file = DeviceFile {
+            area: Area::new("defaults"),
+            name: FileName::new("BigDB.dat")?,
+            path: "/defaults/BigDB.dat".into(),
+        };
+        if self.shell().is_none() {
+            return Err(no_carrier(&file, "read"));
+        }
+        let bytes = self.fetch(call, Carrier::Shell, &file, LIMIT)?;
+        Ok(descriptions(&String::from_utf8_lossy(&bytes)))
+    }
+
+    /// The first bytes of a file. Empty if no carrier can read only them.
+    fn start(&self, call: &Call, file: &DeviceFile) -> Result<Vec<u8>, FileError> {
+        let carriers = &self.checked_area(file)?.read;
+        if carriers.contains(&Carrier::Shell)
+            && let Some(shell) = &self.shell
+        {
+            let command = format!(
+                "dd if={} bs={} skip=0 count=1 2>/dev/null | base64 -w0",
+                quote(&file.path),
+                export::START
+            );
+            let text = Self::read_shell(&**shell, call, command)?;
+            return base64::engine::general_purpose::STANDARD
+                .decode(text.trim())
+                .map_err(|_| short(file));
+        }
+        if carriers.contains(&Carrier::Rest)
+            && let Some(rest) = &self.rest
+            && let Some(route) = files().download_route(&file.area)
+        {
+            let name = file.name.as_str();
+            return Ok(rest
+                .download_part(call, route, name, 0, export::START as u64)?
+                .0);
+        }
+        Ok(Vec::new())
     }
 
     /// The capability of an area.
@@ -767,7 +959,20 @@ impl Transfer {
         call: &Call,
         request: &ShellRequest,
     ) -> Result<String, FileError> {
-        let reply = shell.run(call, request)?.finished()?;
+        Self::shell_text(shell.run(call, request)?)
+    }
+
+    /// Runs a command that only reads.
+    fn read_shell(
+        shell: &dyn ShellCarrier,
+        call: &Call,
+        command: String,
+    ) -> Result<String, FileError> {
+        Self::shell_text(shell.read(call, &ShellRequest::new(command))?)
+    }
+
+    fn shell_text(reply: ShellReply) -> Result<String, FileError> {
+        let reply = reply.finished()?;
         if reply.exit.is_some_and(|code| code != 0) {
             return Err(Problem::new(
                 Class::Invalid,
@@ -795,11 +1000,7 @@ impl Transfer {
         call: &Call,
         path: &str,
     ) -> Result<Digest, FileError> {
-        let out = Self::run_shell(
-            shell,
-            call,
-            &ShellRequest::new(format!("sha256sum -- {}", quote(path))),
-        )?;
+        let out = Self::read_shell(shell, call, format!("sha256sum -- {}", quote(path)))?;
         let hex = out.split_whitespace().next().unwrap_or_default();
         Digest::from_hex(hex).map_err(|_| {
             Problem::new(
@@ -860,7 +1061,7 @@ impl Transfer {
                     call,
                     &ShellRequest::new(format!("umask 077; : > {path}")),
                 )?;
-                for part in content.chunks(SHELL_PART) {
+                for part in content.chunks(shell.part_size()) {
                     Self::run_shell(
                         &**shell,
                         call,
@@ -927,11 +1128,7 @@ impl Transfer {
                     .as_ref()
                     .ok_or_else(|| no_carrier(file, "read"))?;
                 let path = quote(&file.path);
-                let size = Self::run_shell(
-                    &**shell,
-                    call,
-                    &ShellRequest::new(format!("stat -c %s -- {path}")),
-                )?;
+                let size = Self::read_shell(&**shell, call, format!("stat -c %s -- {path}"))?;
                 let size: u64 = size.trim().parse().map_err(|_| {
                     Problem::new(
                         Class::NotFound,
@@ -943,20 +1140,18 @@ impl Transfer {
                 if size > limit {
                     return Err(too_large(file, limit));
                 }
+                let bytes = shell.part_size();
                 let mut out = Vec::new();
                 let mut index = 0;
                 while (out.len() as u64) < size {
-                    let text = Self::run_shell(
-                        &**shell,
-                        call,
-                        &ShellRequest::new(format!(
-                            "dd if={path} bs={SHELL_PART} skip={index} count=1 2>/dev/null | base64 -w0"
-                        )),
-                    )?;
+                    let command = format!(
+                        "dd if={path} bs={bytes} skip={index} count=1 2>/dev/null | base64 -w0"
+                    );
+                    let text = Self::read_shell(&**shell, call, command)?;
                     let part = base64::engine::general_purpose::STANDARD
                         .decode(text.trim())
                         .map_err(|_| short(file))?;
-                    let expected = (size - out.len() as u64).min(SHELL_PART as u64);
+                    let expected = (size - out.len() as u64).min(bytes as u64);
                     if (part.len() as u64) < expected {
                         return Err(short(file));
                     }
@@ -1067,6 +1262,7 @@ impl FileTransfer for Transfer {
                 "the source does not have the size or the digest that it gives",
             )));
         }
+        let _writes = self.writing();
         if let Err(problem) = self.send(call, carrier, &file, &content) {
             return Err(self.clean_up(call, &file, problem));
         }
@@ -1094,38 +1290,64 @@ impl FileTransfer for Transfer {
     }
 
     fn download(&self, call: &Call, file: &DeviceFile, limit: u64) -> Result<Fetched, FileError> {
-        let carrier = *self
-            .checked_area(file)?
-            .read
-            .first()
-            .ok_or_else(|| no_carrier(file, "read"))?;
-        let bytes = self.fetch(call, carrier, file, limit)?;
-        let digest = Digest::of(&bytes);
-        Ok(Fetched { bytes, digest })
+        self.download_with(call, file, limit, self.permit)
     }
 
     fn remove(&self, call: &Call, file: &DeviceFile) -> Result<(), FileError> {
+        let _writes = self.writing();
         self.delete(call, file)
     }
 }
 
 impl Transfer {
+    fn download_with(
+        &self,
+        call: &Call,
+        file: &DeviceFile,
+        limit: u64,
+        permit: bool,
+    ) -> Result<Fetched, FileError> {
+        let carriers = &self.checked_area(file)?.read;
+        let first = *carriers.first().ok_or_else(|| no_carrier(file, "read"))?;
+        let unencrypted_export = self.check_export(call, file, permit)?;
+        // Without the shell, SFTP possibly cannot read the folders of archives.
+        let carrier = if unencrypted_export && carriers.contains(&Carrier::Shell) {
+            Carrier::Shell
+        } else {
+            first
+        };
+        let bytes = self.fetch(call, carrier, file, limit)?;
+        let digest = Digest::of(&bytes);
+        Ok(Fetched {
+            bytes,
+            digest,
+            unencrypted_export,
+        })
+    }
+
     /// The size and the digest of a file on the device: through the device
     /// shell, or else by a download of the whole file.
     ///
     /// # Errors
-    /// `not-found` for no file; a problem of the carrier.
+    /// `not-found` for no file; a problem of the carrier; the refusal of the
+    /// download.
     pub fn describe(&self, call: &Call, file: &DeviceFile) -> Result<(u64, Digest), FileError> {
+        self.describe_with(call, file, self.permit)
+    }
+
+    fn describe_with(
+        &self,
+        call: &Call,
+        file: &DeviceFile,
+        permit: bool,
+    ) -> Result<(u64, Digest), FileError> {
         let area = self.checked_area(file)?;
         if area.read.contains(&Carrier::Shell)
             && let Some(shell) = self.shell()
         {
             let path = quote(&file.path);
-            let out = Self::run_shell(
-                &**shell,
-                call,
-                &ShellRequest::new(format!("stat -c %s -- {path} && sha256sum -- {path}")),
-            )?;
+            let command = format!("stat -c %s -- {path} && sha256sum -- {path}");
+            let out = Self::read_shell(&**shell, call, command)?;
             let mut words = out.split_whitespace();
             let size = words.next().and_then(|w| w.parse().ok());
             let digest = words.next().and_then(|w| Digest::from_hex(w).ok());
@@ -1139,7 +1361,7 @@ impl Transfer {
                 .delivered(Delivery::Answered)),
             };
         }
-        let fetched = self.download(call, file, u64::MAX)?;
+        let fetched = self.download_with(call, file, u64::MAX, permit)?;
         Ok((fetched.bytes.len() as u64, fetched.digest))
     }
 
@@ -1152,9 +1374,40 @@ impl Transfer {
             .iter()
             .map(|path| format!("[ -e {0} ] || echo {0}", quote(path)))
             .collect();
-        let out = Self::run_shell(&**shell, call, &ShellRequest::new(tests.join("; ")))?;
+        let out = Self::read_shell(&**shell, call, tests.join("; "))?;
         let absent = |path: &&String| out.lines().any(|line| line == path.as_str());
         Ok(Some(paths.iter().filter(absent).cloned().collect()))
+    }
+
+    /// Names the sockets of `gpg-agent` on the device, if the failure of an
+    /// encrypted save over REST can come from one. It removes none: the socket
+    /// can belong to another person or program.
+    fn name_agent_sockets(&self, call: &Call, mut problem: Problem) -> Problem {
+        if problem.message != bigip_driver_rest::LEFT_SOCKET {
+            return problem;
+        }
+        let Some(shell) = self.shell() else {
+            return problem;
+        };
+        let command = "for s in /root/.gnupg/S.gpg-agent /home/*/.gnupg/S.gpg-agent; do [ ! -S \"$s\" ] || echo \"$s\"; done";
+        let Ok(found) = Self::read_shell(&**shell, call, command.into()) else {
+            return problem;
+        };
+        let found: Vec<_> = found
+            .lines()
+            .map(str::trim)
+            .filter(|line| line.starts_with('/'))
+            .collect();
+        if found.is_empty() {
+            problem.message = "the encrypted UCS save did not succeed, and the device gives no cause. There is no socket of gpg-agent in a home folder, which is the known cause".into();
+            return problem;
+        }
+        problem.code = "bigip.artefact.agent-socket".into();
+        problem.message = format!(
+            "the encrypted UCS save over REST did not succeed: an earlier encrypted save over tmsh left {}, which stops it. Remove it, and then save again",
+            found.join(" and ")
+        );
+        problem
     }
 
     /// Removes files that a command of this session made.

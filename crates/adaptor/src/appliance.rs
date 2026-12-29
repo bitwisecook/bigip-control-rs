@@ -4,15 +4,18 @@
 //! One device: its sources, its routes for writes and its capability records.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock, PoisonError};
+use std::time::Duration;
 
+use bigip_call::clock::Instant;
 use bigip_call::{Call, Class, Problem};
-use bigip_object::{Kind, ObjectRef, Observation, Value};
+use bigip_object::{Kind, ObjectRef, Observation, Presence, Value};
 use bigip_planner::{Edit, parents, plan_with};
 
 use crate::access::Access;
+use crate::cache::Changes;
 use crate::files::{
-    FileSession, Transfer,
+    FileSession, Permit, Transfer,
     artefact::{Artefact, ArtefactRef},
 };
 use crate::port::{ChangeSet, Need, Transactions, Unit};
@@ -97,7 +100,9 @@ pub struct Appliance {
     access: Arc<OnceLock<Access>>,
     reader: Option<AccessReader>,
     files: Option<FileSession>,
+    changes: Changes,
     first_contact: Option<crate::baseline::first_contact::Probe>,
+    without_as3: Arc<Mutex<Option<Instant>>>,
 }
 
 impl std::fmt::Debug for Appliance {
@@ -105,6 +110,52 @@ impl std::fmt::Debug for Appliance {
         f.debug_struct("Appliance")
             .field("authority", &self.authority)
             .finish_non_exhaustive()
+    }
+}
+
+/// How long a device without AS3 counts as one without a new read.
+const WITHOUT_AS3: Duration = Duration::from_mins(10);
+
+/// What AS3 on the device means for the native changes of a plan.
+#[derive(Clone, Debug, Default)]
+pub struct As3Partitions {
+    pub blockers: Vec<Problem>,
+    pub warnings: Vec<Problem>,
+}
+
+/// Whether the device has an object, or why nothing shows it.
+fn is_present(
+    call: &Call,
+    authority: &str,
+    writes: &Writes,
+    key: &ObjectRef,
+) -> Result<bool, Problem> {
+    let read = Read::key(key.clone());
+    let view = crate::read_with(&call.fresh(), authority, writes.source.as_ref(), &read)?;
+    match view.observation(key).map(|found| &found.presence) {
+        Some(Presence::Present) => Ok(true),
+        Some(Presence::Absent) => Ok(false),
+        // The device does not have the service that answers.
+        Some(Presence::Unknown(_)) => Err(Problem::new(
+            Class::Unsupported,
+            "bigip.rest.no-kind",
+            "no service answers",
+        )),
+        None => Err(Problem::new(
+            Class::Integrity,
+            "bigip.rest.reply",
+            "the read has no proof",
+        )),
+    }
+}
+
+/// Whether a repeat gives the same: the route or the account cannot ask AS3. A
+/// refused login counts only after another read of the same session.
+fn cannot_ask(problem: &Problem, has_session: bool) -> bool {
+    match problem.class {
+        Class::Unsupported | Class::Denied => true,
+        Class::Unauthenticated => has_session,
+        _ => false,
     }
 }
 
@@ -140,7 +191,9 @@ impl Appliance {
             access: Arc::new(OnceLock::new()),
             reader: None,
             files: None,
+            changes: Changes::default(),
             first_contact: None,
+            without_as3: Arc::default(),
         }
     }
 
@@ -185,6 +238,22 @@ impl Appliance {
         };
         let access = reader(call)?;
         Ok(Some(self.access.get_or_init(|| access)))
+    }
+
+    /// The version and the build of the device, from the source of the reads.
+    ///
+    /// # Errors
+    /// `unavailable` for a device that does not answer, and `unsupported` for
+    /// an archive or a source of the customer.
+    pub fn identity(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
+        match &self.reads {
+            Bound::Codec(source) => source.identity(call),
+            Bound::Observations(source) => Err(Problem::new(
+                Class::Unsupported,
+                "bigip.archive.identity",
+                format!("the source {} has no live identity", source.name()),
+            )),
+        }
     }
 
     /// Attaches a probe for the account of the management connection.
@@ -255,6 +324,20 @@ impl Appliance {
         self
     }
 
+    /// Sets the record of the writes of the device, which the caches in front of
+    /// its reads use. The file operations of this appliance are in it too.
+    #[must_use]
+    pub fn with_changes(mut self, changes: Changes) -> Self {
+        self.changes = changes;
+        self
+    }
+
+    /// The record of the writes of the device.
+    #[must_use]
+    pub fn changes(&self) -> &Changes {
+        &self.changes
+    }
+
     fn file_session(&self, call: &Call) -> Result<(&FileSession, &Access), Problem> {
         let session = self.files.as_ref().ok_or_else(|| {
             Problem::new(
@@ -279,7 +362,7 @@ impl Appliance {
     /// No file carrier is attached or its roles could not be read.
     pub fn files(&self, call: &Call) -> Result<Transfer, Problem> {
         let (session, access) = self.file_session(call)?;
-        Ok(session.transfer(access))
+        Ok(session.transfer(access).watched_by(&self.changes))
     }
 
     /// Reads statistics for the objects of `kind` in this device's loaded view.
@@ -324,10 +407,25 @@ impl Appliance {
         &self,
         call: &Call,
         request: &Artefact,
-        permit_save: bool,
+        permit: impl Into<Permit>,
     ) -> Result<ArtefactRef, Problem> {
         let (session, access) = self.file_session(call)?;
-        session.make(call, request, access, permit_save)
+        let _writes = self.changes.during("artefact");
+        session.make(call, request, access, permit.into())
+    }
+
+    /// Saves the running configuration of the named partitions.
+    ///
+    /// # Errors
+    /// No partition or `Common`, a partition that the roles of the account do
+    /// not cover, or a problem of the driver.
+    pub fn save_partitions(
+        &self,
+        call: &Call,
+        partitions: &BTreeSet<Box<str>>,
+    ) -> Result<(), Problem> {
+        let (session, access) = self.file_session(call)?;
+        session.save(call, access, partitions)
     }
 
     /// The authority.
@@ -664,6 +762,150 @@ impl Appliance {
             .collect()
     }
 
+    /// The objects that a request of a workload engine without a known result
+    /// can have made or changed, as the device shows them now. For a new iApps
+    /// LX block these are the blocks with its name and its template, because
+    /// only the lost answer had its ID.
+    ///
+    /// # Errors
+    /// The problem of the codec, or an incomplete observation.
+    pub fn engine_objects(&self, call: &Call, unit: &Unit) -> Result<Vec<Observation>, Problem> {
+        use bigip_application::iapps_lx as model;
+        if let Some((name, template)) = crate::codec::iapps_lx::new_block(unit) {
+            let view = self.engine_load(call, &Read::kind(model::KIND))?;
+            let mut found = Vec::new();
+            for observation in view.observations().values() {
+                let block: model::Block = engine_evidence(observation, model::STATE)?;
+                if block.name == name && block.base.as_ref() == Some(&template) {
+                    found.push(observation.clone());
+                }
+            }
+            return Ok(found);
+        }
+        let view = self.engine_load(call, &Read::key(unit.key.clone()))?;
+        match view.observation(&unit.key) {
+            Some(seen) if seen.presence == Presence::Present => Ok(vec![seen.clone()]),
+            Some(seen) if seen.presence == Presence::Absent => Ok(vec![]),
+            _ => Err(missing_engine_evidence(&unit.key)),
+        }
+    }
+
+    /// Compares a request for an AS3 tenant with the device, through the route for
+    /// writes.
+    ///
+    /// # Errors
+    /// `unsupported` for a device without a route for writes or without AS3, or
+    /// the refusal of AS3.
+    pub fn compare_tenant(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+        action: &bigip_planner::as3::Action,
+    ) -> Result<bigip_planner::as3::Review, Problem> {
+        let writes = self.writes.as_ref().ok_or_else(|| {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.qualify.read-only",
+                "this device has no route for writes, and AS3 compares a declaration only for an account that can deploy it",
+            )
+            .device(&self.authority)
+        })?;
+        writes.transactions.compare_tenant(call, key, action)
+    }
+
+    /// Renders a template of FAST on the device, through the route for writes.
+    ///
+    /// # Errors
+    /// `unsupported` for a device without a route for writes or without FAST, or
+    /// the refusal of FAST.
+    #[cfg(feature = "document-types")]
+    pub fn render_fast(
+        &self,
+        call: &Call,
+        request: &bigip_application::fast::deployment::RenderRequest,
+    ) -> Result<bigip_application::fast::deployment::Rendered, Problem> {
+        let writes = self.writes.as_ref().ok_or_else(|| {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.qualify.read-only",
+                "this device has no route for writes, and FAST renders a template only for an account that can deploy it",
+            )
+            .device(&self.authority)
+        })?;
+        writes.transactions.render_fast(call, request)
+    }
+
+    /// What AS3 on the device means for a native change: a blocker for a partition
+    /// that it has, and a warning if nothing can ask it. The keys are the tenants,
+    /// each with an object of the change.
+    ///
+    /// A device without AS3 gets one read in ten minutes at most, and only for a
+    /// change outside of `/Common`.
+    #[must_use]
+    pub fn as3_partitions(
+        &self,
+        call: &Call,
+        partitions: &BTreeMap<ObjectRef, ObjectRef>,
+    ) -> As3Partitions {
+        let mut found = As3Partitions::default();
+        let Some(writes) = &self.writes else {
+            return found;
+        };
+        let seen = || {
+            let seen = self.without_as3.lock();
+            seen.unwrap_or_else(PoisonError::into_inner)
+        };
+        if partitions.is_empty() || seen().is_some_and(|at| at.elapsed() < WITHOUT_AS3) {
+            return found;
+        }
+        // AS3 makes this folder when it starts for the first time.
+        let folder = ObjectRef::new("sys/folder", "/Common/appsvcs");
+        let folder = is_present(call, &self.authority, writes, &folder);
+        if matches!(folder, Ok(false)) {
+            *seen() = Some(Instant::now());
+            return found;
+        }
+        for (tenant, object) in partitions {
+            let name = tenant.name.as_deref().unwrap_or_default();
+            let has = match &folder {
+                Ok(_) => is_present(call, &self.authority, writes, tenant),
+                Err(problem) => Err(problem.clone()),
+            };
+            let problem = match has {
+                Ok(false) => continue,
+                Ok(true) => Problem::new(
+                    Class::Conflict,
+                    "bigip.ownership.other",
+                    format!(
+                        "AS3 has the partition {name}, and deletes each object there that its declaration does not have: change the declaration, not {object}"
+                    ),
+                ),
+                Err(problem) if cannot_ask(&problem, folder.is_ok()) => Problem::new(
+                    Class::Invalid,
+                    "bigip.preview.as3-unchecked",
+                    format!(
+                        "the library could not check whether AS3 has the partition {name}. If it does, its next deployment deletes or changes back {object}"
+                    ),
+                ),
+                Err(problem) => Problem::new(
+                    Class::Stale,
+                    "bigip.preview.incomplete-baseline",
+                    format!(
+                        "the read did not show if AS3 has the partition {name} ({}): load again",
+                        problem.code
+                    ),
+                ),
+            };
+            let list = if problem.code == "bigip.preview.as3-unchecked" {
+                &mut found.warnings
+            } else {
+                &mut found.blockers
+            };
+            list.push(problem.target(object.to_string()).device(&self.authority));
+        }
+        found
+    }
+
     fn engine_evidence<T: serde::de::DeserializeOwned>(
         &self,
         call: &Call,
@@ -674,10 +916,32 @@ impl Appliance {
         let observation = view
             .observation(key)
             .ok_or_else(|| missing_engine_evidence(key))?;
-        if observation.presence == bigip_object::Presence::Absent {
+        if observation.presence == Presence::Absent {
             return Ok(None);
         }
         engine_evidence(observation, field).map(Some)
+    }
+
+    /// How long after its send a request of a workload engine can still take
+    /// effect. For an iApp service, the device gives the limit of a template
+    /// that runs, and the time in the queue comes before it.
+    ///
+    /// # Errors
+    /// The problem of the codec, or a device that does not give its limit.
+    pub fn late_engine_request(&self, call: &Call, unit: &Unit) -> Result<Duration, Problem> {
+        if unit.route != crate::codec::iapps::ROUTE {
+            return Ok(LATE_BLOCK_REQUEST);
+        }
+        let kind = "sys/scriptd";
+        let view = self.engine_load(call, &Read::kind(kind))?;
+        let limit = view.observations().values().find_map(|scriptd| {
+            match scriptd.field("max-script-run-time").value()? {
+                bigip_object::Value::Integer(seconds) => u64::try_from(*seconds).ok(),
+                _ => None,
+            }
+        });
+        let limit = limit.ok_or_else(|| missing_engine_evidence(&ObjectRef::new(kind, "")))?;
+        Ok(Duration::from_secs(limit).saturating_add(TEMPLATE_QUEUE))
     }
 
     fn engine_load(&self, call: &Call, read: &Read) -> Result<View, Problem> {
@@ -697,7 +961,57 @@ impl Appliance {
         )
     }
 
-    /// Loads a read into an immutable view.
+    /// The key of each object of a kind, sorted. The device answers.
+    ///
+    /// # Errors
+    /// The problem of the driver. `unsupported` for a source of the customer,
+    /// which observes keys only.
+    pub fn names(&self, call: &Call, kind: &Kind) -> Result<Vec<ObjectRef>, Problem> {
+        self.names_with(&call.fresh(), kind)
+    }
+
+    /// As [`Self::names`], and a cache can give an answer that is less than
+    /// `max_age` old.
+    ///
+    /// # Errors
+    /// As [`Self::names`].
+    pub fn names_kept(
+        &self,
+        call: &Call,
+        kind: &Kind,
+        max_age: std::time::Duration,
+    ) -> Result<Vec<ObjectRef>, Problem> {
+        self.names_with(&call.accept_kept(max_age), kind)
+    }
+
+    fn names_with(&self, call: &Call, kind: &Kind) -> Result<Vec<ObjectRef>, Problem> {
+        match &self.reads {
+            Bound::Codec(source) => crate::names(call, source.as_ref(), kind),
+            Bound::Observations(_) => Err(Problem::new(
+                Class::Unsupported,
+                "bigip.load.observations",
+                "a source of the customer observes keys, not whole kinds",
+            )),
+        }
+    }
+
+    /// As [`Self::load`], and a cache can give an answer that is less than
+    /// `max_age` old. With zero, the device answers and the caches keep the
+    /// answer. Never use it for a read that protects a write.
+    ///
+    /// # Errors
+    /// As [`crate::load`].
+    pub fn load_kept(
+        &self,
+        call: &Call,
+        read: impl Into<Read>,
+        max_age: std::time::Duration,
+    ) -> Result<View, Problem> {
+        crate::load_kept(call, &self.authority, &self.reads, &read.into(), max_age)
+    }
+
+    /// Loads a read into an immutable view. The device answers, also if the call
+    /// has [`Call::accept_kept`].
     ///
     /// # Errors
     /// As [`crate::load`].
@@ -886,7 +1200,7 @@ impl Appliance {
                 return None;
             }
             let mut absent = baseline.observation(&unit.key)?.clone();
-            absent.presence = bigip_object::Presence::Absent;
+            absent.presence = Presence::Absent;
             absent.fields.clear();
             absent.parts.clear();
             let content = crate::content::content();
@@ -1025,7 +1339,7 @@ impl Appliance {
             unit.operations
                 .iter()
                 .any(|op| matches!(op.change, bigip_planner::Change::Secret(_)))
-                || crate::codec::declared::is_protected(unit)
+                || crate::codec::is_protected(unit)
         };
         for unit in preview.units_for_execution().iter().filter(|u| secret(u)) {
             writes
@@ -1132,7 +1446,7 @@ impl Appliance {
             let present = self
                 .load(call, std::slice::from_ref(&group))?
                 .observation(&group)
-                .is_some_and(|o| o.presence == bigip_object::Presence::Present);
+                .is_some_and(|o| o.presence == Presence::Present);
             if !present {
                 return Err(Problem::new(
                     Class::NotFound,
@@ -1245,7 +1559,7 @@ impl Appliance {
             {
                 let baseline = observations
                     .get(&unit.key)
-                    .filter(|o| o.presence == bigip_object::Presence::Present);
+                    .filter(|o| o.presence == Presence::Present);
                 unit.fence = crate::port::scope_fence_at(&unit.key, baseline, epoch, position);
             }
         }
@@ -1264,6 +1578,14 @@ fn waf_sync(preview: &Preview) -> Option<&Problem> {
     let mut blockers = preview.blockers.iter();
     blockers.find(|one| codes.contains(&&*one.code))
 }
+
+/// How long a template can wait before it runs, with a margin of 30 s. On
+/// 21.1.0.4 a template still ran after a wait of 55 s, and never after 62 s or more.
+const TEMPLATE_QUEUE: Duration = Duration::from_secs(90);
+
+/// How long a request of an iApps LX block can still take effect. This value is
+/// provisional: no test has a processor that is slow.
+const LATE_BLOCK_REQUEST: Duration = Duration::from_secs(300);
 
 fn missing_engine_evidence(key: &ObjectRef) -> Problem {
     Problem::new(
@@ -1461,7 +1783,7 @@ fn known_parent<'v>(
     let name = name?;
     let own = baseline.observation(name);
     own.or_else(|| read.iter().find(|one| one.key == *name))
-        .filter(|one| one.presence == bigip_object::Presence::Present)
+        .filter(|one| one.presence == Presence::Present)
 }
 
 /// One warning for each field that has the value of the parent after a revert, and
@@ -1523,6 +1845,7 @@ fn planned(
     crate::codec::listener::leave_out(&mut plan);
     refuse_fixed(&mut plan);
     refuse_device_set(&mut plan);
+    refuse_account(&mut plan);
     let switch_back = crate::copy::successor::settle(&mut plan, baselines, &edits);
     let choices = crate::cycle::Choices {
         activations: activations(&edits, &mut plan),
@@ -1535,14 +1858,135 @@ fn planned(
     plan.blockers
         .extend(crate::codec::node::refuse_made(&edits, baselines));
     crate::codec::ssl::check(&edits, baselines, &mut plan);
+    crate::codec::firewall::check_schedules(&mut plan, baselines);
     if !tmsh {
         crate::codec::ssl::repeat_tokens(&edits, &mut plan);
     }
     crate::new_secrets::refuse_missing(&mut plan, baselines);
     let mut warnings = crate::codec::listener::excluded_vlans(&plan.operations, baselines);
     warnings.extend(kept.warnings);
+    warnings.extend(protected_inputs(&plan.operations, baselines));
+    warnings.extend(crate::codec::ssl::unchecked_names(
+        &plan.operations,
+        baselines,
+    ));
+    warnings.extend(doubtful_variables(&plan.operations, baselines));
+    warnings.extend(plan.operations.iter().filter_map(as3_warning));
     plan.blockers.extend(kept.blockers);
     (plan, warnings, choices)
+}
+
+/// A warning for each value of a database variable that only the device can
+/// check, such as a list of ports, and for each variable that can be a state.
+fn doubtful_variables(
+    operations: &[bigip_planner::Operation],
+    baselines: &BTreeMap<ObjectRef, Observation>,
+) -> Vec<Problem> {
+    let unproven = operations.iter().filter_map(|op| {
+        let bigip_planner::Change::Set(value) = &op.change else {
+            return None;
+        };
+        let variable = baselines
+            .get(&op.target)
+            .filter(|_| bigip_planner::variables::is_variable(&op.target.kind))?;
+        let range = bigip_planner::variables::range(variable)?;
+        bigip_planner::variables::is_unproven(variable, value).then(|| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.preview.variable-unproven",
+                format!(
+                    "the plan cannot check the value of {}: the device permits {range}",
+                    op.target
+                ),
+            )
+            .target(op.target.to_string())
+        })
+    });
+    let state = operations
+        .iter()
+        .filter(|op| bigip_planner::variables::may_be_state(&op.target))
+        .map(|op| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.preview.variable-state",
+                format!(
+                    "{} is possibly a state that the device writes, so a change can have no \
+                     effect or a wrong one",
+                    op.target
+                ),
+            )
+            .target(op.target.to_string())
+        });
+    unproven.chain(state).collect()
+}
+
+/// A warning for the protected inputs of an iApp. The plan has only their token,
+/// because a driver gets the value immediately before the write. The template
+/// decides where a value goes, so the driver cannot refuse it either. An iApps LX
+/// template names its inputs, so one without a name of a secret has no warning.
+fn protected_inputs(
+    operations: &[bigip_planner::Operation],
+    baselines: &BTreeMap<ObjectRef, Observation>,
+) -> Option<Problem> {
+    use bigip_planner::{Change, iapps, iapps_lx};
+    operations.iter().find_map(|op| {
+        let Change::Secret(token) = &op.change else {
+            return None;
+        };
+        let engine = match op.target.kind.path().as_str() {
+            iapps::SERVICE => "iApp",
+            iapps_lx::KIND
+                if iapps_lx::may_have_secret_inputs(baselines, operations, &op.target) =>
+            {
+                "iApps LX"
+            }
+            _ => return None,
+        };
+        Some(
+            bigip_call::secret::problem(
+                "invalid_value",
+                format!(
+                    "the plan cannot read the inputs in {token}. If a secret input has a double \
+                     quote or a backslash, and the {engine} template puts it in a monitor, \
+                     BIG-IP can store a different value and report no error"
+                ),
+            )
+            .target(op.target.to_string()),
+        )
+    })
+}
+
+/// What an AS3 request leaves on the device, or leaves to the program.
+fn as3_warning(operation: &bigip_planner::Operation) -> Option<Problem> {
+    let request = bigip_planner::as3::of_operation(operation)?;
+    let mut message = String::from(
+        "AS3 does not save the configuration, and does not send it to a device group: do each as a step of its own. AS3 keeps a record of each comparison and of each request, and a request can make temporary files on the device. The library removes only those that no other request can use",
+    );
+    let names = request.file_names(&operation.target);
+    let shared: Vec<_> = names.shared().collect();
+    if !shared.is_empty() {
+        message.push_str(
+            ", and not those of these items, because AS3 names them without the tenant: ",
+        );
+        message.push_str(&shared.join(", "));
+    }
+    let secrets: Vec<_> = request
+        .review
+        .iter()
+        .flat_map(|review| &review.changes)
+        .filter(|one| one.is_only_secrets())
+        .map(|one| one.path.as_str())
+        .collect();
+    if !secrets.is_empty() {
+        message.push_str(
+            ". AS3 writes each secret again, and no comparison shows if it is another one: ",
+        );
+        message.push_str(&secrets.join(", "));
+    }
+    Some(
+        Problem::new(Class::Invalid, "bigip.preview.as3", message)
+            .target(operation.target.to_string()),
+    )
 }
 
 /// Refuses a change of a field that the device takes only at creation. REST
@@ -1592,6 +2036,26 @@ fn refuse_device_set(plan: &mut bigip_planner::Plan) {
         }
     }
     plan.blockers.extend(refused);
+}
+
+/// Refuses a change of a user account that can lock the user out, such as a new
+/// role or password. Only a change of the description has evidence.
+fn refuse_account(plan: &mut bigip_planner::Plan) {
+    let accounts = plan.operations.iter().filter_map(|op| {
+        let field = op.field.as_deref()?;
+        (op.target.kind.path() == "auth/user" && field != "description").then(|| {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.qualify.capability",
+                format!(
+                    "{} {field} has no evidence of a live write, and it can lock the user out",
+                    op.target
+                ),
+            )
+            .target(op.target.to_string())
+        })
+    });
+    plan.blockers.extend(accounts);
 }
 
 /// Refuses the text of an iRule that no BIG-IP takes.

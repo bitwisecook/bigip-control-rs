@@ -27,8 +27,39 @@ module BigIP
     end
   end
 
-  # A transaction: edits bound to a device and its journal. Device#transaction gives it. Each
-  # edit does no I/O and returns the transaction. A wait takes +timeout:+ in seconds.
+  # +BigIP::Adaptor::Transaction+ holds a draft for one device and its journal.
+  # Create it with Device#transaction and add local edits with Transaction#set
+  # or Transaction#edit.
+  # Call Transaction#load to read the baseline. Transaction#preview uses that
+  # evidence and the edits to describe the change and blockers.
+  #
+  # Transaction#submit qualifies and waits for admission. Transaction#commit
+  # also waits for the outcome. Both calls block the caller while other Ruby
+  # threads can run. Set +timeout:+ in seconds to limit a wait.
+  #
+  # If a wait ends before admission, the request can stop without a write.
+  # After admission, retain the original Run. Use Transaction#run to look it up.
+  # If the handle is still missing, keep the request ID and journal. Wait for
+  # admission to settle before replacing the request.
+  #
+  # == Draft, preview and execution
+  #
+  # {rdoc-image:../../docs/guides/execution-flow.svg:An admitted attempt stays in the run record}[link:../bindings/ruby/docs/checked-execution.html#checked-execution-diagram]
+  #
+  # {Preview}[link:../python-api/glossary.html#term-Preview] ·
+  # {Run admission and caller waits}[link:../docs/design/async-calls.html#run-admission-and-caller-waits] ·
+  # {Ruby checked execution}[link:../bindings/ruby/docs/checked-execution.html]
+  #
+  # == Preview, commit and revert a fixture member change
+  #
+  # From the source tree or unpacked manual, use
+  # <tt>ruby bindings/ruby/examples/adaptor/checked_pool_edit.rb</tt> with the gem installed.
+  #
+  # Expect <tt>true committed 5 2</tt>. The fixture ratio stays at 2 during preview, changes to 5 at commit, and returns to 2 on revert.
+  #
+  # {Download the complete example}[link:../bindings/ruby/examples/adaptor/checked_pool_edit.rb]
+  #
+  #   :include: adaptor/checked_pool_edit.rb
   class Transaction
     attr_reader :request_id
 
@@ -37,55 +68,71 @@ module BigIP
       native_run
     end
 
-    # Sets a field. The path names the field, such as ["members", "/Common/web1:80", "ratio"]. The
+    # Changes one object with the methods of its class. It gives the edit to the block, and returns
+    # the transaction. Without a block, it returns the edit.
+    #
+    #   tx.edit(pool) { |edit| edit.members["web1:80"].ratio = 5 }
+    def edit(target)
+      edit = target.is_a?(Model::KindObject) ? target._edit(self) : edit_of(target)
+      return edit unless block_given?
+
+      yield edit
+      self
+    end
+
+    # Sets a field by its catalogue name. The path names the field, such as ["members", "/Common/web1:80", "ratio"]. The
     # value is a String, an Integer, true, false or an Array of them. Clear gives a field its
     # default.
     def set(key, path, value)
       raise ArgumentError, "nil is not a value: clear gives the field its default" if value.nil?
 
-      native_set(key, path, value)
+      native_set(Model::Kinds.key_of(key), path, value)
     end
 
     # Gives a field back its default.
     def clear(key, path)
-      native_clear(key, path)
+      native_clear(Model::Kinds.key_of(key), path)
     end
 
     # A value that another resource gives later.
     def pending(key, path, source)
-      native_pending(key, path, source)
+      native_pending(Model::Kinds.key_of(key), path, source)
     end
 
-    # Creates an object with these fields: a Hash from each catalogue name to a value or a
-    # Pending.
-    def add(key, fields)
+    # Creates an object. The block sets its fields, as with #edit. Or give a Hash from each
+    # catalogue name to a value or a Pending.
+    #
+    #   tx.add(BigIP::Model::Ltm::Pool.ref("/Common/new")) { |pool| pool.description = "new" }
+    def add(key, fields = {}, &block)
+      key = Model::Kinds.key_of(key)
       native_add(key, fields)
+      block ? edit(key, &block) : self
     end
 
     # Deletes an object.
     def delete(key)
-      native_delete(key)
+      native_delete(Model::Kinds.key_of(key))
     end
 
     # Sets how the change of an owner that traffic uses, a WAF policy or an access profile, goes
     # into effect: "copy" or "in-place". With "in-place" the store and the apply run before the
     # switch, and Preview#in_place lists the owner. Another mode raises an InvalidError.
     def activation(key, mode)
-      native_activation(key, mode)
+      native_activation(Model::Kinds.key_of(key), mode)
     end
 
     # Makes each managed field have its desired value: a value, a Pending, or nil for a null. A
     # managed field with no desired value is cleared. Without +managed+, the transaction manages
     # exactly the fields given.
     def converge(key, desired, managed: nil)
-      native_converge(key, desired, managed)
+      native_converge(Model::Kinds.key_of(key), desired, managed)
     end
 
     # Sets a field for a secret to a SecretToken. Only the driver gets the value, from the
     # resolver of the providers, just before the send, and only through a driver that verifies
     # the device.
     def secret(key, path, token)
-      native_secret(key, path, token)
+      native_secret(Model::Kinds.key_of(key), path, token)
     end
 
     # The stored form of the preview, as a frozen Hash with no secret. Device#restore takes it.
@@ -131,12 +178,19 @@ module BigIP
       native_qualify(AdaptorNative.milliseconds(timeout))
     end
 
-    # Qualifies, admits with the request ID, and gives the Run without a wait for its outcome.
+    # Blocks while it qualifies and admits the change with the request ID.
+    # It returns the admitted Run. Run#outcome can wait for the result separately.
+    #
+    # {Separate admission from the outcome wait}[link:../bindings/ruby/docs/checked-execution.html#find-the-admitted-run-after-a-wait-ends]
     def submit(timeout: nil)
       native_submit(AdaptorNative.milliseconds(timeout))
     end
 
-    # Submits, then waits for the Outcome.
+    # Submits and waits for the Outcome. A WaitTimeoutError can carry the
+    # admitted Run as Error#run. Keep this transaction and check Transaction#run
+    # if the error gives no run. Use the same run to inspect or continue the change.
+    #
+    # {Run the held-write fixture}[link:../bindings/ruby/docs/checked-execution.html#find-the-admitted-run-after-a-wait-ends]
     def commit(timeout: nil)
       native_commit(AdaptorNative.milliseconds(timeout))
     end
@@ -160,12 +214,36 @@ module BigIP
     def inspect
       "#<#{self.class} #{request_id}>"
     end
+
+    private
+
+    def edit_of(key)
+      Model::Kinds.edit_class(Model::Kinds.key_of(key).kind).new(self, key)
+    end
   end
 
-  # A transaction that ran each step before its switch and holds its locks. Transaction#prepare
-  # gives it. A commit or a stop uses it up: a second one raises ConflictError with the code
-  # bigip.prepare.done. Without a commit or a stop, the locks expire and the hold limit aborts
-  # the run. It is safe in threads.
+  # Transaction#prepare admits a Run, executes its preparation steps and
+  # returns this handle with the locks held. Check #preview for any work done
+  # in place before the switch. Call #commit or #stop once. Repeating either
+  # raises ConflictError with code +bigip.prepare.done+. The hold limit
+  # aborts a run that waits too long for that decision.
+  #
+  # == From preparation to switch
+  #
+  # {rdoc-image:../../docs/guides/execution-flow.svg:Preparation holds the run before the switch}[link:../bindings/ruby/docs/checked-execution.html#checked-execution-diagram]
+  #
+  # {Admission and caller waits}[link:../docs/design/async-calls.html#run-admission-and-caller-waits] ·
+  # {Ruby preparation guide}[link:../bindings/ruby/docs/adaptor.html#hold-a-prepared-change]
+  #
+  # == Hold, commit and stop on the fixture
+  #
+  # With the gem installed, use <tt>ruby bindings/ruby/examples/adaptor/prepared_pool_edit.rb</tt>.
+  # Expect <tt>prepared 2 committed 7 stopped 7</tt>. The first run switches
+  # the pool ratio. The second stops before switching it.
+  #
+  # {Download the complete example}[link:../bindings/ruby/examples/adaptor/prepared_pool_edit.rb]
+  #
+  #   :include: adaptor/prepared_pool_edit.rb
   class Prepared
     # The Run.
     def run
@@ -177,8 +255,8 @@ module BigIP
       native_preview
     end
 
-    # Sends the switch, then waits for the Outcome. The limit ends the wait only: then
-    # Run#outcome waits again.
+    # Sends the switch, then blocks for the Outcome. A wait timeout ends the
+    # caller's wait. Use #run and Run#outcome to wait for the same operation.
     def commit(timeout: nil)
       native_commit(AdaptorNative.milliseconds(timeout))
     end

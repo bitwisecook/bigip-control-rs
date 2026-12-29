@@ -12,7 +12,7 @@ proc ::adaptor_test::a_transaction_commits_and_reverts {} {
     set adaptor [open_fixture $lab]
     try {
         set device [$adaptor device east-a]
-        set key [$device key ltm/pool $pool]
+        set key [$device ref ltm/pool $pool]
         set document {{"partition":"P","name":"shop","resources":[{"kind":"tm:ltm:pool","properties":{"name":"web"}}]}}
         set draft [$device declared_workload $document payments -request-id shop]
         same [$draft request_id] shop "declared request ID"
@@ -78,13 +78,13 @@ proc ::adaptor_test::a_named_entry_is_added_or_deleted {} {
     set adaptor [open_fixture $lab]
     try {
         set device [$adaptor device east-a]
-        set key [$device key ltm/pool $pool]
+        set key [$device ref ltm/pool $pool]
         set web3 [::bigip::part $key ltm/pool/members /P/web3:8443]
         same $web3 [list ltm/pool/members /P/web3:8443 $key] "key of a part"
 
         # The key of a part from a view names the same member.
         set view [$device load -keys [list $key]]
-        set member [dict get $view objects $key parts $web1 key]
+        set member [dict get [$view to_dict] objects $key parts $web1 key]
         same $member [::bigip::part $key ltm/pool/members $web1] "key from a view"
         set tx [$device transaction -request-id members-1]
         $tx add $web3 {ratio 5}
@@ -97,7 +97,7 @@ proc ::adaptor_test::a_named_entry_is_added_or_deleted {} {
         same [[$tx commit] committed] 1 committed
         same [list [$lab ratio $pool /P/web3:8443] [$lab ratio $pool $web2]] {5 1} "ratios after the commit"
         set view [$device load -keys [list $key]]
-        same [lsort [dict keys [dict get $view objects $key parts]]] [list $web2 /P/web3:8443] "members after the commit"
+        same [lsort [dict keys [dict get [$view to_dict] objects $key parts]]] [list $web2 /P/web3:8443] "members after the commit"
     } finally {
         $adaptor destroy
         $lab destroy
@@ -112,7 +112,7 @@ proc ::adaptor_test::edits_converge_pending_and_a_stored_preview {} {
     set other {}
     try {
         set device [$adaptor device east-a]
-        set key [$device key ltm/pool $pool]
+        set key [$device ref ltm/pool $pool]
 
         set later [$device transaction]
         $later converge $key [dict create description [::bigip::pending "the cloud address"]]
@@ -149,7 +149,7 @@ proc ::adaptor_test::each_edit_and_each_wait {} {
     set adaptor [open_fixture $lab]
     try {
         set device [$adaptor device east-a]
-        set key [$device key ltm/pool $pool]
+        set key [$device ref ltm/pool $pool]
 
         # Submit gives the run without a wait, and the run gives the outcome.
         set tx [$device transaction -request-id submit-1]
@@ -172,9 +172,9 @@ proc ::adaptor_test::each_edit_and_each_wait {} {
         set edits [$device transaction]
         $edits clear $key [list members $web1 ratio]
         $edits pending $key description "the cloud address"
-        set monitor [$device key ltm/monitor/http /P/new-probe]
+        set monitor [$device ref ltm/monitor/http /P/new-probe]
         $edits add $monitor [dict create interval 7 description [::bigip::value text 42]]
-        $edits delete [$device key ltm/monitor/http /P/old-probe]
+        $edits delete [$device ref ltm/monitor/http /P/old-probe]
         $edits converge $key [dict create description [::bigip::value null]] -managed {description}
         $edits load
         set preview [$edits preview]
@@ -202,8 +202,8 @@ proc ::adaptor_test::switch_transaction {device caption ratio} {
     variable pool
     variable web1
     set tx [$device transaction]
-    $tx set [$device key apm/policy/policy-item /P/portal_ent] {caption} [::bigip::value text $caption]
-    $tx set [$device key ltm/pool $pool] [list members $web1 ratio] $ratio
+    $tx set [$device ref apm/policy/policy-item /P/portal_ent] {caption} [::bigip::value text $caption]
+    $tx set [$device ref ltm/pool $pool] [list members $web1 ratio] $ratio
     return $tx
 }
 
@@ -261,8 +261,8 @@ proc ::adaptor_test::an_owner_that_traffic_uses_changes_by_copy_or_in_place {} {
         $lab add_portal /P/portal
         $lab serve /P/vs /P/portal
         set device [$adaptor device east-a]
-        set item [$device key apm/policy/policy-item /P/portal_ent]
-        set profile [$device key apm/profile/access /P/portal]
+        set item [$device ref apm/policy/policy-item /P/portal_ent]
+        set profile [$device ref apm/profile/access /P/portal]
 
         set tx [$device transaction]
         $tx set $item caption Begin
@@ -282,7 +282,7 @@ proc ::adaptor_test::an_owner_that_traffic_uses_changes_by_copy_or_in_place {} {
 
         # A kind without a choice of activation is a blocker.
         set other [$device transaction]
-        $other activation [$device key ltm/pool $pool] copy
+        $other activation [$device ref ltm/pool $pool] copy
         $other load
         set blockers [dict get [$other preview] blockers]
         same [llength $blockers] 1 "blockers of a pool activation"

@@ -4,6 +4,11 @@
 //! A fenced tmsh change whose exchange ends with no sign of a failure: the
 //! fence tells whether it committed, and nothing goes twice.
 
+#![expect(
+    clippy::disallowed_methods,
+    reason = "a test runs on a host with a clock and threads"
+)]
+
 #[path = "support/ssh.rs"]
 mod ssh;
 

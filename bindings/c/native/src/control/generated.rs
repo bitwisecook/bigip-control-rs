@@ -43,7 +43,7 @@ fn interface_json(
     interface: &bigip_control_generator::Interface,
     module: &bigip_control_generator::Module,
 ) -> Json {
-    use bigip_control_generator::{Form, module_name};
+    use bigip_control_generator::{Form, constant_name, module_name};
     let kinds: Vec<Json> = module
         .kinds
         .iter()
@@ -64,20 +64,42 @@ fn interface_json(
                     } else {
                         Json::Null
                     };
-                    Some(serde_json::json!({
+                    let switch = field.words.switch();
+                    let mut descriptor = serde_json::json!({
                         "name": field.name(language),
                         "id": &*field.id,
                         "form": field.form.as_str(),
+                        "shape": field.shape().as_str(),
                         "editable": field.editable(),
                         "clear": field.clear_name(language),
                         "doc": field.doc(),
                         "part": part,
                         "to": field.to.iter().map(|kind| &**kind).collect::<Vec<_>>(),
-                    }))
+                        "through": field.through.as_deref(),
+                        "words": field.words.known,
+                        "word_names": field
+                            .words
+                            .known
+                            .iter()
+                            .map(|word| constant_name(word))
+                            .collect::<Vec<_>>(),
+                        "closed": field.words.closed,
+                        "items": field.items.as_str(),
+                        "on": switch.map(|(on, _)| on),
+                        "off": switch.map(|(_, off)| off),
+                        "unit": field.unit.as_deref(),
+                        "device": field.device,
+                        "secret": field.secret,
+                    });
+                    if let Some(filter) = field.filter.as_deref() {
+                        descriptor["filter"] = filter.into();
+                    }
+                    Some(descriptor)
                 })
                 .collect();
             serde_json::json!({
                 "class": kind.class(language),
+                "links_class": module.links_class(language, kind),
                 "kind": &*kind.id,
                 "access": kind.access.as_str(),
                 "doc": kind.doc(),

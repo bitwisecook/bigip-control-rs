@@ -34,10 +34,14 @@ use bigip_control::{
 use bigip_transport::HttpExchange;
 
 pub mod adaptor;
+mod document;
 pub mod driver;
 pub mod model;
+pub mod observation;
+pub mod onboarding;
 mod read_error;
 pub use read_error::ReadError;
+pub mod run_review;
 pub mod secret;
 pub mod statistics;
 pub mod workload_status;
@@ -122,7 +126,7 @@ impl Code {
 
 impl Code {
     /// The problem of the taxonomy for a code of this protocol
-    /// (errors.md "Across the bridge"). A driver error keeps the class of
+    /// (errors.md "Across the language boundary"). A driver error keeps the class of
     /// its cause, when the cause has one.
     fn problem(self, message: &str, class: Option<bigip_control::Class>) -> bigip_control::Problem {
         let (class, code) = self.taxonomy(class);
@@ -165,7 +169,7 @@ impl Code {
 /// The reason that an operation failed.
 ///
 /// On the wire it is the record of the error, with the code of the
-/// taxonomy, as the core gives it (errors.md "Across the bridge").
+/// taxonomy, as the core gives it (errors.md "Across the language boundary").
 #[derive(Clone, Debug, Eq, PartialEq, thiserror::Error)]
 #[error("{message}")]
 pub struct Failure {
@@ -438,6 +442,7 @@ pub fn invoke_value_over(
 pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
     match operation {
         "endpoint_parse" => endpoint_projection(input),
+        "document_read" => document::read(input),
         "application_plan" => {
             application_preview(serde_json::from_value(input)?).map_err(refused_input)
         }
@@ -501,6 +506,7 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
         "declared_rehearse" => declared::rehearse(input),
         "object_draft" => model::draft(input),
         "rest_inspect"
+        | "rest_inventory"
         | "profile_timing_sample"
         | "connection_sample"
         | "declared_applications"

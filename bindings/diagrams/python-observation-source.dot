@@ -1,0 +1,17 @@
+digraph python_observation_source {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    place [label="Declare where the callback can run"];
+    sync [label="Register a synchronous source"];
+    async [label="Register an asyncio source"];
+    blocking [label="Blocking Device.load"];
+    awaited [label="Await AsyncDevice.load"];
+    view [label="View holds observations"];
+    place -> sync;
+    place -> async;
+    sync -> blocking [label="Use synchronous observe"];
+    async -> awaited [label="Use coroutine observe"];
+    blocking -> view;
+    awaited -> view;
+}

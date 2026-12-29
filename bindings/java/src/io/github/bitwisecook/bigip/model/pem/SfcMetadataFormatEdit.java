@@ -6,8 +6,8 @@
 package io.github.bitwisecook.bigip.model.pem;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>pem/sfc/metadata-format</code> in a transaction. A setter sets a field,
@@ -21,11 +21,10 @@ public final class SfcMetadataFormatEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public SfcMetadataFormatEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public SfcMetadataFormatEdit(Draft tx, Named<SfcMetadataFormat> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -42,28 +41,42 @@ public final class SfcMetadataFormatEdit extends Edit {
     /**
      * Sets: Description.
      *
-     * @param value the value. Null is refused: call <code>clearDescription</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDescription(String value) {
-        change("description", value, "clearDescription");
+    public SfcMetadataFormatEdit setDescription(String value) {
+        change("description", value);
+        return this;
     }
 
-    /** Clears <code>description</code>: the field takes its default. */
-    public void clearDescription() {
+    /**
+     * Clears <code>description</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public SfcMetadataFormatEdit clearDescription() {
         clearField("description");
+        return this;
     }
 
     /**
      * Sets: Definition of the format.
      *
-     * @param value the value. Null is refused: call <code>clearDefinition</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setDefinition(String value) {
-        change("definition", value, "clearDefinition");
+    public SfcMetadataFormatEdit setDefinition(String value) {
+        change("definition", value);
+        return this;
     }
 
-    /** Clears <code>definition</code>: the field takes its default. */
-    public void clearDefinition() {
+    /**
+     * Clears <code>definition</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public SfcMetadataFormatEdit clearDefinition() {
         clearField("definition");
+        return this;
     }
 }

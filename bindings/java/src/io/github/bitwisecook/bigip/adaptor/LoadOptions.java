@@ -5,37 +5,49 @@ package io.github.bitwisecook.bigip.adaptor;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import io.github.bitwisecook.bigip.model.Kinds;
+import io.github.bitwisecook.bigip.model.TypedObject;
 
 /**
- * What a load reads: every object of a kind, or objects by key, or both, and the links to follow.
+ * What a load reads: every object of some kinds, or objects by key, or both, and the links to follow.
  *
  * <pre>{@code
- * device.load(LoadOptions.keys(pool).follow("monitor"))
+ * device.load(LoadOptions.of(Virtual.class).follow("default-pool"))
  * }</pre>
  *
- * @param kind every object of this catalogue kind, or empty
+ * @param kinds every object of each of these catalogue kinds
  * @param keys objects by key
- * @param follow link paths to follow, such as {@code pool}
+ * @param follow link paths to follow, such as {@code default-pool}
  * @param whole the account sees every partition, so a missing object is absent
+ * @param partial keep the load if the device refuses a kind. {@link View#refused} gives its error
  */
-public record LoadOptions(Optional<String> kind, List<Key> keys, List<String> follow, boolean whole) {
+public record LoadOptions(List<String> kinds, List<Key> keys, List<String> follow, boolean whole, boolean partial) {
     /** Keeps immutable copies. */
     public LoadOptions {
-        Objects.requireNonNull(kind, "kind");
+        kinds = List.copyOf(kinds);
         keys = List.copyOf(keys);
         follow = List.copyOf(follow);
     }
 
     /**
-     * Reads every object of a kind.
+     * Reads every object of some classes.
      *
-     * @param kind catalogue kind, such as {@code ltm/pool}
+     * @param types classes, such as {@code Virtual.class}
      * @return the options
      */
-    public static LoadOptions kind(String kind) {
-        return new LoadOptions(Optional.of(kind), List.of(), List.of(), false);
+    @SafeVarargs
+    public static LoadOptions of(Class<? extends TypedObject>... types) {
+        return kinds(Arrays.stream(types).map(Kinds::of).toArray(String[]::new));
+    }
+
+    /**
+     * Reads every object of some kinds.
+     *
+     * @param kinds catalogue kinds, such as {@code ltm/pool}
+     * @return the options
+     */
+    public static LoadOptions kinds(String... kinds) {
+        return new LoadOptions(Arrays.asList(kinds), List.of(), List.of(), false, false);
     }
 
     /**
@@ -44,9 +56,7 @@ public record LoadOptions(Optional<String> kind, List<Key> keys, List<String> fo
      * @param keys keys
      * @return the options
      */
-    public static LoadOptions keys(Key... keys) {
-        return new LoadOptions(Optional.empty(), Arrays.asList(keys), List.of(), false);
-    }
+    public static LoadOptions keys(Key... keys) { return keys(Arrays.asList(keys)); }
 
     /**
      * Reads objects by key.
@@ -55,16 +65,19 @@ public record LoadOptions(Optional<String> kind, List<Key> keys, List<String> fo
      * @return the options
      */
     public static LoadOptions keys(List<Key> keys) {
-        return new LoadOptions(Optional.empty(), keys, List.of(), false);
+        return new LoadOptions(List.of(), keys, List.of(), false, false);
     }
 
     /**
      * Also follows these link paths.
      *
-     * @param paths link paths, such as {@code pool}
+     * @param paths catalogue names of the fields, with a point between two of them, such as
+     *     {@code profiles.cert-key-chain.cert}
      * @return new options
      */
-    public LoadOptions follow(String... paths) { return new LoadOptions(kind, keys, Arrays.asList(paths), whole); }
+    public LoadOptions follow(String... paths) {
+        return new LoadOptions(kinds, keys, Arrays.asList(paths), whole, partial);
+    }
 
     /**
      * Says whether the account sees every partition.
@@ -72,5 +85,13 @@ public record LoadOptions(Optional<String> kind, List<Key> keys, List<String> fo
      * @param whole true if a missing object is absent
      * @return new options
      */
-    public LoadOptions whole(boolean whole) { return new LoadOptions(kind, keys, follow, whole); }
+    public LoadOptions whole(boolean whole) { return new LoadOptions(kinds, keys, follow, whole, partial); }
+
+    /**
+     * Says whether to keep the load if the device refuses a kind.
+     *
+     * @param partial true to keep it
+     * @return new options
+     */
+    public LoadOptions partial(boolean partial) { return new LoadOptions(kinds, keys, follow, whole, partial); }
 }

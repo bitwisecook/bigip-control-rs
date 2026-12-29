@@ -172,6 +172,60 @@ pub(crate) fn check(edits: &[Edit], baselines: &BTreeMap<ObjectRef, Observation>
     }
 }
 
+/// One warning for each server SSL profile whose change leaves it with
+/// `untrusted-cert-response-control ignore` and a required certificate. The lab
+/// saw that BIG-IP then does not check the name of the server either.
+pub(crate) fn unchecked_names(
+    operations: &[Operation],
+    baselines: &BTreeMap<ObjectRef, Observation>,
+) -> Vec<Problem> {
+    const UNTRUSTED: &str = "untrusted-cert-response-control";
+    const MODE: &str = "peer-cert-mode";
+    const NAME: &str = "authenticate-name";
+    let given = |op: &Operation, name: &str| match (&op.change, op.field.as_deref()) {
+        (Change::Create(fields), _) => fields.get(name).map(Value::to_string),
+        (Change::Set(value), Some(field)) if field == name => Some(value.to_string()),
+        _ => None,
+    };
+    let of_servers = || {
+        operations
+            .iter()
+            .filter(|op| op.target.kind.path() == SERVER)
+    };
+    let changed: BTreeSet<&ObjectRef> = of_servers()
+        .filter(|op| {
+            [UNTRUSTED, MODE, NAME]
+                .iter()
+                .any(|name| given(op, name).is_some())
+        })
+        .map(|op| &op.target)
+        .collect();
+    let after = |key: &ObjectRef, name: &str| {
+        of_servers()
+            .filter(|op| op.target == *key)
+            .filter_map(|op| given(op, name))
+            .next_back()
+            .or_else(|| Some(baselines.get(key)?.fields.get(name)?.value()?.to_string()))
+    };
+    changed
+        .into_iter()
+        .filter(|key| after(key, UNTRUSTED).as_deref() == Some("ignore"))
+        // A new profile can have the mode from its parent.
+        .filter(|key| after(key, MODE).as_deref() != Some("ignore"))
+        .map(|key| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.preview.unchecked-name",
+                format!(
+                    "{key} accepts a server with an untrusted certificate, and then BIG-IP does \
+                     not check {NAME} either: set {UNTRUSTED} to drop to keep both checks"
+                ),
+            )
+            .target(key.to_string())
+        })
+        .collect()
+}
+
 /// Sends the recorded token of an entry again when REST writes the list of the
 /// entries: BIG-IP erases a passphrase that the list does not have.
 pub(crate) fn repeat_tokens(edits: &[Edit], plan: &mut Plan) {

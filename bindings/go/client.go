@@ -4,31 +4,24 @@
 package bigip
 
 import (
-	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
-	"os/exec"
 
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/internal/wire"
 )
 
-// Client runs the bigip-control-bridge program. Each call starts one process.
-// The zero value is ready for use.
-type Client struct {
-	// Executable is a path or a program name. If it is empty, the client runs
-	// bigip-control-bridge from PATH.
-	Executable string
-}
+// Client runs local SDK operations in the native library. Its zero value is ready for use.
+type Client struct{}
 
-// APIError is a request that the bridge rejected. Message is for people.
+// APIError is a request that the library refused. Message is for people.
 // It unwraps to the error of the taxonomy, so errors.Is(err, ErrDenied) and
 // [Retryable] work on it.
 type APIError struct {
 	// Code is the namespaced code of the taxonomy, such as bigip.read.failed.
 	Code    string
 	Message string
-	// Record is the whole error as the bridge gave it, or nil.
+	// Record is the whole error as the library gave it, or nil.
 	Record json.RawMessage
 
 	err error
@@ -37,28 +30,29 @@ type APIError struct {
 // Error returns the code and the message.
 func (err *APIError) Error() string { return err.Code + ": " + err.Message }
 
-// Unwrap returns the error of the taxonomy, from the record of the bridge.
+// Unwrap returns the error of the taxonomy, from the record of the library.
 func (err *APIError) Unwrap() error { return err.err }
 
-// Invoke runs one operation and decodes its result into the pointer result. If
-// ctx ends, the bridge process stops. A rejected operation returns an APIError,
-// which can be in a declared.DeclarationError, a declared.DeclaredApplyError, a
-// secret.SecretError or a tmsh.TmshError. Failures of the process and of JSON
-// return other errors.
+// Invoke runs a local native operation and decodes its result into result.
+// It checks ctx before and after the synchronous native call. Cancellation
+// does not interrupt a native operation in progress. A refused operation
+// returns an APIError, which can carry a more specific error from its layer.
 func (client Client) Invoke(ctx context.Context, operation string, input any, result any) error {
-	executable := client.Executable
-	if executable == "" {
-		executable = "bigip-control-bridge"
+	if err := ctx.Err(); err != nil {
+		return err
 	}
 	request, err := encodeRequest(operation, input)
 	if err != nil {
 		return err
 	}
-	cmd := exec.CommandContext(ctx, executable, "binding")
-	cmd.Stdin = bytes.NewReader(request)
-	data, err := cmd.Output()
+	defer clear(request)
+	data, err := invokeNative(request)
+	defer clear(data)
+	if cancellation := ctx.Err(); cancellation != nil {
+		return cancellation
+	}
 	if err != nil {
-		return fmt.Errorf("run BIG-IP binding: %w", err)
+		return err
 	}
 	return decodeReply(data, result)
 }

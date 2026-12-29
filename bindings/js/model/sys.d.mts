@@ -9,13 +9,19 @@
  */
 
 import * as $kinds from "./_kinds.mjs";
+import type * as $auth from "./auth.mjs";
+import type * as $cm from "./cm.mjs";
+import type * as $ltm from "./ltm.mjs";
+import type * as $net from "./net.mjs";
 
 /**
  * sys.
  *
  * Kind `sys`. Access: refer.
  */
-export class Sys extends $kinds.KindObject {
+export class Sys extends $kinds.KindObject<
+  "sys"
+> {
   static readonly KIND: "sys";
   static readonly ACCESS: "refer";
 }
@@ -25,7 +31,9 @@ export class Sys extends $kinds.KindObject {
  *
  * Kind `sys/air-filter-reset`. Access: refer.
  */
-export class AirFilterReset extends $kinds.KindObject {
+export class AirFilterReset extends $kinds.KindObject<
+  "sys/air-filter-reset"
+> {
   static readonly KIND: "sys/air-filter-reset";
   static readonly ACCESS: "refer";
 }
@@ -35,7 +43,9 @@ export class AirFilterReset extends $kinds.KindObject {
  *
  * Kind `sys/alert/lcd`. Access: read.
  */
-export class AlertLcd extends $kinds.KindObject {
+export class AlertLcd extends $kinds.KindObject<
+  "sys/alert/lcd"
+> {
   static readonly KIND: "sys/alert/lcd";
   static readonly ACCESS: "read";
   /** priority. Default: `warning`. */
@@ -47,19 +57,21 @@ export class AlertLcd extends $kinds.KindObject {
  *
  * Kind `sys/aom`. Access: read.
  */
-export class Aom extends $kinds.KindObject {
+export class Aom extends $kinds.KindObject<
+  "sys/aom"
+> {
   static readonly KIND: "sys/aom";
   static readonly ACCESS: "read";
   /** ipmi. */
-  get ipmi(): string | null;
+  get ipmi(): $kinds.Word<"disabled"> | null;
   /** media-redirection. */
-  get mediaRedirection(): string | null;
+  get mediaRedirection(): $kinds.Word<"disabled"> | null;
   /** readonly. */
-  get readonly(): string | null;
+  get readonly(): $kinds.Word<"disabled"> | null;
   /** vkvm. */
-  get vkvm(): string | null;
+  get vkvm(): $kinds.Word<"disabled"> | null;
   /** webui. */
-  get webui(): string | null;
+  get webui(): $kinds.Word<"disabled"> | null;
 }
 
 /**
@@ -67,24 +79,34 @@ export class Aom extends $kinds.KindObject {
  *
  * Kind `sys/app-service`. Access: manage.
  */
-export class AppService extends $kinds.KindObject {
+export class AppService extends $kinds.KindObject<
+  "sys/app-service"
+> {
   static readonly KIND: "sys/app-service";
   static readonly ACCESS: "manage";
   /** Declaration. */
   get declaration(): string | null;
 }
 
-/**
- * The changes to one `sys/app-service` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class AppServiceEdit extends $kinds.KindEdit {
-  static readonly KIND: "sys/app-service";
+/** The fields of `sys/app-service` that an edit can set. */
+export interface AppServiceFields {
   /** Declaration. */
-  get declaration(): never;
-  set declaration(value: string);
-  /** Clears `declaration`. */
-  clearDeclaration(): void;
+  declaration?: string;
+}
+
+/** The changes to one `sys/app-service` in a transaction. */
+export class AppServiceEdit extends $kinds.KindEdit<
+  "sys/app-service",
+  AppServiceFields,
+  keyof AppServiceFields
+> {
+  static readonly KIND: "sys/app-service";
+  /** Creates the object with these fields. No I/O. */
+  static add(
+    tx: $kinds.EditTarget,
+    key: $kinds.Key<"sys/app-service">,
+    fields?: AppServiceFields,
+  ): AppServiceEdit;
 }
 
 /**
@@ -92,13 +114,17 @@ export class AppServiceEdit extends $kinds.KindEdit {
  *
  * Kind `sys/appiq/config`. Access: read.
  */
-export class AppiqConfig extends $kinds.KindObject {
+export class AppiqConfig extends $kinds.KindObject<
+  "sys/appiq/config"
+> {
   static readonly KIND: "sys/appiq/config";
   static readonly ACCESS: "read";
   /** host-ip. */
   get hostIp(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -106,7 +132,9 @@ export class AppiqConfig extends $kinds.KindObject {
  *
  * Kind `sys/application/apl-script`. Access: read.
  */
-export class ApplicationAplScript extends $kinds.KindObject {
+export class ApplicationAplScript extends $kinds.KindObject<
+  "sys/application/apl-script"
+> {
   static readonly KIND: "sys/application/apl-script";
   static readonly ACCESS: "read";
   /** apl-checksum. */
@@ -116,9 +144,11 @@ export class ApplicationAplScript extends $kinds.KindObject {
   /** description. */
   get description(): string | null;
   /** ignore-verification. Default: `false`. */
-  get ignoreVerification(): string | null;
+  get ignoreVerification(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** public-cert. */
   get publicCert(): string | null;
   /** script. */
@@ -126,11 +156,15 @@ export class ApplicationAplScript extends $kinds.KindObject {
   /** signing-action. Default: `none`. */
   get signingAction(): string | null;
   /** signing-key. */
-  get signingKey(): string | null;
+  get signingKey(): FileSslKey | null;
+  /** The full path that `signingKey` gives, also if the load did not read the object. */
+  get signingKeyName(): string | null;
   /** total-signing-status. Default: `init`. The device sets it. */
-  get totalSigningStatus(): string | null;
+  get totalSigningStatus(): $kinds.Word<"init" | "one-cert-signed"> | null;
   /** verification-status. Default: `none`. The device sets it. */
-  get verificationStatus(): string | null;
+  get verificationStatus(): $kinds.Word<"signature-verified"> | null;
+  /** api-anonymous. */
+  get apiAnonymous(): string | null;
 }
 
 /**
@@ -138,11 +172,15 @@ export class ApplicationAplScript extends $kinds.KindObject {
  *
  * Kind `sys/application/custom-stat`. Access: read.
  */
-export class ApplicationCustomStat extends $kinds.KindObject {
+export class ApplicationCustomStat extends $kinds.KindObject<
+  "sys/application/custom-stat"
+> {
   static readonly KIND: "sys/application/custom-stat";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** formula. */
   get formula(): string | null;
   /** keyspace. */
@@ -156,13 +194,17 @@ export class ApplicationCustomStat extends $kinds.KindObject {
  *
  * Kind `sys/application/service`. Access: read.
  */
-export class ApplicationService extends $kinds.KindObject {
+export class ApplicationService extends $kinds.KindObject<
+  "sys/application/service"
+> {
   static readonly KIND: "sys/application/service";
   static readonly ACCESS: "read";
   /** description. */
   get description(): string | null;
   /** device-group. Default: `default`. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
   /** execute-action. */
   get executeAction(): string | null;
   /** inherited-devicegroup. */
@@ -170,17 +212,25 @@ export class ApplicationService extends $kinds.KindObject {
   /** inherited-traffic-group. */
   get inheritedTrafficGroup(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** strict-updates. Default: `enabled`. */
-  get strictUpdates(): string | null;
+  get strictUpdates(): boolean | null;
   /** template. */
-  get template(): string | null;
+  get template(): ApplicationTemplate | null;
+  /** The full path that `template` gives, also if the load did not read the object. */
+  get templateName(): string | null;
   /** template-modified. Default: `no`. */
   get templateModified(): string | null;
   /** template-prerequisite-errors. */
   get templatePrerequisiteErrors(): string | null;
   /** traffic-group. Default: `default`. */
-  get trafficGroup(): string | null;
+  get trafficGroup(): $cm.TrafficGroup | "default" | "non-default" | null;
+  /** The full path that `trafficGroup` gives, also if the load did not read the object. */
+  get trafficGroupName(): string | null;
+  /** state. */
+  get state(): string | null;
 }
 
 /**
@@ -188,15 +238,19 @@ export class ApplicationService extends $kinds.KindObject {
  *
  * Kind `sys/application/template`. Access: read.
  */
-export class ApplicationTemplate extends $kinds.KindObject {
+export class ApplicationTemplate extends $kinds.KindObject<
+  "sys/application/template"
+> {
   static readonly KIND: "sys/application/template";
   static readonly ACCESS: "read";
   /** description. */
   get description(): string | null;
   /** ignore-verification. Default: `false`. */
-  get ignoreVerification(): string | null;
+  get ignoreVerification(): $kinds.Word<"false" | "true"> | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** prerequisite-errors. */
   get prerequisiteErrors(): string | null;
   /** public-cert. */
@@ -206,11 +260,13 @@ export class ApplicationTemplate extends $kinds.KindObject {
   /** requires-bigip-version-min. */
   get requiresBigipVersionMin(): string | null;
   /** requires-modules. */
-  get requiresModules(): string | null;
+  get requiresModules(): readonly string[] | null;
   /** signing-action. Default: `none`. */
   get signingAction(): string | null;
   /** signing-key. */
-  get signingKey(): string | null;
+  get signingKey(): FileSslKey | null;
+  /** The full path that `signingKey` gives, also if the load did not read the object. */
+  get signingKeyName(): string | null;
   /** tmpl-checksum. */
   get tmplChecksum(): string | null;
   /** tmpl-signature. */
@@ -220,17 +276,31 @@ export class ApplicationTemplate extends $kinds.KindObject {
   /** verification-status. Default: `none`. The device sets it. */
   get verificationStatus(): string | null;
   /** actions. */
-  get actions(): string | null;
+  get actions(): $kinds.Parts<ApplicationTemplateAction>;
+  /** state. */
+  get state(): string | null;
 }
 
 /**
  * sys/application/template/actions.
  *
- * Kind `sys/application/template/actions`. Access: refer.
+ * Kind `sys/application/template/actions`. Access: read.
  */
-export class ApplicationTemplateActions extends $kinds.KindObject {
+export class ApplicationTemplateAction extends $kinds.KindObject<
+  "sys/application/template/actions"
+> {
   static readonly KIND: "sys/application/template/actions";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): ApplicationTemplate;
+  /** html-help. */
+  get htmlHelp(): string | null;
+  /** implementation. */
+  get implementation(): string | null;
+  /** presentation. */
+  get presentation(): string | null;
+  /** role-acl. */
+  get roleAcl(): readonly string[] | null;
 }
 
 /**
@@ -238,7 +308,9 @@ export class ApplicationTemplateActions extends $kinds.KindObject {
  *
  * Kind `sys/autoscale-group`. Access: read.
  */
-export class AutoscaleGroup extends $kinds.KindObject {
+export class AutoscaleGroup extends $kinds.KindObject<
+  "sys/autoscale-group"
+> {
   static readonly KIND: "sys/autoscale-group";
   static readonly ACCESS: "read";
   /** autoscale-group-id. */
@@ -252,7 +324,9 @@ export class AutoscaleGroup extends $kinds.KindObject {
  *
  * Kind `sys/availability`. Access: refer.
  */
-export class Availability extends $kinds.KindObject {
+export class Availability extends $kinds.KindObject<
+  "sys/availability"
+> {
   static readonly KIND: "sys/availability";
   static readonly ACCESS: "refer";
 }
@@ -262,13 +336,15 @@ export class Availability extends $kinds.KindObject {
  *
  * Kind `sys/classification-signature`. Access: read.
  */
-export class ClassificationSignature extends $kinds.KindObject {
+export class ClassificationSignature extends $kinds.KindObject<
+  "sys/classification-signature"
+> {
   static readonly KIND: "sys/classification-signature";
   static readonly ACCESS: "read";
   /** debug-so-path. */
   get debugSoPath(): string | null;
   /** slot. */
-  get slot(): bigint | null;
+  get slot(): number | null;
   /** so-path. */
   get soPath(): string | null;
 }
@@ -278,7 +354,9 @@ export class ClassificationSignature extends $kinds.KindObject {
  *
  * Kind `sys/clock`. Access: read.
  */
-export class Clock extends $kinds.KindObject {
+export class Clock extends $kinds.KindObject<
+  "sys/clock"
+> {
   static readonly KIND: "sys/clock";
   static readonly ACCESS: "read";
   /** time. */
@@ -290,15 +368,19 @@ export class Clock extends $kinds.KindObject {
  *
  * Kind `sys/cluster`. Access: read.
  */
-export class Cluster extends $kinds.KindObject {
+export class Cluster extends $kinds.KindObject<
+  "sys/cluster"
+> {
   static readonly KIND: "sys/cluster";
   static readonly ACCESS: "read";
   /** address. */
   get address(): string | null;
   /** min-up-members. Default: `0`. */
-  get minUpMembers(): bigint | null;
+  get minUpMembers(): number | null;
   /** min-up-members-enabled. Default: `no`. */
-  get minUpMembersEnabled(): string | null;
+  get minUpMembersEnabled(): boolean | null;
+  /** alt-address. */
+  get altAddress(): string | null;
 }
 
 /**
@@ -306,7 +388,9 @@ export class Cluster extends $kinds.KindObject {
  *
  * Kind `sys/config`. Access: refer.
  */
-export class Config extends $kinds.KindObject {
+export class Config extends $kinds.KindObject<
+  "sys/config"
+> {
   static readonly KIND: "sys/config";
   static readonly ACCESS: "refer";
 }
@@ -316,7 +400,9 @@ export class Config extends $kinds.KindObject {
  *
  * Kind `sys/config-diff`. Access: refer.
  */
-export class ConfigDiff extends $kinds.KindObject {
+export class ConfigDiff extends $kinds.KindObject<
+  "sys/config-diff"
+> {
   static readonly KIND: "sys/config-diff";
   static readonly ACCESS: "refer";
 }
@@ -326,35 +412,43 @@ export class ConfigDiff extends $kinds.KindObject {
  *
  * Kind `sys/connection`. Access: read.
  */
-export class Connection extends $kinds.KindObject {
+export class Connection extends $kinds.KindObject<
+  "sys/connection"
+> {
   static readonly KIND: "sys/connection";
   static readonly ACCESS: "read";
   /** age. */
-  get age(): bigint | null;
+  get age(): number | null;
   /** connection-id. */
-  get connectionId(): bigint | null;
+  get connectionId(): number | null;
   /** cs-client-addr. */
   get csClientAddr(): string | null;
   /** cs-client-port. */
-  get csClientPort(): bigint | null;
+  get csClientPort(): number | null;
   /** cs-server-addr. */
   get csServerAddr(): string | null;
   /** cs-server-port. */
-  get csServerPort(): bigint | null;
+  get csServerPort(): number | null;
   /** idle-timeout. */
-  get idleTimeout(): bigint | null;
+  get idleTimeout(): number | null;
   /** protocol. */
   get protocol(): string | null;
   /** ss-client-addr. */
   get ssClientAddr(): string | null;
   /** ss-client-port. */
-  get ssClientPort(): bigint | null;
+  get ssClientPort(): number | null;
   /** ss-server-addr. */
   get ssServerAddr(): string | null;
   /** ss-server-port. */
-  get ssServerPort(): bigint | null;
+  get ssServerPort(): number | null;
   /** type. Default: `any`. */
   get type(): string | null;
+  /** flow-accel-type. */
+  get flowAccelType(): string | null;
+  /** max-result-limit. */
+  get maxResultLimit(): string | null;
+  /** virtual-server. */
+  get virtualServer(): string | null;
 }
 
 /**
@@ -362,21 +456,45 @@ export class Connection extends $kinds.KindObject {
  *
  * Kind `sys/console`. Access: read.
  */
-export class Console extends $kinds.KindObject {
+export class Console extends $kinds.KindObject<
+  "sys/console"
+> {
   static readonly KIND: "sys/console";
   static readonly ACCESS: "read";
   /** baud-rate. */
-  get baudRate(): bigint | null;
+  get baudRate(): number | null;
 }
 
 /**
  * sys/core.
  *
- * Kind `sys/core`. Access: refer.
+ * Kind `sys/core`. Access: read.
  */
-export class Core extends $kinds.KindObject {
+export class Core extends $kinds.KindObject<
+  "sys/core"
+> {
   static readonly KIND: "sys/core";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** bigd-action. */
+  get bigdAction(): $kinds.Word<"skip" | "rotate"> | null;
+  /** bigd-manage. */
+  get bigdManage(): boolean | null;
+  /** bigd-max. */
+  get bigdMax(): string | null;
+  /** mcpd-action. */
+  get mcpdAction(): $kinds.Word<"skip" | "rotate"> | null;
+  /** mcpd-manage. */
+  get mcpdManage(): boolean | null;
+  /** mcpd-max. */
+  get mcpdMax(): string | null;
+  /** retention. */
+  get retention(): string | null;
+  /** tmm-action. */
+  get tmmAction(): $kinds.Word<"skip" | "rotate"> | null;
+  /** tmm-manage. */
+  get tmmManage(): boolean | null;
+  /** tmm-max. */
+  get tmmMax(): string | null;
 }
 
 /**
@@ -384,7 +502,9 @@ export class Core extends $kinds.KindObject {
  *
  * Kind `sys/cpu`. Access: refer.
  */
-export class Cpu extends $kinds.KindObject {
+export class Cpu extends $kinds.KindObject<
+  "sys/cpu"
+> {
   static readonly KIND: "sys/cpu";
   static readonly ACCESS: "refer";
 }
@@ -392,31 +512,79 @@ export class Cpu extends $kinds.KindObject {
 /**
  * sys/crypto/acceleration-strategy.
  *
- * Kind `sys/crypto/acceleration-strategy`. Access: refer.
+ * Kind `sys/crypto/acceleration-strategy`. Access: read.
  */
-export class CryptoAccelerationStrategy extends $kinds.KindObject {
+export class CryptoAccelerationStrategy extends $kinds.KindObject<
+  "sys/crypto/acceleration-strategy"
+> {
   static readonly KIND: "sys/crypto/acceleration-strategy";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** fixed-ratio. Default: `1000`. */
+  get fixedRatio(): number | null;
 }
 
 /**
  * sys/crypto/acme-provider.
  *
- * Kind `sys/crypto/acme-provider`. Access: refer.
+ * Kind `sys/crypto/acme-provider`. Access: read.
  */
-export class CryptoAcmeProvider extends $kinds.KindObject {
+export class CryptoAcmeProvider extends $kinds.KindObject<
+  "sys/crypto/acme-provider"
+> {
   static readonly KIND: "sys/crypto/acme-provider";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** accepted-tos. Default: `false`. */
+  get acceptedTos(): boolean | null;
+  /** account-action. Default: `none`. */
+  get accountAction():
+    | $kinds.Word<"activate" | "deactivate" | "update" | "none">
+    | null;
+  /** account-key. */
+  get accountKey(): FileSslKey | null;
+  /** The full path that `accountKey` gives, also if the load did not read the object. */
+  get accountKeyName(): string | null;
+  /** account-status. */
+  get accountStatus(): string | null;
+  /** account-url. */
+  get accountUrl(): string | null;
+  /** app-service. */
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** challenge-type. */
+  get challengeType(): readonly string[] | null;
+  /** contacts. */
+  get contacts(): string | null;
+  /** crl-name. */
+  get crlName(): FileSslCrl | null;
+  /** The full path that `crlName` gives, also if the load did not read the object. */
+  get crlNameName(): string | null;
+  /** directory-url. */
+  get directoryUrl(): string | null;
+  /** eab-algorithm. Default: `HS256`. */
+  get eabAlgorithm(): string | null;
+  /** eab-kid. */
+  get eabKid(): string | null;
+  /** internal-proxy. */
+  get internalProxy(): string | null;
+  /** trusted-ca-cert. */
+  get trustedCaCert(): FileSslCert | null;
+  /** The full path that `trustedCaCert` gives, also if the load did not read the object. */
+  get trustedCaCertName(): string | null;
 }
 
 /**
  * sys/crypto/allow-key-export.
  *
- * Kind `sys/crypto/allow-key-export`. Access: refer.
+ * Kind `sys/crypto/allow-key-export`. Access: read.
  */
-export class CryptoAllowKeyExport extends $kinds.KindObject {
+export class CryptoAllowKeyExport extends $kinds.KindObject<
+  "sys/crypto/allow-key-export"
+> {
   static readonly KIND: "sys/crypto/allow-key-export";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** value. Default: `enabled`. */
+  get value(): string | null;
 }
 
 /**
@@ -424,35 +592,49 @@ export class CryptoAllowKeyExport extends $kinds.KindObject {
  *
  * Kind `sys/crypto/ca-bundle-manager`. Access: read.
  */
-export class CryptoCaBundleManager extends $kinds.KindObject {
+export class CryptoCaBundleManager extends $kinds.KindObject<
+  "sys/crypto/ca-bundle-manager"
+> {
   static readonly KIND: "sys/crypto/ca-bundle-manager";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** managed-bundle. */
   get managedBundle(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** proxy-port. Default: `3128`. */
-  get proxyPort(): bigint | null;
+  get proxyPort(): number | null;
   /** proxy-server. */
   get proxyServer(): string | null;
   /** time-out. Default: `8`. */
-  get timeOut(): bigint | null;
+  get timeOut(): number | null;
   /** trusted-ca-bundle. */
-  get trustedCaBundle(): string | null;
+  get trustedCaBundle(): FileSslCert | null;
+  /** The full path that `trustedCaBundle` gives, also if the load did not read the object. */
+  get trustedCaBundleName(): string | null;
   /** update-interval. Default: `0`. */
-  get updateInterval(): bigint | null;
+  get updateInterval(): number | null;
   /** update-now. Default: `no`. */
-  get updateNow(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  get updateNow(): boolean | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
   /** exclude-bundle. */
-  get excludeBundle(): $kinds.Links | null;
+  get excludeBundle(): $kinds.Links<FileSslCert>;
   /** include-bundle. */
-  get includeBundle(): $kinds.Links | null;
+  get includeBundle(): $kinds.Links<FileSslCert>;
+  /** exclude-url. */
+  get excludeUrl(): readonly string[] | null;
+  /** include-url. */
+  get includeUrl(): readonly string[] | null;
 }
 
 /**
@@ -460,19 +642,27 @@ export class CryptoCaBundleManager extends $kinds.KindObject {
  *
  * Kind `sys/crypto/cert`. Access: read.
  */
-export class CryptoCert extends $kinds.KindObject {
+export class CryptoCert extends $kinds.KindObject<
+  "sys/crypto/cert"
+> {
   static readonly KIND: "sys/crypto/cert";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cert-validation-options. */
-  get certValidationOptions(): string | null;
+  get certValidationOptions(): readonly $kinds.Word<"ocsp">[] | null;
   /** city. */
   get city(): string | null;
   /** common-name. */
   get commonName(): string | null;
   /** consumer. Default: `ltm`. */
-  get consumer(): string | null;
+  get consumer():
+    | $kinds.Word<
+      "enterprise-manager" | "iquery" | "iquery-big3d" | "ltm" | "webserver"
+    >
+    | null;
   /** country. */
   get country(): string | null;
   /** email-address. */
@@ -482,11 +672,15 @@ export class CryptoCert extends $kinds.KindObject {
   /** from-url. */
   get fromUrl(): string | null;
   /** issuer-cert. */
-  get issuerCert(): string | null;
+  get issuerCert(): FileSslCert | null;
+  /** The full path that `issuerCert` gives, also if the load did not read the object. */
+  get issuerCertName(): string | null;
   /** key. */
-  get keyValue(): string | null;
+  get key(): FileSslKey | null;
+  /** The full path that `key` gives, also if the load did not read the object. */
+  get keyName(): string | null;
   /** lifetime. */
-  get lifetime(): bigint | null;
+  get lifetime(): number | null;
   /** organization. */
   get organization(): string | null;
   /** ou. */
@@ -496,17 +690,55 @@ export class CryptoCert extends $kinds.KindObject {
   /** subject-alternative-name. */
   get subjectAlternativeName(): string | null;
   /** cert-validators. */
-  get certValidators(): string | null;
+  get certValidators(): $kinds.Parts<CryptoCertCertValidator>;
+  /** fingerprint. */
+  get fingerprint(): string | null;
 }
 
 /**
  * sys/crypto/cert-order-manager.
  *
- * Kind `sys/crypto/cert-order-manager`. Access: refer.
+ * Kind `sys/crypto/cert-order-manager`. Access: read.
  */
-export class CryptoCertOrderManager extends $kinds.KindObject {
+export class CryptoCertOrderManager extends $kinds.KindObject<
+  "sys/crypto/cert-order-manager"
+> {
   static readonly KIND: "sys/crypto/cert-order-manager";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** additional-headers. */
+  get additionalHeaders(): string | null;
+  /** app-service. */
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** authority. */
+  get authority():
+    | $kinds.Word<"comodo" | "digicert" | "godaddy" | "symantec">
+    | null;
+  /** auto-renew. Default: `yes`. */
+  get autoRenew(): boolean | null;
+  /** base-url. */
+  get baseUrl(): string | null;
+  /** ca-cert. */
+  get caCert(): FileSslCert | null;
+  /** The full path that `caCert` gives, also if the load did not read the object. */
+  get caCertName(): string | null;
+  /** client-cert. */
+  get clientCert(): FileSslCert | null;
+  /** The full path that `clientCert` gives, also if the load did not read the object. */
+  get clientCertName(): string | null;
+  /** client-key. */
+  get clientKey(): string | null;
+  /** internal-proxy. */
+  get internalProxy(): InternalProxy | null;
+  /** The full path that `internalProxy` gives, also if the load did not read the object. */
+  get internalProxyName(): string | null;
+  /** login-name. */
+  get loginName(): string | null;
+  /** order-info. Default: `none`. */
+  get orderInfo(): string | null;
+  /** validity-days. Default: `0`. */
+  get validityDays(): number | null;
 }
 
 /**
@@ -514,7 +746,9 @@ export class CryptoCertOrderManager extends $kinds.KindObject {
  *
  * Kind `sys/crypto/cert-validation-response/ocsp`. Access: read.
  */
-export class CryptoCertValidationResponseOcsp extends $kinds.KindObject {
+export class CryptoCertValidationResponseOcsp extends $kinds.KindObject<
+  "sys/crypto/cert-validation-response/ocsp"
+> {
   static readonly KIND: "sys/crypto/cert-validation-response/ocsp";
   static readonly ACCESS: "read";
   /** certificate. */
@@ -524,11 +758,21 @@ export class CryptoCertValidationResponseOcsp extends $kinds.KindObject {
 /**
  * sys/crypto/cert-validator/crl.
  *
- * Kind `sys/crypto/cert-validator/crl`. Access: refer.
+ * Kind `sys/crypto/cert-validator/crl`. Access: read.
  */
-export class CryptoCertValidatorCrl extends $kinds.KindObject {
+export class CryptoCertValidatorCrl extends $kinds.KindObject<
+  "sys/crypto/cert-validator/crl"
+> {
   static readonly KIND: "sys/crypto/cert-validator/crl";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** internal-proxy. */
+  get internalProxy(): string | null;
+  /** strict-revocation-check. Default: `disabled`. */
+  get strictRevocationCheck(): boolean | null;
 }
 
 /**
@@ -536,47 +780,69 @@ export class CryptoCertValidatorCrl extends $kinds.KindObject {
  *
  * Kind `sys/crypto/cert-validator/ocsp`. Access: read.
  */
-export class CryptoCertValidatorOcsp extends $kinds.KindObject {
+export class CryptoCertValidatorOcsp extends $kinds.KindObject<
+  "sys/crypto/cert-validator/ocsp"
+> {
   static readonly KIND: "sys/crypto/cert-validator/ocsp";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-error-timeout. Default: `3600`. */
-  get cacheErrorTimeout(): bigint | null;
+  get cacheErrorTimeout(): number | null;
   /** cache-timeout. Default: `-1`. */
-  get cacheTimeout(): string | null;
+  get cacheTimeout(): number | "indefinite" | null;
   /** clock-skew. Default: `300`. */
-  get clockSkew(): bigint | null;
+  get clockSkew(): number | null;
   /** concurrent-connections-limit. Default: `50`. */
-  get concurrentConnectionsLimit(): bigint | null;
+  get concurrentConnectionsLimit(): number | null;
   /** description. */
   get description(): string | null;
   /** dns-resolver. */
-  get dnsResolver(): string | null;
+  get dnsResolver(): $net.DnsResolver | null;
+  /** The full path that `dnsResolver` gives, also if the load did not read the object. */
+  get dnsResolverName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** proxy-server-pool. */
-  get proxyServerPool(): string | null;
+  get proxyServerPool(): $ltm.Pool | null;
+  /** The full path that `proxyServerPool` gives, also if the load did not read the object. */
+  get proxyServerPoolName(): string | null;
   /** responder-url. */
   get responderUrl(): string | null;
   /** route-domain. */
-  get routeDomain(): string | null;
+  get routeDomain(): $net.RouteDomain | null;
+  /** The full path that `routeDomain` gives, also if the load did not read the object. */
+  get routeDomainName(): string | null;
   /** sign-hash. Default: `sha256`. */
-  get signHash(): string | null;
+  get signHash(): $kinds.Word<"sha1" | "sha256"> | null;
   /** signer-cert. */
-  get signerCert(): string | null;
+  get signerCert(): FileSslCert | null;
+  /** The full path that `signerCert` gives, also if the load did not read the object. */
+  get signerCertName(): string | null;
   /** signer-key. */
-  get signerKey(): string | null;
-  /** signer-key-passphrase. */
-  get signerKeyPassphrase(): string | null;
+  get signerKey(): FileSslKey | null;
+  /** The full path that `signerKey` gives, also if the load did not read the object. */
+  get signerKeyName(): string | null;
+  /**
+   * signer-key-passphrase.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get signerKeyPassphrase(): never;
   /** status-age. Default: `0`. */
-  get statusAge(): bigint | null;
+  get statusAge(): number | null;
   /** strict-resp-cert-check. Default: `disabled`. */
-  get strictRespCertCheck(): string | null;
+  get strictRespCertCheck(): boolean | null;
   /** timeout. Default: `8`. */
-  get timeout(): bigint | null;
+  get timeout(): number | "indefinite" | null;
   /** trusted-responders. */
-  get trustedResponders(): string | null;
+  get trustedResponders(): FileSslCert | null;
+  /** The full path that `trustedResponders` gives, also if the load did not read the object. */
+  get trustedRespondersName(): string | null;
 }
 
 /**
@@ -584,9 +850,13 @@ export class CryptoCertValidatorOcsp extends $kinds.KindObject {
  *
  * Kind `sys/crypto/cert/cert-validators`. Access: refer.
  */
-export class CryptoCertCertValidators extends $kinds.KindObject {
+export class CryptoCertCertValidator extends $kinds.KindObject<
+  "sys/crypto/cert/cert-validators"
+> {
   static readonly KIND: "sys/crypto/cert/cert-validators";
   static readonly ACCESS: "refer";
+  /** The object that has this part. */
+  get parent(): CryptoCert;
 }
 
 /**
@@ -594,7 +864,9 @@ export class CryptoCertCertValidators extends $kinds.KindObject {
  *
  * Kind `sys/crypto/check-cert`. Access: read.
  */
-export class CryptoCheckCert extends $kinds.KindObject {
+export class CryptoCheckCert extends $kinds.KindObject<
+  "sys/crypto/check-cert"
+> {
   static readonly KIND: "sys/crypto/check-cert";
   static readonly ACCESS: "read";
   /** ignore-large-cert-bundles. Default: `disabled`. */
@@ -612,11 +884,13 @@ export class CryptoCheckCert extends $kinds.KindObject {
  *
  * Kind `sys/crypto/client`. Access: read.
  */
-export class CryptoClient extends $kinds.KindObject {
+export class CryptoClient extends $kinds.KindObject<
+  "sys/crypto/client"
+> {
   static readonly KIND: "sys/crypto/client";
   static readonly ACCESS: "read";
   /** addr. */
-  get addr(): string | null;
+  get addr(): $kinds.Word<"any6"> | null;
   /** connection-reset. Default: `false`. */
   get connectionReset(): boolean | null;
   /** disabled. Default: `true`. */
@@ -624,19 +898,21 @@ export class CryptoClient extends $kinds.KindObject {
   /** enabled. Default: `true`. */
   get enabled(): boolean | null;
   /** heartbeat. Default: `30`. */
-  get heartbeat(): bigint | null;
+  get heartbeat(): number | null;
   /** max-retries. Default: `65535`. */
-  get maxRetries(): string | null;
+  get maxRetries(): number | "infinite" | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** port. Default: `0`. */
-  get port(): bigint | null;
+  get port(): number | null;
   /** req-timeout. Default: `5000`. */
-  get reqTimeout(): bigint | null;
+  get reqTimeout(): number | null;
   /** retry-interval. Default: `10`. */
-  get retryInterval(): bigint | null;
+  get retryInterval(): number | null;
   /** profiles. */
-  get profiles(): $kinds.Links | null;
+  get profiles(): $kinds.Links<$ltm.ProfileServerSsl>;
 }
 
 /**
@@ -644,11 +920,15 @@ export class CryptoClient extends $kinds.KindObject {
  *
  * Kind `sys/crypto/crl`. Access: read.
  */
-export class CryptoCrl extends $kinds.KindObject {
+export class CryptoCrl extends $kinds.KindObject<
+  "sys/crypto/crl"
+> {
   static readonly KIND: "sys/crypto/crl";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** consumer. Default: `ltm`. */
   get consumer(): string | null;
   /** from-local-file. */
@@ -662,27 +942,41 @@ export class CryptoCrl extends $kinds.KindObject {
  *
  * Kind `sys/crypto/csr`. Access: read.
  */
-export class CryptoCsr extends $kinds.KindObject {
+export class CryptoCsr extends $kinds.KindObject<
+  "sys/crypto/csr"
+> {
   static readonly KIND: "sys/crypto/csr";
   static readonly ACCESS: "read";
   /** admin-email-address. */
   get adminEmailAddress(): string | null;
   /** app-service. */
-  get appService(): string | null;
-  /** challenge-password. */
-  get challengePassword(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /**
+   * challenge-password.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get challengePassword(): never;
   /** city. */
   get city(): string | null;
   /** common-name. */
   get commonName(): string | null;
   /** consumer. Default: `ltm`. */
-  get consumer(): string | null;
+  get consumer():
+    | $kinds.Word<
+      "enterprise-manager" | "iquery" | "iquery-big3d" | "ltm" | "webserver"
+    >
+    | null;
   /** country. */
   get country(): string | null;
   /** email-address. */
   get emailAddress(): string | null;
   /** key. */
-  get keyValue(): string | null;
+  get key(): FileSslKey | null;
+  /** The full path that `key` gives, also if the load did not read the object. */
+  get keyName(): string | null;
   /** organization. */
   get organization(): string | null;
   /** ou. */
@@ -691,6 +985,10 @@ export class CryptoCsr extends $kinds.KindObject {
   get state(): string | null;
   /** subject-alternative-name. */
   get subjectAlternativeName(): string | null;
+  /** basic-constraints. */
+  get basicConstraints(): string | null;
+  /** key-usage. */
+  get keyUsage(): string | null;
 }
 
 /**
@@ -698,7 +996,9 @@ export class CryptoCsr extends $kinds.KindObject {
  *
  * Kind `sys/crypto/encrypted-attributes`. Access: refer.
  */
-export class CryptoEncryptedAttributes extends $kinds.KindObject {
+export class CryptoEncryptedAttributes extends $kinds.KindObject<
+  "sys/crypto/encrypted-attributes"
+> {
   static readonly KIND: "sys/crypto/encrypted-attributes";
   static readonly ACCESS: "refer";
 }
@@ -708,7 +1008,9 @@ export class CryptoEncryptedAttributes extends $kinds.KindObject {
  *
  * Kind `sys/crypto/fips/by-handle`. Access: refer.
  */
-export class CryptoFipsByHandle extends $kinds.KindObject {
+export class CryptoFipsByHandle extends $kinds.KindObject<
+  "sys/crypto/fips/by-handle"
+> {
   static readonly KIND: "sys/crypto/fips/by-handle";
   static readonly ACCESS: "refer";
 }
@@ -718,15 +1020,23 @@ export class CryptoFipsByHandle extends $kinds.KindObject {
  *
  * Kind `sys/crypto/fips/external-hsm`. Access: read.
  */
-export class CryptoFipsExternalHsm extends $kinds.KindObject {
+export class CryptoFipsExternalHsm extends $kinds.KindObject<
+  "sys/crypto/fips/external-hsm"
+> {
   static readonly KIND: "sys/crypto/fips/external-hsm";
   static readonly ACCESS: "read";
   /** num-threads. */
-  get numThreads(): bigint | null;
-  /** password. */
-  get password(): string | null;
+  get numThreads(): number | null;
+  /**
+   * password.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get password(): never;
   /** vendor. */
-  get vendor(): string | null;
+  get vendor(): $kinds.Word<"thales" | "safenet" | "auto" | "none"> | null;
+  /** pkcs11-lib-path. */
+  get pkcs11LibPath(): string | null;
 }
 
 /**
@@ -734,7 +1044,9 @@ export class CryptoFipsExternalHsm extends $kinds.KindObject {
  *
  * Kind `sys/crypto/fips/key`. Access: refer.
  */
-export class CryptoFipsKey extends $kinds.KindObject {
+export class CryptoFipsKey extends $kinds.KindObject<
+  "sys/crypto/fips/key"
+> {
   static readonly KIND: "sys/crypto/fips/key";
   static readonly ACCESS: "refer";
 }
@@ -744,7 +1056,9 @@ export class CryptoFipsKey extends $kinds.KindObject {
  *
  * Kind `sys/crypto/fips/nethsm-partition`. Access: refer.
  */
-export class CryptoFipsNethsmPartition extends $kinds.KindObject {
+export class CryptoFipsNethsmPartition extends $kinds.KindObject<
+  "sys/crypto/fips/nethsm-partition"
+> {
   static readonly KIND: "sys/crypto/fips/nethsm-partition";
   static readonly ACCESS: "refer";
 }
@@ -754,25 +1068,37 @@ export class CryptoFipsNethsmPartition extends $kinds.KindObject {
  *
  * Kind `sys/crypto/key`. Access: read.
  */
-export class CryptoKey extends $kinds.KindObject {
+export class CryptoKey extends $kinds.KindObject<
+  "sys/crypto/key"
+> {
   static readonly KIND: "sys/crypto/key";
   static readonly ACCESS: "read";
   /** admin-email-address. */
   get adminEmailAddress(): string | null;
   /** app-service. */
-  get appService(): string | null;
-  /** challenge-password. */
-  get challengePassword(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /**
+   * challenge-password.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get challengePassword(): never;
   /** city. */
   get city(): string | null;
   /** common-name. */
   get commonName(): string | null;
   /** consumer. Default: `ltm`. */
-  get consumer(): string | null;
+  get consumer():
+    | $kinds.Word<
+      "enterprise-manager" | "iquery" | "iquery-big3d" | "ltm" | "webserver"
+    >
+    | null;
   /** country. */
   get country(): string | null;
   /** curve-name. Default: `none`. */
-  get curveName(): string | null;
+  get curveName(): $kinds.Word<"prime256v1" | "secp384r1" | "secp521r1"> | null;
   /** email-address. */
   get emailAddress(): string | null;
   /** from-local-file. */
@@ -780,23 +1106,37 @@ export class CryptoKey extends $kinds.KindObject {
   /** from-url. */
   get fromUrl(): string | null;
   /** key-size. Default: `1024`. */
-  get keySize(): string | null;
+  get keySize(): $kinds.Word<"512" | "1024" | "2048" | "4096"> | null;
   /** key-type. Default: `rsa-private`. */
-  get keyType(): string | null;
+  get keyType():
+    | $kinds.Word<"dsa-private" | "ec-private" | "rsa-private">
+    | null;
   /** lifetime. */
-  get lifetime(): bigint | null;
+  get lifetime(): number | null;
   /** organization. */
   get organization(): string | null;
   /** ou. */
   get ou(): string | null;
-  /** passphrase. */
-  get passphrase(): string | null;
+  /**
+   * passphrase.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get passphrase(): never;
   /** security-type. Default: `normal`. */
-  get securityType(): string | null;
+  get securityType(): $kinds.Word<"fips" | "normal" | "nethsm"> | null;
   /** state. */
   get state(): string | null;
   /** subject-alternative-name. */
   get subjectAlternativeName(): string | null;
+  /** basic-constraints. */
+  get basicConstraints(): string | null;
+  /** cert-order-manager. */
+  get certOrderManager(): $kinds.Parts<CryptoKeyCertOrderManager>;
+  /** key-usage. */
+  get keyUsage(): string | null;
+  /** nethsm-partition-name. */
+  get nethsmPartitionName(): string | null;
 }
 
 /**
@@ -804,7 +1144,9 @@ export class CryptoKey extends $kinds.KindObject {
  *
  * Kind `sys/crypto/key/acme-provider`. Access: refer.
  */
-export class CryptoKeyAcmeProvider extends $kinds.KindObject {
+export class CryptoKeyAcmeProvider extends $kinds.KindObject<
+  "sys/crypto/key/acme-provider"
+> {
   static readonly KIND: "sys/crypto/key/acme-provider";
   static readonly ACCESS: "refer";
 }
@@ -812,11 +1154,36 @@ export class CryptoKeyAcmeProvider extends $kinds.KindObject {
 /**
  * sys/crypto/key/cert-order-manager.
  *
- * Kind `sys/crypto/key/cert-order-manager`. Access: refer.
+ * Kind `sys/crypto/key/cert-order-manager`. Access: read.
  */
-export class CryptoKeyCertOrderManager extends $kinds.KindObject {
+export class CryptoKeyCertOrderManager extends $kinds.KindObject<
+  "sys/crypto/key/cert-order-manager"
+> {
   static readonly KIND: "sys/crypto/key/cert-order-manager";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): CryptoKey;
+  /** check-status. */
+  get checkStatus(): boolean | null;
+  /** order-id. */
+  get orderId(): string | null;
+  /** order-type. */
+  get orderType(): $kinds.Word<"cancel" | "new" | "renew" | "revoke"> | null;
+  /** revoke-reason. */
+  get revokeReason():
+    | $kinds.Word<
+      | "AACompromise"
+      | "affiliationChanged"
+      | "cessationOfOperation"
+      | "removeFromCRL"
+      | "unspecified"
+      | "CACompromise"
+      | "certificateHold"
+      | "keyCompromise"
+      | "privilegeWithdrawn"
+      | "superseded"
+    >
+    | null;
 }
 
 /**
@@ -824,7 +1191,9 @@ export class CryptoKeyCertOrderManager extends $kinds.KindObject {
  *
  * Kind `sys/crypto/master-key`. Access: refer.
  */
-export class CryptoMasterKey extends $kinds.KindObject {
+export class CryptoMasterKey extends $kinds.KindObject<
+  "sys/crypto/master-key"
+> {
   static readonly KIND: "sys/crypto/master-key";
   static readonly ACCESS: "refer";
 }
@@ -834,7 +1203,9 @@ export class CryptoMasterKey extends $kinds.KindObject {
  *
  * Kind `sys/crypto/pkcs12`. Access: read.
  */
-export class CryptoPkcs12 extends $kinds.KindObject {
+export class CryptoPkcs12 extends $kinds.KindObject<
+  "sys/crypto/pkcs12"
+> {
   static readonly KIND: "sys/crypto/pkcs12";
   static readonly ACCESS: "read";
   /** name. */
@@ -842,19 +1213,29 @@ export class CryptoPkcs12 extends $kinds.KindObject {
   /** command. Default: `install`. */
   get command(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** consumer. Default: `ltm`. */
   get consumer(): string | null;
   /** from-local-file. */
   get fromLocalFile(): string | null;
   /** from-url. */
   get fromUrl(): string | null;
-  /** key-passphrase. */
-  get keyPassphrase(): string | null;
+  /**
+   * key-passphrase.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get keyPassphrase(): never;
   /** key-security-type. Default: `normal`. */
   get keySecurityType(): string | null;
-  /** passphrase. */
-  get passphrase(): string | null;
+  /**
+   * passphrase.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get passphrase(): never;
 }
 
 /**
@@ -862,23 +1243,27 @@ export class CryptoPkcs12 extends $kinds.KindObject {
  *
  * Kind `sys/crypto/server`. Access: read.
  */
-export class CryptoServer extends $kinds.KindObject {
+export class CryptoServer extends $kinds.KindObject<
+  "sys/crypto/server"
+> {
   static readonly KIND: "sys/crypto/server";
   static readonly ACCESS: "read";
   /** addr. */
-  get addr(): string | null;
+  get addr(): $kinds.Word<"any6"> | null;
   /** clients. */
-  get clients(): string | null;
+  get clients(): readonly string[] | null;
   /** disabled. Default: `true`. */
   get disabled(): boolean | null;
   /** enabled. Default: `true`. */
   get enabled(): boolean | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** port. Default: `0`. */
-  get port(): bigint | null;
+  get port(): number | null;
   /** profiles. */
-  get profiles(): $kinds.Links | null;
+  get profiles(): $kinds.Links<$ltm.ProfileClientSsl>;
 }
 
 /**
@@ -886,21 +1271,32 @@ export class CryptoServer extends $kinds.KindObject {
  *
  * Kind `sys/daemon-ha`. Access: read.
  */
-export class DaemonHa extends $kinds.KindObject {
+export class DaemonHa extends $kinds.KindObject<
+  "sys/daemon-ha"
+> {
   static readonly KIND: "sys/daemon-ha";
   static readonly ACCESS: "read";
   /** description. */
   get description(): string | null;
   /** heartbeat. Default: `enabled`. */
-  get heartbeat(): string | null;
+  get heartbeat(): boolean | null;
   /** heartbeat-action. Default: `restart`. */
-  get heartbeatAction(): string | null;
+  get heartbeatAction():
+    | $kinds.Word<
+      | "go-offline"
+      | "go-offline-downlinks-restart"
+      | "go-offline-restart"
+      | "reboot"
+      | "restart"
+      | "restart-all"
+    >
+    | null;
   /** not-running-action. Default: `go-offline-downlinks`. */
-  get notRunningAction(): string | null;
+  get notRunningAction(): $kinds.Word<"go-offline-downlinks"> | null;
   /** running. Default: `disabled`. */
-  get running(): string | null;
+  get running(): boolean | null;
   /** running-timeout. Default: `10`. */
-  get runningTimeout(): bigint | null;
+  get runningTimeout(): number | null;
 }
 
 /**
@@ -908,11 +1304,17 @@ export class DaemonHa extends $kinds.KindObject {
  *
  * Kind `sys/daemon-log-settings/clusterd`. Access: read.
  */
-export class DaemonLogSettingsClusterd extends $kinds.KindObject {
+export class DaemonLogSettingsClusterd extends $kinds.KindObject<
+  "sys/daemon-log-settings/clusterd"
+> {
   static readonly KIND: "sys/daemon-log-settings/clusterd";
   static readonly ACCESS: "read";
   /** log-level. */
-  get logLevel(): string | null;
+  get logLevel():
+    | $kinds.Word<
+      "critical" | "debug" | "error" | "informational" | "notice" | "warning"
+    >
+    | null;
 }
 
 /**
@@ -920,11 +1322,17 @@ export class DaemonLogSettingsClusterd extends $kinds.KindObject {
  *
  * Kind `sys/daemon-log-settings/csyncd`. Access: read.
  */
-export class DaemonLogSettingsCsyncd extends $kinds.KindObject {
+export class DaemonLogSettingsCsyncd extends $kinds.KindObject<
+  "sys/daemon-log-settings/csyncd"
+> {
   static readonly KIND: "sys/daemon-log-settings/csyncd";
   static readonly ACCESS: "read";
   /** log-level. */
-  get logLevel(): string | null;
+  get logLevel():
+    | $kinds.Word<
+      "critical" | "debug" | "error" | "informational" | "notice" | "warning"
+    >
+    | null;
 }
 
 /**
@@ -932,11 +1340,17 @@ export class DaemonLogSettingsCsyncd extends $kinds.KindObject {
  *
  * Kind `sys/daemon-log-settings/icr-eventd`. Access: read.
  */
-export class DaemonLogSettingsIcrEventd extends $kinds.KindObject {
+export class DaemonLogSettingsIcrEventd extends $kinds.KindObject<
+  "sys/daemon-log-settings/icr-eventd"
+> {
   static readonly KIND: "sys/daemon-log-settings/icr-eventd";
   static readonly ACCESS: "read";
   /** log-level. */
-  get logLevel(): string | null;
+  get logLevel():
+    | $kinds.Word<
+      "critical" | "debug" | "error" | "informational" | "notice" | "warning"
+    >
+    | null;
 }
 
 /**
@@ -944,11 +1358,13 @@ export class DaemonLogSettingsIcrEventd extends $kinds.KindObject {
  *
  * Kind `sys/daemon-log-settings/icrd`. Access: read.
  */
-export class DaemonLogSettingsIcrd extends $kinds.KindObject {
+export class DaemonLogSettingsIcrd extends $kinds.KindObject<
+  "sys/daemon-log-settings/icrd"
+> {
   static readonly KIND: "sys/daemon-log-settings/icrd";
   static readonly ACCESS: "read";
   /** audit. */
-  get audit(): string | null;
+  get audit(): $kinds.Word<"none" | "modifications" | "all"> | null;
 }
 
 /**
@@ -956,11 +1372,17 @@ export class DaemonLogSettingsIcrd extends $kinds.KindObject {
  *
  * Kind `sys/daemon-log-settings/lind`. Access: read.
  */
-export class DaemonLogSettingsLind extends $kinds.KindObject {
+export class DaemonLogSettingsLind extends $kinds.KindObject<
+  "sys/daemon-log-settings/lind"
+> {
   static readonly KIND: "sys/daemon-log-settings/lind";
   static readonly ACCESS: "read";
   /** log-level. */
-  get logLevel(): string | null;
+  get logLevel():
+    | $kinds.Word<
+      "critical" | "debug" | "error" | "informational" | "notice" | "warning"
+    >
+    | null;
 }
 
 /**
@@ -968,13 +1390,27 @@ export class DaemonLogSettingsLind extends $kinds.KindObject {
  *
  * Kind `sys/daemon-log-settings/mcpd`. Access: read.
  */
-export class DaemonLogSettingsMcpd extends $kinds.KindObject {
+export class DaemonLogSettingsMcpd extends $kinds.KindObject<
+  "sys/daemon-log-settings/mcpd"
+> {
   static readonly KIND: "sys/daemon-log-settings/mcpd";
   static readonly ACCESS: "read";
   /** audit. */
-  get audit(): string | null;
+  get audit(): $kinds.Word<"all" | "disabled" | "enabled" | "verbose"> | null;
   /** log-level. */
-  get logLevel(): string | null;
+  get logLevel():
+    | $kinds.Word<
+      | "alert"
+      | "critical"
+      | "debug"
+      | "emergency"
+      | "error"
+      | "informational"
+      | "notice"
+      | "panic"
+      | "warning"
+    >
+    | null;
 }
 
 /**
@@ -982,29 +1418,69 @@ export class DaemonLogSettingsMcpd extends $kinds.KindObject {
  *
  * Kind `sys/daemon-log-settings/tmm`. Access: read.
  */
-export class DaemonLogSettingsTmm extends $kinds.KindObject {
+export class DaemonLogSettingsTmm extends $kinds.KindObject<
+  "sys/daemon-log-settings/tmm"
+> {
   static readonly KIND: "sys/daemon-log-settings/tmm";
   static readonly ACCESS: "read";
   /** arp-log-level. */
-  get arpLogLevel(): string | null;
+  get arpLogLevel():
+    | $kinds.Word<"debug" | "error" | "informational" | "notice" | "warning">
+    | null;
   /** http-compression-log-level. */
-  get httpCompressionLogLevel(): string | null;
+  get httpCompressionLogLevel():
+    | $kinds.Word<"debug" | "error" | "informational" | "notice" | "warning">
+    | null;
   /** http-log-level. */
-  get httpLogLevel(): string | null;
+  get httpLogLevel():
+    | $kinds.Word<"debug" | "error" | "informational" | "notice" | "warning">
+    | null;
   /** ip-log-level. */
-  get ipLogLevel(): string | null;
+  get ipLogLevel():
+    | $kinds.Word<"debug" | "informational" | "notice" | "warning">
+    | null;
   /** irule-log-level. */
-  get iruleLogLevel(): string | null;
+  get iruleLogLevel():
+    | $kinds.Word<"debug" | "error" | "informational" | "notice" | "warning">
+    | null;
   /** layer4-log-level. */
-  get layer4LogLevel(): string | null;
+  get layer4LogLevel():
+    | $kinds.Word<"debug" | "informational" | "notice">
+    | null;
   /** net-log-level. */
-  get netLogLevel(): string | null;
+  get netLogLevel():
+    | $kinds.Word<
+      "critical" | "debug" | "error" | "informational" | "notice" | "warning"
+    >
+    | null;
   /** os-log-level. */
-  get osLogLevel(): string | null;
+  get osLogLevel():
+    | $kinds.Word<
+      | "alert"
+      | "critical"
+      | "debug"
+      | "emergency"
+      | "error"
+      | "informational"
+      | "notice"
+      | "warning"
+    >
+    | null;
   /** pva-log-level. */
-  get pvaLogLevel(): string | null;
+  get pvaLogLevel(): $kinds.Word<"debug" | "informational" | "notice"> | null;
   /** ssl-log-level. */
-  get sslLogLevel(): string | null;
+  get sslLogLevel():
+    | $kinds.Word<
+      | "alert"
+      | "critical"
+      | "debug"
+      | "emergency"
+      | "error"
+      | "informational"
+      | "notice"
+      | "warning"
+    >
+    | null;
 }
 
 /**
@@ -1012,43 +1488,81 @@ export class DaemonLogSettingsTmm extends $kinds.KindObject {
  *
  * Kind `sys/datastor`. Access: read.
  */
-export class Datastor extends $kinds.KindObject {
+export class Datastor extends $kinds.KindObject<
+  "sys/datastor"
+> {
   static readonly KIND: "sys/datastor";
   static readonly ACCESS: "read";
   /** cache-size. Default: `0`. */
-  get cacheSize(): bigint | null;
+  get cacheSize(): number | null;
   /** dedup-cache-weight. Default: `10`. */
-  get dedupCacheWeight(): bigint | null;
+  get dedupCacheWeight(): number | null;
   /** description. */
   get description(): string | null;
   /** disk. Default: `enabled`. */
-  get disk(): string | null;
+  get disk(): boolean | null;
   /** high-water-mark. Default: `90`. */
-  get highWaterMark(): bigint | null;
+  get highWaterMark(): number | null;
   /** low-water-mark. Default: `80`. */
-  get lowWaterMark(): bigint | null;
+  get lowWaterMark(): number | null;
   /** store-size. Default: `0`. */
-  get storeSize(): bigint | null;
+  get storeSize(): number | null;
   /** web-cache-weight. Default: `10`. */
-  get webCacheWeight(): bigint | null;
+  get webCacheWeight(): number | null;
 }
 
 /**
  * sys/db.
  *
- * Kind `sys/db`. Access: read.
+ * Kind `sys/db`. Access: manage.
  */
-export class Db extends $kinds.KindObject {
+export class Db extends $kinds.KindObject<
+  "sys/db"
+> {
   static readonly KIND: "sys/db";
-  static readonly ACCESS: "read";
-  /** default-value. */
-  get defaultValue(): string | null;
-  /** scf-config. */
-  get scfConfig(): string | null;
-  /** value. */
+  static readonly ACCESS: "manage";
+  /** Value. */
   get value(): string | null;
-  /** value-range. */
+  /** Default value. The device sets it. */
+  get defaultValue(): string | null;
+  /** Range of the value. The device sets it. */
   get valueRange(): string | null;
+  /** In a single configuration file. The device sets it. */
+  get scfConfig(): $kinds.Word<"false" | "true"> | null;
+  /** Realm. The device sets it. */
+  get realm(): string | null;
+  /** Description. The device sets it. */
+  get description(): string | null;
+  /**
+   * The value in its own type, from the range of the device. `value` is the text of the device. It throws for a
+   * secret, and if the source does not give the range, such as an SCF.
+   */
+  get typedValue(): $kinds.VariableValue;
+  /** The default of the device in its own type. It throws as `typedValue` does. */
+  get typedDefault(): $kinds.VariableValue;
+  /** The values that the device permits. */
+  get permits(): $kinds.VariableRange;
+}
+
+/** The fields of `sys/db` that an edit can set. */
+export interface DbFields {
+  /** Value. */
+  value?: string;
+}
+
+/** The changes to one `sys/db` in a transaction. */
+export class DbEdit extends $kinds.KindEdit<
+  "sys/db",
+  DbFields,
+  keyof DbFields
+> {
+  static readonly KIND: "sys/db";
+  /** Creates the object with these fields. No I/O. */
+  static add(
+    tx: $kinds.EditTarget,
+    key: $kinds.Key<"sys/db">,
+    fields?: DbFields,
+  ): DbEdit;
 }
 
 /**
@@ -1056,7 +1570,9 @@ export class Db extends $kinds.KindObject {
  *
  * Kind `sys/default-config`. Access: refer.
  */
-export class DefaultConfig extends $kinds.KindObject {
+export class DefaultConfig extends $kinds.KindObject<
+  "sys/default-config"
+> {
   static readonly KIND: "sys/default-config";
   static readonly ACCESS: "refer";
 }
@@ -1066,17 +1582,25 @@ export class DefaultConfig extends $kinds.KindObject {
  *
  * Kind `sys/diags/ihealth`. Access: read.
  */
-export class DiagsIhealth extends $kinds.KindObject {
+export class DiagsIhealth extends $kinds.KindObject<
+  "sys/diags/ihealth"
+> {
   static readonly KIND: "sys/diags/ihealth";
   static readonly ACCESS: "read";
   /** expiration. Default: `30`. */
-  get expiration(): bigint | null;
+  get expiration(): number | null;
   /** tm-options. */
   get tmOptions(): string | null;
-  /** password. */
-  get password(): string | null;
+  /**
+   * password.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get password(): never;
   /** user. */
   get user(): string | null;
+  /** no-ihealth. Default: `false`. */
+  get noIhealth(): $kinds.Word<"false"> | null;
 }
 
 /**
@@ -1084,7 +1608,9 @@ export class DiagsIhealth extends $kinds.KindObject {
  *
  * Kind `sys/diags/ihealth-request`. Access: read.
  */
-export class DiagsIhealthRequest extends $kinds.KindObject {
+export class DiagsIhealthRequest extends $kinds.KindObject<
+  "sys/diags/ihealth-request"
+> {
   static readonly KIND: "sys/diags/ihealth-request";
   static readonly ACCESS: "read";
   /** error. Default: `none`. */
@@ -1092,29 +1618,31 @@ export class DiagsIhealthRequest extends $kinds.KindObject {
   /** error-str. */
   get errorStr(): string | null;
   /** ihealth-finish-time. */
-  get ihealthFinishTime(): bigint | null;
+  get ihealthFinishTime(): number | null;
   /** ihealth-start-time. */
-  get ihealthStartTime(): bigint | null;
+  get ihealthStartTime(): number | null;
   /** progress. */
-  get progress(): bigint | null;
+  get progress(): number | null;
   /** qk-progress. */
-  get qkProgress(): bigint | null;
+  get qkProgress(): number | null;
   /** qkview-date. */
-  get qkviewDate(): bigint | null;
+  get qkviewDate(): number | null;
   /** qkview-filename. */
   get qkviewFilename(): string | null;
   /** qkview-size. */
-  get qkviewSize(): bigint | null;
-  /** qkview-user. */
-  get qkviewUser(): string | null;
+  get qkviewSize(): number | null;
+  /** qkview-user. The device sets it. */
+  get qkviewUser(): $auth.User | null;
+  /** The full path that `qkviewUser` gives, also if the load did not read the object. */
+  get qkviewUserName(): string | null;
   /** status. Default: `none`. */
   get status(): string | null;
   /** tcpdump-date. */
-  get tcpdumpDate(): bigint | null;
+  get tcpdumpDate(): number | null;
   /** tcpdump-filename. */
   get tcpdumpFilename(): string | null;
   /** tcpdump-size. */
-  get tcpdumpSize(): bigint | null;
+  get tcpdumpSize(): number | null;
   /** type. Default: `none`. */
   get type(): string | null;
 }
@@ -1124,15 +1652,19 @@ export class DiagsIhealthRequest extends $kinds.KindObject {
  *
  * Kind `sys/diags/ihealth-result`. Access: read.
  */
-export class DiagsIhealthResult extends $kinds.KindObject {
+export class DiagsIhealthResult extends $kinds.KindObject<
+  "sys/diags/ihealth-result"
+> {
   static readonly KIND: "sys/diags/ihealth-result";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** check-user. */
   get checkUser(): string | null;
   /** criticals. */
-  get criticals(): bigint | null;
+  get criticals(): number | null;
   /** description. */
   get description(): string | null;
   /** id. */
@@ -1142,13 +1674,13 @@ export class DiagsIhealthResult extends $kinds.KindObject {
   /** show-all. Default: `false`. */
   get showAll(): boolean | null;
   /** size. */
-  get size(): bigint | null;
+  get size(): number | null;
   /** support-case-number. */
   get supportCaseNumber(): string | null;
   /** time-checked. */
-  get timeChecked(): bigint | null;
+  get timeChecked(): number | null;
   /** warnings. */
-  get warnings(): bigint | null;
+  get warnings(): number | null;
 }
 
 /**
@@ -1156,7 +1688,9 @@ export class DiagsIhealthResult extends $kinds.KindObject {
  *
  * Kind `sys/disk/application-volume`. Access: read.
  */
-export class DiskApplicationVolume extends $kinds.KindObject {
+export class DiskApplicationVolume extends $kinds.KindObject<
+  "sys/disk/application-volume"
+> {
   static readonly KIND: "sys/disk/application-volume";
   static readonly ACCESS: "read";
   /** logical-disk. */
@@ -1168,7 +1702,7 @@ export class DiskApplicationVolume extends $kinds.KindObject {
   /** resizeable. Default: `false`. */
   get resizeable(): string | null;
   /** size. */
-  get size(): bigint | null;
+  get size(): number | null;
   /** volume-set-visibility-restraint. */
   get volumeSetVisibilityRestraint(): string | null;
 }
@@ -1178,11 +1712,13 @@ export class DiskApplicationVolume extends $kinds.KindObject {
  *
  * Kind `sys/disk/directory`. Access: read.
  */
-export class DiskDirectory extends $kinds.KindObject {
+export class DiskDirectory extends $kinds.KindObject<
+  "sys/disk/directory"
+> {
   static readonly KIND: "sys/disk/directory";
   static readonly ACCESS: "read";
   /** new-size. */
-  get newSize(): bigint | null;
+  get newSize(): number | null;
 }
 
 /**
@@ -1190,19 +1726,21 @@ export class DiskDirectory extends $kinds.KindObject {
  *
  * Kind `sys/disk/logical-disk`. Access: read.
  */
-export class DiskLogicalDisk extends $kinds.KindObject {
+export class DiskLogicalDisk extends $kinds.KindObject<
+  "sys/disk/logical-disk"
+> {
   static readonly KIND: "sys/disk/logical-disk";
   static readonly ACCESS: "read";
   /** mode. Default: `none`. */
-  get mode(): string | null;
+  get mode(): $kinds.Word<"mixed"> | null;
   /** size. */
-  get size(): bigint | null;
+  get size(): number | null;
   /** vg-free. */
-  get vgFree(): bigint | null;
+  get vgFree(): number | null;
   /** vg-in-use. */
-  get vgInUse(): bigint | null;
+  get vgInUse(): number | null;
   /** vg-reserved. */
-  get vgReserved(): bigint | null;
+  get vgReserved(): number | null;
 }
 
 /**
@@ -1210,7 +1748,9 @@ export class DiskLogicalDisk extends $kinds.KindObject {
  *
  * Kind `sys/dns`. Access: read.
  */
-export class Dns extends $kinds.KindObject {
+export class Dns extends $kinds.KindObject<
+  "sys/dns"
+> {
   static readonly KIND: "sys/dns";
   static readonly ACCESS: "read";
   /** description. */
@@ -1218,51 +1758,79 @@ export class Dns extends $kinds.KindObject {
   /** include. */
   get include(): string | null;
   /** name-servers. */
-  get nameServers(): string | null;
+  get nameServers(): readonly string[] | null;
   /** number-of-dots. */
-  get numberOfDots(): bigint | null;
+  get numberOfDots(): number | null;
   /** search. */
-  get search(): string | null;
+  get search(): readonly string[] | null;
 }
 
 /**
  * sys/dynad/instrumentation.
  *
- * Kind `sys/dynad/instrumentation`. Access: refer.
+ * Kind `sys/dynad/instrumentation`. Access: read.
  */
-export class DynadInstrumentation extends $kinds.KindObject {
+export class DynadInstrumentation extends $kinds.KindObject<
+  "sys/dynad/instrumentation"
+> {
   static readonly KIND: "sys/dynad/instrumentation";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** active. Default: `false`. */
+  get active(): string | null;
 }
 
 /**
  * sys/dynad/key.
  *
- * Kind `sys/dynad/key`. Access: refer.
+ * Kind `sys/dynad/key`. Access: read.
  */
-export class DynadKey extends $kinds.KindObject {
+export class DynadKey extends $kinds.KindObject<
+  "sys/dynad/key"
+> {
   static readonly KIND: "sys/dynad/key";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /**
+   * key.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get key(): never;
 }
 
 /**
  * sys/dynad/rpm.
  *
- * Kind `sys/dynad/rpm`. Access: refer.
+ * Kind `sys/dynad/rpm`. Access: read.
  */
-export class DynadRpm extends $kinds.KindObject {
+export class DynadRpm extends $kinds.KindObject<
+  "sys/dynad/rpm"
+> {
   static readonly KIND: "sys/dynad/rpm";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** arch. The device sets it. */
+  get arch(): string | null;
+  /** description. The device sets it. */
+  get description(): string | null;
+  /** path. The device sets it. */
+  get path(): string | null;
+  /** release. The device sets it. */
+  get release(): string | null;
+  /** version. The device sets it. */
+  get version(): string | null;
 }
 
 /**
  * sys/dynad/settings.
  *
- * Kind `sys/dynad/settings`. Access: refer.
+ * Kind `sys/dynad/settings`. Access: read.
  */
-export class DynadSettings extends $kinds.KindObject {
+export class DynadSettings extends $kinds.KindObject<
+  "sys/dynad/settings"
+> {
   static readonly KIND: "sys/dynad/settings";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** development-mode. Default: `false`. */
+  get developmentMode(): string | null;
 }
 
 /**
@@ -1270,7 +1838,9 @@ export class DynadSettings extends $kinds.KindObject {
  *
  * Kind `sys/dynad/status`. Access: refer.
  */
-export class DynadStatus extends $kinds.KindObject {
+export class DynadStatus extends $kinds.KindObject<
+  "sys/dynad/status"
+> {
   static readonly KIND: "sys/dynad/status";
   static readonly ACCESS: "refer";
 }
@@ -1280,15 +1850,21 @@ export class DynadStatus extends $kinds.KindObject {
  *
  * Kind `sys/ecm/cloud-provider`. Access: read.
  */
-export class EcmCloudProvider extends $kinds.KindObject {
+export class EcmCloudProvider extends $kinds.KindObject<
+  "sys/ecm/cloud-provider"
+> {
   static readonly KIND: "sys/ecm/cloud-provider";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -1296,7 +1872,9 @@ export class EcmCloudProvider extends $kinds.KindObject {
  *
  * Kind `sys/ecm/config`. Access: read.
  */
-export class EcmConfig extends $kinds.KindObject {
+export class EcmConfig extends $kinds.KindObject<
+  "sys/ecm/config"
+> {
   static readonly KIND: "sys/ecm/config";
   static readonly ACCESS: "read";
   /** auth. */
@@ -1304,15 +1882,17 @@ export class EcmConfig extends $kinds.KindObject {
   /** cloud-provider. */
   get cloudProvider(): string | null;
   /** cloud-provider-properties. */
-  get cloudProviderProperties(): string | null;
+  get cloudProviderProperties(): readonly string[] | null;
   /** config. */
   get config(): string | null;
   /** dns-resolver. */
-  get dnsResolver(): string | null;
+  get dnsResolver(): $net.DnsResolver | null;
+  /** The full path that `dnsResolver` gives, also if the load did not read the object. */
+  get dnsResolverName(): string | null;
   /** hosts-ip. */
-  get hostsIp(): string | null;
+  get hostsIp(): readonly string[] | null;
   /** hosts-port. */
-  get hostsPort(): bigint | null;
+  get hostsPort(): number | null;
   /** image-download-url. */
   get imageDownloadUrl(): string | null;
   /** image-name. */
@@ -1322,11 +1902,17 @@ export class EcmConfig extends $kinds.KindObject {
   /** last-command. */
   get lastCommand(): string | null;
   /** max-num-nodes. */
-  get maxNumNodes(): bigint | null;
+  get maxNumNodes(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
-  /** password. */
-  get password(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
+  /**
+   * password.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get password(): never;
   /** seed-ip. Default: `ecm.f5aas.com`. */
   get seedIp(): string | null;
   /** ssl-key-pair-name. Default: `ecm-ssl-key`. */
@@ -1334,9 +1920,17 @@ export class EcmConfig extends $kinds.KindObject {
   /** status. */
   get status(): string | null;
   /** transport-manager-max-connections. */
-  get transportManagerMaxConnections(): bigint | null;
+  get transportManagerMaxConnections(): number | null;
   /** user-name. */
   get userName(): string | null;
+  /** nodes. */
+  get nodes(): readonly string[] | null;
+  /** nodes-dyn-disc. Default: `enabled`. */
+  get nodesDynDisc(): $kinds.Word<"enabled"> | null;
+  /** nodes-dyn-disc-upd. Default: `disabled`. */
+  get nodesDynDiscUpd(): $kinds.Word<"disabled"> | null;
+  /** tenant-id. Default: `default`. */
+  get tenantId(): string | null;
 }
 
 /**
@@ -1344,7 +1938,9 @@ export class EcmConfig extends $kinds.KindObject {
  *
  * Kind `sys/ecm/register`. Access: refer.
  */
-export class EcmRegister extends $kinds.KindObject {
+export class EcmRegister extends $kinds.KindObject<
+  "sys/ecm/register"
+> {
   static readonly KIND: "sys/ecm/register";
   static readonly ACCESS: "refer";
 }
@@ -1354,11 +1950,15 @@ export class EcmRegister extends $kinds.KindObject {
  *
  * Kind `sys/failover`. Access: read.
  */
-export class Failover extends $kinds.KindObject {
+export class Failover extends $kinds.KindObject<
+  "sys/failover"
+> {
   static readonly KIND: "sys/failover";
   static readonly ACCESS: "read";
   /** device. */
-  get device(): string | null;
+  get device(): $cm.DeviceObject | null;
+  /** The full path that `device` gives, also if the load did not read the object. */
+  get deviceName(): string | null;
   /** no-persist. */
   get noPersist(): boolean | null;
   /** offline. */
@@ -1378,7 +1978,9 @@ export class Failover extends $kinds.KindObject {
  *
  * Kind `sys/feature-module`. Access: read.
  */
-export class FeatureModule extends $kinds.KindObject {
+export class FeatureModule extends $kinds.KindObject<
+  "sys/feature-module"
+> {
   static readonly KIND: "sys/feature-module";
   static readonly ACCESS: "read";
   /** description. */
@@ -1394,27 +1996,33 @@ export class FeatureModule extends $kinds.KindObject {
  *
  * Kind `sys/file/apache-ssl-cert`. Access: read.
  */
-export class FileApacheSslCert extends $kinds.KindObject {
+export class FileApacheSslCert extends $kinds.KindObject<
+  "sys/file/apache-ssl-cert"
+> {
   static readonly KIND: "sys/file/apache-ssl-cert";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
   /** certificate-key-curve-name. Default: `none`. */
   get certificateKeyCurveName(): string | null;
   /** certificate-key-size. */
-  get certificateKeySize(): bigint | null;
+  get certificateKeySize(): number | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** email. */
   get email(): string | null;
-  /** expiration-date. */
-  get expirationDate(): bigint | null;
+  /** not-after. */
+  get notAfter(): number | null;
   /** expiration-string. */
   get expirationString(): string | null;
   /** fingerprint. */
@@ -1427,18 +2035,20 @@ export class FileApacheSslCert extends $kinds.KindObject {
   get issuer(): string | null;
   /** key-type. Default: `rsa-private`. */
   get keyType(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
-  get mode(): bigint | null;
+  get mode(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** revision. Default: `0`. */
-  get revision(): bigint | null;
+  get revision(): number | null;
   /** serial-number. */
   get serialNumber(): string | null;
   /** size. */
-  get size(): bigint | null;
+  get size(): number | null;
   /** source-path. */
   get sourcePath(): string | null;
   /** subject. */
@@ -1447,12 +2057,20 @@ export class FileApacheSslCert extends $kinds.KindObject {
   get subjectAlternativeName(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
   /** version. */
-  get version(): bigint | null;
+  get version(): number | null;
   /** bundle-certificates. The device sets it. */
   get bundleCertificates(): string | null;
+  /** ca-file. */
+  get caFile(): FileSslCert | null;
+  /** The full path that `caFile` gives, also if the load did not read the object. */
+  get caFileName(): string | null;
+  /** certificate-verification. */
+  get certificateVerification(): boolean | null;
 }
 
 /**
@@ -1460,7 +2078,9 @@ export class FileApacheSslCert extends $kinds.KindObject {
  *
  * Kind `sys/file/apache-ssl-cert/bundle-certificates`. Access: refer.
  */
-export class FileApacheSslCertBundleCertificates extends $kinds.KindObject {
+export class FileApacheSslCertBundleCertificate extends $kinds.KindObject<
+  "sys/file/apache-ssl-cert/bundle-certificates"
+> {
   static readonly KIND: "sys/file/apache-ssl-cert/bundle-certificates";
   static readonly ACCESS: "refer";
 }
@@ -1470,37 +2090,53 @@ export class FileApacheSslCertBundleCertificates extends $kinds.KindObject {
  *
  * Kind `sys/file/browser-capabilities-db`. Access: read.
  */
-export class FileBrowserCapabilitiesDb extends $kinds.KindObject {
+export class FileBrowserCapabilitiesDb extends $kinds.KindObject<
+  "sys/file/browser-capabilities-db"
+> {
   static readonly KIND: "sys/file/browser-capabilities-db";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
-  get mode(): bigint | null;
+  get mode(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** revision. Default: `0`. */
-  get revision(): bigint | null;
+  get revision(): number | null;
   /** size. */
-  get size(): bigint | null;
+  get size(): number | null;
   /** source-path. */
   get sourcePath(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
+  /** ca-file. */
+  get caFile(): FileSslCert | null;
+  /** The full path that `caFile` gives, also if the load did not read the object. */
+  get caFileName(): string | null;
+  /** certificate-verification. */
+  get certificateVerification(): boolean | null;
 }
 
 /**
@@ -1508,37 +2144,47 @@ export class FileBrowserCapabilitiesDb extends $kinds.KindObject {
  *
  * Kind `sys/file/dashboard-viewset`. Access: read.
  */
-export class FileDashboardViewset extends $kinds.KindObject {
+export class FileDashboardViewset extends $kinds.KindObject<
+  "sys/file/dashboard-viewset"
+> {
   static readonly KIND: "sys/file/dashboard-viewset";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
-  get mode(): bigint | null;
+  get mode(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** revision. Default: `0`. */
-  get revision(): bigint | null;
+  get revision(): number | null;
   /** size. */
-  get size(): bigint | null;
+  get size(): number | null;
   /** source-path. */
   get sourcePath(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
 }
 
 /**
@@ -1546,41 +2192,61 @@ export class FileDashboardViewset extends $kinds.KindObject {
  *
  * Kind `sys/file/data-group`. Access: read.
  */
-export class FileDataGroup extends $kinds.KindObject {
+export class FileDataGroup extends $kinds.KindObject<
+  "sys/file/data-group"
+> {
   static readonly KIND: "sys/file/data-group";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
-  get mode(): bigint | null;
+  get mode(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** revision. Default: `0`. */
-  get revision(): bigint | null;
+  get revision(): number | null;
   /** separator. Default: `:=`. */
   get separator(): string | null;
   /** size. */
-  get size(): bigint | null;
+  get size(): number | null;
   /** source-path. */
   get sourcePath(): string | null;
   /** system-path. */
   get systemPath(): string | null;
   /** type. */
-  get type(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  get type(): $kinds.Word<"integer" | "ip" | "string"> | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
+  /** ca-file. */
+  get caFile(): FileSslCert | null;
+  /** The full path that `caFile` gives, also if the load did not read the object. */
+  get caFileName(): string | null;
+  /** certificate-verification. */
+  get certificateVerification(): boolean | null;
+  /** data-group-description. */
+  get dataGroupDescription(): string | null;
+  /** data-group-name. */
+  get dataGroupName(): string | null;
 }
 
 /**
@@ -1588,37 +2254,53 @@ export class FileDataGroup extends $kinds.KindObject {
  *
  * Kind `sys/file/device-capabilities-db`. Access: read.
  */
-export class FileDeviceCapabilitiesDb extends $kinds.KindObject {
+export class FileDeviceCapabilitiesDb extends $kinds.KindObject<
+  "sys/file/device-capabilities-db"
+> {
   static readonly KIND: "sys/file/device-capabilities-db";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
-  get mode(): bigint | null;
+  get mode(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** revision. Default: `0`. */
-  get revision(): bigint | null;
+  get revision(): number | null;
   /** size. */
-  get size(): bigint | null;
+  get size(): number | null;
   /** source-path. */
   get sourcePath(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
+  /** ca-file. */
+  get caFile(): FileSslCert | null;
+  /** The full path that `caFile` gives, also if the load did not read the object. */
+  get caFileName(): string | null;
+  /** certificate-verification. */
+  get certificateVerification(): boolean | null;
 }
 
 /**
@@ -1626,37 +2308,53 @@ export class FileDeviceCapabilitiesDb extends $kinds.KindObject {
  *
  * Kind `sys/file/external-monitor`. Access: read.
  */
-export class FileExternalMonitor extends $kinds.KindObject {
+export class FileExternalMonitor extends $kinds.KindObject<
+  "sys/file/external-monitor"
+> {
   static readonly KIND: "sys/file/external-monitor";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
-  get mode(): bigint | null;
+  get mode(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** revision. Default: `0`. */
-  get revision(): bigint | null;
+  get revision(): number | null;
   /** size. */
-  get size(): bigint | null;
+  get size(): number | null;
   /** source-path. */
   get sourcePath(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
+  /** ca-file. */
+  get caFile(): FileSslCert | null;
+  /** The full path that `caFile` gives, also if the load did not read the object. */
+  get caFileName(): string | null;
+  /** certificate-verification. */
+  get certificateVerification(): boolean | null;
 }
 
 /**
@@ -1664,37 +2362,53 @@ export class FileExternalMonitor extends $kinds.KindObject {
  *
  * Kind `sys/file/ifile`. Access: read.
  */
-export class FileIfile extends $kinds.KindObject {
+export class FileIfile extends $kinds.KindObject<
+  "sys/file/ifile"
+> {
   static readonly KIND: "sys/file/ifile";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
-  get mode(): bigint | null;
+  get mode(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** revision. Default: `0`. */
-  get revision(): bigint | null;
+  get revision(): number | null;
   /** size. */
-  get size(): bigint | null;
+  get size(): number | null;
   /** source-path. */
   get sourcePath(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
+  /** ca-file. */
+  get caFile(): FileSslCert | null;
+  /** The full path that `caFile` gives, also if the load did not read the object. */
+  get caFileName(): string | null;
+  /** certificate-verification. */
+  get certificateVerification(): boolean | null;
 }
 
 /**
@@ -1702,47 +2416,67 @@ export class FileIfile extends $kinds.KindObject {
  *
  * Kind `sys/file/lwtunneltbl`. Access: read.
  */
-export class FileLwtunneltbl extends $kinds.KindObject {
+export class FileLwtunneltbl extends $kinds.KindObject<
+  "sys/file/lwtunneltbl"
+> {
   static readonly KIND: "sys/file/lwtunneltbl";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
-  get mode(): bigint | null;
+  get mode(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** revision. Default: `0`. */
-  get revision(): bigint | null;
+  get revision(): number | null;
   /** size. */
-  get size(): bigint | null;
+  get size(): number | null;
   /** source-path. */
   get sourcePath(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
+  /** ca-file. */
+  get caFile(): FileSslCert | null;
+  /** The full path that `caFile` gives, also if the load did not read the object. */
+  get caFileName(): string | null;
+  /** certificate-verification. */
+  get certificateVerification(): boolean | null;
 }
 
 /**
  * sys/file/rewrite-rule.
  *
- * Kind `sys/file/rewrite-rule`. Access: refer.
+ * Kind `sys/file/rewrite-rule`. Access: read.
  */
-export class FileRewriteRule extends $kinds.KindObject {
+export class FileRewriteRule extends $kinds.KindObject<
+  "sys/file/rewrite-rule"
+> {
   static readonly KIND: "sys/file/rewrite-rule";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** local-path. */
+  get localPath(): string | null;
 }
 
 /**
@@ -1750,7 +2484,9 @@ export class FileRewriteRule extends $kinds.KindObject {
  *
  * Kind `sys/file/ssl-cert`. Access: manage.
  */
-export class FileSslCert extends $kinds.KindObject {
+export class FileSslCert extends $kinds.KindObject<
+  "sys/file/ssl-cert"
+> {
   static readonly KIND: "sys/file/ssl-cert";
   static readonly ACCESS: "manage";
   /** Subject. The device sets it. */
@@ -1758,11 +2494,11 @@ export class FileSslCert extends $kinds.KindObject {
   /** Issuer. The device sets it. */
   get issuer(): string | null;
   /** Expires. Unit: seconds since 1970. The device sets it. */
-  get expirationDate(): bigint | null;
+  get notAfter(): Date | null;
   /** Key type. Default: `rsa-private`. The device sets it. */
-  get keyType(): string | null;
+  get keyType(): $kinds.Word<"ec-public" | "rsa-private" | "rsa-public"> | null;
   /** Key size. Unit: bits. The device sets it. */
-  get certificateKeySize(): bigint | null;
+  get certificateKeySize(): number | null;
   /** Curve. Default: `none`. The device sets it. */
   get certificateKeyCurveName(): string | null;
   /** Fingerprint. The device sets it. */
@@ -1772,167 +2508,103 @@ export class FileSslCert extends $kinds.KindObject {
   /** System path. The device sets it. */
   get systemPath(): string | null;
   /** Certificates in the bundle. The device sets it. */
-  get bundleCertificates(): $kinds.Parts<FileSslCertBundleCertificates>;
-  /** app-service. */
-  get appService(): string | null;
-  /** cert-validation-options. Default: `0`. */
-  get certValidationOptions(): string | null;
-  /** checksum. */
-  get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
-  /** email. */
+  get bundleCertificates(): $kinds.Parts<FileSslCertBundleCertificate>;
+  /** Serial number. The device sets it. */
+  get serialNumber(): string | null;
+  /** Subject alternative names. The device sets it. */
+  get subjectAlternativeName(): string | null;
+  /** Valid from. Unit: seconds since 1970. The device sets it. */
+  get notBefore(): Date | null;
+  /** Digest of the public key. The device sets it. */
+  get publicKey(): string | null;
+  /** X.509 version. The device sets it. */
+  get version(): number | null;
+  /** Email address. The device sets it. */
   get email(): string | null;
-  /** expiration-string. */
+  /** Expires, as text. The device sets it. */
   get expirationString(): string | null;
-  /** is-bundle. Default: `false`. */
-  get isBundle(): string | null;
+  /** More than one certificate. Default: `false`. The device sets it. */
+  get isBundle(): boolean | null;
+  /** Certificate of the issuer. */
+  get issuerCert(): FileSslCert | null;
+  /** The full path that `issuerCert` gives, also if the load did not read the object. */
+  get issuerCertName(): string | null;
+  /** Validators of the status. */
+  get certValidators(): $kinds.Links<CryptoCertValidatorOcsp>;
+  /** Validation of the status. Default: `none`. */
+  get certValidationOptions(): readonly $kinds.Word<"ocsp">[] | null;
+  /** Source of the file. */
+  get sourcePath(): string | null;
+  /** Checksum of the file. The device sets it. */
+  get checksum(): string | null;
+  /** Created. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** Created by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
+  /** Last change. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
+  /** Changed by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
+  /** Permissions of the file. Default: `0`. The device sets it. */
+  get mode(): number | null;
+  /** Revision of the file. Default: `0`. The device sets it. */
+  get revision(): number | null;
+  /** Size of the file. Unit: bytes. The device sets it. */
+  get size(): number | null;
+  /** app-service. */
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
-  /** issuer-cert. */
-  get issuerCert(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
-  /** mode. Default: `0`. */
-  get mode(): bigint | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
-  /** revision. Default: `0`. */
-  get revision(): bigint | null;
-  /** serial-number. */
-  get serialNumber(): string | null;
-  /** size. */
-  get size(): bigint | null;
-  /** source-path. */
-  get sourcePath(): string | null;
-  /** subject-alternative-name. */
-  get subjectAlternativeName(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
-  /** version. */
-  get version(): bigint | null;
-  /** cert-validators. */
-  get certValidators(): $kinds.Links | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
+  /**
+   * True if the key belongs to the certificate: both have the same public key. It throws if the source does
+   * not give one of the two, such as for a key with a passphrase.
+   */
+  matches(key: FileSslKey): boolean;
 }
 
-/**
- * The changes to one `sys/file/ssl-cert` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class FileSslCertEdit extends $kinds.KindEdit {
-  static readonly KIND: "sys/file/ssl-cert";
+/** The fields of `sys/file/ssl-cert` that an edit can set. */
+export interface FileSslCertFields {
   /** Cache path. */
-  get cachePath(): never;
-  set cachePath(value: string);
-  /** Clears `cache-path`. */
-  clearCachePath(): void;
+  cachePath?: string;
+  /** Certificate of the issuer. */
+  issuerCert?: $kinds.LinkInput<"sys/file/ssl-cert">;
+  /** Validators of the status. */
+  certValidators?: $kinds.LinksInput<"sys/crypto/cert-validator/ocsp">;
+  /** Validation of the status. Default: `none`. */
+  certValidationOptions?: readonly $kinds.Word<"ocsp">[];
+  /** Source of the file. */
+  sourcePath?: string;
   /** app-service. */
-  get appService(): never;
-  set appService(value: string);
-  /** Clears `app-service`. */
-  clearAppService(): void;
-  /** cert-validation-options. Default: `0`. */
-  get certValidationOptions(): never;
-  set certValidationOptions(value: string);
-  /** Clears `cert-validation-options`. */
-  clearCertValidationOptions(): void;
-  /** checksum. */
-  get checksum(): never;
-  set checksum(value: string);
-  /** Clears `checksum`. */
-  clearChecksum(): void;
-  /** create-time. */
-  get createTime(): never;
-  set createTime(value: string);
-  /** Clears `create-time`. */
-  clearCreateTime(): void;
-  /** created-by. */
-  get createdBy(): never;
-  set createdBy(value: string);
-  /** Clears `created-by`. */
-  clearCreatedBy(): void;
-  /** email. */
-  get email(): never;
-  set email(value: string);
-  /** Clears `email`. */
-  clearEmail(): void;
-  /** expiration-string. */
-  get expirationString(): never;
-  set expirationString(value: string);
-  /** Clears `expiration-string`. */
-  clearExpirationString(): void;
-  /** is-bundle. Default: `false`. */
-  get isBundle(): never;
-  set isBundle(value: string);
-  /** Clears `is-bundle`. */
-  clearIsBundle(): void;
+  appService?: $kinds.LinkInput<"sys/application/service">;
   /** is-dynamic. Default: `false`. */
-  get isDynamic(): never;
-  set isDynamic(value: string);
-  /** Clears `is-dynamic`. */
-  clearIsDynamic(): void;
-  /** issuer-cert. */
-  get issuerCert(): never;
-  set issuerCert(value: string);
-  /** Clears `issuer-cert`. */
-  clearIssuerCert(): void;
-  /** last-update-time. */
-  get lastUpdateTime(): never;
-  set lastUpdateTime(value: string);
-  /** Clears `last-update-time`. */
-  clearLastUpdateTime(): void;
-  /** mode. Default: `0`. */
-  get mode(): never;
-  set mode(value: bigint | number);
-  /** Clears `mode`. */
-  clearMode(): void;
+  isDynamic?: string;
   /** tm-partition. */
-  get tmPartition(): never;
-  set tmPartition(value: string);
-  /** Clears `tm-partition`. */
-  clearTmPartition(): void;
-  /** revision. Default: `0`. */
-  get revision(): never;
-  set revision(value: bigint | number);
-  /** Clears `revision`. */
-  clearRevision(): void;
-  /** serial-number. */
-  get serialNumber(): never;
-  set serialNumber(value: string);
-  /** Clears `serial-number`. */
-  clearSerialNumber(): void;
-  /** size. */
-  get size(): never;
-  set size(value: bigint | number);
-  /** Clears `size`. */
-  clearSize(): void;
-  /** source-path. */
-  get sourcePath(): never;
-  set sourcePath(value: string);
-  /** Clears `source-path`. */
-  clearSourcePath(): void;
-  /** subject-alternative-name. */
-  get subjectAlternativeName(): never;
-  set subjectAlternativeName(value: string);
-  /** Clears `subject-alternative-name`. */
-  clearSubjectAlternativeName(): void;
-  /** updated-by. */
-  get updatedBy(): never;
-  set updatedBy(value: string);
-  /** Clears `updated-by`. */
-  clearUpdatedBy(): void;
-  /** version. */
-  get version(): never;
-  set version(value: bigint | number);
-  /** Clears `version`. */
-  clearVersion(): void;
-  /** cert-validators. */
-  get certValidators(): never;
-  set certValidators(value: readonly $kinds.LinkInput[]);
-  /** Clears `cert-validators`. */
-  clearCertValidators(): void;
+  tmPartition?: $kinds.LinkInput<"auth/partition">;
+}
+
+/** The changes to one `sys/file/ssl-cert` in a transaction. */
+export class FileSslCertEdit extends $kinds.KindEdit<
+  "sys/file/ssl-cert",
+  FileSslCertFields,
+  keyof FileSslCertFields
+> {
+  static readonly KIND: "sys/file/ssl-cert";
+  /** Creates the object with these fields. No I/O. */
+  static add(
+    tx: $kinds.EditTarget,
+    key: $kinds.Key<"sys/file/ssl-cert">,
+    fields?: FileSslCertFields,
+  ): FileSslCertEdit;
 }
 
 /**
@@ -1940,30 +2612,49 @@ export class FileSslCertEdit extends $kinds.KindEdit {
  *
  * Kind `sys/file/ssl-cert/bundle-certificates`. Access: manage.
  */
-export class FileSslCertBundleCertificates extends $kinds.KindObject {
+export class FileSslCertBundleCertificate extends $kinds.KindObject<
+  "sys/file/ssl-cert/bundle-certificates"
+> {
   static readonly KIND: "sys/file/ssl-cert/bundle-certificates";
   static readonly ACCESS: "manage";
+  /** The object that has this part. */
+  get parent(): FileSslCert;
   /** subject. The device sets it. */
   get subject(): string | null;
   /** issuer. The device sets it. */
   get issuer(): string | null;
-  /** expiration-date. The device sets it. */
-  get expirationDate(): bigint | null;
+  /** not-after. The device sets it. */
+  get notAfter(): number | null;
   /** key-type. The device sets it. */
-  get keyType(): string | null;
+  get keyType(): $kinds.Word<"ec-public" | "rsa-public"> | null;
   /** certificate-key-size. The device sets it. */
-  get certificateKeySize(): bigint | null;
+  get certificateKeySize(): number | null;
   /** certificate-key-curve-name. The device sets it. */
   get certificateKeyCurveName(): string | null;
   /** fingerprint. The device sets it. */
   get fingerprint(): string | null;
+  /** Serial number. The device sets it. */
+  get serialNumber(): string | null;
+  /** Subject alternative names. The device sets it. */
+  get subjectAlternativeName(): string | null;
+  /** Valid from. Unit: seconds since 1970. The device sets it. */
+  get notBefore(): Date | null;
+  /** Digest of the public key. The device sets it. */
+  get publicKey(): string | null;
+  /** Type of the certificate. The device sets it. */
+  get certType(): $kinds.Word<"ca"> | null;
+  /** Expires, as text. The device sets it. */
+  get expirationString(): string | null;
+  /** X.509 version. The device sets it. */
+  get version(): number | null;
 }
 
-/**
- * The changes to one `sys/file/ssl-cert/bundle-certificates` in a transaction. Set a field to set it, and call its `clear` method to
- * clear it.
- */
-export class FileSslCertBundleCertificatesEdit extends $kinds.KindEdit {
+/** The changes to one `sys/file/ssl-cert/bundle-certificates` in a transaction. */
+export class FileSslCertBundleCertificateEdit extends $kinds.KindEdit<
+  "sys/file/ssl-cert/bundle-certificates",
+  Record<string, never>,
+  never
+> {
   static readonly KIND: "sys/file/ssl-cert/bundle-certificates";
 }
 
@@ -1972,7 +2663,9 @@ export class FileSslCertBundleCertificatesEdit extends $kinds.KindEdit {
  *
  * Kind `sys/file/ssl-cert/cert-validators`. Access: refer.
  */
-export class FileSslCertCertValidators extends $kinds.KindObject {
+export class FileSslCertCertValidator extends $kinds.KindObject<
+  "sys/file/ssl-cert/cert-validators"
+> {
   static readonly KIND: "sys/file/ssl-cert/cert-validators";
   static readonly ACCESS: "refer";
 }
@@ -1982,37 +2675,53 @@ export class FileSslCertCertValidators extends $kinds.KindObject {
  *
  * Kind `sys/file/ssl-crl`. Access: read.
  */
-export class FileSslCrl extends $kinds.KindObject {
+export class FileSslCrl extends $kinds.KindObject<
+  "sys/file/ssl-crl"
+> {
   static readonly KIND: "sys/file/ssl-crl";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
-  get mode(): bigint | null;
+  get mode(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** revision. Default: `0`. */
-  get revision(): bigint | null;
+  get revision(): number | null;
   /** size. */
-  get size(): bigint | null;
+  get size(): number | null;
   /** source-path. */
   get sourcePath(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
+  /** ca-file. */
+  get caFile(): FileSslCert | null;
+  /** The full path that `caFile` gives, also if the load did not read the object. */
+  get caFileName(): string | null;
+  /** certificate-verification. */
+  get certificateVerification(): boolean | null;
 }
 
 /**
@@ -2020,23 +2729,33 @@ export class FileSslCrl extends $kinds.KindObject {
  *
  * Kind `sys/file/ssl-csr`. Access: read.
  */
-export class FileSslCsr extends $kinds.KindObject {
+export class FileSslCsr extends $kinds.KindObject<
+  "sys/file/ssl-csr"
+> {
   static readonly KIND: "sys/file/ssl-csr";
   static readonly ACCESS: "read";
   /** admin-email. */
   get adminEmail(): string | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
-  /** challenge-password. */
-  get challengePassword(): string | null;
+  /**
+   * challenge-password.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get challengePassword(): never;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** email. */
   get email(): string | null;
   /** is-dynamic. Default: `false`. */
@@ -2044,19 +2763,21 @@ export class FileSslCsr extends $kinds.KindObject {
   /** key-curve-name. Default: `none`. */
   get keyCurveName(): string | null;
   /** key-size. */
-  get keySize(): bigint | null;
+  get keySize(): number | null;
   /** key-type. Default: `rsa-private`. */
   get keyType(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
-  get mode(): bigint | null;
+  get mode(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** revision. Default: `0`. */
-  get revision(): bigint | null;
+  get revision(): number | null;
   /** size. */
-  get size(): bigint | null;
+  get size(): number | null;
   /** source-path. */
   get sourcePath(): string | null;
   /** subject. */
@@ -2065,10 +2786,12 @@ export class FileSslCsr extends $kinds.KindObject {
   get subjectAlternativeName(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
   /** version. */
-  get version(): bigint | null;
+  get version(): number | null;
 }
 
 /**
@@ -2076,47 +2799,63 @@ export class FileSslCsr extends $kinds.KindObject {
  *
  * Kind `sys/file/ssl-key`. Access: read.
  */
-export class FileSslKey extends $kinds.KindObject {
+export class FileSslKey extends $kinds.KindObject<
+  "sys/file/ssl-key"
+> {
   static readonly KIND: "sys/file/ssl-key";
   static readonly ACCESS: "read";
-  /** app-service. */
-  get appService(): string | null;
-  /** cache-path. */
+  /** Key type. Default: `rsa-private`. The device sets it. */
+  get keyType(): $kinds.Word<"dsa-private" | "rsa-private"> | null;
+  /** Key size. Unit: bits. The device sets it. */
+  get keySize(): number | null;
+  /** Curve. Default: `none`. The device sets it. */
+  get curveName(): string | null;
+  /** Cache path. */
   get cachePath(): string | null;
+  /** System path. The device sets it. */
+  get systemPath(): string | null;
+  /** Digest of the public key. The device sets it. */
+  get publicKey(): string | null;
+  /** app-service. */
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
-  /** curve-name. Default: `none`. */
-  get curveName(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
-  /** key-size. */
-  get keySize(): bigint | null;
-  /** key-type. Default: `rsa-private`. */
-  get keyType(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
-  get mode(): bigint | null;
+  get mode(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
-  /** passphrase. */
-  get passphrase(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
+  /**
+   * passphrase.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get passphrase(): never;
   /** revision. Default: `0`. */
-  get revision(): bigint | null;
+  get revision(): number | null;
   /** security-type. Default: `normal`. */
   get securityType(): string | null;
   /** size. */
-  get size(): bigint | null;
+  get size(): number | null;
   /** source-path. */
   get sourcePath(): string | null;
-  /** system-path. */
-  get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
 }
 
 /**
@@ -2124,7 +2863,9 @@ export class FileSslKey extends $kinds.KindObject {
  *
  * Kind `sys/file/ssl-key/acme-provider`. Access: refer.
  */
-export class FileSslKeyAcmeProvider extends $kinds.KindObject {
+export class FileSslKeyAcmeProvider extends $kinds.KindObject<
+  "sys/file/ssl-key/acme-provider"
+> {
   static readonly KIND: "sys/file/ssl-key/acme-provider";
   static readonly ACCESS: "refer";
 }
@@ -2132,11 +2873,34 @@ export class FileSslKeyAcmeProvider extends $kinds.KindObject {
 /**
  * sys/file/ssl-key/cert-order-manager.
  *
- * Kind `sys/file/ssl-key/cert-order-manager`. Access: refer.
+ * Kind `sys/file/ssl-key/cert-order-manager`. Access: read.
  */
-export class FileSslKeyCertOrderManager extends $kinds.KindObject {
+export class FileSslKeyCertOrderManager extends $kinds.KindObject<
+  "sys/file/ssl-key/cert-order-manager"
+> {
   static readonly KIND: "sys/file/ssl-key/cert-order-manager";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** check-status. */
+  get checkStatus(): boolean | null;
+  /** order-id. */
+  get orderId(): string | null;
+  /** order-type. */
+  get orderType(): $kinds.Word<"cancel" | "new" | "renew" | "revoke"> | null;
+  /** revoke-reason. */
+  get revokeReason():
+    | $kinds.Word<
+      | "AACompromise"
+      | "affiliationChanged"
+      | "cessationOfOperation"
+      | "removeFromCRL"
+      | "unspecified"
+      | "CACompromise"
+      | "certificateHold"
+      | "keyCompromise"
+      | "privilegeWithdrawn"
+      | "superseded"
+    >
+    | null;
 }
 
 /**
@@ -2144,27 +2908,33 @@ export class FileSslKeyCertOrderManager extends $kinds.KindObject {
  *
  * Kind `sys/file/system-ssl-cert`. Access: read.
  */
-export class FileSystemSslCert extends $kinds.KindObject {
+export class FileSystemSslCert extends $kinds.KindObject<
+  "sys/file/system-ssl-cert"
+> {
   static readonly KIND: "sys/file/system-ssl-cert";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
   /** certificate-key-curve-name. Default: `none`. */
   get certificateKeyCurveName(): string | null;
   /** certificate-key-size. */
-  get certificateKeySize(): bigint | null;
+  get certificateKeySize(): number | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** email. */
   get email(): string | null;
-  /** expiration-date. */
-  get expirationDate(): bigint | null;
+  /** not-after. */
+  get notAfter(): number | null;
   /** expiration-string. */
   get expirationString(): string | null;
   /** fingerprint. */
@@ -2177,18 +2947,20 @@ export class FileSystemSslCert extends $kinds.KindObject {
   get issuer(): string | null;
   /** key-type. Default: `rsa-private`. */
   get keyType(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
-  get mode(): bigint | null;
+  get mode(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** revision. Default: `0`. */
-  get revision(): bigint | null;
+  get revision(): number | null;
   /** serial-number. */
   get serialNumber(): string | null;
   /** size. */
-  get size(): bigint | null;
+  get size(): number | null;
   /** source-path. */
   get sourcePath(): string | null;
   /** subject. */
@@ -2197,10 +2969,12 @@ export class FileSystemSslCert extends $kinds.KindObject {
   get subjectAlternativeName(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
   /** version. */
-  get version(): bigint | null;
+  get version(): number | null;
   /** bundle-certificates. The device sets it. */
   get bundleCertificates(): string | null;
 }
@@ -2210,7 +2984,9 @@ export class FileSystemSslCert extends $kinds.KindObject {
  *
  * Kind `sys/file/system-ssl-cert/bundle-certificates`. Access: refer.
  */
-export class FileSystemSslCertBundleCertificates extends $kinds.KindObject {
+export class FileSystemSslCertBundleCertificate extends $kinds.KindObject<
+  "sys/file/system-ssl-cert/bundle-certificates"
+> {
   static readonly KIND: "sys/file/system-ssl-cert/bundle-certificates";
   static readonly ACCESS: "refer";
 }
@@ -2220,47 +2996,61 @@ export class FileSystemSslCertBundleCertificates extends $kinds.KindObject {
  *
  * Kind `sys/file/system-ssl-key`. Access: read.
  */
-export class FileSystemSslKey extends $kinds.KindObject {
+export class FileSystemSslKey extends $kinds.KindObject<
+  "sys/file/system-ssl-key"
+> {
   static readonly KIND: "sys/file/system-ssl-key";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cache-path. */
   get cachePath(): string | null;
   /** checksum. */
   get checksum(): string | null;
-  /** create-time. */
-  get createTime(): string | null;
-  /** created-by. */
-  get createdBy(): string | null;
+  /** create-time. Unit: seconds since 1970. The device sets it. */
+  get createTime(): Date | null;
+  /** created-by. The device sets it. */
+  get createdBy(): $auth.User | null;
+  /** The full path that `createdBy` gives, also if the load did not read the object. */
+  get createdByName(): string | null;
   /** curve-name. Default: `none`. */
   get curveName(): string | null;
   /** is-dynamic. Default: `false`. */
   get isDynamic(): string | null;
   /** key-size. */
-  get keySize(): bigint | null;
+  get keySize(): number | null;
   /** key-type. Default: `rsa-private`. */
   get keyType(): string | null;
-  /** last-update-time. */
-  get lastUpdateTime(): string | null;
+  /** last-update-time. Unit: seconds since 1970. The device sets it. */
+  get lastUpdateTime(): Date | null;
   /** mode. Default: `0`. */
-  get mode(): bigint | null;
+  get mode(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
-  /** passphrase. */
-  get passphrase(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
+  /**
+   * passphrase.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get passphrase(): never;
   /** revision. Default: `0`. */
-  get revision(): bigint | null;
+  get revision(): number | null;
   /** security-type. Default: `normal`. */
   get securityType(): string | null;
   /** size. */
-  get size(): bigint | null;
+  get size(): number | null;
   /** source-path. */
   get sourcePath(): string | null;
   /** system-path. */
   get systemPath(): string | null;
-  /** updated-by. */
-  get updatedBy(): string | null;
+  /** updated-by. The device sets it. */
+  get updatedBy(): $auth.User | null;
+  /** The full path that `updatedBy` gives, also if the load did not read the object. */
+  get updatedByName(): string | null;
 }
 
 /**
@@ -2268,27 +3058,29 @@ export class FileSystemSslKey extends $kinds.KindObject {
  *
  * Kind `sys/fix-connection`. Access: read.
  */
-export class FixConnection extends $kinds.KindObject {
+export class FixConnection extends $kinds.KindObject<
+  "sys/fix-connection"
+> {
   static readonly KIND: "sys/fix-connection";
   static readonly ACCESS: "read";
   /** cs-client-addr. */
   get csClientAddr(): string | null;
   /** cs-client-port. */
-  get csClientPort(): bigint | null;
+  get csClientPort(): number | null;
   /** cs-server-addr. */
   get csServerAddr(): string | null;
   /** cs-server-port. */
-  get csServerPort(): bigint | null;
+  get csServerPort(): number | null;
   /** protocol. */
   get protocol(): string | null;
   /** ss-client-addr. */
   get ssClientAddr(): string | null;
   /** ss-client-port. */
-  get ssClientPort(): bigint | null;
+  get ssClientPort(): number | null;
   /** ss-server-addr. */
   get ssServerAddr(): string | null;
   /** ss-server-port. */
-  get ssServerPort(): bigint | null;
+  get ssServerPort(): number | null;
   /** type. Default: `any`. */
   get type(): string | null;
 }
@@ -2298,25 +3090,33 @@ export class FixConnection extends $kinds.KindObject {
  *
  * Kind `sys/folder`. Access: read.
  */
-export class Folder extends $kinds.KindObject {
+export class Folder extends $kinds.KindObject<
+  "sys/folder"
+> {
   static readonly KIND: "sys/folder";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** device-group. Default: `default`. */
-  get deviceGroup(): string | null;
+  get deviceGroup(): $cm.DeviceGroup | null;
+  /** The full path that `deviceGroup` gives, also if the load did not read the object. */
+  get deviceGroupName(): string | null;
   /** hidden. Default: `false`. */
-  get hidden(): string | null;
+  get hidden(): $kinds.Word<"false"> | null;
   /** inherited-devicegroup. Default: `false`. */
-  get inheritedDevicegroup(): string | null;
+  get inheritedDevicegroup(): $kinds.Word<"false" | "true"> | null;
   /** inherited-traffic-group. Default: `false`. */
-  get inheritedTrafficGroup(): string | null;
+  get inheritedTrafficGroup(): $kinds.Word<"false" | "true"> | null;
   /** no-ref-check. */
-  get noRefCheck(): string | null;
+  get noRefCheck(): boolean | null;
   /** traffic-group. Default: `default`. */
-  get trafficGroup(): string | null;
+  get trafficGroup(): $cm.TrafficGroup | "default" | "non-default" | null;
+  /** The full path that `trafficGroup` gives, also if the load did not read the object. */
+  get trafficGroupName(): string | null;
 }
 
 /**
@@ -2324,11 +3124,20 @@ export class Folder extends $kinds.KindObject {
  *
  * Kind `sys/fpga/firmware-config`. Access: read.
  */
-export class FpgaFirmwareConfig extends $kinds.KindObject {
+export class FpgaFirmwareConfig extends $kinds.KindObject<
+  "sys/fpga/firmware-config"
+> {
   static readonly KIND: "sys/fpga/firmware-config";
   static readonly ACCESS: "read";
   /** type. Default: `standard-balanced-fpga`. */
-  get type(): string | null;
+  get type():
+    | $kinds.Word<
+      | "l4-performance-fpga"
+      | "l7-intelligent-fpga"
+      | "standard-balanced-fpga"
+      | "traffic-acceleration-fpga"
+    >
+    | null;
 }
 
 /**
@@ -2336,11 +3145,15 @@ export class FpgaFirmwareConfig extends $kinds.KindObject {
  *
  * Kind `sys/fpga/info`. Access: read.
  */
-export class FpgaInfo extends $kinds.KindObject {
+export class FpgaInfo extends $kinds.KindObject<
+  "sys/fpga/info"
+> {
   static readonly KIND: "sys/fpga/info";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -2348,7 +3161,9 @@ export class FpgaInfo extends $kinds.KindObject {
  *
  * Kind `sys/fpga/turboflex-profile`. Access: refer.
  */
-export class FpgaTurboflexProfile extends $kinds.KindObject {
+export class FpgaTurboflexProfile extends $kinds.KindObject<
+  "sys/fpga/turboflex-profile"
+> {
   static readonly KIND: "sys/fpga/turboflex-profile";
   static readonly ACCESS: "refer";
 }
@@ -2358,7 +3173,9 @@ export class FpgaTurboflexProfile extends $kinds.KindObject {
  *
  * Kind `sys/geoip`. Access: refer.
  */
-export class Geoip extends $kinds.KindObject {
+export class Geoip extends $kinds.KindObject<
+  "sys/geoip"
+> {
   static readonly KIND: "sys/geoip";
   static readonly ACCESS: "refer";
 }
@@ -2368,23 +3185,37 @@ export class Geoip extends $kinds.KindObject {
  *
  * Kind `sys/global-settings`. Access: read.
  */
-export class GlobalSettings extends $kinds.KindObject {
+export class GlobalSettings extends $kinds.KindObject<
+  "sys/global-settings"
+> {
   static readonly KIND: "sys/global-settings";
   static readonly ACCESS: "read";
   /** aws-access-key. */
   get awsAccessKey(): string | null;
   /** aws-api-max-concurrency. Default: `1`. */
-  get awsApiMaxConcurrency(): bigint | null;
-  /** aws-secret-key. */
-  get awsSecretKey(): string | null;
+  get awsApiMaxConcurrency(): number | null;
+  /**
+   * aws-secret-key.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get awsSecretKey(): never;
   /** console-inactivity-timeout. */
-  get consoleInactivityTimeout(): bigint | null;
+  get consoleInactivityTimeout(): number | null;
   /** custom-addr. */
   get customAddr(): string | null;
   /** description. */
   get description(): string | null;
   /** failsafe-action. */
-  get failsafeAction(): string | null;
+  get failsafeAction():
+    | $kinds.Word<
+      | "go-offline"
+      | "reboot"
+      | "restart-all"
+      | "go-offline-restart-tm"
+      | "failover-restart-tm"
+    >
+    | null;
   /** file-blacklist-path-prefix. */
   get fileBlacklistPathPrefix(): string | null;
   /** file-blacklist-read-only-path-prefix. */
@@ -2394,31 +3225,47 @@ export class GlobalSettings extends $kinds.KindObject {
   /** file-whitelist-path-prefix. */
   get fileWhitelistPathPrefix(): string | null;
   /** gui-security-banner. */
-  get guiSecurityBanner(): string | null;
+  get guiSecurityBanner(): boolean | null;
   /** gui-security-banner-text. */
   get guiSecurityBannerText(): string | null;
   /** gui-setup. */
-  get guiSetup(): string | null;
+  get guiSetup(): boolean | null;
   /** host-addr-mode. */
-  get hostAddrMode(): string | null;
+  get hostAddrMode():
+    | $kinds.Word<"custom" | "management" | "state-mirror">
+    | null;
   /** hostname. */
   get hostname(): string | null;
   /** hosts-allow-include. */
   get hostsAllowInclude(): string | null;
   /** lcd-display. */
-  get lcdDisplay(): string | null;
+  get lcdDisplay(): boolean | null;
   /** led-locator. */
-  get ledLocator(): string | null;
+  get ledLocator(): $kinds.Word<"disabled"> | null;
   /** mgmt-dhcp. Default: `enabled`. */
-  get mgmtDhcp(): string | null;
+  get mgmtDhcp():
+    | $kinds.Word<"dhcpv4" | "dhcpv6" | "disabled" | "enabled">
+    | null;
   /** net-reboot. */
-  get netReboot(): string | null;
+  get netReboot(): boolean | null;
   /** password-prompt. */
   get passwordPrompt(): string | null;
   /** quiet-boot. */
-  get quietBoot(): string | null;
+  get quietBoot(): boolean | null;
   /** username-prompt. */
   get usernamePrompt(): string | null;
+  /** gui-audit. Default: `disabled`. */
+  get guiAudit(): boolean | null;
+  /** gui-expired-cert-alert. Default: `enabled`. */
+  get guiExpiredCertAlert(): boolean | null;
+  /** ssh-max-session-limit. Default: `10`. */
+  get sshMaxSessionLimit(): number | null;
+  /** ssh-max-session-limit-per-user. Default: `-1`. */
+  get sshMaxSessionLimitPerUser(): number | null;
+  /** ssh-root-session-limit. Default: `disabled`. */
+  get sshRootSessionLimit(): boolean | null;
+  /** ssh-session-limit. Default: `disabled`. */
+  get sshSessionLimit(): boolean | null;
 }
 
 /**
@@ -2426,13 +3273,17 @@ export class GlobalSettings extends $kinds.KindObject {
  *
  * Kind `sys/ha-group`. Access: read.
  */
-export class HaGroup extends $kinds.KindObject {
+export class HaGroup extends $kinds.KindObject<
+  "sys/ha-group"
+> {
   static readonly KIND: "sys/ha-group";
   static readonly ACCESS: "read";
   /** active-bonus. Default: `10`. */
-  get activeBonus(): bigint | null;
+  get activeBonus(): number | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** disabled. Default: `true`. */
@@ -2446,7 +3297,9 @@ export class HaGroup extends $kinds.KindObject {
  *
  * Kind `sys/ha-status`. Access: refer.
  */
-export class HaStatus extends $kinds.KindObject {
+export class HaStatus extends $kinds.KindObject<
+  "sys/ha-status"
+> {
   static readonly KIND: "sys/ha-status";
   static readonly ACCESS: "refer";
 }
@@ -2456,7 +3309,9 @@ export class HaStatus extends $kinds.KindObject {
  *
  * Kind `sys/hardware`. Access: refer.
  */
-export class Hardware extends $kinds.KindObject {
+export class Hardware extends $kinds.KindObject<
+  "sys/hardware"
+> {
   static readonly KIND: "sys/hardware";
   static readonly ACCESS: "refer";
 }
@@ -2466,7 +3321,9 @@ export class Hardware extends $kinds.KindObject {
  *
  * Kind `sys/host-info`. Access: refer.
  */
-export class HostInfo extends $kinds.KindObject {
+export class HostInfo extends $kinds.KindObject<
+  "sys/host-info"
+> {
   static readonly KIND: "sys/host-info";
   static readonly ACCESS: "refer";
 }
@@ -2476,47 +3333,60 @@ export class HostInfo extends $kinds.KindObject {
  *
  * Kind `sys/httpd`. Access: read.
  */
-export class Httpd extends $kinds.KindObject {
+export class Httpd extends $kinds.KindObject<
+  "sys/httpd"
+> {
   static readonly KIND: "sys/httpd";
   static readonly ACCESS: "read";
   /** allow. */
-  get allow(): string | null;
+  get allow(): readonly string[] | null;
   /** auth-name. */
   get authName(): string | null;
   /** auth-pam-dashboard-timeout. */
-  get authPamDashboardTimeout(): string | null;
+  get authPamDashboardTimeout(): $kinds.Word<"off" | "on"> | null;
   /** auth-pam-idle-timeout. */
-  get authPamIdleTimeout(): bigint | null;
+  get authPamIdleTimeout(): number | null;
   /** auth-pam-validate-ip. */
-  get authPamValidateIp(): string | null;
+  get authPamValidateIp(): $kinds.Word<"off" | "on"> | null;
   /** description. */
   get description(): string | null;
   /** fastcgi-timeout. */
-  get fastcgiTimeout(): bigint | null;
+  get fastcgiTimeout(): number | null;
   /** fips-cipher-version. */
-  get fipsCipherVersion(): bigint | null;
+  get fipsCipherVersion(): number | null;
   /** hostname-lookup. */
-  get hostnameLookup(): string | null;
+  get hostnameLookup(): $kinds.Word<"double" | "off" | "on"> | null;
   /** include. */
   get include(): string | null;
   /** log-level. */
-  get logLevel(): string | null;
+  get logLevel():
+    | $kinds.Word<
+      | "alert"
+      | "crit"
+      | "debug"
+      | "emerg"
+      | "error"
+      | "info"
+      | "notice"
+      | "warn"
+    >
+    | null;
   /** max-clients. */
-  get maxClients(): bigint | null;
+  get maxClients(): number | null;
   /** redirect-http-to-https. */
-  get redirectHttpToHttps(): string | null;
+  get redirectHttpToHttps(): boolean | null;
   /** request-body-max-timeout. */
-  get requestBodyMaxTimeout(): bigint | null;
+  get requestBodyMaxTimeout(): number | null;
   /** request-body-min-rate. */
-  get requestBodyMinRate(): bigint | null;
+  get requestBodyMinRate(): number | null;
   /** request-body-timeout. */
-  get requestBodyTimeout(): bigint | null;
+  get requestBodyTimeout(): number | null;
   /** request-header-max-timeout. */
-  get requestHeaderMaxTimeout(): bigint | null;
+  get requestHeaderMaxTimeout(): number | null;
   /** request-header-min-rate. */
-  get requestHeaderMinRate(): bigint | null;
+  get requestHeaderMinRate(): number | null;
   /** request-header-timeout. */
-  get requestHeaderTimeout(): bigint | null;
+  get requestHeaderTimeout(): number | null;
   /** ssl-ca-cert-file. */
   get sslCaCertFile(): string | null;
   /** ssl-certchainfile. */
@@ -2532,23 +3402,41 @@ export class Httpd extends $kinds.KindObject {
   /** ssl-ocsp-default-responder. */
   get sslOcspDefaultResponder(): string | null;
   /** ssl-ocsp-enable. */
-  get sslOcspEnable(): string | null;
+  get sslOcspEnable(): $kinds.Word<"on" | "off"> | null;
   /** ssl-ocsp-override-responder. */
-  get sslOcspOverrideResponder(): string | null;
+  get sslOcspOverrideResponder(): $kinds.Word<"on" | "off"> | null;
   /** ssl-ocsp-responder-timeout. */
-  get sslOcspResponderTimeout(): bigint | null;
+  get sslOcspResponderTimeout(): number | null;
   /** ssl-ocsp-response-max-age. */
-  get sslOcspResponseMaxAge(): bigint | null;
+  get sslOcspResponseMaxAge(): number | null;
   /** ssl-ocsp-response-time-skew. */
-  get sslOcspResponseTimeSkew(): bigint | null;
+  get sslOcspResponseTimeSkew(): number | null;
   /** ssl-port. */
-  get sslPort(): bigint | null;
+  get sslPort(): number | null;
   /** ssl-protocol. */
   get sslProtocol(): string | null;
   /** ssl-verify-client. */
-  get sslVerifyClient(): string | null;
+  get sslVerifyClient():
+    | $kinds.Word<"no" | "require" | "optional" | "optional-no-ca">
+    | null;
   /** ssl-verify-depth. */
-  get sslVerifyDepth(): bigint | null;
+  get sslVerifyDepth(): number | null;
+  /** api-ratelimit. Default: `150`. */
+  get apiRatelimit(): number | null;
+  /** api-ratelimit-errcode. Default: `429`. */
+  get apiRatelimitErrcode(): number | null;
+  /** api-requestlimit. Default: `20`. */
+  get apiRequestlimit(): number | null;
+  /** max-connections-per-client. Default: `20`. */
+  get maxConnectionsPerClient(): number | null;
+  /** max-workers. Default: `25`. */
+  get maxWorkers(): number | null;
+  /** mpm-type. Default: `worker`. */
+  get mpmType(): $kinds.Word<"worker"> | null;
+  /** request-timeout. Default: `300`. */
+  get requestTimeout(): number | null;
+  /** ssl-ocsp-use-request-nonce. Default: `on`. */
+  get sslOcspUseRequestNonce(): $kinds.Word<"on" | "off"> | null;
 }
 
 /**
@@ -2556,7 +3444,9 @@ export class Httpd extends $kinds.KindObject {
  *
  * Kind `sys/hypervisor-info`. Access: refer.
  */
-export class HypervisorInfo extends $kinds.KindObject {
+export class HypervisorInfo extends $kinds.KindObject<
+  "sys/hypervisor-info"
+> {
   static readonly KIND: "sys/hypervisor-info";
   static readonly ACCESS: "refer";
 }
@@ -2564,11 +3454,19 @@ export class HypervisorInfo extends $kinds.KindObject {
 /**
  * sys/iapp-restricted-key.
  *
- * Kind `sys/iapp-restricted-key`. Access: refer.
+ * Kind `sys/iapp-restricted-key`. Access: read.
  */
-export class IappRestrictedKey extends $kinds.KindObject {
+export class IappRestrictedKey extends $kinds.KindObject<
+  "sys/iapp-restricted-key"
+> {
   static readonly KIND: "sys/iapp-restricted-key";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /**
+   * restricted-key.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get restrictedKey(): never;
 }
 
 /**
@@ -2576,11 +3474,13 @@ export class IappRestrictedKey extends $kinds.KindObject {
  *
  * Kind `sys/icall/event`. Access: read.
  */
-export class IcallEvent extends $kinds.KindObject {
+export class IcallEvent extends $kinds.KindObject<
+  "sys/icall/event"
+> {
   static readonly KIND: "sys/icall/event";
   static readonly ACCESS: "read";
   /** context. */
-  get context(): string | null;
+  get context(): readonly string[] | null;
 }
 
 /**
@@ -2588,25 +3488,31 @@ export class IcallEvent extends $kinds.KindObject {
  *
  * Kind `sys/icall/handler/periodic`. Access: read.
  */
-export class IcallHandlerPeriodic extends $kinds.KindObject {
+export class IcallHandlerPeriodic extends $kinds.KindObject<
+  "sys/icall/handler/periodic"
+> {
   static readonly KIND: "sys/icall/handler/periodic";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** arguments. */
   get arguments(): string | null;
   /** description. */
   get description(): string | null;
-  /** first-occurrence. Default: `0`. */
-  get firstOccurrence(): string | null;
+  /** first-occurrence. Unit: seconds since 1970. Default: `0`. */
+  get firstOccurrence(): Date | null;
   /** interval. Default: `1`. */
-  get interval(): bigint | null;
-  /** last-occurrence. Default: `-1`. */
-  get lastOccurrence(): string | null;
+  get interval(): number | null;
+  /** last-occurrence. Unit: seconds since 1970. Default: `-1`. */
+  get lastOccurrence(): Date | null;
   /** script. */
-  get script(): string | null;
+  get script(): IcallScript | null;
+  /** The full path that `script` gives, also if the load did not read the object. */
+  get scriptName(): string | null;
   /** status. Default: `active`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"active" | "inactive"> | null;
 }
 
 /**
@@ -2614,29 +3520,41 @@ export class IcallHandlerPeriodic extends $kinds.KindObject {
  *
  * Kind `sys/icall/handler/perpetual`. Access: read.
  */
-export class IcallHandlerPerpetual extends $kinds.KindObject {
+export class IcallHandlerPerpetual extends $kinds.KindObject<
+  "sys/icall/handler/perpetual"
+> {
   static readonly KIND: "sys/icall/handler/perpetual";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** script. */
-  get script(): string | null;
+  get script(): IcallScript | null;
+  /** The full path that `script` gives, also if the load did not read the object. */
+  get scriptName(): string | null;
   /** status. Default: `active`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"active" | "inactive" | "suspend"> | null;
   /** subscriptions. */
-  get subscriptions(): string | null;
+  get subscriptions(): $kinds.Parts<IcallHandlerPerpetualSubscription>;
 }
 
 /**
  * sys/icall/handler/perpetual/subscriptions.
  *
- * Kind `sys/icall/handler/perpetual/subscriptions`. Access: refer.
+ * Kind `sys/icall/handler/perpetual/subscriptions`. Access: read.
  */
-export class IcallHandlerPerpetualSubscriptions extends $kinds.KindObject {
+export class IcallHandlerPerpetualSubscription extends $kinds.KindObject<
+  "sys/icall/handler/perpetual/subscriptions"
+> {
   static readonly KIND: "sys/icall/handler/perpetual/subscriptions";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): IcallHandlerPerpetual;
+  /** event-name. */
+  get eventName(): string | null;
 }
 
 /**
@@ -2644,29 +3562,41 @@ export class IcallHandlerPerpetualSubscriptions extends $kinds.KindObject {
  *
  * Kind `sys/icall/handler/triggered`. Access: read.
  */
-export class IcallHandlerTriggered extends $kinds.KindObject {
+export class IcallHandlerTriggered extends $kinds.KindObject<
+  "sys/icall/handler/triggered"
+> {
   static readonly KIND: "sys/icall/handler/triggered";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** script. */
-  get script(): string | null;
+  get script(): IcallScript | null;
+  /** The full path that `script` gives, also if the load did not read the object. */
+  get scriptName(): string | null;
   /** status. Default: `active`. */
-  get status(): string | null;
+  get status(): $kinds.Word<"active" | "inactive"> | null;
   /** subscriptions. */
-  get subscriptions(): string | null;
+  get subscriptions(): $kinds.Parts<IcallHandlerTriggeredSubscription>;
 }
 
 /**
  * sys/icall/handler/triggered/subscriptions.
  *
- * Kind `sys/icall/handler/triggered/subscriptions`. Access: refer.
+ * Kind `sys/icall/handler/triggered/subscriptions`. Access: read.
  */
-export class IcallHandlerTriggeredSubscriptions extends $kinds.KindObject {
+export class IcallHandlerTriggeredSubscription extends $kinds.KindObject<
+  "sys/icall/handler/triggered/subscriptions"
+> {
   static readonly KIND: "sys/icall/handler/triggered/subscriptions";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): IcallHandlerTriggered;
+  /** event-name. */
+  get eventName(): string | null;
 }
 
 /**
@@ -2674,25 +3604,29 @@ export class IcallHandlerTriggeredSubscriptions extends $kinds.KindObject {
  *
  * Kind `sys/icall/istats-trigger`. Access: read.
  */
-export class IcallIstatsTrigger extends $kinds.KindObject {
+export class IcallIstatsTrigger extends $kinds.KindObject<
+  "sys/icall/istats-trigger"
+> {
   static readonly KIND: "sys/icall/istats-trigger";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** duration. Default: `0`. */
-  get duration(): bigint | null;
+  get duration(): number | null;
   /** event-name. */
   get eventName(): string | null;
   /** istats-key. */
   get istatsKey(): string | null;
   /** range-max. Default: `2147483647`. */
-  get rangeMax(): bigint | null;
+  get rangeMax(): number | null;
   /** range-min. Default: `-2147483647`. */
-  get rangeMin(): bigint | null;
+  get rangeMin(): number | null;
   /** repeat. Default: `0`. */
-  get repeat(): bigint | null;
+  get repeat(): number | null;
 }
 
 /**
@@ -2700,11 +3634,15 @@ export class IcallIstatsTrigger extends $kinds.KindObject {
  *
  * Kind `sys/icall/publisher`. Access: read.
  */
-export class IcallPublisher extends $kinds.KindObject {
+export class IcallPublisher extends $kinds.KindObject<
+  "sys/icall/publisher"
+> {
   static readonly KIND: "sys/icall/publisher";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
 }
@@ -2714,11 +3652,15 @@ export class IcallPublisher extends $kinds.KindObject {
  *
  * Kind `sys/icall/script`. Access: read.
  */
-export class IcallScript extends $kinds.KindObject {
+export class IcallScript extends $kinds.KindObject<
+  "sys/icall/script"
+> {
   static readonly KIND: "sys/icall/script";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** definition. */
   get definition(): string | null;
   /** description. */
@@ -2730,7 +3672,9 @@ export class IcallScript extends $kinds.KindObject {
  *
  * Kind `sys/icmp-stat`. Access: refer.
  */
-export class IcmpStat extends $kinds.KindObject {
+export class IcmpStat extends $kinds.KindObject<
+  "sys/icmp-stat"
+> {
   static readonly KIND: "sys/icmp-stat";
   static readonly ACCESS: "refer";
 }
@@ -2740,11 +3684,13 @@ export class IcmpStat extends $kinds.KindObject {
  *
  * Kind `sys/icontrol-soap`. Access: read.
  */
-export class IcontrolSoap extends $kinds.KindObject {
+export class IcontrolSoap extends $kinds.KindObject<
+  "sys/icontrol-soap"
+> {
   static readonly KIND: "sys/icontrol-soap";
   static readonly ACCESS: "read";
   /** allow. */
-  get allow(): string | null;
+  get allow(): readonly string[] | null;
 }
 
 /**
@@ -2752,7 +3698,9 @@ export class IcontrolSoap extends $kinds.KindObject {
  *
  * Kind `sys/integrity/status-check`. Access: refer.
  */
-export class IntegrityStatusCheck extends $kinds.KindObject {
+export class IntegrityStatusCheck extends $kinds.KindObject<
+  "sys/integrity/status-check"
+> {
   static readonly KIND: "sys/integrity/status-check";
   static readonly ACCESS: "refer";
 }
@@ -2760,11 +3708,31 @@ export class IntegrityStatusCheck extends $kinds.KindObject {
 /**
  * sys/internal-proxy.
  *
- * Kind `sys/internal-proxy`. Access: refer.
+ * Kind `sys/internal-proxy`. Access: read.
  */
-export class InternalProxy extends $kinds.KindObject {
+export class InternalProxy extends $kinds.KindObject<
+  "sys/internal-proxy"
+> {
   static readonly KIND: "sys/internal-proxy";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** app-service. */
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** dns-resolver. */
+  get dnsResolver(): $net.DnsResolver | null;
+  /** The full path that `dnsResolver` gives, also if the load did not read the object. */
+  get dnsResolverName(): string | null;
+  /** proxy-server-pool. */
+  get proxyServerPool(): $ltm.Pool | null;
+  /** The full path that `proxyServerPool` gives, also if the load did not read the object. */
+  get proxyServerPoolName(): string | null;
+  /** route-domain. */
+  get routeDomain(): $net.RouteDomain | null;
+  /** The full path that `routeDomain` gives, also if the load did not read the object. */
+  get routeDomainName(): string | null;
 }
 
 /**
@@ -2772,7 +3740,9 @@ export class InternalProxy extends $kinds.KindObject {
  *
  * Kind `sys/ip-address`. Access: refer.
  */
-export class IpAddress extends $kinds.KindObject {
+export class IpAddress extends $kinds.KindObject<
+  "sys/ip-address"
+> {
   static readonly KIND: "sys/ip-address";
   static readonly ACCESS: "refer";
 }
@@ -2782,7 +3752,9 @@ export class IpAddress extends $kinds.KindObject {
  *
  * Kind `sys/ip-stat`. Access: refer.
  */
-export class IpStat extends $kinds.KindObject {
+export class IpStat extends $kinds.KindObject<
+  "sys/ip-stat"
+> {
   static readonly KIND: "sys/ip-stat";
   static readonly ACCESS: "refer";
 }
@@ -2792,7 +3764,9 @@ export class IpStat extends $kinds.KindObject {
  *
  * Kind `sys/ipfix/destination`. Access: refer.
  */
-export class IpfixDestination extends $kinds.KindObject {
+export class IpfixDestination extends $kinds.KindObject<
+  "sys/ipfix/destination"
+> {
   static readonly KIND: "sys/ipfix/destination";
   static readonly ACCESS: "refer";
 }
@@ -2802,21 +3776,48 @@ export class IpfixDestination extends $kinds.KindObject {
  *
  * Kind `sys/ipfix/element`. Access: read.
  */
-export class IpfixElement extends $kinds.KindObject {
+export class IpfixElement extends $kinds.KindObject<
+  "sys/ipfix/element"
+> {
   static readonly KIND: "sys/ipfix/element";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** data-type. Default: `none`. */
-  get dataType(): string | null;
+  get dataType():
+    | $kinds.Word<
+      | "boolean"
+      | "datetime-microseconds"
+      | "datetime-milliseconds"
+      | "datetime-nanoseconds"
+      | "datetime-seconds"
+      | "float32"
+      | "float64"
+      | "ipv4-address"
+      | "ipv6-address"
+      | "macaddress"
+      | "octetarray"
+      | "signed16"
+      | "signed32"
+      | "signed64"
+      | "signed8"
+      | "unsigned16"
+      | "unsigned32"
+      | "unsigned64"
+      | "unsigned8"
+      | "string"
+    >
+    | null;
   /** description. */
   get description(): string | null;
   /** enterprise-id. Default: `0`. */
-  get enterpriseId(): bigint | null;
+  get enterpriseId(): number | null;
   /** id. Default: `1`. */
-  get id(): bigint | null;
+  get id(): number | null;
   /** size. Default: `0`. */
-  get size(): bigint | null;
+  get size(): number | null;
 }
 
 /**
@@ -2824,7 +3825,9 @@ export class IpfixElement extends $kinds.KindObject {
  *
  * Kind `sys/ipfix/irules`. Access: refer.
  */
-export class IpfixIrules extends $kinds.KindObject {
+export class IpfixIrules extends $kinds.KindObject<
+  "sys/ipfix/irules"
+> {
   static readonly KIND: "sys/ipfix/irules";
   static readonly ACCESS: "refer";
 }
@@ -2834,7 +3837,9 @@ export class IpfixIrules extends $kinds.KindObject {
  *
  * Kind `sys/iprep-status`. Access: refer.
  */
-export class IprepStatus extends $kinds.KindObject {
+export class IprepStatus extends $kinds.KindObject<
+  "sys/iprep-status"
+> {
   static readonly KIND: "sys/iprep-status";
   static readonly ACCESS: "refer";
 }
@@ -2844,19 +3849,29 @@ export class IprepStatus extends $kinds.KindObject {
  *
  * Kind `sys/license`. Access: read.
  */
-export class License extends $kinds.KindObject {
+export class License extends $kinds.KindObject<
+  "sys/license"
+> {
   static readonly KIND: "sys/license";
   static readonly ACCESS: "read";
   /** command. Default: `install`. */
   get command(): string | null;
-  /** add-on-keys. */
-  get addOnKeys(): string | null;
+  /**
+   * add-on-keys.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get addOnKeys(): never;
   /** license-server. */
   get licenseServer(): string | null;
   /** license-server-port. */
-  get licenseServerPort(): bigint | null;
-  /** registration-key. */
-  get registrationKey(): string | null;
+  get licenseServerPort(): number | null;
+  /**
+   * registration-key.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get registrationKey(): never;
   /** verbose. */
   get verbose(): boolean | null;
 }
@@ -2866,11 +3881,13 @@ export class License extends $kinds.KindObject {
  *
  * Kind `sys/log`. Access: read.
  */
-export class Log extends $kinds.KindObject {
+export class Log extends $kinds.KindObject<
+  "sys/log"
+> {
   static readonly KIND: "sys/log";
   static readonly ACCESS: "read";
   /** lines. */
-  get lines(): bigint | null;
+  get lines(): number | null;
   /** range. */
   get range(): string | null;
 }
@@ -2880,7 +3897,9 @@ export class Log extends $kinds.KindObject {
  *
  * Kind `sys/log-config/destination/alertd`. Access: read.
  */
-export class LogConfigDestinationAlertd extends $kinds.KindObject {
+export class LogConfigDestinationAlertd extends $kinds.KindObject<
+  "sys/log-config/destination/alertd"
+> {
   static readonly KIND: "sys/log-config/destination/alertd";
   static readonly ACCESS: "read";
   /** description. */
@@ -2892,15 +3911,21 @@ export class LogConfigDestinationAlertd extends $kinds.KindObject {
  *
  * Kind `sys/log-config/destination/arcsight`. Access: read.
  */
-export class LogConfigDestinationArcsight extends $kinds.KindObject {
+export class LogConfigDestinationArcsight extends $kinds.KindObject<
+  "sys/log-config/destination/arcsight"
+> {
   static readonly KIND: "sys/log-config/destination/arcsight";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** forward-to. */
-  get forwardTo(): string | null;
+  get forwardTo(): LogConfigDestinationArcsightForwardToTarget | null;
+  /** The full path that `forwardTo` gives, also if the load did not read the object. */
+  get forwardToName(): string | null;
 }
 
 /**
@@ -2908,27 +3933,35 @@ export class LogConfigDestinationArcsight extends $kinds.KindObject {
  *
  * Kind `sys/log-config/destination/ipfix`. Access: read.
  */
-export class LogConfigDestinationIpfix extends $kinds.KindObject {
+export class LogConfigDestinationIpfix extends $kinds.KindObject<
+  "sys/log-config/destination/ipfix"
+> {
   static readonly KIND: "sys/log-config/destination/ipfix";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** pool-name. */
-  get poolName(): string | null;
-  /** null. The device sets it. */
-  get null(): string | null;
+  get poolName(): $ltm.Pool | null;
+  /** The full path that `poolName` gives, also if the load did not read the object. */
+  get poolNameName(): string | null;
   /** protocol-version. Default: `ipfix`. */
-  get protocolVersion(): string | null;
+  get protocolVersion(): $kinds.Word<"ipfix" | "netflow-9"> | null;
   /** serverssl-profile. */
-  get serversslProfile(): string | null;
+  get serversslProfile(): $ltm.ProfileServerSsl | null;
+  /** The full path that `serversslProfile` gives, also if the load did not read the object. */
+  get serversslProfileName(): string | null;
   /** template-delete-delay. Default: `5`. */
-  get templateDeleteDelay(): bigint | null;
+  get templateDeleteDelay(): number | null;
   /** template-retransmit-interval. Default: `30`. */
-  get templateRetransmitInterval(): bigint | null;
+  get templateRetransmitInterval(): number | null;
   /** transport-profile. Default: `udp`. */
-  get transportProfile(): string | null;
+  get transportProfile(): $ltm.ProfileUdp | null;
+  /** The full path that `transportProfile` gives, also if the load did not read the object. */
+  get transportProfileName(): string | null;
 }
 
 /**
@@ -2936,7 +3969,9 @@ export class LogConfigDestinationIpfix extends $kinds.KindObject {
  *
  * Kind `sys/log-config/destination/local-database`. Access: read.
  */
-export class LogConfigDestinationLocalDatabase extends $kinds.KindObject {
+export class LogConfigDestinationLocalDatabase extends $kinds.KindObject<
+  "sys/log-config/destination/local-database"
+> {
   static readonly KIND: "sys/log-config/destination/local-database";
   static readonly ACCESS: "read";
   /** description. */
@@ -2948,13 +3983,30 @@ export class LogConfigDestinationLocalDatabase extends $kinds.KindObject {
  *
  * Kind `sys/log-config/destination/local-syslog`. Access: read.
  */
-export class LogConfigDestinationLocalSyslog extends $kinds.KindObject {
+export class LogConfigDestinationLocalSyslog extends $kinds.KindObject<
+  "sys/log-config/destination/local-syslog"
+> {
   static readonly KIND: "sys/log-config/destination/local-syslog";
   static readonly ACCESS: "read";
   /** default-facility. Default: `local0`. */
-  get defaultFacility(): string | null;
+  get defaultFacility():
+    | $kinds.Word<
+      | "local0"
+      | "local1"
+      | "local2"
+      | "local3"
+      | "local4"
+      | "local5"
+      | "local6"
+      | "local7"
+    >
+    | null;
   /** default-severity. Default: `info`. */
-  get defaultSeverity(): string | null;
+  get defaultSeverity():
+    | $kinds.Word<
+      "alert" | "crit" | "debug" | "emerg" | "err" | "info" | "notice" | "warn"
+    >
+    | null;
   /** description. */
   get description(): string | null;
 }
@@ -2964,19 +4016,23 @@ export class LogConfigDestinationLocalSyslog extends $kinds.KindObject {
  *
  * Kind `sys/log-config/destination/management-port`. Access: read.
  */
-export class LogConfigDestinationManagementPort extends $kinds.KindObject {
+export class LogConfigDestinationManagementPort extends $kinds.KindObject<
+  "sys/log-config/destination/management-port"
+> {
   static readonly KIND: "sys/log-config/destination/management-port";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** ip-address. */
-  get ipAddress(): string | null;
+  get ipAddress(): $kinds.Word<"any6"> | null;
   /** port. */
-  get port(): bigint | null;
+  get port(): number | null;
   /** protocol. Default: `tcp`. */
-  get protocol(): string | null;
+  get protocol(): $kinds.Word<"tcp" | "udp"> | null;
 }
 
 /**
@@ -2984,19 +4040,27 @@ export class LogConfigDestinationManagementPort extends $kinds.KindObject {
  *
  * Kind `sys/log-config/destination/remote-high-speed-log`. Access: read.
  */
-export class LogConfigDestinationRemoteHighSpeedLog extends $kinds.KindObject {
+export class LogConfigDestinationRemoteHighSpeedLog extends $kinds.KindObject<
+  "sys/log-config/destination/remote-high-speed-log"
+> {
   static readonly KIND: "sys/log-config/destination/remote-high-speed-log";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** distribution. Default: `adaptive`. */
-  get distribution(): string | null;
+  get distribution():
+    | $kinds.Word<"adaptive" | "balanced" | "replicated">
+    | null;
   /** pool-name. */
-  get poolName(): string | null;
+  get poolName(): $ltm.Pool | null;
+  /** The full path that `poolName` gives, also if the load did not read the object. */
+  get poolNameName(): string | null;
   /** protocol. Default: `tcp`. */
-  get protocol(): string | null;
+  get protocol(): $kinds.Word<"tcp" | "udp"> | null;
 }
 
 /**
@@ -3004,21 +4068,45 @@ export class LogConfigDestinationRemoteHighSpeedLog extends $kinds.KindObject {
  *
  * Kind `sys/log-config/destination/remote-syslog`. Access: read.
  */
-export class LogConfigDestinationRemoteSyslog extends $kinds.KindObject {
+export class LogConfigDestinationRemoteSyslog extends $kinds.KindObject<
+  "sys/log-config/destination/remote-syslog"
+> {
   static readonly KIND: "sys/log-config/destination/remote-syslog";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** default-facility. Default: `local0`. */
-  get defaultFacility(): string | null;
+  get defaultFacility():
+    | $kinds.Word<
+      | "local0"
+      | "local1"
+      | "local2"
+      | "local3"
+      | "local4"
+      | "local5"
+      | "local6"
+      | "local7"
+    >
+    | null;
   /** default-severity. Default: `info`. */
-  get defaultSeverity(): string | null;
+  get defaultSeverity():
+    | $kinds.Word<
+      "alert" | "crit" | "debug" | "emerg" | "err" | "info" | "notice" | "warn"
+    >
+    | null;
   /** description. */
   get description(): string | null;
   /** format. Default: `rfc3164`. */
-  get format(): string | null;
+  get format(): $kinds.Word<"legacy-bigip" | "rfc3164" | "rfc5424"> | null;
   /** remote-high-speed-log. */
-  get remoteHighSpeedLog(): string | null;
+  get remoteHighSpeedLog():
+    | LogConfigDestinationManagementPort
+    | LogConfigDestinationRemoteHighSpeedLog
+    | null;
+  /** The full path that `remoteHighSpeedLog` gives, also if the load did not read the object. */
+  get remoteHighSpeedLogName(): string | null;
 }
 
 /**
@@ -3026,15 +4114,21 @@ export class LogConfigDestinationRemoteSyslog extends $kinds.KindObject {
  *
  * Kind `sys/log-config/destination/splunk`. Access: read.
  */
-export class LogConfigDestinationSplunk extends $kinds.KindObject {
+export class LogConfigDestinationSplunk extends $kinds.KindObject<
+  "sys/log-config/destination/splunk"
+> {
   static readonly KIND: "sys/log-config/destination/splunk";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** forward-to. */
-  get forwardTo(): string | null;
+  get forwardTo(): LogConfigDestinationSplunkForwardToTarget | null;
+  /** The full path that `forwardTo` gives, also if the load did not read the object. */
+  get forwardToName(): string | null;
 }
 
 /**
@@ -3042,21 +4136,276 @@ export class LogConfigDestinationSplunk extends $kinds.KindObject {
  *
  * Kind `sys/log-config/filter`. Access: read.
  */
-export class LogConfigFilter extends $kinds.KindObject {
+export class LogConfigFilter extends $kinds.KindObject<
+  "sys/log-config/filter"
+> {
   static readonly KIND: "sys/log-config/filter";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** level. Default: `debug`. */
-  get level(): string | null;
+  get level():
+    | $kinds.Word<
+      "alert" | "crit" | "debug" | "emerg" | "err" | "info" | "notice" | "warn"
+    >
+    | null;
   /** message-id. */
   get messageId(): string | null;
   /** publisher. */
-  get publisher(): string | null;
+  get publisher(): LogConfigPublisher | null;
+  /** The full path that `publisher` gives, also if the load did not read the object. */
+  get publisherName(): string | null;
   /** source. Default: `all`. */
-  get source(): string | null;
+  get source():
+    | $kinds.Word<
+      | "accesscontrol"
+      | "accessperrequest"
+      | "adapt"
+      | "adfs-proxy"
+      | "alertd"
+      | "all"
+      | "api-protection"
+      | "apm-websso"
+      | "apmacl"
+      | "arp"
+      | "authz"
+      | "autodiscd"
+      | "autodosd"
+      | "avr"
+      | "based"
+      | "bcm56xxd"
+      | "bdosd"
+      | "big3d"
+      | "big3dshim"
+      | "bigd"
+      | "bigdb"
+      | "bigdbd"
+      | "bigpipe"
+      | "bigstart"
+      | "bp"
+      | "checkcert"
+      | "chmand"
+      | "cifs"
+      | "clusterd"
+      | "coapi"
+      | "common"
+      | "common-f5logging"
+      | "common-fpdd"
+      | "config-db"
+      | "connapi"
+      | "connector"
+      | "cryptod"
+      | "cs"
+      | "cssd"
+      | "csyncd"
+      | "daemon"
+      | "debugd"
+      | "deflate"
+      | "devmgmtd"
+      | "diameter"
+      | "dmon"
+      | "dosprotect"
+      | "dpi"
+      | "dummy"
+      | "dwbld"
+      | "dynad"
+      | "dynconfd"
+      | "eca"
+      | "em-admin"
+      | "em-alert"
+      | "em-clientlib"
+      | "em-common"
+      | "em-device"
+      | "em-discovery"
+      | "em-file"
+      | "em-lib"
+      | "em-report"
+      | "em-stats"
+      | "em-swim"
+      | "errdefsd"
+      | "eventd"
+      | "evrouted"
+      | "f5-api-com"
+      | "fflag"
+      | "fips"
+      | "firewall-fqdn"
+      | "firewall-nat"
+      | "fix"
+      | "flowspecd"
+      | "ftp"
+      | "get-dossier"
+      | "gpa"
+      | "gtmd"
+      | "gtp"
+      | "guestagentd"
+      | "ha"
+      | "ha-table"
+      | "halmsg"
+      | "hclientd"
+      | "hornet-lib"
+      | "hornet-nest"
+      | "hornet-nest-flow-manager"
+      | "hornet-nest-flow-mgr"
+      | "hornet-nest-updater"
+      | "hornet-neuron-updater"
+      | "hornet-server"
+      | "hornet-text-client"
+      | "hostagentd"
+      | "htconnector"
+      | "http"
+      | "hwctl"
+      | "hwpd"
+      | "icap"
+      | "icr-eventd"
+      | "icrd"
+      | "imap"
+      | "ip"
+      | "ipfix"
+      | "ipfix-proxy"
+      | "ipfixirules"
+      | "iprepd"
+      | "ips"
+      | "ipsec"
+      | "ipsecalg"
+      | "isession"
+      | "istatsd"
+      | "ivs"
+      | "keymgmtd"
+      | "lacpd"
+      | "layer4"
+      | "libhal"
+      | "lind"
+      | "lldpd"
+      | "localdb"
+      | "lopd"
+      | "lsn"
+      | "lsnapi"
+      | "mamidbridged"
+      | "map"
+      | "mapi"
+      | "mcp"
+      | "mcpd"
+      | "mcpd-apm"
+      | "mcpd-asm"
+      | "mcpd-centmgmt"
+      | "mcpd-clustering"
+      | "mcpd-dev"
+      | "mcpd-dpi"
+      | "mcpd-firewall"
+      | "mcpd-framework"
+      | "mcpd-gtm"
+      | "mcpd-ips"
+      | "mcpd-ltm"
+      | "mcpd-net"
+      | "mcpd-pem"
+      | "mcpd-sys"
+      | "mcpd-wam"
+      | "mcpd-woc"
+      | "mdm"
+      | "mgmt-acld"
+      | "mr"
+      | "mrftrap"
+      | "mrmqtt"
+      | "mrsip"
+      | "msgbusd"
+      | "mysqlhad"
+      | "natstatsd"
+      | "net"
+      | "netflow"
+      | "network"
+      | "no-source"
+      | "oauth"
+      | "ocsp-responder"
+      | "paa"
+      | "packet-filter"
+      | "pccd"
+      | "pcp"
+      | "pem"
+      | "pfmand"
+      | "pgadmind"
+      | "phonehome"
+      | "pkcs11d"
+      | "pktclass"
+      | "pktfilter"
+      | "plugin"
+      | "policy"
+      | "pop3"
+      | "portal-access"
+      | "pptp"
+      | "probe-plusplus"
+      | "promptstatusd"
+      | "provisioning"
+      | "pva"
+      | "pvad"
+      | "qkcloud"
+      | "radius"
+      | "ramcache"
+      | "rba"
+      | "rewrite"
+      | "rtsp"
+      | "rules"
+      | "saas"
+      | "saspd"
+      | "scim"
+      | "scriptd"
+      | "sctp"
+      | "sdmd"
+      | "service"
+      | "sflow"
+      | "shell"
+      | "shmmapd"
+      | "smtps"
+      | "snmp"
+      | "sod"
+      | "spolicy"
+      | "ssl"
+      | "ssl-c3d"
+      | "ssl-certificate"
+      | "ssl-client-auth"
+      | "ssl-forward-proxy"
+      | "ssl-handshake"
+      | "ssl-orchestrator"
+      | "sso"
+      | "stated"
+      | "statsd"
+      | "statusd"
+      | "stmm"
+      | "stpd"
+      | "subagents"
+      | "swg"
+      | "syscall"
+      | "system-check"
+      | "tamd"
+      | "tcl-checker"
+      | "tcpdump"
+      | "tftp"
+      | "tma"
+      | "tmm"
+      | "tmm-tcp"
+      | "tmrouted"
+      | "tmsh"
+      | "ts"
+      | "tunnel"
+      | "urlc"
+      | "urldb"
+      | "urldbmgrd"
+      | "vcmpd"
+      | "vdi"
+      | "vxland"
+      | "webssh"
+      | "websso"
+      | "woc-plugin"
+      | "wr-urldbd"
+      | "xconfig"
+      | "xdb"
+      | "zfd"
+      | "zxfrd"
+    >
+    | null;
 }
 
 /**
@@ -3064,11 +4413,15 @@ export class LogConfigFilter extends $kinds.KindObject {
  *
  * Kind `sys/log-config/publisher`. Access: read.
  */
-export class LogConfigPublisher extends $kinds.KindObject {
+export class LogConfigPublisher extends $kinds.KindObject<
+  "sys/log-config/publisher"
+> {
   static readonly KIND: "sys/log-config/publisher";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
 }
@@ -3078,27 +4431,29 @@ export class LogConfigPublisher extends $kinds.KindObject {
  *
  * Kind `sys/log-rotate`. Access: read.
  */
-export class LogRotate extends $kinds.KindObject {
+export class LogRotate extends $kinds.KindObject<
+  "sys/log-rotate"
+> {
   static readonly KIND: "sys/log-rotate";
   static readonly ACCESS: "read";
   /** common-backlogs. */
-  get commonBacklogs(): bigint | null;
+  get commonBacklogs(): number | null;
   /** common-include. */
   get commonInclude(): string | null;
   /** description. */
   get description(): string | null;
   /** ilx-include. */
   get ilxInclude(): string | null;
-  /** ilx-rotations. */
-  get ilxRotations(): string | null;
+  /** ilx-rotations. Default: `10`. */
+  get ilxRotations(): number | null;
   /** ilx-schedule. */
-  get ilxSchedule(): string | null;
+  get ilxSchedule(): $kinds.Word<"daily"> | null;
   /** ilx-size. */
   get ilxSize(): string | null;
   /** include. */
   get include(): string | null;
   /** max-file-size. */
-  get maxFileSize(): bigint | null;
+  get maxFileSize(): number | null;
   /** mysql-include. */
   get mysqlInclude(): string | null;
   /** syslog-include. */
@@ -3114,7 +4469,9 @@ export class LogRotate extends $kinds.KindObject {
  *
  * Kind `sys/ltcfg-class`. Access: refer.
  */
-export class LtcfgClass extends $kinds.KindObject {
+export class LtcfgClass extends $kinds.KindObject<
+  "sys/ltcfg-class"
+> {
   static readonly KIND: "sys/ltcfg-class";
   static readonly ACCESS: "refer";
 }
@@ -3124,11 +4481,15 @@ export class LtcfgClass extends $kinds.KindObject {
  *
  * Kind `sys/ltcfg-class/fields`. Access: read.
  */
-export class LtcfgClassFields extends $kinds.KindObject {
+export class LtcfgClassField extends $kinds.KindObject<
+  "sys/ltcfg-class/fields"
+> {
   static readonly KIND: "sys/ltcfg-class/fields";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** appdata. */
   get appdata(): string | null;
   /** class-name. */
@@ -3168,7 +4529,9 @@ export class LtcfgClassFields extends $kinds.KindObject {
  *
  * Kind `sys/ltcfg-instance`. Access: refer.
  */
-export class LtcfgInstance extends $kinds.KindObject {
+export class LtcfgInstance extends $kinds.KindObject<
+  "sys/ltcfg-instance"
+> {
   static readonly KIND: "sys/ltcfg-instance";
   static readonly ACCESS: "refer";
 }
@@ -3178,11 +4541,15 @@ export class LtcfgInstance extends $kinds.KindObject {
  *
  * Kind `sys/ltcfg-instance/fields`. Access: read.
  */
-export class LtcfgInstanceFields extends $kinds.KindObject {
+export class LtcfgInstanceField extends $kinds.KindObject<
+  "sys/ltcfg-instance/fields"
+> {
   static readonly KIND: "sys/ltcfg-instance/fields";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** class-name. */
   get className(): string | null;
   /** container. */
@@ -3200,7 +4567,9 @@ export class LtcfgInstanceFields extends $kinds.KindObject {
  *
  * Kind `sys/mac-address`. Access: refer.
  */
-export class MacAddress extends $kinds.KindObject {
+export class MacAddress extends $kinds.KindObject<
+  "sys/mac-address"
+> {
   static readonly KIND: "sys/mac-address";
   static readonly ACCESS: "refer";
 }
@@ -3210,7 +4579,9 @@ export class MacAddress extends $kinds.KindObject {
  *
  * Kind `sys/management-dhcp`. Access: read.
  */
-export class ManagementDhcp extends $kinds.KindObject {
+export class ManagementDhcp extends $kinds.KindObject<
+  "sys/management-dhcp"
+> {
   static readonly KIND: "sys/management-dhcp";
   static readonly ACCESS: "read";
   /** client-id. */
@@ -3220,9 +4591,13 @@ export class ManagementDhcp extends $kinds.KindObject {
   /** hostname. */
   get hostname(): string | null;
   /** request-options. */
-  get requestOptions(): string | null;
+  get requestOptions():
+    | readonly $kinds.Word<"add" | "delete" | "modify" | "replace-all-with">[]
+    | null;
   /** send-options. */
-  get sendOptions(): string | null;
+  get sendOptions():
+    | readonly $kinds.Word<"add" | "delete" | "modify" | "replace-all-with">[]
+    | null;
 }
 
 /**
@@ -3230,15 +4605,19 @@ export class ManagementDhcp extends $kinds.KindObject {
  *
  * Kind `sys/management-ip`. Access: read.
  */
-export class ManagementIp extends $kinds.KindObject {
+export class ManagementIp extends $kinds.KindObject<
+  "sys/management-ip"
+> {
   static readonly KIND: "sys/management-ip";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** mtu. Default: `1500`. */
-  get mtu(): bigint | null;
+  get mtu(): number | null;
 }
 
 /**
@@ -3246,17 +4625,25 @@ export class ManagementIp extends $kinds.KindObject {
  *
  * Kind `sys/management-ovsdb`. Access: read.
  */
-export class ManagementOvsdb extends $kinds.KindObject {
+export class ManagementOvsdb extends $kinds.KindObject<
+  "sys/management-ovsdb"
+> {
   static readonly KIND: "sys/management-ovsdb";
   static readonly ACCESS: "read";
   /** ca-cert-file. */
-  get caCertFile(): string | null;
+  get caCertFile(): FileSslCert | null;
+  /** The full path that `caCertFile` gives, also if the load did not read the object. */
+  get caCertFileName(): string | null;
   /** cert-file. */
-  get certFile(): string | null;
+  get certFile(): FileSslCert | null;
+  /** The full path that `certFile` gives, also if the load did not read the object. */
+  get certFileName(): string | null;
   /** cert-key-file. */
-  get certKeyFile(): string | null;
+  get certKeyFile(): FileSslKey | null;
+  /** The full path that `certKeyFile` gives, also if the load did not read the object. */
+  get certKeyFileName(): string | null;
   /** controller-addresses. */
-  get controllerAddresses(): string | null;
+  get controllerAddresses(): readonly string[] | null;
   /** description. */
   get description(): string | null;
   /** disabled. Default: `false`. */
@@ -3264,19 +4651,25 @@ export class ManagementOvsdb extends $kinds.KindObject {
   /** enabled. Default: `false`. */
   get enabled(): boolean | null;
   /** flooding-type. Default: `replicator`. */
-  get floodingType(): string | null;
+  get floodingType(): $kinds.Word<"multipoint" | "replicator"> | null;
   /** log-level. Default: `info`. */
-  get logLevel(): string | null;
+  get logLevel(): $kinds.Word<"info"> | null;
   /** logical-routing-type. Default: `none`. */
-  get logicalRoutingType(): string | null;
+  get logicalRoutingType(): $kinds.Word<"none" | "backhaul"> | null;
   /** port. Default: `6640`. */
-  get port(): bigint | null;
+  get port(): number | null;
   /** tunnel-floating-addresses. */
-  get tunnelFloatingAddresses(): string | null;
+  get tunnelFloatingAddresses(): readonly string[] | null;
   /** tunnel-local-address. */
-  get tunnelLocalAddress(): string | null;
+  get tunnelLocalAddress(): $kinds.Word<"any6"> | null;
   /** tunnel-maintenance-mode. Default: `active`. */
-  get tunnelMaintenanceMode(): string | null;
+  get tunnelMaintenanceMode(): $kinds.Word<"active" | "passive"> | null;
+  /** bfd-disabled. Default: `true`. */
+  get bfdDisabled(): boolean | null;
+  /** bfd-route-domain. */
+  get bfdRouteDomain(): $net.RouteDomain | null;
+  /** The full path that `bfdRouteDomain` gives, also if the load did not read the object. */
+  get bfdRouteDomainName(): string | null;
 }
 
 /**
@@ -3284,17 +4677,23 @@ export class ManagementOvsdb extends $kinds.KindObject {
  *
  * Kind `sys/management-proxy-config`. Access: read.
  */
-export class ManagementProxyConfig extends $kinds.KindObject {
+export class ManagementProxyConfig extends $kinds.KindObject<
+  "sys/management-proxy-config"
+> {
   static readonly KIND: "sys/management-proxy-config";
   static readonly ACCESS: "read";
   /** description. */
   get description(): string | null;
-  /** password. */
-  get password(): string | null;
+  /**
+   * password.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get password(): never;
   /** proxy-ip-addr. */
-  get proxyIpAddr(): string | null;
+  get proxyIpAddr(): $kinds.Word<"any6"> | null;
   /** proxy-port. Default: `3128`. */
-  get proxyPort(): bigint | null;
+  get proxyPort(): number | null;
   /** username. */
   get username(): string | null;
 }
@@ -3304,21 +4703,25 @@ export class ManagementProxyConfig extends $kinds.KindObject {
  *
  * Kind `sys/management-route`. Access: read.
  */
-export class ManagementRoute extends $kinds.KindObject {
+export class ManagementRoute extends $kinds.KindObject<
+  "sys/management-route"
+> {
   static readonly KIND: "sys/management-route";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** gateway. */
   get gateway(): string | null;
   /** mtu. Default: `1500`. */
-  get mtu(): bigint | null;
+  get mtu(): number | null;
   /** network. */
   get network(): string | null;
   /** type. Default: `gateway`. */
-  get type(): string | null;
+  get type(): $kinds.Word<"interface" | "blackhole" | "gateway"> | null;
 }
 
 /**
@@ -3326,7 +4729,9 @@ export class ManagementRoute extends $kinds.KindObject {
  *
  * Kind `sys/mcp-state`. Access: refer.
  */
-export class McpState extends $kinds.KindObject {
+export class McpState extends $kinds.KindObject<
+  "sys/mcp-state"
+> {
   static readonly KIND: "sys/mcp-state";
   static readonly ACCESS: "refer";
 }
@@ -3336,7 +4741,9 @@ export class McpState extends $kinds.KindObject {
  *
  * Kind `sys/memory`. Access: refer.
  */
-export class Memory extends $kinds.KindObject {
+export class Memory extends $kinds.KindObject<
+  "sys/memory"
+> {
   static readonly KIND: "sys/memory";
   static readonly ACCESS: "refer";
 }
@@ -3346,7 +4753,9 @@ export class Memory extends $kinds.KindObject {
  *
  * Kind `sys/nethsm/async-queue-stat`. Access: refer.
  */
-export class NethsmAsyncQueueStat extends $kinds.KindObject {
+export class NethsmAsyncQueueStat extends $kinds.KindObject<
+  "sys/nethsm/async-queue-stat"
+> {
   static readonly KIND: "sys/nethsm/async-queue-stat";
   static readonly ACCESS: "refer";
 }
@@ -3356,7 +4765,9 @@ export class NethsmAsyncQueueStat extends $kinds.KindObject {
  *
  * Kind `sys/nethsm/pkcs11d-stat`. Access: refer.
  */
-export class NethsmPkcs11dStat extends $kinds.KindObject {
+export class NethsmPkcs11dStat extends $kinds.KindObject<
+  "sys/nethsm/pkcs11d-stat"
+> {
   static readonly KIND: "sys/nethsm/pkcs11d-stat";
   static readonly ACCESS: "refer";
 }
@@ -3366,7 +4777,9 @@ export class NethsmPkcs11dStat extends $kinds.KindObject {
  *
  * Kind `sys/nethsm/sync-queue-stat`. Access: refer.
  */
-export class NethsmSyncQueueStat extends $kinds.KindObject {
+export class NethsmSyncQueueStat extends $kinds.KindObject<
+  "sys/nethsm/sync-queue-stat"
+> {
   static readonly KIND: "sys/nethsm/sync-queue-stat";
   static readonly ACCESS: "refer";
 }
@@ -3376,7 +4789,9 @@ export class NethsmSyncQueueStat extends $kinds.KindObject {
  *
  * Kind `sys/ntp`. Access: read.
  */
-export class Ntp extends $kinds.KindObject {
+export class Ntp extends $kinds.KindObject<
+  "sys/ntp"
+> {
   static readonly KIND: "sys/ntp";
   static readonly ACCESS: "read";
   /** description. */
@@ -3384,11 +4799,11 @@ export class Ntp extends $kinds.KindObject {
   /** include. */
   get include(): string | null;
   /** servers. */
-  get servers(): string | null;
+  get servers(): readonly string[] | null;
   /** timezone. */
   get timezone(): string | null;
   /** restrict. */
-  get restrict(): string | null;
+  get restrict(): $kinds.Parts<NtpRestrict>;
 }
 
 /**
@@ -3396,43 +4811,47 @@ export class Ntp extends $kinds.KindObject {
  *
  * Kind `sys/ntp/restrict`. Access: read.
  */
-export class NtpRestrict extends $kinds.KindObject {
+export class NtpRestrict extends $kinds.KindObject<
+  "sys/ntp/restrict"
+> {
   static readonly KIND: "sys/ntp/restrict";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): Ntp;
   /** address. */
   get address(): string | null;
   /** default-entry. */
-  get defaultEntry(): string | null;
+  get defaultEntry(): $kinds.Word<"enabled" | "disabled"> | null;
   /** description. */
   get description(): string | null;
   /** ignore. */
-  get ignore(): string | null;
+  get ignore(): $kinds.Word<"enabled" | "disabled"> | null;
   /** kod. */
-  get kod(): string | null;
+  get kod(): $kinds.Word<"enabled" | "disabled"> | null;
   /** limited. */
-  get limited(): string | null;
+  get limited(): $kinds.Word<"enabled" | "disabled"> | null;
   /** low-priority-trap. */
-  get lowPriorityTrap(): string | null;
+  get lowPriorityTrap(): $kinds.Word<"enabled" | "disabled"> | null;
   /** mask. */
   get mask(): string | null;
   /** no-modify. */
-  get noModify(): string | null;
+  get noModify(): $kinds.Word<"enabled" | "disabled"> | null;
   /** no-peer. */
-  get noPeer(): string | null;
+  get noPeer(): $kinds.Word<"enabled" | "disabled"> | null;
   /** no-query. */
-  get noQuery(): string | null;
+  get noQuery(): $kinds.Word<"enabled" | "disabled"> | null;
   /** no-serve-packets. */
-  get noServePackets(): string | null;
+  get noServePackets(): $kinds.Word<"enabled" | "disabled"> | null;
   /** no-trap. */
-  get noTrap(): string | null;
+  get noTrap(): $kinds.Word<"enabled" | "disabled"> | null;
   /** no-trust. */
-  get noTrust(): string | null;
+  get noTrust(): $kinds.Word<"enabled" | "disabled"> | null;
   /** non-ntp-port. */
-  get nonNtpPort(): string | null;
+  get nonNtpPort(): $kinds.Word<"enabled" | "disabled"> | null;
   /** ntp-port. */
-  get ntpPort(): string | null;
+  get ntpPort(): $kinds.Word<"enabled" | "disabled"> | null;
   /** version. */
-  get version(): string | null;
+  get version(): $kinds.Word<"enabled" | "disabled"> | null;
 }
 
 /**
@@ -3440,13 +4859,15 @@ export class NtpRestrict extends $kinds.KindObject {
  *
  * Kind `sys/outbound-smtp`. Access: read.
  */
-export class OutboundSmtp extends $kinds.KindObject {
+export class OutboundSmtp extends $kinds.KindObject<
+  "sys/outbound-smtp"
+> {
   static readonly KIND: "sys/outbound-smtp";
   static readonly ACCESS: "read";
   /** description. */
   get description(): string | null;
   /** from-line-override. */
-  get fromLineOverride(): string | null;
+  get fromLineOverride(): $kinds.Word<"disabled"> | null;
   /** mailhub. */
   get mailhub(): string | null;
   /** rewrite-domain. */
@@ -3458,7 +4879,9 @@ export class OutboundSmtp extends $kinds.KindObject {
  *
  * Kind `sys/performance/all-stats`. Access: refer.
  */
-export class PerformanceAllStats extends $kinds.KindObject {
+export class PerformanceAllStats extends $kinds.KindObject<
+  "sys/performance/all-stats"
+> {
   static readonly KIND: "sys/performance/all-stats";
   static readonly ACCESS: "refer";
 }
@@ -3468,7 +4891,9 @@ export class PerformanceAllStats extends $kinds.KindObject {
  *
  * Kind `sys/performance/connections`. Access: refer.
  */
-export class PerformanceConnections extends $kinds.KindObject {
+export class PerformanceConnections extends $kinds.KindObject<
+  "sys/performance/connections"
+> {
   static readonly KIND: "sys/performance/connections";
   static readonly ACCESS: "refer";
 }
@@ -3478,7 +4903,9 @@ export class PerformanceConnections extends $kinds.KindObject {
  *
  * Kind `sys/performance/dnsexpress`. Access: refer.
  */
-export class PerformanceDnsexpress extends $kinds.KindObject {
+export class PerformanceDnsexpress extends $kinds.KindObject<
+  "sys/performance/dnsexpress"
+> {
   static readonly KIND: "sys/performance/dnsexpress";
   static readonly ACCESS: "refer";
 }
@@ -3488,7 +4915,9 @@ export class PerformanceDnsexpress extends $kinds.KindObject {
  *
  * Kind `sys/performance/dnssec`. Access: refer.
  */
-export class PerformanceDnssec extends $kinds.KindObject {
+export class PerformanceDnssec extends $kinds.KindObject<
+  "sys/performance/dnssec"
+> {
   static readonly KIND: "sys/performance/dnssec";
   static readonly ACCESS: "refer";
 }
@@ -3498,7 +4927,9 @@ export class PerformanceDnssec extends $kinds.KindObject {
  *
  * Kind `sys/performance/gtm`. Access: refer.
  */
-export class PerformanceGtm extends $kinds.KindObject {
+export class PerformanceGtm extends $kinds.KindObject<
+  "sys/performance/gtm"
+> {
   static readonly KIND: "sys/performance/gtm";
   static readonly ACCESS: "refer";
 }
@@ -3508,7 +4939,9 @@ export class PerformanceGtm extends $kinds.KindObject {
  *
  * Kind `sys/performance/ramcache`. Access: refer.
  */
-export class PerformanceRamcache extends $kinds.KindObject {
+export class PerformanceRamcache extends $kinds.KindObject<
+  "sys/performance/ramcache"
+> {
   static readonly KIND: "sys/performance/ramcache";
   static readonly ACCESS: "refer";
 }
@@ -3518,7 +4951,9 @@ export class PerformanceRamcache extends $kinds.KindObject {
  *
  * Kind `sys/performance/system`. Access: refer.
  */
-export class PerformanceSystem extends $kinds.KindObject {
+export class PerformanceSystem extends $kinds.KindObject<
+  "sys/performance/system"
+> {
   static readonly KIND: "sys/performance/system";
   static readonly ACCESS: "refer";
 }
@@ -3528,7 +4963,9 @@ export class PerformanceSystem extends $kinds.KindObject {
  *
  * Kind `sys/performance/throughput`. Access: refer.
  */
-export class PerformanceThroughput extends $kinds.KindObject {
+export class PerformanceThroughput extends $kinds.KindObject<
+  "sys/performance/throughput"
+> {
   static readonly KIND: "sys/performance/throughput";
   static readonly ACCESS: "refer";
 }
@@ -3538,17 +4975,23 @@ export class PerformanceThroughput extends $kinds.KindObject {
  *
  * Kind `sys/pfman/consumer`. Access: read.
  */
-export class PfmanConsumer extends $kinds.KindObject {
+export class PfmanConsumer extends $kinds.KindObject<
+  "sys/pfman/consumer"
+> {
   static readonly KIND: "sys/pfman/consumer";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** pci-device. */
   get pciDevice(): string | null;
   /** status. Default: `down`. */
   get status(): string | null;
+  /** state. */
+  get state(): $kinds.Word<"up" | "down" | "reset"> | null;
 }
 
 /**
@@ -3556,15 +4999,21 @@ export class PfmanConsumer extends $kinds.KindObject {
  *
  * Kind `sys/pfman/device`. Access: read.
  */
-export class PfmanDevice extends $kinds.KindObject {
+export class PfmanDevice extends $kinds.KindObject<
+  "sys/pfman/device"
+> {
   static readonly KIND: "sys/pfman/device";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** status. Default: `down`. */
   get status(): string | null;
+  /** state. */
+  get state(): $kinds.Word<"up" | "down" | "reset"> | null;
 }
 
 /**
@@ -3572,19 +5021,21 @@ export class PfmanDevice extends $kinds.KindObject {
  *
  * Kind `sys/pptp-call-info`. Access: read.
  */
-export class PptpCallInfo extends $kinds.KindObject {
+export class PptpCallInfo extends $kinds.KindObject<
+  "sys/pptp-call-info"
+> {
   static readonly KIND: "sys/pptp-call-info";
   static readonly ACCESS: "read";
   /** client-call-id. */
-  get clientCallId(): bigint | null;
+  get clientCallId(): number | null;
   /** client-ip. */
   get clientIp(): string | null;
   /** server-call-id. */
-  get serverCallId(): bigint | null;
+  get serverCallId(): number | null;
   /** server-ip. */
   get serverIp(): string | null;
   /** trans-call-id. */
-  get transCallId(): bigint | null;
+  get transCallId(): number | null;
   /** trans-ip. */
   get transIp(): string | null;
 }
@@ -3594,7 +5045,9 @@ export class PptpCallInfo extends $kinds.KindObject {
  *
  * Kind `sys/proc-info`. Access: refer.
  */
-export class ProcInfo extends $kinds.KindObject {
+export class ProcInfo extends $kinds.KindObject<
+  "sys/proc-info"
+> {
   static readonly KIND: "sys/proc-info";
   static readonly ACCESS: "refer";
 }
@@ -3604,19 +5057,23 @@ export class ProcInfo extends $kinds.KindObject {
  *
  * Kind `sys/provision`. Access: read.
  */
-export class Provision extends $kinds.KindObject {
+export class Provision extends $kinds.KindObject<
+  "sys/provision"
+> {
   static readonly KIND: "sys/provision";
   static readonly ACCESS: "read";
   /** cpu-ratio. Default: `0`. */
-  get cpuRatio(): bigint | null;
+  get cpuRatio(): number | null;
   /** description. */
   get description(): string | null;
   /** disk-ratio. Default: `0`. */
-  get diskRatio(): bigint | null;
+  get diskRatio(): number | null;
   /** level. Default: `none`. */
-  get level(): string | null;
+  get level():
+    | $kinds.Word<"custom" | "dedicated" | "minimum" | "nominal" | "none">
+    | null;
   /** memory-ratio. Default: `0`. */
-  get memoryRatio(): bigint | null;
+  get memoryRatio(): number | null;
 }
 
 /**
@@ -3624,7 +5081,9 @@ export class Provision extends $kinds.KindObject {
  *
  * Kind `sys/pva-traffic`. Access: refer.
  */
-export class PvaTraffic extends $kinds.KindObject {
+export class PvaTraffic extends $kinds.KindObject<
+  "sys/pva-traffic"
+> {
   static readonly KIND: "sys/pva-traffic";
   static readonly ACCESS: "refer";
 }
@@ -3634,7 +5093,9 @@ export class PvaTraffic extends $kinds.KindObject {
  *
  * Kind `sys/raid/array`. Access: refer.
  */
-export class RaidArray extends $kinds.KindObject {
+export class RaidArray extends $kinds.KindObject<
+  "sys/raid/array"
+> {
   static readonly KIND: "sys/raid/array";
   static readonly ACCESS: "refer";
 }
@@ -3644,7 +5105,9 @@ export class RaidArray extends $kinds.KindObject {
  *
  * Kind `sys/raid/bay`. Access: refer.
  */
-export class RaidBay extends $kinds.KindObject {
+export class RaidBay extends $kinds.KindObject<
+  "sys/raid/bay"
+> {
   static readonly KIND: "sys/raid/bay";
   static readonly ACCESS: "refer";
 }
@@ -3654,7 +5117,9 @@ export class RaidBay extends $kinds.KindObject {
  *
  * Kind `sys/raid/disk`. Access: refer.
  */
-export class RaidDisk extends $kinds.KindObject {
+export class RaidDisk extends $kinds.KindObject<
+  "sys/raid/disk"
+> {
   static readonly KIND: "sys/raid/disk";
   static readonly ACCESS: "refer";
 }
@@ -3664,7 +5129,9 @@ export class RaidDisk extends $kinds.KindObject {
  *
  * Kind `sys/ready`. Access: refer.
  */
-export class Ready extends $kinds.KindObject {
+export class Ready extends $kinds.KindObject<
+  "sys/ready"
+> {
   static readonly KIND: "sys/ready";
   static readonly ACCESS: "refer";
 }
@@ -3674,7 +5141,9 @@ export class Ready extends $kinds.KindObject {
  *
  * Kind `sys/restricted-module`. Access: read.
  */
-export class RestrictedModule extends $kinds.KindObject {
+export class RestrictedModule extends $kinds.KindObject<
+  "sys/restricted-module"
+> {
   static readonly KIND: "sys/restricted-module";
   static readonly ACCESS: "read";
   /** modules. */
@@ -3688,13 +5157,19 @@ export class RestrictedModule extends $kinds.KindObject {
  *
  * Kind `sys/scriptd`. Access: read.
  */
-export class Scriptd extends $kinds.KindObject {
+export class Scriptd extends $kinds.KindObject<
+  "sys/scriptd"
+> {
   static readonly KIND: "sys/scriptd";
   static readonly ACCESS: "read";
   /** log-level. Default: `notice`. */
-  get logLevel(): string | null;
+  get logLevel():
+    | $kinds.Word<
+      "alert" | "crit" | "debug" | "emerg" | "err" | "info" | "notice" | "warn"
+    >
+    | null;
   /** max-script-run-time. Default: `300`. */
-  get maxScriptRunTime(): bigint | null;
+  get maxScriptRunTime(): number | null;
 }
 
 /**
@@ -3702,13 +5177,17 @@ export class Scriptd extends $kinds.KindObject {
  *
  * Kind `sys/service`. Access: read.
  */
-export class Service extends $kinds.KindObject {
+export class Service extends $kinds.KindObject<
+  "sys/service"
+> {
   static readonly KIND: "sys/service";
   static readonly ACCESS: "read";
   /** add. */
   get add(): boolean | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** disable. */
   get disable(): boolean | null;
   /** enable. */
@@ -3728,13 +5207,19 @@ export class Service extends $kinds.KindObject {
  *
  * Kind `sys/sflow/data-source/http`. Access: read.
  */
-export class SflowDataSourceHttp extends $kinds.KindObject {
+export class SflowDataSourceHttp extends $kinds.KindObject<
+  "sys/sflow/data-source/http"
+> {
   static readonly KIND: "sys/sflow/data-source/http";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -3742,13 +5227,19 @@ export class SflowDataSourceHttp extends $kinds.KindObject {
  *
  * Kind `sys/sflow/data-source/interface`. Access: read.
  */
-export class SflowDataSourceInterface extends $kinds.KindObject {
+export class SflowDataSourceInterface extends $kinds.KindObject<
+  "sys/sflow/data-source/interface"
+> {
   static readonly KIND: "sys/sflow/data-source/interface";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -3756,7 +5247,9 @@ export class SflowDataSourceInterface extends $kinds.KindObject {
  *
  * Kind `sys/sflow/data-source/system`. Access: refer.
  */
-export class SflowDataSourceSystem extends $kinds.KindObject {
+export class SflowDataSourceSystem extends $kinds.KindObject<
+  "sys/sflow/data-source/system"
+> {
   static readonly KIND: "sys/sflow/data-source/system";
   static readonly ACCESS: "refer";
 }
@@ -3766,13 +5259,19 @@ export class SflowDataSourceSystem extends $kinds.KindObject {
  *
  * Kind `sys/sflow/data-source/vlan`. Access: read.
  */
-export class SflowDataSourceVlan extends $kinds.KindObject {
+export class SflowDataSourceVlan extends $kinds.KindObject<
+  "sys/sflow/data-source/vlan"
+> {
   static readonly KIND: "sys/sflow/data-source/vlan";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
 }
 
 /**
@@ -3780,15 +5279,17 @@ export class SflowDataSourceVlan extends $kinds.KindObject {
  *
  * Kind `sys/sflow/global-settings/http`. Access: read.
  */
-export class SflowGlobalSettingsHttp extends $kinds.KindObject {
+export class SflowGlobalSettingsHttp extends $kinds.KindObject<
+  "sys/sflow/global-settings/http"
+> {
   static readonly KIND: "sys/sflow/global-settings/http";
   static readonly ACCESS: "read";
   /** description. */
   get description(): string | null;
   /** poll-interval. Default: `10`. */
-  get pollInterval(): bigint | null;
+  get pollInterval(): number | null;
   /** sampling-rate. Default: `1024`. */
-  get samplingRate(): bigint | null;
+  get samplingRate(): number | null;
 }
 
 /**
@@ -3796,13 +5297,15 @@ export class SflowGlobalSettingsHttp extends $kinds.KindObject {
  *
  * Kind `sys/sflow/global-settings/interface`. Access: read.
  */
-export class SflowGlobalSettingsInterface extends $kinds.KindObject {
+export class SflowGlobalSettingsInterface extends $kinds.KindObject<
+  "sys/sflow/global-settings/interface"
+> {
   static readonly KIND: "sys/sflow/global-settings/interface";
   static readonly ACCESS: "read";
   /** description. */
   get description(): string | null;
   /** poll-interval. Default: `10`. */
-  get pollInterval(): bigint | null;
+  get pollInterval(): number | null;
 }
 
 /**
@@ -3810,13 +5313,15 @@ export class SflowGlobalSettingsInterface extends $kinds.KindObject {
  *
  * Kind `sys/sflow/global-settings/system`. Access: read.
  */
-export class SflowGlobalSettingsSystem extends $kinds.KindObject {
+export class SflowGlobalSettingsSystem extends $kinds.KindObject<
+  "sys/sflow/global-settings/system"
+> {
   static readonly KIND: "sys/sflow/global-settings/system";
   static readonly ACCESS: "read";
   /** description. */
   get description(): string | null;
   /** poll-interval. Default: `10`. */
-  get pollInterval(): bigint | null;
+  get pollInterval(): number | null;
 }
 
 /**
@@ -3824,15 +5329,17 @@ export class SflowGlobalSettingsSystem extends $kinds.KindObject {
  *
  * Kind `sys/sflow/global-settings/vlan`. Access: read.
  */
-export class SflowGlobalSettingsVlan extends $kinds.KindObject {
+export class SflowGlobalSettingsVlan extends $kinds.KindObject<
+  "sys/sflow/global-settings/vlan"
+> {
   static readonly KIND: "sys/sflow/global-settings/vlan";
   static readonly ACCESS: "read";
   /** description. */
   get description(): string | null;
   /** poll-interval. Default: `10`. */
-  get pollInterval(): bigint | null;
+  get pollInterval(): number | null;
   /** sampling-rate. Default: `2048`. */
-  get samplingRate(): bigint | null;
+  get samplingRate(): number | null;
 }
 
 /**
@@ -3840,23 +5347,29 @@ export class SflowGlobalSettingsVlan extends $kinds.KindObject {
  *
  * Kind `sys/sflow/receiver`. Access: read.
  */
-export class SflowReceiver extends $kinds.KindObject {
+export class SflowReceiver extends $kinds.KindObject<
+  "sys/sflow/receiver"
+> {
   static readonly KIND: "sys/sflow/receiver";
   static readonly ACCESS: "read";
   /** address. */
-  get address(): string | null;
+  get address(): $kinds.Word<"any6"> | null;
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** max-datagram-size. Default: `1400`. */
-  get maxDatagramSize(): bigint | null;
+  get maxDatagramSize(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** port. Default: `6343`. */
-  get port(): bigint | null;
+  get port(): number | null;
   /** state. Default: `disabled`. */
-  get state(): string | null;
+  get state(): boolean | null;
 }
 
 /**
@@ -3864,31 +5377,45 @@ export class SflowReceiver extends $kinds.KindObject {
  *
  * Kind `sys/smtp-server`. Access: read.
  */
-export class SmtpServer extends $kinds.KindObject {
+export class SmtpServer extends $kinds.KindObject<
+  "sys/smtp-server"
+> {
   static readonly KIND: "sys/smtp-server";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** authentication-disabled. Default: `false`. */
   get authenticationDisabled(): boolean | null;
   /** authentication-enabled. Default: `false`. */
   get authenticationEnabled(): boolean | null;
   /** encrypted-connection. Default: `none`. */
-  get encryptedConnection(): string | null;
+  get encryptedConnection(): $kinds.Word<"none" | "tls" | "ssl"> | null;
   /** from-address. */
   get fromAddress(): string | null;
   /** local-host-name. */
   get localHostName(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
-  /** password. */
-  get password(): string | null;
-  /** password-encrypted. */
-  get passwordEncrypted(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
+  /**
+   * password.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get password(): never;
+  /**
+   * password-encrypted.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get passwordEncrypted(): never;
   /** smtp-server-host-name. */
   get smtpServerHostName(): string | null;
   /** smtp-server-port. Default: `25`. */
-  get smtpServerPort(): bigint | null;
+  get smtpServerPort(): number | null;
   /** username. */
   get username(): string | null;
 }
@@ -3898,51 +5425,59 @@ export class SmtpServer extends $kinds.KindObject {
  *
  * Kind `sys/snmp`. Access: read.
  */
-export class Snmp extends $kinds.KindObject {
+export class Snmp extends $kinds.KindObject<
+  "sys/snmp"
+> {
   static readonly KIND: "sys/snmp";
   static readonly ACCESS: "read";
   /** agent-addresses. */
-  get agentAddresses(): string | null;
+  get agentAddresses(): readonly string[] | null;
   /** agent-trap. */
-  get agentTrap(): string | null;
+  get agentTrap(): boolean | null;
   /** allowed-addresses. */
-  get allowedAddresses(): string | null;
+  get allowedAddresses(): readonly string[] | null;
   /** auth-trap. */
-  get authTrap(): string | null;
+  get authTrap(): boolean | null;
   /** bigip-traps. */
-  get bigipTraps(): string | null;
+  get bigipTraps(): boolean | null;
   /** description. */
   get description(): string | null;
   /** include. */
   get include(): string | null;
   /** l2forward-vlan. */
-  get l2forwardVlan(): string | null;
+  get l2forwardVlan(): $kinds.Links<$net.Vlan>;
   /** load-max1. */
-  get loadMax1(): bigint | null;
+  get loadMax1(): number | null;
   /** load-max15. */
-  get loadMax15(): bigint | null;
+  get loadMax15(): number | null;
   /** load-max5. */
-  get loadMax5(): bigint | null;
+  get loadMax5(): number | null;
   /** snmpv1. */
-  get snmpv1(): string | null;
+  get snmpv1(): $kinds.Word<"enabled" | "disabled" | "enable"> | null;
   /** snmpv2c. */
-  get snmpv2c(): string | null;
+  get snmpv2c(): $kinds.Word<"enable"> | null;
   /** sys-contact. */
   get sysContact(): string | null;
   /** sys-location. */
   get sysLocation(): string | null;
   /** sys-services. */
-  get sysServices(): bigint | null;
-  /** trap-community. */
-  get trapCommunity(): string | null;
+  get sysServices(): number | null;
+  /**
+   * trap-community.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get trapCommunity(): never;
   /** trap-source. */
   get trapSource(): string | null;
   /** communities. */
-  get communities(): string | null;
+  get communities(): $kinds.Parts<SnmpCommunities>;
   /** traps. */
-  get traps(): string | null;
+  get traps(): $kinds.Parts<SnmpTraps>;
   /** users. */
-  get users(): string | null;
+  get users(): $kinds.Parts<SnmpUsers>;
+  /** snmpv2. */
+  get snmpv2(): boolean | null;
 }
 
 /**
@@ -3950,17 +5485,25 @@ export class Snmp extends $kinds.KindObject {
  *
  * Kind `sys/snmp/communities`. Access: read.
  */
-export class SnmpCommunities extends $kinds.KindObject {
+export class SnmpCommunities extends $kinds.KindObject<
+  "sys/snmp/communities"
+> {
   static readonly KIND: "sys/snmp/communities";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): Snmp;
   /** access. */
-  get accessValue(): string | null;
-  /** community-name. */
-  get communityName(): string | null;
+  get accessValue(): $kinds.Word<"ro" | "rw"> | null;
+  /**
+   * community-name.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get communityName(): never;
   /** description. */
   get description(): string | null;
   /** ipv6. */
-  get ipv6(): string | null;
+  get ipv6(): boolean | null;
   /** oid-subset. */
   get oidSubset(): string | null;
   /** source. */
@@ -3972,17 +5515,33 @@ export class SnmpCommunities extends $kinds.KindObject {
  *
  * Kind `sys/snmp/traps`. Access: read.
  */
-export class SnmpTraps extends $kinds.KindObject {
+export class SnmpTraps extends $kinds.KindObject<
+  "sys/snmp/traps"
+> {
   static readonly KIND: "sys/snmp/traps";
   static readonly ACCESS: "read";
-  /** auth-password. */
-  get authPassword(): string | null;
-  /** auth-password-encrypted. */
-  get authPasswordEncrypted(): string | null;
+  /** The object that has this part. */
+  get parent(): Snmp;
+  /**
+   * auth-password.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get authPassword(): never;
+  /**
+   * auth-password-encrypted.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get authPasswordEncrypted(): never;
   /** auth-protocol. */
-  get authProtocol(): string | null;
-  /** community. */
-  get community(): string | null;
+  get authProtocol(): $kinds.Word<"md5" | "sha"> | null;
+  /**
+   * community.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get community(): never;
   /** description. */
   get description(): string | null;
   /** engine-id. */
@@ -3992,19 +5551,29 @@ export class SnmpTraps extends $kinds.KindObject {
   /** network. */
   get network(): string | null;
   /** port. */
-  get port(): bigint | null;
-  /** privacy-password. */
-  get privacyPassword(): string | null;
-  /** privacy-password-encrypted. */
-  get privacyPasswordEncrypted(): string | null;
+  get port(): number | null;
+  /**
+   * privacy-password.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get privacyPassword(): never;
+  /**
+   * privacy-password-encrypted.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get privacyPasswordEncrypted(): never;
   /** privacy-protocol. */
-  get privacyProtocol(): string | null;
+  get privacyProtocol(): $kinds.Word<"aes" | "des"> | null;
   /** security-level. */
-  get securityLevel(): string | null;
+  get securityLevel():
+    | $kinds.Word<"auth-no-privacy" | "auth-privacy" | "no-auth-no-privacy">
+    | null;
   /** security-name. */
   get securityName(): string | null;
   /** version. */
-  get version(): string | null;
+  get version(): $kinds.Word<"1" | "2c" | "3"> | null;
 }
 
 /**
@@ -4012,29 +5581,51 @@ export class SnmpTraps extends $kinds.KindObject {
  *
  * Kind `sys/snmp/users`. Access: read.
  */
-export class SnmpUsers extends $kinds.KindObject {
+export class SnmpUsers extends $kinds.KindObject<
+  "sys/snmp/users"
+> {
   static readonly KIND: "sys/snmp/users";
   static readonly ACCESS: "read";
+  /** The object that has this part. */
+  get parent(): Snmp;
   /** access. */
-  get accessValue(): string | null;
-  /** auth-password. */
-  get authPassword(): string | null;
-  /** auth-password-encrypted. */
-  get authPasswordEncrypted(): string | null;
+  get accessValue(): $kinds.Word<"ro" | "rw"> | null;
+  /**
+   * auth-password.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get authPassword(): never;
+  /**
+   * auth-password-encrypted.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get authPasswordEncrypted(): never;
   /** auth-protocol. */
-  get authProtocol(): string | null;
+  get authProtocol(): $kinds.Word<"md5" | "sha"> | null;
   /** description. */
   get description(): string | null;
   /** oid-subset. */
   get oidSubset(): string | null;
-  /** privacy-password. */
-  get privacyPassword(): string | null;
-  /** privacy-password-encrypted. */
-  get privacyPasswordEncrypted(): string | null;
+  /**
+   * privacy-password.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get privacyPassword(): never;
+  /**
+   * privacy-password-encrypted.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get privacyPasswordEncrypted(): never;
   /** privacy-protocol. */
-  get privacyProtocol(): string | null;
+  get privacyProtocol(): $kinds.Word<"aes" | "des"> | null;
   /** security-level. */
-  get securityLevel(): string | null;
+  get securityLevel():
+    | $kinds.Word<"auth-no-privacy" | "auth-privacy" | "no-auth-no-privacy">
+    | null;
   /** username. */
   get username(): string | null;
 }
@@ -4044,11 +5635,15 @@ export class SnmpUsers extends $kinds.KindObject {
  *
  * Kind `sys/software/block-device-hotfix`. Access: read.
  */
-export class SoftwareBlockDeviceHotfix extends $kinds.KindObject {
+export class SoftwareBlockDeviceHotfix extends $kinds.KindObject<
+  "sys/software/block-device-hotfix"
+> {
   static readonly KIND: "sys/software/block-device-hotfix";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** build. */
   get build(): string | null;
   /** checksum. */
@@ -4076,11 +5671,15 @@ export class SoftwareBlockDeviceHotfix extends $kinds.KindObject {
  *
  * Kind `sys/software/block-device-image`. Access: read.
  */
-export class SoftwareBlockDeviceImage extends $kinds.KindObject {
+export class SoftwareBlockDeviceImage extends $kinds.KindObject<
+  "sys/software/block-device-image"
+> {
   static readonly KIND: "sys/software/block-device-image";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** build. */
   get build(): string | null;
   /** build-date. */
@@ -4110,7 +5709,9 @@ export class SoftwareBlockDeviceImage extends $kinds.KindObject {
  *
  * Kind `sys/software/dry-run/hotfix`. Access: refer.
  */
-export class SoftwareDryRunHotfix extends $kinds.KindObject {
+export class SoftwareDryRunHotfix extends $kinds.KindObject<
+  "sys/software/dry-run/hotfix"
+> {
   static readonly KIND: "sys/software/dry-run/hotfix";
   static readonly ACCESS: "refer";
 }
@@ -4120,7 +5721,9 @@ export class SoftwareDryRunHotfix extends $kinds.KindObject {
  *
  * Kind `sys/software/dry-run/image`. Access: refer.
  */
-export class SoftwareDryRunImage extends $kinds.KindObject {
+export class SoftwareDryRunImage extends $kinds.KindObject<
+  "sys/software/dry-run/image"
+> {
   static readonly KIND: "sys/software/dry-run/image";
   static readonly ACCESS: "refer";
 }
@@ -4130,7 +5733,9 @@ export class SoftwareDryRunImage extends $kinds.KindObject {
  *
  * Kind `sys/software/hotfix`. Access: read.
  */
-export class SoftwareHotfix extends $kinds.KindObject {
+export class SoftwareHotfix extends $kinds.KindObject<
+  "sys/software/hotfix"
+> {
   static readonly KIND: "sys/software/hotfix";
   static readonly ACCESS: "read";
   /** build. */
@@ -4156,7 +5761,9 @@ export class SoftwareHotfix extends $kinds.KindObject {
  *
  * Kind `sys/software/image`. Access: read.
  */
-export class SoftwareImage extends $kinds.KindObject {
+export class SoftwareImage extends $kinds.KindObject<
+  "sys/software/image"
+> {
   static readonly KIND: "sys/software/image";
   static readonly ACCESS: "read";
   /** build. */
@@ -4172,7 +5779,7 @@ export class SoftwareImage extends $kinds.KindObject {
   /** product. */
   get product(): string | null;
   /** verified. */
-  get verified(): string | null;
+  get verified(): $kinds.Word<"yes"> | null;
   /** version. */
   get version(): string | null;
   /** volume. */
@@ -4184,7 +5791,9 @@ export class SoftwareImage extends $kinds.KindObject {
  *
  * Kind `sys/software/signature`. Access: refer.
  */
-export class SoftwareSignature extends $kinds.KindObject {
+export class SoftwareSignature extends $kinds.KindObject<
+  "sys/software/signature"
+> {
   static readonly KIND: "sys/software/signature";
   static readonly ACCESS: "refer";
 }
@@ -4194,7 +5803,9 @@ export class SoftwareSignature extends $kinds.KindObject {
  *
  * Kind `sys/software/status`. Access: refer.
  */
-export class SoftwareStatus extends $kinds.KindObject {
+export class SoftwareStatus extends $kinds.KindObject<
+  "sys/software/status"
+> {
   static readonly KIND: "sys/software/status";
   static readonly ACCESS: "refer";
 }
@@ -4204,19 +5815,21 @@ export class SoftwareStatus extends $kinds.KindObject {
  *
  * Kind `sys/software/update`. Access: read.
  */
-export class SoftwareUpdate extends $kinds.KindObject {
+export class SoftwareUpdate extends $kinds.KindObject<
+  "sys/software/update"
+> {
   static readonly KIND: "sys/software/update";
   static readonly ACCESS: "read";
   /** auto-check. Default: `enabled`. */
-  get autoCheck(): string | null;
+  get autoCheck(): $kinds.Word<"disabled" | "enabled"> | null;
   /** auto-phonehome. Default: `enabled`. */
-  get autoPhonehome(): string | null;
+  get autoPhonehome(): $kinds.Word<"disabled" | "enabled"> | null;
   /** check-status. Default: `none`. */
   get checkStatus(): string | null;
   /** errors. Default: `0`. */
-  get errors(): bigint | null;
+  get errors(): number | null;
   /** frequency. Default: `weekly`. */
-  get frequency(): string | null;
+  get frequency(): $kinds.Word<"weekly"> | null;
 }
 
 /**
@@ -4224,11 +5837,15 @@ export class SoftwareUpdate extends $kinds.KindObject {
  *
  * Kind `sys/software/update-status`. Access: read.
  */
-export class SoftwareUpdateStatus extends $kinds.KindObject {
+export class SoftwareUpdateStatus extends $kinds.KindObject<
+  "sys/software/update-status"
+> {
   static readonly KIND: "sys/software/update-status";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** available. */
   get available(): string | null;
   /** check-user. */
@@ -4258,7 +5875,9 @@ export class SoftwareUpdateStatus extends $kinds.KindObject {
  *
  * Kind `sys/software/volume`. Access: read.
  */
-export class SoftwareVolume extends $kinds.KindObject {
+export class SoftwareVolume extends $kinds.KindObject<
+  "sys/software/volume"
+> {
   static readonly KIND: "sys/software/volume";
   static readonly ACCESS: "read";
   /** active. */
@@ -4272,7 +5891,7 @@ export class SoftwareVolume extends $kinds.KindObject {
   /** product. */
   get product(): string | null;
   /** status. */
-  get status(): string | null;
+  get status(): $kinds.Word<"complete" | "installing"> | null;
   /** version. */
   get version(): string | null;
 }
@@ -4282,29 +5901,43 @@ export class SoftwareVolume extends $kinds.KindObject {
  *
  * Kind `sys/sshd`. Access: read.
  */
-export class Sshd extends $kinds.KindObject {
+export class Sshd extends $kinds.KindObject<
+  "sys/sshd"
+> {
   static readonly KIND: "sys/sshd";
   static readonly ACCESS: "read";
   /** allow. */
-  get allow(): string | null;
+  get allow(): readonly string[] | null;
   /** banner. */
-  get banner(): string | null;
+  get banner(): boolean | null;
   /** banner-text. */
   get bannerText(): string | null;
   /** description. */
   get description(): string | null;
   /** fips-cipher-version. */
-  get fipsCipherVersion(): bigint | null;
+  get fipsCipherVersion(): number | null;
   /** inactivity-timeout. */
-  get inactivityTimeout(): bigint | null;
+  get inactivityTimeout(): number | null;
   /** include. */
   get include(): string | null;
   /** log-level. */
-  get logLevel(): string | null;
+  get logLevel():
+    | $kinds.Word<
+      | "debug"
+      | "debug1"
+      | "debug2"
+      | "debug3"
+      | "error"
+      | "fatal"
+      | "info"
+      | "quiet"
+      | "verbose"
+    >
+    | null;
   /** login. */
-  get login(): string | null;
+  get login(): boolean | null;
   /** port. */
-  get port(): bigint | null;
+  get port(): number | null;
 }
 
 /**
@@ -4312,7 +5945,9 @@ export class Sshd extends $kinds.KindObject {
  *
  * Kind `sys/state-mirroring`. Access: read.
  */
-export class StateMirroring extends $kinds.KindObject {
+export class StateMirroring extends $kinds.KindObject<
+  "sys/state-mirroring"
+> {
   static readonly KIND: "sys/state-mirroring";
   static readonly ACCESS: "read";
   /** addr. */
@@ -4324,7 +5959,7 @@ export class StateMirroring extends $kinds.KindObject {
   /** secondary-peer-addr. */
   get secondaryPeerAddr(): string | null;
   /** state. */
-  get state(): string | null;
+  get state(): boolean | null;
 }
 
 /**
@@ -4332,7 +5967,9 @@ export class StateMirroring extends $kinds.KindObject {
  *
  * Kind `sys/sync-sys-files`. Access: read.
  */
-export class SyncSysFiles extends $kinds.KindObject {
+export class SyncSysFiles extends $kinds.KindObject<
+  "sys/sync-sys-files"
+> {
   static readonly KIND: "sys/sync-sys-files";
   static readonly ACCESS: "read";
   /** from. */
@@ -4344,53 +5981,233 @@ export class SyncSysFiles extends $kinds.KindObject {
  *
  * Kind `sys/syslog`. Access: read.
  */
-export class Syslog extends $kinds.KindObject {
+export class Syslog extends $kinds.KindObject<
+  "sys/syslog"
+> {
   static readonly KIND: "sys/syslog";
   static readonly ACCESS: "read";
   /** auth-priv-from. */
-  get authPrivFrom(): string | null;
+  get authPrivFrom():
+    | $kinds.Word<
+      | "alert"
+      | "crit"
+      | "debug"
+      | "emerg"
+      | "err"
+      | "info"
+      | "notice"
+      | "warning"
+    >
+    | null;
   /** auth-priv-to. */
-  get authPrivTo(): string | null;
+  get authPrivTo():
+    | $kinds.Word<
+      | "alert"
+      | "crit"
+      | "debug"
+      | "emerg"
+      | "err"
+      | "info"
+      | "notice"
+      | "warning"
+    >
+    | null;
   /** clustered-host-slot. */
   get clusteredHostSlot(): string | null;
   /** clustered-message-slot. */
-  get clusteredMessageSlot(): string | null;
+  get clusteredMessageSlot(): boolean | null;
   /** console-log. */
-  get consoleLog(): string | null;
+  get consoleLog(): boolean | null;
   /** cron-from. */
-  get cronFrom(): string | null;
+  get cronFrom():
+    | $kinds.Word<
+      | "alert"
+      | "crit"
+      | "debug"
+      | "emerg"
+      | "err"
+      | "info"
+      | "notice"
+      | "warning"
+    >
+    | null;
   /** cron-to. */
-  get cronTo(): string | null;
+  get cronTo():
+    | $kinds.Word<
+      | "alert"
+      | "crit"
+      | "debug"
+      | "emerg"
+      | "err"
+      | "info"
+      | "notice"
+      | "warning"
+    >
+    | null;
   /** daemon-from. */
-  get daemonFrom(): string | null;
+  get daemonFrom():
+    | $kinds.Word<
+      | "alert"
+      | "crit"
+      | "debug"
+      | "emerg"
+      | "err"
+      | "info"
+      | "notice"
+      | "warning"
+    >
+    | null;
   /** daemon-to. */
-  get daemonTo(): string | null;
+  get daemonTo():
+    | $kinds.Word<
+      | "alert"
+      | "crit"
+      | "debug"
+      | "emerg"
+      | "err"
+      | "info"
+      | "notice"
+      | "warning"
+    >
+    | null;
   /** description. */
   get description(): string | null;
   /** include. */
   get include(): string | null;
   /** iso-date. */
-  get isoDate(): string | null;
+  get isoDate(): boolean | null;
   /** kern-from. */
-  get kernFrom(): string | null;
+  get kernFrom():
+    | $kinds.Word<
+      | "alert"
+      | "crit"
+      | "debug"
+      | "emerg"
+      | "err"
+      | "info"
+      | "notice"
+      | "warning"
+    >
+    | null;
   /** kern-to. */
-  get kernTo(): string | null;
+  get kernTo():
+    | $kinds.Word<
+      | "alert"
+      | "crit"
+      | "debug"
+      | "emerg"
+      | "err"
+      | "info"
+      | "notice"
+      | "warning"
+    >
+    | null;
   /** local6-from. */
-  get local6From(): string | null;
+  get local6From():
+    | $kinds.Word<
+      | "alert"
+      | "crit"
+      | "debug"
+      | "emerg"
+      | "err"
+      | "info"
+      | "notice"
+      | "warning"
+    >
+    | null;
   /** local6-to. */
-  get local6To(): string | null;
+  get local6To():
+    | $kinds.Word<
+      | "alert"
+      | "crit"
+      | "debug"
+      | "emerg"
+      | "err"
+      | "info"
+      | "notice"
+      | "warning"
+    >
+    | null;
   /** mail-from. */
-  get mailFrom(): string | null;
+  get mailFrom():
+    | $kinds.Word<
+      | "alert"
+      | "crit"
+      | "debug"
+      | "emerg"
+      | "err"
+      | "info"
+      | "notice"
+      | "warning"
+    >
+    | null;
   /** mail-to. */
-  get mailTo(): string | null;
+  get mailTo():
+    | $kinds.Word<
+      | "alert"
+      | "crit"
+      | "debug"
+      | "emerg"
+      | "err"
+      | "info"
+      | "notice"
+      | "warning"
+    >
+    | null;
   /** messages-from. */
-  get messagesFrom(): string | null;
+  get messagesFrom():
+    | $kinds.Word<
+      | "alert"
+      | "crit"
+      | "debug"
+      | "emerg"
+      | "err"
+      | "info"
+      | "notice"
+      | "warning"
+    >
+    | null;
   /** messages-to. */
-  get messagesTo(): string | null;
+  get messagesTo():
+    | $kinds.Word<
+      | "alert"
+      | "crit"
+      | "debug"
+      | "emerg"
+      | "err"
+      | "info"
+      | "notice"
+      | "warning"
+    >
+    | null;
   /** user-log-from. */
-  get userLogFrom(): string | null;
+  get userLogFrom():
+    | $kinds.Word<
+      | "alert"
+      | "crit"
+      | "debug"
+      | "emerg"
+      | "err"
+      | "info"
+      | "notice"
+      | "warning"
+    >
+    | null;
   /** user-log-to. */
-  get userLogTo(): string | null;
+  get userLogTo():
+    | $kinds.Word<
+      | "alert"
+      | "crit"
+      | "debug"
+      | "emerg"
+      | "err"
+      | "info"
+      | "notice"
+      | "warning"
+    >
+    | null;
+  /** clustered-host-name. */
+  get clusteredHostName(): boolean | null;
 }
 
 /**
@@ -4398,7 +6215,9 @@ export class Syslog extends $kinds.KindObject {
  *
  * Kind `sys/tmm-info`. Access: refer.
  */
-export class TmmInfo extends $kinds.KindObject {
+export class TmmInfo extends $kinds.KindObject<
+  "sys/tmm-info"
+> {
   static readonly KIND: "sys/tmm-info";
   static readonly ACCESS: "refer";
 }
@@ -4408,7 +6227,9 @@ export class TmmInfo extends $kinds.KindObject {
  *
  * Kind `sys/tmm-traffic`. Access: refer.
  */
-export class TmmTraffic extends $kinds.KindObject {
+export class TmmTraffic extends $kinds.KindObject<
+  "sys/tmm-traffic"
+> {
   static readonly KIND: "sys/tmm-traffic";
   static readonly ACCESS: "refer";
 }
@@ -4418,7 +6239,9 @@ export class TmmTraffic extends $kinds.KindObject {
  *
  * Kind `sys/traffic`. Access: refer.
  */
-export class Traffic extends $kinds.KindObject {
+export class Traffic extends $kinds.KindObject<
+  "sys/traffic"
+> {
   static readonly KIND: "sys/traffic";
   static readonly ACCESS: "refer";
 }
@@ -4428,7 +6251,9 @@ export class Traffic extends $kinds.KindObject {
  *
  * Kind `sys/turboflex/features`. Access: refer.
  */
-export class TurboflexFeatures extends $kinds.KindObject {
+export class TurboflexFeatures extends $kinds.KindObject<
+  "sys/turboflex/features"
+> {
   static readonly KIND: "sys/turboflex/features";
   static readonly ACCESS: "refer";
 }
@@ -4436,11 +6261,26 @@ export class TurboflexFeatures extends $kinds.KindObject {
 /**
  * sys/turboflex/profile-config.
  *
- * Kind `sys/turboflex/profile-config`. Access: refer.
+ * Kind `sys/turboflex/profile-config`. Access: read.
  */
-export class TurboflexProfileConfig extends $kinds.KindObject {
+export class TurboflexProfileConfig extends $kinds.KindObject<
+  "sys/turboflex/profile-config"
+> {
   static readonly KIND: "sys/turboflex/profile-config";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** type. Default: `turboflex-adc`. */
+  get type():
+    | $kinds.Word<
+      | "turboflex-adc"
+      | "turboflex-highspeed-layer4"
+      | "turboflex-security"
+      | "turboflex-base"
+      | "turboflex-low-latency"
+      | "turboflex-dns"
+      | "turboflex-private-cloud"
+      | "turbofelx-asym-security"
+    >
+    | null;
 }
 
 /**
@@ -4448,7 +6288,9 @@ export class TurboflexProfileConfig extends $kinds.KindObject {
  *
  * Kind `sys/turboflex/profile/all`. Access: refer.
  */
-export class TurboflexProfileAll extends $kinds.KindObject {
+export class TurboflexProfileAll extends $kinds.KindObject<
+  "sys/turboflex/profile/all"
+> {
   static readonly KIND: "sys/turboflex/profile/all";
   static readonly ACCESS: "refer";
 }
@@ -4458,7 +6300,9 @@ export class TurboflexProfileAll extends $kinds.KindObject {
  *
  * Kind `sys/turboflex/profile/feature`. Access: refer.
  */
-export class TurboflexProfileFeature extends $kinds.KindObject {
+export class TurboflexProfileFeature extends $kinds.KindObject<
+  "sys/turboflex/profile/feature"
+> {
   static readonly KIND: "sys/turboflex/profile/feature";
   static readonly ACCESS: "refer";
 }
@@ -4468,7 +6312,9 @@ export class TurboflexProfileFeature extends $kinds.KindObject {
  *
  * Kind `sys/turboflex/warning`. Access: refer.
  */
-export class TurboflexWarning extends $kinds.KindObject {
+export class TurboflexWarning extends $kinds.KindObject<
+  "sys/turboflex/warning"
+> {
   static readonly KIND: "sys/turboflex/warning";
   static readonly ACCESS: "refer";
 }
@@ -4478,7 +6324,9 @@ export class TurboflexWarning extends $kinds.KindObject {
  *
  * Kind `sys/ucs`. Access: refer.
  */
-export class Ucs extends $kinds.KindObject {
+export class Ucs extends $kinds.KindObject<
+  "sys/ucs"
+> {
   static readonly KIND: "sys/ucs";
   static readonly ACCESS: "refer";
 }
@@ -4488,19 +6336,25 @@ export class Ucs extends $kinds.KindObject {
  *
  * Kind `sys/url-db/download-result`. Access: read.
  */
-export class UrlDbDownloadResult extends $kinds.KindObject {
+export class UrlDbDownloadResult extends $kinds.KindObject<
+  "sys/url-db/download-result"
+> {
   static readonly KIND: "sys/url-db/download-result";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** db-version. */
-  get dbVersion(): bigint | null;
+  get dbVersion(): number | null;
   /** description. */
   get description(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** ret-code. */
-  get retCode(): bigint | null;
+  get retCode(): number | null;
 }
 
 /**
@@ -4508,25 +6362,31 @@ export class UrlDbDownloadResult extends $kinds.KindObject {
  *
  * Kind `sys/url-db/download-schedule`. Access: read.
  */
-export class UrlDbDownloadSchedule extends $kinds.KindObject {
+export class UrlDbDownloadSchedule extends $kinds.KindObject<
+  "sys/url-db/download-schedule"
+> {
   static readonly KIND: "sys/url-db/download-schedule";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
   /** download-now. Default: `false`. */
-  get downloadNow(): string | null;
+  get downloadNow(): boolean | null;
   /** end-time. Default: `10800`. */
   get endTime(): string | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** start-time. Default: `3600`. */
   get startTime(): string | null;
   /** status. Default: `true`. */
-  get status(): string | null;
+  get status(): boolean | null;
   /** use-proxy. Default: `false`. */
-  get useProxy(): string | null;
+  get useProxy(): boolean | null;
 }
 
 /**
@@ -4534,37 +6394,43 @@ export class UrlDbDownloadSchedule extends $kinds.KindObject {
  *
  * Kind `sys/url-db/url-category`. Access: read.
  */
-export class UrlDbUrlCategory extends $kinds.KindObject {
+export class UrlDbUrlCategory extends $kinds.KindObject<
+  "sys/url-db/url-category"
+> {
   static readonly KIND: "sys/url-db/url-category";
   static readonly ACCESS: "read";
   /** app-service. */
-  get appService(): string | null;
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
   /** cat-id. */
-  get catId(): bigint | null;
+  get catId(): number | null;
   /** cat-number. */
-  get catNumber(): bigint | null;
+  get catNumber(): number | null;
   /** default-action. Default: `block`. */
-  get defaultAction(): string | null;
+  get defaultAction(): $kinds.Word<"allow" | "block" | "confirm"> | null;
   /** description. */
   get description(): string | null;
   /** display-name. */
   get displayName(): string | null;
   /** f5-id. Default: `0`. */
-  get f5Id(): bigint | null;
+  get f5Id(): number | null;
   /** initial-disposition. */
-  get initialDisposition(): bigint | null;
+  get initialDisposition(): number | null;
   /** is-custom. Default: `false`. */
-  get isCustom(): string | null;
+  get isCustom(): $kinds.Word<"false"> | null;
   /** is-recategory. Default: `false`. */
-  get isRecategory(): string | null;
+  get isRecategory(): $kinds.Word<"false"> | null;
   /** is-security-category. */
   get isSecurityCategory(): string | null;
   /** parent-cat-number. */
-  get parentCatNumber(): bigint | null;
+  get parentCatNumber(): number | null;
   /** tm-partition. */
-  get tmPartition(): string | null;
+  get tmPartition(): $auth.Partition | null;
+  /** The full path that `tmPartition` gives, also if the load did not read the object. */
+  get tmPartitionName(): string | null;
   /** severity-level. */
-  get severityLevel(): bigint | null;
+  get severityLevel(): number | null;
 }
 
 /**
@@ -4572,7 +6438,33 @@ export class UrlDbUrlCategory extends $kinds.KindObject {
  *
  * Kind `sys/version`. Access: refer.
  */
-export class Version extends $kinds.KindObject {
+export class Version extends $kinds.KindObject<
+  "sys/version"
+> {
   static readonly KIND: "sys/version";
   static readonly ACCESS: "refer";
 }
+
+/** Each class that the link can lead to. `kind` tells them apart. */
+export type LogConfigDestinationArcsightForwardToTarget =
+  | LogConfigDestinationAlertd
+  | LogConfigDestinationArcsight
+  | LogConfigDestinationIpfix
+  | LogConfigDestinationLocalDatabase
+  | LogConfigDestinationLocalSyslog
+  | LogConfigDestinationManagementPort
+  | LogConfigDestinationRemoteHighSpeedLog
+  | LogConfigDestinationRemoteSyslog
+  | LogConfigDestinationSplunk;
+
+/** Each class that the link can lead to. `kind` tells them apart. */
+export type LogConfigDestinationSplunkForwardToTarget =
+  | LogConfigDestinationAlertd
+  | LogConfigDestinationArcsight
+  | LogConfigDestinationIpfix
+  | LogConfigDestinationLocalDatabase
+  | LogConfigDestinationLocalSyslog
+  | LogConfigDestinationManagementPort
+  | LogConfigDestinationRemoteHighSpeedLog
+  | LogConfigDestinationRemoteSyslog
+  | LogConfigDestinationSplunk;

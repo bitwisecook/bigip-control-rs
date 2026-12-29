@@ -8,7 +8,7 @@
 
 use bigip_call::{Class, Problem};
 use bigip_object::{Form, ObjectRef, Value};
-use bigip_planner::{Edit, FieldPath};
+use bigip_planner::{Edit, FieldPath, as3};
 use serde::{Deserialize, Serialize};
 use serde_json::Value as Json;
 use sha2::{Digest as _, Sha256};
@@ -284,6 +284,23 @@ fn touches(edit: &Edit, entry: &ObjectRef) -> bool {
             && path(edit).is_some_and(|path| path.0.get(1) == entry.name.as_ref())
 }
 
+/// The tenant that each native change is in the partition of, with one object
+/// there. AS3 deletes such an object if the device has the tenant.
+#[must_use]
+pub fn changed_partitions(edits: &[Edit]) -> std::collections::BTreeMap<ObjectRef, ObjectRef> {
+    // A reset of counters does not change the configuration.
+    let counters = bigip_planner::baseline::counters::KIND;
+    let native = edits
+        .iter()
+        .filter(|edit| !edit.is_requirement() && edit.key().kind.path() != counters);
+    native
+        .filter_map(|edit| {
+            let object = owned_object(edit.key());
+            Some((as3::partition_of(object)?, object.clone()))
+        })
+        .collect()
+}
+
 /// A problem for each claim that stops the edits of an owner: a claim of
 /// another owner, a reservation of another run, or an adoption without a field
 /// that they change, on an object or on an entry in it.
@@ -305,7 +322,7 @@ pub fn claims_against(
             objects.entry(object).or_default().push(edit);
         }
     }
-    let mut found = Vec::new();
+    let mut found = tenant_claims(store, authority, objects.keys().copied())?;
     for (object, edits) in objects {
         if let Some(claim) = store.get_claim(&claim_id(authority, object))?
             && let Err(problem) = claim
@@ -332,6 +349,54 @@ pub fn claims_against(
         }
     }
     Ok(found)
+}
+
+/// AS3 owns the whole partition of a tenant and deletes what its declaration does
+/// not have. So no other change goes into the partition of a claimed tenant, and
+/// AS3 does not get a partition with another claim in it, also of the same owner.
+fn tenant_claims<'a>(
+    store: &dyn Store,
+    authority: &str,
+    objects: impl Iterator<Item = &'a ObjectRef>,
+) -> Result<Vec<Problem>, Problem> {
+    let mut found = Vec::new();
+    let mut tenants = BTreeSet::new();
+    for object in objects {
+        if as3::tenant(object).is_some() {
+            tenants.insert(object);
+            continue;
+        }
+        let Some(tenant) = as3::partition_of(object) else {
+            continue;
+        };
+        if let Some(claim) = store.get_claim(&claim_id(authority, &tenant))? {
+            found.push(in_tenant(object, &tenant, &claim.owner));
+        }
+    }
+    if tenants.is_empty() {
+        return Ok(found);
+    }
+    for claim in store.claims()? {
+        if claim.authority == authority
+            && let Some(object) = claim.object()
+            && let Some(tenant) = as3::partition_of(&object)
+            && tenants.contains(&tenant)
+        {
+            found.push(in_tenant(&tenant, &object, &claim.owner));
+        }
+    }
+    Ok(found)
+}
+
+fn in_tenant(key: &ObjectRef, other: &ObjectRef, owner: &str) -> Problem {
+    Problem::new(
+        Class::Conflict,
+        "bigip.ownership.other",
+        format!(
+            "AS3 owns each object in the partition of a tenant, so {key} cannot change while {owner} owns {other}"
+        ),
+    )
+    .target(key.to_string())
 }
 
 /// The problem of an object that another owner claims.

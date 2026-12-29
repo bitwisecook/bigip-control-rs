@@ -2,7 +2,9 @@
 
 """Each archive projection must have a reference page with an example that runs."""
 
+from html import unescape
 from pathlib import Path
+import re
 from runpy import run_path
 import sys
 from tempfile import TemporaryDirectory
@@ -23,7 +25,8 @@ class ArchiveManualTest(unittest.TestCase):
         with TemporaryDirectory() as work:
             out = Path(work)
 
-            def check_staged_readmes(_out, readmes):
+            def check_staged_readmes(_out, readmes, *, decorate):
+                self.assertTrue(callable(decorate))
                 for language in ("javascript", "typescript", "wasm"):
                     index = f"reference/{language}/archive/index.html"
                     self.assertIn(build["SITE"] + index, readmes[language].read_text())
@@ -31,7 +34,9 @@ class ArchiveManualTest(unittest.TestCase):
 
             with patch("native_binding_docs.build", side_effect=check_staged_readmes):
                 targets = build["build_extra_native_manuals"](out, {}, "main")
-            self.assertEqual(len(targets), 7)
+            for language in ("javascript", "typescript", "wasm"):
+                with self.subTest(language=language):
+                    self.assertIn((out / f"reference/{language}/archive/index.html", ""), targets)
 
     def test_formats_and_projected_fields(self):
         inventory = archive_inventory(ROOT)
@@ -51,6 +56,26 @@ class ArchiveManualTest(unittest.TestCase):
                         if language == BROWSER:
                             self.assertIn("archive.mjs", body)
                             self.assertIn("selected", body)
+                        elif language == "Python":
+                            archive, suffix = path.removeprefix("archive/").split("/", 1)
+                            fixture = "fixtures/archive-objects.scf" if archive == "scf" else f"/path/to/snapshot.{archive}"
+                            program = "bindings/python/examples/adaptor/archive.py"
+                            self.assertIn(f"python {program} {archive} {fixture}", body)
+                            self.assertIn(f'href="python-example:{program}"', body)
+                            self.assertEqual(api[1], "bigip_control.ArchiveDriver")
+                            snippet = unescape(re.sub(r"<[^>]+>", "", body))
+                            if suffix == "index.html":
+                                self.assertIn(f"ArchiveDriver(Connection.file({fixture!r}), format={archive!r})", snippet)
+                            else:
+                                self.assertIn("/Tenant/App/", snippet)
+                                self.assertIn("item = device.load(", snippet)
+                                field_examples = {
+                                    "virtual/destination.html": "print(item.destination)",
+                                    "monitor/timeout.html": "print(item.timeout)",
+                                    "rule/source.html": "print(item.definition)",
+                                    "wide_ip/record_type.html": "print(item.ref.kind)",
+                                }
+                                self.assertIn(field_examples.get(suffix, "print("), snippet)
                         else:
                             self.assertIn("/Tenant/App", body)
                     else:

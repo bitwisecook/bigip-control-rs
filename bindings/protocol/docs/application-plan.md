@@ -29,5 +29,5 @@ From the repository root, put the [two-site checkout release](../../../fixtures/
 
 ```sh
 jq '{version:1, operation:"application_plan", input:.}'   fixtures/estate/checkout-two-site-release.json |
-  bigip-control-bridge binding | jq '.result.stages[] | {stage, promotion, allocations}'
+  cargo run --quiet --locked -p bigip-control-protocol --example requests -- /dev/stdin | jq '.result.stages[] | {stage, promotion, allocations}'
 ```

@@ -8,9 +8,11 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +20,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>sys/snmp/users</code>. Access: read.
  */
-public final class SnmpUsers extends TypedObject {
+public final class SnmpUsers extends TypedObject implements Named<SnmpUsers> {
     /** The kind. */
     public static final String KIND = "sys/snmp/users";
 
@@ -26,40 +28,33 @@ public final class SnmpUsers extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public SnmpUsers(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, SnmpUsers> allIn(View view) {
-        return all(view, KIND, SnmpUsers::new);
+    public SnmpUsers(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * access.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> accessValue() {
-        return readText("access");
+    public Optional<AccessValue> accessValue() {
+        return readWord("access", AccessValue.values());
     }
 
     /**
      * auth-password.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> authPassword() {
         return readText("auth-password");
@@ -68,8 +63,9 @@ public final class SnmpUsers extends TypedObject {
     /**
      * auth-password-encrypted.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> authPasswordEncrypted() {
         return readText("auth-password-encrypted");
@@ -78,18 +74,20 @@ public final class SnmpUsers extends TypedObject {
     /**
      * auth-protocol.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> authProtocol() {
-        return readText("auth-protocol");
+    public Optional<ValueOrText<AuthProtocol>> authProtocol() {
+        return readOpenWord("auth-protocol", AuthProtocol.values());
     }
 
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -98,8 +96,9 @@ public final class SnmpUsers extends TypedObject {
     /**
      * oid-subset.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> oidSubset() {
         return readText("oid-subset");
@@ -108,8 +107,9 @@ public final class SnmpUsers extends TypedObject {
     /**
      * privacy-password.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> privacyPassword() {
         return readText("privacy-password");
@@ -118,8 +118,9 @@ public final class SnmpUsers extends TypedObject {
     /**
      * privacy-password-encrypted.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> privacyPasswordEncrypted() {
         return readText("privacy-password-encrypted");
@@ -128,30 +129,121 @@ public final class SnmpUsers extends TypedObject {
     /**
      * privacy-protocol.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> privacyProtocol() {
-        return readText("privacy-protocol");
+    public Optional<ValueOrText<PrivacyProtocol>> privacyProtocol() {
+        return readOpenWord("privacy-protocol", PrivacyProtocol.values());
     }
 
     /**
      * security-level.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> securityLevel() {
-        return readText("security-level");
+    public Optional<SecurityLevel> securityLevel() {
+        return readWord("security-level", SecurityLevel.values());
     }
 
     /**
      * username.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> username() {
         return readText("username");
+    }
+
+    /** The words of <code>access</code>. */
+    public enum AccessValue implements Word {
+        /** <code>ro</code>. */
+        RO("ro"),
+        /** <code>rw</code>. */
+        RW("rw"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        AccessValue(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>auth-protocol</code>. */
+    public enum AuthProtocol implements Word {
+        /** <code>md5</code>. */
+        MD5("md5"),
+        /** <code>sha</code>. */
+        SHA("sha"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        AuthProtocol(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>privacy-protocol</code>. */
+    public enum PrivacyProtocol implements Word {
+        /** <code>aes</code>. */
+        AES("aes"),
+        /** <code>des</code>. */
+        DES("des"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        PrivacyProtocol(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>security-level</code>. */
+    public enum SecurityLevel implements Word {
+        /** <code>auth-no-privacy</code>. */
+        AUTH_NO_PRIVACY("auth-no-privacy"),
+        /** <code>auth-privacy</code>. */
+        AUTH_PRIVACY("auth-privacy"),
+        /** <code>no-auth-no-privacy</code>. */
+        NO_AUTH_NO_PRIVACY("no-auth-no-privacy"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SecurityLevel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

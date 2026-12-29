@@ -8,9 +8,9 @@ package io.github.bitwisecook.bigip.model.zonerunner;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +18,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>zonerunner/zone</code>. Access: manage.
  */
-public final class Zone extends TypedObject {
+public final class Zone extends TypedObject implements Named<Zone> {
     /** The kind. */
     public static final String KIND = "zonerunner/zone";
 
@@ -26,30 +26,22 @@ public final class Zone extends TypedObject {
     public static final Access ACCESS = Access.MANAGE;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Zone(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, Zone> allIn(View view) {
-        return all(view, KIND, Zone::new);
+    public Zone(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * Zone type. Default: <code>master</code>. Only a replacement of the object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> type() {
         return readText("type");
@@ -58,8 +50,9 @@ public final class Zone extends TypedObject {
     /**
      * Clients that can send a dynamic update.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> allowUpdate() {
         return readText("allow-update");
@@ -69,8 +62,9 @@ public final class Zone extends TypedObject {
      * SOA record without its serial: server, mailbox, refresh, retry, expiry and minimum. Only a
      * replacement of the object changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> soa() {
         return readText("soa");
@@ -80,8 +74,9 @@ public final class Zone extends TypedObject {
      * Name servers of the zone apex, with a space between them. Only a replacement of the object
      * changes it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> nameServers() {
         return readText("name-servers");
@@ -90,8 +85,9 @@ public final class Zone extends TypedObject {
     /**
      * Zone file. The device sets it.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> file() {
         return readText("file");

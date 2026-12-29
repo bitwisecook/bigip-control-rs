@@ -8,28 +8,33 @@ import java.util.Map;
 import io.github.bitwisecook.bigip.driver.Driver;
 
 /**
- * The front door: open an adaptor, get the device of an authority, load objects into a view, and
- * change them through a transaction, which gives a durable run and its outcome.
+ * Opens drivers for one or more authorities and gives access to their devices and recorded runs.
  *
- * <p>Each call that does I/O blocks, which suits virtual threads. The wait is in Java: the native
- * call runs on a platform thread of the binding, and this thread waits with {@code get}, so a
- * virtual thread parks. An interrupt ends the wait, keeps the interrupt flag and throws the JDK
- * {@link java.util.concurrent.CancellationException}. Before the admission, it also ends the
- * request: the core sends no change, and there is no run. A run that was admitted continues:
- * {@link Transaction#run()} gives it. A failure is an unchecked
- * {@link io.github.bitwisecook.bigip.errors.BigipException}.
+ * <p>Use {@link #open(Map)} to supply a driver map. {@link #device(String)} selects an
+ * <a href="../../../../../../python-api/glossary.html#term-Authority">authority</a> without a device request.
+ * {@link Device#load} reads objects into a {@link View}, and {@link Device#transaction(String)}
+ * creates a local draft. Configure a durable journal with {@link Providers#journal} if another
+ * process must reopen a run using {@link #run(String)}.
  *
- * <pre>{@code
- * var https = Connection.https("bigip.example:443", "admin");
- * var providers = Providers.inMemory().credentials((authority, account) -> Optional.of(vault.password(account)));
- * try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(https)), providers);
- *      var tx = adaptor.device("east-a").transaction("change-1")) {
- *     var pool = adaptor.device("east-a").key("ltm/pool", "/Common/web");
- *     tx.set(pool, List.of("members", "/Common/web1:80", "ratio"), 5);
- *     tx.load();
- *     var outcome = tx.commit();
- * }
- * }</pre>
+ * <p>Operations that do I/O block the caller. A virtual thread parks while the native work
+ * proceeds. An interrupt ends the caller wait, keeps its interrupt flag and throws
+ * {@link java.util.concurrent.CancellationException}. Before admission, that also cancels the
+ * request. After admission, use {@link Transaction#run()} to inspect the continuing run.
+ * {@link AsyncAdaptor} exposes the asynchronous form.
+ *
+ * <p id="adaptor-layers-diagram">
+ * <a href="../../../../../../docs/design/layers.html#control-layer-diagram">
+ * <img src="../../../../../../docs/guides/control-layers.svg" alt="The adaptor connects the model to its driver and transport">
+ * </a></p>
+ *
+ * <p><a href="../../../../../../docs/design/layers.html#the-adaptor">Adaptor architecture</a> ·
+ * <a href="../../../../../../bindings/java/docs/index.html#open-the-front-door">Java adaptor manual</a></p>
+ *
+ * <h2 id="adaptor-recovery-example">Reopen the run that lost its reply</h2>
+ * <p>The complete fixture sends one native commit request and continues that same run.
+ * <a href="../../../../../../bindings/java/docs/errors.html#recover-after-a-lost-commit-reply">Run the complete Java example</a>.</p>
+ *
+ * {@snippet file="adaptor/BigipRecoverReply.java" region="recoverNamed"}
  */
 public final class Adaptor implements AutoCloseable {
     private final AsyncAdaptor adaptor;
@@ -73,6 +78,13 @@ public final class Adaptor implements AutoCloseable {
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the adaptor has no drivers for it
      */
     public Device device(String authority) { return new Device(adaptor.device(authority)); }
+
+    /**
+     * Opens a checked estate over this adaptor's authorities and journal. No I/O.
+     *
+     * @return the owned estate handle
+     */
+    public CheckedEstate estate() { return new CheckedEstate(adaptor.estate()); }
 
     /**
      * Finds a run by its ID, from this or another process.

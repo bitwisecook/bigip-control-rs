@@ -59,11 +59,17 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
         let new = fields.into_iter().filter(|f| known.get(&f.name).is_none());
         Some(new.fold(known.clone(), KindSchema::field))
     })
-    // The catalogue also has a field `null` here, which is no property.
-    .chain([KindSchema::new("ltm/virtual/profiles")
-        .field(Field::new("context", Form::Text).omitted("all"))])
+    .chain(entry(catalogue))
     .chain([KindSchema::new(POLICIES)])
     .collect()
+}
+
+/// A profile of a virtual server. The catalogue also has a field `null` here,
+/// which is no property.
+fn entry(catalogue: &Schema) -> Option<KindSchema> {
+    let mut entry = catalogue.get(&Kind::new("ltm/virtual/profiles"))?.clone();
+    entry.fields.retain(|field| &*field.name != "null");
+    Some(entry)
 }
 
 /// Whether the device takes the default of the field from the name or the other

@@ -65,7 +65,7 @@ impl SessionHandle {
     /// Whether the handle has expired.
     #[must_use]
     pub fn expired(&self) -> bool {
-        SystemTime::now() >= self.expires()
+        bigip_call::clock::wall_time() >= self.expires()
     }
 
     /// The text form, for the process that imports it. Give it to that
@@ -214,7 +214,7 @@ impl LocalBroker {
             id.push(char::from(b"0123456789abcdef"[usize::from(byte >> 4)]));
             id.push(char::from(b"0123456789abcdef"[usize::from(byte & 15)]));
         }
-        let expires = (SystemTime::now() + life)
+        let expires = (bigip_call::clock::wall_time() + life)
             .duration_since(UNIX_EPOCH)
             .map_or(0, |at| at.as_secs());
         let handle = SessionHandle {

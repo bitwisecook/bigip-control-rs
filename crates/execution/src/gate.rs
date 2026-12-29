@@ -14,7 +14,7 @@ use std::fmt;
 use std::sync::{Condvar, Mutex, OnceLock, PoisonError};
 use std::time::Duration;
 
-use bigip_call::{Call, Problem};
+use bigip_call::{Call, Problem, clock};
 
 /// The limit of units in parallel on one appliance, as a host such as
 /// Terraform applies ten resources at a time.
@@ -114,6 +114,9 @@ impl Gate {
                     key: key.map(str::to_owned),
                 });
             }
+            if !clock::can_wait() {
+                return Err(clock::no_wait().operation("execution.gate"));
+            }
             let wait = call.remaining().map_or(TICK, |left| left.min(TICK));
             held = self
                 .freed
@@ -163,6 +166,10 @@ impl Drop for Pass<'_> {
 }
 
 #[cfg(test)]
+#[expect(
+    clippy::disallowed_methods,
+    reason = "a test runs on a host with a clock and threads"
+)]
 mod tests {
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};

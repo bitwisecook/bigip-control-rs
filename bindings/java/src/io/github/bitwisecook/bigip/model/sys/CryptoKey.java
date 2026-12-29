@@ -8,7 +8,11 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.Map;
 import java.util.Optional;
@@ -19,7 +23,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>sys/crypto/key</code>. Access: read.
  */
-public final class CryptoKey extends TypedObject {
+public final class CryptoKey extends TypedObject implements Named<CryptoKey> {
     /** The kind. */
     public static final String KIND = "sys/crypto/key";
 
@@ -27,30 +31,22 @@ public final class CryptoKey extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public CryptoKey(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, CryptoKey> allIn(View view) {
-        return all(view, KIND, CryptoKey::new);
+    public CryptoKey(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * admin-email-address.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> adminEmailAddress() {
         return readText("admin-email-address");
@@ -59,18 +55,31 @@ public final class CryptoKey extends TypedObject {
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ApplicationService>> appServiceLink() {
+        return readLink("app-service", ApplicationService.class);
     }
 
     /**
      * challenge-password.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> challengePassword() {
         return readText("challenge-password");
@@ -79,8 +88,9 @@ public final class CryptoKey extends TypedObject {
     /**
      * city.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> city() {
         return readText("city");
@@ -89,8 +99,9 @@ public final class CryptoKey extends TypedObject {
     /**
      * common-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> commonName() {
         return readText("common-name");
@@ -99,18 +110,20 @@ public final class CryptoKey extends TypedObject {
     /**
      * consumer. Default: <code>ltm</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> consumer() {
-        return readText("consumer");
+    public Optional<Consumer> consumer() {
+        return readWord("consumer", Consumer.values());
     }
 
     /**
      * country.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> country() {
         return readText("country");
@@ -119,18 +132,20 @@ public final class CryptoKey extends TypedObject {
     /**
      * curve-name. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> curveName() {
-        return readText("curve-name");
+    public Optional<ValueOrText<CurveName>> curveName() {
+        return readOpenWord("curve-name", CurveName.values());
     }
 
     /**
      * email-address.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> emailAddress() {
         return readText("email-address");
@@ -139,8 +154,9 @@ public final class CryptoKey extends TypedObject {
     /**
      * from-local-file.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> fromLocalFile() {
         return readText("from-local-file");
@@ -149,8 +165,9 @@ public final class CryptoKey extends TypedObject {
     /**
      * from-url.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> fromUrl() {
         return readText("from-url");
@@ -159,28 +176,31 @@ public final class CryptoKey extends TypedObject {
     /**
      * key-size. Default: <code>1024</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> keySize() {
-        return readText("key-size");
+    public Optional<KeySize> keySize() {
+        return readWord("key-size", KeySize.values());
     }
 
     /**
      * key-type. Default: <code>rsa-private</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> keyType() {
-        return readText("key-type");
+    public Optional<KeyType> keyType() {
+        return readWord("key-type", KeyType.values());
     }
 
     /**
      * lifetime.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong lifetime() {
         return readInteger("lifetime");
@@ -189,8 +209,9 @@ public final class CryptoKey extends TypedObject {
     /**
      * organization.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> organization() {
         return readText("organization");
@@ -199,8 +220,9 @@ public final class CryptoKey extends TypedObject {
     /**
      * ou.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ou() {
         return readText("ou");
@@ -209,8 +231,9 @@ public final class CryptoKey extends TypedObject {
     /**
      * passphrase.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> passphrase() {
         return readText("passphrase");
@@ -219,18 +242,20 @@ public final class CryptoKey extends TypedObject {
     /**
      * security-type. Default: <code>normal</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> securityType() {
-        return readText("security-type");
+    public Optional<ValueOrText<SecurityType>> securityType() {
+        return readOpenWord("security-type", SecurityType.values());
     }
 
     /**
      * state.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> state() {
         return readText("state");
@@ -239,10 +264,176 @@ public final class CryptoKey extends TypedObject {
     /**
      * subject-alternative-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> subjectAlternativeName() {
         return readText("subject-alternative-name");
+    }
+
+    /**
+     * basic-constraints.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> basicConstraints() {
+        return readText("basic-constraints");
+    }
+
+    /**
+     * cert-order-manager.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, CryptoKeyCertOrderManager> certOrderManager() {
+        return readParts("cert-order-manager", CryptoKeyCertOrderManager.class);
+    }
+
+    /**
+     * key-usage.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> keyUsage() {
+        return readText("key-usage");
+    }
+
+    /**
+     * nethsm-partition-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> nethsmPartitionName() {
+        return readText("nethsm-partition-name");
+    }
+
+    /** The words of <code>consumer</code>. */
+    public enum Consumer implements Word {
+        /** <code>enterprise-manager</code>. */
+        ENTERPRISE_MANAGER("enterprise-manager"),
+        /** <code>iquery</code>. */
+        IQUERY("iquery"),
+        /** <code>iquery-big3d</code>. */
+        IQUERY_BIG3D("iquery-big3d"),
+        /** <code>ltm</code>. */
+        LTM("ltm"),
+        /** <code>webserver</code>. */
+        WEBSERVER("webserver"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Consumer(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>curve-name</code>. */
+    public enum CurveName implements Word {
+        /** <code>prime256v1</code>. */
+        PRIME256V1("prime256v1"),
+        /** <code>secp384r1</code>. */
+        SECP384R1("secp384r1"),
+        /** <code>secp521r1</code>. */
+        SECP521R1("secp521r1"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        CurveName(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>key-size</code>. */
+    public enum KeySize implements Word {
+        /** <code>512</code>. */
+        N512("512"),
+        /** <code>1024</code>. */
+        N1024("1024"),
+        /** <code>2048</code>. */
+        N2048("2048"),
+        /** <code>4096</code>. */
+        N4096("4096"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        KeySize(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>key-type</code>. */
+    public enum KeyType implements Word {
+        /** <code>dsa-private</code>. */
+        DSA_PRIVATE("dsa-private"),
+        /** <code>ec-private</code>. */
+        EC_PRIVATE("ec-private"),
+        /** <code>rsa-private</code>. */
+        RSA_PRIVATE("rsa-private"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        KeyType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>security-type</code>. */
+    public enum SecurityType implements Word {
+        /** <code>fips</code>. */
+        FIPS("fips"),
+        /** <code>normal</code>. */
+        NORMAL("normal"),
+        /** <code>nethsm</code>. */
+        NETHSM("nethsm"),
+        ;
+
+        private final String text;
+
+        SecurityType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

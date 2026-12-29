@@ -1,0 +1,14 @@
+digraph python_joined_device_statistics {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    view [label="View\nSupplies object keys"];
+    read [label="Device.statistics()\nReads native rows"];
+    statistics [label="Statistics\nKeeps the result"];
+    sample [label="StatisticSample\nOne joined row"];
+    unjoined [label="UnjoinedStatisticRow\nNo unique object key"];
+    refused [label="RefusedStatistic\nField could not be read"];
+    view -> read -> statistics;
+    statistics -> sample;
+    statistics -> unjoined;
+    statistics -> refused;
+}

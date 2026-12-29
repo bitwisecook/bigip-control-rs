@@ -1,0 +1,14 @@
+digraph python_connection_sample {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    driver [label="REST driver verifies the device identity"];
+    reader [label="sample_connections reads one listener port"];
+    sample [label="ConnectionSample records device and table"];
+    table [label="ConnectionTable contains rows and any warning"];
+    connection [label="Connection describes the two legs"];
+    endpoint [label="ConnectionEndpoint keeps address, route domain and port"];
+    counters [label="LegCounters records traffic relative to BIG-IP"];
+    driver -> reader -> sample -> table -> connection;
+    connection -> endpoint;
+    connection -> counters;
+}

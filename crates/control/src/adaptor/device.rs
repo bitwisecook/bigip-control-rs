@@ -3,17 +3,19 @@
 
 //! A device, in the async form.
 
-use crate::blocking::{self, Place};
+use crate::blocking::{self, CacheStatus, Place};
 use crate::pool;
+use bigip_adaptor::access::Access;
 use bigip_adaptor::files::{
-    Fetched, Transfer,
+    Fetched, Permit, Transfer,
     artefact::{Artefact, ArtefactRef},
 };
-use bigip_adaptor::{Read, View};
+use bigip_adaptor::{DeviceIdentity, Read, View};
 use bigip_call::{Call, Error};
 use bigip_object::ObjectRef;
 use serde_json::Value as Json;
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use super::Transaction;
 
@@ -57,6 +59,35 @@ impl Device {
         pool::run(move || device.statistics(&call, &view, &kind)).await
     }
 
+    /// Opens a reader of iRule timing, connections and the LTM log. Each read
+    /// of it blocks its thread, as with [`Self::files`].
+    ///
+    /// # Errors
+    /// As [`blocking::Device::samples`].
+    pub async fn samples(&self, call: &Call) -> Result<blocking::Samples, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.samples(call);
+        }
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.samples(&call)).await
+    }
+
+    /// Reads one bounded RRD history window on the device's configured worker.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::rrd_history`].
+    pub async fn rrd_history(
+        &self,
+        call: &Call,
+        query: crate::stats::rrd::Query,
+    ) -> Result<crate::stats::rrd::Sample, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.rrd_history(call, query);
+        }
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.rrd_history(&call, query)).await
+    }
+
     /// Reads the capabilities of the file carrier attached to this device.
     ///
     /// # Errors
@@ -77,13 +108,31 @@ impl Device {
         &self,
         call: &Call,
         request: &Artefact,
-        permit_save: bool,
+        permit: impl Into<Permit>,
     ) -> Result<ArtefactRef, Error> {
+        let permit = permit.into();
         if self.0.place() == Place::Caller {
-            return self.0.make_artefact(call, request, permit_save);
+            return self.0.make_artefact(call, request, permit);
         }
         let (device, call, request) = (self.0.clone(), call.clone(), request.clone());
-        pool::run(move || device.make_artefact(&call, &request, permit_save)).await
+        pool::run(move || device.make_artefact(&call, &request, permit)).await
+    }
+
+    /// Saves the running configuration of the named partitions.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::save_partitions`].
+    pub async fn save_partitions(&self, call: &Call, partitions: &[&str]) -> Result<(), Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.save_partitions(call, partitions);
+        }
+        let (device, call) = (self.0.clone(), call.clone());
+        let partitions: Vec<String> = partitions.iter().map(|name| (*name).into()).collect();
+        pool::run(move || {
+            let names: Vec<&str> = partitions.iter().map(String::as_str).collect();
+            device.save_partitions(&call, &names)
+        })
+        .await
     }
 
     /// Fetches and verifies the bytes of an artefact within the supplied limit.
@@ -273,6 +322,27 @@ impl Device {
         pool::run(move || device.onboarding_task(&call, &id)).await
     }
 
+    /// The version and the build of the device, to see whether it answers.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::identity`].
+    pub async fn identity(&self, call: &Call) -> Result<DeviceIdentity, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.identity(call);
+        }
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.identity(&call)).await
+    }
+
+    /// What the account of the first connection can see and change.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::access`].
+    pub async fn access(&self, call: &Call) -> Result<Option<Access>, Error> {
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.access(&call)).await
+    }
+
     /// Loads objects.
     ///
     /// # Errors
@@ -284,6 +354,61 @@ impl Device {
         }
         let (device, call) = (self.0.clone(), call.clone());
         pool::run(move || device.load(&call, read)).await
+    }
+
+    /// Loads objects from the device, and the caches keep the answer.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::load_fresh`].
+    pub async fn load_fresh(&self, call: &Call, read: impl Into<Read>) -> Result<View, Error> {
+        self.load_kept(call, read, Duration::ZERO).await
+    }
+
+    /// Loads objects, with kept answers that are less than `max_age` old.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::load_kept`].
+    pub async fn load_kept(
+        &self,
+        call: &Call,
+        read: impl Into<Read>,
+        max_age: Duration,
+    ) -> Result<View, Error> {
+        let read = read.into();
+        if self.0.place() == Place::Caller {
+            return self.0.load_kept(call, read, max_age);
+        }
+        let (device, call) = (self.0.clone(), call.clone());
+        pool::run(move || device.load_kept(&call, read, max_age)).await
+    }
+
+    /// The key of each object of a kind, without its settings.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::names`].
+    pub async fn names(&self, call: &Call, kind: &str) -> Result<Vec<ObjectRef>, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.names(call, kind);
+        }
+        let (device, call, kind) = (self.0.clone(), call.clone(), kind.to_owned());
+        pool::run(move || device.names(&call, &kind)).await
+    }
+
+    /// What each cache in the driver holds.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::caches`].
+    pub async fn caches(&self) -> Result<Vec<CacheStatus>, Error> {
+        let device = self.0.clone();
+        pool::run(move || device.caches()).await
+    }
+
+    /// Empties each cache of the device. No I/O.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::clear_caches`].
+    pub fn clear_caches(&self) -> Result<(), Error> {
+        self.0.clear_caches()
     }
 
     /// The key of a kind that the program does not know. No I/O.
@@ -913,6 +1038,86 @@ impl Device {
     ) -> Result<Transaction, Error> {
         self.0
             .declared_retirement(application, owner, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
+    /// Plans the deployment of one tenant of an AS3 declaration. No I/O.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::as3_workload`].
+    #[cfg(feature = "document-types")]
+    pub fn as3_workload(
+        &self,
+        declaration: &crate::application::as3::Declaration,
+        tenant: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .as3_workload(declaration, tenant, owner, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
+    /// Plans the removal of an AS3 tenant. No I/O.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::as3_retirement`].
+    #[cfg(feature = "document-types")]
+    pub fn as3_retirement(
+        &self,
+        tenant: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .as3_retirement(tenant, owner, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
+    /// Renders a template of FAST on the device.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::fast_render`].
+    #[cfg(feature = "document-types")]
+    pub async fn fast_render(
+        &self,
+        call: &Call,
+        request: &crate::application::fast::deployment::RenderRequest,
+    ) -> Result<crate::application::fast::deployment::Rendered, Error> {
+        let (device, call, request) = (self.0.clone(), call.clone(), request.clone());
+        pool::run(move || device.fast_render(&call, &request)).await
+    }
+
+    /// Plans the deployment of an application that FAST rendered. No I/O.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::fast_workload`].
+    #[cfg(feature = "document-types")]
+    pub fn fast_workload(
+        &self,
+        rendered: &crate::application::fast::deployment::Rendered,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .fast_workload(rendered, owner, request_id)
+            .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
+    }
+
+    /// Plans the removal of one application of FAST. No I/O.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::fast_retirement`].
+    #[cfg(feature = "document-types")]
+    pub fn fast_retirement(
+        &self,
+        tenant: &str,
+        application: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        self.0
+            .fast_retirement(tenant, application, owner, request_id)
             .map(|tx| Transaction(Arc::new(Mutex::new(tx))))
     }
 

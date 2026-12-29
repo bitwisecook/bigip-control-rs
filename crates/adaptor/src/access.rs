@@ -321,15 +321,7 @@ pub struct Coverage {
 
 fn partition_of(op: &Operation) -> &str {
     let owner = op.owner();
-    if let Some(partition) = bigip_planner::baseline::partition(owner) {
-        return partition;
-    }
-    owner
-        .name
-        .as_deref()
-        .and_then(|name| name.strip_prefix('/'))
-        .and_then(|name| name.split('/').next())
-        .unwrap_or("Common")
+    bigip_planner::baseline::partition(owner).unwrap_or_else(|| crate::lock::first_folder(owner))
 }
 
 fn denied(code: &str, message: String) -> Problem {
@@ -655,6 +647,16 @@ impl Access {
             grants,
             evidence: vec![],
         }
+    }
+
+    /// True if the account sees the objects of every partition. A load then
+    /// proves with [`crate::Read::whole`] that an object is not there. BIG-IP
+    /// can still refuse a kind to a role, which [`crate::Read::partial`] shows.
+    #[must_use]
+    pub fn sees_all_partitions(&self) -> bool {
+        self.roles
+            .get(&Partition::All)
+            .is_some_and(|role| **role != *"no-access")
     }
 
     /// The access from the iControl REST form of the user.

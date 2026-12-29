@@ -1,5 +1,12 @@
 // SPDX-License-Identifier: MIT
 
+// Change an application on more than one device, and show what happens when one device refuses.
+//
+// The program uses devices in memory, and changes no real device. The file has the application.
+// With --preview, the program shows only the steps.
+//
+//   ./estate --preview fixtures/estate/checkout-rehearsal.json
+
 #include "c/bigip.h"
 
 #include <stdio.h>
@@ -13,6 +20,7 @@ static void check(bool success, const char *reason) {
     }
 }
 
+// Reads the file of the application.
 static uint8_t *read_document(const char *path, size_t *size) {
     FILE *source = fopen(path, "rb");
     check(source != NULL, "cannot open fixture");
@@ -44,6 +52,7 @@ static void fail(char *error) {
     exit(EXIT_FAILURE);
 }
 
+// Shows each step with its device and its object. A preview sends nothing.
 static void preview(bigip_bytes document) {
     char *error = NULL;
     const bigip_estate_preview *plan = bigip_fixture_preview(document, &error);
@@ -82,6 +91,7 @@ int main(int argc, char **argv) {
         free(data);
         return EXIT_SUCCESS;
     }
+    // Examine the full plan before the first change. A blocker is a reason that the plan cannot run.
     char *error = NULL;
     const bigip_fixture_check *preflight = bigip_fixture_preflight(document, &error);
     if (!preflight) fail(error);
@@ -105,6 +115,7 @@ int main(int argc, char **argv) {
         return EXIT_SUCCESS;
     }
 
+    // Run the plan. If a device refuses a step, the library puts back the old values on the other devices.
     const bigip_fixture_outcome *outcome = bigip_fixture_rehearse(document, &error);
     free(data);
     if (!outcome) fail(error);
@@ -117,6 +128,7 @@ int main(int argc, char **argv) {
         text(info.failure);
         fputc('\n', stdout);
     }
+    // Show each write, and tell if the device accepted it.
     for (size_t index = 0; index < info.write_count; ++index) {
         bigip_fixture_receipt write;
         check(bigip_fixture_write_at(outcome, index, &write), "cannot read write receipt");
@@ -124,6 +136,7 @@ int main(int argc, char **argv) {
         object(write.object);
         printf(" %s\n", write.applied ? "accepted" : "rejected");
     }
+    // Make sure that no change stays half done. A pending object did not get its old value back.
     for (size_t index = 0; index < info.pending_count; ++index) {
         bigip_plan_object pending;
         check(bigip_fixture_pending_at(outcome, index, &pending), "cannot read pending object");
@@ -131,6 +144,7 @@ int main(int argc, char **argv) {
         object(pending);
         fputc('\n', stdout);
     }
+    // Show the state of each object at the end.
     for (size_t index = 0; index < info.observation_count; ++index) {
         bigip_fixture_observation observation;
         check(bigip_fixture_observation_at(outcome, index, &observation), "cannot read final observation");

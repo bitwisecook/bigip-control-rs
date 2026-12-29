@@ -324,7 +324,7 @@ fn an_archive_shows_an_absent_object_and_no_status() {
 fn tmsh_gives_the_same_report() {
     let rest = RestDriver::new(Connection::exchange(Arc::new(Configuration(reads()))));
     let tmsh = TmshDriver::new(Connection::tmsh(Arc::new(Show)));
-    let drivers = bigip_control::blocking::Drivers::from([rest.into(), tmsh.into()]);
+    let drivers = bigip_control::blocking::Driver::from([rest.into(), tmsh.into()]);
     let adaptor = Adaptor::open([("east", drivers)], Providers::in_memory()).unwrap();
     let report = adaptor
         .device("east")

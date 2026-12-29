@@ -7,9 +7,9 @@ import {
   Connection, type Adaptor, type AnyBigipError, type Change, type Delivery, type Device, type LoadOptions,
   type Outcome, type Preview, type ReadyPreview, type RetryAdvice, type Run, type RunState, type Transaction,
   type Draft, type ObjectStatus, type UnavailableError, defineWorkload, isBigipError,
-  type NetworkChange, type Readiness,
-} from "../../index.mjs";
-import type * as sync from "../../sync/index.mjs";
+  type NetworkChange, type OnboardingChanges, type OnboardingEntry, type OnboardingPreview, type Readiness,
+} from "bigip-control";
+import type * as sync from "bigip-control/sync";
 
 declare const adaptor: Adaptor, device: Device, tx: Transaction, preview: Preview, outcome: Outcome, run: Run;
 declare const syncAdaptor: sync.Adaptor, syncTx: sync.Transaction, syncOutcome: sync.Outcome;
@@ -156,6 +156,27 @@ defineWorkload({
 });
 
 // Baseline
+declare const changes: OnboardingChanges;
+for (const change of changes.fields) {
+  if (change.effect === "unclear") change.reason satisfies string;
+  // @ts-expect-error only an unclear effect has a reason
+  else void change.reason;
+  if (change.effect === "secret") change.after satisfies null;
+}
+
+declare const onboarding: OnboardingPreview;
+if (onboarding.previous.state === "applied") onboarding.previous.entries satisfies readonly OnboardingEntry[];
+for (const effect of onboarding.sideEffects) {
+  effect.text satisfies string;
+  switch (effect.kind) {
+    case "remove": case "may-remove": case "create": effect.name satisfies string; break;
+    case "remove-communities": case "create-communities": effect.count satisfies number; break;
+    case "other-communities": effect.device satisfies number; break;
+    case "module": effect.to satisfies string; break;
+    default: effect satisfies never;
+  }
+}
+
 declare const readiness: Readiness;
 if (readiness.configurationReady) readiness.mcpPhase satisfies "running";
 // @ts-expect-error A flag that the device did not give is null, and null is not false.

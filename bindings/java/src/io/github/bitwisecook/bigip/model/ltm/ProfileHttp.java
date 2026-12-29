@@ -8,69 +8,80 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
 
 /**
  * ltm/profile/http.
  *
- * <p>Kind <code>ltm/profile/http</code>. Access: read.
+ * <p>Kind <code>ltm/profile/http</code>. Access: manage.
  */
-public final class ProfileHttp extends TypedObject {
+public final class ProfileHttp extends TypedObject implements Named<ProfileHttp> {
     /** The kind. */
     public static final String KIND = "ltm/profile/http";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.READ;
+    public static final Access ACCESS = Access.MANAGE;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ProfileHttp(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, ProfileHttp> allIn(View view) {
-        return all(view, KIND, ProfileHttp::new);
+    public ProfileHttp(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * accept-xff. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> acceptXff() {
-        return readText("accept-xff");
+    public Optional<Boolean> acceptXff() {
+        return readFlag("accept-xff");
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * basic-auth-realm.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> basicAuthRealm() {
         return readText("basic-auth-realm");
@@ -79,18 +90,31 @@ public final class ProfileHttp extends TypedObject {
     /**
      * defaults-from.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> defaultsFrom() {
-        return readText("defaults-from");
+    public Optional<ProfileHttp> defaultsFrom() {
+        return defaultsFromLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #defaultsFrom}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ProfileHttp>> defaultsFromLink() {
+        return readLink("defaults-from", ProfileHttp.class);
     }
 
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -99,8 +123,9 @@ public final class ProfileHttp extends TypedObject {
     /**
      * encrypt-cookie-secret.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> encryptCookieSecret() {
         return readText("encrypt-cookie-secret");
@@ -109,18 +134,20 @@ public final class ProfileHttp extends TypedObject {
     /**
      * encrypt-cookies.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> encryptCookies() {
-        return readText("encrypt-cookies");
+    public Optional<List<String>> encryptCookies() {
+        return readList("encrypt-cookies", text -> text);
     }
 
     /**
      * fallback-host.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> fallbackHost() {
         return readText("fallback-host");
@@ -129,18 +156,20 @@ public final class ProfileHttp extends TypedObject {
     /**
      * fallback-status-codes.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> fallbackStatusCodes() {
-        return readText("fallback-status-codes");
+    public Optional<List<String>> fallbackStatusCodes() {
+        return readList("fallback-status-codes", text -> text);
     }
 
     /**
      * header-erase.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> headerErase() {
         return readText("header-erase");
@@ -149,8 +178,9 @@ public final class ProfileHttp extends TypedObject {
     /**
      * header-insert.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> headerInsert() {
         return readText("header-insert");
@@ -159,18 +189,20 @@ public final class ProfileHttp extends TypedObject {
     /**
      * insert-xforwarded-for. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> insertXforwardedFor() {
-        return readText("insert-xforwarded-for");
+    public Optional<Boolean> insertXforwardedFor() {
+        return readFlag("insert-xforwarded-for");
     }
 
     /**
      * lws-separator.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> lwsSeparator() {
         return readText("lws-separator");
@@ -179,8 +211,9 @@ public final class ProfileHttp extends TypedObject {
     /**
      * lws-width. Default: <code>80</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong lwsWidth() {
         return readInteger("lws-width");
@@ -189,78 +222,97 @@ public final class ProfileHttp extends TypedObject {
     /**
      * oneconnect-transformations.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> oneconnectTransformations() {
-        return readText("oneconnect-transformations");
+    public Optional<Boolean> oneconnectTransformations() {
+        return readFlag("oneconnect-transformations");
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
      * proxy-type. Default: <code>reverse</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> proxyType() {
-        return readText("proxy-type");
+    public Optional<ProxyType> proxyType() {
+        return readWord("proxy-type", ProxyType.values());
     }
 
     /**
      * redirect-rewrite. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> redirectRewrite() {
-        return readText("redirect-rewrite");
+    public Optional<RedirectRewrite> redirectRewrite() {
+        return readWord("redirect-rewrite", RedirectRewrite.values());
     }
 
     /**
      * request-chunking. Default: <code>preserve</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> requestChunking() {
-        return readText("request-chunking");
+    public Optional<ValueOrText<RequestChunking>> requestChunking() {
+        return readOpenWord("request-chunking", RequestChunking.values());
     }
 
     /**
      * response-chunking. Default: <code>preserve</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> responseChunking() {
-        return readText("response-chunking");
+    public Optional<ValueOrText<ResponseChunking>> responseChunking() {
+        return readOpenWord("response-chunking", ResponseChunking.values());
     }
 
     /**
      * response-headers-permitted.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> responseHeadersPermitted() {
-        return readText("response-headers-permitted");
+    public Optional<List<String>> responseHeadersPermitted() {
+        return readList("response-headers-permitted", text -> text);
     }
 
     /**
      * server-agent-name. Default: <code>BigIP</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> serverAgentName() {
         return readText("server-agent-name");
@@ -269,8 +321,9 @@ public final class ProfileHttp extends TypedObject {
     /**
      * via-host-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> viaHostName() {
         return readText("via-host-name");
@@ -279,30 +332,188 @@ public final class ProfileHttp extends TypedObject {
     /**
      * via-request. Default: <code>preserve</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> viaRequest() {
-        return readText("via-request");
+    public Optional<ViaRequest> viaRequest() {
+        return readWord("via-request", ViaRequest.values());
     }
 
     /**
      * via-response. Default: <code>preserve</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> viaResponse() {
-        return readText("via-response");
+    public Optional<ViaResponse> viaResponse() {
+        return readWord("via-response", ViaResponse.values());
     }
 
     /**
      * xff-alternative-names.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> xffAlternativeNames() {
-        return readText("xff-alternative-names");
+    public Optional<List<String>> xffAlternativeNames() {
+        return readList("xff-alternative-names", text -> text);
+    }
+
+    /**
+     * oneconnect-status-reuse.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> oneconnectStatusReuse() {
+        return readText("oneconnect-status-reuse");
+    }
+
+    /** The words of <code>proxy-type</code>. */
+    public enum ProxyType implements Word {
+        /** <code>reverse</code>. */
+        REVERSE("reverse"),
+        /** <code>explicit</code>. */
+        EXPLICIT("explicit"),
+        /** <code>transparent</code>. */
+        TRANSPARENT("transparent"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ProxyType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>redirect-rewrite</code>. */
+    public enum RedirectRewrite implements Word {
+        /** <code>all</code>. */
+        ALL("all"),
+        /** <code>matching</code>. */
+        MATCHING("matching"),
+        /** <code>nodes</code>. */
+        NODES("nodes"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RedirectRewrite(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>request-chunking</code>. */
+    public enum RequestChunking implements Word {
+        /** <code>preserve</code>. */
+        PRESERVE("preserve"),
+        /** <code>rechunk</code>. */
+        RECHUNK("rechunk"),
+        /** <code>sustain</code>. */
+        SUSTAIN("sustain"),
+        /** <code>selective</code>. */
+        SELECTIVE("selective"),
+        ;
+
+        private final String text;
+
+        RequestChunking(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>response-chunking</code>. */
+    public enum ResponseChunking implements Word {
+        /** <code>preserve</code>. */
+        PRESERVE("preserve"),
+        /** <code>rechunk</code>. */
+        RECHUNK("rechunk"),
+        /** <code>sustain</code>. */
+        SUSTAIN("sustain"),
+        /** <code>unchunk</code>. */
+        UNCHUNK("unchunk"),
+        /** <code>selective</code>. */
+        SELECTIVE("selective"),
+        ;
+
+        private final String text;
+
+        ResponseChunking(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>via-request</code>. */
+    public enum ViaRequest implements Word {
+        /** <code>append</code>. */
+        APPEND("append"),
+        /** <code>preserve</code>. */
+        PRESERVE("preserve"),
+        /** <code>remove</code>. */
+        REMOVE("remove"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ViaRequest(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>via-response</code>. */
+    public enum ViaResponse implements Word {
+        /** <code>append</code>. */
+        APPEND("append"),
+        /** <code>preserve</code>. */
+        PRESERVE("preserve"),
+        /** <code>remove</code>. */
+        REMOVE("remove"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ViaResponse(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -3,12 +3,14 @@
 [languages]
 rust = "Rust 1.101.0+"
 python = "Python 3.11+"
-go = "Go 1.22+"
+go = "Go 1.26+"
 tcl = "Tcl 8.6, 9.0, 9.1"
 c = "C11 on POSIX"
 cpp = "C++17 on POSIX"
 ruby = "Ruby 2.7+"
 java = "Java 21+"
+swift = "Swift 6 on macOS 15+ (native C ABI)"
+kotlin = "Kotlin/JVM on Java 21+ (JNI and coroutines)"
 javascript = "Node.js 22, 24 and 26"
 typescript = "TypeScript ES2022 on Node.js 22, 24 and 26"
 wasm = "wasm-bindgen browser module"
@@ -18,7 +20,7 @@ wasm = "wasm-bindgen browser module"
 [rest_https_runtimes]
 rust = ["rust"]
 python = ["python-3.11", "python-3.14"]
-go = ["go-1.22", "go-1.27"]
+go = ["go-1.26", "go-1.27"]
 tcl = ["tclsh8.6", "tclsh9.0", "tclsh9.1"]
 c = ["c"]
 cpp = ["cpp"]
@@ -26,6 +28,11 @@ ruby = ["ruby-2.7", "ruby-3.4", "ruby-4.0"]
 java = ["java-21", "java-27"]
 javascript = ["javascript-node22", "javascript-node26"]
 typescript = ["typescript-node22", "typescript-node26"]
+
+# First-class targets whose installed HTTPS fixture has yet to join the gate.
+[rest_https_pending]
+swift = "Add the native Swift HTTPS catalogue fixture and report."
+kotlin = "Add the native Kotlin HTTPS catalogue fixture and report."
 
 # Fields that the archive adaptor can establish if the snapshot contains the object
 # and the field. Each format has its own inventory entry.
@@ -727,7 +734,7 @@ test = "bindings/tests/test_timing_sample.py"
 language = "javascript"
 items = ["operation:profile_timing_sample"]
 symbol = "RestDriver.sampleRuleTiming"
-manual = "javascript-api/RestDriver.html#sampleRuleTiming"
+manual = "typescript-api/classes/RestDriver.html#sampleruletiming"
 example = "bindings/js/examples/profile/sample_timing.mjs"
 test = "bindings/tests/test_timing_sample.py"
 
@@ -799,7 +806,7 @@ test = "bindings/tests/test_rule_timing.py"
 language = "javascript"
 items = ["operation:profile_timing_decode"]
 symbol = "RuleTiming.parse"
-manual = "javascript-api/RuleTiming.html#.parse"
+manual = "typescript-api/classes/RuleTiming.html#parse"
 example = "bindings/js/examples/profile/timing.mjs"
 test = "bindings/js/test/profile/profile.test.mjs"
 
@@ -903,7 +910,7 @@ test = "tools/package-bindings.py"
 language = "javascript"
 items = ["operation:monitor_policy"]
 symbol = "MonitorPolicy.parse"
-manual = "javascript-api/MonitorPolicy.html#.parse"
+manual = "typescript-api/classes/MonitorPolicy.html#parse"
 example = "bindings/js/examples/adaptor/monitor_policy.mjs"
 test = "bindings/js/test/model/values.test.mjs"
 
@@ -927,7 +934,7 @@ test = "tools/package-bindings.py"
 language = "javascript"
 items = ["operation:endpoint_parse"]
 symbol = "Endpoint.parse"
-manual = "javascript-api/Endpoint.html#.parse"
+manual = "typescript-api/classes/Endpoint.html#parse"
 example = "bindings/js/examples/model/endpoint.mjs"
 test = "bindings/js/test/model/values.test.mjs"
 
@@ -1003,7 +1010,7 @@ site_diagram = ["bindings/tcl/examples/estate.svg"]
 language = "javascript"
 items = ["operation:estate_rehearse"]
 symbol = "EstateFixture.rehearse"
-manual = "javascript-api/EstateFixture.html#rehearse"
+manual = "typescript-api/classes/EstateFixture.html#rehearse"
 example = "bindings/js/examples/estate/estate.mjs"
 test = "bindings/js/test/estate/estate.test.mjs"
 scenario = "multi-device"
@@ -1023,7 +1030,7 @@ site_diagram = ["bindings/js/examples/typescript-estate.svg"]
 language = "javascript"
 items = ["operation:estate_preview"]
 symbol = "EstateFixture.preview"
-manual = "javascript-api/EstateFixture.html#preview"
+manual = "typescript-api/classes/EstateFixture.html#preview"
 example = "bindings/js/examples/estate/estate.mjs"
 test = "bindings/js/test/estate/estate.test.mjs"
 scenario = "multi-device"
@@ -1033,7 +1040,7 @@ site_diagram = ["bindings/js/examples/javascript-estate.svg"]
 language = "javascript"
 items = ["operation:estate_check_fixture"]
 symbol = "EstateFixture.check"
-manual = "javascript-api/EstateFixture.html#check"
+manual = "typescript-api/classes/EstateFixture.html#check"
 example = "bindings/js/examples/estate/estate.mjs"
 test = "bindings/js/test/estate/estate.test.mjs"
 scenario = "multi-device"
@@ -1043,7 +1050,7 @@ site_diagram = ["bindings/js/examples/javascript-estate.svg"]
 language = "javascript"
 items = ["operation:estate_deploy_fixture"]
 symbol = "EstateFixture.deploy"
-manual = "javascript-api/EstateFixture.html#deploy"
+manual = "typescript-api/classes/EstateFixture.html#deploy"
 example = "bindings/js/examples/estate/estate.mjs"
 test = "bindings/js/test/estate/estate.test.mjs"
 scenario = "multi-device"
@@ -1799,7 +1806,7 @@ test = "bindings/tests/test_tmsh_fixture.py"
 language = "javascript"
 items = ["tmsh:modules/ltm/ltm_pool.html"]
 symbol = "Device.load"
-manual = "javascript-api/Device.html#load"
+manual = "typescript-api/classes/Device.html#load"
 example = "bindings/js/examples/driver/tmsh.mjs"
 test = "bindings/tests/test_tmsh_fixture.py"
 
@@ -2149,7 +2156,7 @@ test = "bindings/tests/test_rest_target.py"
 language = "javascript"
 items = ["operation:rest_bind"]
 symbol = "Route.requestTarget"
-manual = "javascript-api/index.html#rest-request-target"
+manual = "bindings/js/README.html#rest-request-target"
 example = "bindings/js/examples/driver/rest_target.mjs"
 test = "bindings/tests/test_rest_target.py"
 
@@ -2269,7 +2276,7 @@ test = "bindings/tests/test_connection_sample.py"
 language = "javascript"
 items = ["operation:connection_sample"]
 symbol = "RestDriver.sampleConnections"
-manual = "javascript-api/RestDriver.html#sampleConnections"
+manual = "typescript-api/classes/RestDriver.html#sampleconnections"
 example = "bindings/js/examples/profile/sample_connections.mjs"
 test = "bindings/tests/test_connection_sample.py"
 
@@ -2481,7 +2488,7 @@ test = "bindings/python/tests/driver/test_declared.py"
 language = "python"
 group = "declared_list"
 symbol = "declared.Applications"
-manual = "python-api/api/bigip_control.driver.declared.Applications.html#bigip_control.driver.declared.Applications"
+manual = "python-api/api/bigip_control.driver.declared.Applications-class.html#bigip_control.driver.declared.Applications"
 example = "bindings/python/examples/driver/declared.py"
 test = "bindings/python/tests/driver/test_declared.py"
 
@@ -2505,7 +2512,7 @@ test = "bindings/python/tests/driver/test_declared.py"
 language = "python"
 group = "declared_check"
 symbol = "declared.Check"
-manual = "python-api/api/bigip_control.driver.declared.Check.html#bigip_control.driver.declared.Check"
+manual = "python-api/api/bigip_control.driver.declared.Check-class.html#bigip_control.driver.declared.Check"
 example = "bindings/python/examples/driver/declared.py"
 test = "bindings/python/tests/driver/test_declared.py"
 
@@ -3004,7 +3011,7 @@ test = "bindings/ruby/test/driver/declared_test.rb"
 language = "javascript"
 group = "declared_declaration"
 symbol = "Declaration"
-manual = "javascript-api/Declaration.html"
+manual = "typescript-api/classes/Declaration.html"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/js/test/driver/declared.test.mjs"
 
@@ -3012,7 +3019,7 @@ test = "bindings/js/test/driver/declared.test.mjs"
 language = "javascript"
 group = "declared_error"
 symbol = "Declaration.plan"
-manual = "javascript-api/Declaration.html#.plan"
+manual = "typescript-api/classes/Declaration.html#plan"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/js/test/driver/declared.test.mjs"
 
@@ -3021,7 +3028,7 @@ language = "javascript"
 group = "declared_plan"
 items = ["operation:declared_plan"]
 symbol = "Declaration.plan"
-manual = "javascript-api/Declaration.html#.plan"
+manual = "typescript-api/classes/Declaration.html#plan"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/js/test/driver/declared.test.mjs"
 
@@ -3029,7 +3036,7 @@ test = "bindings/js/test/driver/declared.test.mjs"
 language = "javascript"
 group = "declared_observed"
 symbol = "RestDriver.declaredApplication"
-manual = "javascript-api/RestDriver.html#declaredApplication"
+manual = "typescript-api/classes/RestDriver.html#declaredapplication"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/js/test/driver/declared.test.mjs"
 
@@ -3037,7 +3044,7 @@ test = "bindings/js/test/driver/declared.test.mjs"
 language = "javascript"
 group = "declared_list"
 symbol = "RestDriver.declaredApplications"
-manual = "javascript-api/RestDriver.html#declaredApplications"
+manual = "typescript-api/classes/RestDriver.html#declaredapplications"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/js/test/driver/declared.test.mjs"
 
@@ -3045,7 +3052,7 @@ test = "bindings/js/test/driver/declared.test.mjs"
 language = "javascript"
 group = "declared_read"
 symbol = "RestDriver.declaredApplication"
-manual = "javascript-api/RestDriver.html#declaredApplication"
+manual = "typescript-api/classes/RestDriver.html#declaredapplication"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/js/test/driver/declared.test.mjs"
 
@@ -3053,7 +3060,7 @@ test = "bindings/js/test/driver/declared.test.mjs"
 language = "javascript"
 group = "declared_comparison"
 symbol = "Declaration.compare"
-manual = "javascript-api/Declaration.html#compare"
+manual = "typescript-api/classes/Declaration.html#compare"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/js/test/driver/declared.test.mjs"
 
@@ -3061,7 +3068,7 @@ test = "bindings/js/test/driver/declared.test.mjs"
 language = "javascript"
 group = "declared_check"
 symbol = "RestDriver.checkDeclared"
-manual = "javascript-api/RestDriver.html#checkDeclared"
+manual = "typescript-api/classes/RestDriver.html#checkdeclared"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/js/test/driver/declared.test.mjs"
 
@@ -3069,7 +3076,7 @@ test = "bindings/js/test/driver/declared.test.mjs"
 language = "javascript"
 group = "declared_applied"
 symbol = "DeclaredPlan.rehearse"
-manual = "javascript-api/DeclaredPlan.html#rehearse"
+manual = "typescript-api/classes/DeclaredPlan.html#rehearse"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/js/test/driver/declared.test.mjs"
 
@@ -3077,7 +3084,7 @@ test = "bindings/js/test/driver/declared.test.mjs"
 language = "javascript"
 group = "declared_apply_error"
 symbol = "DeclaredPlan.rehearse"
-manual = "javascript-api/DeclaredPlan.html#rehearse"
+manual = "typescript-api/classes/DeclaredPlan.html#rehearse"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/js/test/driver/declared.test.mjs"
 
@@ -3086,7 +3093,7 @@ language = "javascript"
 group = "declared_compare"
 items = ["operation:declared_compare"]
 symbol = "Declaration.compare"
-manual = "javascript-api/Declaration.html#compare"
+manual = "typescript-api/classes/Declaration.html#compare"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/js/test/driver/declared.test.mjs"
 
@@ -3095,7 +3102,7 @@ language = "javascript"
 group = "declared_rehearse"
 items = ["operation:declared_rehearse"]
 symbol = "DeclaredPlan.rehearse"
-manual = "javascript-api/DeclaredPlan.html#rehearse"
+manual = "typescript-api/classes/DeclaredPlan.html#rehearse"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/js/test/driver/declared.test.mjs"
 
@@ -3103,7 +3110,7 @@ test = "bindings/js/test/driver/declared.test.mjs"
 language = "javascript"
 items = ["operation:declared_applications"]
 symbol = "RestDriver.declaredApplications"
-manual = "javascript-api/RestDriver.html#declaredApplications"
+manual = "typescript-api/classes/RestDriver.html#declaredapplications"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/tests/test_declared.py"
 
@@ -3111,7 +3118,7 @@ test = "bindings/tests/test_declared.py"
 language = "javascript"
 items = ["operation:declared_application"]
 symbol = "RestDriver.declaredApplication"
-manual = "javascript-api/RestDriver.html#declaredApplication"
+manual = "typescript-api/classes/RestDriver.html#declaredapplication"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/tests/test_declared.py"
 
@@ -3119,7 +3126,7 @@ test = "bindings/tests/test_declared.py"
 language = "javascript"
 items = ["operation:declared_check"]
 symbol = "RestDriver.checkDeclared"
-manual = "javascript-api/RestDriver.html#checkDeclared"
+manual = "typescript-api/classes/RestDriver.html#checkdeclared"
 example = "bindings/js/examples/driver/declared.mjs"
 test = "bindings/tests/test_declared.py"
 
@@ -3128,7 +3135,7 @@ language = "javascript"
 family = "Rust API"
 group = "declared_traits"
 reason = "A Rust trait has no equivalent in this language. The fields and the methods of the type are available."
-manual = "javascript-api/RestDriver.html#checkDeclared"
+manual = "typescript-api/classes/RestDriver.html#checkdeclared"
 test = "bindings/js/test/driver/declared.test.mjs"
 
 [[unavailable]]
@@ -3136,7 +3143,7 @@ language = "javascript"
 family = "Rust API"
 group = "declared_rehearsal_check"
 reason = "The rehearsal operation includes its own checks. The binding does not expose a separate check on the simulated appliance."
-manual = "javascript-api/RestDriver.html#checkDeclared"
+manual = "typescript-api/classes/RestDriver.html#checkdeclared"
 test = "bindings/js/test/driver/declared.test.mjs"
 
 [[proof]]
@@ -3706,8 +3713,8 @@ test = "bindings/wasm/test/driver/declared.mjs"
 [[proof]]
 language = "wasm"
 group = "declared_error"
-symbol = "BindingError"
-manual = "wasm-api/classes/BindingError.html"
+symbol = "BigipError"
+manual = "wasm-api/classes/BigipError.html"
 example = "bindings/wasm/examples/driver/declared.mjs"
 test = "bindings/wasm/test/driver/declared.mjs"
 
@@ -3860,16 +3867,16 @@ test = "bindings/tests/test_write_secret.py"
 [[proof]]
 language = "javascript"
 items = ["rust:secret::SecretResolver::resolve"]
-symbol = "Providers.secrets"
-manual = "javascript-api/Providers.html#secrets"
+symbol = "AdaptorOptions.secrets"
+manual = "typescript-api/interfaces/AdaptorOptions.html#secrets"
 example = "bindings/js/examples/secret/write_secret.mjs"
 test = "bindings/tests/test_write_secret.py"
 
 [[proof]]
 language = "typescript"
 items = ["rust:secret::SecretResolver::resolve"]
-symbol = "Providers.secrets"
-manual = "typescript-api/classes/Providers.html#secrets"
+symbol = "AdaptorOptions.secrets"
+manual = "typescript-api/interfaces/AdaptorOptions.html#secrets"
 example = "bindings/js/examples/secret/write_secret.mts"
 test = "bindings/tests/test_write_secret.py"
 
@@ -3949,7 +3956,7 @@ test = "bindings/tests/test_driver.py"
 language = "javascript"
 items = ["rust:transport::HttpExchange::exchange"]
 symbol = "new Exchange"
-manual = "javascript-api/Exchange.html#Exchange"
+manual = "typescript-api/classes/Exchange.html#constructor"
 example = "bindings/js/examples/transport/driver.mjs"
 test = "bindings/tests/test_driver.py"
 
@@ -4157,7 +4164,7 @@ test = "bindings/tests/test_secrets.py"
 language = "javascript"
 items = ["rust:secret::SecretAgent::get"]
 symbol = "SecretAgent.get"
-manual = "javascript-api/SecretAgent.html#get"
+manual = "typescript-api/classes/SecretAgent.html#get"
 example = "bindings/js/examples/secret/secrets.mjs"
 test = "bindings/tests/test_secrets.py"
 
@@ -4165,7 +4172,7 @@ test = "bindings/tests/test_secrets.py"
 language = "javascript"
 items = ["rust:secret::SecretAgent::check"]
 symbol = "SecretAgent.check"
-manual = "javascript-api/SecretAgent.html#check"
+manual = "typescript-api/classes/SecretAgent.html#check"
 example = "bindings/js/examples/secret/secrets.mjs"
 test = "bindings/tests/test_secrets.py"
 
@@ -4173,7 +4180,7 @@ test = "bindings/tests/test_secrets.py"
 language = "javascript"
 items = ["operation:secret_map"]
 symbol = "SecretMap.parse"
-manual = "javascript-api/SecretMap.html#.parse"
+manual = "typescript-api/classes/SecretMap.html#parse"
 example = "bindings/js/examples/secret/secrets.mjs"
 test = "bindings/tests/test_secrets.py"
 
@@ -4181,7 +4188,7 @@ test = "bindings/tests/test_secrets.py"
 language = "javascript"
 items = ["rust:secret::SecretMap::lookup", "operation:secret_lookup"]
 symbol = "SecretMap.lookup"
-manual = "javascript-api/SecretMap.html#lookup"
+manual = "typescript-api/classes/SecretMap.html#lookup"
 example = "bindings/js/examples/secret/secrets.mjs"
 test = "bindings/tests/test_secrets.py"
 
@@ -4189,7 +4196,7 @@ test = "bindings/tests/test_secrets.py"
 language = "javascript"
 items = ["rust:estate::Plan::secrets", "operation:estate_secrets"]
 symbol = "estateSecrets"
-manual = "javascript-api/global.html#estateSecrets"
+manual = "typescript-api/functions/estateSecrets.html"
 example = "bindings/js/examples/secret/secrets.mjs"
 test = "bindings/tests/test_secrets.py"
 
@@ -4397,7 +4404,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 language = "javascript"
 items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}/members"]
 symbol = "Device.load"
-manual = "javascript-api/Device.html#load"
+manual = "typescript-api/classes/Device.html#load"
 example = "bindings/js/examples/adaptor/pool_members.mjs"
 test = "bindings/tests/test_rest_pool_members.py"
 
@@ -4477,7 +4484,7 @@ test = "bindings/tests/test_rest_pool_members.py"
 language = "javascript"
 items = ["rest:GET /mgmt/tm/ltm/pool/{resource-id}"]
 symbol = "Device.load"
-manual = "javascript-api/Device.html#load"
+manual = "typescript-api/classes/Device.html#load"
 example = "bindings/js/examples/adaptor/pool_members.mjs"
 test = "bindings/tests/test_rest_pool_members.py"
 
@@ -4557,7 +4564,7 @@ test = "bindings/tests/test_rest_monitor_timing.py"
 language = "javascript"
 items = ["rest:GET /mgmt/tm/ltm/monitor/tcp/{resource-id}"]
 symbol = "Device.load"
-manual = "javascript-api/Device.html#load"
+manual = "typescript-api/classes/Device.html#load"
 example = "bindings/js/examples/adaptor/monitor_timing.mjs"
 test = "bindings/tests/test_rest_monitor_timing.py"
 
@@ -4645,7 +4652,7 @@ test = "bindings/tests/test_rest_manual.py"
 language = "javascript"
 items = ["rust:driver::rest::routes::InspectMethod::Head"]
 symbol = "Route.head"
-manual = "javascript-api/Route.html#head"
+manual = "typescript-api/classes/Route.html#head"
 example = "bindings/js/examples/driver/inspect_rest.mjs"
 test = "bindings/tests/test_rest_manual.py"
 
@@ -5101,7 +5108,7 @@ language = "javascript"
 group = "tmsh_read_call"
 items = ["operation:tmsh_read"]
 symbol = "TmshDriver.read"
-manual = "javascript-api/TmshDriver.html#read"
+manual = "typescript-api/classes/TmshDriver.html#read"
 example = "bindings/js/examples/driver/tmsh_change.mjs"
 test = "bindings/js/test/driver/tmsh-change.fixture.mjs"
 
@@ -5109,7 +5116,7 @@ test = "bindings/js/test/driver/tmsh-change.fixture.mjs"
 language = "javascript"
 group = "tmsh_query_parts"
 symbol = "TmshQuery"
-manual = "javascript-api/global.html#TmshQuery"
+manual = "typescript-api/interfaces/TmshQuery.html"
 example = "bindings/js/examples/driver/tmsh_change.mjs"
 test = "bindings/js/test/driver/tmsh-change.fixture.mjs"
 
@@ -5117,7 +5124,7 @@ test = "bindings/js/test/driver/tmsh-change.fixture.mjs"
 language = "javascript"
 group = "tmsh_output_parts"
 symbol = "TmshOutput"
-manual = "javascript-api/global.html#TmshOutput"
+manual = "typescript-api/interfaces/TmshOutput.html"
 example = "bindings/js/examples/driver/tmsh_change.mjs"
 test = "bindings/js/test/driver/tmsh-change.fixture.mjs"
 
@@ -5125,7 +5132,7 @@ test = "bindings/js/test/driver/tmsh-change.fixture.mjs"
 language = "javascript"
 group = "tmsh_command_parts"
 symbol = "TmshCommand"
-manual = "javascript-api/global.html#TmshCommand"
+manual = "typescript-api/types/TmshCommand.html"
 example = "bindings/js/examples/driver/tmsh_change.mjs"
 test = "bindings/js/test/driver/tmsh-change.fixture.mjs"
 
@@ -5133,7 +5140,7 @@ test = "bindings/js/test/driver/tmsh-change.fixture.mjs"
 language = "javascript"
 group = "tmsh_writer_parts"
 symbol = "TmshDriver.writer"
-manual = "javascript-api/TmshDriver.html#writer"
+manual = "typescript-api/classes/TmshDriver.html#writer"
 example = "bindings/js/examples/driver/tmsh_change.mjs"
 test = "bindings/js/test/driver/tmsh-change.fixture.mjs"
 
@@ -5142,7 +5149,7 @@ language = "javascript"
 group = "tmsh_run_call"
 items = ["operation:tmsh_change"]
 symbol = "TmshWriter.run"
-manual = "javascript-api/TmshWriter.html#run"
+manual = "typescript-api/classes/TmshWriter.html#run"
 example = "bindings/js/examples/driver/tmsh_change.mjs"
 test = "bindings/js/test/driver/tmsh-change.fixture.mjs"
 
@@ -5150,7 +5157,7 @@ test = "bindings/js/test/driver/tmsh-change.fixture.mjs"
 language = "javascript"
 group = "tmsh_transaction_call"
 symbol = "TmshWriter.transaction"
-manual = "javascript-api/TmshWriter.html#transaction"
+manual = "typescript-api/classes/TmshWriter.html#transaction"
 example = "bindings/js/examples/driver/tmsh_change.mjs"
 test = "bindings/js/test/driver/tmsh-change.fixture.mjs"
 
@@ -5158,15 +5165,15 @@ test = "bindings/js/test/driver/tmsh-change.fixture.mjs"
 language = "javascript"
 group = "tmsh_merge_call"
 symbol = "TmshWriter.merge"
-manual = "javascript-api/TmshWriter.html#merge"
+manual = "typescript-api/classes/TmshWriter.html#merge"
 example = "bindings/js/examples/driver/tmsh_change.mjs"
 test = "bindings/js/test/driver/tmsh-change.fixture.mjs"
 
 [[proof]]
 language = "javascript"
 group = "tmsh_delivery"
-symbol = "TmshError"
-manual = "javascript-api/TmshError.html"
+symbol = "BigipError.delivery"
+manual = "typescript-api/classes/BigipError.html#delivery"
 example = "bindings/js/examples/driver/tmsh_change.mjs"
 test = "bindings/js/test/driver/tmsh-change.fixture.mjs"
 
@@ -5239,8 +5246,8 @@ test = "bindings/js/test/driver/tmsh-change.fixture.mjs"
 [[proof]]
 language = "typescript"
 group = "tmsh_delivery"
-symbol = "TmshError"
-manual = "typescript-api/classes/TmshError.html"
+symbol = "BigipError.delivery"
+manual = "typescript-api/classes/BigipError.html#delivery"
 example = "bindings/js/examples/driver/tmsh_change.mts"
 test = "bindings/js/test/driver/tmsh-change.fixture.mjs"
 
@@ -5469,6 +5476,14 @@ test = "bindings/cpp/tests/driver/tmsh_test.cpp"
 [[unavailable]]
 language = "wasm"
 family = "Binding protocol"
+items = ["operation:rest_inventory"]
+reason = "Live projected inventory needs a native REST carrier. Browser archive loads remain available."
+manual = "wasm-api/index.html#driver-availability"
+test = "bindings/js/test/browser.test.mjs"
+
+[[unavailable]]
+language = "wasm"
+family = "Binding protocol"
 items = ["operation:tmsh_read", "operation:tmsh_change"]
 reason = "The browser package has no connection to a device."
 manual = "wasm-api/index.html#driver-availability"
@@ -5481,3 +5496,393 @@ items = ["rust:driver::tmsh::query::Query::run", "rust:driver::tmsh::query::Quer
 reason = "The browser package has no connection to a device."
 manual = "wasm-api/index.html#driver-availability"
 test = "bindings/wasm/test/secret/secrets.mjs"
+
+[[proof]]
+language = "javascript"
+items = ["operation:document_read"]
+symbol = "as3.parse"
+manual = "bindings/js/README.html#read-an-as3-fast-or-do-document"
+example = "bindings/js/examples/document/as3.mjs"
+test = "bindings/js/test/document/document.test.mjs"
+
+[[proof]]
+language = "typescript"
+items = ["operation:document_read"]
+symbol = "as3.parse"
+manual = "bindings/js/typescript.html#types-of-a-document"
+example = "bindings/js/examples/document/as3.mts"
+test = "bindings/js/test/document/document.types.mts"
+
+# Phase 0 review of existing API source. A test or manual path is a source
+# pointer. Installed, connected and publication results need exact evidence.
+[parity_baseline]
+revision = "0829783d89e5d382c4e8285b3642aef0d55fc0f1fe817a20db58754482b1df85"
+
+[parity_owners]
+swift = "Swift binding maintainers"
+kotlin = "Kotlin binding maintainers"
+
+[[parity_contract]]
+id = "transport.https"
+layer = "Transport"
+rust = "rust:transport::Connection::https"
+scope = "Construct an iControl REST HTTPS connection with the account and trust settings."
+owner = "SDK transport integration"
+
+[parity_contract.bindings.swift]
+symbol = "Connection.https"
+source = "bindings/swift/Sources/BigipTransport/Connection.swift"
+
+[parity_contract.bindings.kotlin]
+symbol = "Connection.https"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/transport/Connection.kt"
+
+[[parity_contract]]
+id = "transport.tmsh-over-bash"
+layer = "Transport"
+rust = "rust:transport::Connection::tmsh_over_bash"
+rust_feature = "ssh"
+scope = "Select the explicit authenticated Bash route for native tmsh."
+owner = "SDK transport integration"
+
+[parity_contract.bindings.swift]
+symbol = "Connection.tmshOverBash"
+source = "bindings/swift/Sources/BigipTransport/Connection.swift"
+
+[parity_contract.bindings.java]
+symbol = "Connection.tmshOverBash"
+source = "bindings/java/src/io/github/bitwisecook/bigip/transport/Connection.java"
+
+[parity_contract.bindings.kotlin]
+symbol = "Connection.tmshOverBash"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/transport/Connection.kt"
+
+[[parity_contract]]
+id = "driver.ordered"
+layer = "Driver"
+rust = "rust:blocking::ListDriver::new"
+scope = "Retain an ordered set of drivers for one authority."
+owner = "SDK driver integration"
+
+[parity_contract.bindings.swift]
+symbol = "ListDriver.init"
+source = "bindings/swift/Sources/BigipDriver/Driver.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/AdaptorTests.swift"
+
+[parity_contract.bindings.kotlin]
+symbol = "Driver.ordered"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/driver/Drivers.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+
+[[parity_contract]]
+id = "adaptor.load"
+layer = "Adaptor"
+rust = "rust:blocking::Device::load"
+scope = "Load selected observations into a fresh view."
+owner = "SDK adaptor integration"
+
+[parity_contract.bindings.swift]
+symbol = "Device.load"
+source = "bindings/swift/Sources/BigipAdaptor/Device.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/AdaptorTests.swift"
+manual = "bindings/swift/docs/core-workflow.html#read-a-pool-member"
+
+[parity_contract.bindings.kotlin]
+symbol = "Device.load"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+manual = "bindings/kotlin/docs/core-workflow.html#read-a-pool-member"
+
+[[parity_contract]]
+id = "adaptor.load-kept"
+layer = "Adaptor"
+rust = "rust:blocking::Device::load_kept"
+scope = "Read with an explicit maximum age for kept configuration."
+owner = "SDK adaptor integration"
+
+[parity_contract.bindings.swift]
+symbol = "Device.loadKept"
+source = "bindings/swift/Sources/BigipAdaptor/Device.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/AdaptorTests.swift"
+
+[parity_contract.bindings.kotlin]
+symbol = "Device.loadKept"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+
+[[parity_contract]]
+id = "model.certificate-pair"
+layer = "Model"
+rust = "rust:tls::is_pair"
+scope = "Compare the public keys of a certificate and key in a saved view."
+owner = "SDK model integration"
+
+[parity_contract.bindings.swift]
+symbol = "Sys.FileSslCert.matches"
+source = "bindings/swift/Sources/BigipModel/Sys.swift"
+fixture = "bindings/swift/Examples/Consumer/Sources/CertificatePath/main.swift"
+manual = "bindings/swift/docs/getting-started.html#follow-the-listeners-tls-configuration"
+
+[parity_contract.bindings.kotlin]
+symbol = "FileSslCert.matches (Java model used by Kotlin)"
+source = "bindings/java/src/io/github/bitwisecook/bigip/model/sys/FileSslCert.java"
+fixture = "bindings/kotlin/examples/adaptor/BigipCertificatePath.kt"
+manual = "bindings/kotlin/docs/getting-started.html#follow-the-listeners-tls-configuration"
+
+[[parity_contract]]
+id = "execution.preview"
+layer = "Execution"
+rust = "rust:blocking::Transaction::preview"
+scope = "Read the proposal and blockers for a loaded single-device draft."
+owner = "SDK execution integration"
+
+[parity_contract.bindings.swift]
+symbol = "Transaction.preview"
+source = "bindings/swift/Sources/BigipAdaptor/Transaction.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/AdaptorTests.swift"
+manual = "bindings/swift/docs/core-workflow.html#load-and-review-a-change"
+
+[parity_contract.bindings.kotlin]
+symbol = "Transaction.preview"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Transaction.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+manual = "bindings/kotlin/docs/core-workflow.html#load-and-review-a-change"
+
+[[parity_contract]]
+id = "execution.recover-run"
+layer = "Execution"
+rust = "rust:blocking::Run::outcome"
+scope = "Wait for or recover the original admitted single-device run."
+owner = "SDK execution integration"
+
+[parity_contract.bindings.swift]
+symbol = "Run.outcome"
+source = "bindings/swift/Sources/BigipAdaptor/Run.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/AdaptorTests.swift"
+
+[parity_contract.bindings.kotlin]
+symbol = "Run.outcome"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Run.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+
+[[parity_contract]]
+id = "application.release"
+layer = "Application"
+rust = "rust:application::Release::plan"
+scope = "Plan release stages and traffic allocation from an application release document."
+owner = "SDK application integration"
+
+[parity_contract.bindings.swift]
+symbol = "ReleasePlan.init(document:)"
+source = "bindings/swift/Sources/BigipApplication/ReleasePlan.swift"
+fixture = "bindings/swift/Tests/BigipEstateTests/EstateTests.swift"
+manual = "swift-api/documentation/bigipapplication/releaseplan/index.html"
+
+[parity_contract.bindings.kotlin]
+symbol = "Application.plan"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/application/Application.kt"
+fixture = "bindings/kotlin/examples/application/BigipRollout.kt"
+manual = "bindings/kotlin/docs/application-and-estate.html#plan-a-release"
+
+[[parity_contract]]
+id = "estate.connected-preview"
+layer = "Estate"
+rust = "rust:estate::Plan::preview_readers"
+scope = "Read estate authorities through drivers and return the planned changes and read diagnostics."
+owner = "SDK estate integration"
+
+[parity_contract.bindings.swift]
+symbol = "Estate.preview(drivers:providers:)"
+source = "bindings/swift/Sources/BigipEstate/Estate.swift"
+fixture = "bindings/swift/Tests/BigipEstateTests/EstateTests.swift"
+manual = "swift-api/documentation/bigipestate/estate/index.html"
+
+[parity_contract.bindings.kotlin]
+symbol = "Estate.preview"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Estate.kt"
+fixture = "bindings/kotlin/examples/estate/BigipEstateReaders.kt"
+manual = "bindings/kotlin/docs/application-and-estate.html#preview-an-estate"
+
+[parity_contract.bindings.ruby]
+symbol = "BigIP::Estate.preview"
+source = "bindings/ruby/lib/bigip/estate/deployment.rb"
+fixture = "bindings/ruby/test/estate/connected_preview_test.rb"
+manual = "bindings/ruby/docs/getting-started.html#preview-an-estate-from-authority-readers"
+
+[[parity_contract]]
+id = "estate.durable-stage"
+layer = "Orchestrator"
+rust = "rust:blocking::EstateTransaction::prepare"
+scope = "Prepare a stage, record its decision or stop it, and recover the same stage from the journal."
+owner = "SDK estate integration"
+
+[parity_contract.bindings.cpp]
+symbol = "EstateTransaction::prepare"
+source = "bindings/cpp/bigip/estate.hpp"
+fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
+manual = "bindings/cpp/docs/index.html#coordinate-an-estate-stage"
+
+[parity_contract.bindings.go]
+symbol = "EstateStage.Prepare"
+source = "bindings/go/adaptor/native/estate_stage.go"
+fixture = "bindings/go/adaptor/native/workload_stage_test.go"
+manual = "bindings/go/docs/estate-deployment.html#bind-dns-serving-paths-to-an-estate"
+
+[parity_contract.bindings.swift]
+symbol = "EstateStage.prepare()"
+source = "bindings/swift/Sources/BigipEstate/CheckedEstate.swift"
+fixture = "bindings/swift/Tests/BigipEstateTests/CheckedEstateTests.swift"
+manual = "swift-api/documentation/bigipestate/checkedestate/index.html"
+
+[parity_contract.bindings.java]
+symbol = "CheckedEstate.Stage.prepare"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/CheckedEstate.java"
+fixture = "bindings/java/test/adaptor/EstateStageTest.java"
+manual = "bindings/java/docs/estate-stages.html#preview-and-prepare"
+
+[parity_contract.bindings.kotlin]
+symbol = "CheckedEstate.Stage.prepare"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/CheckedEstate.kt"
+fixture = "bindings/kotlin/test/adaptor/EstateStageTest.kt"
+manual = "bindings/kotlin/docs/estate-stages.html#preview-and-prepare"
+
+[[parity_contract]]
+id = "onboarding.preview"
+layer = "Onboarding"
+rust = "rust:blocking::Device::onboarding_preview"
+scope = "Preview a checked Declarative Onboarding request on a named device."
+owner = "SDK onboarding integration"
+
+[parity_contract.bindings.swift]
+symbol = "Device.onboardingPreview(_:)"
+source = "bindings/swift/Sources/BigipAdaptor/DeviceWorkloads.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/AdaptorTests.swift"
+manual = "swift-api/documentation/bigipadaptor/onboarding/index.html"
+
+[parity_contract.bindings.cpp]
+symbol = "Device::onboarding_preview"
+source = "bindings/cpp/bigip/control.hpp"
+fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
+manual = "bindings/cpp/docs/index.html#review-declarative-onboarding"
+
+[parity_contract.bindings.java]
+symbol = "Device.onboardingPreview"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/Device.java"
+fixture = "bindings/java/test/adaptor/OnboardingTest.java"
+manual = "bindings/java/docs/onboarding.html#read-the-device-and-review-the-scope"
+
+[parity_contract.bindings.kotlin]
+symbol = "Device.onboardingPreview"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.kt"
+fixture = "bindings/kotlin/test/adaptor/OnboardingTest.kt"
+manual = "bindings/kotlin/docs/onboarding.html#read-the-device-and-review-the-scope"
+
+[[parity_contract]]
+id = "engine.as3-workload"
+layer = "Workload engine"
+rust = "rust:blocking::Device::as3_workload"
+rust_feature = "document-types"
+scope = "Compile a named AS3 tenant into a checked workload transaction."
+owner = "SDK engine integration"
+
+[parity_contract.open]
+swift = "Expose preparation of an AS3 tenant workload transaction."
+kotlin = "Expose preparation of an AS3 tenant workload transaction."
+
+
+[[parity_contract]]
+id = "adaptor.projected-inventory"
+layer = "Adaptor"
+rust = "rust:managed::ManagedReads::inventory"
+scope = "Read one partition and kind from a pinned native REST source, with selected fields, bounded pagination and per-object generation."
+owner = "SDK observation integration"
+
+[parity_contract.open]
+wasm = "Native host required for the live REST carrier. Browser archive observation is covered separately."
+
+[parity_contract.bindings.rust]
+symbol = "ManagedReads::inventory"
+source = "crates/adaptor/src/codec/rest/managed_inventory.rs"
+fixture = "bindings/protocol/src/adaptor/operations.rs"
+
+[parity_contract.bindings.c]
+symbol = "bigip_driver_inventory_rest"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/transport/driver_test.c"
+
+[parity_contract.bindings.cpp]
+symbol = "Driver::inventory"
+source = "bindings/cpp/bigip/driver.hpp"
+fixture = "bindings/cpp/tests/transport/driver_test.cpp"
+
+[parity_contract.bindings.go]
+symbol = "RestDriver.Inventory"
+source = "bindings/go/adaptor/native/inventory.go"
+fixture = "bindings/go/adaptor/native/raw_test.go"
+
+[parity_contract.bindings.swift]
+symbol = "RestDriver.inventory(_:providers:)"
+source = "bindings/swift/Sources/BigipAdaptor/RestInventory.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/RestInventoryTests.swift"
+
+[parity_contract.bindings.java]
+symbol = "RestDriver.inventory"
+source = "bindings/java/src/io/github/bitwisecook/bigip/driver/RestDriver.java"
+fixture = "bindings/java/test/transport/DriverTest.java"
+
+[parity_contract.bindings.kotlin]
+symbol = "RestDriver.inventory"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/driver/Drivers.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+
+[parity_contract.bindings.python]
+symbol = "rest.inventory"
+source = "bindings/python/python/bigip_control/driver/rest.py"
+fixture = "bindings/python/tests/driver/test_rest.py"
+
+[parity_contract.bindings.javascript]
+symbol = "RestDriver.inventory"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/transport/driver.test.mjs"
+
+[parity_contract.bindings.typescript]
+symbol = "RestDriver.inventory"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/transport/driver.test.mjs"
+
+[parity_contract.bindings.ruby]
+symbol = "RestDriver#inventory"
+source = "bindings/ruby/lib/bigip/driver/drivers.rb"
+fixture = "bindings/ruby/test/transport/driver_test.rb"
+
+[parity_contract.bindings.tcl]
+symbol = "RestDriver inventory"
+source = "bindings/tcl/driver/rest.tcl"
+fixture = "bindings/tcl/tests/driver/test-raw.tcl"
+
+[[parity_contract]]
+id = "adaptor.rrd-history"
+layer = "Adaptor"
+rust = "rust:stats::rest::RestSamples::rrd_history"
+scope = "Read a bounded window from a fixed RRD dataset, verify the physical member and build, and preserve the observed cadence and unknown values."
+owner = "SDK observation integration"
+
+[parity_contract.open]
+c = "Expose the dataset, window, member and owned history rows through the C ABI."
+cpp = "Wrap the native history sample and row ownership."
+go = "Expose history with a context-aware wait and typed timestamped rows."
+java = "Expose typed history and cancellation through JNI."
+kotlin = "Expose typed history through the native JNI binding."
+swift = "Expose native history and a cancellable read."
+python = "Expose native history with typed rows and a UTC read time."
+javascript = "Expose native history through Node-API."
+typescript = "Declare and test native history, observed cadence and unknown values."
+ruby = "Expose typed native history and its member attribution."
+tcl = "Expose bounded device history through the native Tcl package."
+wasm = "Qualify history through an explicit trusted carrier and keep browser portability separate from the appliance shell."
+
+[parity_contract.bindings.rust]
+symbol = "RestSamples::rrd_history"
+source = "crates/adaptor/src/stats/rest.rs"
+fixture = "crates/adaptor/src/stats/rest/tests.rs"
+manual = "docs/design/api/adaptor.html#read-rrd-history"

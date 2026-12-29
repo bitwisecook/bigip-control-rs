@@ -35,6 +35,7 @@ name = "enforcement-mode"
 form = "text"
 rest = "enforcementMode"
 keywords = ["blocking", "transparent"]
+closed = true
 display = "Enforcement mode"
 
 [[kind.field]]
@@ -109,6 +110,7 @@ name = "path-parameter-handling"
 form = "text"
 rest = "general/pathParameterHandling"
 keywords = ["as-parameters", "as-url", "ignore"]
+closed = true
 display = "Handling of path parameters"
 
 [[kind.field]]
@@ -159,6 +161,7 @@ name = "database-protection-user-source"
 form = "text"
 rest = "database-protection/userSource"
 keywords = ["apm", "login-pages"]
+closed = true
 display = "Source of the user for database protection"
 
 [[kind.field]]
@@ -178,6 +181,129 @@ name = "learning-mode"
 form = "text"
 rest = "policy-builder/learningMode"
 display = "Learning mode"
+
+# The next two are lists in the service. The model has one item on each line.
+[[kind.field]]
+name = "allowed-response-codes"
+form = "text"
+rest = "general/allowedResponseCodes"
+display = "Allowed response status codes"
+summary = "One code on each line. The order has no meaning."
+
+[[kind.field]]
+name = "custom-xff-headers"
+form = "text"
+rest = "general/customXffHeaders"
+display = "Custom XFF headers"
+summary = "One header on each line. The order has no meaning."
+
+# While the first of these is off, the device does not give the other two.
+[[kind.field]]
+name = "use-dynamic-session-id-in-url"
+form = "flag"
+rest = "general/useDynamicSessionIdInUrl"
+display = "Dynamic session ID in the URL"
+
+[[kind.field]]
+name = "dynamic-session-id-in-url"
+form = "text"
+rest = "general/dynamicSessionIdInUrl"
+display = "Regular expression of a dynamic session ID"
+summary = "BIG-IP keeps it only while use-dynamic-session-id-in-url is true."
+
+[[kind.field]]
+name = "dynamic-session-id-description"
+form = "text"
+rest = "general/dynamicSessionIdDescription"
+display = "Description of the dynamic session ID"
+summary = "BIG-IP keeps it only while use-dynamic-session-id-in-url is true."
+
+# With another frequency than `scheduled`, 21.1.0.4 gives only the frequency. It
+# answers 200 to a change of a day or a time then, and drops it. It also forgets
+# the days and the times (LAB-91).
+[[kind.field]]
+name = "auto-apply-frequency"
+form = "text"
+rest = "policy-builder/autoApply/frequency"
+keywords = ["real-time", "scheduled", "never"]
+display = "Automatic apply: frequency"
+
+[[kind.field]]
+name = "auto-apply-on-all-days"
+form = "flag"
+rest = "policy-builder/autoApply/applyOnAllDays"
+display = "Automatic apply: on all days"
+summary = "BIG-IP keeps it only while auto-apply-frequency is scheduled."
+
+[[kind.field]]
+name = "auto-apply-on-mondays"
+form = "flag"
+rest = "policy-builder/autoApply/applyOnMondays"
+display = "Automatic apply: on Mondays"
+summary = "BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."
+
+[[kind.field]]
+name = "auto-apply-on-tuesdays"
+form = "flag"
+rest = "policy-builder/autoApply/applyOnTuesdays"
+display = "Automatic apply: on Tuesdays"
+summary = "BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."
+
+[[kind.field]]
+name = "auto-apply-on-wednesdays"
+form = "flag"
+rest = "policy-builder/autoApply/applyOnWednesdays"
+display = "Automatic apply: on Wednesdays"
+summary = "BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."
+
+[[kind.field]]
+name = "auto-apply-on-thursdays"
+form = "flag"
+rest = "policy-builder/autoApply/applyOnThursdays"
+display = "Automatic apply: on Thursdays"
+summary = "BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."
+
+[[kind.field]]
+name = "auto-apply-on-fridays"
+form = "flag"
+rest = "policy-builder/autoApply/applyOnFridays"
+display = "Automatic apply: on Fridays"
+summary = "BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."
+
+[[kind.field]]
+name = "auto-apply-on-saturdays"
+form = "flag"
+rest = "policy-builder/autoApply/applyOnSaturdays"
+display = "Automatic apply: on Saturdays"
+summary = "BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."
+
+[[kind.field]]
+name = "auto-apply-on-sundays"
+form = "flag"
+rest = "policy-builder/autoApply/applyOnSundays"
+display = "Automatic apply: on Sundays"
+summary = "BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-on-all-days is false."
+
+[[kind.field]]
+name = "auto-apply-at-all-times"
+form = "flag"
+rest = "policy-builder/autoApply/applyAtAllTimes"
+display = "Automatic apply: at all times"
+summary = "BIG-IP keeps it only while auto-apply-frequency is scheduled."
+
+[[kind.field]]
+name = "auto-apply-start-time"
+form = "text"
+rest = "policy-builder/autoApply/startTime"
+display = "Automatic apply: start time, as HH:MM"
+summary = "BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false."
+
+[[kind.field]]
+name = "auto-apply-end-time"
+form = "text"
+rest = "policy-builder/autoApply/endTime"
+display = "Automatic apply: end time, as HH:MM"
+summary = "BIG-IP keeps it only while auto-apply-frequency is scheduled and auto-apply-at-all-times is false."
 
 [[kind.field]]
 name = "minimum-accuracy-for-auto-added-signatures"
@@ -241,6 +367,7 @@ name = "data-guard-enforcement-mode"
 form = "text"
 rest = "data-guard/enforcementMode"
 keywords = ["ignore-urls-in-list", "enforce-urls-in-list"]
+closed = true
 display = "Data guard: URLs that it applies to"
 
 [[kind.field]]
@@ -254,6 +381,41 @@ name = "data-guard-last-ssn-digits-to-expose"
 form = "integer"
 rest = "data-guard/lastSsnDigitsToExpose"
 display = "Data guard: last digits of a social security number to show"
+
+[[kind.field]]
+name = "data-guard-enforcement-urls"
+form = "text"
+rest = "data-guard/enforcementUrls"
+display = "Data guard: URLs of the list"
+summary = "One URL on each line. data-guard-enforcement-mode tells what the list does."
+
+[[kind.field]]
+name = "data-guard-custom-pattern-list"
+form = "text"
+rest = "data-guard/customPatternsList"
+display = "Data guard: custom patterns to protect"
+summary = "One regular expression on each line. BIG-IP keeps it only while data-guard-custom-patterns is true."
+
+[[kind.field]]
+name = "data-guard-first-custom-characters-to-expose"
+form = "integer"
+rest = "data-guard/firstCustomCharactersToExpose"
+display = "Data guard: first characters of a custom pattern to show"
+summary = "BIG-IP keeps it only while data-guard-custom-patterns is true."
+
+[[kind.field]]
+name = "data-guard-last-custom-characters-to-expose"
+form = "integer"
+rest = "data-guard/lastCustomCharactersToExpose"
+display = "Data guard: last characters of a custom pattern to show"
+summary = "BIG-IP keeps it only while data-guard-custom-patterns is true."
+
+[[kind.field]]
+name = "data-guard-exception-pattern-list"
+form = "text"
+rest = "data-guard/exceptionPatternsList"
+display = "Data guard: patterns that it does not protect"
+summary = "One regular expression on each line. BIG-IP keeps it only while data-guard-exception-patterns is true."
 
 # While CSRF protection is off, 21.1.0.4 gives only `enabled`. A switch to on
 # gives the expiration `disabled` (LAB-95).
@@ -275,6 +437,82 @@ name = "csrf-ssl-only"
 form = "flag"
 rest = "csrf-protection/sslOnly"
 display = "CSRF protection for HTTPS only"
+
+# LAB-91 did not read this resource. The names come from the public schema of the
+# declarative policy.
+[[kind.field]]
+name = "login-enforcement-authenticated-urls"
+form = "text"
+rest = "login-enforcement/authenticatedUrls"
+display = "Login enforcement: URLs that need a login"
+summary = "One URL on each line."
+
+[[kind.field]]
+name = "login-enforcement-expiration-time"
+form = "integer"
+rest = "login-enforcement/expirationTimePeriod"
+keywords = ["disabled"]
+display = "Login enforcement: expiration time, in seconds"
+
+[[kind.field]]
+name = "data-guard-file-content-formats"
+form = "text"
+rest = "data-guard/fileContentDetectionFormatReferences"
+display = "Data Guard: file formats"
+summary = "The name of one format on each line. The order has no meaning."
+
+[[kind.field]]
+name = "logout-urls"
+form = "text"
+rest = "login-enforcement/logoutUrls"
+display = "Logout pages"
+summary = "One page on each line: the URL, then the text that the request has and the text that it does not have, or -, such as https:/logout bye -. A space in a text is %20. The order has no meaning."
+
+[[kind.field]]
+name = "ip-intelligence"
+form = "flag"
+default = "false"
+rest = "ip-intelligence/enabled"
+display = "IP address intelligence"
+
+[[kind.field]]
+name = "ip-intelligence-categories"
+form = "text"
+rest = "ip-intelligence/ipIntelligenceCategories"
+display = "IP address intelligence: categories"
+summary = "One category on each line: its name, then alarm and block as true or false. A space in a name is %20. BIG-IP keeps a category that has no line. The order has no meaning."
+
+[[kind.field]]
+name = "redirection-protection"
+form = "flag"
+default = "false"
+rest = "redirection-protection/redirectionProtectionEnabled"
+display = "Redirection protection"
+
+[[kind.field]]
+name = "deception-by-attack-type"
+form = "flag"
+rest = "deception-settings/enableResponsePageByAttackType"
+display = "Deception response pages by attack type"
+
+[[kind.field]]
+name = "deception-custom-responses"
+form = "flag"
+rest = "deception-settings/enableCustomResponses"
+display = "Custom deception response pages"
+
+[[kind.field]]
+name = "deception-server-technology"
+form = "text"
+rest = "deception-settings/serverTechnologyReference"
+display = "Server technology of the deception response pages"
+
+[[kind.field]]
+name = "deception-status-codes"
+form = "text"
+rest = "deception-settings/responseStatusCodes"
+display = "Status codes of the deception response pages"
+summary = "One code on each line. The order has no meaning."
 
 [[kind.field]]
 name = "urls"
@@ -340,6 +578,153 @@ rest = "hostName"
 to = ["asm/policy/host-name"]
 display = "Host names"
 
+[[kind.field]]
+name = "disallowed-geolocations"
+form = "parts"
+# The reply names the collection `disallowedGeolocationReference`.
+rest = "disallowedGeolocation"
+to = ["asm/policy/disallowed-geolocation"]
+display = "Disallowed geolocations"
+summary = "Each country that is not here is allowed."
+
+[[kind.field]]
+name = "server-technologies"
+form = "parts"
+# The reply names the collection `serverTechnologyReference`.
+rest = "serverTechnology"
+to = ["asm/policy/server-technology"]
+display = "Server technologies"
+
+[[kind.field]]
+name = "xml-profiles"
+form = "parts"
+# The reply names the collection `xmlProfileReference`.
+rest = "xmlProfile"
+to = ["asm/policy/xml-profile"]
+display = "XML profiles"
+
+[[kind.field]]
+name = "websocket-urls"
+form = "parts"
+# The reply names the collection `websocketUrlReference`.
+rest = "websocketUrl"
+to = ["asm/policy/websocket-url"]
+display = "WebSocket URLs"
+
+[[kind.field]]
+name = "login-pages"
+form = "parts"
+# The reply names the collection `loginPageReference`.
+rest = "loginPage"
+to = ["asm/policy/login-page"]
+display = "Login pages"
+
+[[kind.field]]
+name = "brute-force-protections"
+form = "parts"
+# The reply names the collection `bruteForceAttackPreventionReference`.
+rest = "bruteForceAttackPrevention"
+to = ["asm/policy/brute-force"]
+display = "Brute force protection"
+
+[[kind.field]]
+name = "navigation-parameters"
+form = "parts"
+rest = "navigationParameter"
+to = ["asm/policy/navigation-parameter"]
+display = "Navigation parameters"
+
+[[kind.field]]
+name = "flows"
+form = "parts"
+rest = "flow"
+to = ["asm/policy/flow"]
+display = "Flows"
+
+[[kind.field]]
+name = "url-parameters"
+form = "parts"
+rest = "urlParameter"
+to = ["asm/policy/url-parameter"]
+display = "Parameters of a URL"
+
+[[kind.field]]
+name = "flow-parameters"
+form = "parts"
+rest = "flowParameter"
+to = ["asm/policy/flow-parameter"]
+display = "Parameters of a flow"
+
+[[kind.field]]
+name = "access-profiles"
+form = "parts"
+rest = "accessProfile"
+to = ["asm/policy/access-profile"]
+display = "Access profiles"
+
+[[kind.field]]
+name = "ip-exceptions"
+form = "parts"
+rest = "whitelistIp"
+to = ["asm/policy/ip-exception"]
+display = "IP address exceptions"
+
+[[kind.field]]
+name = "redirection-domains"
+form = "parts"
+rest = "redirectionProtectionDomain"
+to = ["asm/policy/redirection-domain"]
+display = "Redirection domains"
+
+[[kind.field]]
+name = "csrf-urls"
+form = "parts"
+rest = "csrfUrl"
+to = ["asm/policy/csrf-url"]
+display = "CSRF URLs"
+
+[[kind.field]]
+name = "ssrf-hosts"
+form = "parts"
+rest = "ssrfHost"
+to = ["asm/policy/ssrf-host"]
+display = "SSRF hosts"
+
+[[kind.field]]
+name = "webhooks"
+form = "parts"
+rest = "webhook"
+to = ["asm/policy/webhook"]
+display = "Webhooks"
+
+[[kind.field]]
+name = "response-pages"
+form = "parts"
+rest = "responsePage"
+to = ["asm/policy/response-page"]
+display = "Response pages"
+
+[[kind.field]]
+name = "deception-response-pages"
+form = "parts"
+rest = "deceptionResponsePage"
+to = ["asm/policy/deception-response-page"]
+display = "Deception response pages"
+
+[[kind.field]]
+name = "microservices"
+form = "parts"
+rest = "microservice"
+to = ["asm/policy/microservice"]
+display = "Microservices"
+
+[[kind.field]]
+name = "sections"
+form = "parts"
+rest = "section"
+to = ["asm/policy/section"]
+display = "Inheritance of the sections"
+
 [[kind]]
 id = "asm/policy/url"
 display = "URL"
@@ -353,6 +738,7 @@ aliases = "asm/policies/urls"
 name = "protocol"
 form = "text"
 keywords = ["http", "https"]
+closed = true
 replace-only = true
 display = "Protocol"
 
@@ -367,6 +753,7 @@ name = "type"
 form = "text"
 default = "explicit"
 keywords = ["explicit", "wildcard"]
+closed = true
 replace-only = true
 display = "Type"
 
@@ -410,6 +797,201 @@ default = "false"
 rest = "clickjackingProtection"
 display = "Clickjacking protection"
 
+[[kind.field]]
+name = "disallow-file-upload-of-executables"
+form = "flag"
+rest = "disallowFileUploadOfExecutables"
+display = "Refuse an upload of an executable file"
+
+[[kind.field]]
+name = "mandatory-body"
+form = "flag"
+rest = "mandatoryBody"
+display = "Body is mandatory"
+
+[[kind.field]]
+name = "override-methods"
+form = "flag"
+rest = "methodsOverrideOnUrlCheck"
+display = "Override the methods of the policy"
+
+[[kind.field]]
+name = "wildcard-includes-slash"
+form = "flag"
+rest = "wildcardIncludesSlash"
+display = "Wildcard matches a slash"
+summary = "Only a wildcard has it."
+
+[[kind.field]]
+name = "cors-enforcement-mode"
+form = "text"
+rest = "html5CrossOriginRequestsEnforcement/enforcementMode"
+keywords = ["disabled", "remove-all-headers", "replace-headers", "enforce"]
+display = "HTML5 cross-domain requests: enforcement"
+
+[[kind.field]]
+name = "rendering-in-frames"
+form = "text"
+rest = "allowRenderingInFrames"
+keywords = ["never", "only-same", "only-from"]
+display = "Allow rendering in frames"
+
+[[kind.field]]
+name = "rendering-in-frames-only-from"
+form = "text"
+rest = "allowRenderingInFramesOnlyFrom"
+display = "Allow rendering in frames of this URL"
+
+[[kind.field]]
+name = "method-overrides"
+form = "text"
+rest = "methodOverrides"
+display = "Overridden methods"
+summary = "One method on each line, with true to allow it, such as DELETE false. The order has no meaning."
+
+[[kind.field]]
+name = "metachars-check"
+form = "flag"
+rest = "metacharsOnUrlCheck"
+display = "Check characters on this URL"
+summary = "Only a wildcard has it."
+
+[[kind.field]]
+name = "metachar-overrides"
+form = "text"
+rest = "metacharOverrides"
+display = "Overridden characters"
+summary = "One character on each line, with true to allow it, such as 0x3c true. The order has no meaning."
+
+[[kind.field]]
+name = "content-profiles"
+form = "text"
+rest = "urlContentProfiles"
+display = "Header-based content profiles"
+summary = "One profile on each line: the header, its value, the type, the name of the profile or -, and the decoding of Base64. A space in a value is %20. The last line is the default, such as * * form-data - disabled."
+
+[[kind.field]]
+name = "positional-parameters"
+form = "text"
+rest = "positionalParameters"
+display = "Positional parameters"
+summary = "One parameter on each line: the number of the segment of the URL, and the name. Only a wildcard has it. The order has no meaning."
+
+[[kind.field]]
+name = "flows-to-this-url-check"
+form = "flag"
+rest = "flowsToThisUrlCheck"
+display = "Check flows to this URL"
+summary = "Only an explicit URL has it."
+
+[[kind.field]]
+name = "is-entry-point"
+form = "flag"
+rest = "isEntryPoint"
+display = "Entry point"
+
+[[kind.field]]
+name = "is-referrer"
+form = "flag"
+rest = "urlIsReferrer"
+display = "URL is a referrer"
+
+[[kind.field]]
+name = "can-change-domain-cookie"
+form = "flag"
+rest = "canChangeDomainCookie"
+display = "URL can change the domain cookie"
+
+[[kind.field]]
+name = "dynamic-flows"
+form = "text"
+rest = "dynamicFlows"
+display = "Dynamic flows"
+summary = "One flow on each line: the prefix, the regular expression and the suffix. A space in a value is %20, and a quote is %22. The order has no meaning."
+
+[[kind.field]]
+name = "access-profile"
+form = "text"
+rest = "accessProfileReference"
+display = "Access profile"
+
+[[kind.field]]
+name = "cors-allow-origins-mode"
+form = "text"
+rest = "html5CrossOriginRequestsEnforcement/allowOriginsEnforcementMode"
+keywords = ["unmodified", "replace-with"]
+display = "HTML5 cross-domain requests: change of the allowed origins"
+
+[[kind.field]]
+name = "cors-allowed-origins"
+form = "text"
+rest = "html5CrossOriginRequestsEnforcement/crossDomainAllowedOrigin"
+display = "HTML5 cross-domain requests: allowed origins"
+summary = "One origin on each line: the protocol, the name, the port and true for its subdomains, such as https one.example 8443 true. The order has no meaning."
+
+[[kind.field]]
+name = "cors-check-allowed-methods"
+form = "flag"
+rest = "html5CrossOriginRequestsEnforcement/checkAllowedMethods"
+display = "HTML5 cross-domain requests: replace the allowed methods"
+
+[[kind.field]]
+name = "cors-allowed-methods"
+form = "text"
+rest = "html5CrossOriginRequestsEnforcement/crossDomainAllowedMethod"
+display = "HTML5 cross-domain requests: allowed methods"
+summary = "One method on each line. The order has no meaning."
+
+[[kind.field]]
+name = "cors-check-allowed-headers"
+form = "flag"
+rest = "html5CrossOriginRequestsEnforcement/checkAllowedHeaders"
+display = "HTML5 cross-domain requests: replace the allowed headers"
+
+[[kind.field]]
+name = "cors-allowed-headers"
+form = "text"
+rest = "html5CrossOriginRequestsEnforcement/crossDomainAllowedHeader"
+display = "HTML5 cross-domain requests: allowed headers"
+summary = "One header on each line. The order has no meaning."
+
+[[kind.field]]
+name = "cors-check-exposed-headers"
+form = "flag"
+rest = "html5CrossOriginRequestsEnforcement/checkExposedHeaders"
+display = "HTML5 cross-domain requests: replace the exposed headers"
+
+[[kind.field]]
+name = "cors-exposed-headers"
+form = "text"
+rest = "html5CrossOriginRequestsEnforcement/crossDomainExposedHeader"
+display = "HTML5 cross-domain requests: exposed headers"
+summary = "One header on each line. The order has no meaning."
+
+[[kind.field]]
+name = "cors-check-credentials"
+form = "flag"
+rest = "html5CrossOriginRequestsEnforcement/checkCredentials"
+display = "HTML5 cross-domain requests: replace the credentials"
+
+[[kind.field]]
+name = "cors-allow-credentials"
+form = "flag"
+rest = "html5CrossOriginRequestsEnforcement/allowCredentials"
+display = "HTML5 cross-domain requests: allow credentials"
+
+[[kind.field]]
+name = "cors-check-maximum-age"
+form = "flag"
+rest = "html5CrossOriginRequestsEnforcement/checkMaximumAge"
+display = "HTML5 cross-domain requests: replace the maximum age"
+
+[[kind.field]]
+name = "cors-maximum-age"
+form = "integer"
+rest = "html5CrossOriginRequestsEnforcement/maximumAge"
+display = "HTML5 cross-domain requests: maximum age, in seconds"
+
 [[kind]]
 id = "asm/policy/parameter"
 display = "Parameter"
@@ -430,8 +1012,16 @@ name = "type"
 form = "text"
 default = "explicit"
 keywords = ["explicit", "wildcard"]
+closed = true
 replace-only = true
 display = "Type"
+
+[[kind.field]]
+name = "mandatory"
+form = "flag"
+default = "false"
+display = "Mandatory"
+summary = "Only an explicit parameter has it."
 
 [[kind.field]]
 name = "level"
@@ -521,6 +1111,7 @@ name = "type"
 form = "text"
 default = "explicit"
 keywords = ["explicit", "wildcard"]
+closed = true
 replace-only = true
 display = "Type"
 
@@ -606,6 +1197,7 @@ name = "type"
 form = "text"
 default = "explicit"
 keywords = ["explicit", "wildcard"]
+closed = true
 replace-only = true
 display = "Type"
 
@@ -615,6 +1207,7 @@ form = "text"
 default = "allow"
 rest = "enforcementType"
 keywords = ["allow", "enforce"]
+closed = true
 display = "Enforcement type"
 
 [[kind.field]]
@@ -681,6 +1274,7 @@ name = "type"
 form = "text"
 default = "explicit"
 keywords = ["explicit", "wildcard"]
+closed = true
 replace-only = true
 display = "Type"
 
@@ -776,6 +1370,7 @@ form = "text"
 default = "GET"
 rest = "actAsMethod"
 keywords = ["GET", "POST"]
+closed = true
 display = "Act as method"
 
 [[kind]]
@@ -834,3 +1429,1573 @@ form = "flag"
 default = "false"
 rest = "includeSubdomains"
 display = "Include subdomains"
+
+# The key is a URL that the policy has already, as `protocol:name`.
+[[kind]]
+id = "asm/policy/login-page"
+display = "Login page"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/login-pages"
+tm = "tm:asm:policies:login-pages:login-pagestate"
+unique = ["url"]
+aliases = "asm/policies/login-pages"
+
+[[kind.field]]
+name = "url"
+form = "text"
+rest = "urlReference"
+replace-only = true
+display = "Login URL"
+summary = "The name of a URL of the policy, such as https:/login."
+
+[[kind.field]]
+name = "authentication-type"
+form = "text"
+rest = "authenticationType"
+keywords = ["none", "form", "http-basic", "http-digest", "ntlm", "ajax-or-json-request", "request-body"]
+display = "Authentication type"
+
+[[kind.field]]
+name = "username-parameter-name"
+form = "text"
+rest = "usernameParameterName"
+display = "Username parameter name"
+
+[[kind.field]]
+name = "password-parameter-name"
+form = "text"
+rest = "passwordParameterName"
+display = "Password parameter name"
+
+[[kind.field]]
+name = "username-regex"
+form = "text"
+rest = "usernameRegex"
+display = "Regular expression of the username"
+summary = "With one group. BIG-IP uses it only with the authentication type request-body."
+
+[[kind.field]]
+name = "password-regex"
+form = "text"
+rest = "passwordRegex"
+display = "Regular expression of the password"
+summary = "With one group. BIG-IP uses it only with the authentication type request-body."
+
+[[kind.field]]
+name = "response-contains"
+form = "text"
+rest = "accessValidation/responseContains"
+display = "Access validation: text that the response must have"
+
+[[kind.field]]
+name = "response-omits"
+form = "text"
+rest = "accessValidation/responseOmits"
+display = "Access validation: text that the response must not have"
+
+[[kind.field]]
+name = "response-http-status"
+form = "text"
+rest = "accessValidation/responseHttpStatus"
+display = "Access validation: status code that the response must have"
+
+[[kind.field]]
+name = "response-http-status-omits"
+form = "text"
+rest = "accessValidation/responseHttpStatusOmits"
+display = "Access validation: status codes that the response must not have"
+summary = "One code on each line."
+
+[[kind.field]]
+name = "header-contains"
+form = "text"
+rest = "accessValidation/headerContains"
+display = "Access validation: header that the response must have"
+
+[[kind.field]]
+name = "header-contains-match-condition"
+form = "text"
+rest = "accessValidation/headerContainsMatchCondition"
+keywords = ["exact", "regex"]
+display = "Access validation: match of the header that the response must have"
+
+[[kind.field]]
+name = "header-omits"
+form = "text"
+rest = "accessValidation/headerOmits"
+display = "Access validation: header that the response must not have"
+
+[[kind.field]]
+name = "header-omits-match-condition"
+form = "text"
+rest = "accessValidation/headerOmitsMatchCondition"
+keywords = ["exact", "regex"]
+display = "Access validation: match of the header that the response must not have"
+
+[[kind.field]]
+name = "cookie-contains"
+form = "text"
+rest = "accessValidation/cookieContains"
+display = "Access validation: domain cookie that the response must have"
+
+[[kind.field]]
+name = "parameter-contains"
+form = "text"
+rest = "accessValidation/parameterContains"
+display = "Access validation: parameter that the page must have"
+
+[[kind.field]]
+name = "is-referenced"
+form = "flag"
+rest = "isReferenced"
+device = true
+display = "In use"
+
+# The key is a URL of a login page, as `protocol:name`. The protection of all other
+# login pages has the name `default`. The service makes that one.
+[[kind]]
+id = "asm/policy/brute-force"
+display = "Brute force protection of a login page"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/brute-force-attack-preventions"
+tm = "tm:asm:policies:brute-force-attack-preventions:brute-force-attack-preventionstate"
+unique = ["url"]
+aliases = "asm/policies/brute-force-attack-preventions"
+
+[[kind.field]]
+name = "url"
+form = "text"
+rest = "urlReference"
+replace-only = true
+display = "Login page"
+summary = "The name of a URL of the policy, such as https:/login, or default."
+
+[[kind.field]]
+name = "for-all-login-pages"
+form = "flag"
+rest = "bruteForceProtectionForAllLoginPages"
+display = "Protect all login pages"
+summary = "Only the entry default has it."
+
+[[kind.field]]
+name = "same-user-enabled"
+form = "flag"
+rest = "loginAttemptsFromTheSameUser/enabled"
+display = "Username: on"
+
+[[kind.field]]
+name = "same-user-action"
+form = "text"
+rest = "loginAttemptsFromTheSameUser/action"
+keywords = ["alarm", "alarm-and-captcha", "alarm-and-client-side-integrity"]
+display = "Username: action"
+
+[[kind.field]]
+name = "same-user-threshold"
+form = "integer"
+rest = "loginAttemptsFromTheSameUser/threshold"
+display = "Username: threshold"
+
+[[kind.field]]
+name = "same-device-id-enabled"
+form = "flag"
+rest = "loginAttemptsFromTheSameDeviceId/enabled"
+display = "Device ID: on"
+
+[[kind.field]]
+name = "same-device-id-action"
+form = "text"
+rest = "loginAttemptsFromTheSameDeviceId/action"
+keywords = ["alarm", "alarm-and-blocking-page", "alarm-and-captcha", "alarm-and-client-side-integrity", "alarm-and-drop", "alarm-and-honeypot-page"]
+display = "Device ID: action"
+
+[[kind.field]]
+name = "same-device-id-threshold"
+form = "integer"
+rest = "loginAttemptsFromTheSameDeviceId/threshold"
+display = "Device ID: threshold"
+
+[[kind.field]]
+name = "same-ip-enabled"
+form = "flag"
+rest = "loginAttemptsFromTheSameIp/enabled"
+display = "IP address: on"
+
+[[kind.field]]
+name = "same-ip-action"
+form = "text"
+rest = "loginAttemptsFromTheSameIp/action"
+keywords = ["alarm", "alarm-and-blocking-page", "alarm-and-captcha", "alarm-and-client-side-integrity", "alarm-and-drop", "alarm-and-honeypot-page"]
+display = "IP address: action"
+
+[[kind.field]]
+name = "same-ip-threshold"
+form = "integer"
+rest = "loginAttemptsFromTheSameIp/threshold"
+display = "IP address: threshold"
+
+[[kind.field]]
+name = "client-side-integrity-bypass-enabled"
+form = "flag"
+rest = "clientSideIntegrityBypassCriteria/enabled"
+display = "Client-side integrity bypass: on"
+
+[[kind.field]]
+name = "client-side-integrity-bypass-action"
+form = "text"
+rest = "clientSideIntegrityBypassCriteria/action"
+keywords = ["alarm-and-captcha"]
+display = "Client-side integrity bypass: action"
+
+[[kind.field]]
+name = "client-side-integrity-bypass-threshold"
+form = "integer"
+rest = "clientSideIntegrityBypassCriteria/threshold"
+display = "Client-side integrity bypass: threshold"
+
+[[kind.field]]
+name = "captcha-bypass-enabled"
+form = "flag"
+rest = "captchaBypassCriteria/enabled"
+display = "CAPTCHA bypass: on"
+
+[[kind.field]]
+name = "captcha-bypass-action"
+form = "text"
+rest = "captchaBypassCriteria/action"
+keywords = ["alarm-and-blocking-page", "alarm-and-drop", "alarm-and-honeypot-page"]
+display = "CAPTCHA bypass: action"
+
+[[kind.field]]
+name = "captcha-bypass-threshold"
+form = "integer"
+rest = "captchaBypassCriteria/threshold"
+display = "CAPTCHA bypass: threshold"
+
+[[kind.field]]
+name = "leaked-credentials-enabled"
+form = "flag"
+rest = "leakedCredentialsCriteria/enabled"
+display = "Leaked credentials: on"
+
+[[kind.field]]
+name = "leaked-credentials-action"
+form = "text"
+rest = "leakedCredentialsCriteria/action"
+keywords = ["alarm", "alarm-and-blocking-page", "alarm-and-honeypot-page", "alarm-and-leaked-credentials-response-page"]
+display = "Leaked credentials: action"
+
+[[kind.field]]
+name = "distributed-attack-action"
+form = "text"
+rest = "detectionCriteria/action"
+keywords = ["alarm", "alarm-and-captcha", "alarm-and-client-side-integrity", "alarm-and-client-side-integrity-captcha"]
+display = "Distributed attack: action"
+
+[[kind.field]]
+name = "detect-distributed-attack"
+form = "flag"
+rest = "detectionCriteria/detectDistributedBruteForceAttack"
+display = "Distributed attack: detect a distributed attack"
+
+[[kind.field]]
+name = "failed-login-attempts-rate"
+form = "integer"
+rest = "detectionCriteria/failedLoginAttemptsRateReached"
+display = "Distributed attack: failed logins that show an attack"
+
+[[kind.field]]
+name = "detect-credential-stuffing"
+form = "flag"
+rest = "detectionCriteria/detectCredentialsStuffingAttack"
+display = "Distributed attack: detect credential stuffing"
+
+[[kind.field]]
+name = "credential-stuffing-matches"
+form = "integer"
+rest = "detectionCriteria/credentialsStuffingMatchesReached"
+display = "Distributed attack: matches that show credential stuffing"
+
+[[kind.field]]
+name = "measurement-period"
+form = "integer"
+rest = "measurementPeriod"
+display = "Measurement period, in seconds"
+
+[[kind.field]]
+name = "source-based-detection-period"
+form = "integer"
+rest = "sourceBasedProtectionDetectionPeriod"
+display = "Detection period of a source, in seconds"
+
+[[kind.field]]
+name = "re-enable-login-after"
+form = "integer"
+rest = "reEnableLoginAfter"
+display = "Time until a login is possible again, in seconds"
+
+[[kind.field]]
+name = "prevention-duration"
+form = "text"
+rest = "preventionDuration"
+display = "Duration of the prevention, in seconds"
+summary = "The service gives this number as text."
+
+# A field without a default is one that LAB-91 shows only for one new URL.
+[[kind]]
+id = "asm/policy/websocket-url"
+display = "WebSocket URL"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/websocket-urls"
+tm = "tm:asm:policies:websocket-urls:websocket-urlstate"
+unique = ["protocol", "name"]
+aliases = "asm/policies/websocket-urls"
+
+[[kind.field]]
+name = "protocol"
+form = "text"
+keywords = ["ws", "wss"]
+replace-only = true
+display = "Protocol"
+
+[[kind.field]]
+name = "name"
+form = "text"
+replace-only = true
+display = "WebSocket URL"
+
+[[kind.field]]
+name = "type"
+form = "text"
+default = "explicit"
+keywords = ["explicit", "wildcard"]
+replace-only = true
+display = "Type"
+
+[[kind.field]]
+name = "description"
+form = "text"
+display = "Description"
+
+[[kind.field]]
+name = "is-allowed"
+form = "flag"
+default = "true"
+rest = "isAllowed"
+# The service answers 200 to a PATCH, removes other fields, and does not give
+# them back (21.1.0.4).
+replace-only = true
+display = "Allowed"
+
+[[kind.field]]
+name = "perform-staging"
+form = "flag"
+rest = "performStaging"
+display = "Staging"
+
+[[kind.field]]
+name = "attack-signatures-check"
+form = "flag"
+rest = "attackSignaturesCheck"
+display = "Check attack signatures"
+
+[[kind.field]]
+name = "check-payload"
+form = "flag"
+rest = "checkPayload"
+display = "Check the payload of messages"
+
+[[kind.field]]
+name = "allow-text-message"
+form = "flag"
+default = "true"
+rest = "allowTextMessage"
+display = "Allow plain text messages"
+
+[[kind.field]]
+name = "allow-json-message"
+form = "flag"
+rest = "allowJsonMessage"
+display = "Allow JSON messages"
+
+[[kind.field]]
+name = "allow-binary-message"
+form = "flag"
+rest = "allowBinaryMessage"
+display = "Allow binary messages"
+
+[[kind.field]]
+name = "unsupported-extensions"
+form = "text"
+rest = "unsupportedExtensions"
+keywords = ["remove", "ignore", "block"]
+display = "Action on an extension that is not supported"
+
+[[kind.field]]
+name = "check-message-frame-max-size"
+form = "flag"
+rest = "checkMessageFrameMaxSize"
+display = "Check the largest size of a message frame"
+
+[[kind.field]]
+name = "message-frame-max-size"
+form = "integer"
+rest = "messageFrameMaxSize"
+display = "Largest size of a message frame, in bytes"
+
+[[kind.field]]
+name = "check-message-frame-max-count"
+form = "flag"
+rest = "checkMessageFrameMaxCount"
+display = "Check the largest number of frames of a message"
+
+[[kind.field]]
+name = "message-frame-max-count"
+form = "integer"
+rest = "messageFrameMaxCount"
+display = "Largest number of frames of a message"
+
+[[kind.field]]
+name = "check-binary-message-max-size"
+form = "flag"
+rest = "checkBinaryMessageMaxSize"
+display = "Check the largest size of a binary message"
+summary = "The service gives it only while allow-binary-message is true."
+
+[[kind.field]]
+name = "binary-message-max-size"
+form = "integer"
+rest = "binaryMessageMaxSize"
+display = "Largest size of a binary message, in bytes"
+summary = "The service gives it only while allow-binary-message is true."
+
+[[kind.field]]
+name = "wildcard-includes-slash"
+form = "flag"
+rest = "wildcardIncludesSlash"
+display = "Wildcard matches a slash"
+summary = "Only a wildcard has it."
+
+[[kind.field]]
+name = "cors-enforcement-mode"
+form = "text"
+rest = "html5CrossOriginRequestsEnforcement/enforcementMode"
+keywords = ["disabled", "enforce"]
+display = "HTML5 cross-domain requests: enforcement"
+
+[[kind.field]]
+name = "cors-allowed-origins"
+form = "text"
+rest = "html5CrossOriginRequestsEnforcement/crossDomainAllowedOrigin"
+display = "HTML5 cross-domain requests: allowed origins"
+summary = "One origin on each line: the protocol, the name, the port and true for its subdomains, such as https one.example 8443 true. The order has no meaning."
+
+[[kind.field]]
+name = "metachars-check"
+form = "flag"
+rest = "metacharsOnWebsocketUrlCheck"
+display = "Check characters on this URL"
+summary = "Only a wildcard has it."
+
+[[kind.field]]
+name = "metachar-overrides"
+form = "text"
+rest = "metacharOverrides"
+display = "Overridden characters"
+summary = "One character on each line, with true to allow it, such as 0x3c true. The order has no meaning."
+
+[[kind.field]]
+name = "json-profile"
+form = "text"
+rest = "jsonProfileReference"
+display = "JSON profile"
+
+[[kind.field]]
+name = "plain-text-profile"
+form = "text"
+rest = "plainTextProfileReference"
+display = "Plain text profile"
+
+# The service takes a code or a name, and gives both.
+[[kind]]
+id = "asm/policy/disallowed-geolocation"
+display = "Disallowed geolocation"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/disallowed-geolocations"
+tm = "tm:asm:policies:disallowed-geolocations:disallowed-geolocationstate"
+unique = ["country-code"]
+aliases = "asm/policies/disallowed-geolocations"
+
+[[kind.field]]
+name = "country-code"
+form = "text"
+rest = "countryCode"
+replace-only = true
+display = "Country code"
+summary = "The ISO code, such as NZ."
+
+[[kind.field]]
+name = "country-name"
+form = "text"
+rest = "countryName"
+device = true
+display = "Country"
+
+[[kind]]
+id = "asm/policy/server-technology"
+display = "Server technology of a policy"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/server-technologies"
+tm = "tm:asm:policies:server-technologies:server-technologystate"
+unique = ["server-technology"]
+aliases = "asm/policies/server-technologies"
+
+[[kind.field]]
+name = "server-technology"
+form = "link"
+to = ["asm/server-technologies"]
+rest = "serverTechnologyReference"
+replace-only = true
+display = "Server technology"
+
+[[kind]]
+id = "asm/policy/xml-profile"
+display = "XML profile"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/xml-profiles"
+tm = "tm:asm:policies:xml-profiles:xml-profilestate"
+unique = ["name"]
+aliases = "asm/policies/xml-profiles"
+
+[[kind.field]]
+name = "name"
+form = "text"
+replace-only = true
+display = "Profile name"
+
+[[kind.field]]
+name = "description"
+form = "text"
+display = "Description"
+
+[[kind.field]]
+name = "inspect-soap-attachments"
+form = "flag"
+rest = "inspectSoapAttachments"
+display = "Inspect SOAP attachments with antivirus"
+summary = "The GUI shows the profile as protected only when attachments-in-soap-messages is true too."
+
+[[kind.field]]
+name = "attachments-in-soap-messages"
+form = "flag"
+rest = "attachmentsInSoapMessages"
+display = "Allow attachments in SOAP messages"
+
+[[kind]]
+id = "asm/policy/navigation-parameter"
+display = "Navigation parameter"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/navigation-parameters"
+tm = "tm:asm:policies:navigation-parameters:navigation-parameterstate"
+unique = ["url", "name"]
+aliases = "asm/policies/navigation-parameters"
+
+[[kind.field]]
+name = "url"
+form = "text"
+rest = "urlName"
+replace-only = true
+display = "URL"
+summary = "The path of the URL, without the protocol."
+
+[[kind.field]]
+name = "name"
+form = "text"
+replace-only = true
+display = "Navigation parameter"
+
+# The key values are apart by one space, such as `https:/a https:/b POST`. The
+# policy document does not have the flows.
+[[kind]]
+id = "asm/policy/flow"
+display = "Flow to a URL"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/flows"
+tm = "tm:asm:policies:flows:flowstate"
+unique = ["from-url", "to-url", "method"]
+aliases = "asm/policies/flows"
+
+[[kind.field]]
+name = "from-url"
+form = "text"
+rest = "fromUrlReference"
+replace-only = true
+display = "From URL"
+summary = "A URL such as https:/a, or - for an entry point."
+
+[[kind.field]]
+name = "to-url"
+form = "text"
+rest = "toUrlReference"
+replace-only = true
+display = "To URL"
+
+[[kind.field]]
+name = "method"
+form = "text"
+replace-only = true
+display = "Method"
+
+[[kind.field]]
+name = "allow-query-string"
+form = "flag"
+default = "true"
+rest = "allowQueryString"
+display = "Allow a query string"
+
+[[kind.field]]
+name = "check-query-string"
+form = "flag"
+default = "true"
+rest = "checkQueryString"
+display = "Check the query string"
+
+[[kind.field]]
+name = "allow-post-data"
+form = "flag"
+rest = "allowPostData"
+display = "Allow POST data"
+
+[[kind.field]]
+name = "check-post-data"
+form = "flag"
+rest = "checkPostData"
+display = "Check POST data"
+
+[[kind.field]]
+name = "frame-index"
+form = "integer"
+rest = "frameIndex"
+display = "Frame target"
+
+# A parameter with the level `url`. Its name has the URL first, such as
+# `https:/a user`.
+[[kind]]
+id = "asm/policy/url-parameter"
+display = "Parameter of a URL"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/parameters"
+tm = "tm:asm:policies:parameters:parameterstate"
+unique = ["url", "name"]
+
+[[kind.field]]
+name = "url"
+form = "text"
+rest = "urlReference"
+replace-only = true
+display = "URL"
+
+[[kind.field]]
+name = "name"
+form = "text"
+replace-only = true
+display = "Parameter name"
+
+[[kind.field]]
+name = "type"
+form = "text"
+default = "explicit"
+keywords = ["explicit", "wildcard"]
+replace-only = true
+display = "Type"
+
+[[kind.field]]
+name = "mandatory"
+form = "flag"
+default = "false"
+display = "Mandatory"
+summary = "Only an explicit parameter has it."
+
+[[kind.field]]
+name = "value-type"
+form = "text"
+rest = "valueType"
+display = "Parameter value type"
+
+[[kind.field]]
+name = "parameter-location"
+form = "text"
+default = "any"
+rest = "parameterLocation"
+display = "Parameter location"
+
+[[kind.field]]
+name = "perform-staging"
+form = "flag"
+rest = "performStaging"
+display = "Staging"
+
+[[kind.field]]
+name = "sensitive-parameter"
+form = "flag"
+default = "false"
+rest = "sensitiveParameter"
+display = "Sensitive parameter"
+
+[[kind.field]]
+name = "allow-empty-value"
+form = "flag"
+default = "true"
+rest = "allowEmptyValue"
+display = "Allow empty value"
+
+[[kind.field]]
+name = "allow-repeated-parameter-name"
+form = "flag"
+rest = "allowRepeatedParameterName"
+display = "Allow repeated occurrences"
+
+[[kind.field]]
+name = "attack-signatures-check"
+form = "flag"
+default = "true"
+rest = "attackSignaturesCheck"
+display = "Check attack signatures"
+
+[[kind.field]]
+name = "check-max-value-length"
+form = "flag"
+default = "false"
+rest = "checkMaxValueLength"
+display = "Check maximum length"
+
+[[kind.field]]
+name = "check-metachars"
+form = "flag"
+default = "false"
+rest = "checkMetachars"
+display = "Check characters on this parameter name"
+summary = "Only a wildcard has it."
+
+# A parameter with the level `flow`. Its name has the flow first, such as
+# `https:/a https:/b POST user`.
+[[kind]]
+id = "asm/policy/flow-parameter"
+display = "Parameter of a flow"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/parameters"
+tm = "tm:asm:policies:parameters:parameterstate"
+unique = ["from-url", "to-url", "method", "name"]
+
+[[kind.field]]
+name = "from-url"
+form = "text"
+rest = "fromUrlReference"
+replace-only = true
+display = "From URL"
+summary = "A URL such as https:/a, or - for an entry point."
+
+[[kind.field]]
+name = "to-url"
+form = "text"
+rest = "toUrlReference"
+replace-only = true
+display = "To URL"
+
+[[kind.field]]
+name = "method"
+form = "text"
+replace-only = true
+display = "Method"
+
+[[kind.field]]
+name = "name"
+form = "text"
+replace-only = true
+display = "Parameter name"
+
+[[kind.field]]
+name = "type"
+form = "text"
+default = "explicit"
+keywords = ["explicit", "wildcard"]
+replace-only = true
+display = "Type"
+
+[[kind.field]]
+name = "mandatory"
+form = "flag"
+default = "false"
+display = "Mandatory"
+summary = "Only an explicit parameter has it."
+
+[[kind.field]]
+name = "value-type"
+form = "text"
+rest = "valueType"
+display = "Parameter value type"
+
+[[kind.field]]
+name = "parameter-location"
+form = "text"
+default = "any"
+rest = "parameterLocation"
+display = "Parameter location"
+
+[[kind.field]]
+name = "perform-staging"
+form = "flag"
+rest = "performStaging"
+display = "Staging"
+
+[[kind.field]]
+name = "sensitive-parameter"
+form = "flag"
+default = "false"
+rest = "sensitiveParameter"
+display = "Sensitive parameter"
+
+[[kind.field]]
+name = "allow-empty-value"
+form = "flag"
+default = "true"
+rest = "allowEmptyValue"
+display = "Allow empty value"
+
+[[kind.field]]
+name = "allow-repeated-parameter-name"
+form = "flag"
+rest = "allowRepeatedParameterName"
+display = "Allow repeated occurrences"
+
+[[kind.field]]
+name = "attack-signatures-check"
+form = "flag"
+default = "true"
+rest = "attackSignaturesCheck"
+display = "Check attack signatures"
+
+[[kind.field]]
+name = "check-max-value-length"
+form = "flag"
+default = "false"
+rest = "checkMaxValueLength"
+display = "Check maximum length"
+
+[[kind.field]]
+name = "check-metachars"
+form = "flag"
+default = "false"
+rest = "checkMetachars"
+display = "Check characters on this parameter name"
+summary = "Only a wildcard has it."
+
+[[kind]]
+id = "asm/policy/access-profile"
+display = "Access profile"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/access-profiles"
+tm = "tm:asm:policies:access-profiles:access-profilestate"
+unique = ["name"]
+aliases = "asm/policies/access-profiles"
+
+[[kind.field]]
+name = "name"
+form = "text"
+replace-only = true
+display = "Profile name"
+
+[[kind.field]]
+name = "type"
+form = "text"
+default = "jwt"
+keywords = ["jwt"]
+replace-only = true
+display = "Type"
+
+[[kind.field]]
+name = "description"
+form = "text"
+display = "Description"
+
+[[kind.field]]
+name = "location-in"
+form = "text"
+rest = "location/in"
+keywords = ["header", "query"]
+display = "Location of the access token"
+
+[[kind.field]]
+name = "location-name"
+form = "text"
+rest = "location/name"
+display = "Name of the header or the parameter with the access token"
+summary = "BIG-IP takes only authorization for a header."
+
+[[kind.field]]
+name = "enforce-maximum-length"
+form = "flag"
+default = "true"
+rest = "enforceMaximumLength"
+display = "Enforce the maximum length"
+
+[[kind.field]]
+name = "maximum-length"
+form = "integer"
+rest = "maximumLength"
+display = "Maximum length"
+
+[[kind.field]]
+name = "enforce-validity-period"
+form = "flag"
+default = "true"
+rest = "enforceValidityPeriod"
+display = "Enforce the validity period"
+
+[[kind.field]]
+name = "verify-digital-signature"
+form = "flag"
+default = "true"
+rest = "verifyDigitalSignature"
+display = "Verify the digital signature"
+
+[[kind.field]]
+name = "key-files"
+form = "text"
+rest = "keyFiles"
+display = "Key files"
+summary = "One file on each line: its name, and its content with %20 for a space, %22 for a quote and %0A for a line end. The content is a JSON Web Key Set, in which each key is RSA and has its certificate chain, x5c."
+
+[[kind.field]]
+name = "username-extraction"
+form = "flag"
+default = "true"
+rest = "usernameExtraction/enabled"
+display = "Extract the user name"
+
+[[kind.field]]
+name = "username-extraction-claim"
+form = "text"
+default = "sub"
+rest = "usernameExtraction/claimPropertyName"
+display = "Claim with the user name"
+
+[[kind.field]]
+name = "username-extraction-mandatory"
+form = "flag"
+default = "true"
+rest = "usernameExtraction/isMandatory"
+display = "User name is mandatory"
+
+# The key values are apart by `/`, such as `192.0.2.0/255.255.255.0`.
+[[kind]]
+id = "asm/policy/ip-exception"
+display = "IP address exception"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/whitelist-ips"
+tm = "tm:asm:policies:whitelist-ips:whitelist-ipstate"
+unique = ["address", "mask"]
+aliases = "asm/policies/whitelist-ips"
+
+[[kind.field]]
+name = "address"
+form = "text"
+rest = "ipAddress"
+replace-only = true
+display = "IP address"
+
+[[kind.field]]
+name = "mask"
+form = "text"
+rest = "ipMask"
+replace-only = true
+display = "Netmask"
+
+[[kind.field]]
+name = "description"
+form = "text"
+display = "Description"
+
+[[kind.field]]
+name = "block-requests"
+form = "text"
+default = "policy-default"
+rest = "blockRequests"
+keywords = ["policy-default", "never", "always"]
+display = "Block this IP address"
+
+[[kind.field]]
+name = "ignore-anomalies"
+form = "flag"
+default = "false"
+rest = "ignoreAnomalies"
+display = "Ignore in anomaly detection"
+
+[[kind.field]]
+name = "ignore-ip-reputation"
+form = "flag"
+default = "false"
+rest = "ignoreIpReputation"
+display = "Ignore the IP address intelligence"
+
+[[kind.field]]
+name = "never-learn-requests"
+form = "flag"
+default = "false"
+rest = "neverLearnRequests"
+display = "Never learn the traffic"
+
+[[kind.field]]
+name = "never-log-requests"
+form = "flag"
+default = "false"
+rest = "neverLogRequests"
+display = "Never log the traffic"
+
+[[kind.field]]
+name = "trusted-by-policy-builder"
+form = "flag"
+default = "false"
+rest = "trustedByPolicyBuilder"
+display = "Policy Builder trusted IP address"
+
+[[kind]]
+id = "asm/policy/redirection-domain"
+display = "Redirection domain"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/redirection-protection-domains"
+tm = "tm:asm:policies:redirection-protection-domains:redirection-protection-domainstate"
+unique = ["name"]
+aliases = "asm/policies/redirection-protection-domains"
+
+[[kind.field]]
+name = "name"
+form = "text"
+rest = "domainName"
+replace-only = true
+display = "Domain name"
+
+[[kind.field]]
+name = "type"
+form = "text"
+default = "explicit"
+keywords = ["explicit", "wildcard"]
+replace-only = true
+display = "Type"
+
+[[kind.field]]
+name = "include-subdomains"
+form = "flag"
+default = "false"
+rest = "includeSubdomains"
+display = "Include subdomains"
+
+[[kind]]
+id = "asm/policy/csrf-url"
+display = "CSRF URL"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/csrf-urls"
+tm = "tm:asm:policies:csrf-urls:csrf-urlstate"
+unique = ["method", "url"]
+aliases = "asm/policies/csrf-urls"
+
+[[kind.field]]
+name = "method"
+form = "text"
+keywords = ["any", "GET", "POST"]
+replace-only = true
+display = "Method"
+
+[[kind.field]]
+name = "url"
+form = "text"
+replace-only = true
+display = "URL"
+
+[[kind.field]]
+name = "enforcement-action"
+form = "text"
+rest = "enforcementAction"
+keywords = ["none", "verify-csrf-token", "verify-origin"]
+display = "Enforcement action"
+
+[[kind.field]]
+name = "required-parameters"
+form = "text"
+default = "ignore"
+rest = "requiredParameters"
+keywords = ["ignore", "at-least-one", "from-parameters-list"]
+display = "Required parameters"
+
+[[kind.field]]
+name = "parameters-list"
+form = "text"
+rest = "parametersList"
+display = "Parameters"
+summary = "One parameter on each line."
+
+[[kind]]
+id = "asm/policy/ssrf-host"
+display = "SSRF host"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/ssrf-hosts"
+tm = "tm:asm:policies:ssrf-hosts:ssrf-hoststate"
+unique = ["host"]
+aliases = "asm/policies/ssrf-hosts"
+
+[[kind.field]]
+name = "host"
+form = "text"
+replace-only = true
+display = "Host"
+
+[[kind.field]]
+name = "action"
+form = "text"
+keywords = ["allow", "disallow", "resolve"]
+display = "Action"
+
+[[kind]]
+id = "asm/policy/webhook"
+display = "Webhook"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/webhooks"
+tm = "tm:asm:policies:webhooks:webhookstate"
+unique = ["name"]
+aliases = "asm/policies/webhooks"
+
+[[kind.field]]
+name = "name"
+form = "text"
+replace-only = true
+display = "Name"
+
+[[kind.field]]
+name = "trigger-event"
+form = "text"
+rest = "triggerEvent"
+keywords = ["apply-policy", "apply-policy-failed", "http-request-illegal", "http-request-needing-examination", "http-request-likely-malicious", "incident-start", "incident-end"]
+display = "Trigger event"
+
+[[kind.field]]
+name = "url"
+form = "text"
+display = "URL"
+
+[[kind.field]]
+name = "content-type"
+form = "text"
+rest = "contentType"
+display = "Content type"
+
+[[kind.field]]
+name = "body"
+form = "text"
+display = "Body"
+
+# The service makes one page of each type, and none can be deleted.
+[[kind]]
+id = "asm/policy/response-page"
+display = "Response page"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/response-pages"
+tm = "tm:asm:policies:response-pages:response-pagestate"
+unique = ["type"]
+aliases = "asm/policies/response-pages"
+
+[[kind.field]]
+name = "type"
+form = "text"
+rest = "responsePageType"
+replace-only = true
+display = "Type"
+
+[[kind.field]]
+name = "action"
+form = "text"
+rest = "responseActionType"
+keywords = ["default", "custom", "redirect", "soap-fault", "erase-cookies", "mcp"]
+display = "Response type"
+
+[[kind.field]]
+name = "header"
+form = "text"
+rest = "responseHeader"
+display = "Response headers"
+
+[[kind.field]]
+name = "content"
+form = "text"
+rest = "responseContent"
+display = "Response body"
+
+[[kind.field]]
+name = "redirect-url"
+form = "text"
+rest = "responseRedirectUrl"
+display = "Redirect URL"
+
+[[kind.field]]
+name = "ajax-enabled"
+form = "flag"
+rest = "ajaxEnabled"
+display = "AJAX blocking behaviour"
+
+[[kind.field]]
+name = "ajax-action"
+form = "text"
+rest = "ajaxActionType"
+keywords = ["alert-popup", "custom", "redirect"]
+display = "AJAX response"
+
+[[kind.field]]
+name = "ajax-popup-message"
+form = "text"
+rest = "ajaxPopupMessage"
+display = "AJAX popup message"
+
+[[kind.field]]
+name = "ajax-custom-content"
+form = "text"
+rest = "ajaxCustomContent"
+display = "AJAX custom response"
+
+[[kind.field]]
+name = "ajax-redirect-url"
+form = "text"
+rest = "ajaxRedirectUrl"
+display = "AJAX redirect URL"
+
+[[kind]]
+id = "asm/policy/deception-response-page"
+display = "Deception response page"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/deception-response-pages"
+tm = "tm:asm:policies:deception-response-pages:deception-response-pagestate"
+unique = ["status-code"]
+aliases = "asm/policies/deception-response-pages"
+
+[[kind.field]]
+name = "status-code"
+form = "text"
+rest = "responseStatusCode"
+replace-only = true
+display = "Status code"
+
+[[kind.field]]
+name = "headers"
+form = "text"
+rest = "responseHeaders"
+display = "Response headers"
+
+[[kind.field]]
+name = "body"
+form = "text"
+rest = "responseBody"
+display = "Response body"
+
+[[kind]]
+id = "asm/policy/microservice"
+display = "Microservice"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/microservices"
+tm = "tm:asm:policies:microservices:microservicestate"
+unique = ["host-name", "url"]
+aliases = "asm/policies/microservices"
+
+[[kind.field]]
+name = "host-name"
+form = "text"
+rest = "hostName"
+replace-only = true
+display = "Host name"
+
+[[kind.field]]
+name = "host-name-type"
+form = "text"
+default = "wildcard"
+rest = "hostNameType"
+keywords = ["explicit", "wildcard"]
+replace-only = true
+display = "Type of the host name"
+
+[[kind.field]]
+name = "url"
+form = "text"
+rest = "urlName"
+replace-only = true
+display = "URL"
+
+[[kind.field]]
+name = "url-type"
+form = "text"
+default = "wildcard"
+rest = "urlType"
+keywords = ["explicit", "wildcard"]
+replace-only = true
+display = "Type of the URL"
+
+[[kind.field]]
+name = "wildcard-includes-slash"
+form = "flag"
+default = "true"
+rest = "wildcardUrlIncludesSlash"
+display = "Wildcard matches a slash"
+summary = "Only a wildcard URL has it."
+
+[[kind.field]]
+name = "description"
+form = "text"
+display = "Description"
+
+[[kind.field]]
+name = "enforcement-mode"
+form = "text"
+default = "policy-default"
+rest = "enforcementMode"
+keywords = ["policy-default", "transparent", "blocking"]
+display = "Enforcement mode"
+
+[[kind.field]]
+name = "violation-overrides"
+form = "text"
+rest = "violationOverrides"
+display = "Overridden violations"
+summary = "One violation on each line: its name, then alarm, block and learn as true or false. The order has no meaning."
+
+[[kind.field]]
+name = "evasion-overrides"
+form = "text"
+rest = "evasionOverrides"
+display = "Overridden evasion techniques"
+summary = "One technique on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. Multiple%20decoding needs its limit, such as maxDecodingPasses=3. A space in a description is %20. The order has no meaning."
+
+[[kind.field]]
+name = "http-protocol-overrides"
+form = "text"
+rest = "httpProtocolOverrides"
+display = "Overridden HTTP protocol checks"
+summary = "One check on each line: its description, then enabled and learn as true or false, and its limit, or - if it has none. The checks of a maximum number need maxCookies, maxHeaders or maxParams, such as maxParams=500. A space in a description is %20. The order has no meaning."
+
+# The service makes the sections of a parent policy and of its children. The policy
+# document does not have them.
+[[kind]]
+id = "asm/policy/section"
+display = "Inheritance of a section"
+part-of = "asm/policy"
+rest = "/mgmt/tm/asm/policies/{resource-id}/sections"
+tm = "tm:asm:policies:sections:sectionstate"
+unique = ["type"]
+aliases = "asm/policies/sections"
+
+[[kind.field]]
+name = "type"
+form = "text"
+rest = "sectionType"
+replace-only = true
+display = "Section"
+
+[[kind.field]]
+name = "parent-inheritance-status"
+form = "text"
+rest = "parentInheritanceStatus"
+keywords = ["mandatory", "optional"]
+display = "Inheritance"
+summary = "A parent policy sets it."
+
+[[kind.field]]
+name = "child-inheritance-status"
+form = "text"
+rest = "childInheritanceStatus"
+keywords = ["accepted", "declined"]
+display = "Inheritance in the child policy"
+summary = "A child policy sets it."
+
+[[kind.field]]
+name = "comment"
+form = "text"
+display = "Comment"
+summary = "Only a child policy has it."
+
+# The attack signatures and the signature sets of the device. The service finds one
+# by its name, which is in no partition.
+[[kind]]
+id = "asm/signatures"
+display = "Attack signature"
+tmsh = "asm signatures"
+rest = "/mgmt/tm/asm/signatures"
+tm = "tm:asm:signatures:signaturestate"
+unique = ["name"]
+
+[[kind.field]]
+name = "name"
+form = "text"
+replace-only = true
+display = "Name"
+
+[[kind.field]]
+name = "user-defined"
+form = "flag"
+rest = "isUserDefined"
+device = true
+display = "User-defined"
+
+[[kind.field]]
+name = "signature-type"
+form = "text"
+rest = "signatureType"
+keywords = ["request", "response"]
+display = "Apply to"
+
+[[kind.field]]
+name = "attack-type"
+form = "text"
+rest = "attackTypeReference"
+display = "Attack type"
+
+[[kind.field]]
+name = "systems"
+form = "text"
+display = "Systems"
+summary = "One system on each line. A space in a name is %20. The order has no meaning."
+
+[[kind.field]]
+name = "accuracy"
+form = "text"
+keywords = ["low", "medium", "high"]
+display = "Accuracy"
+
+[[kind.field]]
+name = "risk"
+form = "text"
+keywords = ["low", "medium", "high"]
+display = "Risk"
+
+[[kind.field]]
+name = "description"
+form = "text"
+display = "Description"
+
+[[kind.field]]
+name = "rule"
+form = "text"
+display = "Rule"
+
+[[kind.field]]
+name = "keywords"
+form = "text"
+device = true
+display = "Keywords of the rule"
+summary = "BIG-IP reads them from the rule. One keyword on each line: the comparison, the context, true to match the case, and the value. A space in a value is %20."
+
+[[kind.field]]
+name = "tag"
+form = "text"
+device = true
+display = "Tag"
+summary = "BIG-IP 21.1.0.4 answers 200 to a change of the tag, and keeps the old one."
+
+[[kind]]
+id = "asm/signature-sets"
+display = "Signature set"
+tmsh = "asm signature-sets"
+rest = "/mgmt/tm/asm/signature-sets"
+tm = "tm:asm:signature-sets:signature-setstate"
+unique = ["name"]
+
+[[kind.field]]
+name = "name"
+form = "text"
+replace-only = true
+display = "Name"
+
+[[kind.field]]
+name = "user-defined"
+form = "flag"
+rest = "isUserDefined"
+device = true
+display = "User-defined"
+
+[[kind.field]]
+name = "type"
+form = "text"
+default = "filter-based"
+keywords = ["filter-based", "manual"]
+replace-only = true
+display = "Type"
+
+[[kind.field]]
+name = "default-alarm"
+form = "flag"
+default = "true"
+rest = "defaultAlarm"
+display = "Default blocking actions: alarm"
+
+[[kind.field]]
+name = "default-block"
+form = "flag"
+default = "true"
+rest = "defaultBlock"
+display = "Default blocking actions: block"
+
+[[kind.field]]
+name = "default-learn"
+form = "flag"
+default = "true"
+rest = "defaultLearn"
+display = "Default blocking actions: learn"
+
+[[kind.field]]
+name = "assign-to-policy-by-default"
+form = "flag"
+rest = "assignToPolicyByDefault"
+display = "Assign to policy by default"
+
+[[kind.field]]
+name = "systems"
+form = "text"
+display = "Systems"
+summary = "One system on each line. A space in a name is %20. Only a filter-based set has it. The order has no meaning."
+
+[[kind.field]]
+name = "filter-signature-type"
+form = "text"
+rest = "filter/signatureType"
+display = "Filter: apply to"
+
+[[kind.field]]
+name = "filter-risk"
+form = "text"
+rest = "filter/riskFilter"
+display = "Filter: comparison of the risk"
+
+[[kind.field]]
+name = "filter-risk-value"
+form = "text"
+rest = "filter/riskValue"
+display = "Filter: risk"
+
+[[kind.field]]
+name = "filter-accuracy"
+form = "text"
+rest = "filter/accuracyFilter"
+display = "Filter: comparison of the accuracy"
+
+[[kind.field]]
+name = "filter-accuracy-value"
+form = "text"
+rest = "filter/accuracyValue"
+display = "Filter: accuracy"
+
+[[kind.field]]
+name = "filter-user-defined"
+form = "text"
+rest = "filter/userDefinedFilter"
+display = "Filter: user-defined"
+
+[[kind.field]]
+name = "signatures"
+form = "text"
+rest = "signatureReferences"
+display = "Signatures"
+summary = "The name of one signature on each line. Only a manual set has it. The order has no meaning."

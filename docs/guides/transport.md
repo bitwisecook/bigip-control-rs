@@ -8,6 +8,18 @@ bytes. The iControl REST protocol layer interprets these bytes. Use
 `HttpExchange` to supply a recorded exchange in tests, or to implement a
 different carrier with the same contract.
 
+## Provide a carrier that preserves delivery evidence
+
+Supply a trusted origin or a pinned host identity. Carry the prepared request once. Return the native response or the available [delivery](../glossary.rst#term-Delivery) evidence so the driver and executor can decide how to proceed.
+
+<a id="guide-transport-flow-diagram"></a>
+
+<!-- diagram: linked control-layers -->
+
+![A native driver uses its transport below the adaptor. Execution owns whether an attempt proceeds.](control-layers.svg)
+
+[Delivery and recovery](../design/execution-contracts.md#delivery-and-recovery) · [Python HTTP exchange](../../bindings/python/docs/index.md#write-an-exchange-in-python) · [Diagram source](control-layers.dot)
+
 ## Connection and authentication
 
 | Input | Behaviour |
@@ -16,6 +28,7 @@ different carrier with the same contract.
 | TLS | Verification is on by default. An authority identifies where to connect. The driver checks the device identity separately. |
 | Anonymous, Basic, caller token | The REST session adds the selected credentials to requests. The caller owns the lifetime of a token that it supplies. |
 | Managed token | The REST session does the login, the refresh before expiry and the explicit revocation on close. An expired password and a role denial use different paths. |
+| Too many tokens | BIG-IP refuses a login when the account has its maximum number of tokens. The error is `bigip.rest.token-limit`, not a wrong password. Close other sessions of the account, or use one session for more work. |
 | Deadlines and limits | The defaults are five seconds to connect, 30 seconds overall, and a 16 MiB response limit. The connect limit and the overall limit are separate. |
 
 `Https::new` constructs the transport. The REST driver accepts a session over

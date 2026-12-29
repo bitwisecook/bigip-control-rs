@@ -6,6 +6,7 @@
 mod bridges;
 mod compile;
 mod dimensions;
+mod facts;
 mod inputs;
 mod naming;
 mod packs;
@@ -22,6 +23,9 @@ use serde::Deserialize;
 use serde_json::Value as Json;
 
 pub use bridges::{Bridge, authority_order};
+pub use facts::{
+    BridgeFacts, ComponentFacts, EntryName, TableFacts, WordFacts, component, rule_words,
+};
 pub use naming::{
     NameBinding, NameFacts, NameMatch, NameRequest, NameSource, Names, NamingPolicy, ProposedName,
 };

@@ -38,6 +38,10 @@ impl Source for NoPools {
         self.0.identity(call)
     }
 
+    fn hardware(&self, call: &Call) -> Result<Option<String>, Problem> {
+        self.0.hardware(call)
+    }
+
     fn read(&self, call: &Call, plan: &ReadPlan) -> Result<Batch, Problem> {
         self.0.read(call, plan)
     }
@@ -90,6 +94,14 @@ impl Transactions for NoPools {
 
     fn holds(&self, call: &Call, key: &ObjectRef, token: &str) -> Result<bool, Problem> {
         self.0.holds(call, key, token)
+    }
+
+    fn holder(
+        &self,
+        call: &Call,
+        key: &ObjectRef,
+    ) -> Result<Option<bigip_adaptor::lock::Holder>, Problem> {
+        self.0.holder(call, key)
     }
 
     fn release_steps(&self, held: &[(ObjectRef, String)]) -> Result<Vec<Step>, Problem> {

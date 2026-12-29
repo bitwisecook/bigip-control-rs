@@ -24,8 +24,7 @@
 
 use std::fmt::Write as _;
 
-use bigip_call::secret::is_secret_field;
-use bigip_control_generator::{Access, Field, Form, Interface, Kind};
+use bigip_control_generator::{Access, Field, Form, Interface, Kind, Shape};
 use serde_yaml_ng::{Mapping, Value};
 
 use crate::hosts::{self, Scope};
@@ -171,17 +170,22 @@ fn options_of(interface: &Interface, kind: &Kind, part: bool) -> Result<Vec<Opt>
                 (
                     Type::List,
                     Some(Type::Dict),
-                    options_of(interface, &part, true)?,
+                    options_of(interface, part, true)?,
                     Some(part.id.clone()),
                 )
             }
-            Form::Links => (Type::List, Some(Type::Str), Vec::new(), None),
+            Form::Links | Form::List => (Type::List, Some(Type::Str), Vec::new(), None),
+            // Ansible and the library both read a number in a text.
+            Form::Integer if field.shape() == Shape::IntegerOrWord => {
+                (Type::Str, None, Vec::new(), None)
+            }
             Form::Integer => (Type::Int, None, Vec::new(), None),
             Form::Flag => (Type::Bool, None, Vec::new(), None),
             Form::Text
             | Form::Address
             | Form::Endpoint
             | Form::Network
+            | Form::Target
             | Form::Link
             | Form::Monitors
             | Form::Code
@@ -195,7 +199,7 @@ fn options_of(interface: &Interface, kind: &Kind, part: bool) -> Result<Vec<Opt>
             required: false,
             device_default: field.default.clone(),
             replace_only: field.replace_only,
-            secret: is_secret_field(&field.id),
+            secret: field.secret,
             description: description(field, part),
             options,
             part: part_kind,
@@ -220,7 +224,7 @@ fn description(field: &Field, part: bool) -> Vec<String> {
             "Only a replacement of the object changes it.".into()
         });
     }
-    if is_secret_field(&field.id) {
+    if field.secret {
         text.push(
             "The library sends it only through a connection that verifies the device, and the journal does not have it. \
              Give O(secret_version) with it."

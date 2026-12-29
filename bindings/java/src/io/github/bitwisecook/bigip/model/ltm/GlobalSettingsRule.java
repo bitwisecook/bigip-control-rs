@@ -8,39 +8,42 @@ package io.github.bitwisecook.bigip.model.ltm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
+import java.util.OptionalLong;
 
 /**
  * ltm/global-settings/rule.
  *
- * <p>Kind <code>ltm/global-settings/rule</code>. Access: refer.
+ * <p>Kind <code>ltm/global-settings/rule</code>. Access: read.
  */
-public final class GlobalSettingsRule extends TypedObject {
+public final class GlobalSettingsRule extends TypedObject implements Named<GlobalSettingsRule> {
     /** The kind. */
     public static final String KIND = "ltm/global-settings/rule";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public GlobalSettingsRule(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public GlobalSettingsRule(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * rule-aborted-log-ratio. Default: <code>1</code>.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, GlobalSettingsRule> allIn(View view) {
-        return all(view, KIND, GlobalSettingsRule::new);
+    public OptionalLong ruleAbortedLogRatio() {
+        return readInteger("rule-aborted-log-ratio");
     }
 }

@@ -3,15 +3,15 @@
 
 // Package bigip reads BIG-IP configuration and plans changes to it.
 //
-// The package adaptor/native connects to a device or an archive. It runs the
-// library in this process, and needs cgo. The other packages have the types and
-// the calculations that need no connection. They run bigip-control-bridge: put
-// it on PATH, or set [Client.Executable]. Each call takes a context. If the
-// context ends, the bridge process stops.
+// The package adaptor/native connects to a device or opens an archive. Client
+// runs local operations such as parsing, planning and decoding. Both call the
+// linked library in this process through cgo. The package's value types and
+// error taxonomy are available without cgo.
 //
 // This package has the [Client], the [APIError], [Client.Invoke], and the
 // error taxonomy: [Error], [InDoubtError], [RefusedError], [PartialError], a
-// sentinel for each class, such as [ErrNotFound], and [Retryable]. Each layer
+// sentinel for each class, such as [ErrNotFound], and [Retryable]. For checked
+// changes, see [Errors and recovery]. Each layer
 // has a package of its own, below this folder:
 //
 //   - transport: Exchange, your own sender of iControl REST requests, for a
@@ -39,4 +39,6 @@
 //
 // Use [Client.Invoke] for an operation of the binding protocol that has no
 // typed function.
+//
+// [Errors and recovery]: https://bitwisecook.github.io/bigip-control-rs/bindings/go/docs/errors-and-recovery.html
 package bigip

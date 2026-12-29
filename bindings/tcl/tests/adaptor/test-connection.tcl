@@ -21,20 +21,20 @@ proc ::adaptor_test::a_list_of_drivers_reads_and_writes_through_its_first_driver
     $rest destroy
     try {
         set device [$adaptor device east-a]
-        set key [$device key ltm/pool $pool]
+        set key [$device ref ltm/pool $pool]
 
         # The first driver answers, and gives each field that it reads.
         set view [$device load -keys [list $key]]
-        set observed [dict get $view objects $key]
+        set observed [dict get [$view to_dict] objects $key]
         same [dict get $observed source] tmsh source
         set name [lindex [dict keys [dict get $observed fields]] 0]
         same [::bigip::source_of $observed $name] tmsh "source of $name"
         same [dict get $observed sources] {} sources
         same [dict get $observed parts $web1 source] tmsh "source of a part"
-        foreach difference [dict get $view differences] {
+        foreach difference [dict get [$view to_dict] differences] {
             same [dict get $difference source] tmsh "source of the kept value"
             if {[dict size [dict get $difference others]] == 0} {error "a difference has no other driver"}
-            same [dict exists [dict get $view objects [dict get $difference key] differences] \
+            same [dict exists [dict get [$view to_dict] objects [dict get $difference key] differences] \
                 [dict get $difference field]] 1 "difference of the observation"
         }
 
@@ -47,8 +47,8 @@ proc ::adaptor_test::a_list_of_drivers_reads_and_writes_through_its_first_driver
         set outcome [$tx commit]
         same [$outcome committed] 1 "ordered commit"
         same [$lab ratio $pool $web1] 5 "web1 after the ordered commit"
-        # REST only read the identity, which each driver gives, to compare.
-        same $calls 1 "requests of the REST driver"
+        # REST only read the version and the base MAC, to prove that both reach one device.
+        same $calls 2 "requests of the REST driver"
         $outcome accept_ordered
     } finally {
         $adaptor destroy
@@ -83,6 +83,59 @@ proc ::adaptor_test::a_list_of_drivers_reads_and_writes_through_its_first_driver
     }
 }
 
+# A cache needs an explicit age on each load that can use a previous observation.
+proc ::adaptor_test::a_composed_cache_answers_only_kept_loads {} {
+    variable pool
+    variable web1
+    variable calls
+    set lab [fixture]
+    set calls 0
+    set rest [exchange_driver [list ::adaptor_test::send $lab]]
+    refused {BIGIP INVALID bigip.tcl.argument} {::bigip::ListDriver new {}}
+    refused {BIGIP INVALID bigip.tcl.argument} {::bigip::ListDriver new [list $rest] -rule unknown}
+    refused {BIGIP INVALID bigip.tcl.argument} {::bigip::CachedDriver new $rest -1}
+    refused {BIGIP INVALID bigip.tcl.argument} {::bigip::CachedDriver new $rest -9223372036854775809}
+    set list [::bigip::ListDriver new [list $rest]]
+    $rest destroy
+    set cache [::bigip::CachedDriver new $list 300000 -max-bytes 1048576]
+    $list destroy
+    set adaptor [::bigip::Adaptor open [dict create east-a $cache]]
+    $cache destroy
+    try {
+        set device [$adaptor device east-a]
+        set key [$device ref ltm/pool $pool]
+        set view [$device load_kept 60000 -keys [list $key] -timeout 5000]
+        same [dict get [$view to_dict] objects $key parts $web1 fields ratio value] 2 "initial ratio"
+        set initial $calls
+        if {$initial == 0} {error "the first kept load did not contact the fixture"}
+
+        set view [$device load_kept 60000 -keys [list $key]]
+        same [dict get [$view to_dict] objects $key parts $web1 fields ratio value] 2 "kept ratio"
+        same $calls $initial "kept load sends no request"
+
+        $device load -keys [list $key]
+        set fresh $calls
+        if {$fresh <= $initial} {error "the ordinary load used an earlier observation"}
+        $device load_kept 0 -keys [list $key]
+        if {$calls <= $fresh} {error "a zero age used an earlier observation"}
+        refused {BIGIP INVALID bigip.tcl.argument} {$device load_kept -1 -keys [list $key]}
+        refused {BIGIP INVALID bigip.tcl.argument} {
+            $device load_kept -18446744073709551615 -keys [list $key]
+        }
+
+        set tx [$device transaction -request-id cached-write-1]
+        $tx set $key [list members $web1 ratio] 5
+        $tx load
+        set outcome [$tx commit]
+        same [$outcome committed] 1 "cached driver commit"
+        set view [$device load_kept 60000 -keys [list $key]]
+        same [dict get [$view to_dict] objects $key parts $web1 fields ratio value] 5 "ratio after commit"
+    } finally {
+        $adaptor destroy
+        $lab destroy
+    }
+}
+
 # Each option of a driver takes the connection or the driver that it names, with no I/O.
 proc ::adaptor_test::a_driver_takes_its_options {} {
     set https [::bigip::Connection https 127.0.0.1:1 ops -verify_tls 0]
@@ -101,6 +154,108 @@ proc ::adaptor_test::a_driver_takes_its_options {} {
     } finally {
         foreach object [list $other $tmui $asm $shell $https] {$object destroy}
     }
+}
+
+# The routed node holds its carriers and refuses ambiguous bindings before I/O.
+proc ::adaptor_test::a_routed_driver_keeps_its_bare_primary_and_bound_carriers {} {
+    set https [::bigip::Connection https 127.0.0.1:1 ops]
+    set independent [::bigip::Connection https 127.0.0.1:1 ops]
+    set anotherAccount [$https with_account auditor]
+    set shell [::bigip::Connection shell_over_rest $https]
+    set otherShell [::bigip::Connection shell_over_rest $independent]
+    set asm [::bigip::Connection asm_shell $shell]
+    set tmui [::bigip::TmuiDriver new $https]
+    set otherTmui [::bigip::TmuiDriver new $independent]
+    set anotherAccountTmui [::bigip::TmuiDriver new $anotherAccount]
+    set tmsh [::bigip::TmshDriver new $shell]
+    set rest [::bigip::RestDriver new $https]
+    set legacy [::bigip::TmshDriver new $shell -tmui $tmui]
+    try {
+        foreach command {
+            {::bigip::RoutedDriver new $rest -asm-shell $asm}
+            {::bigip::RoutedDriver new $tmsh -tmui $otherTmui}
+            {::bigip::RoutedDriver new $tmsh -tmui $anotherAccountTmui}
+            {::bigip::RoutedDriver new $tmsh -asm-shell $otherShell}
+            {::bigip::RoutedDriver new $tmsh -zonerunner-shell $otherShell}
+            {::bigip::RoutedDriver new $legacy -tmui $tmui}
+            {::bigip::RoutedDriver new $tmsh}
+        } {
+            refused {BIGIP INVALID bigip.adaptor.drivers} $command
+        }
+        refused {BIGIP INVALID bigip.tcl.argument} {
+            ::bigip::RoutedDriver new $tmsh -tmui $rest
+        }
+        refused {BIGIP INVALID bigip.tcl.argument} {
+            ::bigip::RoutedDriver new $tmsh -tmui $tmui -tmui $tmui
+        }
+        set routedRest [::bigip::RoutedDriver new $rest -tmui $tmui]
+        set routedTmsh [::bigip::RoutedDriver new $tmsh -tmui $tmui \
+            -asm-shell $asm -zonerunner-shell $shell]
+        # Routing does not set options on the bare driver.
+        set second [::bigip::RoutedDriver new $tmsh -zonerunner-shell $shell]
+        $second destroy
+    } finally {
+        foreach object [list $legacy $rest $tmsh $anotherAccountTmui $otherTmui $tmui \
+            $asm $otherShell $shell $anotherAccount $independent $https] {
+            $object destroy
+        }
+    }
+    set ordered [::bigip::ListDriver new [list $routedTmsh $routedRest]]
+    $routedTmsh destroy
+    $routedRest destroy
+    set cached [::bigip::CachedDriver new $ordered 3000]
+    $ordered destroy
+    set adaptor [::bigip::Adaptor open [dict create east-a $cached]]
+    $cached destroy
+    try {
+        same [[$adaptor device east-a] authority] east-a "retained routed driver"
+    } finally {
+        $adaptor destroy
+    }
+}
+
+# Bash discovery and tmsh over Bash are distinct handles over native SSH.
+proc ::adaptor_test::bash_routes_keep_the_native_ssh_binding {root} {
+    set knownHosts [file join $root fixtures no-bash-fixture-known-hosts]
+    set ssh [::bigip::Connection ssh 127.0.0.1:1 ops $knownHosts]
+    set https [::bigip::Connection https 127.0.0.1:1 ops]
+    try {
+        refused {BIGIP UNSUPPORTED bigip.connection.carrier} {
+            ::bigip::Connection tmsh_over_bash $https
+        }
+        refused {BIGIP UNSUPPORTED bigip.connection.carrier} {
+            ::bigip::BashDriver new $https
+        }
+        set bash [::bigip::BashDriver new $ssh]
+        set carrier [::bigip::Connection tmsh_over_bash $ssh]
+        set tmsh [::bigip::TmshDriver new $carrier]
+    } finally {
+        $ssh destroy
+        $https destroy
+    }
+    try {
+        refused {BIGIP INVALID bigip.tcl.argument} {
+            ::bigip::Adaptor open [dict create east-a $bash]
+        }
+        refused {BIGIP INVALID bigip.tcl.argument} {
+            ::bigip::TmshDriver new $bash
+        }
+        refused {BIGIP INVALID bigip.tcl.argument} {
+            $bash capabilities -timeout -1
+        }
+        set adaptor [::bigip::Adaptor open [dict create east-a $tmsh]]
+        $tmsh destroy
+        try {
+            same [[$adaptor device east-a] authority] east-a "retained tmsh-over-Bash driver"
+        } finally {
+            $adaptor destroy
+        }
+    } finally {
+        $carrier destroy
+        $bash destroy
+        if {[info object isa object $tmsh]} {$tmsh destroy}
+    }
+    same [file exists $knownHosts] 0 "construction did not write known_hosts"
 }
 
 # The credentials command gets the authority and the account at each login. Nothing listens on
@@ -122,13 +277,13 @@ proc ::adaptor_test::a_connection_takes_the_credentials_of_the_providers {} {
         set providers [dict create credentials ::adaptor_test::password]
         set adaptor [::bigip::Adaptor open [dict create east-a $ops west-a $none] -providers $providers]
         try {
-            set options [refused {BIGIP} {[$adaptor device east-a] load -kind ltm/pool -timeout 10000}]
+            set options [refused {BIGIP} {[$adaptor device east-a] load -kinds ltm/pool -timeout 10000}]
             if {[lindex [dict get $options -errorcode] 2] in {bigip.credentials.failed bigip.credentials.none}} {
                 error "the login has the password, not [dict get $options -errorcode]"
             }
             if {[string first dummy-password $options] >= 0} {error "the error has the password"}
             refused {BIGIP UNAUTHENTICATED bigip.credentials.failed} {
-                [$adaptor device west-a] load -kind ltm/pool -timeout 10000
+                [$adaptor device west-a] load -kinds ltm/pool -timeout 10000
             }
         } finally {
             $adaptor destroy
@@ -146,7 +301,7 @@ proc ::adaptor_test::a_connection_takes_the_credentials_of_the_providers {} {
             set adaptor [::bigip::Adaptor open [dict create east-a $freshDriver]]
             try {
                 refused {BIGIP INVALID bigip.credentials.none} {
-                    [$adaptor device east-a] load -kind ltm/pool -timeout 10000
+                    [$adaptor device east-a] load -kinds ltm/pool -timeout 10000
                 }
             } finally {
                 $adaptor destroy
@@ -196,7 +351,7 @@ proc ::adaptor_test::statistics_use_a_view_and_the_configured_tmctl_driver {} {
     set adaptor [::bigip::Adaptor open [dict create east-a [list $tmctl $rest] east-b $rest]]
     try {
         set device [$adaptor device east-a]
-        set view [$device load -keys [list [$device key ltm/virtual /P/service]]]
+        set view [$device load -keys [list [$device ref ltm/virtual /P/service]]]
         refused {BIGIP INVALID bigip.tcl.argument} {$device statistics {} ltm/virtual}
         refused {BIGIP INVALID bigip.key.invalid} {[$adaptor device east-b] statistics $view ltm/virtual}
         same $statistics_shell_calls 0 "shell waits for a view of the same authority"
@@ -230,10 +385,10 @@ proc ::adaptor_test::an_archive_is_a_driver {root} {
         set adaptor [::bigip::Adaptor open [dict create east $driver]]
         $driver destroy
         try {
-            set view [[$adaptor device east] load -kind ltm/pool -timeout 10000]
-            set pools [lsearch -all -inline -index 0 [dict keys [dict get $view objects]] ltm/pool]
+            set view [[$adaptor device east] load -kinds ltm/pool -timeout 10000]
+            set pools [lsearch -all -inline -index 0 [dict keys [dict get [$view to_dict] objects]] ltm/pool]
             if {[llength $pools] == 0} {error "the archive has no pool"}
-            same [dict get $view objects [lindex $pools 0] source] archive "source of an archive object"
+            same [dict get [$view to_dict] objects [lindex $pools 0] source] archive "source of an archive object"
         } finally {
             $adaptor destroy
         }
@@ -255,9 +410,9 @@ proc ::adaptor_test::archive_passphrase {fixtures lookup} {
 
 proc ::adaptor_test::load_archive_pool {adaptor authority} {
     set device [$adaptor device $authority]
-    set key [$device key ltm/pool /Common/web_pool]
+    set key [$device ref ltm/pool /Common/web_pool]
     set view [$device load -keys [list $key] -timeout 60000]
-    same [dict get $view objects $key presence] present "$authority presence"
+    same [dict get [$view to_dict] objects $key presence] present "$authority presence"
 }
 
 proc ::adaptor_test::an_archive_resolves_its_passphrase_only_for_an_encrypted_read {root} {
@@ -280,6 +435,7 @@ proc ::adaptor_test::an_archive_resolves_its_passphrase_only_for_an_encrypted_re
         plain [::bigip::ArchiveDriver new $plain -format ucs -passphrase $token] \
         file [::bigip::ArchiveDriver new $encrypted -format ucs -passphrase $token] \
         bytes [::bigip::ArchiveDriver new $bytes -passphrase archive-passphrase] \
+        later [::bigip::ArchiveDriver new $encrypted -passphrase $token] \
         wrong [::bigip::ArchiveDriver new $encrypted -format qkview -passphrase $token]]
     set adaptor [::bigip::Adaptor open $drivers \
         -providers [dict create secrets [list ::adaptor_test::archive_passphrase $fixtures]]]
@@ -288,9 +444,9 @@ proc ::adaptor_test::an_archive_resolves_its_passphrase_only_for_an_encrypted_re
         refused {BIGIP INVALID bigip.archive.format} {load_archive_pool $adaptor wrong}
         same $archive_lookups {} "lookups before an encrypted read"
         foreach authority {file bytes file} {load_archive_pool $adaptor $authority}
-        same $archive_lookups [lrepeat 3 archive-passphrase] "lookups of the encrypted reads"
+        same $archive_lookups [lrepeat 2 archive-passphrase] "lookups of the encrypted reads"
         set archive_denied 1
-        if {![catch {load_archive_pool $adaptor bytes} message options]} {error "the denied read succeeded"}
+        if {![catch {load_archive_pool $adaptor later} message options]} {error "the denied read succeeded"}
         same [lindex [dict get $options -errorcode] 2] bigip.archive.decrypt "code of a denied read"
         if {[string match "*private resolver message*" "$message [dict get $options -errorcode]"]} {
             error "the error has the text of the resolver"

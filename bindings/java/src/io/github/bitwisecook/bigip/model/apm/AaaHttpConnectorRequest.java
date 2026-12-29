@@ -8,39 +8,227 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * apm/aaa/http-connector-request.
  *
- * <p>Kind <code>apm/aaa/http-connector-request</code>. Access: refer.
+ * <p>Kind <code>apm/aaa/http-connector-request</code>. Access: read.
  */
-public final class AaaHttpConnectorRequest extends TypedObject {
+public final class AaaHttpConnectorRequest extends TypedObject
+        implements Named<AaaHttpConnectorRequest> {
     /** The kind. */
     public static final String KIND = "apm/aaa/http-connector-request";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public AaaHttpConnectorRequest(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public AaaHttpConnectorRequest(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * app-service.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, AaaHttpConnectorRequest> allIn(View view) {
-        return all(view, KIND, AaaHttpConnectorRequest::new);
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * auth. Default: <code>none</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<Auth>> auth() {
+        return readOpenWord("auth", Auth.values());
+    }
+
+    /**
+     * method.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> method() {
+        return readText("method");
+    }
+
+    /**
+     * request-body.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> requestBody() {
+        return readText("request-body");
+    }
+
+    /**
+     * request-headers.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> requestHeaders() {
+        return readText("request-headers");
+    }
+
+    /**
+     * response-action. Default: <code>ignore</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<ResponseAction>> responseAction() {
+        return readOpenWord("response-action", ResponseAction.values());
+    }
+
+    /**
+     * response-headers.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> responseHeaders() {
+        return readText("response-headers");
+    }
+
+    /**
+     * secure-variables.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<List<String>> secureVariables() {
+        return readList("secure-variables", text -> text);
+    }
+
+    /**
+     * transport.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AaaHttpConnectorTransport> transport() {
+        return transportLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #transport}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<AaaHttpConnectorTransport>> transportLink() {
+        return readLink("transport", AaaHttpConnectorTransport.class);
+    }
+
+    /**
+     * url.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> url() {
+        return readText("url");
+    }
+
+    /**
+     * username.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> username() {
+        return readText("username");
+    }
+
+    /** The words of <code>auth</code>. */
+    public enum Auth implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>basic</code>. */
+        BASIC("basic"),
+        /** <code>bearer</code>. */
+        BEARER("bearer"),
+        /** <code>custom</code>. */
+        CUSTOM("custom"),
+        ;
+
+        private final String text;
+
+        Auth(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>response-action</code>. */
+    public enum ResponseAction implements Word {
+        /** <code>ignore</code>. */
+        IGNORE("ignore"),
+        /** <code>parse</code>. */
+        PARSE("parse"),
+        /** <code>save</code>. */
+        SAVE("save"),
+        ;
+
+        private final String text;
+
+        ResponseAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

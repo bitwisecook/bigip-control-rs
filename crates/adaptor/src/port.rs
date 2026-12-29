@@ -9,7 +9,7 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::time::{Duration, SystemTime};
 
-use bigip_call::{Call, Class, DeviceIdentity, Problem};
+use bigip_call::{Call, Class, DeviceIdentity, Problem, clock};
 use bigip_object::{FieldState, Kind, ObjectRef, Observation, Origin, Presence, Value};
 use bigip_planner::{Change, Operation, parts::is_made};
 use serde_json::{Map, Value as Json, json};
@@ -356,6 +356,10 @@ pub struct Unit {
     pub key: ObjectRef,
     /// The opaque route, such as `route:ltm-pool-member:1`.
     pub route: String,
+    /// The name of the driver that carries it, among the drivers of the device.
+    /// The journal keeps it, so a recovery asks the same driver. `None` in a
+    /// journal of an older version: the first driver that knows the route.
+    pub driver: Option<String>,
     /// The guarantee.
     pub guarantee: Guarantee,
     /// The revision of the baseline.
@@ -394,9 +398,42 @@ impl Unit {
             || self.each().any(|unit| {
                 matches!(
                     unit.route.as_str(),
-                    crate::codec::iapps::ROUTE | crate::codec::iapps_lx::ROUTE
+                    crate::codec::iapps::ROUTE
+                        | crate::codec::iapps_lx::ROUTE
+                        | crate::codec::AS3_ROUTE
                 )
             })
+    }
+
+    /// Whether no later read can settle the request of this unit: a workload
+    /// engine did not acknowledge it, and does not show who made a change.
+    #[must_use]
+    pub fn cannot_settle(&self, receipt: Option<&Receipt>) -> bool {
+        matches!(
+            self.route.as_str(),
+            crate::codec::iapps::ROUTE | crate::codec::iapps_lx::ROUTE
+        ) && matches!(
+            receipt,
+            None | Some(
+                Receipt::Iapp {
+                    acknowledged: false,
+                    ..
+                } | Receipt::IappCreation {
+                    generation: None,
+                    ..
+                } | Receipt::IappReconfiguration {
+                    generation: None,
+                    ..
+                } | Receipt::LxBlock {
+                    acknowledged: false,
+                    ..
+                } | Receipt::LxCreation { block: None, .. }
+                    | Receipt::LxInputUpdate {
+                        generation: None,
+                        ..
+                    }
+            )
+        )
     }
 
     /// Whether a device onboarding action needs a journal that survives the executor.
@@ -420,14 +457,8 @@ impl Unit {
     /// The partition of the unit.
     #[must_use]
     pub fn partition(&self) -> &str {
-        if let Some(partition) = bigip_planner::baseline::partition(&self.key) {
-            return partition;
-        }
-        let name = self.key.name.as_deref().unwrap_or("/Common/x");
-        name.trim_start_matches('/')
-            .split('/')
-            .next()
-            .unwrap_or("Common")
+        bigip_planner::baseline::partition(&self.key)
+            .unwrap_or_else(|| crate::lock::first_folder(&self.key))
     }
 
     /// The form of the fence.
@@ -484,6 +515,14 @@ impl Unit {
     /// UUID, so the readback names it.
     #[must_use]
     pub fn engine_instance(&self, readback: &Evidence) -> Option<EngineInstance> {
+        if self.route == crate::codec::AS3_ROUTE {
+            let request = self.operations.first();
+            let request = request.and_then(bigip_planner::as3::of_operation)?;
+            return Some(match request.action {
+                bigip_planner::as3::Action::Remove => EngineInstance::Removed(self.key.clone()),
+                _ => EngineInstance::Made(self.key.clone()),
+            });
+        }
         if !matches!(
             self.route.as_str(),
             crate::codec::iapps::ROUTE | crate::codec::iapps_lx::ROUTE
@@ -620,7 +659,7 @@ impl Unit {
     /// The stored form, for the journal. It is lossless.
     #[must_use]
     pub fn to_json(&self) -> Json {
-        json!({
+        let mut unit = json!({
             "key": key_json(&self.key), "route": self.route, "guarantee": self.guarantee.as_str(),
             "baseline": self.baseline, "baseline_digest": self.baseline_digest, "fence": self.fence,
             "guard": self.guard.iter().map(Step::to_json).collect::<Vec<_>>(),
@@ -630,7 +669,20 @@ impl Unit {
             "expect": self.expect.iter().map(Expect::to_json).collect::<Vec<_>>(),
             "needs": self.needs.iter().map(|n| json!([n.kind, n.operation, n.route])).collect::<Vec<_>>(),
             "operations": self.operations.iter().map(operation_json).collect::<Vec<_>>(),
-        })
+        });
+        if let Some(driver) = &self.driver {
+            unit["driver"] = json!(driver);
+        }
+        unit
+    }
+
+    /// Names the driver of the unit and of each unit that it joins, where no
+    /// driver has a name yet.
+    pub(crate) fn carried_by(&mut self, name: &str) {
+        self.driver.get_or_insert_with(|| name.to_owned());
+        for unit in &mut self.joined {
+            unit.carried_by(name);
+        }
     }
 
     /// Reads the stored form.
@@ -653,6 +705,7 @@ impl Unit {
         Some(Self {
             key: json_key(&value["key"])?,
             route: text(&value["route"])?,
+            driver: text(&value["driver"]),
             guarantee: Guarantee::parse(value["guarantee"].as_str()),
             baseline: value["baseline"].as_u64(),
             baseline_digest: text(&value["baseline_digest"])?,
@@ -1124,6 +1177,21 @@ pub enum Receipt {
         /// True once the submission was sent, or possibly sent.
         sent: bool,
     },
+    /// A request for an AS3 tenant.
+    As3 {
+        /// The task, when the reply gave it.
+        task: Option<String>,
+        /// The member and the running build before the request.
+        device: Option<DeviceIdentity>,
+        /// The request may have been sent.
+        sent: bool,
+        /// The partitions before the request. An earlier version has none.
+        partitions: Option<std::collections::BTreeSet<String>>,
+        /// What was there before, if the deployment has temporary files.
+        before: Option<bigip_planner::as3::files::FilesBefore>,
+        /// The temporary files, after the request had a result.
+        files: Vec<bigip_planner::as3::files::TemporaryFile>,
+    },
     /// A WAF bulk task.
     WafBulk {
         /// The ID of the task, empty until the device gives it.
@@ -1213,6 +1281,7 @@ impl Receipt {
             | Self::LxInputUpdate { sent, .. }
             | Self::Provisioning { sent, .. }
             | Self::Onboarding { sent, .. }
+            | Self::As3 { sent, .. }
             | Self::WafBulk { sent, .. }
             | Self::Apply { sent, .. }
             | Self::Merge { sent, .. }
@@ -1285,6 +1354,7 @@ impl Receipt {
                 "task": task.as_ref().map(crate::baseline::onboarding::TaskId::as_str),
                 "device": device, "before": before, "sent": sent,
             }}),
+            Self::As3 { .. } => as3_receipt_json(self),
             Self::WafBulk { task, sent } => json!({"waf_bulk": {"task": task, "sent": sent}}),
             Self::Apply {
                 owner,
@@ -1393,6 +1463,7 @@ impl Receipt {
             },
             "provisioning" => read_provisioning_receipt(body)?,
             "onboarding" => read_onboarding_receipt(body)?,
+            "as3" => read_as3_receipt(body)?,
             "waf_bulk" => Self::WafBulk {
                 task: body["task"].as_str()?.to_owned(),
                 sent: sent("sent")?,
@@ -1420,6 +1491,35 @@ impl Receipt {
             _ => return None,
         })
     }
+}
+
+fn as3_receipt_json(receipt: &Receipt) -> Json {
+    let Receipt::As3 {
+        task,
+        device,
+        sent,
+        partitions,
+        before,
+        files,
+    } = receipt
+    else {
+        return Json::Null;
+    };
+    json!({"as3": {
+        "task": task, "device": device, "sent": sent, "partitions": partitions,
+        "before": before, "files": files,
+    }})
+}
+
+fn read_as3_receipt(body: &Json) -> Option<Receipt> {
+    Some(Receipt::As3 {
+        task: body["task"].as_str().map(str::to_owned),
+        device: read_appliance_identity(&body["device"]),
+        sent: body["sent"].as_bool()?,
+        partitions: serde_json::from_value(body["partitions"].clone()).ok()?,
+        before: serde_json::from_value(body["before"].clone()).ok()?,
+        files: serde_json::from_value(body["files"].clone()).ok()?,
+    })
 }
 
 fn read_provisioning_receipt(body: &Json) -> Option<Receipt> {
@@ -1522,22 +1622,38 @@ pub(crate) fn commit_error(cause: Problem) -> Problem {
 /// limit of a path, after which no late commit of it can start.
 pub const IN_DOUBT_CHECK: Duration = Duration::from_secs(30);
 
+/// The time after the send of a commit when no transaction can still take
+/// effect: the idle limit of 120 s and then the execution limit of 300 s.
+pub(crate) const TRANSACTION_LIFE: Duration = Duration::from_secs(420);
+
+/// Whether a request that was sent at this time can no longer take effect.
+pub(crate) fn expired(at: Option<u64>) -> bool {
+    at.is_some_and(|at| epoch_now() >= at.saturating_add(TRANSACTION_LIFE.as_secs()))
+}
+
+pub(crate) fn possibly_delivered() -> Problem {
+    Problem::new(
+        Class::Unavailable,
+        "bigip.commit.unknown",
+        "the commit was possibly delivered",
+    )
+    .delivered(bigip_call::Delivery::MaybeDelivered)
+}
+
 /// The wall-clock time in seconds since the epoch.
 pub(crate) fn epoch_now() -> u64 {
-    SystemTime::now()
-        .duration_since(SystemTime::UNIX_EPOCH)
-        .map_or(0, |time| time.as_secs())
+    clock::since_epoch().as_secs()
 }
 
 /// The wall-clock time of the next check of an attempt in doubt. It is a
 /// wall clock, so the journal keeps it.
 #[must_use]
 pub fn next_check() -> SystemTime {
-    SystemTime::now() + IN_DOUBT_CHECK
+    clock::wall_time() + IN_DOUBT_CHECK
 }
 
-/// A change of the instances of a workload engine: a classic iApp service or
-/// an iApps LX block.
+/// A change of the instances of a workload engine: a classic iApp service, an
+/// iApps LX block or an AS3 tenant.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum EngineInstance {
     /// The engine made this instance.
@@ -2141,6 +2257,22 @@ pub trait Transactions: Send + Sync {
         None
     }
 
+    /// The names of the drivers that it sends through, in order. Empty for a
+    /// codec, which has no name of its own.
+    fn drivers(&self) -> Vec<String> {
+        vec![]
+    }
+
+    /// True if it reaches the services of iControl REST, such as iApps LX.
+    fn engines(&self) -> bool {
+        false
+    }
+
+    /// True if it can send tmsh commands, also through one driver of a list.
+    fn shell(&self) -> bool {
+        self.tmsh()
+    }
+
     /// True when the units of this codec go in a tmsh `cli transaction`.
     fn tmsh(&self) -> bool {
         false
@@ -2227,6 +2359,23 @@ pub trait Transactions: Send + Sync {
         ))
     }
 
+    /// Who holds the lock of a key. `None` when the lock is free, or when its
+    /// group does not have the records of a lock.
+    ///
+    /// # Errors
+    /// As [`Self::lock`], or the problem of the read.
+    fn holder(
+        &self,
+        _call: &Call,
+        _key: &ObjectRef,
+    ) -> Result<Option<crate::lock::Holder>, Problem> {
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.lock.unsupported",
+            "this route has no locks",
+        ))
+    }
+
     /// The steps of [`Self::release_steps`], in the form of the codec that
     /// sends `unit`.
     ///
@@ -2265,6 +2414,42 @@ pub trait Transactions: Send + Sync {
         ))
     }
 
+    /// Compares a request for an AS3 tenant with the device. AS3 keeps a record of
+    /// each comparison, so this is not only a read.
+    ///
+    /// # Errors
+    /// `unsupported` for a route that does not reach AS3, or the refusal of AS3.
+    fn compare_tenant(
+        &self,
+        _call: &Call,
+        _key: &ObjectRef,
+        _action: &bigip_planner::as3::Action,
+    ) -> Result<bigip_planner::as3::Review, Problem> {
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.preview.opaque",
+            "no driver of this device reaches AS3",
+        ))
+    }
+
+    /// Renders a template of FAST. The device makes no application, and the
+    /// request has no secret.
+    ///
+    /// # Errors
+    /// `unsupported` for a route that does not reach FAST, or the refusal of FAST.
+    #[cfg(feature = "document-types")]
+    fn render_fast(
+        &self,
+        _call: &Call,
+        _request: &bigip_application::fast::deployment::RenderRequest,
+    ) -> Result<bigip_application::fast::deployment::Rendered, Problem> {
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.fast.unsupported",
+            "no driver of this device reaches FAST",
+        ))
+    }
+
     /// Stages content by digest. Idempotent.
     ///
     /// # Errors
@@ -2284,6 +2469,20 @@ pub trait Transactions: Send + Sync {
         attempt: &str,
         recorder: &dyn Recorder,
     ) -> Outcome;
+
+    /// Removes the temporary files that an attempt with this outcome left on the
+    /// device. It gives the receipt with what it did, or `None` if there is
+    /// nothing to do. It never changes the outcome.
+    fn tidy(
+        &self,
+        _call: &Call,
+        _unit: &Unit,
+        _attempt: &str,
+        _receipt: &Receipt,
+        _outcome: &Outcome,
+    ) -> Option<Receipt> {
+        None
+    }
 
     /// Finds the outcome of an attempt. It never sends a change.
     fn resolve(
@@ -2430,6 +2629,7 @@ mod tests {
         let mut unit = Unit {
             key: ObjectRef::new("ltm/pool", "/P/checkout"),
             route: "r".into(),
+            driver: None,
             guarantee: Guarantee::AtomicFenced,
             baseline: None,
             baseline_digest: String::new(),
@@ -2592,6 +2792,7 @@ mod tests {
         let unit = |expect| Unit {
             key: pool.clone(),
             route: "r".into(),
+            driver: None,
             guarantee: Guarantee::AtomicFenced,
             baseline: None,
             baseline_digest: "d".into(),
@@ -2639,6 +2840,7 @@ mod tests {
         let unit = Unit {
             key: pool.clone(),
             route: "rest-transaction".into(),
+            driver: None,
             guarantee: Guarantee::AtomicFenced,
             baseline: Some(7),
             baseline_digest: "d".into(),

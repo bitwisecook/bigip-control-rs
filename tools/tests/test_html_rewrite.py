@@ -28,6 +28,25 @@ class LinksTest(unittest.TestCase):
         )
         self.assertEqual(seen, [("href", "a&b.md#t"), ("src", "i.png"), ("href", "keep")])
 
+    def test_link_titles_preserve_existing_titles_and_escape_definitions(self):
+        page = (
+            '<a href="glossary.html#term-Run">Run</a> '
+            '<a href="glossary.html#term-Observation" title="Existing">Observation</a> '
+            '<a href="other.html">Other</a>'
+        )
+        definitions = {
+            "glossary.html#term-Run": 'A record with an "admitted" state & a result.',
+            "glossary.html#term-Observation": "Replacement",
+        }
+        revised = html_rewrite.link_titles(page, definitions.get)
+        self.assertEqual(
+            revised,
+            '<a href="glossary.html#term-Run" title="A record with an &quot;admitted&quot; state &amp; a result.">Run</a> '
+            '<a href="glossary.html#term-Observation" title="Existing">Observation</a> '
+            '<a href="other.html">Other</a>',
+        )
+        self.assertEqual(html_rewrite.link_titles(revised, definitions.get), revised)
+
 
 class ElementsTest(unittest.TestCase):
     def test_replace_gives_the_decoded_text(self):

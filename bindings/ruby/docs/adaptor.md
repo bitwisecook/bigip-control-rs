@@ -1,9 +1,20 @@
 # BigIP::Adaptor
 
 [Ruby manual](index.md#api-reference)
+· [BigIP::Adaptor](../../../ruby-api/BigIP/Adaptor.html)
+· [The adaptor layer](../../../docs/design/layers.md#the-adaptor)
 
-The front door. It needs the native module of the gem. Without it, `Adaptor.open`
-raises `LoadError`. A wait takes `timeout:` in seconds, and `nil` has no limit.
+Use an adaptor to load device observations, draft checked changes and
+recover admitted runs. Give it a driver for each authority and providers
+for the journal, credentials or secret resolution where required.
+`Adaptor.open` needs the native module of the gem. A wait takes `timeout:`
+in seconds. `nil` gives no caller wait limit.
+
+<a id="ruby-adaptor-layers"></a>
+
+<!-- diagram: linked control-layers -->
+
+![The Ruby adaptor uses a driver and transport for device requests, and a journal for admitted runs.](../../../docs/guides/control-layers.svg)
 
 ## Waits
 
@@ -26,7 +37,7 @@ raises `LoadError`. A wait takes `timeout:` in seconds, and `nil` has no limit.
 
 | Call | Result |
 |---|---|
-| `BigIP::Adaptor.open(drivers, providers: nil)` | An `Adaptor`. `drivers` is a `Hash` from each authority to a driver, or to an `Array` of drivers in order. |
+| `BigIP::Adaptor.open(drivers, providers: nil)` | An `Adaptor` with one driver per authority. Legacy arrays use the ordered list rule. |
 | `adaptor.device(authority)` | A `Device`. No I/O. |
 | `adaptor.run(id)` | The `Run` of an ID, from the journal |
 | `adaptor.recover` | An `Array` of `RunStatus`, for each run that the call continued |
@@ -78,22 +89,82 @@ and the account, and returns the password as a `String` or a `SecretValue`, or
 `nil`. `nil` or an exception fails the login with `UnauthenticatedError`, code
 `bigip.credentials.failed`.
 
-A live driver `Array` may contain REST and tmsh drivers and tmctl for statistics.
-A configuration read uses the next driver
-only when the driver before it did not send. A write goes through the first
-driver that carries the whole change, as one switch. When no driver carries it,
-it runs as ordered groups, each in its own native transaction: `preview.groups`
-lists them, and the commit needs `tx.accept_ordered`. When two drivers give a
-field with different values, the view keeps the value of the first driver.
+## Compose drivers and choose read freshness
+
+Use [`BigIP::ListDriver`](../../../ruby-api/BigIP/ListDriver.html) with
+`rule: :ordered` when one authority uses more than one driver. Later drivers
+can supply fields missing from the first answer. A failed primary read
+permits fallback only when the request did not send. A checked change uses
+one driver if it can carry the full change. If the preview proposes ordered
+groups, review `preview.groups` and use `tx.accept_ordered` before committing.
+
+Use [`BigIP::CachedDriver`](../../../ruby-api/BigIP/CachedDriver.html) for queries
+that can accept older configuration observations.
+[`device.load_kept`](../../../ruby-api/BigIP/Device.html#method-i-load_kept)
+uses the shorter of the driver and call age limits, in seconds.
+`device.load` reads fresh. Qualification, readback and recovery use fresh
+evidence. The cache can still give an older answer after an outside writer
+changes the device.
+
+Run this example with the gem installed. It prints `present` twice, from a
+fresh read and then a read that permits a kept answer. It uses an in-memory
+fixture and sends no writes.
+
+```ruby
+require "bigip"
+
+fixture = BigIP::FixtureDevice.with_pool("/P/web", [["/P/node:80", 2]])
+rest = BigIP::RestDriver.new(BigIP::Connection.fixture(fixture))
+drivers = BigIP::ListDriver.new([rest], rule: :ordered)
+cached = BigIP::CachedDriver.new(drivers, max_age: 60)
+device = BigIP::Adaptor.open({ "east" => cached }).device("east")
+key = device.key("ltm/pool", "/P/web")
+puts device.load(key).observation(key).presence
+puts device.load_kept(key, max_age: 10).observation(key).presence
+```
+
+[Driver routing](../../../docs/design/layers.md#connections-and-drivers) ·
+[Observation glossary](../../../python-api/glossary.html#term-Observation)
 
 ## Device and View
+
+`device.load` reads the requested objects. With the archive driver it
+reads saved bytes. The view and its typed getters use the resulting
+[observations](../../../docs/glossary.rst#term-Observation) without refreshing
+the source. Request a new view to get newer evidence. Inspect
+`view.refused` after a partial load.
+
+[Device#load](../../../ruby-api/BigIP/Device.html#method-i-load)
+· [View#observation](../../../ruby-api/BigIP/View.html#method-i-observation)
+· [Read and interpret a saved topology](archive-observation.md)
+
+<a id="read-one-ruby-observation"></a>
+
+<!-- example-links: dynamic-ruby-observation -->
+
+```ruby
+require "bigip"
+
+connection = BigIP::Connection.file("fixtures/archive-objects.scf")
+adaptor = BigIP::Adaptor.open({ "snapshot" => BigIP::ArchiveDriver.new(connection, format: :scf) })
+device = adaptor.device("snapshot")
+key = device.key("ltm/virtual", "/Tenant/App/checkout")
+view = device.load(key)
+observation = view.observation(key)
+puts observation.presence
+```
+
+With the [complete archive fixture](archive-observation.md#run-the-complete-example),
+the excerpt prints `present`. That is evidence about the named object in
+the saved configuration.
 
 | Call | Result |
 |---|---|
 | `device.authority` | The authority |
-| `device.key(kind, path)` | A `Key`. No I/O. Two keys with the same kind, name and parent are equal. |
+| `device.key(kind, path)`, `Ltm::Pool.ref(path)` | A `Key`. No I/O. Two keys with the same kind, name and parent are equal. |
 | `key.part(kind, name)`, `key.parent` | The `Key` of a part, such as `pool.part("ltm/pool/members", "/Common/web1:80")`, for `tx.add` and `tx.delete`. The `Key` of its object |
-| `device.load(kind: nil, keys: [], follow: [], whole: false, timeout: nil)` | A `View`. Give a kind, or keys, or both. |
+| `device.load(*targets, follow: [], whole: false, partial: false, timeout: nil)` | A `View`. A target is a class or a kind for every object of it, or a `Key` or an object. `follow` has link paths, such as `"default_pool.monitor"`. With `partial`, `view.refused` has each kind that the device refused. |
+| `device.identity`, `device.access` | A `DeviceIdentity` with `version` and `build`. An `AccountAccess` with `account`, `shell`, `roles` and `sees_all_partitions?`, or `nil` for an archive |
 | `device.statistics(view, kind, timeout: nil)` | A `Hash` with `authority`, `samples`, `unjoined` rows and `refused` fields. Requires a `View` from a load of that device. |
 | `device.transaction(request_id: nil, owner: nil)` | A `Transaction`. No I/O. With an owner, a claim of another owner is the blocker `bigip.ownership.other`. With no owner, only unclaimed objects change. |
 | `device.restore(stored)` | A `Transaction` from `tx.stored`, as a `Hash` or JSON text |
@@ -101,8 +172,12 @@ field with different values, the view keeps the value of the first driver.
 | `device.claims(keys)` | The `Claim` of each key, or `nil`. Reads the journal only. |
 | `device.relinquish(keys, owner:, actor:, approval:)` | Ends the claims, and gives them. No claim raises `NotFoundError` with `bigip.ownership.none`. |
 | `claim.key`, `.owner`, `.managed`, `.revision`, `.digest`, `.actor`, `.approval`, `.at` | `managed` is empty for the full object. `revision` can be `nil`. |
-| `view.get(key)`, `view[key]`, `view.fetch(key)` | The `Observation`, `nil`, or `KeyError` from `fetch` |
-| `view.each`, `view.size`, `view.keys` | `View` is `Enumerable` |
+| `view.all(Ltm::Pool)` | A frozen `Hash` from each full name to its object. An empty result describes the loaded kind in the available scope. |
+| `view[Ltm::Pool, name]`, `view[key]` | The object, or `nil` if the device does not have it. `NotLoadedError` if the view cannot tell |
+| `view.fetch(Ltm::Pool, name)`, `view.fetch(key)` | The object, or `NotFoundError`, or the value of the block |
+| `view.each`, `view.size` | `View` is `Enumerable` over its objects |
+| `view.observation(key)`, `view.observations` | The `Observation` of a key or an object, or `nil`. All of them, in key order |
+| `view.refused` | A `Hash` from each kind that the device refused to its error |
 | `observation.key`, `.source`, `.presence`, `.revision` | `presence` is `:present`, `:absent` or `:unknown` |
 | `observation.fields`, `observation.field(name)` | A frozen `Hash` of `Field`, or one `Field` |
 | `observation.parts` | A frozen `Hash` from each part name to its `Observation` |
@@ -119,10 +194,11 @@ text containing the signed Unix nanoseconds.
 
 | Call | Result |
 |---|---|
+| `tx.edit(pool) { \|edit\| ... }` | Changes an object with the methods of its class. Without a block, it gives the edit. |
 | `tx.set(key, path, value)` | Sets a field. `nil` is not a value: use `clear`. |
 | `tx.clear(key, path)` | Gives a field its default |
 | `tx.pending(key, path, source)` | A value that another resource gives later |
-| `tx.add(key, fields)` | Creates an object. A value can be a `BigIP::Pending`. |
+| `tx.add(key) { \|edit\| ... }`, `tx.add(key, fields)` | Creates an object. A value can be a `BigIP::Pending`. |
 | `tx.delete(key)` | Deletes an object |
 | `tx.converge(key, desired, managed: nil)` | Each managed field gets its desired value. `nil` is a null. |
 | `tx.secret(key, path, token)` | A secret field. It takes only a `SecretToken`. |
@@ -140,49 +216,63 @@ text containing the signed Unix nanoseconds.
 | `tx.commit(timeout: nil)` | An `Outcome` |
 | `tx.run`, `tx.request_id` | The `Run` after the admission, or `nil` |
 
-Each edit returns the transaction.
+Each edit returns the transaction. A call that takes a `Key` also takes an object of a view.
 
 ## Typed classes for each kind
 
-Each module of the catalogue, such as `ltm`, `net` or `sys`, has a file in
-`bigip/model` and a module in `BigIP::Model`. Require the file to use the
-module. Each kind has a class that reads an `Observation` of a view. Each kind
-that the library can manage also has an edit class, which changes it through a
-transaction.
+Each module of the catalogue, such as `ltm`, `net` or `sys`, has a module in
+`BigIP::Model`. Ruby loads it at its first use. Each kind has a class, and each kind
+that the library can manage also has an edit class. A link leads to the other object.
 
 ```ruby
 require "bigip"
-require "bigip/model/ltm"
 
 Ltm = BigIP::Model::Ltm
-view = device.load(keys: [Ltm::Pool.key_of(device, "/Common/checkout")])
-checkout = Ltm::Pool.all_in(view).fetch("/Common/checkout")
-checkout.load_balancing_mode                   # "round-robin", or nil when it is not set
-checkout.members["/Common/web1:80"].ratio      # 2
 
-edit = Ltm::PoolEdit.new(tx, checkout.key)
-edit.members["/Common/web1:80"].ratio = 5
-edit.clear_description
+# Load every virtual server with its pool. This is the only step that reads.
+view = device.load(Ltm::Virtual, follow: ["default_pool"])
+pool = view.fetch(Ltm::Virtual, "/Common/checkout").default_pool
+
+# A field gives a value of Ruby, or nil if it is not set on the device.
+pool.members["/Common/web1:80"].ratio      # 2
+pool.members["/Common/web1:80"].address    # a BigIP::Address
+
+# Write the changes. Nothing goes to the device before the commit.
+tx.edit(pool) do |edit|
+  edit.members["web1:80"].ratio = 5
+  edit.service_down_action = :reset
+  edit.clear_description
+end
 ```
 
-- A field gives `nil` when it is not set or is null. A field that the load did
-  not read raises `NotLoadedError`, so an absent value never looks empty.
-- An integer is an `Integer`, a flag is `true` or `false`, and a list of links
-  is a frozen `Array` of full paths. Each other field is a `String`.
-- A field takes the name of the catalogue in snake case. A field with the name
-  of a member, such as `name`, gets the suffix `_value`. A reserved word gets
-  the suffix `_`, such as `end_`. A module of more than one word has a file in
-  snake case and a module in Pascal case, such as `bigip/model/api_protection`
-  and `BigIP::Model::ApiProtection`.
-- Each field is a real method, and each object is frozen. There is no
-  `method_missing`: a misspelt field raises `NoMethodError`.
-- A field that the device sets has no edit. To clear a field, call its
-  `clear_` method. An assignment of `nil` raises `ArgumentError`. An edit holds
-  only changes: read a field from the view.
-- The first require of a module builds its classes from the compiled catalogue
-  of the native module. `sig/bigip/model` has the generated RBS signatures.
-  `bigip-control-generate ruby bindings/ruby` writes the files and their
-  signatures.
+| Field | Value |
+|---|---|
+| A number, a flag, a time | `Integer`, `true` or `false`, `Time` in UTC. A flag also has a method with `?`. |
+| A word | A `Symbol`, such as `:reset`. A word that this version does not know is a `String`. `pool.word(:load_balancing_mode)` gives the word as BIG-IP writes it, and `Pool.words(:load_balancing_mode)` gives all of them by symbol. |
+| An address, a network, an endpoint | `BigIP::Address`, `BigIP::Network`, `BigIP::Endpoint` |
+| A link | The object. `nil` if the field is not set |
+| A list of links | `BigIP::Model::Links`, which is `Enumerable`. `of(type)` gives the objects of one kind, and `names` gives the full names. |
+| Parts, such as the members of a pool | A frozen `Hash` from each full name to its object |
+| The monitors of a pool, a member or a node | `BigIP::Model::MonitorRule`, with `monitors`, `mode` and `minimum` |
+| Each other field | A `String` |
+
+- Each object has `ref` (its `Key`), `name`, `kind`, `parent`, `view`, `observation` and
+  `field_state(name)`. `used_by` gives each object of the view that links to it. `complete?` of the
+  result tells if the load read every kind that can have such a link.
+- A field that the load did not read raises `NotLoadedError`, and a field that the source cannot
+  give raises an error with its reason. Thus an absent value never looks empty.
+- `object.links` has each link with its state, and raises no error: `name`, `reason`
+  (`:not_configured`, `:not_found` or `:not_loaded`) and `object`.
+- `certificate.matches?(key)` tells if a key belongs to a certificate. It raises an error if the
+  source does not show one of the two public keys, for example for a key with a passphrase.
+- A field has the name of the catalogue in snake case. A field with the name of a member, such as
+  `name`, gets the suffix `_value`. A reserved word gets the suffix `_`, such as `end_`.
+- An edit takes the same values, and refuses a wrong type, a word that the field does not have and
+  an object of a wrong kind. It also takes a `BigIP::Pending` and a `BigIP::SecretToken`. An
+  assignment of `nil` raises `ArgumentError`: call the `clear_` method to give a field its default.
+- Each field is a real method, and each object is frozen. A misspelt field raises `NoMethodError`.
+- `sig/bigip/model` has the RBS signatures. `bigip-control-generate ruby bindings/ruby` writes
+  them.
 
 ## Preview, Run and Outcome
 
@@ -201,6 +291,25 @@ edit.clear_description
 | `outcome.accept_irreversible`, `.forbid_irreversible` | Accepts or refuses the steps of the revert that have no inverse |
 | `outcome.accept_ordered` | Accepts a revert that runs as ordered groups |
 | `outcome.revert(timeout: nil)` | Restores the values before the run, and gives its `Outcome` |
+
+### Hold a prepared change
+
+Use `tx.prepare` to admit the run and carry out its preparation steps.
+Read `prepared.preview` for work that can take effect in place. Use
+`prepared.commit` to send the switch or `prepared.stop` to abort before it.
+If the commit wait times out, use `prepared.run.outcome` to wait on that
+same run. See the [complete preparation fixture](../examples/adaptor/prepared_pool_edit.rb)
+and the [shared admission diagram](checked-execution.md#checked-execution-diagram).
+See [the native Prepared methods](../../../ruby-api/BigIP/Prepared.html).
+
+### Read an outcome and revert
+
+Use `outcome.committed?` to check whether the run committed and `outcome.run`
+to inspect its journal record. `outcome.revert` requests a separate checked
+inverse. Read the device again to confirm the restored value. The
+[complete pool fixture](../examples/adaptor/checked_pool_edit.rb) reads the
+ratio after both the original change and its inverse.
+See [the native Outcome methods](../../../ruby-api/BigIP/Outcome.html).
 
 ## Errors
 
@@ -228,10 +337,13 @@ each item.
 begin
   tx.commit(timeout: 30)
 rescue BigIP::WaitTimeoutError
+  # The limit ended the wait, and the run continues. Wait for its outcome again.
   outcome = tx.run&.outcome
 rescue BigIP::InDoubtError => error
+  # The device possibly made the change. Keep the ID of the run, and do not send the change again.
   keep(error.run_id)
 rescue BigIP::Error => error
+  # This question tells if a second try of the same request is safe.
   raise unless error.retryable?
 end
 ```

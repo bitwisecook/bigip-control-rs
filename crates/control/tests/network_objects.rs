@@ -10,7 +10,7 @@ use bigip_adaptor::codec::tmsh::TmshCodec;
 use bigip_adaptor::port::{Outcome, Proof, Receipt, Recorder, Transactions, Unit};
 use bigip_adaptor::{Appliance, Bound, Writes};
 use bigip_control::baseline::network_objects::{AllowService, NetworkObject, Observed, Tagging};
-use bigip_control::blocking::{Adaptor, Device, Drivers, Providers};
+use bigip_control::blocking::{Adaptor, Device, Driver, Providers};
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::transport::Connection;
 use bigip_control::{Call, Class, Delivery, Problem};
@@ -97,6 +97,10 @@ fn failure(text: &str) -> TmshReply {
 
 impl TmshCarrier for Fixture {
     fn run(&self, _: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        let as3 = bigip_transport_fixture::without_as3_tmsh;
+        if let Some(reply) = request.command.as_deref().and_then(as3) {
+            return Ok(reply);
+        }
         assert!(self.protected, "an unprotected carrier was contacted");
         assert!(request.input.is_none() && !request.secret);
         let mut state = self.state.lock().unwrap();
@@ -115,6 +119,11 @@ impl TmshCarrier for Fixture {
                     return Ok(failure(self.missing));
                 }
             },
+            "cd / ; list ltm data-group internal /Common/bigip_fences all-properties" => {
+                return Ok(failure(
+                    "01020036:3: The requested class (/Common/bigip_fences) was not found.",
+                ));
+            }
             "cd / ; list sys folder /Tenant all-properties" => match self.folder {
                 Some(text) => text.into(),
                 None => {
@@ -159,7 +168,7 @@ impl TmshCarrier for Fixture {
 
 fn device(fixture: &Arc<Fixture>) -> Device {
     let driver = TmshDriver::new(Connection::tmsh(fixture.clone()));
-    Adaptor::open([("edge", Drivers::from(driver))], Providers::in_memory())
+    Adaptor::open([("edge", Driver::from(driver))], Providers::in_memory())
         .unwrap()
         .device("edge")
         .unwrap()

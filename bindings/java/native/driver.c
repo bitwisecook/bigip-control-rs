@@ -61,6 +61,52 @@ JNIEXPORT jlong DRIVER(tmui)(JNIEnv *env, jclass type, jlong connection) {
     return driver_of(env, bigip_driver_tmui, connection);
 }
 
+JNIEXPORT jlong DRIVER(ordered)(JNIEnv *env, jclass type, jlongArray handles) {
+    (void)type;
+    const jsize count = handles == NULL ? 0 : (*env)->GetArrayLength(env, handles);
+    if (count == 0) {
+        jni_throw(env, "java/lang/IllegalArgumentException", "Give at least one driver");
+        return 0;
+    }
+    const bigip_driver **children = calloc((size_t)count, sizeof *children);
+    if (children == NULL) {
+        jni_throw(env, "java/lang/OutOfMemoryError", "BIG-IP driver list");
+        return 0;
+    }
+    jlong *pointers = (*env)->GetLongArrayElements(env, handles, NULL);
+    if (pointers == NULL) {
+        free(children);
+        return 0;
+    }
+    for (jsize i = 0; i < count; ++i) children[i] = POINTER(const bigip_driver, pointers[i]);
+    (*env)->ReleaseLongArrayElements(env, handles, pointers, JNI_ABORT);
+    bigip_driver *driver = NULL;
+    bigip_error *error = NULL;
+    const bigip_result result = bigip_driver_list(children, (size_t)count, BIGIP_LIST_ORDERED, &driver, &error);
+    free(children);
+    if (result != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+        return 0;
+    }
+    return HANDLE(driver);
+}
+
+JNIEXPORT jlong DRIVER(cached)(JNIEnv *env, jclass type, jlong child, jlong age, jlong max_bytes) {
+    (void)type;
+    if (age < 0 || max_bytes < 0 || (uint64_t)max_bytes > SIZE_MAX) {
+        jni_throw(env, "java/lang/IllegalArgumentException", "Invalid BIG-IP cache limits");
+        return 0;
+    }
+    const bigip_cache_options options = {.max_age_ms = (uint64_t)age, .max_bytes = (size_t)max_bytes};
+    bigip_driver *driver = NULL;
+    bigip_error *error = NULL;
+    if (bigip_driver_cached(POINTER(const bigip_driver, child), &options, &driver, &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+        return 0;
+    }
+    return HANDLE(driver);
+}
+
 JNIEXPORT void DRIVER(setTmui)(JNIEnv *env, jclass type, jlong driver, jlong tmui) {
     (void)type;
     bigip_error *error = NULL;

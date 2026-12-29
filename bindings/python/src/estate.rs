@@ -13,18 +13,23 @@ use bigip_control::application::native::{Document, Placement, compile_estate};
 use bigip_control::baseline::ha::{GroupAudit, GroupSync};
 
 use bigip_control::blocking::{
-    self, Cohort, Estate, EstateStatus, EstateTransaction, PreparedEstate, ReleasePolicy, Rule,
-    ServingPath, Stage, TrafficPlan,
+    self, Cohort, Estate, EstateStatus, EstateTransaction, Place, PreparedEstate, ReleasePolicy,
+    Rule, ServingPath, Stage, TrafficPlan,
 };
+use bigip_control::{Call, Error};
+use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::types::PyDict;
 
 use crate::adaptor::PyAdaptor;
 use crate::call::wait;
-use crate::error::core;
+use crate::device::read_of_kinds;
+use crate::error::{core, raise};
+use crate::key::{Kinds, PyKey};
 use crate::preview::PyPreview;
 use crate::run::PyCommitOutcome;
 use crate::transaction::{PyTransaction, shared};
+use crate::view::PyView;
 
 /// The devices of one stage of a release, in the order of their commits.
 #[pyclass(frozen, module = "bigip_control._native", name = "Stage")]
@@ -301,6 +306,42 @@ impl PyEstate {
             move |call| estate.recover(call),
         )?;
         Ok(statuses.into_iter().map(PyEstateStatus).collect())
+    }
+
+    /// Loads the same objects from each device, some at the same time. A device
+    /// that fails has its error in place of its view.
+    #[pyo3(signature = (kind = None, *, keys = None, follow = Vec::new(), whole = false, partial = false, timeout = None))]
+    #[expect(clippy::too_many_arguments, reason = "the keyword arguments of Python")]
+    fn load<'py>(
+        &self,
+        py: Python<'py>,
+        kind: Option<Kinds>,
+        keys: Option<Vec<PyKey>>,
+        follow: Vec<String>,
+        whole: bool,
+        partial: bool,
+        timeout: Option<f64>,
+    ) -> PyResult<Bound<'py, PyDict>> {
+        let read = read_of_kinds(kind, keys, follow, whole, partial);
+        if read.kinds.is_empty() && read.names.is_empty() {
+            return Err(PyValueError::new_err("give a kind or keys"));
+        }
+        let estate = self.0.clone();
+        let caller = self
+            .0
+            .adaptor()
+            .devices()
+            .iter()
+            .any(|device| device.place() == Place::Caller);
+        let work = move |call: &Call| Ok::<_, Error>(estate.load(call, read));
+        let found = PyDict::new(py);
+        for (device, result) in wait(py, timeout, caller, || None, work)? {
+            match result {
+                Ok(view) => found.set_item(device, PyView(view))?,
+                Err(error) => found.set_item(device, raise(py, &error))?,
+            }
+        }
+        Ok(found)
     }
 
     /// The status of an estate transaction, from the journal.

@@ -58,10 +58,10 @@ components:
 
     def test_the_inputs_of_an_iapp_give_a_warning(self) -> None:
         class Iapp(Exchange):
-            """A device with no iApp service, and a folder for it."""
+            """A device with no iApp service and no AS3, and a folder for the service."""
 
             def send(self, request: Request) -> Response:
-                status = 404 if "/application/service/" in request.target else 200
+                status = 404 if "/application/service/" in request.target or "~appsvcs" in request.target else 200
                 return Response(status, (), b'{"fullPath":"/P"}')
 
         device = Adaptor.open({"east-a": RestDriver(Connection.exchange(Iapp()))}).device("east-a")
@@ -155,7 +155,7 @@ components:
         self.assertNotEqual(web3, pool("/P/other").part(members, web3.name))
 
         # The key of a part from a view names the same member.
-        web1 = device.load(keys=[key]).get(key).parts[WEB1].key
+        web1 = device.load(keys=[key])[key].members[WEB1].ref
         self.assertEqual(web1, key.part(members, WEB1))
         tx = device.transaction(request_id="members-1")
         tx.add(web3, {"ratio": 5})
@@ -170,7 +170,7 @@ components:
         )
         self.assertTrue(tx.commit(timeout=10).committed)
         self.assertEqual((lab.ratio(POOL, web3.name), lab.ratio(POOL, WEB2)), (5, 1))
-        self.assertEqual(set(device.load(keys=[key]).get(key).parts), {WEB2, web3.name})
+        self.assertEqual(set(device.load(keys=[key])[key].members), {WEB2, web3.name})
 
     def test_converge_changes_only_the_managed_fields(self) -> None:
         device = fixture()

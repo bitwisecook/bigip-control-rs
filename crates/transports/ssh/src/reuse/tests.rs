@@ -15,12 +15,12 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::mpsc;
 
 use bigip_call::credential::{CredentialSlot, Password};
-use bigip_transport::{TmshCarrier, TmshRequest};
+use bigip_transport::{ShellCarrier, ShellRequest, TmshCarrier, TmshRequest};
 use russh::keys::{PrivateKey, ssh_key::private::Ed25519Keypair};
 use russh::server::{self, Auth, ChannelOpenHandle, Server as _};
 use russh::{Channel, ChannelId};
 
-use super::super::{Ssh, only_reads};
+use super::super::{BASH_PROBE, BashSsh, Ssh, only_reads};
 use super::*;
 
 const READ: &str = "cd / ; list ltm pool";
@@ -31,6 +31,11 @@ struct Seen {
     /// The connection of each command, without the probe of the login shell.
     commands: Mutex<Vec<(usize, String)>>,
     logins: AtomicUsize,
+    /// The probes of the login shell.
+    probes: AtomicUsize,
+    bash_probes: Mutex<Vec<usize>>,
+    tmsh_login: AtomicBool,
+    non_bash_login: AtomicBool,
     /// The connections that are open.
     open: AtomicUsize,
     /// The server drops each connection when a second channel opens on it.
@@ -104,7 +109,21 @@ impl server::Handler for Connection {
     ) -> Result<(), russh::Error> {
         let command = String::from_utf8(command.to_vec()).unwrap();
         session.channel_success(channel)?;
-        if command != "true" {
+        if command == "true" {
+            self.seen.probes.fetch_add(1, Ordering::SeqCst);
+            if self.seen.tmsh_login.load(Ordering::SeqCst) {
+                session.extended_data(channel, 1, b"unexpected argument \"true\"".to_vec())?;
+                session.exit_status_request(channel, 1)?;
+                return session.close(channel);
+            }
+        } else if command == BASH_PROBE {
+            self.seen.bash_probes.lock().unwrap().push(self.number);
+            if self.seen.non_bash_login.load(Ordering::SeqCst) {
+                session.exit_status_request(channel, 1)?;
+                return session.close(channel);
+            }
+            session.data(channel, b"__bigip_confirmed_bash\n".to_vec())?;
+        } else {
             let entry = (self.number, command.clone());
             self.seen.commands.lock().unwrap().push(entry);
         }
@@ -192,7 +211,7 @@ fn wait_for(what: &str, done: impl Fn() -> bool) {
     let start = Instant::now();
     while !done() {
         assert!(start.elapsed() < Duration::from_secs(20), "{what}");
-        std::thread::sleep(Duration::from_millis(10));
+        bigip_call::clock::sleep(Duration::from_millis(10)).unwrap();
     }
 }
 
@@ -204,6 +223,23 @@ fn reads_share_a_login_and_a_change_ends_it() {
     }
     assert_eq!(fixture.seen.connections(), [1, 1, 1, 1, 2, 2]);
     assert_eq!(fixture.asked.load(Ordering::SeqCst), 2);
+}
+
+#[test]
+fn the_parts_of_a_file_share_a_login_and_a_shell_command_ends_it() {
+    let fixture = Fixture::new();
+    let call = Call::new();
+    let part = ShellRequest::new("dd if='/var/local/ucs/a.ucs' bs=1048576 skip=0 count=1");
+    for _ in 0..3 {
+        fixture.ssh.read(&call, &part).unwrap();
+    }
+    let remove = ShellRequest::new("rm -f -- '/var/local/ucs/a.ucs'");
+    ShellCarrier::run(&fixture.ssh, &call, &remove).unwrap();
+    fixture.ssh.read(&call, &part).unwrap();
+    assert_eq!(fixture.seen.connections(), [1, 1, 1, 1, 2]);
+    assert_eq!(fixture.asked.load(Ordering::SeqCst), 2);
+    // One probe of the login shell for each login.
+    assert_eq!(fixture.seen.probes.load(Ordering::SeqCst), 2);
 }
 
 #[test]
@@ -283,5 +319,43 @@ fn only_a_list_or_a_show_leaves_its_connection() {
         "list ltm pool; save sys config",
     ] {
         assert!(!only_reads(other), "{other}");
+    }
+}
+
+#[test]
+fn explicit_bash_proves_the_login_on_the_same_authenticated_session() {
+    let fixture = Fixture::new();
+    let route = BashSsh::new(fixture.ssh.clone());
+    let call = Call::new();
+    let request = ShellRequest::new("printf fixture");
+    route.read(&call, &request).unwrap();
+    route.run(&call, &request).unwrap();
+    route.read(&call, &request).unwrap();
+    assert_eq!(fixture.seen.connections(), [1, 1, 2]);
+    assert_eq!(&*fixture.seen.bash_probes.lock().unwrap(), &[1, 1, 2]);
+    assert_eq!(fixture.asked.load(Ordering::SeqCst), 2);
+}
+
+#[test]
+fn explicit_bash_never_sends_the_operation_or_input_to_a_different_shell() {
+    for tmsh_login in [true, false] {
+        let fixture = Fixture::new();
+        fixture.seen.tmsh_login.store(tmsh_login, Ordering::SeqCst);
+        fixture
+            .seen
+            .non_bash_login
+            .store(!tmsh_login, Ordering::SeqCst);
+        let route = BashSsh::new(fixture.ssh.clone());
+        let request = ShellRequest::new("tmsh -q")
+            .input("synthetic secret")
+            .secret();
+        let problem = route.run(&Call::new(), &request).unwrap_err();
+        assert_eq!(problem.code, "bigip.transport.bash-login");
+        assert_eq!(problem.delivery, bigip_call::Delivery::NotSent);
+        assert_eq!(fixture.seen.connections(), [] as [usize; 0]);
+        assert_eq!(
+            fixture.seen.bash_probes.lock().unwrap().len(),
+            usize::from(!tmsh_login),
+        );
     }
 }

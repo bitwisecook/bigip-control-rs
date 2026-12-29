@@ -1,0 +1,17 @@
+digraph python_model_pool {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    read [label="Device.load"];
+    pool [label="Pool observation"];
+    member [label="PoolMember observation"];
+    draft [label="PoolEdit draft"];
+    member_draft [label="PoolMemberEdit draft"];
+    commit [label="Transaction.commit"];
+    read -> pool;
+    pool -> member [label="Read members"];
+    pool -> draft [label="Edit by pool key"];
+    draft -> member_draft [label="Select member"];
+    member_draft -> commit [label="Set ratio and commit"];
+    commit -> read [label="Read the new value", constraint=false];
+}

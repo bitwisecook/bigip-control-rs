@@ -8,9 +8,12 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +22,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>net/rate-shaping/class</code>. Access: read.
  */
-public final class RateShapingClass extends TypedObject {
+public final class RateShapingClass extends TypedObject implements Named<RateShapingClass> {
     /** The kind. */
     public static final String KIND = "net/rate-shaping/class";
 
@@ -27,40 +30,46 @@ public final class RateShapingClass extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public RateShapingClass(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, RateShapingClass> allIn(View view) {
-        return all(view, KIND, RateShapingClass::new);
+    public RateShapingClass(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * ceiling. Default: <code>296</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong ceiling() {
         return readInteger("ceiling");
@@ -69,8 +78,9 @@ public final class RateShapingClass extends TypedObject {
     /**
      * ceiling-percentage. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong ceilingPercentage() {
         return readInteger("ceiling-percentage");
@@ -79,8 +89,9 @@ public final class RateShapingClass extends TypedObject {
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -89,28 +100,31 @@ public final class RateShapingClass extends TypedObject {
     /**
      * direction. Default: <code>any</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> direction() {
-        return readText("direction");
+    public Optional<Direction> direction() {
+        return readWord("direction", Direction.values());
     }
 
     /**
      * drop-policy. Default: <code>tail</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> dropPolicy() {
-        return readText("drop-policy");
+    public Optional<ValueOrText<DropPolicy>> dropPolicy() {
+        return readOpenWord("drop-policy", DropPolicy.values());
     }
 
     /**
      * max-burst. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong maxBurst() {
         return readInteger("max-burst");
@@ -119,28 +133,42 @@ public final class RateShapingClass extends TypedObject {
     /**
      * parent.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> parentValue() {
-        return readText("parent");
+    public Optional<RateShapingClass> parentValue() {
+        return parentValueLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #parentValue}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<RateShapingClass>> parentValueLink() {
+        return readLink("parent", RateShapingClass.class);
     }
 
     /**
      * queue. Default: <code>sfq</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> queue() {
-        return readText("queue");
+    public Optional<ValueOrText<Queue>> queue() {
+        return readOpenWord("queue", Queue.values());
     }
 
     /**
      * rate. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong rate() {
         return readInteger("rate");
@@ -149,8 +177,9 @@ public final class RateShapingClass extends TypedObject {
     /**
      * rate-percentage. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong ratePercentage() {
         return readInteger("rate-percentage");
@@ -159,10 +188,87 @@ public final class RateShapingClass extends TypedObject {
     /**
      * shaping-policy.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> shapingPolicy() {
-        return readText("shaping-policy");
+    public Optional<RateShapingShapingPolicy> shapingPolicy() {
+        return shapingPolicyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #shapingPolicy}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<RateShapingShapingPolicy>> shapingPolicyLink() {
+        return readLink("shaping-policy", RateShapingShapingPolicy.class);
+    }
+
+    /** The words of <code>direction</code>. */
+    public enum Direction implements Word {
+        /** <code>any</code>. */
+        ANY("any"),
+        /** <code>to-client</code>. */
+        TO_CLIENT("to-client"),
+        /** <code>to-server</code>. */
+        TO_SERVER("to-server"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Direction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>drop-policy</code>. */
+    public enum DropPolicy implements Word {
+        /** <code>fred</code>. */
+        FRED("fred"),
+        /** <code>red</code>. */
+        RED("red"),
+        /** <code>tail</code>. */
+        TAIL("tail"),
+        ;
+
+        private final String text;
+
+        DropPolicy(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>queue</code>. */
+    public enum Queue implements Word {
+        /** <code>pfifp</code>. */
+        PFIFP("pfifp"),
+        /** <code>sfq</code>. */
+        SFQ("sfq"),
+        ;
+
+        private final String text;
+
+        Queue(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

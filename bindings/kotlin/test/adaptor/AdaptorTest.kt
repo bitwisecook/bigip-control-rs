@@ -6,6 +6,7 @@
 // wait after it, and a prepared transaction. Run it with -ea and -Xcheck:jni.
 
 import io.github.bitwisecook.bigip.adaptor.Desired
+import io.github.bitwisecook.bigip.adaptor.LoadOptions
 import io.github.bitwisecook.bigip.adaptor.Presence
 import io.github.bitwisecook.bigip.adaptor.Value
 import io.github.bitwisecook.bigip.driver.ArchiveFormat
@@ -20,6 +21,7 @@ import io.github.bitwisecook.bigip.kotlin.adaptor.Run
 import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
 import io.github.bitwisecook.bigip.kotlin.driver.ArchiveDriver
 import io.github.bitwisecook.bigip.kotlin.driver.Driver
+import io.github.bitwisecook.bigip.kotlin.driver.InventoryRequest
 import io.github.bitwisecook.bigip.kotlin.driver.RestDriver
 import io.github.bitwisecook.bigip.kotlin.driver.TmctlDriver
 import io.github.bitwisecook.bigip.kotlin.driver.TmshDriver
@@ -42,6 +44,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlin.time.Duration.Companion.minutes
 
 const val POOL = "/P/checkout"
 const val WEB1 = "/P/web1:8443"
@@ -120,7 +123,7 @@ suspend fun aLoadAndATransactionBlock() {
             check(device.authority == "east-a")
             val pool = device.key("ltm/pool", POOL)
             val view = device.load(pool)
-            val observed = view.get(pool).orElseThrow()
+            val observed = view.observation(pool).orElseThrow()
             check(observed.presence() == Presence.PRESENT)
             check(observed.parts().values.first().value("ratio").orElseThrow() == Value.Number(2))
 
@@ -167,7 +170,7 @@ suspend fun aNamedEntryIsAddedOrDeleted() {
             check(web3 != device.key("ltm/pool", "/P/other").part(web3.kind(), web3.name()))
 
             // The key of a part from a view names the same member.
-            val web1 = device.load(pool).get(pool).orElseThrow().parts().getValue(WEB1).key()
+            val web1 = device.load(pool).observation(pool).orElseThrow().parts().getValue(WEB1).key()
             check(web1 == pool.part("ltm/pool/members", WEB1))
             device.transaction("members-1") {
                 add(web3, mapOf("ratio" to Value.Number(5)))
@@ -177,15 +180,15 @@ suspend fun aNamedEntryIsAddedOrDeleted() {
                 check(commit().committed)
             }
             check(ratio(lab, web3.name()) == 5L && ratio(lab, WEB2) == 1L)
-            check(device.load(pool).get(pool).orElseThrow().parts().keys == setOf(WEB2, web3.name()))
+            check(device.load(pool).observation(pool).orElseThrow().parts().keys == setOf(WEB2, web3.name()))
         }
     }
 }
 
 suspend fun theInputsOfAnIappGiveAWarning() {
-    // A device with no iApp service, and a folder for it.
+    // A device with no iApp service and no AS3, and a folder for the service.
     val exchange = Exchange { request ->
-        RestResponse.of(if ("/application/service/" in request.target()) 404 else 200,
+        RestResponse.of(if ("/application/service/" in request.target() || "~appsvcs" in request.target()) 404 else 200,
             mapOf("Content-Type" to listOf("application/json")), """{"fullPath":"/P"}""".toByteArray())
     }
     Adaptor.open(mapOf("east-a" to RestDriver(Connection.exchange(exchange)))).use { adaptor ->
@@ -371,7 +374,7 @@ suspend fun aListOfDriversReadsAndWritesThroughItsFirstDriver() {
 
             // The first driver answers, and gives each field that it reads.
             val view = device.load(pool)
-            val observed = view.get(pool).orElseThrow()
+            val observed = view.observation(pool).orElseThrow()
             check(observed.source() == "tmsh") { observed.source() }
             val name = observed.fields().keys.first()
             check(observed.sourceOf(name) == "tmsh")
@@ -389,8 +392,8 @@ suspend fun aListOfDriversReadsAndWritesThroughItsFirstDriver() {
                 commit()
             }
             check(outcome.committed && ratio(lab, WEB1) == 5L)
-            // REST only read the identity, which each driver gives, to compare.
-            check(driver.writes.get() == 0 && driver.calls.get() == 1) { "REST sent ${driver.calls.get()}" }
+            // REST only read the version and the base MAC, to prove that both reach one device.
+            check(driver.writes.get() == 0 && driver.calls.get() == 2) { "REST sent ${driver.calls.get()}" }
             outcome.acceptOrdered()
         }
         check(expect<BigipException> {
@@ -502,31 +505,96 @@ suspend fun anArchiveResolvesItsPassphraseOnlyForAnEncryptedRead() {
         "plain" to ArchiveDriver(plain, ArchiveFormat.UCS, token),
         "file" to ArchiveDriver(encrypted, ArchiveFormat.UCS, token),
         "bytes" to ArchiveDriver(bytes, passphrase = token),
+        "later" to ArchiveDriver(encrypted, ArchiveFormat.UCS, token),
         "wrong" to ArchiveDriver(encrypted, ArchiveFormat.QKVIEW, token),
     )
     Adaptor.open(drivers, providers).use { adaptor ->
         suspend fun presence(authority: String): Presence {
             val device = adaptor.device(authority)
             val pool = device.key("ltm/pool", "/Common/web_pool")
-            return device.load(pool).get(pool).orElseThrow().presence()
+            return device.load(pool).observation(pool).orElseThrow().presence()
         }
         check(presence("plain") == Presence.PRESENT)
         check(expect<BigipException> { presence("wrong") }.code() == "bigip.archive.format")
         check(asked.get() == 0)
         for (authority in listOf("file", "bytes", "file")) check(presence(authority) == Presence.PRESENT)
-        check(asked.get() == 3)
+        check(asked.get() == 2)
         deny.set(true)
-        val refused = expect<BigipException> { presence("bytes") }
+        val refused = expect<BigipException> { presence("later") }
         check(refused.code() == "bigip.archive.decrypt")
         check("private resolver message" !in refused.message.orEmpty())
     }
 }
 
+suspend fun aComposedDriverKeepsEarlierReadsOnlyWhenAsked() {
+    fixture().use { lab ->
+        val exchange = Forward(lab)
+        val age = 1.minutes
+        val leaves = listOf(RestDriver(Connection.exchange(exchange)), TmshDriver(Connection.fixture(lab)))
+        Driver.ordered(leaves).use { ordered ->
+            ordered.cached(age, 1_000_000).use { cache ->
+                Adaptor.openDrivers(mapOf("east-a" to cache)).use { adaptor ->
+                    // Closing the standalone handles does not close the registered driver.
+                    ordered.close()
+                    cache.close()
+                    val device = adaptor.device("east-a")
+                    val options = LoadOptions.keys(device.key("ltm/pool", POOL))
+                    val before = exchange.calls.get()
+                    check(device.loadKept(options, age).size() == 1)
+                    val first = exchange.calls.get()
+                    check(first > before)
+                    check(device.loadKept(options, age).size() == 1 && exchange.calls.get() == first)
+                    check(device.load(options).size() == 1 && exchange.calls.get() > first)
+                    check(lab.writes() == 0L)
+                }
+            }
+        }
+    }
+}
+
+suspend fun aRestDriverProjectsRunningInventory() {
+    val target = "/mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition" +
+        "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0"
+    val driver = RestDriver(Connection.exchange(Exchange { request ->
+        check(request.method() == "GET")
+        val body = when (request.target()) {
+            "/mgmt/tm/sys/version" -> """
+                {"entries":{"version":{"nestedStats":{"entries":{
+                    "Version":{"description":"21.1.0.1"},"Build":{"description":"0.0.26"}}}}}}
+            """.trimIndent()
+            "/mgmt/tm/cm/device" -> """{"items":[{"selfDevice":true,"machineId":"lab"}]}"""
+            target -> """
+                {"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":1,"items":[
+                    {"name":"probe","partition":"Common","fullPath":"/Common/probe","generation":12,"interval":5}]}
+            """.trimIndent()
+            else -> error("Unexpected route ${request.target()}")
+        }
+        RestResponse.of(200, mapOf("Content-Type" to listOf("application/json")), body.toByteArray())
+    }))
+    val inventory = driver.inventory(InventoryRequest("site", "ltm/monitor/http", "Common", listOf("interval"), 2, 2))
+    check(inventory.authority() == "site" && inventory.member() == "machineId:lab")
+    check(inventory.version() == "21.1.0.1" && inventory.build() == "0.0.26" && inventory.readAt().toEpochMilli() > 0)
+    val row = inventory.observations().single()
+    check(row.key().name() == "/Common/probe" && row.revision().orElseThrow() == 12L)
+    check(row.fields().size == 1 &&
+        row.value("interval").orElseThrow() == Value.Number(5))
+}
+
+private fun tmshOverBashRequiresNativeSsh() {
+    val ssh = Connection.ssh("bigip.invalid", "admin", Path.of("known_hosts"))
+    TmshDriver(Connection.tmshOverBash(ssh))
+    val refused = expect<BigipException> { Connection.tmshOverBash(Connection.https("bigip.invalid", "admin")) }
+    check(refused.code() == "bigip.connection.carrier") { refused.code() }
+}
+
 fun main() = runBlocking {
+    aRestDriverProjectsRunningInventory()
+    tmshOverBashRequiresNativeSsh()
     aLoadAndATransactionBlock()
     aNamedEntryIsAddedOrDeleted()
     anAdoptionClaimsAndBlocksAnotherOwner()
     aListOfDriversReadsAndWritesThroughItsFirstDriver()
+    aComposedDriverKeepsEarlierReadsOnlyWhenAsked()
     statisticsUseTheViewAndTheConfiguredTmctlDriver()
     aPreparedTransactionSwitchesOnCommitOrStops()
     anOwnerThatTrafficUsesChangesByCopyOrInPlace()

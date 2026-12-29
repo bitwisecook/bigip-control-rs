@@ -16,7 +16,7 @@ use serde_json::{Value as Json, json};
 
 use super::RestCodec;
 use crate::copy::access::{DEFAULT_CUSTOMIZATION, PROFILES, Renames, rename_json};
-use crate::port::{Evidence, Outcome, Proof, Step, Unit, next_check};
+use crate::port::{Evidence, Outcome, Proof, Receipt, Recorder, Step, Unit, epoch_now, next_check};
 
 /// The collection of customization groups.
 const CUSTOMIZATION: &str = "/mgmt/tm/apm/policy/customization-group/";
@@ -39,10 +39,33 @@ const DROPPED: &[&str] = &[
     "generalUiGroup",
 ];
 
+/// Whether the body of a create gives the object this full path.
+fn names(body: &Json, full: &str) -> bool {
+    let name = body["name"].as_str().unwrap_or_default();
+    name == full
+        || body["partition"]
+            .as_str()
+            .is_some_and(|partition| full == format!("/{partition}/{name}"))
+}
+
+fn in_doubt(receipt: Option<&Receipt>, cause: Problem) -> Outcome {
+    Outcome::InDoubt {
+        receipt: receipt.cloned(),
+        next_check: next_check(),
+        cause,
+    }
+}
+
 impl<E: HttpExchange> RestCodec<E> {
     /// Stages the copy that the unit names. A copy that exists is the stage
     /// done, so a stage is idempotent.
-    pub(super) fn stage_access_copy(&self, call: &Call, unit: &Unit, attempt: &str) -> Outcome {
+    pub(super) fn stage_access_copy(
+        &self,
+        call: &Call,
+        unit: &Unit,
+        attempt: &str,
+        recorder: &dyn Recorder,
+    ) -> Outcome {
         let not_sent = |cause: Problem| Outcome::NotCommitted {
             proof: Proof::NotSent,
             cause: cause.operation("adaptor.stage"),
@@ -95,19 +118,84 @@ impl<E: HttpExchange> RestCodec<E> {
             })
             .collect();
         let steps = creates(&objects, &renames);
-        match self.run_steps(call, &steps) {
+        let transaction = match self.queue_steps(call, &steps) {
+            Ok(transaction) => transaction,
+            Err(cause) => return not_sent(cause),
+        };
+        let receipt = Receipt::Rest {
+            transaction,
+            queue: vec![],
+            commit_sent: true,
+            at: Some(epoch_now()),
+        };
+        if let Err(cause) = recorder.receipt(attempt, &receipt) {
+            let _ = self.driver.discard(call, transaction);
+            return not_sent(cause);
+        }
+        match self
+            .commit_steps(call, transaction)
+            .map_err(crate::port::commit_error)
+        {
             Ok(()) => self.access_copy_outcome(call, &copy, attempt),
             Err(cause) if cause.delivery == Delivery::NotSent => not_sent(cause),
             Err(cause) if cause.delivery == Delivery::Answered => Outcome::Refused {
                 step: None,
                 problem: cause,
             },
-            Err(cause) => Outcome::InDoubt {
-                receipt: None,
-                next_check: next_check(),
-                cause,
-            },
+            Err(cause) => in_doubt(Some(&receipt), cause),
         }
+    }
+
+    /// Settles a stage whose commit has no known result. It never sends the
+    /// commit again. A copy that is absent is proof only when its transaction
+    /// has ended, or can no longer commit.
+    pub(super) fn resolve_access_copy(
+        &self,
+        call: &Call,
+        copy: &str,
+        attempt: &str,
+        receipt: Option<&Receipt>,
+    ) -> Outcome {
+        let Some(&Receipt::Rest {
+            transaction,
+            commit_sent: true,
+            at,
+            ..
+        }) = receipt
+        else {
+            return self.access_copy_outcome(call, copy, attempt);
+        };
+        match self.driver.transaction(call, transaction) {
+            Ok(state) if matches!(state.state.as_str(), "COMPLETED" | "FAILED") => {}
+            Ok(state) if matches!(state.state.as_str(), "STARTED" | "UPDATING") => {
+                let ours = self
+                    .driver
+                    .commands(call, transaction)
+                    .map(|commands| commands.iter().any(|command| names(&command["body"], copy)));
+                match ours {
+                    Ok(true) => {}
+                    Ok(false) => return in_doubt(receipt, crate::port::possibly_delivered()),
+                    Err(cause) => return in_doubt(receipt, cause),
+                }
+                match self.driver.discard(call, transaction) {
+                    Ok(()) => {}
+                    Err(cause) => return in_doubt(receipt, cause),
+                }
+            }
+            Err(problem) if is_absent(&problem) => {
+                if !crate::port::expired(at) {
+                    return match self.access_copy_outcome(call, copy, attempt) {
+                        Outcome::NotCommitted { .. } => {
+                            in_doubt(receipt, crate::port::possibly_delivered())
+                        }
+                        outcome => outcome,
+                    };
+                }
+            }
+            Ok(_) => return in_doubt(receipt, crate::port::possibly_delivered()),
+            Err(cause) => return in_doubt(receipt, cause),
+        }
+        self.access_copy_outcome(call, copy, attempt)
     }
 
     /// The outcome of a stage: the transaction made every object or none,

@@ -12,6 +12,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::Duration;
 
+use bigip_call::RetryPolicy;
 use bigip_control::blocking::{self, Driver, Providers};
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::driver::tmsh::TmshDriver;
@@ -256,6 +257,9 @@ fn read_case(driver: &str, failure: &str, point: Point) -> Json {
         Point::Delay(_) => 400,
         _ => 20_000,
     }));
+    // One second try after a 429, not 30 s of them.
+    let policy = RetryPolicy::default().limit_wait(Duration::from_secs(2));
+    let call = call.retry(policy);
     let loaded = adaptor.device("east-a").unwrap().load(&call, &[pool(POOL)]);
     let tries = sent(&device, at);
     match loaded {

@@ -42,11 +42,14 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
     let autopopulate = || {
         field(2, Form::Text)
             .keywords(&["disabled", "enabled"])
+            .closed()
             .omitted("disabled")
             .fixed()
     };
     let known = |path: &str| {
         let mut kind = catalogue.get(&Kind::new(path)).cloned()?;
+        // Here each option of the block is a field of the object.
+        kind.fields.retain(|field| *field.name != *NATIVE);
         for field in &mut kind.fields {
             if *field.name == *"monitor" {
                 field.keywords = vec!["none".into()];
@@ -59,6 +62,7 @@ pub(crate) fn kinds(catalogue: &Schema) -> Vec<KindSchema> {
             .field(
                 field(1, Form::Text)
                     .keywords(&["ipv4", "ipv6", "all"])
+                    .closed()
                     .omitted("ipv4")
                     .fixed(),
             )

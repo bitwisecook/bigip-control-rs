@@ -5,7 +5,6 @@ package model_test
 
 import (
 	"context"
-	"os"
 	"testing"
 
 	bigip "github.com/bitwisecook/bigip-control-rs/bindings/go"
@@ -26,12 +25,8 @@ func TestObjectIdentityPathRespectsAuthorityName(t *testing.T) {
 	}
 }
 
-func TestTypedOperationsWithBridge(t *testing.T) {
-	bridge := os.Getenv("BIGIP_TEST_BRIDGE")
-	if bridge == "" {
-		t.Skip("set BIGIP_TEST_BRIDGE to the built bridge to replay fixtures")
-	}
-	client := bigip.Client{Executable: bridge}
+func TestTypedOperationsWithNative(t *testing.T) {
+	client := bigip.Client{}
 	ctx := context.Background()
 
 	policy, err := model.ParseMonitorPolicy(ctx, client, "/Common/tcp")

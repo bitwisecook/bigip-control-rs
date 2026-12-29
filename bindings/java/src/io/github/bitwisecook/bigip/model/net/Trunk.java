@@ -8,10 +8,12 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Links;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -20,7 +22,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>net/trunk</code>. Access: read.
  */
-public final class Trunk extends TypedObject {
+public final class Trunk extends TypedObject implements Named<Trunk> {
     /** The kind. */
     public static final String KIND = "net/trunk";
 
@@ -28,40 +30,46 @@ public final class Trunk extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public Trunk(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, Trunk> allIn(View view) {
-        return all(view, KIND, Trunk::new);
+    public Trunk(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * bandwidth. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong bandwidth() {
         return readInteger("bandwidth");
@@ -70,8 +78,9 @@ public final class Trunk extends TypedObject {
     /**
      * cfg-mbr-count. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong cfgMbrCount() {
         return readInteger("cfg-mbr-count");
@@ -80,8 +89,9 @@ public final class Trunk extends TypedObject {
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -90,18 +100,20 @@ public final class Trunk extends TypedObject {
     /**
      * distribution-hash. Default: <code>src-dst-ipport</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> distributionHash() {
-        return readText("distribution-hash");
+    public Optional<DistributionHash> distributionHash() {
+        return readWord("distribution-hash", DistributionHash.values());
     }
 
     /**
      * id. Default: <code>65535</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong id() {
         return readInteger("id");
@@ -110,48 +122,53 @@ public final class Trunk extends TypedObject {
     /**
      * lacp. Default: <code>disabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> lacp() {
-        return readText("lacp");
+    public Optional<Boolean> lacp() {
+        return readFlag("lacp");
     }
 
     /**
      * lacp-mode. Default: <code>active</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> lacpMode() {
-        return readText("lacp-mode");
+    public Optional<LacpMode> lacpMode() {
+        return readWord("lacp-mode", LacpMode.values());
     }
 
     /**
      * lacp-timeout. Default: <code>long</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> lacpTimeout() {
-        return readText("lacp-timeout");
+    public Optional<LacpTimeout> lacpTimeout() {
+        return readWord("lacp-timeout", LacpTimeout.values());
     }
 
     /**
      * link-select-policy. Default: <code>auto</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> linkSelectPolicy() {
-        return readText("link-select-policy");
+    public Optional<LinkSelectPolicy> linkSelectPolicy() {
+        return readWord("link-select-policy", LinkSelectPolicy.values());
     }
 
     /**
      * mac-address.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> macAddress() {
         return readText("mac-address");
@@ -160,8 +177,9 @@ public final class Trunk extends TypedObject {
     /**
      * media. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> media() {
         return readText("media");
@@ -170,8 +188,9 @@ public final class Trunk extends TypedObject {
     /**
      * qinq-ethertype. Default: <code>0x8100</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> qinqEthertype() {
         return readText("qinq-ethertype");
@@ -180,18 +199,20 @@ public final class Trunk extends TypedObject {
     /**
      * stp. Default: <code>enabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> stp() {
-        return readText("stp");
+    public Optional<Boolean> stp() {
+        return readFlag("stp");
     }
 
     /**
      * stp-reset. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<Boolean> stpReset() {
         return readFlag("stp-reset");
@@ -200,8 +221,9 @@ public final class Trunk extends TypedObject {
     /**
      * type. Default: <code>normal</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> type() {
         return readText("type");
@@ -210,8 +232,9 @@ public final class Trunk extends TypedObject {
     /**
      * working-mbr-count. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong workingMbrCount() {
         return readInteger("working-mbr-count");
@@ -220,10 +243,97 @@ public final class Trunk extends TypedObject {
     /**
      * interfaces.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of each link, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<List<String>> interfaces() {
-        return readNames("interfaces");
+    public Links<Interface> interfaces() {
+        return readLinks("interfaces", null, Interface.class);
+    }
+
+    /** The words of <code>distribution-hash</code>. */
+    public enum DistributionHash implements Word {
+        /** <code>dst-mac</code>. */
+        DST_MAC("dst-mac"),
+        /** <code>src-dst-ipport</code>. */
+        SRC_DST_IPPORT("src-dst-ipport"),
+        /** <code>src-dst-mac</code>. */
+        SRC_DST_MAC("src-dst-mac"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        DistributionHash(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>lacp-mode</code>. */
+    public enum LacpMode implements Word {
+        /** <code>active</code>. */
+        ACTIVE("active"),
+        /** <code>passive</code>. */
+        PASSIVE("passive"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        LacpMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>lacp-timeout</code>. */
+    public enum LacpTimeout implements Word {
+        /** <code>short</code>. */
+        SHORT("short"),
+        /** <code>long</code>. */
+        LONG("long"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        LacpTimeout(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>link-select-policy</code>. */
+    public enum LinkSelectPolicy implements Word {
+        /** <code>auto</code>. */
+        AUTO("auto"),
+        /** <code>maximum-bandwidth</code>. */
+        MAXIMUM_BANDWIDTH("maximum-bandwidth"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        LinkSelectPolicy(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

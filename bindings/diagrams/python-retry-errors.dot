@@ -1,0 +1,12 @@
+digraph python_retry_errors {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    read [label="Device.load()\nRead through REST"];
+    limit [label="ExhaustedError\nLimit reached"];
+    transport [label="UnavailableError\nExchange could not finish"];
+    record [label="BigipError\nCode and retry advice"];
+    tries [label="Try\nOne failed exchange"];
+    read -> limit -> record;
+    read -> transport -> record;
+    record -> tries;
+}

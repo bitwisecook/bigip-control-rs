@@ -2,7 +2,11 @@
 # SPDX-License-Identifier: MIT
 
 module BigIP
-  # The library refused an operation of the binding protocol. The message has the diagnostic.
+  # A failure of a direct binding operation. Its code and record describe the
+  # invocation. Use a Transaction for a checked change with a journal and recovery.
+  #
+  # {Inspect the error record}[link:../bindings/ruby/docs/binding-error.html#record] ·
+  # {Read a canned REST reply}[link:../bindings/ruby/docs/drivers.html#read-a-canned-rest-reply]
   class BindingError < StandardError
     # The namespaced code of the taxonomy, for example "bigip.device.identity-changed".
     attr_reader :code

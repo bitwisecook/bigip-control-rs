@@ -8,39 +8,55 @@ package io.github.bitwisecook.bigip.model.security;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
-import java.util.Map;
+import java.util.Optional;
 
 /**
  * security/packet-filter/default-rules.
  *
- * <p>Kind <code>security/packet-filter/default-rules</code>. Access: refer.
+ * <p>Kind <code>security/packet-filter/default-rules</code>. Access: read.
  */
-public final class PacketFilterDefaultRules extends TypedObject {
+public final class PacketFilterDefaultRules extends TypedObject
+        implements Named<PacketFilterDefaultRules> {
     /** The kind. */
     public static final String KIND = "security/packet-filter/default-rules";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PacketFilterDefaultRules(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public PacketFilterDefaultRules(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * policy.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, PacketFilterDefaultRules> allIn(View view) {
-        return all(view, KIND, PacketFilterDefaultRules::new);
+    public Optional<PacketFilterPolicy> policy() {
+        return policyLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #policy}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<PacketFilterPolicy>> policyLink() {
+        return readLink("policy", PacketFilterPolicy.class);
     }
 }

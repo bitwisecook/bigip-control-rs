@@ -53,8 +53,21 @@ pub fn read_object(kind: &Kind, item: &Value, schema: &Schema) -> Result<Input, 
             .words
             .insert(bigip_planner::iapps::OWNER.into(), owner.into());
     }
+    read_fields(&mut input, fields, schema, &ENVELOPE)?;
+    Ok(input)
+}
+
+/// Reads the fields of an object, of a part or of a nested block. The keys in
+/// `envelope` do not count as fields that the catalogue does not describe.
+fn read_fields(
+    input: &mut Input,
+    fields: &Map<String, Value>,
+    schema: &Schema,
+    envelope: &[&str],
+) -> Result<(), ReplyError> {
+    let kind = input.kind.clone();
     let empty = KindSchema::new(kind.as_str());
-    let known = schema.get(kind).unwrap_or(&empty);
+    let known = schema.get(&kind).unwrap_or(&empty);
     let mut used = vec![];
     if let Some(key) = &known.code {
         used.push(key.to_string());
@@ -69,23 +82,33 @@ pub fn read_object(kind: &Kind, item: &Value, schema: &Schema) -> Result<Input, 
         input.code = Some(code.into());
     }
     for field in &known.fields {
+        if let Form::Block(inner) | Form::Blocks(inner) = &field.form {
+            // The JSON stays too, for a value in another form and for a delete.
+            let many = matches!(field.form, Form::Blocks(_));
+            if let Some(value) = fields.get(&*field.rest)
+                && let Some(blocks) = read_blocks(inner, value, schema, many)?
+            {
+                input.blocks.insert((*field.name).into(), blocks);
+            }
+            continue;
+        }
         used.extend([field.rest.to_string(), format!("{}Reference", field.rest)]);
         if let Some((_, opposite)) = &field.opposite {
             used.push(opposite.to_string());
         }
-        read_field(&mut input, field, fields, schema)?;
+        read_field(input, field, fields, schema)?;
     }
     // A field that the catalogue does not describe keeps its text under its
     // native name, and the view searches it for names.
     for (key, value) in fields {
-        if !ENVELOPE.contains(&key.as_str()) && !used.contains(key) {
+        if !envelope.contains(&key.as_str()) && !used.contains(key) {
             let mut texts = vec![];
             // A profile without a value here shows the list of its parent.
             if kind.path().starts_with("ltm/profile/") && *value == Value::Array(vec![]) {
                 texts.push("[]".into());
-            } else if has_keys(value) {
+            } else if has_keys(value) || is_filled_list(value) {
                 // The keys give the values their meaning, such as those of the
-                // `fqdn` of a node.
+                // `fqdn` of a node. A list of words is not one text with lines.
                 texts.push(plain_reply(value).to_string().into());
                 keep_escaped(value, &mut input.unread);
             } else {
@@ -96,7 +119,65 @@ pub fn read_object(kind: &Kind, item: &Value, schema: &Schema) -> Result<Input, 
             }
         }
     }
-    Ok(input)
+    Ok(())
+}
+
+/// Reads the nested blocks in a value. `None` if the value does not have the
+/// form of the catalogue, so only its JSON stays.
+fn read_blocks(
+    kind: &Kind,
+    value: &Value,
+    schema: &Schema,
+    many: bool,
+) -> Result<Option<Vec<Input>>, ReplyError> {
+    let Some(known) = schema.get(kind) else {
+        return Ok(None);
+    };
+    let items = match value {
+        Value::Object(_) if !many => std::slice::from_ref(value),
+        Value::Array(items) if many => items,
+        Value::String(text) if text == "none" => &[],
+        _ => return Ok(None),
+    };
+    let key = known.key.as_deref().and_then(|key| known.get(key));
+    let mut blocks: Vec<Input> = vec![];
+    for (position, item) in items.iter().enumerate() {
+        let Some(fields) = item.as_object() else {
+            return Ok(None);
+        };
+        let name = match key {
+            _ if !many => Some(String::new()),
+            Some(key) if matches!(key.form, Form::Link(_)) => link_name(item),
+            Some(key) => {
+                let given = fields.get(&*key.rest).or_else(|| fields.get("name"));
+                match given {
+                    Some(Value::String(text)) => Some(unescape(text)),
+                    Some(Value::Number(number)) => Some(number.to_string()),
+                    _ => None,
+                }
+            }
+            None => Some(position.to_string()),
+        };
+        let Some(name) = name.filter(|name| {
+            blocks
+                .iter()
+                .all(|b| b.name.as_deref() != Some(name.as_str()))
+        }) else {
+            return Ok(None);
+        };
+        let mut block = Input::new(kind.clone(), &name);
+        let envelope: &[&str] = if key.is_some() {
+            &["name", "partition", "nameReference"]
+        } else {
+            &[]
+        };
+        read_fields(&mut block, fields, schema, envelope)?;
+        if let Some(key) = key {
+            block.words.insert((*key.name).into(), name.into());
+        }
+        blocks.push(block);
+    }
+    Ok(Some(blocks))
 }
 
 fn read_field(
@@ -109,6 +190,25 @@ fn read_field(
     let value = fields.get(&*field.rest);
     let is_true = |key: &str| fields.get(key).and_then(Value::as_bool) == Some(true);
     match &field.form {
+        // One word is a list with one entry. A list with a block in it is one
+        // text, which stays opaque.
+        Form::List(_) => {
+            let words = match value {
+                Some(Value::Array(items)) => items.iter().map(word).collect(),
+                Some(Value::String(text)) if text == "none" => Some(vec![]),
+                Some(Value::Null) | None => return Ok(()),
+                Some(value) => word(value).map(|word| vec![word]),
+            };
+            match (words, value) {
+                (Some(words), _) => {
+                    input.lists.insert(name.into(), words);
+                }
+                (None, value) => {
+                    let text = value.map_or_else(String::new, ToString::to_string);
+                    input.words.insert(name.into(), text.into());
+                }
+            }
+        }
         // A list or an object that does not fit the form keeps its JSON form
         // and stays opaque, so it never reads as a field without a value.
         form if value.is_some_and(|value| !fits(form, value))
@@ -140,16 +240,12 @@ fn read_field(
         }
         _ => {
             let text = match value {
-                // REST gives a number or a flag as a JSON number or flag. A
-                // string that reads as one does not fit, so it keeps its JSON
-                // form and stays opaque.
-                Some(value @ Value::String(text))
-                    if matches!(field.form, Form::Integer | Form::Flag)
-                        && !matches!(field.form.read(text), bigip_object::Value::Text(_)) =>
+                Some(Value::String(text))
+                    if is_verbatim(&input.kind, name)
+                        || bigip_planner::variables::is_variable(&input.kind) =>
                 {
-                    value.to_string()
+                    text.clone()
                 }
-                Some(Value::String(text)) if is_verbatim(&input.kind, name) => text.clone(),
                 Some(Value::String(text)) => unescape(text),
                 Some(value @ (Value::Bool(_) | Value::Number(_))) => value.to_string(),
                 _ => return Ok(()),
@@ -177,6 +273,19 @@ fn fits(form: &Form, value: &Value) -> bool {
     }
 }
 
+/// One word of a list.
+fn word(item: &Value) -> Option<Box<str>> {
+    match item {
+        Value::String(text) => Some(unescape(text).into()),
+        Value::Number(_) | Value::Bool(_) => Some(item.to_string().into()),
+        _ => None,
+    }
+}
+
+fn is_filled_list(value: &Value) -> bool {
+    value.as_array().is_some_and(|items| !items.is_empty())
+}
+
 /// The JSON form of a value that does not fit the form of its field.
 pub(crate) fn unfit<'i>(input: &'i Input, name: &str) -> Option<&'i str> {
     match input.lists.get(name)?.as_slice() {
@@ -191,7 +300,8 @@ pub(crate) fn unfit<'i>(input: &'i Input, name: &str) -> Option<&'i str> {
 /// view searches that text for names, and makes no link of the value itself.
 pub(crate) fn unfit_as_text(input: &mut Input, schema: &Schema) {
     let known = schema.get(&input.kind);
-    for field in known.into_iter().flat_map(|known| &known.fields) {
+    let fields = known.into_iter().flat_map(|known| &known.fields);
+    for field in fields.filter(|field| !matches!(field.form, Form::List(_))) {
         if unfit(input, &field.name).is_some() {
             let texts = input.lists.remove(&*field.name);
             input.unread.extend(texts.into_iter().flatten());
@@ -349,7 +459,7 @@ mod tests {
         // An escape would hide the name from a search of the words.
         assert_eq!(input.unread, ["first\n/P/pool".into()]);
         assert_eq!(text("listReference"), "true");
-        assert_eq!(text("words"), "one|two");
+        assert_eq!(text("words"), "[\"one\",\"two\"]");
     }
 
     #[test]
@@ -366,7 +476,7 @@ mod tests {
             let fields: Vec<&Field> = known
                 .fields
                 .iter()
-                .filter(|f| !ENVELOPE.contains(&&*f.rest))
+                .filter(|f| !ENVELOPE.contains(&&*f.rest) && f.form.block().is_none())
                 .collect();
             let bare = read(&known.kind, &fields, &Value::Null);
             let seen = values.each_ref().map(|v| read(&known.kind, &fields, v));
@@ -376,11 +486,11 @@ mod tests {
                 for (value, seen) in values.iter().zip(&seen) {
                     let what = format!("{} {}: {value}", known.kind, field.name);
                     let state = seen.field(&field.name);
-                    if bigip_call::secret::is_secret_field(&field.name) {
+                    if bigip_call::secret::is_secret(&known.kind.path(), &field.name) {
                         assert_eq!(state, FieldState::Opaque(crate::CLEAR.into()), "{what}");
                         continue;
                     }
-                    let links = matches!(field.form, Form::Links(_));
+                    let links = matches!(field.form, Form::Links(_) | Form::List(_));
                     let text = match state {
                         FieldState::Opaque(text) => text.to_string(),
                         FieldState::Known { value, .. } if links => value.to_string(),
@@ -397,6 +507,31 @@ mod tests {
             }
         }
         assert!(checked > 5000, "{checked}");
+    }
+
+    /// The JSON of a nested block stays under its REST name, also in a form that
+    /// the catalogue does not know.
+    #[test]
+    fn no_nested_block_loses_its_json() {
+        let mut checked = 0;
+        for known in crate::schema().kinds() {
+            let blocks = known.fields.iter().filter(|f| f.form.block().is_some());
+            let fields: Vec<&Field> = blocks.collect();
+            for value in [
+                json!(["alpha"]),
+                json!([{"a": "alpha"}]),
+                json!({"a": "alpha"}),
+            ] {
+                let seen = read(&known.kind, &fields, &value);
+                for field in &fields {
+                    checked += 1;
+                    let state = seen.field(&field.rest);
+                    let kept = matches!(&state, FieldState::Opaque(text) if text.contains("alpha"));
+                    assert!(kept, "{} {}: {state:?}", known.kind, field.name);
+                }
+            }
+        }
+        assert!(checked > 1000, "{checked}");
     }
 
     fn seen(kind: &str, reply: &Value) -> Observation {
@@ -458,11 +593,11 @@ mod tests {
     #[test]
     fn the_view_makes_no_link_of_a_list_that_does_not_fit() {
         let kind = Kind::new("ltm/policy");
-        let reply = json!({"fullPath": "/P/one", "controls": ["asm"]});
+        let reply = json!({"fullPath": "/P/one", "description": ["asm"]});
         let mut input = read_object(&kind, &reply, crate::schema()).unwrap();
-        assert_eq!(unfit(&input, "controls"), Some("[\"asm\"]"));
+        assert_eq!(unfit(&input, "description"), Some("[\"asm\"]"));
         unfit_as_text(&mut input, crate::schema());
-        assert!(!input.lists.contains_key("controls"));
+        assert!(!input.lists.contains_key("description"));
         assert_eq!(input.unread, ["[\"asm\"]".into()]);
     }
 }

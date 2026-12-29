@@ -1,0 +1,19 @@
+digraph python_declared_planning {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    resource [label="Resource describes a pool"];
+    declaration [label="Declaration groups the resources"];
+    plan [label="plan compares declarations locally"];
+    result [label="Plan holds the differences"];
+    action [label="Action selects the application request"];
+    change [label="Change records one resource difference"];
+    member [label="Member identifies that resource"];
+    resource_action [label="ResourceAction says what changes"];
+    error [label="DeclarationError reports invalid input"];
+    reason [label="DeclarationReason explains the refusal"];
+    resource -> declaration -> plan -> result;
+    result -> action;
+    result -> change -> member;
+    change -> resource_action;
+    plan -> error -> reason;
+}

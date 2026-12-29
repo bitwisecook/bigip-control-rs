@@ -6,9 +6,38 @@ package io.github.bitwisecook.bigip.adaptor;
 import java.util.Optional;
 
 /**
- * The async form of {@link Transaction}. The edits do no I/O, so they are sync. Each wait returns
- * a {@link BigipFuture}. Its {@code cancel} ends that wait, and ends the request if it was not
- * admitted.
+ * Drafts a checked change with asynchronous waits.
+ *
+ * <p>The edit methods inherited from {@link Draft} are synchronous and local.
+ * {@link #load()} and {@link #qualify()} read the baseline or footprint and return
+ * a {@link BigipFuture}. {@link #submit()} completes at admission with an {@link AsyncRun}.
+ * {@link #commit()} returns a {@code BigipFuture<AsyncOutcome>} that completes with the outcome.
+ *
+ * <p>Cancelling the future or applying {@link java.util.concurrent.CompletableFuture#orTimeout(long,java.util.concurrent.TimeUnit)}
+ * ends its wait. Before admission, that can end the request. After admission, the run continues.
+ * {@link #run()} is synchronous and returns the admitted run when available. Use
+ * {@link AsyncRun#status()} for its recorded state or {@link AsyncRun#outcome()} to continue it.
+ *
+ * <p id="async-transaction-execution-diagram">
+ * <a href="../../../../../../bindings/java/docs/errors.html#java-execution-flow">
+ * <img src="../../../../../../docs/guides/execution-flow.svg" alt="The future controls the caller wait, with the run retained after admission">
+ * </a></p>
+ *
+ * <p><a href="../../../../../../docs/design/async-calls.html#java">Java call and cancellation design</a> ·
+ * <a href="../../../../../../bindings/java/docs/errors.html#handle-a-stopped-wait">Inspect a run after the wait ends</a> ·
+ * {@link Transaction blocking transaction}</p>
+ *
+ * <h2 id="async-transaction-run-example">Read the run after the wait ends</h2>
+ * <p>After cancellation, inspect the admitted run if one is available. The status
+ * itself completes asynchronously. This excerpt has no device write.</p>
+ *
+ * {@snippet :
+ * var active = transaction.run(); // @link substring="transaction.run()" target="#run()"
+ * if (active.isPresent()) {
+ *     var state = active.orElseThrow().status().thenApply(RunStatus::state); // @link substring="status()" target="AsyncRun#status()"
+ *     state.thenAccept(System.out::println);
+ * }
+ * }
  */
 public final class AsyncTransaction extends Draft {
     AsyncTransaction(AsyncDevice device, long pointer) { super(device, pointer); }

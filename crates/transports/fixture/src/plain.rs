@@ -3,6 +3,7 @@
 
 //! The options of client SSL profiles, nodes, iRules, cipher rules, cipher
 //! groups and tmsh scripts, in the forms of tmsh and REST that 21.1.0.4 gives.
+//! The options of server SSL profiles are a part of those in the reference of F5.
 
 use std::fmt::Write as _;
 
@@ -15,10 +16,14 @@ use crate::gtm::{self, Objects};
 /// and the value of a new object. A number is a number in REST, and one after
 /// `'` is a string there. `-` is `none` in tmsh, and REST leaves the option out.
 /// `fqdn.name` is an option of the block `fqdn`.
-const OPTIONS: [(&str, &str); 7] = [
+const OPTIONS: [(&str, &str); 9] = [
     (
         "ltm/profile/client-ssl",
         include_str!("options/client-ssl.txt"),
+    ),
+    (
+        "ltm/profile/server-ssl",
+        include_str!("options/server-ssl.txt"),
     ),
     (
         "ltm/node",
@@ -34,6 +39,7 @@ const OPTIONS: [(&str, &str); 7] = [
         "description description -\nport port 1812\nsecret secret -\nserver server -\n\
          timeout timeout 3\n",
     ),
+    ("net/port-list", "description description -\n"),
     ("ltm/rule", "ignore-verification ignoreVerification -\n"),
     (
         "ltm/cipher/rule",

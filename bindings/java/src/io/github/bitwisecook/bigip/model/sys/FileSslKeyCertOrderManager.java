@@ -8,39 +8,139 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.util.Optional;
 
 /**
  * sys/file/ssl-key/cert-order-manager.
  *
- * <p>Kind <code>sys/file/ssl-key/cert-order-manager</code>. Access: refer.
+ * <p>Kind <code>sys/file/ssl-key/cert-order-manager</code>. Access: read.
  */
-public final class FileSslKeyCertOrderManager extends TypedObject {
+public final class FileSslKeyCertOrderManager extends TypedObject
+        implements Named<FileSslKeyCertOrderManager> {
     /** The kind. */
     public static final String KIND = "sys/file/ssl-key/cert-order-manager";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public FileSslKeyCertOrderManager(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public FileSslKeyCertOrderManager(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * check-status.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, FileSslKeyCertOrderManager> allIn(View view) {
-        return all(view, KIND, FileSslKeyCertOrderManager::new);
+    public Optional<Boolean> checkStatus() {
+        return readFlag("check-status");
+    }
+
+    /**
+     * order-id.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> orderId() {
+        return readText("order-id");
+    }
+
+    /**
+     * order-type.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<OrderType> orderType() {
+        return readWord("order-type", OrderType.values());
+    }
+
+    /**
+     * revoke-reason.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<RevokeReason> revokeReason() {
+        return readWord("revoke-reason", RevokeReason.values());
+    }
+
+    /** The words of <code>order-type</code>. */
+    public enum OrderType implements Word {
+        /** <code>cancel</code>. */
+        CANCEL("cancel"),
+        /** <code>new</code>. */
+        NEW("new"),
+        /** <code>renew</code>. */
+        RENEW("renew"),
+        /** <code>revoke</code>. */
+        REVOKE("revoke"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        OrderType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>revoke-reason</code>. */
+    public enum RevokeReason implements Word {
+        /** <code>AACompromise</code>. */
+        AACOMPROMISE("AACompromise"),
+        /** <code>affiliationChanged</code>. */
+        AFFILIATIONCHANGED("affiliationChanged"),
+        /** <code>cessationOfOperation</code>. */
+        CESSATIONOFOPERATION("cessationOfOperation"),
+        /** <code>removeFromCRL</code>. */
+        REMOVEFROMCRL("removeFromCRL"),
+        /** <code>unspecified</code>. */
+        UNSPECIFIED("unspecified"),
+        /** <code>CACompromise</code>. */
+        CACOMPROMISE("CACompromise"),
+        /** <code>certificateHold</code>. */
+        CERTIFICATEHOLD("certificateHold"),
+        /** <code>keyCompromise</code>. */
+        KEYCOMPROMISE("keyCompromise"),
+        /** <code>privilegeWithdrawn</code>. */
+        PRIVILEGEWITHDRAWN("privilegeWithdrawn"),
+        /** <code>superseded</code>. */
+        SUPERSEDED("superseded"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RevokeReason(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

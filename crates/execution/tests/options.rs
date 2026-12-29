@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! Each option of a client SSL profile, a node, an iRule, a cipher rule, a
+//! Each option of an SSL profile, a node, an iRule, a cipher rule, a
 //! cipher group and a tmsh script, through REST and through tmsh: a create, a
 //! second preview that has nothing to do, a change, and an exact revert.
 
@@ -17,7 +17,9 @@ use bigip_call::{
     Call, Problem,
     secret::{SecretLookup, SecretToken, is_secret_field},
 };
-use bigip_object::{Field, FieldState, Form, Kind, ObjectRef, Observation, Presence, Value};
+use bigip_object::{
+    Field, FieldState, Form, Kind, ObjectRef, Observation, Presence, Provenance, Value,
+};
 use bigip_planner::{Change, Edit, FieldPath, Operation};
 use bigip_transport_fixture::{Device, Point, gtm};
 use serde_json::{Value as Json, json};
@@ -107,6 +109,7 @@ fn required(kind: &str) -> Vec<(&'static str, Value)> {
 /// Two values that differ and that the field takes.
 fn values(field: &Field) -> [Value; 2] {
     match (&field.form, &field.keywords[..]) {
+        (Form::List(_), _) => [field.form.read("a b"), Value::List(vec!["c".into()])],
         (Form::Integer, _) => [Value::Integer(7), Value::Integer(9)],
         (_, [one, other, ..]) => [Value::from(&**one), Value::from(&**other)],
         (Form::Link(_), [word]) => ["/Common/a".into(), Value::from(&**word)],
@@ -138,7 +141,17 @@ fn round(kind: &str, name: &str, [first, second]: &[Value; 2]) {
             path: FieldPath::new([name]),
             value: value.clone(),
         };
-        for (name, value) in &fields {
+        // An edit can give the words of a list as one text.
+        let list = |items: &Vec<Value>| {
+            let words: Vec<_> = items.iter().map(ToString::to_string).collect();
+            Value::from(&*words.join(" "))
+        };
+        let as_text = match first {
+            Value::List(items) => vec![(name.into(), list(items))],
+            _ => vec![],
+        };
+        for (name, value) in fields.clone().into_iter().chain(as_text) {
+            let (name, value) = (&name, &value);
             let (units, blockers) = plan(codec, set(name, value));
             assert_eq!(blockers, [], "{what}: second preview of {name}");
             assert_eq!(units.len(), 0, "{what}: second preview of {name}");
@@ -172,10 +185,13 @@ fn round(kind: &str, name: &str, [first, second]: &[Value; 2]) {
 
 #[test]
 fn each_option_is_made_changed_and_given_back() {
-    // The fields of these kinds that earlier tests cover, or that hold names.
+    // The fields of these kinds that earlier tests cover, or that hold names. An
+    // object of an application service takes no change, and the device checks a
+    // checksum or a signature against the code, which the fixture does not.
     let other = [
         "address",
         "allow",
+        "app-service",
         "cert",
         "chain",
         "cipher",
@@ -185,9 +201,12 @@ fn each_option_is_made_changed_and_given_back() {
         "monitor",
         "options",
         "require",
+        "script-checksum",
+        "script-signature",
     ];
     for kind in [
         "ltm/profile/client-ssl",
+        "ltm/profile/server-ssl",
         "ltm/node",
         "ltm/rule",
         "ltm/cipher/rule",
@@ -195,9 +214,49 @@ fn each_option_is_made_changed_and_given_back() {
         "cli/script",
     ] {
         let known = schema().get(&Kind::new(kind)).unwrap();
-        let fields = known.fields.iter().filter(|f| !f.device && !f.fixed);
+        let fields = known
+            .fields
+            .iter()
+            .filter(|f| !f.device && !f.fixed && f.form.block().is_none());
         for field in fields.filter(|f| !other.contains(&&*f.name) && !is_secret_field(&f.name)) {
             round(kind, &field.name, &values(field));
+        }
+    }
+}
+
+/// `sys ntp` has no name, so no name goes into its command or its path.
+#[test]
+fn a_setting_without_a_name_is_written_without_one() {
+    let device = Device::with_pool("/P/checkout", &[]);
+    let provenance = Provenance {
+        source: "rest".into(),
+        revision: None,
+        complete: true,
+    };
+    // A load gives the key an empty name, and the object of a view has none.
+    let loaded = ObjectRef::new("sys/ntp", "");
+    let mut nameless = loaded.clone();
+    nameless.name = None;
+    let mut seen = Observation::present("east", loaded.clone(), provenance);
+    let zone = FieldState::explicit(Value::from("UTC"));
+    seen.fields.insert("timezone".into(), zone);
+    let baselines = BTreeMap::from([(loaded.clone(), seen)]);
+    for codec in &codecs(&device) {
+        for key in [&loaded, &nameless] {
+            let edit = Edit::Set {
+                key: key.clone(),
+                path: FieldPath::new(["timezone"]),
+                value: "Europe/London".into(),
+            };
+            let preview = preview(&baselines, &[edit], Some(&*codec.writes));
+            assert_eq!(preview.blockers, []);
+            let units = preview.units_for_execution();
+            let steps = format!("{:?}", units[0].steps);
+            let expected = match codec.name {
+                "rest" => "/mgmt/tm/sys/ntp\"",
+                _ => "modify sys ntp { timezone Europe/London }",
+            };
+            assert!(steps.contains(expected), "{steps}");
         }
     }
 }
@@ -256,6 +315,95 @@ fn the_code_of_a_rule_and_of_a_script_is_changed_and_given_back() {
         CODE,
         &[PROC.into(), PROC.replace("one", "two").as_str().into()],
     );
+}
+
+#[test]
+fn a_server_ssl_profile_warns_when_the_name_is_not_checked() {
+    let key = ObjectRef::new("ltm/profile/server-ssl", "/P/tls");
+    let untrusted = "untrusted-cert-response-control";
+    let device = Device::with_pool("/P/checkout", &[]);
+    for codec in &codecs(&device) {
+        let warnings = |edits: &[Edit]| {
+            let preview = plan_all(codec, &key, edits);
+            assert_eq!(preview.blockers, [], "{}", codec.name);
+            preview
+                .warnings
+                .iter()
+                .map(|one| one.code.clone())
+                .collect::<Vec<_>>()
+        };
+        let weak = ["bigip.preview.unchecked-name"];
+        let required = [("peer-cert-mode", "require".into())];
+        let both = [
+            ("peer-cert-mode", "require".into()),
+            (untrusted, "ignore".into()),
+        ];
+        let unused = [
+            ("peer-cert-mode", "ignore".into()),
+            (untrusted, "ignore".into()),
+        ];
+        assert_eq!(warnings(&[add(&key, &required)]), [""; 0]);
+        assert_eq!(warnings(&[add(&key, &unused)]), [""; 0]);
+        assert_eq!(warnings(&[add(&key, &both)]), weak);
+
+        let (units, _) = plan(codec, add(&key, &required));
+        send(codec, &units, "create");
+        let ignore = set_in(&key, untrusted, &"ignore".into());
+        assert_eq!(warnings(std::slice::from_ref(&ignore)), weak);
+        let off = set_in(&key, "peer-cert-mode", &"ignore".into());
+        assert_eq!(warnings(&[ignore.clone(), off]), [""; 0]);
+        let (units, _) = plan(codec, ignore);
+        send(codec, &units, "ignore");
+        let name = set_in(&key, "authenticate-name", &"web.example".into());
+        assert_eq!(warnings(&[name]), weak);
+        assert_eq!(
+            warnings(&[set_in(&key, "description", &"one".into())]),
+            [""; 0]
+        );
+        device.state().gtm.clear();
+    }
+}
+
+/// The create has code of more than one line, so it is a merge. The other writes
+/// are commands in a transaction.
+#[test]
+fn each_write_of_a_script_over_tmsh_has_a_record_for_its_route() {
+    let key = ObjectRef::new("cli/script", "/P/drain");
+    let device = Device::with_pool("/P/checkout", &[]);
+    let [_, tmsh] = &codecs(&device);
+    let records = bigip_adaptor::appliance::capabilities();
+    for (edit, operation, route) in [
+        (
+            add(&key, &[(CODE, PROC.into())]),
+            "create",
+            "route:tmsh-merge:1",
+        ),
+        (
+            set_in(&key, "description", &"one".into()),
+            "set-field",
+            "route:tmsh-transaction:1",
+        ),
+        (
+            Edit::Delete { key: key.clone() },
+            "delete",
+            "route:tmsh-transaction:1",
+        ),
+    ] {
+        let (units, blockers) = plan(tmsh, edit);
+        assert_eq!(blockers, [], "{operation}");
+        let needs: Vec<_> = units.iter().flat_map(|unit| &unit.needs).collect();
+        let [need] = needs[..] else {
+            panic!("{operation}: {needs:?}");
+        };
+        assert_eq!((&*need.operation, &*need.route), (operation, route));
+        assert!(
+            records.iter().any(|record| record.kind == need.kind
+                && record.operation == need.operation
+                && record.route == need.route),
+            "{need:?}"
+        );
+        send(tmsh, &units, operation);
+    }
 }
 
 fn add(key: &ObjectRef, fields: &[(&str, Value)]) -> Edit {
@@ -1108,13 +1256,14 @@ fn a_change_of_a_script_keeps_its_other_options() {
 fn a_change_of_a_script_is_refused_when_a_create_cannot_give_all_back() {
     let device = Device::with_pool("/P/checkout", &[]);
     let [codec, _] = codecs(&device);
-    for lost in [
-        "scriptSignature",
-        "scriptChecksum",
-        "signingKey",
-        "anotherOption",
+    for (native, value, lost) in [
+        ("appService", "/P/app.app/app", "application service"),
+        ("scriptSignature", "value", "script-signature"),
+        ("scriptChecksum", "value", "script-checksum"),
+        ("signingKey", "/P/own.key", "signing-key"),
+        ("anotherOption", "value", "anotherOption"),
     ] {
-        let key = script(&device, &json!({lost: "value"}));
+        let key = script(&device, &json!({native: value}));
         let before = stored(&device, &key);
         let edit = Edit::Set {
             key: key.clone(),
@@ -1294,4 +1443,71 @@ fn the_data_of_a_record_is_cleared_and_given_back() {
             assert_eq!(stored(), before, "{}", codec.name);
         }
     }
+}
+
+/// REST gives and takes the name of a record as it is, and tmsh needs a
+/// backslash before each special character. The data has them in both.
+#[test]
+fn a_change_of_one_record_keeps_the_names_and_the_data_of_the_others() {
+    const KIND: &str = "ltm/data-group/internal/records";
+    let names = [r"a \ c", r"a \\ c", r#"a \"b\" \\ c"#, r#"a "b" c"#];
+    let typed = [
+        r"a \\ c",
+        r"a \\\\ c",
+        r#"a \\\"b\\\" \\\\ c"#,
+        r#"a \"b\" c"#,
+    ];
+    let hosts = ObjectRef::new("ltm/data-group/internal", "/P/hosts");
+    let device = Device::with_pool("/P/checkout", &[]);
+    let records = names.map(|name| (name.to_owned(), r#"x \"y\""#.to_owned()));
+    device.state().data_groups = [("/P/hosts".to_owned(), (records.into(), 5))].into();
+    let [rest, tmsh] = &codecs(&device);
+    let view = load(
+        &Call::new(),
+        "east",
+        &rest.source,
+        &Read::key(hosts.clone()),
+    )
+    .unwrap();
+    let plan = |codec: &Codec, edit: Edit| {
+        let mut preview = preview(view.observations(), &[edit], Some(&*codec.writes));
+        match preview.blockers.pop() {
+            Some(blocker) => Err(blocker),
+            None => Ok(preview.units_for_execution()[0].steps[0].clone()),
+        }
+    };
+    for (name, typed) in names.iter().zip(typed) {
+        let edit = Edit::Set {
+            key: hosts.clone(),
+            path: FieldPath::new(["records", name, "data"]),
+            value: r#"new "q""#.into(),
+        };
+        let Ok(Step::Rest { body, .. }) = plan(rest, edit.clone()) else {
+            panic!("no step of REST for {name}");
+        };
+        let mut sent: Vec<_> = body["records"].as_array().unwrap().clone();
+        sent.sort_by_key(|record| names.iter().position(|name| record["name"] == **name));
+        let wanted = names.map(|other| {
+            let data = if other == *name {
+                r#"new \"q\""#
+            } else {
+                r#"x \"y\""#
+            };
+            json!({"name": other, "data": data})
+        });
+        assert_eq!(sent, wanted);
+        let Ok(Step::Tmsh { command }) = plan(tmsh, edit) else {
+            panic!("no step of tmsh for {name}");
+        };
+        let clause = format!(r#"records modify {{ "{typed}" {{ data "new \"q\"" }} }}"#);
+        assert!(command.ends_with(&clause), "{command}");
+    }
+    let add = Edit::Add {
+        key: hosts.clone().part(KIND, "a c?"),
+        fields: [("data".into(), "d".into())].into(),
+    };
+    assert!(plan(rest, add.clone()).is_ok());
+    let refused = plan(tmsh, add).unwrap_err();
+    assert_eq!(&*refused.code, "bigip.units.field");
+    assert!(refused.message.contains("use REST"), "{refused}");
 }

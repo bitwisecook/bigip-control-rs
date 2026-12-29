@@ -25,6 +25,7 @@ use std::{
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
+use bigip_call::{Class, Problem};
 use bigip_conf_tree::value::ObjectPath;
 use bigip_object::{FieldState, Kind, Observation, Presence, Value, View};
 
@@ -302,6 +303,23 @@ fn certificates_of(file: &Observation) -> Result<Vec<Certificate>, String> {
             })
         })
         .collect()
+}
+
+/// Whether a certificate and a key are a pair: they have the same public key.
+///
+/// # Errors
+/// A source that does not give one of the two public keys, or a key that has a
+/// passphrase. The answer is never a false `no`. See [`crate::field::value`].
+pub fn is_pair(certificate: &Observation, key: &Observation) -> Result<bool, Problem> {
+    Ok(public_key(certificate)? == public_key(key)?)
+}
+
+fn public_key(file: &Observation) -> Result<&Value, Problem> {
+    let missing = || {
+        let text = format!("{} has no public key", file.key);
+        Problem::new(Class::Invalid, crate::field::NOT_READABLE, text).target(file.key.to_string())
+    };
+    crate::field::value(file, "public-key")?.ok_or_else(missing)
 }
 
 fn text(found: &Observation, field: &str) -> Option<String> {

@@ -8,9 +8,10 @@ package io.github.bitwisecook.bigip.model.net;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +20,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>net/dag-globals</code>. Access: read.
  */
-public final class DagGlobals extends TypedObject {
+public final class DagGlobals extends TypedObject implements Named<DagGlobals> {
     /** The kind. */
     public static final String KIND = "net/dag-globals";
 
@@ -27,30 +28,22 @@ public final class DagGlobals extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public DagGlobals(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, DagGlobals> allIn(View view) {
-        return all(view, KIND, DagGlobals::new);
+    public DagGlobals(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * dag-ipv6-prefix-len. Default: <code>128</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong dagIpv6PrefixLen() {
         return readInteger("dag-ipv6-prefix-len");
@@ -59,20 +52,96 @@ public final class DagGlobals extends TypedObject {
     /**
      * icmp-hash. Default: <code>icmp</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> icmpHash() {
-        return readText("icmp-hash");
+    public Optional<IcmpHash> icmpHash() {
+        return readWord("icmp-hash", IcmpHash.values());
     }
 
     /**
      * round-robin-mode. Default: <code>global</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> roundRobinMode() {
-        return readText("round-robin-mode");
+    public Optional<RoundRobinMode> roundRobinMode() {
+        return readWord("round-robin-mode", RoundRobinMode.values());
+    }
+
+    /**
+     * icmp-monitor-priority. Default: <code>normal</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<IcmpMonitorPriority> icmpMonitorPriority() {
+        return readWord("icmp-monitor-priority", IcmpMonitorPriority.values());
+    }
+
+    /** The words of <code>icmp-hash</code>. */
+    public enum IcmpHash implements Word {
+        /** <code>icmp</code>. */
+        ICMP("icmp"),
+        /** <code>ipicmp</code>. */
+        IPICMP("ipicmp"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        IcmpHash(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>round-robin-mode</code>. */
+    public enum RoundRobinMode implements Word {
+        /** <code>global</code>. */
+        GLOBAL("global"),
+        /** <code>local</code>. */
+        LOCAL("local"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RoundRobinMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>icmp-monitor-priority</code>. */
+    public enum IcmpMonitorPriority implements Word {
+        /** <code>high</code>. */
+        HIGH("high"),
+        /** <code>normal</code>. */
+        NORMAL("normal"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        IcmpMonitorPriority(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

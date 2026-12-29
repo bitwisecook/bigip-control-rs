@@ -2,9 +2,9 @@
 
 This page is part of the [design](../workspace.md). The [language manuals](../../../bindings/README.md) describe the functions that are available.
 
-[API conventions](README.md) · [Observations](adapter.md) · [Intent and planning](intent.md) · [Recovery](../reconciliation.md#step-and-rollout-semantics)
+[API conventions](README.md) · [Observations](adaptor.md) · [Intent and planning](intent.md) · [Recovery](../reconciliation.md#step-and-rollout-semantics)
 
-An agent can audit a device for months without a deployment. The `bigip-audit` package depends only on `bigip-object`, as the [layers](../layers.md#this-repository) say. A read-only process can compare supplied projections with supplied observations. It does not use a broker, a controller, device credentials, a store of desired state or an execution journal.
+An agent can audit a device for months without a deployment. The proposed audit package depends only on `bigip-object`. See the [package boundary](../workspace.md#directories-and-dependency-direction). A read-only process can compare supplied projections with supplied observations. It does not use a broker, a controller, device credentials, a store of desired state or an execution journal.
 
 Collection can run near the appliance. Comparison can run there too, or on a separate group of workers. An installation that only reports does not contain components that write.
 
@@ -23,6 +23,18 @@ flowchart LR
 ```
 
 Each arrow can be a function call, the transfer of an immutable record or a lookup by reference. The audit cycle stops at a report. A separate consumer decides what to do next. It can send a notification, request a repair, evaluate the serving eligibility again or do nothing.
+
+## Compare supplied expectations with observations
+
+A read-only collector loads observations. The audit comparator checks those [observations](../../glossary.rst#term-Observation) against expectations. A repair proposal goes back to the host for review and checked admission.
+
+<a id="audit-flow-diagram"></a>
+
+<!-- diagram: linked observation-flow -->
+
+![A read supplies a view for comparison. Checked execution starts only if the host submits a repair.](../../guides/observation-flow.svg)
+
+[Read a saved configuration](../../../bindings/python/docs/reference/adaptor/archive.md) · [Admit a repair safely](../reconciliation.md#public-operations) · [Diagram source](../../guides/observation-flow.dot)
 
 ## The states that an agent compares
 

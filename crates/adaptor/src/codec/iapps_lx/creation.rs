@@ -72,6 +72,7 @@ pub(super) fn unit(change: &ChangeSet) -> Result<Unit, Problem> {
     Ok(Unit {
         key: baseline.key.clone(),
         route: ROUTE.into(),
+        driver: None,
         guarantee: Guarantee::PerStep,
         baseline: None,
         baseline_digest: baseline_digest(baseline),
@@ -88,6 +89,12 @@ pub(super) fn unit(change: &ChangeSet) -> Result<Unit, Problem> {
         }],
         operations: change.operations.clone(),
     })
+}
+
+/// The name and the template of the block that this unit creates.
+pub(crate) fn new_block(unit: &Unit) -> Option<(String, BlockId)> {
+    let create = command(&unit.key, &unit.operations).ok()?;
+    Some((create.name.to_owned(), create.template.id))
 }
 
 fn command<'a>(key: &'a ObjectRef, operations: &'a [Operation]) -> Result<Creation<'a>, Problem> {

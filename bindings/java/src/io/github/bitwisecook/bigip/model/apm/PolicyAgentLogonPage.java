@@ -8,9 +8,13 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -18,7 +22,7 @@ import java.util.Optional;
  *
  * <p>Kind <code>apm/policy/agent/logon-page</code>. Access: read.
  */
-public final class PolicyAgentLogonPage extends TypedObject {
+public final class PolicyAgentLogonPage extends TypedObject implements Named<PolicyAgentLogonPage> {
     /** The kind. */
     public static final String KIND = "apm/policy/agent/logon-page";
 
@@ -26,50 +30,69 @@ public final class PolicyAgentLogonPage extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyAgentLogonPage(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PolicyAgentLogonPage> allIn(View view) {
-        return all(view, KIND, PolicyAgentLogonPage::new);
+    public PolicyAgentLogonPage(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * aaa-captcha-configuration.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> aaaCaptchaConfiguration() {
-        return readText("aaa-captcha-configuration");
+    public Optional<ConfigurationCaptcha> aaaCaptchaConfiguration() {
+        return aaaCaptchaConfigurationLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #aaaCaptchaConfiguration}, with the name of its target. It does not follow
+     * the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ConfigurationCaptcha>> aaaCaptchaConfigurationLink() {
+        return readLink("aaa-captcha-configuration", ConfigurationCaptcha.class);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * basic-auth-realm.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> basicAuthRealm() {
         return readText("basic-auth-realm");
@@ -78,198 +101,241 @@ public final class PolicyAgentLogonPage extends TypedObject {
     /**
      * citrix-client-auth-type. Default: <code>domain-only</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> citrixClientAuthType() {
-        return readText("citrix-client-auth-type");
+    public Optional<ValueOrText<CitrixClientAuthType>> citrixClientAuthType() {
+        return readOpenWord("citrix-client-auth-type", CitrixClientAuthType.values());
     }
 
     /**
      * clean-sess-var1. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> cleanSessVar1() {
-        return readText("clean-sess-var1");
+    public Optional<Boolean> cleanSessVar1() {
+        return readFlag("clean-sess-var1");
     }
 
     /**
      * clean-sess-var2. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> cleanSessVar2() {
-        return readText("clean-sess-var2");
+    public Optional<Boolean> cleanSessVar2() {
+        return readFlag("clean-sess-var2");
     }
 
     /**
      * clean-sess-var3. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> cleanSessVar3() {
-        return readText("clean-sess-var3");
+    public Optional<Boolean> cleanSessVar3() {
+        return readFlag("clean-sess-var3");
     }
 
     /**
      * clean-sess-var4. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> cleanSessVar4() {
-        return readText("clean-sess-var4");
+    public Optional<Boolean> cleanSessVar4() {
+        return readFlag("clean-sess-var4");
     }
 
     /**
      * clean-sess-var5. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> cleanSessVar5() {
-        return readText("clean-sess-var5");
+    public Optional<Boolean> cleanSessVar5() {
+        return readFlag("clean-sess-var5");
     }
 
     /**
      * customization-group.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> customizationGroup() {
-        return readText("customization-group");
+    public Optional<PolicyCustomizationGroup> customizationGroup() {
+        return customizationGroupLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #customizationGroup}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<PolicyCustomizationGroup>> customizationGroupLink() {
+        return readLink("customization-group", PolicyCustomizationGroup.class);
     }
 
     /**
      * field-modifiable1. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> fieldModifiable1() {
-        return readText("field-modifiable1");
+    public Optional<Boolean> fieldModifiable1() {
+        return readFlag("field-modifiable1");
     }
 
     /**
      * field-modifiable2. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> fieldModifiable2() {
-        return readText("field-modifiable2");
+    public Optional<Boolean> fieldModifiable2() {
+        return readFlag("field-modifiable2");
     }
 
     /**
      * field-modifiable3. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> fieldModifiable3() {
-        return readText("field-modifiable3");
+    public Optional<Boolean> fieldModifiable3() {
+        return readFlag("field-modifiable3");
     }
 
     /**
      * field-modifiable4. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> fieldModifiable4() {
-        return readText("field-modifiable4");
+    public Optional<Boolean> fieldModifiable4() {
+        return readFlag("field-modifiable4");
     }
 
     /**
      * field-modifiable5. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> fieldModifiable5() {
-        return readText("field-modifiable5");
+    public Optional<Boolean> fieldModifiable5() {
+        return readFlag("field-modifiable5");
     }
 
     /**
      * field-type2. Default: <code>password</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> fieldType2() {
-        return readText("field-type2");
+    public Optional<ValueOrText<FieldType2>> fieldType2() {
+        return readOpenWord("field-type2", FieldType2.values());
     }
 
     /**
      * field-type3. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> fieldType3() {
-        return readText("field-type3");
+    public Optional<ValueOrText<FieldType3>> fieldType3() {
+        return readOpenWord("field-type3", FieldType3.values());
     }
 
     /**
      * field-type4. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> fieldType4() {
-        return readText("field-type4");
+    public Optional<ValueOrText<FieldType4>> fieldType4() {
+        return readOpenWord("field-type4", FieldType4.values());
     }
 
     /**
      * field-type5. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> fieldType5() {
-        return readText("field-type5");
+    public Optional<ValueOrText<FieldType5>> fieldType5() {
+        return readOpenWord("field-type5", FieldType5.values());
     }
 
     /**
      * fieldtype1. Default: <code>text</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> fieldtype1() {
-        return readText("fieldtype1");
+    public Optional<ValueOrText<Fieldtype1>> fieldtype1() {
+        return readOpenWord("fieldtype1", Fieldtype1.values());
     }
 
     /**
      * http-401-auth-level. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> http401AuthLevel() {
-        return readText("http-401-auth-level");
+    public Optional<Http401AuthLevel> http401AuthLevel() {
+        return readWord("http-401-auth-level", Http401AuthLevel.values());
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
      * post-var-name1. Default: <code>username</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> postVarName1() {
         return readText("post-var-name1");
@@ -278,8 +344,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
     /**
      * post-var-name2. Default: <code>password</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> postVarName2() {
         return readText("post-var-name2");
@@ -288,8 +355,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
     /**
      * post-var-name3. Default: <code>field3</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> postVarName3() {
         return readText("post-var-name3");
@@ -298,8 +366,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
     /**
      * post-var-name4. Default: <code>field4</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> postVarName4() {
         return readText("post-var-name4");
@@ -308,8 +377,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
     /**
      * post-var-name5. Default: <code>field5</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> postVarName5() {
         return readText("post-var-name5");
@@ -318,8 +388,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
     /**
      * selectvalues1.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> selectvalues1() {
         return readText("selectvalues1");
@@ -328,8 +399,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
     /**
      * selectvalues2.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> selectvalues2() {
         return readText("selectvalues2");
@@ -338,8 +410,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
     /**
      * selectvalues3.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> selectvalues3() {
         return readText("selectvalues3");
@@ -348,8 +421,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
     /**
      * selectvalues4.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> selectvalues4() {
         return readText("selectvalues4");
@@ -358,8 +432,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
     /**
      * selectvalues5.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> selectvalues5() {
         return readText("selectvalues5");
@@ -368,8 +443,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
     /**
      * sess-var-name1. Default: <code>username</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> sessVarName1() {
         return readText("sess-var-name1");
@@ -378,8 +454,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
     /**
      * sess-var-name2. Default: <code>password</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> sessVarName2() {
         return readText("sess-var-name2");
@@ -388,8 +465,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
     /**
      * sess-var-name3. Default: <code>field3</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> sessVarName3() {
         return readText("sess-var-name3");
@@ -398,8 +476,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
     /**
      * sess-var-name4. Default: <code>field4</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> sessVarName4() {
         return readText("sess-var-name4");
@@ -408,8 +487,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
     /**
      * sess-var-name5. Default: <code>field5</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> sessVarName5() {
         return readText("sess-var-name5");
@@ -418,28 +498,31 @@ public final class PolicyAgentLogonPage extends TypedObject {
     /**
      * split-username. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> splitUsername() {
-        return readText("split-username");
+    public Optional<Boolean> splitUsername() {
+        return readFlag("split-username");
     }
 
     /**
      * type. Default: <code>form-based</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> type() {
-        return readText("type");
+    public Optional<ValueOrText<Type>> type() {
+        return readOpenWord("type", Type.values());
     }
 
     /**
      * vmware-view-auth-label.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> vmwareViewAuthLabel() {
         return readText("vmware-view-auth-label");
@@ -448,8 +531,9 @@ public final class PolicyAgentLogonPage extends TypedObject {
     /**
      * vmware-view-domains.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> vmwareViewDomains() {
         return readText("vmware-view-domains");
@@ -458,10 +542,338 @@ public final class PolicyAgentLogonPage extends TypedObject {
     /**
      * vmware-view-logon-screen. Default: <code>windows-password</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> vmwareViewLogonScreen() {
-        return readText("vmware-view-logon-screen");
+    public Optional<ValueOrText<VmwareViewLogonScreen>> vmwareViewLogonScreen() {
+        return readOpenWord("vmware-view-logon-screen", VmwareViewLogonScreen.values());
+    }
+
+    /**
+     * aaa-kerberos-server.
+     *
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<AaaKerberos> aaaKerberosServer() {
+        return aaaKerberosServerLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #aaaKerberosServer}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<AaaKerberos>> aaaKerberosServerLink() {
+        return readLink("aaa-kerberos-server", AaaKerberos.class);
+    }
+
+    /**
+     * session-var-name1.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NumberOrWord> sessionVarName1() {
+        return readNumberOrWord("session-var-name1");
+    }
+
+    /**
+     * session-var-name2.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NumberOrWord> sessionVarName2() {
+        return readNumberOrWord("session-var-name2");
+    }
+
+    /**
+     * session-var-name3.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NumberOrWord> sessionVarName3() {
+        return readNumberOrWord("session-var-name3");
+    }
+
+    /**
+     * session-var-name4.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NumberOrWord> sessionVarName4() {
+        return readNumberOrWord("session-var-name4");
+    }
+
+    /**
+     * session-var-name5.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<NumberOrWord> sessionVarName5() {
+        return readNumberOrWord("session-var-name5");
+    }
+
+    /** The words of <code>citrix-client-auth-type</code>. */
+    public enum CitrixClientAuthType implements Word {
+        /** <code>domain-only</code>. */
+        DOMAIN_ONLY("domain-only"),
+        /** <code>otp-challenge</code>. */
+        OTP_CHALLENGE("otp-challenge"),
+        /** <code>two-factor</code>. */
+        TWO_FACTOR("two-factor"),
+        ;
+
+        private final String text;
+
+        CitrixClientAuthType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>field-type2</code>. */
+    public enum FieldType2 implements Word {
+        /** <code>password</code>. */
+        PASSWORD("password"),
+        /** <code>checkbox</code>. */
+        CHECKBOX("checkbox"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>button</code>. */
+        BUTTON("button"),
+        /** <code>radio</code>. */
+        RADIO("radio"),
+        /** <code>select</code>. */
+        SELECT("select"),
+        /** <code>text</code>. */
+        TEXT("text"),
+        ;
+
+        private final String text;
+
+        FieldType2(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>field-type3</code>. */
+    public enum FieldType3 implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>checkbox</code>. */
+        CHECKBOX("checkbox"),
+        /** <code>button</code>. */
+        BUTTON("button"),
+        /** <code>password</code>. */
+        PASSWORD("password"),
+        /** <code>radio</code>. */
+        RADIO("radio"),
+        /** <code>select</code>. */
+        SELECT("select"),
+        /** <code>text</code>. */
+        TEXT("text"),
+        ;
+
+        private final String text;
+
+        FieldType3(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>field-type4</code>. */
+    public enum FieldType4 implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>checkbox</code>. */
+        CHECKBOX("checkbox"),
+        /** <code>button</code>. */
+        BUTTON("button"),
+        /** <code>password</code>. */
+        PASSWORD("password"),
+        /** <code>radio</code>. */
+        RADIO("radio"),
+        /** <code>select</code>. */
+        SELECT("select"),
+        /** <code>text</code>. */
+        TEXT("text"),
+        ;
+
+        private final String text;
+
+        FieldType4(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>field-type5</code>. */
+    public enum FieldType5 implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>checkbox</code>. */
+        CHECKBOX("checkbox"),
+        /** <code>button</code>. */
+        BUTTON("button"),
+        /** <code>password</code>. */
+        PASSWORD("password"),
+        /** <code>radio</code>. */
+        RADIO("radio"),
+        /** <code>select</code>. */
+        SELECT("select"),
+        /** <code>text</code>. */
+        TEXT("text"),
+        ;
+
+        private final String text;
+
+        FieldType5(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>fieldtype1</code>. */
+    public enum Fieldtype1 implements Word {
+        /** <code>text</code>. */
+        TEXT("text"),
+        /** <code>checkbox</code>. */
+        CHECKBOX("checkbox"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>button</code>. */
+        BUTTON("button"),
+        /** <code>password</code>. */
+        PASSWORD("password"),
+        /** <code>radio</code>. */
+        RADIO("radio"),
+        /** <code>select</code>. */
+        SELECT("select"),
+        ;
+
+        private final String text;
+
+        Fieldtype1(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>http-401-auth-level</code>. */
+    public enum Http401AuthLevel implements Word {
+        /** <code>basic</code>. */
+        BASIC("basic"),
+        /** <code>basic-negotiate</code>. */
+        BASIC_NEGOTIATE("basic-negotiate"),
+        /** <code>negotiate</code>. */
+        NEGOTIATE("negotiate"),
+        /** <code>none</code>. */
+        NONE("none"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        Http401AuthLevel(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>form-based</code>. */
+        FORM_BASED("form-based"),
+        /** <code>401</code>. */
+        N401("401"),
+        /** <code>407</code>. */
+        N407("407"),
+        /** <code>citrix</code>. */
+        CITRIX("citrix"),
+        /** <code>vmware-view</code>. */
+        VMWARE_VIEW("vmware-view"),
+        ;
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>vmware-view-logon-screen</code>. */
+    public enum VmwareViewLogonScreen implements Word {
+        /** <code>windows-password</code>. */
+        WINDOWS_PASSWORD("windows-password"),
+        /** <code>cert-auth</code>. */
+        CERT_AUTH("cert-auth"),
+        /** <code>disclaimer</code>. */
+        DISCLAIMER("disclaimer"),
+        /** <code>radius</code>. */
+        RADIUS("radius"),
+        /** <code>rsa-securid</code>. */
+        RSA_SECURID("rsa-securid"),
+        ;
+
+        private final String text;
+
+        VmwareViewLogonScreen(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

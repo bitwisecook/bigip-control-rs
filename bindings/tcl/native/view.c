@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: MIT
  */
 
-/* A view and its observations as Tcl values, and the native view for `adopt -expected`. */
+/* A view and its observations as Tcl dictionaries. */
 
 #include "internal.h"
 
@@ -28,7 +28,7 @@ same_key(const bigip_key *one, const bigip_key *other)
            strcmp(bigip_key_name(one), bigip_key_name(other)) == 0;
 }
 
-static Tcl_Obj *
+Tcl_Obj *
 observation_out(State *state, const bigip_observation *observation, const bigip_view *view)
 {
     Tcl_Obj *value = Tcl_NewDictObj();
@@ -128,7 +128,7 @@ differences_out(State *state, const bigip_view *view)
     return list;
 }
 
-Tcl_Obj *
+static Tcl_Obj *
 view_out(State *state, const bigip_view *view)
 {
     Tcl_Obj *value = Tcl_NewDictObj();
@@ -145,83 +145,13 @@ view_out(State *state, const bigip_view *view)
     return value;
 }
 
-
-void
-retained_release(Retained *retained)
-{
-    if (retained != NULL && --retained->refs == 0) {
-        bigip_view_free(retained->view);
-        Tcl_Free((char *) retained);
-    }
-}
-
-static void
-retained_free(Tcl_Obj *value)
-{
-    retained_release(value->internalRep.twoPtrValue.ptr1);
-}
-
-static void retained_dup(Tcl_Obj *source, Tcl_Obj *copy);
-
-static void
-retained_string(Tcl_Obj *value)
-{
-    static const char prefix[] = "bigip view of ";
-    const Retained *retained = value->internalRep.twoPtrValue.ptr1;
-    const char *authority = bigip_view_authority(retained->view);
-    size_t length = sizeof prefix - 1 + strlen(authority);
-    value->bytes = Tcl_Alloc(length + 1);
-    memcpy(value->bytes, prefix, sizeof prefix - 1);
-    memcpy(value->bytes + sizeof prefix - 1, authority, strlen(authority) + 1);
-    value->length = (Tcl_Size) length;
-}
-
-static const Tcl_ObjType RETAINED_VIEW = {
-    .name = "bigip-view",
-    .freeIntRepProc = retained_free,
-    .dupIntRepProc = retained_dup,
-    .updateStringProc = retained_string,
-    .setFromAnyProc = NULL,
-};
-
-static void
-retained_dup(Tcl_Obj *source, Tcl_Obj *copy)
-{
-    Retained *retained = source->internalRep.twoPtrValue.ptr1;
-    ++retained->refs;
-    copy->internalRep.twoPtrValue.ptr1 = retained;
-    copy->internalRep.twoPtrValue.ptr2 = NULL;
-    copy->typePtr = &RETAINED_VIEW;
-}
-
-/* Takes the view. */
-Tcl_Obj *
-retained_out(bigip_view *view)
-{
-    Retained *retained = (Retained *) Tcl_Alloc(sizeof(Retained));
-    retained->refs = 1;
-    retained->view = view;
-    Tcl_Obj *value = Tcl_NewObj();
-    Tcl_InvalidateStringRep(value);
-    value->internalRep.twoPtrValue.ptr1 = retained;
-    value->internalRep.twoPtrValue.ptr2 = NULL;
-    value->typePtr = &RETAINED_VIEW;
-    return value;
-}
-
-/* The view of the `native` value of a view, or NULL for an empty value. The caller holds it, and
- * gives it back with retained_release(). */
 int
-retained_in(Tcl_Interp *interp, Tcl_Obj *value, Retained **retained)
+cmd_view_dict(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
 {
-    *retained = NULL;
-    if (value->typePtr == &RETAINED_VIEW) {
-        *retained = value->internalRep.twoPtrValue.ptr1;
-        ++(*retained)->refs;
-        return TCL_OK;
+    Handle *view = get_handle(interp, state, objv[0], VIEW);
+    if (view == NULL) {
+        return TCL_ERROR;
     }
-    if (Tcl_GetCharLength(value) == 0) {
-        return TCL_OK;
-    }
-    return invalid(interp, "-expected takes a view of a load: its native value has no view");
+    Tcl_SetObjResult(interp, view_out(state, view->pointer));
+    return TCL_OK;
 }

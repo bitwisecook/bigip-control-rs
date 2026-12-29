@@ -6,9 +6,8 @@
 package io.github.bitwisecook.bigip.model.asm;
 
 import io.github.bitwisecook.bigip.adaptor.Draft;
-import io.github.bitwisecook.bigip.adaptor.Key;
-import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.model.Edit;
+import io.github.bitwisecook.bigip.model.Named;
 
 /**
  * The changes to one <code>asm/policy/parameter</code> in a transaction. A setter sets a field, and
@@ -22,11 +21,10 @@ public final class PolicyParameterEdit extends Edit {
      * Edits an object of this kind in a transaction.
      *
      * @param tx transaction, sync or async
-     * @param key key of the object
-     * @throws IllegalArgumentException if the key has another kind
+     * @param target the object, or its name
      */
-    public PolicyParameterEdit(Draft tx, Key key) {
-        super(KIND, tx, key);
+    public PolicyParameterEdit(Draft tx, Named<PolicyParameter> target) {
+        super(KIND, tx, target);
     }
 
     /**
@@ -43,169 +41,274 @@ public final class PolicyParameterEdit extends Edit {
     /**
      * Sets: Parameter name. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearName</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setNameValue(String value) {
-        change("name", value, "clearName");
+    public PolicyParameterEdit setNameValue(String value) {
+        change("name", value);
+        return this;
     }
 
-    /** Clears <code>name</code>: the field takes its default. */
-    public void clearName() {
+    /**
+     * Clears <code>name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyParameterEdit clearName() {
         clearField("name");
+        return this;
     }
 
     /**
      * Sets: Type. Default: <code>explicit</code>. Only a replacement of the object changes it.
      *
-     * @param value the value. Null is refused: call <code>clearType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setType(String value) {
-        change("type", value, "clearType");
+    public PolicyParameterEdit setType(PolicyParameter.Type value) {
+        change("type", value);
+        return this;
     }
 
-    /** Clears <code>type</code>: the field takes its default. */
-    public void clearType() {
+    /**
+     * Clears <code>type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyParameterEdit clearType() {
         clearField("type");
+        return this;
+    }
+
+    /**
+     * Sets: Mandatory. Only an explicit parameter has it. Default: <code>false</code>.
+     *
+     * @param value the value
+     * @return this edit
+     */
+    public PolicyParameterEdit setMandatory(boolean value) {
+        change("mandatory", value);
+        return this;
+    }
+
+    /**
+     * Clears <code>mandatory</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyParameterEdit clearMandatory() {
+        clearField("mandatory");
+        return this;
     }
 
     /**
      * Sets: Parameter level. Default: <code>global</code>. Only a replacement of the object changes
      * it.
      *
-     * @param value the value. Null is refused: call <code>clearLevel</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setLevel(String value) {
-        change("level", value, "clearLevel");
+    public PolicyParameterEdit setLevel(String value) {
+        change("level", value);
+        return this;
     }
 
-    /** Clears <code>level</code>: the field takes its default. */
-    public void clearLevel() {
+    /**
+     * Clears <code>level</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyParameterEdit clearLevel() {
         clearField("level");
+        return this;
     }
 
     /**
      * Sets: Parameter value type.
      *
-     * @param value the value. Null is refused: call <code>clearValueType</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setValueType(String value) {
-        change("value-type", value, "clearValueType");
+    public PolicyParameterEdit setValueType(String value) {
+        change("value-type", value);
+        return this;
     }
 
-    /** Clears <code>value-type</code>: the field takes its default. */
-    public void clearValueType() {
+    /**
+     * Clears <code>value-type</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyParameterEdit clearValueType() {
         clearField("value-type");
+        return this;
     }
 
     /**
      * Sets: Parameter location. Default: <code>any</code>.
      *
-     * @param value the value. Null is refused: call <code>clearParameterLocation</code>
+     * @param value the value
+     * @return this edit
      */
-    public void setParameterLocation(String value) {
-        change("parameter-location", value, "clearParameterLocation");
+    public PolicyParameterEdit setParameterLocation(String value) {
+        change("parameter-location", value);
+        return this;
     }
 
-    /** Clears <code>parameter-location</code>: the field takes its default. */
-    public void clearParameterLocation() {
+    /**
+     * Clears <code>parameter-location</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyParameterEdit clearParameterLocation() {
         clearField("parameter-location");
+        return this;
     }
 
     /**
      * Sets: Staging.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setPerformStaging(boolean value) {
-        change("perform-staging", Value.of(value));
+    public PolicyParameterEdit setPerformStaging(boolean value) {
+        change("perform-staging", value);
+        return this;
     }
 
-    /** Clears <code>perform-staging</code>: the field takes its default. */
-    public void clearPerformStaging() {
+    /**
+     * Clears <code>perform-staging</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyParameterEdit clearPerformStaging() {
         clearField("perform-staging");
+        return this;
     }
 
     /**
      * Sets: Sensitive parameter. Default: <code>false</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setSensitiveParameter(boolean value) {
-        change("sensitive-parameter", Value.of(value));
+    public PolicyParameterEdit setSensitiveParameter(boolean value) {
+        change("sensitive-parameter", value);
+        return this;
     }
 
-    /** Clears <code>sensitive-parameter</code>: the field takes its default. */
-    public void clearSensitiveParameter() {
+    /**
+     * Clears <code>sensitive-parameter</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyParameterEdit clearSensitiveParameter() {
         clearField("sensitive-parameter");
+        return this;
     }
 
     /**
      * Sets: Allow empty value. Default: <code>true</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAllowEmptyValue(boolean value) {
-        change("allow-empty-value", Value.of(value));
+    public PolicyParameterEdit setAllowEmptyValue(boolean value) {
+        change("allow-empty-value", value);
+        return this;
     }
 
-    /** Clears <code>allow-empty-value</code>: the field takes its default. */
-    public void clearAllowEmptyValue() {
+    /**
+     * Clears <code>allow-empty-value</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyParameterEdit clearAllowEmptyValue() {
         clearField("allow-empty-value");
+        return this;
     }
 
     /**
      * Sets: Allow repeated occurrences. Default: <code>false</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAllowRepeatedParameterName(boolean value) {
-        change("allow-repeated-parameter-name", Value.of(value));
+    public PolicyParameterEdit setAllowRepeatedParameterName(boolean value) {
+        change("allow-repeated-parameter-name", value);
+        return this;
     }
 
-    /** Clears <code>allow-repeated-parameter-name</code>: the field takes its default. */
-    public void clearAllowRepeatedParameterName() {
+    /**
+     * Clears <code>allow-repeated-parameter-name</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyParameterEdit clearAllowRepeatedParameterName() {
         clearField("allow-repeated-parameter-name");
+        return this;
     }
 
     /**
      * Sets: Check attack signatures. Default: <code>true</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setAttackSignaturesCheck(boolean value) {
-        change("attack-signatures-check", Value.of(value));
+    public PolicyParameterEdit setAttackSignaturesCheck(boolean value) {
+        change("attack-signatures-check", value);
+        return this;
     }
 
-    /** Clears <code>attack-signatures-check</code>: the field takes its default. */
-    public void clearAttackSignaturesCheck() {
+    /**
+     * Clears <code>attack-signatures-check</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyParameterEdit clearAttackSignaturesCheck() {
         clearField("attack-signatures-check");
+        return this;
     }
 
     /**
      * Sets: Check maximum length. Default: <code>false</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCheckMaxValueLength(boolean value) {
-        change("check-max-value-length", Value.of(value));
+    public PolicyParameterEdit setCheckMaxValueLength(boolean value) {
+        change("check-max-value-length", value);
+        return this;
     }
 
-    /** Clears <code>check-max-value-length</code>: the field takes its default. */
-    public void clearCheckMaxValueLength() {
+    /**
+     * Clears <code>check-max-value-length</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyParameterEdit clearCheckMaxValueLength() {
         clearField("check-max-value-length");
+        return this;
     }
 
     /**
      * Sets: Check characters on this parameter name. Default: <code>false</code>.
      *
      * @param value the value
+     * @return this edit
      */
-    public void setCheckMetachars(boolean value) {
-        change("check-metachars", Value.of(value));
+    public PolicyParameterEdit setCheckMetachars(boolean value) {
+        change("check-metachars", value);
+        return this;
     }
 
-    /** Clears <code>check-metachars</code>: the field takes its default. */
-    public void clearCheckMetachars() {
+    /**
+     * Clears <code>check-metachars</code>: the field takes its default.
+     *
+     * @return this edit
+     */
+    public PolicyParameterEdit clearCheckMetachars() {
         clearField("check-metachars");
+        return this;
     }
 }

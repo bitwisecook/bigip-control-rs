@@ -8,39 +8,126 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
+import java.util.Optional;
 
 /**
  * apm/oauth/oauth-claim.
  *
- * <p>Kind <code>apm/oauth/oauth-claim</code>. Access: refer.
+ * <p>Kind <code>apm/oauth/oauth-claim</code>. Access: read.
  */
-public final class OauthOauthClaim extends TypedObject {
+public final class OauthOauthClaim extends TypedObject implements Named<OauthOauthClaim> {
     /** The kind. */
     public static final String KIND = "apm/oauth/oauth-claim";
 
     /** What a program can do with the kind. */
-    public static final Access ACCESS = Access.REFER;
+    public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public OauthOauthClaim(Observation observation) {
-        super(KIND, ACCESS, observation);
+    public OauthOauthClaim(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
-     * Returns each object of this kind in a view.
+     * app-service.
      *
-     * @param view view
-     * @return each object by its full name, in key order
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public static Map<String, OauthOauthClaim> allIn(View view) {
-        return all(view, KIND, OauthOauthClaim::new);
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
+    }
+
+    /**
+     * claim-description.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> claimDescription() {
+        return readText("claim-description");
+    }
+
+    /**
+     * claim-name.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> claimName() {
+        return readText("claim-name");
+    }
+
+    /**
+     * claim-type. Default: <code>string</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<ValueOrText<ClaimType>> claimType() {
+        return readOpenWord("claim-type", ClaimType.values());
+    }
+
+    /**
+     * claim-value.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<String> claimValue() {
+        return readText("claim-value");
+    }
+
+    /** The words of <code>claim-type</code>. */
+    public enum ClaimType implements Word {
+        /** <code>string</code>. */
+        STRING("string"),
+        /** <code>boolean</code>. */
+        BOOLEAN("boolean"),
+        /** <code>custom</code>. */
+        CUSTOM("custom"),
+        /** <code>number</code>. */
+        NUMBER("number"),
+        ;
+
+        private final String text;
+
+        ClaimType(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

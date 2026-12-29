@@ -35,11 +35,14 @@ pub use session::{Credentials, Session};
 pub type SecretCheck<'a> =
     &'a dyn Fn(&str, &bigip_call::secret::SecretToken, &str) -> Result<(), Problem>;
 
-/// Removes each value of a secret from the text of a problem.
 /// What the device says when the program that packs a UCS fails.
 const SAVE_FAILED: &str = "UCS saving process failed";
-const LEFT_SOCKET: &str = "the encrypted UCS save did not succeed, and the device gives no cause. One known cause is a socket that an earlier encrypted save over tmsh left in the home folder of an account, such as /home/admin/.gnupg/S.gpg-agent. It stops each UCS save over REST. Remove it, or save over tmsh";
 
+/// The message of [`RestDriver::save_encrypted_ucs`] when the program that
+/// packs the UCS failed on the device.
+pub const LEFT_SOCKET: &str = "the encrypted UCS save did not succeed, and the device gives no cause. One known cause is a socket that an earlier encrypted save over tmsh left in the home folder of an account, such as /home/admin/.gnupg/S.gpg-agent. It stops each UCS save over REST. Remove it, or save over tmsh";
+
+/// Removes each value of a secret from the text of a problem.
 fn hide(mut problem: Problem, values: &[bigip_secrets::SecretValue]) -> Problem {
     for value in values {
         let Ok(text) = value.reveal_text() else {
@@ -747,10 +750,9 @@ impl<E: HttpExchange> RestDriver<E> {
                     let mut problem = reply_error(&request.path, &reply, class);
                     (self.classify)(&mut problem);
                     self.breaker.record(problem.class == Class::Unavailable);
-                    // A limit of requests: the device did not act on it, and
-                    // it can say when to come again.
+                    // A limit of requests: the device can say when to come again.
                     if reply.status == 429 {
-                        if tries.again_not_acted(&problem, retry_after(&reply.headers)) {
+                        if tries.again_limited(&problem, retry_after(&reply.headers)) {
                             continue;
                         }
                     } else if problem.class == Class::Unavailable
@@ -948,6 +950,15 @@ impl<E: HttpExchange> RestDriver<E> {
             match self.exchange.batch(call, &requests) {
                 Ok(replies) => {
                     self.breaker.record(false);
+                    let mut answered = paths.iter().zip(&replies);
+                    if let Some((path, limited)) = answered.find(|(_, reply)| reply.status == 429) {
+                        let mut problem = reply_error(path, limited, steps::READ.class);
+                        (self.classify)(&mut problem);
+                        if tries.again_limited(&problem, retry_after(&limited.headers)) {
+                            continue;
+                        }
+                        return Err(tries.fail(problem).source(SOURCE));
+                    }
                     return paths
                         .iter()
                         .zip(&replies)
@@ -992,13 +1003,20 @@ impl<E: HttpExchange> RestDriver<E> {
     pub fn collection(&self, call: &Call, path: &str) -> Result<Vec<Value>, Problem> {
         let join = if path.contains('?') { '&' } else { '?' };
         let mut items: Vec<Value> = vec![];
+        let mut progress = CollectionProgress::default();
         loop {
-            let page = self.get(
+            let mut page = self.get(
                 call,
                 &format!("{path}{join}%24top={PAGE}&%24skip={}", items.len()),
             )?;
-            let count = add_page(&mut items, page, path)?;
-            if count < PAGE {
+            let found = page_items(&mut page, path)?;
+            // A service that ignores `$skip` must not keep the read running.
+            if found.first().is_some_and(|first| items.contains(first)) {
+                return Err(unpaged(format!("{path}: the same page came again")));
+            }
+            let more = progress.advance(&page, found.len(), PAGE, path)?;
+            items.extend(found);
+            if !more {
                 return Ok(items);
             }
         }
@@ -1018,14 +1036,14 @@ impl<E: HttpExchange> RestDriver<E> {
         follow: std::time::Duration,
         done: fn(&Value) -> bool,
     ) -> Result<Value, Problem> {
-        let start = std::time::Instant::now();
+        let start = bigip_call::clock::Instant::now();
         loop {
             let task = self.get(call, path)?;
             if done(&task) || start.elapsed() >= follow {
                 return Ok(task);
             }
             call.check()?;
-            std::thread::sleep(std::time::Duration::from_millis(500));
+            bigip_call::clock::sleep(std::time::Duration::from_millis(500))?;
         }
     }
 
@@ -1114,6 +1132,57 @@ impl<E: HttpExchange> RestDriver<E> {
         zeroize::Zeroize::zeroize(&mut text);
         zeroize::Zeroize::zeroize(&mut request.body);
         result.map_err(|problem| hide(problem, &values))
+    }
+
+    /// Sends a document to a service that has its own form for a secret, one
+    /// time. `fill` puts the values of the tokens in the copy that goes out.
+    /// `accept` selects a reply with an error status that is an answer of the
+    /// service. Such a reply can hold a secret.
+    ///
+    /// # Errors
+    /// As [`Self::send_filled`]. The problem has no native text if the document
+    /// has a secret.
+    pub fn send_document(
+        &self,
+        call: &Call,
+        request: HttpRequest,
+        mut body: Value,
+        tokens: &[bigip_call::secret::SecretToken],
+        fill: impl FnOnce(&mut Value, &[bigip_secrets::SecretValue]) -> Result<(), Problem>,
+        accept: impl Fn(&HttpReply) -> bool,
+    ) -> Result<(u16, Value), Problem> {
+        let refuse = |reason: &str, message: String| {
+            bigip_call::secret::problem(reason, message).delivered(Delivery::NotSent)
+        };
+        let mut values = Vec::new();
+        if !tokens.is_empty() {
+            self.carries_secrets()?;
+            let resolver = self
+                .secrets
+                .as_deref()
+                .ok_or_else(|| refuse("no_resolver", "the driver has no secret resolver".into()))?;
+            for token in tokens {
+                let value = bigip_secrets::resolve(resolver, token)
+                    .map_err(|error| refuse(error.reason(), error.to_string()))?;
+                values.push(value);
+            }
+            self.sent_secret
+                .store(true, std::sync::atomic::Ordering::SeqCst);
+        }
+        let filled = fill(&mut body, &values);
+        let mut text = zeroize::Zeroizing::new(String::new());
+        if filled.is_ok() {
+            *text = body.to_string();
+        }
+        if !values.is_empty() {
+            zeroize_strings(&mut body);
+        }
+        filled.map_err(|problem| problem.delivered(Delivery::NotSent))?;
+        let mut request = request.json(&text);
+        let result = self.send_accepting(call, &request, RetryClass::Once, accept);
+        zeroize::Zeroize::zeroize(&mut request.body);
+        let reply = result.map_err(|problem| self.redact_native_error(hide(problem, &values)))?;
+        Ok((reply.status, json_reply(&reply.body)?))
     }
 
     /// The body as text, with the value of each secret token in its place,
@@ -1280,16 +1349,69 @@ pub fn page_items(page: &mut Value, path: &str) -> Result<Vec<Value>, Problem> {
     }
 }
 
-/// Adds the items of one page, and gives their number.
-fn add_page(items: &mut Vec<Value>, mut page: Value, path: &str) -> Result<usize, Problem> {
-    let found = page_items(&mut page, path)?;
-    // Without this test, a service that ignores `$skip` never stops.
-    if found.first().is_some_and(|first| items.contains(first)) {
-        return Err(unpaged(format!("{path}: the same page came again")));
+/// Tracks completion evidence for one offset-based native collection read.
+/// A stable item count does not establish a stable configuration revision.
+#[derive(Debug, Default)]
+pub struct CollectionProgress {
+    received: usize,
+    total: Option<u64>,
+    expected_page: bool,
+}
+
+impl CollectionProgress {
+    /// Validates a page and returns true when another offset must be read.
+    /// A native link is evidence of another page. The caller constructs the
+    /// next request from its original path and the number of items read so far.
+    ///
+    /// # Errors
+    /// `integrity` for malformed or contradictory pagination evidence.
+    pub fn advance(
+        &mut self,
+        page: &Value,
+        count: usize,
+        requested: usize,
+        path: &str,
+    ) -> Result<bool, Problem> {
+        let fail = |reason| unpaged(format!("{path}: {reason}"));
+        let advertised = page
+            .get("totalItems")
+            .map(|value| value.as_u64().ok_or_else(|| fail("invalid totalItems")))
+            .transpose()?;
+        if self
+            .total
+            .zip(advertised)
+            .is_some_and(|(first, new)| first != new)
+        {
+            return Err(fail("totalItems changed between pages"));
+        }
+        let total = advertised.or(self.total);
+        let linked = match page.get("nextLink") {
+            None | Some(Value::Null) => false,
+            Some(Value::String(link)) if !link.trim().is_empty() => true,
+            Some(_) => return Err(fail("invalid nextLink")),
+        };
+        let received = self
+            .received
+            .checked_add(count)
+            .ok_or_else(|| fail("item count overflow"))?;
+        let remaining = match total {
+            Some(total) if (received as u64) > total => {
+                return Err(fail("items exceed totalItems"));
+            }
+            Some(total) => (received as u64) < total,
+            None => count >= requested,
+        };
+        if linked && total == Some(received as u64) {
+            return Err(fail("nextLink contradicts totalItems"));
+        }
+        if count == 0 && (self.expected_page || linked || remaining) {
+            return Err(fail("the next page contains no items"));
+        }
+        self.received = received;
+        self.total = total;
+        self.expected_page = linked || (total.is_some() && remaining);
+        Ok(linked || remaining)
     }
-    let count = found.len();
-    items.extend(found);
-    Ok(count)
 }
 
 fn unpaged(message: String) -> Problem {
@@ -1329,14 +1451,9 @@ fn retry_after(headers: &[(String, String)]) -> Option<std::time::Duration> {
     let at = httpdate::parse_http_date(value).ok()?;
     let now = match header("date").map(httpdate::parse_http_date) {
         Some(Ok(now)) => now,
-        _ => now()?,
+        _ => bigip_call::clock::wall_time(),
     };
     Some(at.duration_since(now).unwrap_or_default())
-}
-
-/// The clock of this host. A WebAssembly host has no clock here.
-fn now() -> Option<std::time::SystemTime> {
-    (!cfg!(target_family = "wasm")).then(std::time::SystemTime::now)
 }
 
 fn json_reply(body: &[u8]) -> Result<Value, Problem> {
@@ -1468,9 +1585,8 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
     };
     // On 21.1.0.4 the REST service answers a write that takes longer than about
     // 60 seconds with a 400 or a 500 that gives no reason, and the write goes on.
-    let unexplained = matches!(status, 400 | 500)
-        && step != RetryClass::Read
-        && !gives_reason(status, envelope.as_ref(), body);
+    // A read that waits for that write can get the same answer.
+    let unexplained = matches!(status, 400 | 500) && !gives_reason(status, envelope.as_ref(), body);
     let class = if starting || unexplained {
         Class::Unavailable
     } else {
@@ -1480,7 +1596,7 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
     // A gateway error comes from the web front of the device, not from the
     // configuration: the request may have reached the service behind it.
     // On 21.1.0.4 a commit with a 502 reply took effect.
-    let delivery = if unexplained || matches!(status, 502..=504) {
+    let delivery = if unexplained && step != RetryClass::Read || matches!(status, 502..=504) {
         Delivery::MaybeDelivered
     } else {
         Delivery::Answered
@@ -1492,11 +1608,12 @@ pub fn native_error(status: u16, body: &[u8], step: RetryClass) -> Problem {
             "the device does not have this kind of object, because of its version or its modules",
         )
     } else {
-        Problem::new(
-            class,
-            &format!("bigip.rest.{status}"),
-            format!("the device replied {status}"),
-        )
+        let message = if unexplained {
+            format!("the device replied {status} without a reason; it can still work on a change")
+        } else {
+            format!("the device replied {status}")
+        };
+        Problem::new(class, &format!("bigip.rest.{status}"), message)
     };
     problem
         .step(step)
@@ -1693,6 +1810,48 @@ mod tests {
     }
 
     #[test]
+    fn a_short_page_with_a_link_continues_on_the_original_path() {
+        let driver = script(&[
+            json!({"items": [1], "nextLink": "https://other.invalid/different?%24skip=900"}),
+            json!({"items": [2], "totalItems": 2}),
+        ]);
+        let path = "/mgmt/tm/ltm/pool?expandSubcollections=true";
+        assert_eq!(
+            driver.collection(&Call::new(), path).unwrap(),
+            vec![json!(1), json!(2)]
+        );
+        assert_eq!(
+            *driver.exchange().1.lock().unwrap(),
+            [
+                format!("{path}&%24top={PAGE}&%24skip=0"),
+                format!("{path}&%24top={PAGE}&%24skip=1"),
+            ]
+        );
+    }
+
+    #[test]
+    fn incompatible_pagination_evidence_refuses_the_collection() {
+        for replies in [
+            vec![
+                json!({"items": [1], "totalItems": 2}),
+                json!({"items": [2], "totalItems": 3}),
+            ],
+            vec![json!({"items": [1], "totalItems": 0})],
+            vec![json!({"items": [1], "totalItems": "1"})],
+            vec![json!({"items": [1], "nextLink": 2})],
+            vec![json!({"items": [1], "totalItems": 1, "nextLink": "/more"})],
+            vec![
+                json!({"items": [1], "nextLink": "/more"}),
+                json!({"items": []}),
+            ],
+        ] {
+            let problem = script(&replies).collection(&Call::new(), "/x").unwrap_err();
+            assert_eq!(problem.code, "bigip.rest.pages", "{replies:?}");
+            assert_eq!(problem.class, Class::Integrity);
+        }
+    }
+
+    #[test]
     fn a_batch_gives_a_body_for_each_path_and_the_first_native_error() {
         let driver = script(&[json!({"a": 1}), json!({"b": 2})]);
         let bodies = driver
@@ -1870,7 +2029,12 @@ mod tests {
             driver.transaction(&Call::new(), 7).unwrap().state,
             "COMPLETED"
         );
-        // A commit is not in the default policy: the limit is its error.
+        let replies = vec![Ok(ok()), Ok(limited.clone()), Ok(ok()), Ok(ok())];
+        let driver = RestDriver::new(Faults(Mutex::new(replies), Mutex::new(0)));
+        let paths = ["/mgmt/tm/a".to_owned(), "/mgmt/tm/b".to_owned()];
+        assert_eq!(driver.get_all(&Call::new(), &paths).unwrap().len(), 2);
+        assert_eq!(*driver.exchange().1.lock().unwrap(), 4);
+        // No write goes again: the limit is its error.
         let driver = RestDriver::new(Faults(Mutex::new(vec![Ok(limited)]), Mutex::new(0)));
         let problem = driver.commit(&Call::new(), 7).unwrap_err();
         assert_eq!(problem.class, Class::Exhausted);
@@ -1926,6 +2090,8 @@ mod tests {
             assert_eq!(problem.class, Class::Unavailable);
             let read = native_error(status, body, RetryClass::Read);
             assert_eq!(read.delivery, Delivery::Answered);
+            assert_eq!(read.class, Class::Unavailable);
+            assert!(read.message.contains("without a reason"));
         }
         let waf = br#"{"code":500,"message":"Could not update the Policy Attributes","kind":":resterrorresponse"}"#;
         for (status, body) in [(400, &b"Bad Request"[..]), (500, waf)] {

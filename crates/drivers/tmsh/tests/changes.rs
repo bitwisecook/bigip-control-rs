@@ -260,6 +260,35 @@ fn a_merge_goes_as_tmsh_input() {
     );
 }
 
+/// BIG-IP writes the value of a database variable in an SCF without escapes,
+/// and reads another value from that text.
+#[test]
+fn a_merge_refuses_a_variable_without_escapes() {
+    let recorder = Recorder::default();
+    let writer = Writer::new(&recorder);
+    let stanza = |value: &str| format!("sys db ui.system.name {{\n    value \"{value}\"\n}}\n");
+    for raw in [r#"a "b" c"#, r"c\d", r#"""#, r"a\"] {
+        let error = writer.merge(&stanza(raw), Mode::Apply).unwrap_err();
+        let ChangeError::NotSent { reason, .. } = error else {
+            panic!("{error}")
+        };
+        assert_eq!(reason.code, "bigip.tmsh.unescaped-variable");
+        assert!(reason.message.contains("ui.system.name"), "{reason}");
+    }
+    assert_eq!(recorder.0.take().len(), 0);
+
+    let rule = "ltm rule /Common/r {\n    value \"a \"b\"\"\n}\n";
+    for good in [
+        &stanza("plain"),
+        &stanza(""),
+        &stanza(r#"a \"b\" c\\d"#),
+        rule,
+    ] {
+        writer.merge(good, Mode::Apply).unwrap();
+    }
+    assert_eq!(recorder.0.take().len(), 4);
+}
+
 /// A merge with a secret that the device has not encrypted is only in the
 /// standard input, also to a tmsh login shell. It is never in a command.
 #[test]

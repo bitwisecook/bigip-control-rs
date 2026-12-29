@@ -7,7 +7,7 @@
 
 use std::collections::BTreeMap;
 
-use bigip_call::{Problem, secret::is_secret_field};
+use bigip_call::{Problem, secret::is_secret};
 use bigip_driver_rest::rest_name;
 use bigip_object::{FieldState, Kind, ObjectRef, Observation, Presence, Value};
 use bigip_planner::{
@@ -32,6 +32,14 @@ enum Place {
     Inline(&'static str),
 }
 
+/// Whether REST has the entries of a kind in a subcollection. A reply always has
+/// the reference to it, also when it is empty.
+#[must_use]
+pub fn is_subcollection(kind: &Kind) -> bool {
+    let owner = ObjectRef::new(kind.clone(), "");
+    matches!(place(&owner, kind), Ok(Place::Subcollection(..)))
+}
+
 fn place(owner: &ObjectRef, kind: &Kind) -> Result<Place, Problem> {
     let path = kind.path();
     match path.split('/').collect::<Vec<_>>()[..] {
@@ -52,6 +60,10 @@ fn place(owner: &ObjectRef, kind: &Kind) -> Result<Place, Problem> {
         ["ltm", "policy", "rules"] | ["security", "firewall", "policy", "rules"] => {
             Ok(Place::Subcollection("rules", "rules"))
         }
+        // A PATCH of the owner would replace the whole list.
+        ["sys", "snmp", "communities"] => Ok(Place::Subcollection("communities", "communities")),
+        ["sys", "snmp", "traps"] => Ok(Place::Subcollection("traps", "traps")),
+        ["sys", "snmp", "users"] => Ok(Place::Subcollection("users", "users")),
         _ => Err(unsupported(
             owner,
             format!("no REST route adds, changes or removes an entry of {path}"),
@@ -63,9 +75,16 @@ fn name(op: &Operation) -> &str {
     op.target.name.as_deref().unwrap_or_default()
 }
 
-/// The body of a new entry.
+/// The body of a new entry. BIG-IP 21.1.0.4 takes the name of a record of a data
+/// group as it is, also with a quotation mark, and gives it back so. A backslash
+/// before the mark becomes a part of the name.
 fn entry(op: &Operation, fields: &BTreeMap<Box<str>, Value>) -> Result<Map<String, Json>, Problem> {
-    let mut body = Map::from_iter([("name".to_owned(), json!(name(op)))]);
+    // The lab showed only this form of the name in a new entry of SNMP.
+    let name = match name(op).strip_prefix("/Common/") {
+        Some(short) if op.target.kind.path().starts_with("sys/snmp/") => short,
+        _ => name(op),
+    };
+    let mut body = Map::from_iter([("name".to_owned(), json!(name))]);
     for (field, value) in fields {
         if crate::codec::ssl::needless(&op.target.kind, field, value) {
             continue;
@@ -229,8 +248,10 @@ fn list(object: &Observation, kind: &Kind, parts: &[&Operation]) -> Result<Json,
             }
             let written = own.iter().any(|op| op.field.as_ref() == Some(field));
             match state {
-                _ if is_secret_field(field) && written => {}
-                FieldState::Opaque(_) | FieldState::Unread(_) if is_secret_field(field) => {
+                _ if is_secret(&part.key.kind.path(), field) && written => {}
+                FieldState::Opaque(_) | FieldState::Unread(_)
+                    if is_secret(&part.key.kind.path(), field) =>
+                {
                     return Err(unsupported(
                         &object.key,
                         format!(

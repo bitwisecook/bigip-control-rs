@@ -10,9 +10,18 @@
 
 /**
  * @file
- * The kinds of the module `ilx`: a class that reads each kind from an observation, and an
- * edit class for each kind that the library can manage. kinds.hpp has the rules.
+ * The kinds of the module `ilx`: a class for the objects of each kind, and an edit class for
+ * each kind that the library can manage. kinds.hpp has the rules.
  */
+
+namespace bigip::model::auth {
+class Partition;
+}
+namespace bigip::model::sys {
+class ApplicationService;
+class FileSslCert;
+class LogConfigPublisher;
+} // namespace bigip::model::sys
 
 /** The kinds of the module `ilx`. */
 namespace bigip::model::ilx {
@@ -21,7 +30,7 @@ class Ilx;
 class GlobalSettings;
 class NodeVersion;
 class Plugin;
-class PluginExtensions;
+class PluginExtension;
 class Workspace;
 
 /**
@@ -29,14 +38,15 @@ class Workspace;
  *
  * Kind `ilx`. Access: refer.
  */
-class Ilx : public ::bigip::model::Object {
+class Ilx : public ::bigip::model::Typed<Ilx> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ilx";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Ilx(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Ilx") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Ilx(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Ilx>(::std::move(view), observation) {}
 };
 
 /**
@@ -44,17 +54,21 @@ class Ilx : public ::bigip::model::Object {
  *
  * Kind `ilx/global-settings`. Access: read.
  */
-class GlobalSettings : public ::bigip::model::Object {
+class GlobalSettings : public ::bigip::model::Typed<GlobalSettings> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ilx/global-settings";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit GlobalSettings(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "GlobalSettings") {}
-    /** debug-port-blacklist. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    GlobalSettings(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<GlobalSettings>(::std::move(view), observation) {}
+    /** debug-port-blacklist. */
     ::std::optional<::std::int64_t> debug_port_blacklist() const { return integer_("debug-port-blacklist"); }
+    /** log-publisher. */
+    ::bigip::model::Link<::bigip::model::sys::LogConfigPublisher> log_publisher() const {
+        return link_<::bigip::model::sys::LogConfigPublisher>("log-publisher");
+    }
 };
 
 /**
@@ -62,14 +76,15 @@ class GlobalSettings : public ::bigip::model::Object {
  *
  * Kind `ilx/node-version`. Access: refer.
  */
-class NodeVersion : public ::bigip::model::Object {
+class NodeVersion : public ::bigip::model::Typed<NodeVersion> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ilx/node-version";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit NodeVersion(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "NodeVersion") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    NodeVersion(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<NodeVersion>(::std::move(view), observation) {}
 };
 
 /**
@@ -77,91 +92,120 @@ class NodeVersion : public ::bigip::model::Object {
  *
  * Kind `ilx/plugin`. Access: read.
  */
-class Plugin : public ::bigip::model::Object {
+class Plugin : public ::bigip::model::Typed<Plugin> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ilx/plugin";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Plugin(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Plugin") {}
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** cache-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Plugin(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Plugin>(::std::move(view), observation) {}
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** cache-path. */
     ::std::optional<::std::string> cache_path() const { return text_("cache-path"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** disabled. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** disabled. Default: `enabled`. */
     ::std::optional<bool> disabled() const { return flag_("disabled"); }
-    /** disk-space. @throws bigip::not_loaded_error If the load did not read it. */
+    /** disk-space. */
     ::std::optional<::std::int64_t> disk_space() const { return integer_("disk-space"); }
-    /** enabled. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** enabled. Default: `enabled`. */
     ::std::optional<bool> enabled() const { return flag_("enabled"); }
-    /** from-workspace. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> from_workspace() const { return text_("from-workspace"); }
-    /** log-publisher. Default: `/Common/local-db-publisher`. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<::std::string> log_publisher() const { return text_("log-publisher"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** plugin-id. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** from-workspace. */
+    ::bigip::model::Link<::bigip::model::ilx::Workspace> from_workspace() const {
+        return link_<::bigip::model::ilx::Workspace>("from-workspace");
+    }
+    /** log-publisher. Default: `/Common/local-db-publisher`. */
+    ::bigip::model::Link<::bigip::model::sys::LogConfigPublisher> log_publisher() const {
+        return link_<::bigip::model::sys::LogConfigPublisher>("log-publisher");
+    }
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** plugin-id. Default: `0`. */
     ::std::optional<::std::int64_t> plugin_id() const { return integer_("plugin-id"); }
-    /** revision. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** revision. Default: `0`. */
     ::std::optional<::std::int64_t> revision() const { return integer_("revision"); }
-    /** staged-directory. @throws bigip::not_loaded_error If the load did not read it. */
+    /** staged-directory. */
     ::std::optional<::std::string> staged_directory() const { return text_("staged-directory"); }
-    /** extensions. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> extensions() const { return text_("extensions"); }
+    /** extensions. */
+    ::bigip::model::Parts<::bigip::model::ilx::PluginExtension> extensions() const {
+        return parts_<::bigip::model::ilx::PluginExtension>("extensions", "ilx/plugin/extensions");
+    }
 };
+
+/** The words of `concurrency-mode` of `ilx/plugin/extensions`. A field gives them as a bigip::model::Word. */
+enum class PluginExtensionConcurrencyMode {
+    dedicated,   /**< `dedicated` */
+    single,      /**< `single` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PluginExtensionConcurrencyMode) noexcept {
+    return {{"dedicated", "single"}};
+}
 
 /**
  * ilx/plugin/extensions.
  *
  * Kind `ilx/plugin/extensions`. Access: read.
  */
-class PluginExtensions : public ::bigip::model::Object {
+class PluginExtension : public ::bigip::model::Typed<PluginExtension> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ilx/plugin/extensions";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit PluginExtensions(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "PluginExtensions") {}
-    /** allowed-route-domains. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    PluginExtension(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<PluginExtension>(::std::move(view), observation) {}
+    /** allowed-route-domains. */
     ::std::optional<::std::string> allowed_route_domains() const { return text_("allowed-route-domains"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** command-arguments. @throws bigip::not_loaded_error If the load did not read it. */
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** command-arguments. */
     ::std::optional<::std::string> command_arguments() const { return text_("command-arguments"); }
-    /** command-options. @throws bigip::not_loaded_error If the load did not read it. */
+    /** command-options. */
     ::std::optional<::std::string> command_options() const { return text_("command-options"); }
-    /** concurrency-mode. Default: `dedicated`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> concurrency_mode() const { return text_("concurrency-mode"); }
-    /** data-groups. @throws bigip::not_loaded_error If the load did not read it. */
+    /** concurrency-mode. Default: `dedicated`. */
+    ::std::optional<::bigip::model::Word<PluginExtensionConcurrencyMode>> concurrency_mode() const {
+        return word_<PluginExtensionConcurrencyMode>("concurrency-mode");
+    }
+    /** data-groups. */
     ::std::optional<::std::string> data_groups() const { return text_("data-groups"); }
-    /** debug-port-range-high. Default: `65535`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** debug-port-range-high. Default: `65535`. */
     ::std::optional<::std::int64_t> debug_port_range_high() const { return integer_("debug-port-range-high"); }
-    /** debug-port-range-low. Default: `20000`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** debug-port-range-low. Default: `20000`. */
     ::std::optional<::std::int64_t> debug_port_range_low() const { return integer_("debug-port-range-low"); }
-    /** default-route-domain. Default: `/Common/0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** default-route-domain. Default: `/Common/0`. */
     ::std::optional<::std::string> default_route_domain() const { return text_("default-route-domain"); }
-    /** default-route-domain-id. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** default-route-domain-id. Default: `0`. */
     ::std::optional<::std::int64_t> default_route_domain_id() const { return integer_("default-route-domain-id"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** ext-cache-path. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ext-cache-path. */
     ::std::optional<::std::string> ext_cache_path() const { return text_("ext-cache-path"); }
-    /** heartbeat-interval. Default: `15`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** heartbeat-interval. Default: `15`. */
     ::std::optional<::std::int64_t> heartbeat_interval() const { return integer_("heartbeat-interval"); }
-    /** ilx-logging. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ilx_logging() const { return text_("ilx-logging"); }
-    /** max-restarts. Default: `5`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** ilx-logging. Default: `disabled`. */
+    ::std::optional<bool> ilx_logging() const { return flag_("ilx-logging"); }
+    /** max-restarts. Default: `5`. */
     ::std::optional<::std::int64_t> max_restarts() const { return integer_("max-restarts"); }
-    /** restart-interval. Default: `60`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** restart-interval. Default: `60`. */
     ::std::optional<::std::int64_t> restart_interval() const { return integer_("restart-interval"); }
-    /** trace-level. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** trace-level. Default: `0`. */
     ::std::optional<::std::int64_t> trace_level() const { return integer_("trace-level"); }
+    /** log-publisher. */
+    ::bigip::model::Link<::bigip::model::sys::LogConfigPublisher> log_publisher() const {
+        return link_<::bigip::model::sys::LogConfigPublisher>("log-publisher");
+    }
 };
 
 /**
@@ -169,20 +213,51 @@ class PluginExtensions : public ::bigip::model::Object {
  *
  * Kind `ilx/workspace`. Access: read.
  */
-class Workspace : public ::bigip::model::Object {
+class Workspace : public ::bigip::model::Typed<Workspace> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "ilx/workspace";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Workspace(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Workspace") {}
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** staged-directory. The device sets it. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Workspace(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Workspace>(::std::move(view), observation) {}
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** staged-directory. The device sets it. */
     ::std::optional<::std::string> staged_directory() const { return text_("staged-directory"); }
-    /** version. @throws bigip::not_loaded_error If the load did not read it. */
+    /** version. */
     ::std::optional<::std::string> version() const { return text_("version"); }
+    /** archive. */
+    ::std::optional<::std::string> archive() const { return text_("archive"); }
+    /** ca-file. */
+    ::bigip::model::Link<::bigip::model::sys::FileSslCert> ca_file() const {
+        return link_<::bigip::model::sys::FileSslCert>("ca-file");
+    }
+    /** certificate-verification. */
+    ::std::optional<bool> certificate_verification() const { return flag_("certificate-verification"); }
+    /** extension. */
+    ::std::optional<::std::string> extension() const { return text_("extension"); }
+    /** file. */
+    ::std::optional<::std::string> file() const { return text_("file"); }
+    /** from-archive. */
+    ::std::optional<::std::string> from_archive() const { return text_("from-archive"); }
+    /** from-plugin. */
+    ::bigip::model::Link<::bigip::model::ilx::Plugin> from_plugin() const {
+        return link_<::bigip::model::ilx::Plugin>("from-plugin");
+    }
+    /** from-uri. */
+    ::std::optional<::std::string> from_uri() const { return text_("from-uri"); }
+    /** from-workspace. */
+    ::bigip::model::Link<::bigip::model::ilx::Workspace> from_workspace() const {
+        return link_<::bigip::model::ilx::Workspace>("from-workspace");
+    }
+    /** node-version. */
+    ::std::optional<::std::string> node_version() const { return text_("node-version"); }
+    /** rule. */
+    ::std::optional<::std::string> rule() const { return text_("rule"); }
 };
 
 } // namespace bigip::model::ilx

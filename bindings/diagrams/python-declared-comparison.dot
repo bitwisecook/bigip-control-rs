@@ -1,0 +1,14 @@
+digraph python_declared_comparison {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    compare [label="compare uses a declaration and a saved response"];
+    result [label="ComparedApplication retains the evidence and result"];
+    observed [label="ObservedApplication holds captured objects"];
+    resource [label="ObservedResource holds the reported properties"];
+    comparison [label="Comparison checks the declaration"];
+    property [label="Unconfirmed identifies the property"];
+    doubt [label="Doubt explains the difference"];
+    compare -> result;
+    result -> observed -> resource;
+    result -> comparison -> property -> doubt;
+}

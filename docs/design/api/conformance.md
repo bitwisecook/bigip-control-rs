@@ -2,9 +2,29 @@
 
 This page is part of the [design](../workspace.md). The [language manuals](../../../bindings/README.md) describe the functions that are available.
 
-[Public API](README.md) · [Device equivalence](adapter.md#equivalence-cases) · [Execution conformance](../execution-contracts.md#conformance-suite) · [Audit scaling](audit.md#independent-scaling)
+[Public API](README.md) · [Device equivalence](adaptor.md#equivalence-cases) · [Execution conformance](../execution-contracts.md#conformance-suite) · [Audit scaling](audit.md#independent-scaling)
 
 You can replace the parts of the design with your own providers. This page gives examples of programs that use the public API. It also gives the behaviour that stays the same when you replace a part.
+
+## Test a replacement at its public boundary
+
+Use the same inputs and expected observations against the original provider and its replacement. Check refusal and [uncertain delivery](../../glossary.rst#term-Delivery) separately. Start with a fixture to exercise the contract without appliance access.
+
+<a id="conformance-flow-diagram"></a>
+
+<!-- diagram: linked execution-flow -->
+
+![The host submits a request ID. The journal stores the admitted run. The worker sends a scoped attempt and verifies its effect.](../../guides/execution-flow.svg)
+
+[Check source equivalence](adaptor.md#equivalence-cases) · [Check execution conformance](../execution-contracts.md#conformance-suite) · [Diagram source](../../guides/execution-flow.dot)
+
+<a id="conformance-worked-example"></a>
+
+In a checkout with the Python binding installed, run the fixture below. It opens the same admitted run through the blocking and asynchronous facades. Both report `committed`.
+
+```bash
+python bindings/python/examples/adaptor/durable_run.py
+```
 
 ## Reference consumers
 
@@ -115,7 +135,7 @@ The first release supports few kinds and many shapes of effect. Create, read, up
 
 If you supply your own provider, do these checks:
 
-1. For a reader or a driver, run the [equivalence cases](adapter.md#equivalence-cases).
+1. For a reader or a driver, run the [equivalence cases](adaptor.md#equivalence-cases).
 2. For an executor, a worker, a queue or a store, run the [execution conformance suite](../execution-contracts.md#conformance-suite).
 3. Do the examples on this page with your provider. Use the same inputs, clock and IDs each time, and compare the results.
 4. Cause each fault in the table of enterprise fault cases. To find a secret in the output, use a literal that you can recognise.

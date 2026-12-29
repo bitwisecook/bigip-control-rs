@@ -1,0 +1,15 @@
+digraph python_placement_names {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    authorities [label="Authorities\nMaps placed units to authorities"];
+    facts [label="Facts\nSupplies component inputs"];
+    names [label="names_for_placement\nValidates the names"];
+    request [label="NameRequest\nDescribes the placed component"];
+    policy [label="NamingPolicy\nRenders a new name"];
+    proposed [label="ProposedName\nSupplies a path and rule"];
+    binding [label="NameBinding\nPreserves the selected path"];
+    source [label="PolicySource\nRecords the rule and version"];
+    adopt [label="adopted\nBinds an existing path"];
+    {authorities facts} -> names -> request -> policy -> proposed -> binding;
+    adopt -> binding -> source;
+}

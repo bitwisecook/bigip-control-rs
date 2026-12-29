@@ -5,199 +5,2217 @@
 
 import BigipAdaptor
 import BigipErrors
+import BigipSecret
+import Foundation
 
-/// The kinds of the module `saas`: a struct that reads each kind from an observation, and an
-/// edit struct for each kind that the library can manage.
-public enum Saas {}
+/// The kinds of the module `saas`: a struct for the objects of each kind, and an edit struct
+/// for each kind that the library can manage.
+public enum Saas {
+    static let kinds: [any BigipModel.TypedObject.Type] = [
+        Saas.self,
+        ApAiProfile.self,
+        ApAiProfileProtectedEndpoint.self,
+        AtiProfile.self,
+        BdProfile.self,
+        BdProfileBlockResponse.self,
+        BdProfileMobileProtectedEndpoint.self,
+        BdProfileProtectedEndpoint.self,
+        BdProfileRedirectResponse.self,
+        CsdProfile.self,
+    ]
+}
 
 extension Saas {
     /// saas.
     ///
     /// Kind `saas`. Access: refer.
-    public struct Saas: BigipModel.ModelObject {
+    public struct Saas: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "saas"
         public static let access = BigipModel.KindAccess.refer
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Saas.Saas")
-            self.observation = observation
-        }
-
-        init(unchecked observation: BigipAdaptor.Observation) {
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
     }
 
     /// saas/ap-ai/profile.
     ///
-    /// Kind `saas/ap-ai/profile`. Access: refer.
-    public struct ApAiProfile: BigipModel.ModelObject {
+    /// Kind `saas/ap-ai/profile`. Access: read.
+    public struct ApAiProfile: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "saas/ap-ai/profile"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Saas.ApAiProfile")
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
+        /// account-protection.
+        public var accountProtection: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("account-protection") }
+        }
+
+        /// add-connecting-ip.
+        public var addConnectingIp: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("add-connecting-ip") }
+        }
+
+        /// ai-header-name.
+        public var aiHeaderName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("ai-header-name") }
+        }
+
+        /// ap-header-name.
+        public var apHeaderName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("ap-header-name") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// authentication-intelligence.
+        public var authenticationIntelligence: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("authentication-intelligence") }
+        }
+
+        /// block-response-body.
+        public var blockResponseBody: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("block-response-body") }
+        }
+
+        /// block-response-code.
+        public var blockResponseCode: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("block-response-code") }
+        }
+
+        /// block-response-content-type.
+        public var blockResponseContentType: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("block-response-content-type") }
+        }
+
+        /// connecting-ip-header.
+        public var connectingIpHeader: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("connecting-ip-header") }
+        }
+
+        /// customer-id.
+        public var customerId: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("customer-id") }
+        }
+
+        /// decrypt-cookie.
+        public var decryptCookie: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("decrypt-cookie") }
+        }
+
+        /// defaults-from.
+        public var defaultsFrom: BigipModel.Saas.ApAiProfile? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Saas.ApAiProfile>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// domain-pool.
+        public var domainPool: BigipModel.Ltm.Pool? {
+            get throws(BigipErrors.BigipError) { try domainPoolLink?.target }
+        }
+
+        /// The link of `domainPool`, with the name of its target. It does not follow the link.
+        public var domainPoolLink: BigipModel.Link<BigipModel.Ltm.Pool>? {
+            get throws(BigipErrors.BigipError) { try _link("domain-pool") }
+        }
+
+        /// encryption-key.
+        public var encryptionKey: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("encryption-key") }
+        }
+
+        /// gui-advanced.
+        public var guiAdvanced: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("gui-advanced") }
+        }
+
+        /// hostname.
+        public var hostname: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("hostname") }
+        }
+
+        /// irules.
+        public var irules: BigipModel.Links<BigipModel.Ltm.Rule> {
+            get throws(BigipErrors.BigipError) { try _links("irules") }
+        }
+
+        /// ivs-ssl.
+        public var ivsSsl: BigipModel.Ltm.ProfileServerSsl? {
+            get throws(BigipErrors.BigipError) { try ivsSslLink?.target }
+        }
+
+        /// The link of `ivsSsl`, with the name of its target. It does not follow the link.
+        public var ivsSslLink: BigipModel.Link<BigipModel.Ltm.ProfileServerSsl>? {
+            get throws(BigipErrors.BigipError) { try _link("ivs-ssl") }
+        }
+
+        /// js-inject-exclude-paths.
+        public var jsInjectExcludePaths: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("js-inject-exclude-paths") }
+        }
+
+        /// js-inject-exclude-paths-enable.
+        public var jsInjectExcludePathsEnable: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("js-inject-exclude-paths-enable") }
+        }
+
+        /// js-inject-include-paths.
+        public var jsInjectIncludePaths: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("js-inject-include-paths") }
+        }
+
+        /// js-inject-include-paths-enable.
+        public var jsInjectIncludePathsEnable: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("js-inject-include-paths-enable") }
+        }
+
+        /// js-inject-location.
+        public var jsInjectLocation: JsInjectLocation? {
+            get throws(BigipErrors.BigipError) { try _word("js-inject-location") }
+        }
+
+        /// js-inject-script-attribute.
+        public var jsInjectScriptAttribute: JsInjectScriptAttribute? {
+            get throws(BigipErrors.BigipError) { try _word("js-inject-script-attribute") }
+        }
+
+        /// js-path.
+        public var jsPath: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("js-path") }
+        }
+
+        /// protected-endpoints.
+        public var protectedEndpoints: BigipModel.Parts<BigipModel.Saas.ApAiProfileProtectedEndpoint> {
+            get throws(BigipErrors.BigipError) { try _parts("protected-endpoints") }
+        }
+
+        /// proxy-destination.
+        public var proxyDestination: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("proxy-destination") }
+        }
+
+        /// proxy-pool.
+        public var proxyPool: BigipModel.Ltm.Pool? {
+            get throws(BigipErrors.BigipError) { try proxyPoolLink?.target }
+        }
+
+        /// The link of `proxyPool`, with the name of its target. It does not follow the link.
+        public var proxyPoolLink: BigipModel.Link<BigipModel.Ltm.Pool>? {
+            get throws(BigipErrors.BigipError) { try _link("proxy-pool") }
+        }
+
+        /// proxy-username.
+        public var proxyUsername: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("proxy-username") }
+        }
+
+        /// recommendation-cookie-name.
+        public var recommendationCookieName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("recommendation-cookie-name") }
+        }
+
+        /// redirect-path.
+        public var redirectPath: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("redirect-path") }
+        }
+
+        /// redirect-response-code.
+        public var redirectResponseCode: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("redirect-response-code") }
+        }
+
+        /// telemetry-path.
+        public var telemetryPath: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("telemetry-path") }
+        }
+
+        /// use-proxy-server.
+        public var useProxyServer: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("use-proxy-server") }
+        }
+
+        /// use-sni.
+        public var useSni: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("use-sni") }
+        }
+
+        /// The words of `js-inject-location`.
+        public enum JsInjectLocation: BigipModel.Word {
+            /// `body`
+            case body
+            /// `head`
+            case head
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "body": self = .body
+                case "head": self = .head
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .body: "body"
+                case .head: "head"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `js-inject-script-attribute`.
+        public enum JsInjectScriptAttribute: BigipModel.Word {
+            /// `async`
+            case async
+            /// `async-defer`
+            case asyncDefer
+            /// `defer`
+            case defer_
+            /// `sync`
+            case sync
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "async": self = .async
+                case "async-defer": self = .asyncDefer
+                case "defer": self = .defer_
+                case "sync": self = .sync
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .async: "async"
+                case .asyncDefer: "async-defer"
+                case .defer_: "defer"
+                case .sync: "sync"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
     /// saas/ap-ai/profile/protected-endpoints.
     ///
-    /// Kind `saas/ap-ai/profile/protected-endpoints`. Access: refer.
-    public struct ApAiProfileProtectedEndpoints: BigipModel.ModelObject {
+    /// Kind `saas/ap-ai/profile/protected-endpoints`. Access: read.
+    public struct ApAiProfileProtectedEndpoint: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "saas/ap-ai/profile/protected-endpoints"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Saas.ApAiProfileProtectedEndpoints")
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
+        /// ai-endpoint.
+        public var aiEndpoint: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ai-endpoint") }
+        }
+
+        /// ap-endpoint.
+        public var apEndpoint: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("ap-endpoint") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// enforcement-mode.
+        public var enforcementMode: EnforcementMode? {
+            get throws(BigipErrors.BigipError) { try _word("enforcement-mode") }
+        }
+
+        /// host.
+        public var host: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("host") }
+        }
+
+        /// max-cookie-age.
+        public var maxCookieAge: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("max-cookie-age") }
+        }
+
+        /// mitigate-malformed-cookie.
+        public var mitigateMalformedCookie: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("mitigate-malformed-cookie") }
+        }
+
+        /// mitigate-max-cookie-age.
+        public var mitigateMaxCookieAge: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("mitigate-max-cookie-age") }
+        }
+
+        /// mitigate-missing-cookie.
+        public var mitigateMissingCookie: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("mitigate-missing-cookie") }
+        }
+
+        /// mitigation-action.
+        public var mitigationAction: MitigationAction? {
+            get throws(BigipErrors.BigipError) { try _word("mitigation-action") }
+        }
+
+        /// path.
+        public var path: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("path") }
+        }
+
+        /// The words of `enforcement-mode`.
+        public enum EnforcementMode: BigipModel.Word {
+            /// `mitigate`
+            case mitigate
+            /// `monitor`
+            case monitor
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "mitigate": self = .mitigate
+                case "monitor": self = .monitor
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .mitigate: "mitigate"
+                case .monitor: "monitor"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `mitigation-action`.
+        public enum MitigationAction: BigipModel.Word {
+            /// `block`
+            case block
+            /// `redirect`
+            case redirect
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "block": self = .block
+                case "redirect": self = .redirect
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .block: "block"
+                case .redirect: "redirect"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
     /// saas/ati/profile.
     ///
-    /// Kind `saas/ati/profile`. Access: refer.
-    public struct AtiProfile: BigipModel.ModelObject {
+    /// Kind `saas/ati/profile`. Access: read.
+    public struct AtiProfile: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "saas/ati/profile"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Saas.AtiProfile")
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
+        /// api-svc-add-connecting-ip.
+        public var apiSvcAddConnectingIp: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("api-svc-add-connecting-ip") }
+        }
+
+        /// api-svc-connecting-ip-header.
+        public var apiSvcConnectingIpHeader: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("api-svc-connecting-ip-header") }
+        }
+
+        /// api-svc-domain-pool.
+        public var apiSvcDomainPool: BigipModel.Ltm.Pool? {
+            get throws(BigipErrors.BigipError) { try apiSvcDomainPoolLink?.target }
+        }
+
+        /// The link of `apiSvcDomainPool`, with the name of its target. It does not follow the link.
+        public var apiSvcDomainPoolLink: BigipModel.Link<BigipModel.Ltm.Pool>? {
+            get throws(BigipErrors.BigipError) { try _link("api-svc-domain-pool") }
+        }
+
+        /// api-svc-hostname.
+        public var apiSvcHostname: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("api-svc-hostname") }
+        }
+
+        /// api-svc-ivs-ssl.
+        public var apiSvcIvsSsl: BigipModel.Ltm.ProfileServerSsl? {
+            get throws(BigipErrors.BigipError) { try apiSvcIvsSslLink?.target }
+        }
+
+        /// The link of `apiSvcIvsSsl`, with the name of its target. It does not follow the link.
+        public var apiSvcIvsSslLink: BigipModel.Link<BigipModel.Ltm.ProfileServerSsl>? {
+            get throws(BigipErrors.BigipError) { try _link("api-svc-ivs-ssl") }
+        }
+
+        /// api-svc-js-path.
+        public var apiSvcJsPath: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("api-svc-js-path") }
+        }
+
+        /// api-svc-telemetry-path.
+        public var apiSvcTelemetryPath: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("api-svc-telemetry-path") }
+        }
+
+        /// api-svc-use-sni.
+        public var apiSvcUseSni: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("api-svc-use-sni") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// bas-domain-pool.
+        public var basDomainPool: BigipModel.Ltm.Pool? {
+            get throws(BigipErrors.BigipError) { try basDomainPoolLink?.target }
+        }
+
+        /// The link of `basDomainPool`, with the name of its target. It does not follow the link.
+        public var basDomainPoolLink: BigipModel.Link<BigipModel.Ltm.Pool>? {
+            get throws(BigipErrors.BigipError) { try _link("bas-domain-pool") }
+        }
+
+        /// bas-enable.
+        public var basEnable: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("bas-enable") }
+        }
+
+        /// bas-hostname.
+        public var basHostname: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("bas-hostname") }
+        }
+
+        /// bas-ivs-ssl.
+        public var basIvsSsl: BigipModel.Ltm.ProfileServerSsl? {
+            get throws(BigipErrors.BigipError) { try basIvsSslLink?.target }
+        }
+
+        /// The link of `basIvsSsl`, with the name of its target. It does not follow the link.
+        public var basIvsSslLink: BigipModel.Link<BigipModel.Ltm.ProfileServerSsl>? {
+            get throws(BigipErrors.BigipError) { try _link("bas-ivs-ssl") }
+        }
+
+        /// bas-proxy-destination.
+        public var basProxyDestination: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("bas-proxy-destination") }
+        }
+
+        /// bas-telemetry-path.
+        public var basTelemetryPath: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("bas-telemetry-path") }
+        }
+
+        /// customer-id.
+        public var customerId: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("customer-id") }
+        }
+
+        /// defaults-from.
+        public var defaultsFrom: BigipModel.Saas.AtiProfile? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Saas.AtiProfile>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// gui-advanced.
+        public var guiAdvanced: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("gui-advanced") }
+        }
+
+        /// irules.
+        public var irules: BigipModel.Links<BigipModel.Ltm.Rule> {
+            get throws(BigipErrors.BigipError) { try _links("irules") }
+        }
+
+        /// js-inject-exclude-paths.
+        public var jsInjectExcludePaths: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("js-inject-exclude-paths") }
+        }
+
+        /// js-inject-exclude-paths-enable.
+        public var jsInjectExcludePathsEnable: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("js-inject-exclude-paths-enable") }
+        }
+
+        /// js-inject-include-paths.
+        public var jsInjectIncludePaths: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("js-inject-include-paths") }
+        }
+
+        /// js-inject-include-paths-enable.
+        public var jsInjectIncludePathsEnable: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("js-inject-include-paths-enable") }
+        }
+
+        /// js-inject-location.
+        public var jsInjectLocation: JsInjectLocation? {
+            get throws(BigipErrors.BigipError) { try _word("js-inject-location") }
+        }
+
+        /// js-inject-script-attribute.
+        public var jsInjectScriptAttribute: JsInjectScriptAttribute? {
+            get throws(BigipErrors.BigipError) { try _word("js-inject-script-attribute") }
+        }
+
+        /// proxy-destination.
+        public var proxyDestination: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("proxy-destination") }
+        }
+
+        /// proxy-pool.
+        public var proxyPool: BigipModel.Ltm.Pool? {
+            get throws(BigipErrors.BigipError) { try proxyPoolLink?.target }
+        }
+
+        /// The link of `proxyPool`, with the name of its target. It does not follow the link.
+        public var proxyPoolLink: BigipModel.Link<BigipModel.Ltm.Pool>? {
+            get throws(BigipErrors.BigipError) { try _link("proxy-pool") }
+        }
+
+        /// proxy-username.
+        public var proxyUsername: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("proxy-username") }
+        }
+
+        /// use-proxy-server.
+        public var useProxyServer: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("use-proxy-server") }
+        }
+
+        /// The words of `js-inject-location`.
+        public enum JsInjectLocation: BigipModel.Word {
+            /// `body`
+            case body
+            /// `head`
+            case head
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "body": self = .body
+                case "head": self = .head
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .body: "body"
+                case .head: "head"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `js-inject-script-attribute`.
+        public enum JsInjectScriptAttribute: BigipModel.Word {
+            /// `async`
+            case async
+            /// `async-defer`
+            case asyncDefer
+            /// `defer`
+            case defer_
+            /// `sync`
+            case sync
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "async": self = .async
+                case "async-defer": self = .asyncDefer
+                case "defer": self = .defer_
+                case "sync": self = .sync
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .async: "async"
+                case .asyncDefer: "async-defer"
+                case .defer_: "defer"
+                case .sync: "sync"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
     /// saas/bd/profile.
     ///
-    /// Kind `saas/bd/profile`. Access: refer.
-    public struct BdProfile: BigipModel.ModelObject {
+    /// Kind `saas/bd/profile`. Access: read.
+    public struct BdProfile: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "saas/bd/profile"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Saas.BdProfile")
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
+        /// allow-headers.
+        public var allowHeaders: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("allow-headers") }
+        }
+
+        /// allow-ip-addresses.
+        public var allowIpAddresses: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("allow-ip-addresses") }
+        }
+
+        /// api-auth-key.
+        public var apiAuthKey: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("api-auth-key") }
+        }
+
+        /// api-hostname.
+        public var apiHostname: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("api-hostname") }
+        }
+
+        /// api-key.
+        public var apiKey: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("api-key") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// application-id.
+        public var applicationId: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("application-id") }
+        }
+
+        /// bigip-handles-js-injections.
+        public var bigipHandlesJsInjections: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("bigip-handles-js-injections") }
+        }
+
+        /// block-response-body.
+        public var blockResponseBody: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("block-response-body") }
+        }
+
+        /// block-response-code.
+        public var blockResponseCode: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("block-response-code") }
+        }
+
+        /// block-response-content-type.
+        public var blockResponseContentType: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("block-response-content-type") }
+        }
+
+        /// block-responses.
+        public var blockResponses: BigipModel.Parts<BigipModel.Saas.BdProfileBlockResponse> {
+            get throws(BigipErrors.BigipError) { try _parts("block-responses") }
+        }
+
+        /// cors-support.
+        public var corsSupport: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("cors-support") }
+        }
+
+        /// custom-client-ip.
+        public var customClientIp: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("custom-client-ip") }
+        }
+
+        /// dashboard-link.
+        public var dashboardLink: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("dashboard-link") }
+        }
+
+        /// defaults-from.
+        public var defaultsFrom: BigipModel.Saas.BdProfile? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Saas.BdProfile>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
+        }
+
+        /// deployment-environment.
+        public var deploymentEnvironment: DeploymentEnvironment? {
+            get throws(BigipErrors.BigipError) { try _word("deployment-environment") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// exclude-js-injection-from-specific-url.
+        public var excludeJsInjectionFromSpecificUrl: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("exclude-js-injection-from-specific-url") }
+        }
+
+        /// header-name.
+        public var headerName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("header-name") }
+        }
+
+        /// header-value.
+        public var headerValue: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("header-value") }
+        }
+
+        /// include-post-body.
+        public var includePostBody: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("include-post-body") }
+        }
+
+        /// inject-js-in-specific-url.
+        public var injectJsInSpecificUrl: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("inject-js-in-specific-url") }
+        }
+
+        /// inject-telemetry-js-in-body-tag.
+        public var injectTelemetryJsInBodyTag: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("inject-telemetry-js-in-body-tag") }
+        }
+
+        /// irules.
+        public var irules: BigipModel.Links<BigipModel.Ltm.Rule> {
+            get throws(BigipErrors.BigipError) { try _links("irules") }
+        }
+
+        /// js-inject-exclude-paths.
+        public var jsInjectExcludePaths: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("js-inject-exclude-paths") }
+        }
+
+        /// js-inject-include-paths.
+        public var jsInjectIncludePaths: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("js-inject-include-paths") }
+        }
+
+        /// js-mode.
+        public var jsMode: JsMode? {
+            get throws(BigipErrors.BigipError) { try _word("js-mode") }
+        }
+
+        /// location-for-shape-js-injection.
+        public var locationForShapeJsInjection: LocationForShapeJsInjection? {
+            get throws(BigipErrors.BigipError) { try _word("location-for-shape-js-injection") }
+        }
+
+        /// log-level.
+        public var logLevel: LogLevel? {
+            get throws(BigipErrors.BigipError) { try _word("log-level") }
+        }
+
+        /// log-publisher.
+        public var logPublisher: BigipModel.Sys.LogConfigPublisher? {
+            get throws(BigipErrors.BigipError) { try logPublisherLink?.target }
+        }
+
+        /// The link of `logPublisher`, with the name of its target. It does not follow the link.
+        public var logPublisherLink: BigipModel.Link<BigipModel.Sys.LogConfigPublisher>? {
+            get throws(BigipErrors.BigipError) { try _link("log-publisher") }
+        }
+
+        /// mitigation-handler.
+        public var mitigationHandler: MitigationHandler? {
+            get throws(BigipErrors.BigipError) { try _word("mitigation-handler") }
+        }
+
+        /// mobile-api-hostname.
+        public var mobileApiHostname: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("mobile-api-hostname") }
+        }
+
+        /// mobile-applications-in-scope.
+        public var mobileApplicationsInScope: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("mobile-applications-in-scope") }
+        }
+
+        /// mobile-block-response-body.
+        public var mobileBlockResponseBody: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("mobile-block-response-body") }
+        }
+
+        /// mobile-block-response-code.
+        public var mobileBlockResponseCode: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("mobile-block-response-code") }
+        }
+
+        /// mobile-block-response-content-type.
+        public var mobileBlockResponseContentType: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("mobile-block-response-content-type") }
+        }
+
+        /// mobile-identifier-body-keywords.
+        public var mobileIdentifierBodyKeywords: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("mobile-identifier-body-keywords") }
+        }
+
+        /// mobile-identifier-request-headers.
+        public var mobileIdentifierRequestHeaders: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("mobile-identifier-request-headers") }
+        }
+
+        /// mobile-include-post-body.
+        public var mobileIncludePostBody: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("mobile-include-post-body") }
+        }
+
+        /// mobile-mitigation-handler.
+        public var mobileMitigationHandler: MobileMitigationHandler? {
+            get throws(BigipErrors.BigipError) { try _word("mobile-mitigation-handler") }
+        }
+
+        /// mobile-protected-endpoints.
+        public var mobileProtectedEndpoints: BigipModel.Parts<BigipModel.Saas.BdProfileMobileProtectedEndpoint> {
+            get throws(BigipErrors.BigipError) { try _parts("mobile-protected-endpoints") }
+        }
+
+        /// mobile-proxy-shape-endpoint-url.
+        public var mobileProxyShapeEndpointUrl: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("mobile-proxy-shape-endpoint-url") }
+        }
+
+        /// mobile-sdk-config-fetch-url-android.
+        public var mobileSdkConfigFetchUrlAndroid: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("mobile-sdk-config-fetch-url-android") }
+        }
+
+        /// mobile-sdk-config-fetch-url-ios.
+        public var mobileSdkConfigFetchUrlIos: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("mobile-sdk-config-fetch-url-ios") }
+        }
+
+        /// mobile-sdk-reload-header-name.
+        public var mobileSdkReloadHeaderName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("mobile-sdk-reload-header-name") }
+        }
+
+        /// mobile-shape-protection-pool.
+        public var mobileShapeProtectionPool: BigipModel.Ltm.Pool? {
+            get throws(BigipErrors.BigipError) { try mobileShapeProtectionPoolLink?.target }
+        }
+
+        /// The link of `mobileShapeProtectionPool`, with the name of its target. It does not follow the link.
+        public var mobileShapeProtectionPoolLink: BigipModel.Link<BigipModel.Ltm.Pool>? {
+            get throws(BigipErrors.BigipError) { try _link("mobile-shape-protection-pool") }
+        }
+
+        /// mobile-telemetry-header-prefix.
+        public var mobileTelemetryHeaderPrefix: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("mobile-telemetry-header-prefix") }
+        }
+
+        /// pool-cookie-persistence.
+        public var poolCookiePersistence: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("pool-cookie-persistence") }
+        }
+
+        /// protected-endpoints.
+        public var protectedEndpoints: BigipModel.Parts<BigipModel.Saas.BdProfileProtectedEndpoint> {
+            get throws(BigipErrors.BigipError) { try _parts("protected-endpoints") }
+        }
+
+        /// proxy-pool.
+        public var proxyPool: BigipModel.Ltm.Pool? {
+            get throws(BigipErrors.BigipError) { try proxyPoolLink?.target }
+        }
+
+        /// The link of `proxyPool`, with the name of its target. It does not follow the link.
+        public var proxyPoolLink: BigipModel.Link<BigipModel.Ltm.Pool>? {
+            get throws(BigipErrors.BigipError) { try _link("proxy-pool") }
+        }
+
+        /// proxy-shape-endpoint-url.
+        public var proxyShapeEndpointUrl: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("proxy-shape-endpoint-url") }
+        }
+
+        /// proxy-username.
+        public var proxyUsername: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("proxy-username") }
+        }
+
+        /// redirect-path.
+        public var redirectPath: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("redirect-path") }
+        }
+
+        /// redirect-response-code.
+        public var redirectResponseCode: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("redirect-response-code") }
+        }
+
+        /// redirect-responses.
+        public var redirectResponses: BigipModel.Parts<BigipModel.Saas.BdProfileRedirectResponse> {
+            get throws(BigipErrors.BigipError) { try _parts("redirect-responses") }
+        }
+
+        /// report-transaction-result.
+        public var reportTransactionResult: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("report-transaction-result") }
+        }
+
+        /// rewrite-xff-header-with-connecting-ip.
+        public var rewriteXffHeaderWithConnectingIp: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("rewrite-xff-header-with-connecting-ip") }
+        }
+
+        /// service-level.
+        public var serviceLevel: ServiceLevel? {
+            get throws(BigipErrors.BigipError) { try _word("service-level") }
+        }
+
+        /// shape-api-response-timeout.
+        public var shapeApiResponseTimeout: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("shape-api-response-timeout") }
+        }
+
+        /// shape-inference-header.
+        public var shapeInferenceHeader: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("shape-inference-header") }
+        }
+
+        /// shape-js-url-or-path.
+        public var shapeJsUrlOrPath: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("shape-js-url-or-path") }
+        }
+
+        /// shape-protection-pool.
+        public var shapeProtectionPool: BigipModel.Ltm.Pool? {
+            get throws(BigipErrors.BigipError) { try shapeProtectionPoolLink?.target }
+        }
+
+        /// The link of `shapeProtectionPool`, with the name of its target. It does not follow the link.
+        public var shapeProtectionPoolLink: BigipModel.Link<BigipModel.Ltm.Pool>? {
+            get throws(BigipErrors.BigipError) { try _link("shape-protection-pool") }
+        }
+
+        /// source-of-client-ip-address.
+        public var sourceOfClientIpAddress: SourceOfClientIpAddress? {
+            get throws(BigipErrors.BigipError) { try _word("source-of-client-ip-address") }
+        }
+
+        /// ssl-profile.
+        public var sslProfile: BigipModel.Ltm.ProfileServerSsl? {
+            get throws(BigipErrors.BigipError) { try sslProfileLink?.target }
+        }
+
+        /// The link of `sslProfile`, with the name of its target. It does not follow the link.
+        public var sslProfileLink: BigipModel.Link<BigipModel.Ltm.ProfileServerSsl>? {
+            get throws(BigipErrors.BigipError) { try _link("ssl-profile") }
+        }
+
+        /// telemetry-header-prefix.
+        public var telemetryHeaderPrefix: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("telemetry-header-prefix") }
+        }
+
+        /// telemetry-request-body-size.
+        public var telemetryRequestBodySize: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("telemetry-request-body-size") }
+        }
+
+        /// tenant-id.
+        public var tenantId: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("tenant-id") }
+        }
+
+        /// tls-fingerprint.
+        public var tlsFingerprint: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("tls-fingerprint") }
+        }
+
+        /// use-proxy.
+        public var useProxy: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("use-proxy") }
+        }
+
+        /// use-sni.
+        public var useSni: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("use-sni") }
+        }
+
+        /// web-applications-in-scope.
+        public var webApplicationsInScope: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("web-applications-in-scope") }
+        }
+
+        /// The words of `deployment-environment`.
+        public enum DeploymentEnvironment: BigipModel.Word {
+            /// `pre-production`
+            case preProduction
+            /// `production`
+            case production
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "pre-production": self = .preProduction
+                case "production": self = .production
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .preProduction: "pre-production"
+                case .production: "production"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `js-mode`.
+        public enum JsMode: BigipModel.Word {
+            /// `async-no-caching`
+            case asyncNoCaching
+            /// `async-with-caching`
+            case asyncWithCaching
+            /// `async-and-caching-with-defer-XHR`
+            case asyncAndCachingWithDeferXhr
+            /// `sync`
+            case sync
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "async-no-caching": self = .asyncNoCaching
+                case "async-with-caching": self = .asyncWithCaching
+                case "async-and-caching-with-defer-XHR": self = .asyncAndCachingWithDeferXhr
+                case "sync": self = .sync
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .asyncNoCaching: "async-no-caching"
+                case .asyncWithCaching: "async-with-caching"
+                case .asyncAndCachingWithDeferXhr: "async-and-caching-with-defer-XHR"
+                case .sync: "sync"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `location-for-shape-js-injection`.
+        public enum LocationForShapeJsInjection: BigipModel.Word {
+            /// `after-head`
+            case afterHead
+            /// `after-title`
+            case afterTitle
+            /// `before-script`
+            case beforeScript
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "after-head": self = .afterHead
+                case "after-title": self = .afterTitle
+                case "before-script": self = .beforeScript
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .afterHead: "after-head"
+                case .afterTitle: "after-title"
+                case .beforeScript: "before-script"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `log-level`.
+        public enum LogLevel: BigipModel.Word {
+            /// `alert`
+            case alert
+            /// `crit`
+            case crit
+            /// `debug`
+            case debug
+            /// `default-value`
+            case defaultValue
+            /// `emerg`
+            case emerg
+            /// `err`
+            case err
+            /// `info`
+            case info
+            /// `notice`
+            case notice
+            /// `warn`
+            case warn
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "alert": self = .alert
+                case "crit": self = .crit
+                case "debug": self = .debug
+                case "default-value": self = .defaultValue
+                case "emerg": self = .emerg
+                case "err": self = .err
+                case "info": self = .info
+                case "notice": self = .notice
+                case "warn": self = .warn
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .alert: "alert"
+                case .crit: "crit"
+                case .debug: "debug"
+                case .defaultValue: "default-value"
+                case .emerg: "emerg"
+                case .err: "err"
+                case .info: "info"
+                case .notice: "notice"
+                case .warn: "warn"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `mitigation-handler`.
+        public enum MitigationHandler: BigipModel.Word {
+            /// `bigip`
+            case bigip
+            /// `shape-policy`
+            case shapePolicy
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "bigip": self = .bigip
+                case "shape-policy": self = .shapePolicy
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .bigip: "bigip"
+                case .shapePolicy: "shape-policy"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `mobile-mitigation-handler`.
+        public enum MobileMitigationHandler: BigipModel.Word {
+            /// `bigip`
+            case bigip
+            /// `shape-policy`
+            case shapePolicy
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "bigip": self = .bigip
+                case "shape-policy": self = .shapePolicy
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .bigip: "bigip"
+                case .shapePolicy: "shape-policy"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `service-level`.
+        public enum ServiceLevel: BigipModel.Word {
+            /// `standard`
+            case standard
+            /// `enterprise`
+            case enterprise
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "standard": self = .standard
+                case "enterprise": self = .enterprise
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .standard: "standard"
+                case .enterprise: "enterprise"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `source-of-client-ip-address`.
+        public enum SourceOfClientIpAddress: BigipModel.Word {
+            /// `connecting-ip`
+            case connectingIp
+            /// `custom`
+            case custom
+            /// `x-forwarded-for`
+            case xForwardedFor
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "connecting-ip": self = .connectingIp
+                case "custom": self = .custom
+                case "x-forwarded-for": self = .xForwardedFor
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .connectingIp: "connecting-ip"
+                case .custom: "custom"
+                case .xForwardedFor: "x-forwarded-for"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
     /// saas/bd/profile/block-responses.
     ///
-    /// Kind `saas/bd/profile/block-responses`. Access: refer.
-    public struct BdProfileBlockResponses: BigipModel.ModelObject {
+    /// Kind `saas/bd/profile/block-responses`. Access: read.
+    public struct BdProfileBlockResponse: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "saas/bd/profile/block-responses"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Saas.BdProfileBlockResponses")
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// block-response-body.
+        public var blockResponseBody: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("block-response-body") }
+        }
+
+        /// block-response-code.
+        public var blockResponseCode: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("block-response-code") }
+        }
+
+        /// block-response-content-type.
+        public var blockResponseContentType: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("block-response-content-type") }
         }
     }
 
     /// saas/bd/profile/mobile-protected-endpoints.
     ///
-    /// Kind `saas/bd/profile/mobile-protected-endpoints`. Access: refer.
-    public struct BdProfileMobileProtectedEndpoints: BigipModel.ModelObject {
+    /// Kind `saas/bd/profile/mobile-protected-endpoints`. Access: read.
+    public struct BdProfileMobileProtectedEndpoint: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "saas/bd/profile/mobile-protected-endpoints"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Saas.BdProfileMobileProtectedEndpoints")
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
+        /// any-method.
+        public var anyMethod: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("any-method") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// block-response-name.
+        public var blockResponseName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("block-response-name") }
+        }
+
+        /// check-mobile-request-identifier.
+        public var checkMobileRequestIdentifier: CheckMobileRequestIdentifier? {
+            get throws(BigipErrors.BigipError) { try _word("check-mobile-request-identifier") }
+        }
+
+        /// endpoint.
+        public var endpoint: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("endpoint") }
+        }
+
+        /// flow-label.
+        public var flowLabel: FlowLabel? {
+            get throws(BigipErrors.BigipError) { try _word("flow-label") }
+        }
+
+        /// get.
+        public var get: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("get") }
+        }
+
+        /// host.
+        public var host: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("host") }
+        }
+
+        /// mitigation-action.
+        public var mitigationAction: MitigationAction? {
+            get throws(BigipErrors.BigipError) { try _word("mitigation-action") }
+        }
+
+        /// post.
+        public var post: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("post") }
+        }
+
+        /// put.
+        public var put: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("put") }
+        }
+
+        /// The words of `check-mobile-request-identifier`.
+        public enum CheckMobileRequestIdentifier: BigipModel.Word {
+            /// `body`
+            case body
+            /// `header`
+            case header
+            /// `skip`
+            case skip
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "body": self = .body
+                case "header": self = .header
+                case "skip": self = .skip
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .body: "body"
+                case .header: "header"
+                case .skip: "skip"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `flow-label`.
+        public enum FlowLabel: BigipModel.Word {
+            /// `account-creation`
+            case accountCreation
+            /// `add-to-cart`
+            case addToCart
+            /// `checkout`
+            case checkout
+            /// `flight-search`
+            case flightSearch
+            /// `gift-card-validation`
+            case giftCardValidation
+            /// `login`
+            case login
+            /// `login-MFA`
+            case loginMfa
+            /// `logout`
+            case logout
+            /// `money-transfer`
+            case moneyTransfer
+            /// `order-submit`
+            case orderSubmit
+            /// `password-reset`
+            case passwordReset
+            /// `payment-billing`
+            case paymentBilling
+            /// `product-search`
+            case productSearch
+            /// `profile-update`
+            case profileUpdate
+            /// `profile-view`
+            case profileView
+            /// `room-search`
+            case roomSearch
+            /// `token-refresh`
+            case tokenRefresh
+            /// `undefined`
+            case undefined
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "account-creation": self = .accountCreation
+                case "add-to-cart": self = .addToCart
+                case "checkout": self = .checkout
+                case "flight-search": self = .flightSearch
+                case "gift-card-validation": self = .giftCardValidation
+                case "login": self = .login
+                case "login-MFA": self = .loginMfa
+                case "logout": self = .logout
+                case "money-transfer": self = .moneyTransfer
+                case "order-submit": self = .orderSubmit
+                case "password-reset": self = .passwordReset
+                case "payment-billing": self = .paymentBilling
+                case "product-search": self = .productSearch
+                case "profile-update": self = .profileUpdate
+                case "profile-view": self = .profileView
+                case "room-search": self = .roomSearch
+                case "token-refresh": self = .tokenRefresh
+                case "undefined": self = .undefined
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .accountCreation: "account-creation"
+                case .addToCart: "add-to-cart"
+                case .checkout: "checkout"
+                case .flightSearch: "flight-search"
+                case .giftCardValidation: "gift-card-validation"
+                case .login: "login"
+                case .loginMfa: "login-MFA"
+                case .logout: "logout"
+                case .moneyTransfer: "money-transfer"
+                case .orderSubmit: "order-submit"
+                case .passwordReset: "password-reset"
+                case .paymentBilling: "payment-billing"
+                case .productSearch: "product-search"
+                case .profileUpdate: "profile-update"
+                case .profileView: "profile-view"
+                case .roomSearch: "room-search"
+                case .tokenRefresh: "token-refresh"
+                case .undefined: "undefined"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `mitigation-action`.
+        public enum MitigationAction: BigipModel.Word {
+            /// `block`
+            case block
+            /// `continue`
+            case continue_
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "block": self = .block
+                case "continue": self = .continue_
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .block: "block"
+                case .continue_: "continue"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
     /// saas/bd/profile/protected-endpoints.
     ///
-    /// Kind `saas/bd/profile/protected-endpoints`. Access: refer.
-    public struct BdProfileProtectedEndpoints: BigipModel.ModelObject {
+    /// Kind `saas/bd/profile/protected-endpoints`. Access: read.
+    public struct BdProfileProtectedEndpoint: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "saas/bd/profile/protected-endpoints"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Saas.BdProfileProtectedEndpoints")
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
+        /// any-method.
+        public var anyMethod: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("any-method") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// block-response-name.
+        public var blockResponseName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("block-response-name") }
+        }
+
+        /// endpoint.
+        public var endpoint: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("endpoint") }
+        }
+
+        /// flow-label.
+        public var flowLabel: FlowLabel? {
+            get throws(BigipErrors.BigipError) { try _word("flow-label") }
+        }
+
+        /// get-document.
+        public var getDocument: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("get-document") }
+        }
+
+        /// get-xhr-or-fetch.
+        public var getXhrOrFetch: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("get-xhr-or-fetch") }
+        }
+
+        /// host.
+        public var host: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("host") }
+        }
+
+        /// mitigation-action.
+        public var mitigationAction: MitigationAction? {
+            get throws(BigipErrors.BigipError) { try _word("mitigation-action") }
+        }
+
+        /// post.
+        public var post: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("post") }
+        }
+
+        /// put.
+        public var put: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("put") }
+        }
+
+        /// redirect-response-name.
+        public var redirectResponseName: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("redirect-response-name") }
+        }
+
+        /// The words of `flow-label`.
+        public enum FlowLabel: BigipModel.Word {
+            /// `account-creation`
+            case accountCreation
+            /// `add-to-cart`
+            case addToCart
+            /// `checkout`
+            case checkout
+            /// `flight-search`
+            case flightSearch
+            /// `gift-card-validation`
+            case giftCardValidation
+            /// `login`
+            case login
+            /// `login-MFA`
+            case loginMfa
+            /// `logout`
+            case logout
+            /// `money-transfer`
+            case moneyTransfer
+            /// `order-submit`
+            case orderSubmit
+            /// `password-reset`
+            case passwordReset
+            /// `payment-billing`
+            case paymentBilling
+            /// `product-search`
+            case productSearch
+            /// `profile-update`
+            case profileUpdate
+            /// `profile-view`
+            case profileView
+            /// `room-search`
+            case roomSearch
+            /// `token-refresh`
+            case tokenRefresh
+            /// `undefined`
+            case undefined
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "account-creation": self = .accountCreation
+                case "add-to-cart": self = .addToCart
+                case "checkout": self = .checkout
+                case "flight-search": self = .flightSearch
+                case "gift-card-validation": self = .giftCardValidation
+                case "login": self = .login
+                case "login-MFA": self = .loginMfa
+                case "logout": self = .logout
+                case "money-transfer": self = .moneyTransfer
+                case "order-submit": self = .orderSubmit
+                case "password-reset": self = .passwordReset
+                case "payment-billing": self = .paymentBilling
+                case "product-search": self = .productSearch
+                case "profile-update": self = .profileUpdate
+                case "profile-view": self = .profileView
+                case "room-search": self = .roomSearch
+                case "token-refresh": self = .tokenRefresh
+                case "undefined": self = .undefined
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .accountCreation: "account-creation"
+                case .addToCart: "add-to-cart"
+                case .checkout: "checkout"
+                case .flightSearch: "flight-search"
+                case .giftCardValidation: "gift-card-validation"
+                case .login: "login"
+                case .loginMfa: "login-MFA"
+                case .logout: "logout"
+                case .moneyTransfer: "money-transfer"
+                case .orderSubmit: "order-submit"
+                case .passwordReset: "password-reset"
+                case .paymentBilling: "payment-billing"
+                case .productSearch: "product-search"
+                case .profileUpdate: "profile-update"
+                case .profileView: "profile-view"
+                case .roomSearch: "room-search"
+                case .tokenRefresh: "token-refresh"
+                case .undefined: "undefined"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `mitigation-action`.
+        public enum MitigationAction: BigipModel.Word {
+            /// `block`
+            case block
+            /// `continue`
+            case continue_
+            /// `drop`
+            case drop
+            /// `redirect`
+            case redirect
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "block": self = .block
+                case "continue": self = .continue_
+                case "drop": self = .drop
+                case "redirect": self = .redirect
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .block: "block"
+                case .continue_: "continue"
+                case .drop: "drop"
+                case .redirect: "redirect"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 
     /// saas/bd/profile/redirect-responses.
     ///
-    /// Kind `saas/bd/profile/redirect-responses`. Access: refer.
-    public struct BdProfileRedirectResponses: BigipModel.ModelObject {
+    /// Kind `saas/bd/profile/redirect-responses`. Access: read.
+    public struct BdProfileRedirectResponse: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "saas/bd/profile/redirect-responses"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Saas.BdProfileRedirectResponses")
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// redirect-path.
+        public var redirectPath: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("redirect-path") }
+        }
+
+        /// redirect-response-code.
+        public var redirectResponseCode: BigipModel.NumberOrWord? {
+            get throws(BigipErrors.BigipError) { try _number("redirect-response-code") }
         }
     }
 
     /// saas/csd/profile.
     ///
-    /// Kind `saas/csd/profile`. Access: refer.
-    public struct CsdProfile: BigipModel.ModelObject {
+    /// Kind `saas/csd/profile`. Access: read.
+    public struct CsdProfile: BigipModel.TypedObject {
+        public typealias Object = Self
         public static let kind = "saas/csd/profile"
-        public static let access = BigipModel.KindAccess.refer
+        public static let access = BigipModel.KindAccess.read
+        public let view: BigipAdaptor.View
         public let observation: BigipAdaptor.Observation
 
-        /// Reads an observation. It throws `BigipError.invalid` for an observation of another kind.
-        public init(_ observation: BigipAdaptor.Observation) throws(BigipErrors.BigipError) {
-            try BigipModel._Read.check(observation, Self.kind, "BigipModel.Saas.CsdProfile")
+        public init(view: BigipAdaptor.View, observation: BigipAdaptor.Observation) {
+            self.view = view
             self.observation = observation
         }
 
-        init(unchecked observation: BigipAdaptor.Observation) {
-            self.observation = observation
+        /// add-connecting-ip.
+        public var addConnectingIp: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("add-connecting-ip") }
+        }
+
+        /// api-domain-pool.
+        public var apiDomainPool: BigipModel.Ltm.Pool? {
+            get throws(BigipErrors.BigipError) { try apiDomainPoolLink?.target }
+        }
+
+        /// The link of `apiDomainPool`, with the name of its target. It does not follow the link.
+        public var apiDomainPoolLink: BigipModel.Link<BigipModel.Ltm.Pool>? {
+            get throws(BigipErrors.BigipError) { try _link("api-domain-pool") }
+        }
+
+        /// api-hostname.
+        public var apiHostname: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("api-hostname") }
+        }
+
+        /// api-ivs-ssl.
+        public var apiIvsSsl: BigipModel.Ltm.ProfileServerSsl? {
+            get throws(BigipErrors.BigipError) { try apiIvsSslLink?.target }
+        }
+
+        /// The link of `apiIvsSsl`, with the name of its target. It does not follow the link.
+        public var apiIvsSslLink: BigipModel.Link<BigipModel.Ltm.ProfileServerSsl>? {
+            get throws(BigipErrors.BigipError) { try _link("api-ivs-ssl") }
+        }
+
+        /// api-js-path.
+        public var apiJsPath: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("api-js-path") }
+        }
+
+        /// api-proxy-destination.
+        public var apiProxyDestination: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("api-proxy-destination") }
+        }
+
+        /// app-service.
+        public var appService: BigipModel.Sys.ApplicationService? {
+            get throws(BigipErrors.BigipError) { try appServiceLink?.target }
+        }
+
+        /// The link of `appService`, with the name of its target. It does not follow the link.
+        public var appServiceLink: BigipModel.Link<BigipModel.Sys.ApplicationService>? {
+            get throws(BigipErrors.BigipError) { try _link("app-service") }
+        }
+
+        /// connecting-ip-header.
+        public var connectingIpHeader: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("connecting-ip-header") }
+        }
+
+        /// customer-id.
+        public var customerId: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("customer-id") }
+        }
+
+        /// defaults-from.
+        public var defaultsFrom: BigipModel.Saas.CsdProfile? {
+            get throws(BigipErrors.BigipError) { try defaultsFromLink?.target }
+        }
+
+        /// The link of `defaultsFrom`, with the name of its target. It does not follow the link.
+        public var defaultsFromLink: BigipModel.Link<BigipModel.Saas.CsdProfile>? {
+            get throws(BigipErrors.BigipError) { try _link("defaults-from") }
+        }
+
+        /// description.
+        public var description: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("description") }
+        }
+
+        /// gui-advanced.
+        public var guiAdvanced: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("gui-advanced") }
+        }
+
+        /// irules.
+        public var irules: BigipModel.Links<BigipModel.Ltm.Rule> {
+            get throws(BigipErrors.BigipError) { try _links("irules") }
+        }
+
+        /// js-inject-exclude-paths.
+        public var jsInjectExcludePaths: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("js-inject-exclude-paths") }
+        }
+
+        /// js-inject-exclude-paths-enable.
+        public var jsInjectExcludePathsEnable: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("js-inject-exclude-paths-enable") }
+        }
+
+        /// js-inject-include-paths.
+        public var jsInjectIncludePaths: [Swift.String]? {
+            get throws(BigipErrors.BigipError) { try _texts("js-inject-include-paths") }
+        }
+
+        /// js-inject-include-paths-enable.
+        public var jsInjectIncludePathsEnable: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("js-inject-include-paths-enable") }
+        }
+
+        /// js-inject-location.
+        public var jsInjectLocation: JsInjectLocation? {
+            get throws(BigipErrors.BigipError) { try _word("js-inject-location") }
+        }
+
+        /// js-inject-script-attribute.
+        public var jsInjectScriptAttribute: JsInjectScriptAttribute? {
+            get throws(BigipErrors.BigipError) { try _word("js-inject-script-attribute") }
+        }
+
+        /// proxy-pool.
+        public var proxyPool: BigipModel.Ltm.Pool? {
+            get throws(BigipErrors.BigipError) { try proxyPoolLink?.target }
+        }
+
+        /// The link of `proxyPool`, with the name of its target. It does not follow the link.
+        public var proxyPoolLink: BigipModel.Link<BigipModel.Ltm.Pool>? {
+            get throws(BigipErrors.BigipError) { try _link("proxy-pool") }
+        }
+
+        /// proxy-username.
+        public var proxyUsername: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("proxy-username") }
+        }
+
+        /// telemetry-domain-pool.
+        public var telemetryDomainPool: BigipModel.Ltm.Pool? {
+            get throws(BigipErrors.BigipError) { try telemetryDomainPoolLink?.target }
+        }
+
+        /// The link of `telemetryDomainPool`, with the name of its target. It does not follow the link.
+        public var telemetryDomainPoolLink: BigipModel.Link<BigipModel.Ltm.Pool>? {
+            get throws(BigipErrors.BigipError) { try _link("telemetry-domain-pool") }
+        }
+
+        /// telemetry-hostname.
+        public var telemetryHostname: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("telemetry-hostname") }
+        }
+
+        /// telemetry-ivs-ssl.
+        public var telemetryIvsSsl: BigipModel.Ltm.ProfileServerSsl? {
+            get throws(BigipErrors.BigipError) { try telemetryIvsSslLink?.target }
+        }
+
+        /// The link of `telemetryIvsSsl`, with the name of its target. It does not follow the link.
+        public var telemetryIvsSslLink: BigipModel.Link<BigipModel.Ltm.ProfileServerSsl>? {
+            get throws(BigipErrors.BigipError) { try _link("telemetry-ivs-ssl") }
+        }
+
+        /// telemetry-path.
+        public var telemetryPath: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("telemetry-path") }
+        }
+
+        /// telemetry-proxy-destination.
+        public var telemetryProxyDestination: Swift.String? {
+            get throws(BigipErrors.BigipError) { try _text("telemetry-proxy-destination") }
+        }
+
+        /// use-proxy-server.
+        public var useProxyServer: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("use-proxy-server") }
+        }
+
+        /// use-sni.
+        public var useSni: Swift.Bool? {
+            get throws(BigipErrors.BigipError) { try _flag("use-sni") }
+        }
+
+        /// The words of `js-inject-location`.
+        public enum JsInjectLocation: BigipModel.Word {
+            /// `body`
+            case body
+            /// `head`
+            case head
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "body": self = .body
+                case "head": self = .head
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .body: "body"
+                case .head: "head"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
+        }
+
+        /// The words of `js-inject-script-attribute`.
+        public enum JsInjectScriptAttribute: BigipModel.Word {
+            /// `async`
+            case async
+            /// `async-defer`
+            case asyncDefer
+            /// `defer`
+            case defer_
+            /// `sync`
+            case sync
+            /// A word that this version does not know.
+            case unrecognised(Swift.String)
+
+            public init(_ text: Swift.String) {
+                switch text {
+                case "async": self = .async
+                case "async-defer": self = .asyncDefer
+                case "defer": self = .defer_
+                case "sync": self = .sync
+                default: self = .unrecognised(text)
+                }
+            }
+
+            public var text: Swift.String {
+                switch self {
+                case .async: "async"
+                case .asyncDefer: "async-defer"
+                case .defer_: "defer"
+                case .sync: "sync"
+                case .unrecognised(let text): text
+                }
+            }
+
+            public var isKnown: Swift.Bool {
+                if case .unrecognised = self { false } else { true }
+            }
         }
     }
 }

@@ -37,6 +37,7 @@ fn unit(op: Operation) -> Unit {
     Unit {
         key: op.owner().clone(),
         route: "route:test:1".into(),
+        driver: None,
         guarantee: Guarantee::AtomicFenced,
         baseline: Some(1),
         baseline_digest: String::new(),

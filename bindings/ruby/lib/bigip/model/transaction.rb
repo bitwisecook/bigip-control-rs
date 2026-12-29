@@ -8,7 +8,7 @@ require_relative "kinds"
 module BigIP
   module Model
     # The kinds of the module <tt>transaction</tt>: a class that reads each kind, and an edit class for each
-    # kind that the library can manage. The first require builds the classes from the compiled
+    # kind that the library can manage. The first use builds the classes from the compiled
     # catalogue; sig/bigip/model/transaction.rbs has their signatures.
     module Transaction
       Kinds.build(self, "transaction")

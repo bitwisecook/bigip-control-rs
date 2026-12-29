@@ -1,5 +1,7 @@
 # BIG-IP C binding
 
+[Getting started](getting-started.md) · [Read a snapshot](read-a-snapshot.md) · [Check a change](check-a-change.md) · [Errors and recovery](errors-and-recovery.md) · [Shared architecture](../../../docs/design/workspace.md)
+
 [Read-only archive drivers](../../../reference/c/archive/index.html)
 
 [Browse tmsh commands and topics](../../../reference/c/tmsh/index.html).
@@ -8,19 +10,22 @@
 
 [Manual index](../../README.md) · [Source](../manual.dox)
 
-The C binding has two parts. The static library contains the typed API, which
-reads configuration and devices in your process. The POSIX transport, `bigip.c`,
-sends requests of the binding protocol to the bigip-control-bridge program.
-
-Build the transport from the parent binding folder:
+The typed C API and the offline JSON protocol run in your process.
+Use the C headers and link the native C SDK archive. From the source
+checkout, set `BIGIP_SDK` to the extracted SDK directory. On Linux, run
 
 ```sh
-cc -std=c11 -c c/bigip.c -o bigip.o
-doxygen c/Doxyfile
+cc -std=c11 -I"$BIGIP_SDK/include" bindings/c/examples/layers.c \
+  "$BIGIP_SDK/lib/libbigip-control.a" -lpthread -ldl -lm -o layers-c
 ```
 
-Link `bigip.o` into your C application. Put bigip-control-bridge on `PATH`, or
-give its path to `bigip_invoke`. Free the reply with `bigip_free`.
+See [build and install](../../../docs/build-bindings.md#install-from-a-bundle)
+for the native library and platform linker options. Free an owned JSON reply
+with [`bigip_free`](bigip_free.md).
+
+<a id="run-one-bridge-request"></a>
+
+## Run one offline request
 
 ```c
 #include "c/bigip.h"
@@ -28,13 +33,15 @@ give its path to `bigip_invoke`. Free the reply with `bigip_free`.
 #include <stdlib.h>
 
 int main(void) {
+    // Run an offline request through the native library.
     char *response = NULL;
     if (bigip_invoke(NULL,
             "{\"version\":1,\"operation\":\"monitor_policy\",\"input\":\"/Common/tcp\"}",
             &response) != BIGIP_OK) {
-        fputs("BIG-IP bridge invocation failed\n", stderr);
+        fputs("BIG-IP protocol invocation failed\n", stderr);
         return EXIT_FAILURE;
     }
+    // Show the reply. It is JSON, with a result or with an error.
     puts(response);
     bigip_free(response);
     return EXIT_SUCCESS;
@@ -62,6 +69,51 @@ newer, the call fails with the code `bigip.abi.version`. C++, Go and Swift do
 this check before the first connection. The other bindings do it when they load
 their native module.
 
+## Compose drivers for one authority
+
+[Driver rules and cache limits](../../../docs/design/api/adaptor.md#driver-composition-diagram)
+· [Driver declarations](../bigip/control.h)
+· [Complete fixture](../tests/adaptor/adaptor_test.c)
+
+<a id="c-driver-tree"></a>
+
+<!-- diagram: linked driver-composition -->
+
+![The adaptor receives one driver for an authority. An optional cache wraps the ordered children.](../../../docs/design/diagrams/driver-composition.svg)
+
+The adaptor owns devices. Give its authority map one driver for each device.
+The ordered driver selects the route. Add a cache if callers need to reuse a
+recent observation. The children must address the same device.
+
+<a id="c-compose-rest-and-tmsh"></a>
+
+The example uses a REST driver and a tmsh driver that you already created. The
+`check` helper reports and frees the error, then stops the example on failure.
+
+```c
+const bigip_driver *children[] = {rest, tmsh};
+bigip_driver *ordered = NULL;
+bigip_driver *cached = NULL;
+bigip_error *error = NULL;
+bigip_cache_options cache = {.max_age_ms = 1000, .max_bytes = 1024 * 1024};
+
+bigip_result result = bigip_driver_list(children, 2, BIGIP_LIST_ORDERED, &ordered, &error);
+check(result, error);
+result = bigip_driver_cached(ordered, &cache, &cached, &error);
+check(result, error);
+bigip_driver_free(ordered);
+result = bigip_drivers_add(drivers, "east-a", cached, &error);
+check(result, error);
+bigip_driver_free(cached);
+```
+
+Open the adaptor with that map and get its device. Use `bigip_device_load`
+for a fresh view. Use `bigip_device_load_kept` with an age in milliseconds if
+a recent observation is sufficient. The call checks both its age limit and
+the driver's age limit. Transaction baselines, readback and recovery use
+fresh evidence. Both load functions return before the caller can use the
+view.
+
 ## Open an adaptor and change a pool
 
 [`control.h`](../bigip/control.h) is the front door. Make a connection to each
@@ -70,6 +122,7 @@ Then get the device of an authority, load objects into a view, and change them
 through a transaction. A transaction gives a durable run and its outcome.
 
 ```c
+// Open the device: a connection, a driver for the connection, and an adaptor for the driver.
 bigip_connection_exchange(rest_driver, &connection, &error);
 bigip_driver_rest(connection, &driver, &error);
 bigip_drivers *drivers = bigip_drivers_new();
@@ -78,13 +131,18 @@ bigip_adaptor_open(drivers, NULL, NULL, &adaptor, &error);
 bigip_adaptor_device(adaptor, "east-a", &device, &error);
 bigip_device_key(device, "ltm/pool", "/Common/checkout", &pool, &error);
 
+// Draft a new ratio for one member of the pool. This step changes only the draft.
 bigip_device_transaction(device, "change-42", &tx, &error);
 const char *path[] = {"members", "/Common/web1:80", "ratio"};
 bigip_data ratio = {.type = BIGIP_DATA_INTEGER, .integer = 5};
 bigip_transaction_set(tx, pool, path, 3, &ratio, &error);
+
+// Read the pool, and compare it with the draft. The preview shows each change.
 bigip_transaction_load(tx, NULL, &error);
 bigip_transaction_preview(tx, &preview, &error);
-bigip_call *call = bigip_call_new(30000);       /* 30 s for this wait */
+
+// Send the change, and wait for the result for a maximum of 30 seconds.
+bigip_call *call = bigip_call_new(30000);
 if (bigip_transaction_commit(tx, call, &outcome, &error) == BIGIP_FAILED) {
     fprintf(stderr, "%s: %s\n", bigip_error_code(error), bigip_error_message(error));
 }
@@ -100,6 +158,10 @@ bigip_call_free(call);
   run: the class is `cancelled`, with the code `bigip.wait.timeout` or
   `bigip.wait.cancelled`. `bigip_transaction_run` then gives the run, and
   `bigip_run_outcome` waits again.
+- A run can stay in doubt after a change of an iApp service or an iApps LX block
+  whose answer was lost. It then holds the device. `bigip_run_review` reads what
+  the device has, and `bigip_run_close` ends the run with the digest of that
+  review, an actor and a reason. Neither changes the device.
 - Free each handle with the function of its type. A text that a handle lends
   stays valid until you free that handle.
 - A secret field takes a `bigip_secret_token`. The providers have the resolver,
@@ -119,6 +181,35 @@ bigip_call_free(call);
 
 The [test](../tests/adaptor/adaptor_test.c) uses each function with the fixture
 device.
+
+## Read a database variable in its type
+
+A database variable (`sys/db`) is text on the device. The device also gives the
+range of the variable, and `bigip_view_variable` uses the range to give the
+value its type:
+
+```c
+/* Get the variable from a view that has it. */
+bigip_variable *variable = NULL;
+bigip_view_variable(view, key, &variable, &error);
+const bigip_variable_value *value = bigip_variable_get(variable);
+
+/* Read only the member of the type. The text is there for each type. */
+if (value->type == BIGIP_VARIABLE_FLAG) {
+    printf("%s\n", value->flag ? "on" : "off");
+} else if (value->type == BIGIP_VARIABLE_NUMBER) {
+    printf("%" PRId64 "\n", value->number);
+}
+
+/* Free the variable. This also frees the value and the range. */
+bigip_variable_free(variable);
+```
+
+`bigip_view_variable_default` gives the default of the device in the same way,
+and `bigip_variable_permits` gives the range. A value that the range does not
+permit has the type `BIGIP_VARIABLE_OUTSIDE`. An SCF has no ranges, so the call
+fails with `bigip.view.not-provided`. The call also fails for the value of a
+secret.
 
 ## Read local device readiness
 
@@ -146,6 +237,82 @@ placement to read the state of each object and entry that the workload writes.
 The JSON gives `available`, `offline`, `absent` or `unknown`, next to the words
 of the device. `no_status` tells why a state is unknown. The read changes no
 run. Free the result with `bigip_text_free`.
+
+Call `bigip_onboarding_extension_read` to read the installed Declarative
+Onboarding (DO) extension and its schema range. Keep the result handle until
+you finish reading its borrowed strings, then call `bigip_onboarding_extension_free`.
+The original `bigip_device_onboarding_extension` returns the same report as JSON.
+
+```c
+bigip_onboarding_extension *extension = NULL;
+bigip_error *error = NULL;
+if (bigip_onboarding_extension_read(device, NULL, &extension, &error) == BIGIP_SUCCEEDED) {
+    printf("DO %s uses schemas %s to %s\n", bigip_onboarding_extension_version(extension),
+           bigip_onboarding_extension_schema_minimum(extension),
+           bigip_onboarding_extension_schema_current(extension));
+    bigip_onboarding_extension_free(extension);
+} else {
+    fprintf(stderr, "%s\n", bigip_error_code(error));
+    bigip_error_free(error);
+}
+```
+
+`bigip_device_onboarding_preview` reads the scope of a proposed deployment.
+It sends no device change. Its JSON has names and no declaration values:
+
+| Member | Value |
+|---|---|
+| `requested` | The entries of the document. An entry has `class`, `name` and `properties`. The tenant itself has the class `Tenant`, and its name is null. |
+| `previous` | The last document that DO deployed: `state` is `applied` with `entries`, `empty` or `unknown` |
+| `observed` | What DO reads from the device: `state` is `inspected` with `entries`, or `refused` with `code` and `reasons` |
+| `known_classes` | Each class of the document and of the last one |
+| `possible_restores` | The entries and properties that only the last document has, or null if it is not known |
+| `side_effects` | The changes outside the document. Each has `kind` and a sentence in `text`. |
+| `side_effects_known` | False if `side_effects` has only the classes that the document names |
+| `unknown_variables` | Database variables that the device does not have. A deployment refuses them. |
+| `wrong_variables` | Each database variable whose value the device does not permit, with the reason. A deployment refuses them. |
+
+The `kind` of a side effect gives its other members:
+
+| `kind` | Members |
+|---|---|
+| `remove`, `may-remove`, `create` | `class` and `name` |
+| `remove-communities`, `create-communities` | `count` |
+| `other-communities` | `device` and `document`, two numbers of SNMP communities |
+| `module` | `module`, `from` and `to` |
+
+`bigip_device_onboarding_changes` reads the objects that a document names, and
+gives each native field that the document sets. It changes nothing. DO also
+changes objects that the document does not name, so read the preview too. This
+JSON has values, but not one of a secret. Each item of `fields` has:
+
+| Member | Value |
+|---|---|
+| `paths` | The JSON pointers of the properties that set the field. It is empty for an entry that only the device has. |
+| `key` | The object, as `kind`, `name` and `parent`. Null if the document does not name it. |
+| `field` | The name of the field, such as `mtu` |
+| `effect` | `same`, `change`, `create`, `extra` (only the device has this entry), `secret` or `unclear` |
+| `reason` | Only for `unclear`: `no_name`, `packed` (the device has the value inside another text), `not_read`, `no_type`, `form` or null |
+| `now`, `after` | The value on the device and in the document, as `state` and `value`. Null if there is none. A `secret` does not have these members. |
+
+`state` is `known`, `null`, `unset`, `unread` or `opaque`. An address and an
+integer that a `double` cannot hold are texts. `unmapped` has the `class` and
+the `path` of each property that the library knows no native field for.
+
+`bigip_document_view` gives the same objects as a view, without a device, and
+`bigip_view_document_object` finds the object of a block.
+
+The DO preview can omit effects. Use `bigip_onboarding_task_read` to read one
+existing task by UUID. Its state is running, succeeded, failed or unknown.
+The result code comes from the task body and can be absent.
+`bigip_onboarding_task_result_code` reports whether it wrote the code.
+The message identifier is a borrowed string, or NULL when DO reports no
+matching identifier. Call `bigip_onboarding_task_free` when you finish.
+The original `bigip_device_onboarding_task` still returns JSON. Free JSON
+results with `bigip_text_free`.
+
+[Onboarding design](../../../docs/design/device-onboarding.md#configure-the-device-with-declarative-onboarding)
+· [C fixture](../tests/adaptor/adaptor_test.c)
 
 Call `bigip_device_network_settings` with `dns` or `ntp` to read the device's
 management lists. `bigip_device_network_baseline` drafts their replacement from
@@ -216,10 +383,13 @@ It does not write to the device. Give `expected` to adopt only objects that are
 as that view read them.
 
 ```c
+// Record that "shop" owns the members of the pool. This step does not write to the device.
 const char *managed[] = {"members"};
 bigip_adoption adoption = {.owner = "shop", .managed = managed, .managed_count = 1,
                            .actor = "ops", .approval = "CHG-1", .expected = review};
 bigip_device_adopt(device, keys, 1, &adoption, &claims, &error);
+
+// Tell the transaction who its owner is. It then can change the objects of "shop".
 bigip_transaction_set_owner(tx, "shop", &error);
 ```
 
@@ -236,52 +406,94 @@ bigip_transaction_set_owner(tx, "shop", &error);
 ## Read and change typed objects
 
 The folder [bigip/model](../bigip/model) has one generated header for each
-module of the catalogue, such as `ltm.h`. `catalogue.h` includes them all, and
-[`kinds.h`](../bigip/model/kinds.h) has the rules. Each function is
+module of the catalogue, such as `ltm.h`. Each kind of object has a struct, and
+each field has a function with its own type. `catalogue.h` includes all the
+headers, and [`kinds.h`](../bigip/model/kinds.h) has the rules. Each function is
 `static inline` over `control.h`, so a header links nothing new.
+
+This example goes from a virtual server to its certificate and its key. It
+shows the serial number, and tells if the two match:
+
+<!-- example: source bindings/c/examples/adaptor/certificate_path.c -->
+
+### Find objects and read fields
+
+| Call | Result |
+| --- | --- |
+| `bigip_ltm_pool_find(view, "/Common/web", &pool, &error)` | The object of a name |
+| `bigip_ltm_pool_next(view, &cursor, &pool, &error)` | The next object of the kind |
+| `bigip_ltm_pool_of(object, &pool)` | True if an object of any kind is a pool |
+| `bigip_ltm_pool_get_description(pool, &text, &error)` | The value of a field |
+| `bigip_ltm_pool_next_members(pool, &cursor, &member, &error)` | The next part or link of a field |
+
+Each of these calls, except `_of`, gives a `bigip_got`:
+
+| Value | Meaning |
+| --- | --- |
+| `BIGIP_GOT_VALUE` | The output has the value. |
+| `BIGIP_GOT_EMPTY` | The device has no such object, the field is not set, or the list has no more items. |
+| `BIGIP_GOT_WORD` | The field has a word in place of its usual value. The function with `_text` or `_name` gives it. |
+| `BIGIP_GOT_FAILED` | The error tells why there is no value. |
+
+A kind or a field that the load did not read is an error with the code
+`bigip.view.not-loaded`, and never an empty list or an empty field. A cursor
+starts at 0. You can continue a list after the error of one item.
+
+- The view lends each text, address, network and list. They stay valid until you
+  free the view.
+- An address or an endpoint is a `bigip_endpoint`, and a network is a
+  `bigip_network`. `bigip_network_contains` tells if an address is in a network.
+  The `text` of a network is the text of the device, because BIG-IP takes
+  `192.0.2.5` and `192.0.2.5/32` as different entries.
+- A time is a `time_t`. `enabled` and `disabled` are a `bool`.
+- A field with a fixed set of words gives an `enum`, and a `switch` takes it. A
+  later version of BIG-IP can give a new word. The enum is then
+  `..._UNRECOGNISED`, and the function with `_text` gives the word. `..._text()`
+  and `..._from()` change an enum to a word and back.
+- A field with a link has two functions. `..._get_cert()` gives the other object,
+  or the reason why the view does not have it. `..._get_cert_name()` gives its
+  full path, and works without the object.
+- A field with more links has `..._get_profiles()`, which gives the names, and
+  `..._next_profiles()`, which gives the objects. If the targets can have many
+  kinds, `next` takes a kind, or NULL for all of them.
+- `bigip_object_next_user` gives the objects with a link to an object, and
+  `bigip_object_parent` gives the owner of a part. `pool.object` is the object
+  of any kind behind `pool`.
+
+### Change objects
 
 ```c
 #include "c/bigip/model/ltm.h"
 
-bigip_ltm_pool pool;
-const char *mode;
-if (bigip_ltm_pool_of(bigip_view_get(view, key), &pool) &&
-    bigip_ltm_pool_get_load_balancing_mode(pool, &mode) == BIGIP_GOT_VALUE) {
-    puts(mode);
-}
-size_t cursor = 0;
-const char *name;
-bigip_ltm_pool_members member;
-while (bigip_ltm_pool_next_members(pool, &cursor, &name, &member)) {
-    int64_t ratio;
-    if (bigip_ltm_pool_members_get_ratio(member, &ratio) == BIGIP_GOT_VALUE) {
-        printf("%s %lld\n", name, (long long) ratio);
-    }
-}
-
+// Open a transaction. The next steps change only the draft, and not the device.
 bigip_ltm_pool_edit edit;
-bigip_ltm_pool_edit_of(tx, key, &edit);
-bigip_ltm_pool_set_description(edit, "checkout", &error);
-bigip_ltm_pool_members_set_ratio(bigip_ltm_pool_edit_members(edit, "/Common/web1:80"), 5, &error);
-bigip_ltm_pool_clear_description(edit, &error);
+check(bigip_device_transaction(device, "change-42", &tx, &error), &error);
+
+// Get the edit of the pool. It is false if the object is not a pool.
+if (!bigip_ltm_pool_edit_of(tx, bigip_object_ref(pool.object), &edit)) stop("not a pool");
+
+// Set the description, and give the number of active members its default.
+check(bigip_ltm_pool_set_description(edit, "checkout", &error), &error);
+check(bigip_ltm_pool_clear_min_active_members(edit, &error), &error);
+
+// Change one member. The other members stay as they are.
+check(bigip_ltm_pool_member_set_ratio(bigip_ltm_pool_edit_members(edit, "/Common/web1:80"), 5, &error), &error);
+
+// Send all the changes together. If the device refuses one, it changes nothing.
+check(bigip_transaction_commit(tx, NULL, &outcome, &error), &error);
 ```
 
-- `bigip_key_part` gives the key of a part, such as a member of a pool, for
-  `bigip_transaction_add` and `bigip_transaction_delete`.
-- `bigip_<kind>_of` refuses an observation of another kind, and
-  `bigip_<kind>_edit_of` a key of another kind.
-- A getter returns `BIGIP_GOT_VALUE`, `BIGIP_GOT_EMPTY` for a field that is not
-  set or is null, or `BIGIP_GOT_NOT_LOADED` for a field that the load did not
-  read. An absent value never looks empty.
-- Text values are borrowed from the view. A link is its name, and an address
-  or an endpoint is its text: `bigip_endpoint_parse` gives its parts. A field
-  of links gives a `bigip_links`.
 - An edit has a `set` and a `clear` function for each field that a program can
   change. A field that the device sets has none.
+- `bigip_key_part` gives the key of a part, such as a member of a pool, for
+  `bigip_transaction_add` and `bigip_transaction_delete`.
+- `bigip_ltm_pool_edit_of` refuses a key of another kind.
 
-The [test](../tests/model/kinds_test.c) uses the pool and its members with the
-fixture device. After a change of the catalogue, `bigip-control-generate c
-bindings/c/bigip/model` writes the headers again.
+The tests [kinds_test.c](../tests/model/kinds_test.c),
+[links_test.c](../tests/model/links_test.c) and
+[lists_test.c](../tests/model/lists_test.c) use these calls. After a change of
+the catalogue, `bigip-control-generate c bindings/c/bigip/model` writes the
+headers again.
 
 ## API reference
 
@@ -315,6 +527,35 @@ A REST driver reads the counters of each event. It reads the identity of the
 device before and after the counters. If the identity changes, the sample fails.
 See the [C sampling
 reference](../../../c-family-api/c_sample_timing_example.html).
+
+## Read a projected REST inventory
+
+Pass a native REST driver to `bigip_driver_inventory_rest` with a concrete
+catalogue kind, a partition, and a row budget. An empty field array requests
+only identity and generation. For example, request the interval of HTTP
+monitors in `Common`:
+
+```c
+const char *fields[] = {"interval"};
+const bigip_rest_inventory_request request = {
+    .authority = "edge", .kind = "ltm/monitor/http", .partition = "Common",
+    .fields = fields, .field_count = 1, .page_size = 100, .max_rows = 1000,
+};
+bigip_rest_inventory *inventory = NULL;
+if (bigip_driver_inventory_rest(driver, NULL, &request, NULL, &inventory, &error) == BIGIP_SUCCEEDED) {
+    for (size_t i = 0; i < bigip_rest_inventory_count(inventory); ++i) {
+        const bigip_observation *row = bigip_rest_inventory_at(inventory, i);
+        const bigip_field *interval = bigip_observation_field(row, "interval");
+        /* Check interval->state before reading its value. */
+    }
+    bigip_rest_inventory_free(inventory);
+}
+```
+
+The inventory owns the rows it lends. It preserves the member, build and
+per-object generations. Use the result for discovery. A missing selected
+field remains unread, and a complete offset scan cannot prove device-wide
+absence or one device-wide revision.
 
 ## Sample a connection table
 
@@ -374,15 +615,19 @@ This one reads Vault. `vault_read` and `vault_free` are functions of your progra
 example with libcurl:
 
 ```c
+// Answers one question for a secret. The context has the connection to Vault.
 static bool vault_secret(void *context, const bigip_secret_lookup *lookup, bigip_secret_answer *answer) {
     char *value = NULL;
     int status = vault_read(context, lookup->location, lookup->version, &value);
+    // Vault does not have the secret. The library then asks the next store.
     if (status == 404) return true;
+    // The library copies the value, so the program can overwrite its own copy.
     bool stored = status == 200 && bigip_secret_answer_set(answer, value, strlen(value));
-    vault_free(value); // overwrites the value
+    vault_free(value);
     return stored;
 }
 
+// Make the resolver, and give it to the providers of the adaptor.
 const bigip_secret_resolver *secrets = bigip_secret_resolver_new(vault_secret, vault, NULL, &error);
 ```
 
@@ -515,7 +760,7 @@ rollback did not put back.
 
 [Build and run the complete
 program](../../../c-family-api/c_rollout_example.html) with the checkout release
-fixture. The planner does not use the bridge program. It returns the stages, the
+fixture. The planner returns the stages, the
 object changes in dependency order and the traffic weights.
 
 <!-- example: source bindings/c/examples/orchestrator/rollout.c -->

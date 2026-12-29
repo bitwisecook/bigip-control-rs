@@ -2,11 +2,23 @@
 
 This page is part of the [design](../workspace.md). The [language manuals](../../../bindings/README.md) describe the functions that are available.
 
-[Public API](README.md) · [Appliance sessions](adapter.md#native-capabilities-and-ownership) · [Hosts](runtime.md) · [Configuration audits](audit.md)
+[Public API](README.md) · [Appliance sessions](adaptor.md#native-capabilities-and-ownership) · [Hosts](runtime.md) · [Configuration audits](audit.md)
 
 A host installs providers on an instance of a client, planner, collector or worker. Give each instance only the capabilities that it must have. There is no global secret lookup, logger, tracer or registry, and no mandatory network service. A host can use its own configuration, identity system, secret store, logging library or OpenTelemetry SDK.
 
 The portable model contains only data contracts. Implementations and the dependencies of exporters are outside the model.
+
+## Scope providers to one host instance
+
+Install credential and secret providers at the [adaptor](../../glossary.rst#term-Adaptor) boundary. Give execution and audit their own reporting providers. Keep token resolution in the driver operation that needs the protected value.
+
+<a id="operations-flow-diagram"></a>
+
+<!-- diagram: linked secret-flow -->
+
+![A token passes to an admitted operation. The resolver supplies the value when the driver prepares the native request.](../../guides/secret-flow.svg)
+
+[Resolve a secret in Python](../../../bindings/python/docs/index.md#use-secrets) · [Record redacted evidence](operations.md#artefacts-and-evidence) · [Diagram source](../../guides/secret-flow.dot)
 
 ## Defaults and replacements
 

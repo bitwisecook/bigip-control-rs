@@ -8,18 +8,25 @@ package io.github.bitwisecook.bigip.model.apm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
+import io.github.bitwisecook.bigip.model.NumberOrWord;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.ValueOrText;
+import io.github.bitwisecook.bigip.model.Word;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.OptionalLong;
 
 /**
  * apm/resource/network-access.
  *
  * <p>Kind <code>apm/resource/network-access</code>. Access: read.
  */
-public final class ResourceNetworkAccess extends TypedObject {
+public final class ResourceNetworkAccess extends TypedObject
+        implements Named<ResourceNetworkAccess> {
     /** The kind. */
     public static final String KIND = "apm/resource/network-access";
 
@@ -27,250 +34,277 @@ public final class ResourceNetworkAccess extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public ResourceNetworkAccess(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, ResourceNetworkAccess> allIn(View view) {
-        return all(view, KIND, ResourceNetworkAccess::new);
+    public ResourceNetworkAccess(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * address-space-dhcp-requests-excluded. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> addressSpaceDhcpRequestsExcluded() {
-        return readText("address-space-dhcp-requests-excluded");
+    public Optional<Boolean> addressSpaceDhcpRequestsExcluded() {
+        return readFlag("address-space-dhcp-requests-excluded");
     }
 
     /**
      * address-space-exclude-dns-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> addressSpaceExcludeDnsName() {
-        return readText("address-space-exclude-dns-name");
+    public Optional<List<String>> addressSpaceExcludeDnsName() {
+        return readList("address-space-exclude-dns-name", text -> text);
     }
 
     /**
      * address-space-exclude-subnet.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> addressSpaceExcludeSubnet() {
-        return readText("address-space-exclude-subnet");
+    public Optional<List<String>> addressSpaceExcludeSubnet() {
+        return readList("address-space-exclude-subnet", text -> text);
     }
 
     /**
      * address-space-include-dns-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> addressSpaceIncludeDnsName() {
-        return readText("address-space-include-dns-name");
+    public Optional<List<String>> addressSpaceIncludeDnsName() {
+        return readList("address-space-include-dns-name", text -> text);
     }
 
     /**
      * address-space-include-subnet.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> addressSpaceIncludeSubnet() {
-        return readText("address-space-include-subnet");
+    public Optional<List<String>> addressSpaceIncludeSubnet() {
+        return readList("address-space-include-subnet", text -> text);
     }
 
     /**
      * address-space-loc-dns-servers-excluded. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> addressSpaceLocDnsServersExcluded() {
-        return readText("address-space-loc-dns-servers-excluded");
+    public Optional<Boolean> addressSpaceLocDnsServersExcluded() {
+        return readFlag("address-space-loc-dns-servers-excluded");
     }
 
     /**
      * address-space-local-subnets-excluded. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> addressSpaceLocalSubnetsExcluded() {
-        return readText("address-space-local-subnets-excluded");
+    public Optional<Boolean> addressSpaceLocalSubnetsExcluded() {
+        return readFlag("address-space-local-subnets-excluded");
     }
 
     /**
      * address-space-protect. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> addressSpaceProtect() {
-        return readText("address-space-protect");
+    public Optional<Boolean> addressSpaceProtect() {
+        return readFlag("address-space-protect");
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * application-launch.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> applicationLaunch() {
-        return readText("application-launch");
+    public Optional<List<String>> applicationLaunch() {
+        return readList("application-launch", text -> text);
     }
 
     /**
      * application-launch-warning. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> applicationLaunchWarning() {
-        return readText("application-launch-warning");
+    public Optional<Boolean> applicationLaunchWarning() {
+        return readFlag("application-launch-warning");
     }
 
     /**
      * auto-launch. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> autoLaunch() {
-        return readText("auto-launch");
+    public Optional<Boolean> autoLaunch() {
+        return readFlag("auto-launch");
     }
 
     /**
      * client-interface-speed. Default: <code>100000000</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public OptionalLong clientInterfaceSpeed() {
-        return readInteger("client-interface-speed");
+    public Optional<NumberOrWord> clientInterfaceSpeed() {
+        return readNumberOrWord("client-interface-speed");
     }
 
     /**
      * client-ip-filter-engine. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> clientIpFilterEngine() {
-        return readText("client-ip-filter-engine");
+    public Optional<Boolean> clientIpFilterEngine() {
+        return readFlag("client-ip-filter-engine");
     }
 
     /**
      * client-power-management. Default: <code>ignore</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> clientPowerManagement() {
-        return readText("client-power-management");
+    public Optional<ClientPowerManagement> clientPowerManagement() {
+        return readWord("client-power-management", ClientPowerManagement.values());
     }
 
     /**
      * client-proxy. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> clientProxy() {
-        return readText("client-proxy");
+    public Optional<Boolean> clientProxy() {
+        return readFlag("client-proxy");
     }
 
     /**
      * client-proxy-address.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> clientProxyAddress() {
-        return readText("client-proxy-address");
+    public Optional<Address> clientProxyAddress() {
+        return readAddress("client-proxy-address");
     }
 
     /**
      * client-proxy-enforce-subnets. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> clientProxyEnforceSubnets() {
-        return readText("client-proxy-enforce-subnets");
+    public Optional<Boolean> clientProxyEnforceSubnets() {
+        return readFlag("client-proxy-enforce-subnets");
     }
 
     /**
      * client-proxy-exclusion-list.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> clientProxyExclusionList() {
-        return readText("client-proxy-exclusion-list");
+    public Optional<List<String>> clientProxyExclusionList() {
+        return readList("client-proxy-exclusion-list", text -> text);
     }
 
     /**
      * client-proxy-ignore-auto-config-error. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> clientProxyIgnoreAutoConfigError() {
-        return readText("client-proxy-ignore-auto-config-error");
+    public Optional<Boolean> clientProxyIgnoreAutoConfigError() {
+        return readFlag("client-proxy-ignore-auto-config-error");
     }
 
     /**
      * client-proxy-local-bypass. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> clientProxyLocalBypass() {
-        return readText("client-proxy-local-bypass");
+    public Optional<Boolean> clientProxyLocalBypass() {
+        return readFlag("client-proxy-local-bypass");
     }
 
     /**
      * client-proxy-port.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public OptionalLong clientProxyPort() {
-        return readInteger("client-proxy-port");
+    public Optional<NumberOrWord> clientProxyPort() {
+        return readNumberOrWord("client-proxy-port");
     }
 
     /**
      * client-proxy-script.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> clientProxyScript() {
         return readText("client-proxy-script");
@@ -279,68 +313,99 @@ public final class ResourceNetworkAccess extends TypedObject {
     /**
      * client-proxy-use-http-pac. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> clientProxyUseHttpPac() {
-        return readText("client-proxy-use-http-pac");
+    public Optional<Boolean> clientProxyUseHttpPac() {
+        return readFlag("client-proxy-use-http-pac");
     }
 
     /**
      * client-proxy-use-local-proxy. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> clientProxyUseLocalProxy() {
-        return readText("client-proxy-use-local-proxy");
+    public Optional<Boolean> clientProxyUseLocalProxy() {
+        return readFlag("client-proxy-use-local-proxy");
     }
 
     /**
      * client-traffic-classifier.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> clientTrafficClassifier() {
-        return readText("client-traffic-classifier");
+    public Optional<ResourceClientTrafficClassifier> clientTrafficClassifier() {
+        return clientTrafficClassifierLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #clientTrafficClassifier}, with the name of its target. It does not follow
+     * the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ResourceClientTrafficClassifier>> clientTrafficClassifierLink() {
+        return readLink("client-traffic-classifier", ResourceClientTrafficClassifier.class);
     }
 
     /**
      * client-tray-icon. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> clientTrayIcon() {
-        return readText("client-tray-icon");
+    public Optional<Boolean> clientTrayIcon() {
+        return readFlag("client-tray-icon");
     }
 
     /**
      * compression. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> compression() {
-        return readText("compression");
+    public Optional<ValueOrText<Compression>> compression() {
+        return readOpenWord("compression", Compression.values());
     }
 
     /**
      * customization-group.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> customizationGroup() {
-        return readText("customization-group");
+    public Optional<PolicyCustomizationGroup> customizationGroup() {
+        return customizationGroupLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #customizationGroup}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<PolicyCustomizationGroup>> customizationGroupLink() {
+        return readLink("customization-group", PolicyCustomizationGroup.class);
     }
 
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -349,48 +414,53 @@ public final class ResourceNetworkAccess extends TypedObject {
     /**
      * dns-enforce-search-order. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> dnsEnforceSearchOrder() {
-        return readText("dns-enforce-search-order");
+    public Optional<Boolean> dnsEnforceSearchOrder() {
+        return readFlag("dns-enforce-search-order");
     }
 
     /**
      * dns-primary.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> dnsPrimary() {
-        return readText("dns-primary");
+    public Optional<Address> dnsPrimary() {
+        return readAddress("dns-primary");
     }
 
     /**
      * dns-register-connection.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> dnsRegisterConnection() {
-        return readText("dns-register-connection");
+    public Optional<Boolean> dnsRegisterConnection() {
+        return readFlag("dns-register-connection");
     }
 
     /**
      * dns-secondary.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> dnsSecondary() {
-        return readText("dns-secondary");
+    public Optional<Address> dnsSecondary() {
+        return readAddress("dns-secondary");
     }
 
     /**
      * dns-suffix.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> dnsSuffix() {
         return readText("dns-suffix");
@@ -399,310 +469,542 @@ public final class ResourceNetworkAccess extends TypedObject {
     /**
      * dns-use-dns-suffix-for-registration.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> dnsUseDnsSuffixForRegistration() {
-        return readText("dns-use-dns-suffix-for-registration");
+    public Optional<Boolean> dnsUseDnsSuffixForRegistration() {
+        return readFlag("dns-use-dns-suffix-for-registration");
     }
 
     /**
      * drive-mapping.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> driveMapping() {
-        return readText("drive-mapping");
+    public Optional<List<String>> driveMapping() {
+        return readList("drive-mapping", text -> text);
     }
 
     /**
      * dtls. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> dtls() {
-        return readText("dtls");
+    public Optional<Boolean> dtls() {
+        return readFlag("dtls");
     }
 
     /**
      * dtls-port. Default: <code>4433</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public OptionalLong dtlsPort() {
-        return readInteger("dtls-port");
+    public Optional<NumberOrWord> dtlsPort() {
+        return readNumberOrWord("dtls-port");
     }
 
     /**
      * execute-logoff-scripts. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> executeLogoffScripts() {
-        return readText("execute-logoff-scripts");
+    public Optional<Boolean> executeLogoffScripts() {
+        return readFlag("execute-logoff-scripts");
     }
 
     /**
      * idle-timeout-threshold. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public OptionalLong idleTimeoutThreshold() {
-        return readInteger("idle-timeout-threshold");
+    public Optional<NumberOrWord> idleTimeoutThreshold() {
+        return readNumberOrWord("idle-timeout-threshold");
     }
 
     /**
      * idle-timeout-window. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public OptionalLong idleTimeoutWindow() {
-        return readInteger("idle-timeout-window");
+    public Optional<NumberOrWord> idleTimeoutWindow() {
+        return readNumberOrWord("idle-timeout-window");
     }
 
     /**
      * ipv6-address-space-exclude-subnet.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> ipv6AddressSpaceExcludeSubnet() {
-        return readText("ipv6-address-space-exclude-subnet");
+    public Optional<List<String>> ipv6AddressSpaceExcludeSubnet() {
+        return readList("ipv6-address-space-exclude-subnet", text -> text);
     }
 
     /**
      * ipv6-address-space-include-subnet.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> ipv6AddressSpaceIncludeSubnet() {
-        return readText("ipv6-address-space-include-subnet");
+    public Optional<List<String>> ipv6AddressSpaceIncludeSubnet() {
+        return readList("ipv6-address-space-include-subnet", text -> text);
     }
 
     /**
      * ipv6-dns-primary.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> ipv6DnsPrimary() {
-        return readText("ipv6-dns-primary");
+    public Optional<Address> ipv6DnsPrimary() {
+        return readAddress("ipv6-dns-primary");
     }
 
     /**
      * ipv6-dns-secondary.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> ipv6DnsSecondary() {
-        return readText("ipv6-dns-secondary");
+    public Optional<Address> ipv6DnsSecondary() {
+        return readAddress("ipv6-dns-secondary");
     }
 
     /**
      * ipv6-leasepool-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> ipv6LeasepoolName() {
-        return readText("ipv6-leasepool-name");
+    public Optional<ResourceIpv6Leasepool> ipv6LeasepoolName() {
+        return ipv6LeasepoolNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #ipv6LeasepoolName}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ResourceIpv6Leasepool>> ipv6LeasepoolNameLink() {
+        return readLink("ipv6-leasepool-name", ResourceIpv6Leasepool.class);
     }
 
     /**
      * leasepool-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> leasepoolName() {
-        return readText("leasepool-name");
+    public Optional<ResourceLeasepool> leasepoolName() {
+        return leasepoolNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #leasepoolName}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<ResourceLeasepool>> leasepoolNameLink() {
+        return readLink("leasepool-name", ResourceLeasepool.class);
     }
 
     /**
      * location-specific. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> locationSpecific() {
-        return readText("location-specific");
+    public Optional<Boolean> locationSpecific() {
+        return readFlag("location-specific");
     }
 
     /**
      * microsoft-network-client. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> microsoftNetworkClient() {
-        return readText("microsoft-network-client");
+    public Optional<Boolean> microsoftNetworkClient() {
+        return readFlag("microsoft-network-client");
     }
 
     /**
      * microsoft-network-server. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> microsoftNetworkServer() {
-        return readText("microsoft-network-server");
+    public Optional<Boolean> microsoftNetworkServer() {
+        return readFlag("microsoft-network-server");
     }
 
     /**
      * network-tunnel. Default: <code>enabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> networkTunnel() {
-        return readText("network-tunnel");
+    public Optional<Boolean> networkTunnel() {
+        return readFlag("network-tunnel");
     }
 
     /**
      * tm-partition.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> tmPartition() {
-        return readText("tm-partition");
+    public Optional<io.github.bitwisecook.bigip.model.auth.Partition> tmPartition() {
+        return tmPartitionLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #tmPartition}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.auth.Partition>> tmPartitionLink() {
+        return readLink("tm-partition", io.github.bitwisecook.bigip.model.auth.Partition.class);
     }
 
     /**
      * preserve-source-port-strict. Default: <code>none</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> preserveSourcePortStrict() {
-        return readText("preserve-source-port-strict");
+    public Optional<ValueOrText<PreserveSourcePortStrict>> preserveSourcePortStrict() {
+        return readOpenWord("preserve-source-port-strict", PreserveSourcePortStrict.values());
     }
 
     /**
      * provide-client-cert. Default: <code>true</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> provideClientCert() {
-        return readText("provide-client-cert");
+    public Optional<Boolean> provideClientCert() {
+        return readFlag("provide-client-cert");
     }
 
     /**
      * proxy-arp. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> proxyArp() {
-        return readText("proxy-arp");
+    public Optional<Boolean> proxyArp() {
+        return readFlag("proxy-arp");
     }
 
     /**
      * snat. Default: <code>automap</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> snat() {
-        return readText("snat");
+    public Optional<ValueOrText<Snat>> snat() {
+        return readOpenWord("snat", Snat.values());
     }
 
     /**
      * snatpool.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> snatpool() {
-        return readText("snatpool");
+    public Optional<io.github.bitwisecook.bigip.model.ltm.Snatpool> snatpool() {
+        return snatpoolLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #snatpool}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.Snatpool>> snatpoolLink() {
+        return readLink("snatpool", io.github.bitwisecook.bigip.model.ltm.Snatpool.class);
     }
 
     /**
      * split-tunneling. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> splitTunneling() {
-        return readText("split-tunneling");
+    public Optional<Boolean> splitTunneling() {
+        return readFlag("split-tunneling");
     }
 
     /**
      * static-host.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> staticHost() {
-        return readText("static-host");
+    public Optional<List<String>> staticHost() {
+        return readList("static-host", text -> text);
     }
 
     /**
      * supported-ip-version. Default: <code>ipv4</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> supportedIpVersion() {
-        return readText("supported-ip-version");
+    public Optional<SupportedIpVersion> supportedIpVersion() {
+        return readWord("supported-ip-version", SupportedIpVersion.values());
     }
 
     /**
      * sync-with-active-directory. Default: <code>false</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> syncWithActiveDirectory() {
-        return readText("sync-with-active-directory");
+    public Optional<Boolean> syncWithActiveDirectory() {
+        return readFlag("sync-with-active-directory");
     }
 
     /**
      * type. Default: <code>network-access</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> type() {
-        return readText("type");
+    public Optional<ValueOrText<Type>> type() {
+        return readOpenWord("type", Type.values());
     }
 
     /**
      * wins-primary.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> winsPrimary() {
-        return readText("wins-primary");
+    public Optional<Address> winsPrimary() {
+        return readAddress("wins-primary");
     }
 
     /**
      * wins-secondary.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> winsSecondary() {
-        return readText("wins-secondary");
+    public Optional<Address> winsSecondary() {
+        return readAddress("wins-secondary");
     }
 
     /**
      * optimized-app.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> optimizedApp() {
-        return readText("optimized-app");
+    public Map<String, ResourceNetworkAccessOptimizedApp> optimizedApp() {
+        return readParts("optimized-app", ResourceNetworkAccessOptimizedApp.class);
+    }
+
+    /**
+     * address-space-exclude.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, ResourceNetworkAccessAddressSpaceExclude> addressSpaceExclude() {
+        return readParts("address-space-exclude", ResourceNetworkAccessAddressSpaceExclude.class);
+    }
+
+    /**
+     * address-space-include.
+     *
+     * @return each part by its name, in order
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Map<String, ResourceNetworkAccessAddressSpaceInclude> addressSpaceInclude() {
+        return readParts("address-space-include", ResourceNetworkAccessAddressSpaceInclude.class);
+    }
+
+    /** The words of <code>client-power-management</code>. */
+    public enum ClientPowerManagement implements Word {
+        /** <code>ignore</code>. */
+        IGNORE("ignore"),
+        /** <code>prevent</code>. */
+        PREVENT("prevent"),
+        /** <code>terminate</code>. */
+        TERMINATE("terminate"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ClientPowerManagement(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>compression</code>. */
+    public enum Compression implements Word {
+        /** <code>gzip</code>. */
+        GZIP("gzip"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        Compression(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>preserve-source-port-strict</code>. */
+    public enum PreserveSourcePortStrict implements Word {
+        /** <code>none</code>. */
+        NONE("none"),
+        /** <code>all</code>. */
+        ALL("all"),
+        ;
+
+        private final String text;
+
+        PreserveSourcePortStrict(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>snat</code>. */
+    public enum Snat implements Word {
+        /** <code>automap</code>. */
+        AUTOMAP("automap"),
+        /** <code>none</code>. */
+        NONE("none"),
+        ;
+
+        private final String text;
+
+        Snat(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>supported-ip-version</code>. */
+    public enum SupportedIpVersion implements Word {
+        /** <code>ipv4</code>. */
+        IPV4("ipv4"),
+        /** <code>ipv4-ipv6</code>. */
+        IPV4_IPV6("ipv4-ipv6"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        SupportedIpVersion(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>type</code>. */
+    public enum Type implements Word {
+        /** <code>network-access</code>. */
+        NETWORK_ACCESS("network-access"),
+        /** <code>app-tunnel</code>. */
+        APP_TUNNEL("app-tunnel"),
+        /** <code>last</code>. */
+        LAST("last"),
+        /** <code>remote-desktop</code>. */
+        REMOTE_DESKTOP("remote-desktop"),
+        /** <code>web-application</code>. */
+        WEB_APPLICATION("web-application"),
+        /** <code>saml</code>. */
+        SAML("saml"),
+        /** <code>webssh</code>. */
+        WEBSSH("webssh"),
+        ;
+
+        private final String text;
+
+        Type(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

@@ -1,0 +1,10 @@
+digraph python_object_draft_refusal {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.32];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    draft [label="Draft\nKeeps proposed changes local"];
+    refusal [label="Refusal\nExplains an invalid proposal"];
+    user [label="User\nIdentifies a remaining reference"];
+    error [label="EditError\nReports a refused edit"];
+    draft -> refusal -> user;
+    draft -> error;
+}

@@ -33,8 +33,9 @@ pub(crate) struct PyAdaptor(pub(crate) blocking::Adaptor);
 
 #[pymethods]
 impl PyAdaptor {
-    /// Opens an adaptor for the drivers of each authority: one driver, or a
-    /// list in order.
+    /// Opens an adaptor with one driver per authority. Use `ListDriver` with
+    /// `rule="ordered"` to combine drivers. A legacy list or tuple of drivers
+    /// uses the same ordered rule.
     #[staticmethod]
     #[pyo3(signature = (drivers, providers = None))]
     #[expect(

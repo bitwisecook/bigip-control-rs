@@ -10,9 +10,18 @@
 
 /**
  * @file
- * The kinds of the module `cli`: a class that reads each kind from an observation, and an
- * edit class for each kind that the library can manage. kinds.hpp has the rules.
+ * The kinds of the module `cli`: a class for the objects of each kind, and an edit class for
+ * each kind that the library can manage. kinds.hpp has the rules.
  */
+
+namespace bigip::model::auth {
+class Partition;
+}
+namespace bigip::model::sys {
+class ApplicationService;
+class FileSslKey;
+class Folder;
+} // namespace bigip::model::sys
 
 /** The kinds of the module `cli`. */
 namespace bigip::model::cli {
@@ -34,14 +43,15 @@ class Version;
  *
  * Kind `cli`. Access: refer.
  */
-class Cli : public ::bigip::model::Object {
+class Cli : public ::bigip::model::Typed<Cli> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cli";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Cli(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Cli") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Cli(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Cli>(::std::move(view), observation) {}
 };
 
 /**
@@ -49,17 +59,19 @@ class Cli : public ::bigip::model::Object {
  *
  * Kind `cli/admin-partitions`. Access: read.
  */
-class AdminPartitions : public ::bigip::model::Object {
+class AdminPartitions : public ::bigip::model::Typed<AdminPartitions> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cli/admin-partitions";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AdminPartitions(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AdminPartitions") {}
-    /** update-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> update_partition() const { return text_("update-partition"); }
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AdminPartitions(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AdminPartitions>(::std::move(view), observation) {}
+    /** update-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> update_partition() const {
+        return link_<::bigip::model::auth::Partition>("update-partition");
+    }
 };
 
 /**
@@ -67,23 +79,31 @@ class AdminPartitions : public ::bigip::model::Object {
  *
  * Kind `cli/alias/private`. Access: read.
  */
-class AliasPrivate : public ::bigip::model::Object {
+class AliasPrivate : public ::bigip::model::Typed<AliasPrivate> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cli/alias/private";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AliasPrivate(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "AliasPrivate") {}
-    /** tm-command. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AliasPrivate(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AliasPrivate>(::std::move(view), observation) {}
+    /** tm-command. */
     ::std::optional<::std::string> tm_command() const { return text_("tm-command"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** user. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** user. */
     ::std::optional<::std::string> user() const { return text_("user"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** command. */
+    ::std::optional<::std::string> command() const { return text_("command"); }
 };
 
 /**
@@ -91,46 +111,68 @@ class AliasPrivate : public ::bigip::model::Object {
  *
  * Kind `cli/alias/shared`. Access: read.
  */
-class AliasShared : public ::bigip::model::Object {
+class AliasShared : public ::bigip::model::Typed<AliasShared> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cli/alias/shared";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit AliasShared(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "AliasShared") {}
-    /** tm-command. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    AliasShared(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<AliasShared>(::std::move(view), observation) {}
+    /** tm-command. */
     ::std::optional<::std::string> tm_command() const { return text_("tm-command"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** command. */
+    ::std::optional<::std::string> command() const { return text_("command"); }
 };
+
+/** The words of `service` of `cli/global-settings`. A field gives them as a bigip::model::Word. */
+enum class GlobalSettingsService {
+    number,      /**< `number` */
+    name_value,  /**< `name` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(GlobalSettingsService) noexcept {
+    return {{"number", "name"}};
+}
 
 /**
  * cli/global-settings.
  *
  * Kind `cli/global-settings`. Access: read.
  */
-class GlobalSettings : public ::bigip::model::Object {
+class GlobalSettings : public ::bigip::model::Typed<GlobalSettings> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cli/global-settings";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit GlobalSettings(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "GlobalSettings") {}
-    /** audit. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> audit() const { return text_("audit"); }
-    /** description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    GlobalSettings(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<GlobalSettings>(::std::move(view), observation) {}
+    /** audit. */
+    ::std::optional<bool> audit() const { return flag_("audit"); }
+    /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** idle-timeout. Default: `0`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> idle_timeout() const { return text_("idle-timeout"); }
-    /** scf-backup-number. @throws bigip::not_loaded_error If the load did not read it. */
+    /** idle-timeout. Default: `0`. */
+    ::std::optional<::bigip::model::NumberOrWord> idle_timeout() const { return number_("idle-timeout"); }
+    /** scf-backup-number. */
     ::std::optional<::std::int64_t> scf_backup_number() const { return integer_("scf-backup-number"); }
-    /** service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> service() const { return text_("service"); }
+    /** service. */
+    ::std::optional<::bigip::model::Word<GlobalSettingsService>> service() const {
+        return word_<GlobalSettingsService>("service");
+    }
 };
 
 /**
@@ -138,119 +180,232 @@ class GlobalSettings : public ::bigip::model::Object {
  *
  * Kind `cli/history`. Access: refer.
  */
-class History : public ::bigip::model::Object {
+class History : public ::bigip::model::Typed<History> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cli/history";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit History(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "History") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    History(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<History>(::std::move(view), observation) {}
 };
+
+/** The words of `editor` of `cli/preference`. A field gives them as a bigip::model::Word. */
+enum class PreferenceEditor {
+    nano,        /**< `nano` */
+    vi,          /**< `vi` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PreferenceEditor) noexcept { return {{"nano", "vi"}}; }
+
+/** The words of `keymap` of `cli/preference`. A field gives them as a bigip::model::Word. */
+enum class PreferenceKeymap {
+    default_,    /**< `default` */
+    emacs,       /**< `emacs` */
+    vi,          /**< `vi` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(PreferenceKeymap) noexcept {
+    return {{"default", "emacs", "vi"}};
+}
+
+/** The words of `stat-units` of `cli/preference`. A field gives them as a bigip::model::Word. */
+enum class PreferenceStatUnits {
+    default_,    /**< `default` */
+    exa,         /**< `exa` */
+    gig,         /**< `gig` */
+    kil,         /**< `kil` */
+    meg,         /**< `meg` */
+    peta,        /**< `peta` */
+    raw,         /**< `raw` */
+    tera,        /**< `tera` */
+    yotta,       /**< `yotta` */
+    zetta,       /**< `zetta` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 10> catalogue_words(PreferenceStatUnits) noexcept {
+    return {{"default", "exa", "gig", "kil", "meg", "peta", "raw", "tera", "yotta", "zetta"}};
+}
+
+/** The words of `suppress-warnings` of `cli/preference`. A field gives them as a bigip::model::Word. */
+enum class PreferenceSuppressWarnings {
+    all,            /**< `all` */
+    config_version, /**< `config-version` */
+    unrecognised    /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 2> catalogue_words(PreferenceSuppressWarnings) noexcept {
+    return {{"all", "config-version"}};
+}
+
+/** The words of `warn` of `cli/preference`. A field gives them as a bigip::model::Word. */
+enum class PreferenceWarn {
+    bell,        /**< `bell` */
+    disabled,    /**< `disabled` */
+    visual_bell, /**< `visual-bell` */
+    unrecognised /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(PreferenceWarn) noexcept {
+    return {{"bell", "disabled", "visual-bell"}};
+}
 
 /**
  * cli/preference.
  *
  * Kind `cli/preference`. Access: read.
  */
-class Preference : public ::bigip::model::Object {
+class Preference : public ::bigip::model::Typed<Preference> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cli/preference";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Preference(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Preference") {}
-    /** alias-path. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> alias_path() const { return text_("alias-path"); }
-    /** confirm-edit. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> confirm_edit() const { return text_("confirm-edit"); }
-    /** display-threshold. Default: `100`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Preference(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Preference>(::std::move(view), observation) {}
+    /** alias-path. */
+    ::bigip::model::Links<::bigip::model::sys::Folder> alias_path() const {
+        return links_<::bigip::model::sys::Folder>("alias-path");
+    }
+    /** confirm-edit. Default: `enabled`. */
+    ::std::optional<bool> confirm_edit() const { return flag_("confirm-edit"); }
+    /** display-threshold. Default: `100`. */
     ::std::optional<::std::int64_t> display_threshold() const { return integer_("display-threshold"); }
-    /** editor. Default: `vi`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> editor() const { return text_("editor"); }
-    /** history-date-time. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> history_date_time() const { return text_("history-date-time"); }
-    /** history-file-size. Default: `10000`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** editor. Default: `vi`. */
+    ::std::optional<::bigip::model::Word<PreferenceEditor>> editor() const { return word_<PreferenceEditor>("editor"); }
+    /** history-date-time. Default: `disabled`. */
+    ::std::optional<bool> history_date_time() const { return flag_("history-date-time"); }
+    /** history-file-size. Default: `10000`. */
     ::std::optional<::std::int64_t> history_file_size() const { return integer_("history-file-size"); }
-    /** history-size. Default: `500`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** history-size. Default: `500`. */
     ::std::optional<::std::int64_t> history_size() const { return integer_("history-size"); }
-    /** keymap. Default: `default`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> keymap() const { return text_("keymap"); }
-    /** list-all-properties. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> list_all_properties() const { return text_("list-all-properties"); }
-    /** pager. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> pager() const { return text_("pager"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** prompt. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> prompt() const { return text_("prompt"); }
-    /** show-aliases. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> show_aliases() const { return text_("show-aliases"); }
-    /** show-imported-versions. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** keymap. Default: `default`. */
+    ::std::optional<::bigip::model::Word<PreferenceKeymap>> keymap() const { return word_<PreferenceKeymap>("keymap"); }
+    /** list-all-properties. Default: `disabled`. */
+    ::std::optional<bool> list_all_properties() const { return flag_("list-all-properties"); }
+    /** pager. Default: `enabled`. */
+    ::std::optional<bool> pager() const { return flag_("pager"); }
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** prompt. */
+    ::std::optional<::std::vector<::std::string>> prompt() const { return list_<::std::string>("prompt"); }
+    /** show-aliases. Default: `enabled`. */
+    ::std::optional<bool> show_aliases() const { return flag_("show-aliases"); }
+    /** show-imported-versions. Default: `disabled`. */
     ::std::optional<::std::string> show_imported_versions() const { return text_("show-imported-versions"); }
-    /** stat-units. Default: `default`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> stat_units() const { return text_("stat-units"); }
-    /** suppress-warnings. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> suppress_warnings() const { return text_("suppress-warnings"); }
-    /** table-indent-width. Default: `2`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** stat-units. Default: `default`. */
+    ::std::optional<::bigip::model::Word<PreferenceStatUnits>> stat_units() const {
+        return word_<PreferenceStatUnits>("stat-units");
+    }
+    /** suppress-warnings. Default: `none`. */
+    ::std::optional<::std::vector<::bigip::model::Word<PreferenceSuppressWarnings>>> suppress_warnings() const {
+        return list_<::bigip::model::Word<PreferenceSuppressWarnings>>("suppress-warnings");
+    }
+    /** table-indent-width. Default: `2`. */
     ::std::optional<::std::int64_t> table_indent_width() const { return integer_("table-indent-width"); }
-    /** tcl-syntax-highlighting. Default: `disabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tcl_syntax_highlighting() const { return text_("tcl-syntax-highlighting"); }
-    /** user. @throws bigip::not_loaded_error If the load did not read it. */
+    /** tcl-syntax-highlighting. Default: `disabled`. */
+    ::std::optional<bool> tcl_syntax_highlighting() const { return flag_("tcl-syntax-highlighting"); }
+    /** user. */
     ::std::optional<::std::string> user() const { return text_("user"); }
-    /** video. Default: `enabled`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> video() const { return text_("video"); }
-    /** warn. Default: `bell`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> warn() const { return text_("warn"); }
+    /** video. Default: `enabled`. */
+    ::std::optional<bool> video() const { return flag_("video"); }
+    /** warn. Default: `bell`. */
+    ::std::optional<::bigip::model::Word<PreferenceWarn>> warn() const { return word_<PreferenceWarn>("warn"); }
+    /** app-service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
 };
+
+/** The words of `total-signing-status` of `cli/script`. A field gives them as a bigip::model::Word. */
+enum class ScriptTotalSigningStatus {
+    checksum,        /**< `checksum` */
+    init,            /**< `init` */
+    not_all_signed,  /**< `not-all-signed` */
+    one_cert_signed, /**< `one-cert-signed` */
+    unrecognised     /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 4> catalogue_words(ScriptTotalSigningStatus) noexcept {
+    return {{"checksum", "init", "not-all-signed", "one-cert-signed"}};
+}
+
+/** The words of `verification-status` of `cli/script`. A field gives them as a bigip::model::Word. */
+enum class ScriptVerificationStatus {
+    checksum_verified,  /**< `checksum-verified` */
+    none,               /**< `none` */
+    signature_verified, /**< `signature-verified` */
+    unrecognised        /**< A word that this version does not know. */
+};
+/** The words of the BIG-IP, in the order of the enum. */
+constexpr ::std::array<::std::string_view, 3> catalogue_words(ScriptVerificationStatus) noexcept {
+    return {{"checksum-verified", "none", "signature-verified"}};
+}
 
 /**
  * tmsh script.
  *
  * Kind `cli/script`. Access: manage.
  */
-class Script : public ::bigip::model::Object {
+class Script : public ::bigip::model::Typed<Script> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cli/script";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::manage;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Script(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Script") {}
-    /** Definition. @throws bigip::not_loaded_error If the load did not read it. */
+    /** The class that changes an object of the kind. */
+    using Edit = ScriptEdit;
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Script(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Script>(::std::move(view), observation) {}
+    /** Definition. */
     ::std::optional<::std::string> definition() const { return text_("code"); }
-    /** Description. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
-    /** Signature is not checked. Default: `false`. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> ignore_verification() const { return text_("ignore-verification"); }
-    /** Signing status. Default: `init`. The device sets it. @throws bigip::not_loaded_error If the load did not read
-     * it. */
-    ::std::optional<::std::string> total_signing_status() const { return text_("total-signing-status"); }
-    /** Result of the signature check. Default: `none`. The device sets it. @throws bigip::not_loaded_error If the load
-     * did not read it. */
-    ::std::optional<::std::string> verification_status() const { return text_("verification-status"); }
-    /** app-service. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> app_service() const { return text_("app-service"); }
-    /** tm-partition. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> tm_partition() const { return text_("tm-partition"); }
-    /** proc. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> proc() const { return text_("proc"); }
-    /** public-cert. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> public_cert() const { return text_("public-cert"); }
-    /** script-checksum. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Signature is not checked. Default: `false`. */
+    ::std::optional<bool> ignore_verification() const { return flag_("ignore-verification"); }
+    /** Signing status. Default: `init`. The device sets it. */
+    ::std::optional<::bigip::model::Word<ScriptTotalSigningStatus>> total_signing_status() const {
+        return word_<ScriptTotalSigningStatus>("total-signing-status");
+    }
+    /** Result of the signature check. Default: `none`. The device sets it. */
+    ::std::optional<::bigip::model::Word<ScriptVerificationStatus>> verification_status() const {
+        return word_<ScriptVerificationStatus>("verification-status");
+    }
+    /** Application service. */
+    ::bigip::model::Link<::bigip::model::sys::ApplicationService> app_service() const {
+        return link_<::bigip::model::sys::ApplicationService>("app-service");
+    }
+    /** Checksum of the script. */
     ::std::optional<::std::string> script_checksum() const { return text_("script-checksum"); }
-    /** script-signature. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Signature of the script. */
     ::std::optional<::std::string> script_signature() const { return text_("script-signature"); }
-    /** signing-action. Default: `none`. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Key that signed the script. The device sets it. */
+    ::bigip::model::Link<::bigip::model::sys::FileSslKey> signing_key() const {
+        return link_<::bigip::model::sys::FileSslKey>("signing-key");
+    }
+    /** tm-partition. */
+    ::bigip::model::Link<::bigip::model::auth::Partition> tm_partition() const {
+        return link_<::bigip::model::auth::Partition>("tm-partition");
+    }
+    /** proc. */
+    ::std::optional<::std::string> proc() const { return text_("proc"); }
+    /** public-cert. */
+    ::std::optional<::std::string> public_cert() const { return text_("public-cert"); }
+    /** signing-action. Default: `none`. */
     ::std::optional<::std::string> signing_action() const { return text_("signing-action"); }
-    /** signing-key. @throws bigip::not_loaded_error If the load did not read it. */
-    ::std::optional<::std::string> signing_key() const { return text_("signing-key"); }
 };
 
 /**
- * The changes to one `cli/script` in a transaction. Call a field to set it, and its `clear_` function
- * to give it back its default. It borrows the transaction and the key.
+ * The changes to one `cli/script` in a transaction, from Transaction::edit(). Call a field to set it, and
+ * its `clear_` function to give it back its default. It borrows the transaction.
  */
 class ScriptEdit : public ::bigip::model::Edit {
   public:
@@ -260,52 +415,109 @@ class ScriptEdit : public ::bigip::model::Edit {
      * The changes to the object of a key, or with a path, to a part of it.
      * @throws bigip::invalid_error If the key has another kind.
      */
-    ScriptEdit(::bigip::Transaction &transaction, ::bigip::KeyView key, ::std::vector<::std::string> path = {})
-        : ::bigip::model::Edit(transaction, key, kind, "ScriptEdit", ::std::move(path)) {}
-    /** Sets `definition`. */
-    void definition(::std::string_view value) { assign_("code", ::bigip::Value(value)); }
+    ScriptEdit(::bigip::Transaction &transaction, ::bigip::Key key, ::std::vector<::std::string> path = {})
+        : ::bigip::model::Edit(transaction, ::std::move(key), kind, ::std::move(path)) {}
+    /** Definition. */
+    ScriptEdit &definition(::std::string_view value) {
+        assign_("code", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `definition` back its default. */
-    void clear_definition() { unset_("code"); }
-    /** Sets `description`. */
-    void description(::std::string_view value) { assign_("description", ::bigip::Value(value)); }
+    ScriptEdit &clear_definition() {
+        unset_("code");
+        return *this;
+    }
+    /** Description. */
+    ScriptEdit &description(::std::string_view value) {
+        assign_("description", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `description` back its default. */
-    void clear_description() { unset_("description"); }
-    /** Sets `ignore-verification`. */
-    void ignore_verification(::std::string_view value) { assign_("ignore-verification", ::bigip::Value(value)); }
+    ScriptEdit &clear_description() {
+        unset_("description");
+        return *this;
+    }
+    /** Signature is not checked. Default: `false`. */
+    ScriptEdit &ignore_verification(bool value) {
+        assign_("ignore-verification", ::bigip::Value(value ? "true" : "false"));
+        return *this;
+    }
+    ScriptEdit &ignore_verification(const char *) = delete;
     /** Gives `ignore-verification` back its default. */
-    void clear_ignore_verification() { unset_("ignore-verification"); }
-    /** Sets `app-service`. */
-    void app_service(::std::string_view value) { assign_("app-service", ::bigip::Value(value)); }
+    ScriptEdit &clear_ignore_verification() {
+        unset_("ignore-verification");
+        return *this;
+    }
+    /** Application service. */
+    ScriptEdit &app_service(const ::bigip::model::Named<::bigip::model::sys::ApplicationService> &target) {
+        assign_("app-service", ::bigip::Value(target.name()));
+        return *this;
+    }
     /** Gives `app-service` back its default. */
-    void clear_app_service() { unset_("app-service"); }
-    /** Sets `tm-partition`. */
-    void tm_partition(::std::string_view value) { assign_("tm-partition", ::bigip::Value(value)); }
-    /** Gives `tm-partition` back its default. */
-    void clear_tm_partition() { unset_("tm-partition"); }
-    /** Sets `proc`. */
-    void proc(::std::string_view value) { assign_("proc", ::bigip::Value(value)); }
-    /** Gives `proc` back its default. */
-    void clear_proc() { unset_("proc"); }
-    /** Sets `public-cert`. */
-    void public_cert(::std::string_view value) { assign_("public-cert", ::bigip::Value(value)); }
-    /** Gives `public-cert` back its default. */
-    void clear_public_cert() { unset_("public-cert"); }
-    /** Sets `script-checksum`. */
-    void script_checksum(::std::string_view value) { assign_("script-checksum", ::bigip::Value(value)); }
+    ScriptEdit &clear_app_service() {
+        unset_("app-service");
+        return *this;
+    }
+    /** Checksum of the script. */
+    ScriptEdit &script_checksum(::std::string_view value) {
+        assign_("script-checksum", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `script-checksum` back its default. */
-    void clear_script_checksum() { unset_("script-checksum"); }
-    /** Sets `script-signature`. */
-    void script_signature(::std::string_view value) { assign_("script-signature", ::bigip::Value(value)); }
+    ScriptEdit &clear_script_checksum() {
+        unset_("script-checksum");
+        return *this;
+    }
+    /** Signature of the script. */
+    ScriptEdit &script_signature(::std::string_view value) {
+        assign_("script-signature", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `script-signature` back its default. */
-    void clear_script_signature() { unset_("script-signature"); }
-    /** Sets `signing-action`. */
-    void signing_action(::std::string_view value) { assign_("signing-action", ::bigip::Value(value)); }
+    ScriptEdit &clear_script_signature() {
+        unset_("script-signature");
+        return *this;
+    }
+    /** tm-partition. */
+    ScriptEdit &tm_partition(const ::bigip::model::Named<::bigip::model::auth::Partition> &target) {
+        assign_("tm-partition", ::bigip::Value(target.name()));
+        return *this;
+    }
+    /** Gives `tm-partition` back its default. */
+    ScriptEdit &clear_tm_partition() {
+        unset_("tm-partition");
+        return *this;
+    }
+    /** proc. */
+    ScriptEdit &proc(::std::string_view value) {
+        assign_("proc", ::bigip::Value(value));
+        return *this;
+    }
+    /** Gives `proc` back its default. */
+    ScriptEdit &clear_proc() {
+        unset_("proc");
+        return *this;
+    }
+    /** public-cert. */
+    ScriptEdit &public_cert(::std::string_view value) {
+        assign_("public-cert", ::bigip::Value(value));
+        return *this;
+    }
+    /** Gives `public-cert` back its default. */
+    ScriptEdit &clear_public_cert() {
+        unset_("public-cert");
+        return *this;
+    }
+    /** signing-action. Default: `none`. */
+    ScriptEdit &signing_action(::std::string_view value) {
+        assign_("signing-action", ::bigip::Value(value));
+        return *this;
+    }
     /** Gives `signing-action` back its default. */
-    void clear_signing_action() { unset_("signing-action"); }
-    /** Sets `signing-key`. */
-    void signing_key(::std::string_view value) { assign_("signing-key", ::bigip::Value(value)); }
-    /** Gives `signing-key` back its default. */
-    void clear_signing_key() { unset_("signing-key"); }
+    ScriptEdit &clear_signing_action() {
+        unset_("signing-action");
+        return *this;
+    }
 };
 
 /**
@@ -313,15 +525,15 @@ class ScriptEdit : public ::bigip::model::Edit {
  *
  * Kind `cli/transaction`. Access: refer.
  */
-class TransactionObject : public ::bigip::model::Object {
+class TransactionObject : public ::bigip::model::Typed<TransactionObject> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cli/transaction";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::refer;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit TransactionObject(::bigip::Observation observation)
-        : ::bigip::model::Object(observation, kind, "TransactionObject") {}
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    TransactionObject(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<TransactionObject>(::std::move(view), observation) {}
 };
 
 /**
@@ -329,21 +541,22 @@ class TransactionObject : public ::bigip::model::Object {
  *
  * Kind `cli/version`. Access: read.
  */
-class Version : public ::bigip::model::Object {
+class Version : public ::bigip::model::Typed<Version> {
   public:
     /** The kind. */
     static constexpr ::std::string_view kind = "cli/version";
     /** What a program can do with the objects of the kind. */
     static constexpr ::bigip::model::Access access = ::bigip::model::Access::read;
-    /** Reads an observation. @throws bigip::invalid_error If it has another kind. */
-    explicit Version(::bigip::Observation observation) : ::bigip::model::Object(observation, kind, "Version") {}
-    /** active. @throws bigip::not_loaded_error If the load did not read it. */
+    /** Reads an observation of the kind. View::at() and View::all() do it. */
+    Version(::bigip::View view, ::bigip::Observation observation)
+        : ::bigip::model::Typed<Version>(::std::move(view), observation) {}
+    /** active. */
     ::std::optional<::std::string> active() const { return text_("active"); }
-    /** imported. @throws bigip::not_loaded_error If the load did not read it. */
+    /** imported. */
     ::std::optional<::std::string> imported() const { return text_("imported"); }
-    /** latest. @throws bigip::not_loaded_error If the load did not read it. */
+    /** latest. */
     ::std::optional<::std::string> latest() const { return text_("latest"); }
-    /** supported. @throws bigip::not_loaded_error If the load did not read it. */
+    /** supported. */
     ::std::optional<::std::string> supported() const { return text_("supported"); }
 };
 

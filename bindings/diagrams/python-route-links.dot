@@ -1,0 +1,19 @@
+digraph python_route_links {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    to_group [label="RouteLinks.interface
+Follow the configured attachment"];
+    group [label="VlanGroup
+Read its saved mode"];
+    member_links [label="VlanGroupLinks.member_targets
+Follow the named member references"];
+    vlan [label="Vlan
+Read a followed VLAN member"];
+    to_pool [label="RouteLinks.pool
+Follow the configured gateway pool"];
+    pool [label="Pool
+Read the saved gateway pool"];
+    { rank=same; to_group; to_pool; }
+    to_group -> group -> member_links -> vlan;
+    to_pool -> pool;
+}

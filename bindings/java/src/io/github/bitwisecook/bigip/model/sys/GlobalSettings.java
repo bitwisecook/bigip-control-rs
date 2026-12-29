@@ -8,9 +8,11 @@ package io.github.bitwisecook.bigip.model.sys;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Address;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +21,7 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>sys/global-settings</code>. Access: read.
  */
-public final class GlobalSettings extends TypedObject {
+public final class GlobalSettings extends TypedObject implements Named<GlobalSettings> {
     /** The kind. */
     public static final String KIND = "sys/global-settings";
 
@@ -27,30 +29,22 @@ public final class GlobalSettings extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public GlobalSettings(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, GlobalSettings> allIn(View view) {
-        return all(view, KIND, GlobalSettings::new);
+    public GlobalSettings(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * aws-access-key.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> awsAccessKey() {
         return readText("aws-access-key");
@@ -59,8 +53,9 @@ public final class GlobalSettings extends TypedObject {
     /**
      * aws-api-max-concurrency. Default: <code>1</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong awsApiMaxConcurrency() {
         return readInteger("aws-api-max-concurrency");
@@ -69,8 +64,9 @@ public final class GlobalSettings extends TypedObject {
     /**
      * aws-secret-key.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> awsSecretKey() {
         return readText("aws-secret-key");
@@ -79,8 +75,9 @@ public final class GlobalSettings extends TypedObject {
     /**
      * console-inactivity-timeout.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong consoleInactivityTimeout() {
         return readInteger("console-inactivity-timeout");
@@ -89,18 +86,20 @@ public final class GlobalSettings extends TypedObject {
     /**
      * custom-addr.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> customAddr() {
-        return readText("custom-addr");
+    public Optional<Address> customAddr() {
+        return readAddress("custom-addr");
     }
 
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -109,18 +108,20 @@ public final class GlobalSettings extends TypedObject {
     /**
      * failsafe-action.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> failsafeAction() {
-        return readText("failsafe-action");
+    public Optional<FailsafeAction> failsafeAction() {
+        return readWord("failsafe-action", FailsafeAction.values());
     }
 
     /**
      * file-blacklist-path-prefix.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> fileBlacklistPathPrefix() {
         return readText("file-blacklist-path-prefix");
@@ -129,8 +130,9 @@ public final class GlobalSettings extends TypedObject {
     /**
      * file-blacklist-read-only-path-prefix.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> fileBlacklistReadOnlyPathPrefix() {
         return readText("file-blacklist-read-only-path-prefix");
@@ -139,8 +141,9 @@ public final class GlobalSettings extends TypedObject {
     /**
      * file-local-path-prefix.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> fileLocalPathPrefix() {
         return readText("file-local-path-prefix");
@@ -149,8 +152,9 @@ public final class GlobalSettings extends TypedObject {
     /**
      * file-whitelist-path-prefix.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> fileWhitelistPathPrefix() {
         return readText("file-whitelist-path-prefix");
@@ -159,18 +163,20 @@ public final class GlobalSettings extends TypedObject {
     /**
      * gui-security-banner.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> guiSecurityBanner() {
-        return readText("gui-security-banner");
+    public Optional<Boolean> guiSecurityBanner() {
+        return readFlag("gui-security-banner");
     }
 
     /**
      * gui-security-banner-text.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> guiSecurityBannerText() {
         return readText("gui-security-banner-text");
@@ -179,28 +185,31 @@ public final class GlobalSettings extends TypedObject {
     /**
      * gui-setup.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> guiSetup() {
-        return readText("gui-setup");
+    public Optional<Boolean> guiSetup() {
+        return readFlag("gui-setup");
     }
 
     /**
      * host-addr-mode.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> hostAddrMode() {
-        return readText("host-addr-mode");
+    public Optional<HostAddrMode> hostAddrMode() {
+        return readWord("host-addr-mode", HostAddrMode.values());
     }
 
     /**
      * hostname.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> hostname() {
         return readText("hostname");
@@ -209,8 +218,9 @@ public final class GlobalSettings extends TypedObject {
     /**
      * hosts-allow-include.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> hostsAllowInclude() {
         return readText("hosts-allow-include");
@@ -219,18 +229,20 @@ public final class GlobalSettings extends TypedObject {
     /**
      * lcd-display.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> lcdDisplay() {
-        return readText("lcd-display");
+    public Optional<Boolean> lcdDisplay() {
+        return readFlag("lcd-display");
     }
 
     /**
      * led-locator.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> ledLocator() {
         return readText("led-locator");
@@ -239,28 +251,31 @@ public final class GlobalSettings extends TypedObject {
     /**
      * mgmt-dhcp. Default: <code>enabled</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> mgmtDhcp() {
-        return readText("mgmt-dhcp");
+    public Optional<MgmtDhcp> mgmtDhcp() {
+        return readWord("mgmt-dhcp", MgmtDhcp.values());
     }
 
     /**
      * net-reboot.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> netReboot() {
-        return readText("net-reboot");
+    public Optional<Boolean> netReboot() {
+        return readFlag("net-reboot");
     }
 
     /**
      * password-prompt.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> passwordPrompt() {
         return readText("password-prompt");
@@ -269,20 +284,163 @@ public final class GlobalSettings extends TypedObject {
     /**
      * quiet-boot.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> quietBoot() {
-        return readText("quiet-boot");
+    public Optional<Boolean> quietBoot() {
+        return readFlag("quiet-boot");
     }
 
     /**
      * username-prompt.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> usernamePrompt() {
         return readText("username-prompt");
+    }
+
+    /**
+     * gui-audit. Default: <code>disabled</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> guiAudit() {
+        return readFlag("gui-audit");
+    }
+
+    /**
+     * gui-expired-cert-alert. Default: <code>enabled</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> guiExpiredCertAlert() {
+        return readFlag("gui-expired-cert-alert");
+    }
+
+    /**
+     * ssh-max-session-limit. Default: <code>10</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong sshMaxSessionLimit() {
+        return readInteger("ssh-max-session-limit");
+    }
+
+    /**
+     * ssh-max-session-limit-per-user. Default: <code>-1</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public OptionalLong sshMaxSessionLimitPerUser() {
+        return readInteger("ssh-max-session-limit-per-user");
+    }
+
+    /**
+     * ssh-root-session-limit. Default: <code>disabled</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> sshRootSessionLimit() {
+        return readFlag("ssh-root-session-limit");
+    }
+
+    /**
+     * ssh-session-limit. Default: <code>disabled</code>.
+     *
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Boolean> sshSessionLimit() {
+        return readFlag("ssh-session-limit");
+    }
+
+    /** The words of <code>failsafe-action</code>. */
+    public enum FailsafeAction implements Word {
+        /** <code>go-offline</code>. */
+        GO_OFFLINE("go-offline"),
+        /** <code>reboot</code>. */
+        REBOOT("reboot"),
+        /** <code>restart-all</code>. */
+        RESTART_ALL("restart-all"),
+        /** <code>go-offline-restart-tm</code>. */
+        GO_OFFLINE_RESTART_TM("go-offline-restart-tm"),
+        /** <code>failover-restart-tm</code>. */
+        FAILOVER_RESTART_TM("failover-restart-tm"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        FailsafeAction(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>host-addr-mode</code>. */
+    public enum HostAddrMode implements Word {
+        /** <code>custom</code>. */
+        CUSTOM("custom"),
+        /** <code>management</code>. */
+        MANAGEMENT("management"),
+        /** <code>state-mirror</code>. */
+        STATE_MIRROR("state-mirror"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        HostAddrMode(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>mgmt-dhcp</code>. */
+    public enum MgmtDhcp implements Word {
+        /** <code>dhcpv4</code>. */
+        DHCPV4("dhcpv4"),
+        /** <code>dhcpv6</code>. */
+        DHCPV6("dhcpv6"),
+        /** <code>disabled</code>. */
+        DISABLED("disabled"),
+        /** <code>enabled</code>. */
+        ENABLED("enabled"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        MgmtDhcp(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

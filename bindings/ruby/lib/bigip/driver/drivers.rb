@@ -24,6 +24,46 @@ module BigIP
       value.to_native
     end
 
+    def self.adaptor(driver)
+      case driver
+      when RestDriver, TmshDriver, TmctlDriver, ArchiveDriver, ListDriver, CachedDriver then driver.to_native
+      when TmuiDriver
+        raise TypeError, "a TmuiDriver goes to the tmui: option of RestDriver or TmshDriver"
+      else
+        raise TypeError, "expected a configuration, statistics, archive or composed driver, not #{driver.class}"
+      end
+    end
+
+    def self.entries(drivers)
+      seen = {}
+      drivers.map do |authority, driver|
+        name = authority.to_s
+        if seen[name]
+          raise ErrorRecord.build({ "class" => "invalid", "code" => "bigip.adaptor.duplicate",
+                                    "message" => "#{name} has drivers twice" }, nil)
+        end
+
+        seen[name] = true
+        [name, yield(driver, name)]
+      end
+    end
+
+    def self.estate_reader(driver)
+      case driver
+      when RestDriver
+        raise ArgumentError, "an estate preview takes a primary REST driver without TMUI" if driver.tmui
+      when TmshDriver
+        if driver.tmui || driver.asm || driver.shell
+          raise ArgumentError, "an estate preview takes a primary tmsh driver without extra routes"
+        end
+      when ArchiveDriver
+        # The archive reader preserves the selected format and passphrase token.
+      else
+        raise TypeError, "expected one REST, tmsh or archive driver for an estate authority"
+      end
+      driver.to_native
+    end
+
     def self.make(kind, connection, tmui: nil, asm: nil, shell: nil, archive: nil)
       spec = [kind, connection.to_native, tmui, asm, shell, archive].freeze
       AdaptorNative.native_check(:driver, spec)
@@ -31,6 +71,73 @@ module BigIP
     end
   end
   private_constant :DriverSpec
+
+  # Composes drivers of one authority in the supplied order. Use +rule: :ordered+.
+  # A primary read tries the next driver after a failure that proves the request
+  # did not send. A later driver can supply fields missing from the first answer.
+  # The adaptor first checks whether one route can carry the full change.
+  # If it proposes ordered groups, review Preview#groups before calling
+  # Transaction#accept_ordered. A list retains its children. Register the list
+  # with Adaptor.open or wrap it with CachedDriver.
+  #
+  #   driver = BigIP::ListDriver.new([rest, tmsh], rule: :ordered)
+  #   adaptor = BigIP::Adaptor.open({ "east" => driver })
+  #
+  # {rdoc-image:../../docs/design/diagrams/driver-composition.svg:One authority has a driver tree and optional cache}[link:../docs/design/api/adaptor.html#driver-composition-diagram]
+  #
+  # {Driver routing contract}[link:../docs/design/layers.html#connections-and-drivers] ·
+  # {Compose drivers on a fixture}[link:../bindings/ruby/docs/adaptor.html#compose-drivers-and-choose-read-freshness]
+  class ListDriver
+    attr_reader :children, :rule
+
+    def initialize(children, rule:)
+      raise TypeError, "children must be an Array" unless children.is_a?(Array)
+      raise ArgumentError, "a driver list needs one or more children" if children.empty?
+      raise ArgumentError, "the driver list rule is :ordered" unless rule == :ordered
+
+      @children = children.dup.freeze
+      @rule = rule
+      @spec = [:list, rule, @children.map { |child| DriverSpec.adaptor(child) }.freeze].freeze
+      freeze
+    end
+
+    def to_native # :nodoc:
+      @spec
+    end
+  end
+
+  # Keeps configuration observations for a query that can use older evidence.
+  # Wrap a driver or a list. Device#load_kept applies the shorter of the
+  # cache age limit and the per-read limit. Device#load, qualification and
+  # checked recovery use fresh evidence.
+  #
+  #   driver = BigIP::CachedDriver.new(rest, max_age: 60)
+  #   device = BigIP::Adaptor.open({ "east" => driver }).device("east")
+  #   view = device.load_kept("ltm/pool", max_age: 10)
+  #
+  # {Runnable cache example}[link:../bindings/ruby/docs/adaptor.html#compose-drivers-and-choose-read-freshness]
+  class CachedDriver
+    attr_reader :driver, :max_age, :max_bytes
+
+    # +max_age:+ is in seconds. +max_bytes:+ limits approximate memory use.
+    def initialize(driver, max_age:, max_bytes: 64 * 1024 * 1024)
+      child = DriverSpec.adaptor(driver)
+      milliseconds = AdaptorNative.cache_age_ms(max_age)
+      unless max_bytes.is_a?(Integer) && (0..AdaptorNative::MAXIMUM_CACHE_VALUE).cover?(max_bytes)
+        raise ArgumentError, "max_bytes must be a non-negative integer that fits in 64 bits"
+      end
+
+      @driver = driver
+      @max_age = max_age
+      @max_bytes = max_bytes
+      @spec = [:cached, child, milliseconds, max_bytes].freeze
+      freeze
+    end
+
+    def to_native # :nodoc:
+      @spec
+    end
+  end
 
   # The iControl REST driver over a connection, for reads and writes. +tmui:+ is the TmuiDriver of
   # the same device, for the items that only the Configuration utility writes.
@@ -41,9 +148,14 @@ module BigIP
   #   providers = BigIP::Providers.in_memory(credentials: ->(_authority, _account) { ENV.fetch("BIGIP_PASSWORD") })
   #   response = driver.route("/mgmt/tm/sys/version", providers: providers).get
   #
-  # Each such method takes the Providers whose credentials function gives the password of the
-  # account, and +timeout:+, the limit of the wait in seconds. It raises BindingError if a request
-  # fails or the device changes during the read. After the limit it raises WaitTimeoutError.
+  # A route read returns the HTTP status, headers and body in RestResponse.
+  # This is evidence for one invocation. A checked change and its run use Adaptor and Transaction.
+  #
+  # Use +providers:+ for a credential callback and +timeout:+ for the wait in
+  # seconds. Protocol failures can raise BindingError. A wait limit can raise WaitTimeoutError.
+  #
+  # {Read a canned REST reply}[link:../bindings/ruby/docs/drivers.html#read-a-canned-rest-reply] ·
+  # {Check and recover a change}[link:../bindings/ruby/docs/checked-execution.html#read-the-preview-before-admission]
   class RestDriver
     attr_reader :connection, :tmui
 
@@ -58,6 +170,26 @@ module BigIP
     # Do not escape them. The route sends nothing until a read.
     def route(template, *parameters, providers: nil, timeout: nil)
       RestRoute.new(self, template, parameters, providers, timeout)
+    end
+
+    # Reads selected fields and object generations from one running partition.
+    # An empty field selection reads identity and generation. An over-budget collection raises BindingError.
+    def inventory(authority:, kind:, partition:, fields: [], page_size: 100, max_rows: 1000,
+                  providers: nil, timeout: nil)
+      unless page_size.is_a?(Integer) && (1..500).cover?(page_size)
+        raise ArgumentError, "page_size must be an integer from 1 through 500"
+      end
+      unless max_rows.is_a?(Integer) && max_rows.positive?
+        raise ArgumentError, "max_rows must be a positive integer"
+      end
+      unless fields.is_a?(Array) && fields.all? { |field| field.is_a?(String) }
+        raise TypeError, "fields must be an array of catalogue field names"
+      end
+
+      RestInventory.new(raw("rest_inventory", {
+        authority: authority, kind: kind, partition: partition,
+        fields: fields, page_size: page_size, max_rows: max_rows
+      }, providers, timeout))
     end
 
     # Reads the timing counters of an iRule into a TimingSample.
@@ -173,7 +305,7 @@ module BigIP
   # The archive driver over a connection, such as Connection.file(path): UCS, SCF or QKView. It is
   # read-only. +format:+ is :scf, :ucs or :qkview, and without one the driver infers the format.
   # +passphrase:+ is the SecretToken of an encrypted UCS. The resolver of the Providers gives its
-  # value for each read that needs it.
+  # value when the first read opens the file.
   class ArchiveDriver
     attr_reader :connection, :format, :passphrase
 

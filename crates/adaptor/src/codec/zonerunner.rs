@@ -931,6 +931,7 @@ fn unit(key: &ObjectRef, route: &str, ops: Vec<Operation>, digest: String) -> Un
     Unit {
         key: key.clone(),
         route: route.into(),
+        driver: None,
         guarantee: Guarantee::AtomicFenced,
         baseline: None,
         baseline_digest: digest,
@@ -1195,7 +1196,7 @@ fn not_sent(cause: Problem) -> Outcome {
 fn in_doubt(receipt: Receipt, cause: Problem) -> Outcome {
     Outcome::InDoubt {
         receipt: Some(receipt),
-        next_check: std::time::SystemTime::now() + std::time::Duration::from_secs(5),
+        next_check: bigip_call::clock::wall_time() + std::time::Duration::from_secs(5),
         cause,
     }
 }
@@ -1655,7 +1656,7 @@ impl ZoneRunner<'_> {
             Err(cause) => {
                 return Outcome::InDoubt {
                     receipt: None,
-                    next_check: std::time::SystemTime::now() + std::time::Duration::from_secs(5),
+                    next_check: bigip_call::clock::wall_time() + std::time::Duration::from_secs(5),
                     cause,
                 };
             }
@@ -1684,7 +1685,7 @@ impl ZoneRunner<'_> {
             Outcome::Committed { readback, .. } if reply.contains("__bigip_pending__") => {
                 Outcome::InDoubt {
                     receipt: None,
-                    next_check: std::time::SystemTime::now() + std::time::Duration::from_secs(5),
+                    next_check: bigip_call::clock::wall_time() + std::time::Duration::from_secs(5),
                     cause: problem(
                         Class::Unavailable,
                         "bigip.zonerunner.pending",

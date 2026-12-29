@@ -26,7 +26,8 @@ enum {
     OP_OPEN = 1, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE,
     OP_STATUS, OP_OUTCOME, OP_STOP, OP_REVERT, OP_RUN, OP_RECOVER, OP_PREPARED_COMMIT, OP_PREPARED_STOP,
     OP_ADOPT, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_FIND_RUN, OP_RUN_FOR_REQUEST,
-    OP_WORKLOAD_STATUS, OP_READINESS, OP_LICENSE, OP_FIRST_CONTACT, OP_NETWORK, OP_SOFTWARE
+    OP_WORKLOAD_STATUS, OP_READINESS, OP_LICENSE, OP_FIRST_CONTACT, OP_NETWORK, OP_SOFTWARE,
+    OP_DO_EXTENSION, OP_DO_PREVIEW, OP_DO_CHANGES, OP_DO_TASK, OP_CLAIMS, OP_RELINQUISH, OP_REVIEW, OP_CLOSE
 };
 
 /*
@@ -56,11 +57,17 @@ typedef struct {
     char *request;
     /* OP_LOAD */
     bigip_load_options load;
+    uint64_t max_age_ms;
+    const char *kind;
     bigip_key **keys;
     size_t key_count;
-    /* OP_RUN has a run ID, and OP_RUN_FOR_REQUEST has a request ID. */
+    /* OP_RUN has a run ID, OP_RUN_FOR_REQUEST has a request ID, and OP_DO_TASK has a task ID. */
     const char *id;
-    /* OP_WORKLOAD_STATUS */
+    /* OP_CLOSE */
+    const char *digest;
+    const char *actor;
+    const char *reason;
+    /* OP_WORKLOAD_STATUS. OP_DO_PREVIEW and OP_DO_CHANGES have only a document. */
     const char *document;
     const char *placement;
     /* OP_FIRST_CONTACT and OP_NETWORK */
@@ -88,7 +95,9 @@ typedef struct {
 static bool gives_text(int op) {
     switch (op) {
     case OP_STATISTICS: case OP_INVOKE: case OP_INVOKE_DRIVERS: case OP_WORKLOAD_STATUS:
-    case OP_READINESS: case OP_LICENSE: case OP_FIRST_CONTACT: case OP_NETWORK: case OP_SOFTWARE: return true;
+    case OP_READINESS: case OP_LICENSE: case OP_FIRST_CONTACT: case OP_NETWORK: case OP_SOFTWARE:
+    case OP_DO_EXTENSION: case OP_DO_PREVIEW: case OP_DO_CHANGES: case OP_DO_TASK:
+    case OP_REVIEW: return true;
     default: return false;
     }
 }
@@ -141,7 +150,8 @@ static void execute(job *self) {
         break;
     }
     case OP_LOAD:
-        self->result = bigip_device_load(subject, &self->load, (bigip_view **)&self->out, error);
+        self->result = bigip_device_load_kept(subject, &self->load, self->max_age_ms,
+                                              (bigip_view **)&self->out, error);
         break;
     case OP_STATISTICS:
         self->result = bigip_device_statistics_tagged(subject, self->view->ptr, self->statistics_kind, call,
@@ -165,6 +175,18 @@ static void execute(job *self) {
         break;
     case OP_SOFTWARE:
         self->result = bigip_device_software_inventory(subject, call, (char **)&self->out, error);
+        break;
+    case OP_DO_EXTENSION:
+        self->result = bigip_device_onboarding_extension(subject, call, (char **)&self->out, error);
+        break;
+    case OP_DO_PREVIEW:
+        self->result = bigip_device_onboarding_preview(subject, self->document, call, (char **)&self->out, error);
+        break;
+    case OP_DO_CHANGES:
+        self->result = bigip_device_onboarding_changes(subject, self->document, call, (char **)&self->out, error);
+        break;
+    case OP_DO_TASK:
+        self->result = bigip_device_onboarding_task(subject, self->id, call, (char **)&self->out, error);
         break;
     case OP_TX_LOAD:
         self->result = bigip_transaction_load(subject, call, error);
@@ -196,6 +218,13 @@ static void execute(job *self) {
     case OP_STOP:
         self->result = bigip_run_stop(subject, call, (bigip_run_status **)&self->out, error);
         break;
+    case OP_REVIEW:
+        self->result = bigip_run_review(subject, call, (char **)&self->out, error);
+        break;
+    case OP_CLOSE:
+        self->result = bigip_run_close(subject, self->digest, self->actor, self->reason, call,
+                                       (bigip_run_status **)&self->out, error);
+        break;
     case OP_REVERT:
         self->result = bigip_outcome_revert(subject, call, (bigip_outcome **)&self->out, error);
         break;
@@ -216,6 +245,14 @@ static void execute(job *self) {
         self->adoption.expected = self->view != NULL ? self->view->ptr : NULL;
         self->result = bigip_device_adopt(subject, (const bigip_key *const *)self->keys, self->key_count,
                                           &self->adoption, (bigip_claims **)&self->out, error);
+        break;
+    case OP_CLAIMS:
+        self->result = bigip_device_claims(subject, (const bigip_key *const *)self->keys, self->key_count,
+                                           (bigip_claims **)&self->out, error);
+        break;
+    case OP_RELINQUISH:
+        self->result = bigip_device_relinquish(subject, (const bigip_key *const *)self->keys, self->key_count,
+                                               &self->adoption, (bigip_claims **)&self->out, error);
         break;
     default:
         break;
@@ -276,6 +313,8 @@ static napi_value job_value(napi_env env, job *self) {
         break;
     }
     case OP_ADOPT:
+    case OP_CLAIMS:
+    case OP_RELINQUISH:
         value = claims_value(env, out);
         bigip_claims_free(out);
         break;
@@ -297,6 +336,7 @@ static napi_value job_value(napi_env env, job *self) {
     case OP_PREPARED_COMMIT: value = outcome_value(env, out); break;
     case OP_STATUS:
     case OP_STOP:
+    case OP_CLOSE:
     case OP_PREPARED_STOP:
         value = status_value(env, out);
         bigip_run_status_free(out);
@@ -537,6 +577,15 @@ static napi_value call_new(napi_env env, napi_callback_info info) {
     pthread_mutex_init(&self->lock, NULL);
     self->refs = 1;
     return wrap(env, H_CALL, self);
+}
+
+/* callId(call): the number of the call, which slotFail() also gives. */
+static napi_value call_id(napi_env env, napi_callback_info info) {
+    ARGS(1)
+    napi_value id;
+    handle *held = handle_of(env, args[0], H_CALL);
+    if (held == NULL || napi_create_double(env, (double)bigip_call_id(call_of(held->ptr)), &id) != napi_ok) return NULL;
+    return id;
 }
 
 /* callCancel(call): ends each wait that uses the call, now and later. */

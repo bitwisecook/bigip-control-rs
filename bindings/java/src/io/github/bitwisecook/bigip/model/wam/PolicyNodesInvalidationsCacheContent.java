@@ -8,9 +8,11 @@ package io.github.bitwisecook.bigip.model.wam;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
+import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.model.Word;
 
-import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -19,7 +21,8 @@ import java.util.OptionalLong;
  *
  * <p>Kind <code>wam/policy/nodes/invalidations/cache-content</code>. Access: read.
  */
-public final class PolicyNodesInvalidationsCacheContent extends TypedObject {
+public final class PolicyNodesInvalidationsCacheContent extends TypedObject
+        implements Named<PolicyNodesInvalidationsCacheContent> {
     /** The kind. */
     public static final String KIND = "wam/policy/nodes/invalidations/cache-content";
 
@@ -27,40 +30,46 @@ public final class PolicyNodesInvalidationsCacheContent extends TypedObject {
     public static final Access ACCESS = Access.READ;
 
     /**
-     * Reads an observation of an object of this kind.
+     * Reads an observation of an object of this kind. {@link View#get} and {@link View#all} do it.
      *
-     * @param observation observation from a view
+     * @param view view of the observation
+     * @param observation observation from the view
      * @throws IllegalArgumentException if the observation has another kind
      */
-    public PolicyNodesInvalidationsCacheContent(Observation observation) {
-        super(KIND, ACCESS, observation);
-    }
-
-    /**
-     * Returns each object of this kind in a view.
-     *
-     * @param view view
-     * @return each object by its full name, in key order
-     */
-    public static Map<String, PolicyNodesInvalidationsCacheContent> allIn(View view) {
-        return all(view, KIND, PolicyNodesInvalidationsCacheContent::new);
+    public PolicyNodesInvalidationsCacheContent(View view, Observation observation) {
+        super(KIND, ACCESS, view, observation);
     }
 
     /**
      * app-service.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the object at the end of the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> appService() {
-        return readText("app-service");
+    public Optional<io.github.bitwisecook.bigip.model.sys.ApplicationService> appService() {
+        return appServiceLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #appService}, with the name of its target. It does not follow the link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.sys.ApplicationService>>
+            appServiceLink() {
+        return readLink(
+                "app-service", io.github.bitwisecook.bigip.model.sys.ApplicationService.class);
     }
 
     /**
      * arg-alias.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> argAlias() {
         return readText("arg-alias");
@@ -69,18 +78,20 @@ public final class PolicyNodesInvalidationsCacheContent extends TypedObject {
     /**
      * arg-direction. Default: <code>left-to-right</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> argDirection() {
-        return readText("arg-direction");
+    public Optional<ArgDirection> argDirection() {
+        return readWord("arg-direction", ArgDirection.values());
     }
 
     /**
      * arg-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> argName() {
         return readText("arg-name");
@@ -89,8 +100,9 @@ public final class PolicyNodesInvalidationsCacheContent extends TypedObject {
     /**
      * arg-ordinal. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong argOrdinal() {
         return readInteger("arg-ordinal");
@@ -99,8 +111,9 @@ public final class PolicyNodesInvalidationsCacheContent extends TypedObject {
     /**
      * description.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> description() {
         return readText("description");
@@ -109,8 +122,9 @@ public final class PolicyNodesInvalidationsCacheContent extends TypedObject {
     /**
      * request-data-alias.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> requestDataAlias() {
         return readText("request-data-alias");
@@ -119,18 +133,20 @@ public final class PolicyNodesInvalidationsCacheContent extends TypedObject {
     /**
      * request-data-direction. Default: <code>left-to-right</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> requestDataDirection() {
-        return readText("request-data-direction");
+    public Optional<RequestDataDirection> requestDataDirection() {
+        return readWord("request-data-direction", RequestDataDirection.values());
     }
 
     /**
      * request-data-name.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> requestDataName() {
         return readText("request-data-name");
@@ -139,8 +155,9 @@ public final class PolicyNodesInvalidationsCacheContent extends TypedObject {
     /**
      * request-data-ordinal. Default: <code>0</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public OptionalLong requestDataOrdinal() {
         return readInteger("request-data-ordinal");
@@ -149,8 +166,9 @@ public final class PolicyNodesInvalidationsCacheContent extends TypedObject {
     /**
      * request-data-type. Default: <code>undefined</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
     public Optional<String> requestDataType() {
         return readText("request-data-type");
@@ -159,10 +177,53 @@ public final class PolicyNodesInvalidationsCacheContent extends TypedObject {
     /**
      * value-case-sensitive. Default: <code>no</code>.
      *
-     * @return the value, or empty when it is not set or is null
-     * @throws io.github.bitwisecook.bigip.errors.NotLoadedException if the load did not read it
+     * @return the value, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
      */
-    public Optional<String> valueCaseSensitive() {
-        return readText("value-case-sensitive");
+    public Optional<Boolean> valueCaseSensitive() {
+        return readFlag("value-case-sensitive");
+    }
+
+    /** The words of <code>arg-direction</code>. */
+    public enum ArgDirection implements Word {
+        /** <code>left-to-right</code>. */
+        LEFT_TO_RIGHT("left-to-right"),
+        /** <code>right-to-left</code>. */
+        RIGHT_TO_LEFT("right-to-left"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        ArgDirection(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
+    }
+
+    /** The words of <code>request-data-direction</code>. */
+    public enum RequestDataDirection implements Word {
+        /** <code>left-to-right</code>. */
+        LEFT_TO_RIGHT("left-to-right"),
+        /** <code>right-to-left</code>. */
+        RIGHT_TO_LEFT("right-to-left"),
+        /** A word that this version does not know. The observation of the object has its text. */
+        UNRECOGNISED("");
+
+        private final String text;
+
+        RequestDataDirection(String text) {
+            this.text = text;
+        }
+
+        @Override
+        public String text() {
+            return text;
+        }
     }
 }

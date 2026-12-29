@@ -10,12 +10,13 @@
 
 use std::borrow::Cow;
 use std::collections::BTreeMap;
+use std::time::SystemTime;
 
 use bigip_call::Error;
 use bigip_object::Value;
 
-use super::runtime::{edit_kind, link, links, read_kind};
-use super::{Address, Endpoint, PartsEdit};
+use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
+use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
 
 read_kind! {
     /// analytics.
@@ -35,7 +36,7 @@ impl<'v> AfmSweeperReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -43,7 +44,7 @@ impl<'v> AfmSweeperReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -51,7 +52,7 @@ impl<'v> AfmSweeperReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -59,7 +60,7 @@ impl<'v> AfmSweeperReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -67,7 +68,7 @@ impl<'v> AfmSweeperReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -75,15 +76,15 @@ impl<'v> AfmSweeperReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -91,15 +92,15 @@ impl<'v> AfmSweeperReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<AfmSweeperReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -107,15 +108,15 @@ impl<'v> AfmSweeperReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<AfmSweeperReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -123,7 +124,7 @@ impl<'v> AfmSweeperReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -131,17 +132,57 @@ impl<'v> AfmSweeperReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<AfmSweeperReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/afm-sweeper/report`.
+    AfmSweeperReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/afm-sweeper/report`.
+    AfmSweeperReportMeasures {
+        AvgConnectionsAge = "avg-connections-age",
+        EvictedConnections = "evicted-connections",
+        TotalBytesIn = "total-bytes-in",
+        TotalBytesOut = "total-bytes-out",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/afm-sweeper/report`.
+    AfmSweeperReportViewBy {
+        ContextType = "context-type",
+        EvictionReason = "eviction-reason",
+        ClientIp = "client-ip",
+        PolicyName = "policy-name",
+        ContextName = "context-name",
     }
 }
 
@@ -156,55 +197,65 @@ impl<'v> AfmSweeperScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<AfmSweeperScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -212,47 +263,198 @@ impl<'v> AfmSweeperScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("predefined-report-name")
+    }
+
+    /// smtp-config.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/afm-sweeper/scheduled-report`.
+    AfmSweeperScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/apm-api-protection/scheduled-report.
+    ///
+    /// Kind `analytics/apm-api-protection/scheduled-report`. Access: read.
+    ApmApiProtectionScheduledReport, "analytics/apm-api-protection/scheduled-report", Read
+}
+
+impl<'v> ApmApiProtectionScheduledReport<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+
+    /// email-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
+    }
+
+    /// first-time.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("first-time")
+    }
+
+    /// frequency.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("frequency")
+    }
+
+    /// include-total. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("include-total")
+    }
+
+    /// predefined-report-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
     pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
@@ -260,17 +462,10 @@ impl<'v> AfmSweeperScheduledReport<'v> {
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
     }
-}
-
-read_kind! {
-    /// analytics/apm-api-protection/scheduled-report.
-    ///
-    /// Kind `analytics/apm-api-protection/scheduled-report`. Access: refer.
-    ApmApiProtectionScheduledReport, "analytics/apm-api-protection/scheduled-report", Refer
 }
 
 read_kind! {
@@ -284,7 +479,7 @@ impl<'v> ApplicationSecurityAnomaliesReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -292,7 +487,7 @@ impl<'v> ApplicationSecurityAnomaliesReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -300,7 +495,7 @@ impl<'v> ApplicationSecurityAnomaliesReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -308,7 +503,7 @@ impl<'v> ApplicationSecurityAnomaliesReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -316,7 +511,7 @@ impl<'v> ApplicationSecurityAnomaliesReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -324,15 +519,15 @@ impl<'v> ApplicationSecurityAnomaliesReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -340,15 +535,15 @@ impl<'v> ApplicationSecurityAnomaliesReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<ApplicationSecurityAnomaliesReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -356,15 +551,17 @@ impl<'v> ApplicationSecurityAnomaliesReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(
+        &self,
+    ) -> Result<Option<Vec<ApplicationSecurityAnomaliesReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -372,7 +569,7 @@ impl<'v> ApplicationSecurityAnomaliesReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -380,17 +577,55 @@ impl<'v> ApplicationSecurityAnomaliesReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<ApplicationSecurityAnomaliesReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/application-security-anomalies/report`.
+    ApplicationSecurityAnomaliesReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/application-security-anomalies/report`.
+    ApplicationSecurityAnomaliesReportMeasures {
+        RejectedRequests = "rejected-requests",
+        TotalAttacks = "total-attacks",
+        TotalViolations = "total-violations",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/application-security-anomalies/report`.
+    ApplicationSecurityAnomaliesReportViewBy {
+        AnomalyType = "anomaly-type",
+        Application = "application",
+        Policy = "policy",
+        Virtual = "virtual",
     }
 }
 
@@ -405,55 +640,67 @@ impl<'v> ApplicationSecurityAnomaliesScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(
+        &self,
+    ) -> Result<Option<ApplicationSecurityAnomaliesScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -461,57 +708,115 @@ impl<'v> ApplicationSecurityAnomaliesScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/application-security-anomalies/scheduled-report`.
+    ApplicationSecurityAnomaliesScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -526,7 +831,7 @@ impl<'v> ApplicationSecurityIncidentsReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -534,7 +839,7 @@ impl<'v> ApplicationSecurityIncidentsReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -542,7 +847,7 @@ impl<'v> ApplicationSecurityIncidentsReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -550,7 +855,7 @@ impl<'v> ApplicationSecurityIncidentsReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -558,7 +863,7 @@ impl<'v> ApplicationSecurityIncidentsReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -566,15 +871,15 @@ impl<'v> ApplicationSecurityIncidentsReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -582,15 +887,15 @@ impl<'v> ApplicationSecurityIncidentsReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<ApplicationSecurityIncidentsReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -598,15 +903,17 @@ impl<'v> ApplicationSecurityIncidentsReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(
+        &self,
+    ) -> Result<Option<Vec<ApplicationSecurityIncidentsReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -614,7 +921,7 @@ impl<'v> ApplicationSecurityIncidentsReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -622,17 +929,55 @@ impl<'v> ApplicationSecurityIncidentsReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<ApplicationSecurityIncidentsReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/application-security-incidents/report`.
+    ApplicationSecurityIncidentsReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/application-security-incidents/report`.
+    ApplicationSecurityIncidentsReportMeasures {
+        RejectedRequests = "rejected-requests",
+        TotalAttacks = "total-attacks",
+        TotalViolations = "total-violations",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/application-security-incidents/report`.
+    ApplicationSecurityIncidentsReportViewBy {
+        AnomalyType = "anomaly-type",
+        Application = "application",
+        Policy = "policy",
+        Virtual = "virtual",
     }
 }
 
@@ -647,7 +992,7 @@ impl<'v> ApplicationSecurityNetworkReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -655,7 +1000,7 @@ impl<'v> ApplicationSecurityNetworkReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -663,7 +1008,7 @@ impl<'v> ApplicationSecurityNetworkReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -671,7 +1016,7 @@ impl<'v> ApplicationSecurityNetworkReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -679,7 +1024,7 @@ impl<'v> ApplicationSecurityNetworkReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -687,15 +1032,15 @@ impl<'v> ApplicationSecurityNetworkReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -703,15 +1048,15 @@ impl<'v> ApplicationSecurityNetworkReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<ApplicationSecurityNetworkReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -719,15 +1064,15 @@ impl<'v> ApplicationSecurityNetworkReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<ApplicationSecurityNetworkReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -735,7 +1080,7 @@ impl<'v> ApplicationSecurityNetworkReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -743,17 +1088,55 @@ impl<'v> ApplicationSecurityNetworkReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<ApplicationSecurityNetworkReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/application-security-network/report`.
+    ApplicationSecurityNetworkReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/application-security-network/report`.
+    ApplicationSecurityNetworkReportMeasures {
+        Events = "events",
+        Throughput = "throughput",
+        Tps = "tps",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/application-security-network/report`.
+    ApplicationSecurityNetworkReportViewBy {
+        Application = "application",
+        Virtual = "virtual",
+        RequestType = "request-type",
+        Policy = "policy",
     }
 }
 
@@ -768,55 +1151,67 @@ impl<'v> ApplicationSecurityNetworkScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(
+        &self,
+    ) -> Result<Option<ApplicationSecurityNetworkScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -824,57 +1219,115 @@ impl<'v> ApplicationSecurityNetworkScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/application-security-network/scheduled-report`.
+    ApplicationSecurityNetworkScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -889,7 +1342,7 @@ impl<'v> ApplicationSecurityReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -897,7 +1350,7 @@ impl<'v> ApplicationSecurityReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -905,7 +1358,7 @@ impl<'v> ApplicationSecurityReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -913,7 +1366,7 @@ impl<'v> ApplicationSecurityReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -921,7 +1374,7 @@ impl<'v> ApplicationSecurityReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -929,15 +1382,15 @@ impl<'v> ApplicationSecurityReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -945,15 +1398,15 @@ impl<'v> ApplicationSecurityReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<ApplicationSecurityReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -961,15 +1414,15 @@ impl<'v> ApplicationSecurityReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<ApplicationSecurityReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -977,7 +1430,7 @@ impl<'v> ApplicationSecurityReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -985,17 +1438,68 @@ impl<'v> ApplicationSecurityReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<ApplicationSecurityReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/application-security/report`.
+    ApplicationSecurityReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/application-security/report`.
+    ApplicationSecurityReportMeasures {
+        Requests = "requests",
+        Occurrences = "occurrences",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/application-security/report`.
+    ApplicationSecurityReportViewBy {
+        Application = "application",
+        Virtual = "virtual",
+        RequestType = "request-type",
+        Severity = "severity",
+        Rating = "rating",
+        AttackType = "attack-type",
+        IpAddressIntelligence = "ip-address-intelligence",
+        Ip = "ip",
+        Violation = "violation",
+        Country = "country",
+        Method = "method",
+        Protocol = "protocol",
+        SessionId = "session-id",
+        Url = "url",
+        Virus = "virus",
+        Username = "username",
+        Policy = "policy",
+        ResponseCode = "response-code",
     }
 }
 
@@ -1010,55 +1514,65 @@ impl<'v> ApplicationSecurityScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<ApplicationSecurityScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -1066,57 +1580,115 @@ impl<'v> ApplicationSecurityScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/application-security/scheduled-report`.
+    ApplicationSecurityScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -1131,7 +1703,7 @@ impl<'v> AsmBypassReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -1139,7 +1711,7 @@ impl<'v> AsmBypassReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -1147,7 +1719,7 @@ impl<'v> AsmBypassReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -1155,7 +1727,7 @@ impl<'v> AsmBypassReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -1163,7 +1735,7 @@ impl<'v> AsmBypassReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -1171,15 +1743,15 @@ impl<'v> AsmBypassReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -1187,15 +1759,15 @@ impl<'v> AsmBypassReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<AsmBypassReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -1203,15 +1775,15 @@ impl<'v> AsmBypassReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<AsmBypassReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -1219,7 +1791,7 @@ impl<'v> AsmBypassReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -1227,17 +1799,53 @@ impl<'v> AsmBypassReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<AsmBypassReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/asm-bypass/report`.
+    AsmBypassReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/asm-bypass/report`.
+    AsmBypassReportMeasures {
+        BacklogMessages = "backlog-messages",
+        HttpRequests = "http-requests",
+        TransactionsBypass = "transactions-bypass",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/asm-bypass/report`.
+    AsmBypassReportViewBy {
+        Slot = "slot",
+        Memory = "memory",
     }
 }
 
@@ -1252,55 +1860,65 @@ impl<'v> AsmBypassScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<AsmBypassScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -1308,57 +1926,115 @@ impl<'v> AsmBypassScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/asm-bypass/scheduled-report`.
+    AsmBypassScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -1373,7 +2049,7 @@ impl<'v> AsmCpuReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -1381,7 +2057,7 @@ impl<'v> AsmCpuReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -1389,7 +2065,7 @@ impl<'v> AsmCpuReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -1397,7 +2073,7 @@ impl<'v> AsmCpuReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -1405,7 +2081,7 @@ impl<'v> AsmCpuReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -1413,15 +2089,15 @@ impl<'v> AsmCpuReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -1429,15 +2105,15 @@ impl<'v> AsmCpuReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<AsmCpuReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -1445,15 +2121,15 @@ impl<'v> AsmCpuReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<AsmCpuReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -1461,7 +2137,7 @@ impl<'v> AsmCpuReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -1469,17 +2145,52 @@ impl<'v> AsmCpuReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<AsmCpuReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/asm-cpu/report`.
+    AsmCpuReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/asm-cpu/report`.
+    AsmCpuReportMeasures {
+        BdCpuUtilization = "bd-cpu-utilization",
+        TmmCpuUtilization = "tmm-cpu-utilization",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/asm-cpu/report`.
+    AsmCpuReportViewBy {
+        Virtual = "virtual",
+        Slot = "slot",
     }
 }
 
@@ -1494,55 +2205,65 @@ impl<'v> AsmCpuScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<AsmCpuScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -1550,57 +2271,115 @@ impl<'v> AsmCpuScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/asm-cpu/scheduled-report`.
+    AsmCpuScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -1615,7 +2394,7 @@ impl<'v> AsmEnforcedEntitiesReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -1623,7 +2402,7 @@ impl<'v> AsmEnforcedEntitiesReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -1631,7 +2410,7 @@ impl<'v> AsmEnforcedEntitiesReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -1639,7 +2418,7 @@ impl<'v> AsmEnforcedEntitiesReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -1647,7 +2426,7 @@ impl<'v> AsmEnforcedEntitiesReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -1655,15 +2434,15 @@ impl<'v> AsmEnforcedEntitiesReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -1671,15 +2450,15 @@ impl<'v> AsmEnforcedEntitiesReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<AsmEnforcedEntitiesReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -1687,15 +2466,15 @@ impl<'v> AsmEnforcedEntitiesReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<AsmEnforcedEntitiesReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -1703,7 +2482,7 @@ impl<'v> AsmEnforcedEntitiesReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -1711,17 +2490,44 @@ impl<'v> AsmEnforcedEntitiesReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/asm-enforced-entities/report`.
+    AsmEnforcedEntitiesReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/asm-enforced-entities/report`.
+    AsmEnforcedEntitiesReportMeasures {
+        EnforcedEntitiesCount = "enforced-entities-count",
+        NotEnforcedEntitiesCount = "not-enforced-entities-count",
     }
 }
 
@@ -1736,7 +2542,7 @@ impl<'v> AsmLearningSuggestionsReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -1744,7 +2550,7 @@ impl<'v> AsmLearningSuggestionsReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -1752,7 +2558,7 @@ impl<'v> AsmLearningSuggestionsReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -1760,7 +2566,7 @@ impl<'v> AsmLearningSuggestionsReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -1768,7 +2574,7 @@ impl<'v> AsmLearningSuggestionsReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -1776,15 +2582,15 @@ impl<'v> AsmLearningSuggestionsReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -1792,15 +2598,15 @@ impl<'v> AsmLearningSuggestionsReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<AsmLearningSuggestionsReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -1808,15 +2614,15 @@ impl<'v> AsmLearningSuggestionsReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<AsmLearningSuggestionsReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -1824,7 +2630,7 @@ impl<'v> AsmLearningSuggestionsReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -1832,17 +2638,46 @@ impl<'v> AsmLearningSuggestionsReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/asm-learning-suggestions/report`.
+    AsmLearningSuggestionsReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/asm-learning-suggestions/report`.
+    AsmLearningSuggestionsReportMeasures {
+        AcceptedSuggestionsCount = "accepted-suggestions-count",
+        IgnoredSuggestionsCount = "ignored-suggestions-count",
+        PendingHighScoreSuggestionsCount = "pending-high-score-suggestions-count",
+        PendingLowScoreSuggestionsCount = "pending-low-score-suggestions-count",
     }
 }
 
@@ -1857,7 +2692,7 @@ impl<'v> AsmMemoryReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -1865,7 +2700,7 @@ impl<'v> AsmMemoryReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -1873,7 +2708,7 @@ impl<'v> AsmMemoryReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -1881,7 +2716,7 @@ impl<'v> AsmMemoryReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -1889,7 +2724,7 @@ impl<'v> AsmMemoryReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -1897,15 +2732,15 @@ impl<'v> AsmMemoryReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -1913,15 +2748,15 @@ impl<'v> AsmMemoryReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<AsmMemoryReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -1929,15 +2764,15 @@ impl<'v> AsmMemoryReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<AsmMemoryReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -1945,7 +2780,7 @@ impl<'v> AsmMemoryReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -1953,17 +2788,46 @@ impl<'v> AsmMemoryReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/asm-memory/report`.
+    AsmMemoryReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/asm-memory/report`.
+    AsmMemoryReportMeasures {
+        BdMemoryUtilization = "bd-memory-utilization",
+        TmmMemoryUtil = "tmm-memory-util",
+        BdSwapSize = "bd-swap-size",
+        TotalSwapSize = "total-swap-size",
     }
 }
 
@@ -1978,55 +2842,65 @@ impl<'v> AsmMemoryScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<AsmMemoryScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -2034,57 +2908,115 @@ impl<'v> AsmMemoryScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/asm-memory/scheduled-report`.
+    AsmMemoryScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -2099,7 +3031,7 @@ impl<'v> AsmPolicyChangesReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -2107,7 +3039,7 @@ impl<'v> AsmPolicyChangesReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -2115,7 +3047,7 @@ impl<'v> AsmPolicyChangesReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -2123,7 +3055,7 @@ impl<'v> AsmPolicyChangesReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -2131,7 +3063,7 @@ impl<'v> AsmPolicyChangesReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -2139,15 +3071,15 @@ impl<'v> AsmPolicyChangesReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -2155,15 +3087,15 @@ impl<'v> AsmPolicyChangesReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<AsmPolicyChangesReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -2171,15 +3103,15 @@ impl<'v> AsmPolicyChangesReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<AsmPolicyChangesReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -2187,7 +3119,7 @@ impl<'v> AsmPolicyChangesReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -2195,7 +3127,518 @@ impl<'v> AsmPolicyChangesReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config-override")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<AsmPolicyChangesReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/asm-policy-changes/report`.
+    AsmPolicyChangesReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/asm-policy-changes/report`.
+    AsmPolicyChangesReportMeasures {
+        PolicyChangesCount = "policy-changes-count",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/asm-policy-changes/report`.
+    AsmPolicyChangesReportViewBy {
+        Policy = "policy",
+        User = "user",
+    }
+}
+
+read_kind! {
+    /// analytics/asm-violation/report.
+    ///
+    /// Kind `analytics/asm-violation/report`. Access: read.
+    AsmViolationReport, "analytics/asm-violation/report", Read
+}
+
+impl<'v> AsmViolationReport<'v> {
+    /// device.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+
+    /// device-list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-list")
+    }
+
+    /// displayed-measure.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("displayed-measure")
+    }
+
+    /// email-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// format.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<AsmViolationReportFormat>, Error> {
+        self.0.word("format")
+    }
+
+    /// limit. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<AsmViolationReportMeasures>>, Error> {
+        self.0.words("measures")
+    }
+
+    /// range.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("range")
+    }
+
+    /// smtp-config-override.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config-override")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<AsmViolationReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/asm-violation/report`.
+    AsmViolationReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/asm-violation/report`.
+    AsmViolationReportMeasures {
+        Occurrences = "occurrences",
+        Requests = "requests",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/asm-violation/report`.
+    AsmViolationReportViewBy {
+        Application = "application",
+        AttackType = "attack-type",
+        Microservice = "microservice",
+        Policy = "policy",
+        Protocol = "protocol",
+        RequestType = "request-type",
+        Severity = "severity",
+        Violation = "violation",
+        ViolationRating = "violation-rating",
+        Virtual = "virtual",
+        Virus = "virus",
+    }
+}
+
+read_kind! {
+    /// analytics/asm-violation/scheduled-report.
+    ///
+    /// Kind `analytics/asm-violation/scheduled-report`. Access: read.
+    AsmViolationScheduledReport, "analytics/asm-violation/scheduled-report", Read
+}
+
+impl<'v> AsmViolationScheduledReport<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+
+    /// first-time. Unit: seconds since 1970.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
+    }
+
+    /// frequency.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<AsmViolationScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
+    }
+
+    /// include-total. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
+    }
+
+    /// predefined-report-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("predefined-report-name")
+    }
+
+    /// smtp-config.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/asm-violation/scheduled-report`.
+    AsmViolationScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/bot-defense-event/report.
+    ///
+    /// Kind `analytics/bot-defense-event/report`. Access: read.
+    BotDefenseEventReport, "analytics/bot-defense-event/report", Read
+}
+
+impl<'v> BotDefenseEventReport<'v> {
+    /// device.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+
+    /// device-list.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-list")
+    }
+
+    /// displayed-measure.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("displayed-measure")
+    }
+
+    /// email-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// format.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<BotDefenseEventReportFormat>, Error> {
+        self.0.word("format")
+    }
+
+    /// limit. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<BotDefenseEventReportMeasures>>, Error> {
+        self.0.words("measures")
+    }
+
+    /// range.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("range")
+    }
+
+    /// smtp-config-override.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config-override")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<BotDefenseEventReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/bot-defense-event/report`.
+    BotDefenseEventReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/bot-defense-event/report`.
+    BotDefenseEventReportMeasures {
+        Occurrences = "occurrences",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/bot-defense-event/report`.
+    BotDefenseEventReportViewBy {
+        BotCategory = "bot-category",
+        BotClassification = "bot-classification",
+        ImpliedMitigationAction = "implied-mitigation-action",
+        MicroServiceType = "micro-service-type",
+        MobileAppEmulationMode = "mobile-app-emulation-mode",
+        MobileAppJailbroken = "mobile-app-jailbroken",
+        MobileAppVersion = "mobile-app-version",
+        MobileIsHumanBehavior = "mobile-is-human-behavior",
+        ProfileObject = "profile",
+        Virtual = "virtual",
+        MicroServiceName = "micro-service-name",
+        MobileAppName = "mobile-app-name",
+    }
+}
+
+read_kind! {
+    /// analytics/cpu-per-vip/report.
+    ///
+    /// Kind `analytics/cpu-per-vip/report`. Access: read.
+    CpuPerVipReport, "analytics/cpu-per-vip/report", Read
+}
+
+impl<'v> CpuPerVipReport<'v> {
+    /// email-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// format.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<CpuPerVipReportFormat>, Error> {
+        self.0.word("format")
+    }
+
+    /// limit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<CpuPerVipReportMeasures>>, Error> {
+        self.0.words("measures")
+    }
+
+    /// range.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("range")
+    }
+
+    /// smtp-config-override.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
     pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
@@ -2203,38 +3646,36 @@ impl<'v> AsmPolicyChangesReport<'v> {
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<CpuPerVipReportViewBy>, Error> {
+        self.0.word("view-by")
     }
 }
 
-read_kind! {
-    /// analytics/asm-violation/report.
-    ///
-    /// Kind `analytics/asm-violation/report`. Access: refer.
-    AsmViolationReport, "analytics/asm-violation/report", Refer
+words! {
+    /// The words of `format` of `analytics/cpu-per-vip/report`.
+    CpuPerVipReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
 }
 
-read_kind! {
-    /// analytics/asm-violation/scheduled-report.
-    ///
-    /// Kind `analytics/asm-violation/scheduled-report`. Access: refer.
-    AsmViolationScheduledReport, "analytics/asm-violation/scheduled-report", Refer
+words! {
+    /// The words of `measures` of `analytics/cpu-per-vip/report`.
+    CpuPerVipReportMeasures {
+        Avg1min = "avg-1min",
+        Avg5min = "avg-5min",
+        Avg5sec = "avg-5sec",
+    }
 }
 
-read_kind! {
-    /// analytics/bot-defense-event/report.
-    ///
-    /// Kind `analytics/bot-defense-event/report`. Access: refer.
-    BotDefenseEventReport, "analytics/bot-defense-event/report", Refer
-}
-
-read_kind! {
-    /// analytics/cpu-per-vip/report.
-    ///
-    /// Kind `analytics/cpu-per-vip/report`. Access: refer.
-    CpuPerVipReport, "analytics/cpu-per-vip/report", Refer
+words! {
+    /// The words of `view-by` of `analytics/cpu-per-vip/report`.
+    CpuPerVipReportViewBy {
+        Slot = "slot",
+        Virtual = "virtual",
+    }
 }
 
 read_kind! {
@@ -2248,7 +3689,7 @@ impl<'v> CpuReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -2256,7 +3697,7 @@ impl<'v> CpuReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -2264,7 +3705,7 @@ impl<'v> CpuReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -2272,7 +3713,7 @@ impl<'v> CpuReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -2280,7 +3721,7 @@ impl<'v> CpuReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -2288,15 +3729,15 @@ impl<'v> CpuReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -2304,15 +3745,15 @@ impl<'v> CpuReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<CpuReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -2320,15 +3761,15 @@ impl<'v> CpuReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<CpuReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -2336,7 +3777,7 @@ impl<'v> CpuReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -2344,17 +3785,53 @@ impl<'v> CpuReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<CpuReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/cpu/report`.
+    CpuReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/cpu/report`.
+    CpuReportMeasures {
+        CpuUsage = "cpu-usage",
+        Io = "io",
+        Stolen = "stolen",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/cpu/report`.
+    CpuReportViewBy {
+        Slot = "slot",
+        Cpu = "cpu",
     }
 }
 
@@ -2369,55 +3846,65 @@ impl<'v> CpuScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<CpuScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -2425,47 +3912,283 @@ impl<'v> CpuScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("predefined-report-name")
+    }
+
+    /// smtp-config.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/cpu/scheduled-report`.
+    CpuScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/device-traffic/report.
+    ///
+    /// Kind `analytics/device-traffic/report`. Access: read.
+    DeviceTrafficReport, "analytics/device-traffic/report", Read
+}
+
+impl<'v> DeviceTrafficReport<'v> {
+    /// email-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// format.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<DeviceTrafficReportFormat>, Error> {
+        self.0.word("format")
+    }
+
+    /// limit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<DeviceTrafficReportMeasures>>, Error> {
+        self.0.words("measures")
+    }
+
+    /// range.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("range")
+    }
+
+    /// smtp-config-override.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config-override")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<DeviceTrafficReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/device-traffic/report`.
+    DeviceTrafficReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/device-traffic/report`.
+    DeviceTrafficReportMeasures {
+        AvgClientConcurrentConnections = "avg-client-concurrent-connections",
+        AvgServerConcurrentConnections = "avg-server-concurrent-connections",
+        ClientBitsIn = "client-bits-in",
+        ClientBitsOut = "client-bits-out",
+        ClientConnections = "client-connections",
+        ClientPacketsIn = "client-packets-in",
+        ClientPacketsOut = "client-packets-out",
+        MaxClientConcurrentConnections = "max-client-concurrent-connections",
+        MaxServerConcurrentConnections = "max-server-concurrent-connections",
+        Requests = "requests",
+        ServerBitsIn = "server-bits-in",
+        ServerBitsOut = "server-bits-out",
+        ServerConnections = "server-connections",
+        ServerPacketsIn = "server-packets-in",
+        ServerPacketsOut = "server-packets-out",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/device-traffic/report`.
+    DeviceTrafficReportViewBy {
+        CpuNum = "cpu-num",
+        SlotId = "slot-id",
+    }
+}
+
+read_kind! {
+    /// analytics/device-traffic/scheduled-report.
+    ///
+    /// Kind `analytics/device-traffic/scheduled-report`. Access: read.
+    DeviceTrafficScheduledReport, "analytics/device-traffic/scheduled-report", Read
+}
+
+impl<'v> DeviceTrafficScheduledReport<'v> {
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+
+    /// first-time. Unit: seconds since 1970.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
+    }
+
+    /// frequency.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<DeviceTrafficScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
+    }
+
+    /// include-total.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
+    }
+
+    /// predefined-report-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
     pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
@@ -2473,24 +4196,31 @@ impl<'v> CpuScheduledReport<'v> {
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
     }
 }
 
-read_kind! {
-    /// analytics/device-traffic/report.
-    ///
-    /// Kind `analytics/device-traffic/report`. Access: refer.
-    DeviceTrafficReport, "analytics/device-traffic/report", Refer
-}
-
-read_kind! {
-    /// analytics/device-traffic/scheduled-report.
-    ///
-    /// Kind `analytics/device-traffic/scheduled-report`. Access: refer.
-    DeviceTrafficScheduledReport, "analytics/device-traffic/scheduled-report", Refer
+words! {
+    /// The words of `frequency` of `analytics/device-traffic/scheduled-report`.
+    DeviceTrafficScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
+    }
 }
 
 read_kind! {
@@ -2504,7 +4234,7 @@ impl<'v> DiskInfoReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -2512,7 +4242,7 @@ impl<'v> DiskInfoReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -2520,7 +4250,7 @@ impl<'v> DiskInfoReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -2528,7 +4258,7 @@ impl<'v> DiskInfoReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -2536,7 +4266,7 @@ impl<'v> DiskInfoReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -2544,15 +4274,15 @@ impl<'v> DiskInfoReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -2560,15 +4290,15 @@ impl<'v> DiskInfoReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<DiskInfoReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -2576,15 +4306,15 @@ impl<'v> DiskInfoReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<DiskInfoReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -2592,7 +4322,7 @@ impl<'v> DiskInfoReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -2600,17 +4330,51 @@ impl<'v> DiskInfoReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/disk-info/report`.
+    DiskInfoReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/disk-info/report`.
+    DiskInfoReportMeasures {
+        TotalIos = "total-ios",
+        ReadOperations = "read-operations",
+        ReadMerged = "read-merged",
+        WriteOperations = "write-operations",
+        WriteMerged = "write-merged",
+        ReadBytes = "read-bytes",
+        WriteBytes = "write-bytes",
+        MaxReadLatency = "max-read-latency",
+        AverageReadLatency = "average-read-latency",
     }
 }
 
@@ -2625,55 +4389,65 @@ impl<'v> DiskInfoScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<DiskInfoScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -2681,57 +4455,115 @@ impl<'v> DiskInfoScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/disk-info/scheduled-report`.
+    DiskInfoScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -2746,7 +4578,7 @@ impl<'v> DnsCacheResolverReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -2754,7 +4586,7 @@ impl<'v> DnsCacheResolverReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -2762,7 +4594,7 @@ impl<'v> DnsCacheResolverReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -2770,7 +4602,7 @@ impl<'v> DnsCacheResolverReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -2778,7 +4610,7 @@ impl<'v> DnsCacheResolverReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -2786,15 +4618,15 @@ impl<'v> DnsCacheResolverReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -2802,15 +4634,15 @@ impl<'v> DnsCacheResolverReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<DnsCacheResolverReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -2818,15 +4650,15 @@ impl<'v> DnsCacheResolverReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<DnsCacheResolverReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -2834,7 +4666,7 @@ impl<'v> DnsCacheResolverReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -2842,17 +4674,44 @@ impl<'v> DnsCacheResolverReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/dns-cache-resolver/report`.
+    DnsCacheResolverReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/dns-cache-resolver/report`.
+    DnsCacheResolverReportMeasures {
+        HitRatio = "hit-ratio",
+        RpzRewrite = "rpz-rewrite",
     }
 }
 
@@ -2867,7 +4726,7 @@ impl<'v> DnsDosReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -2875,7 +4734,7 @@ impl<'v> DnsDosReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -2883,7 +4742,7 @@ impl<'v> DnsDosReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -2891,7 +4750,7 @@ impl<'v> DnsDosReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -2899,7 +4758,7 @@ impl<'v> DnsDosReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -2907,15 +4766,15 @@ impl<'v> DnsDosReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -2923,7 +4782,7 @@ impl<'v> DnsDosReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("format")
     }
@@ -2931,7 +4790,7 @@ impl<'v> DnsDosReport<'v> {
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -2939,7 +4798,7 @@ impl<'v> DnsDosReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("measures")
     }
@@ -2947,7 +4806,7 @@ impl<'v> DnsDosReport<'v> {
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -2955,7 +4814,7 @@ impl<'v> DnsDosReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -2963,15 +4822,25 @@ impl<'v> DnsDosReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
     }
@@ -2988,7 +4857,7 @@ impl<'v> DnsProfileReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -2996,7 +4865,7 @@ impl<'v> DnsProfileReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -3004,7 +4873,7 @@ impl<'v> DnsProfileReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -3012,7 +4881,7 @@ impl<'v> DnsProfileReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -3020,7 +4889,7 @@ impl<'v> DnsProfileReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -3028,15 +4897,15 @@ impl<'v> DnsProfileReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -3044,15 +4913,15 @@ impl<'v> DnsProfileReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<DnsProfileReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -3060,15 +4929,15 @@ impl<'v> DnsProfileReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<DnsProfileReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -3076,7 +4945,7 @@ impl<'v> DnsProfileReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -3084,17 +4953,93 @@ impl<'v> DnsProfileReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<DnsProfileReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/dns-profile/report`.
+    DnsProfileReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/dns-profile/report`.
+    DnsProfileReportMeasures {
+        AverageAReqs = "average-a-reqs",
+        AverageAaaaReqs = "average-aaaa-reqs",
+        AverageAnyReqs = "average-any-reqs",
+        AverageCnameReqs = "average-cname-reqs",
+        AverageDns64fails = "average-dns64fails",
+        AverageDns64reqs = "average-dns64reqs",
+        AverageDns64trans = "average-dns64trans",
+        AverageDrops = "average-drops",
+        AverageFastDnsAllowed = "average-fast-dns-allowed",
+        AverageFastDnsDrops = "average-fast-dns-drops",
+        AverageFastDnsQueries = "average-fast-dns-queries",
+        AverageFastDnsRespNe = "average-fast-dns-resp-ne",
+        AverageFastDnsRespNx = "average-fast-dns-resp-nx",
+        AverageFastDnsRespRf = "average-fast-dns-resp-rf",
+        AverageFastDnsRespTc = "average-fast-dns-resp-tc",
+        AverageFastDnsResponses = "average-fast-dns-responses",
+        AverageHdrAa = "average-hdr-aa",
+        AverageHdrAd = "average-hdr-ad",
+        AverageHdrRa = "average-hdr-ra",
+        AverageHdrTc = "average-hdr-tc",
+        AverageHints = "average-hints",
+        AverageHitRatio = "average-hit-ratio",
+        AverageHwInspected = "average-hw-inspected",
+        AverageImproperlyFormatted = "average-improperly-formatted",
+        AverageInvalidAuthority = "average-invalid-authority",
+        AverageMalformed = "average-malformed",
+        AverageMxReqs = "average-mx-reqs",
+        AverageNaptrReqs = "average-naptr-reqs",
+        AverageNsReqs = "average-ns-reqs",
+        AverageOtherReqs = "average-other-reqs",
+        AveragePtrReqs = "average-ptr-reqs",
+        AverageQueries = "average-queries",
+        AverageRNoerror = "average-r-noerror",
+        AverageRNxdomain = "average-r-nxdomain",
+        AverageRRefused = "average-r-refused",
+        AverageRServfail = "average-r-servfail",
+        AverageRejects = "average-rejects",
+        AverageResponses = "average-responses",
+        AverageSoaReqs = "average-soa-reqs",
+        AverageSrvReqs = "average-srv-reqs",
+        AverageSuccessQueries = "average-success-queries",
+        AverageTodns = "average-todns",
+        AverageTxtReqs = "average-txt-reqs",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/dns-profile/report`.
+    DnsProfileReportViewBy {
+        Name = "name",
+        VsName = "vs-name",
     }
 }
 
@@ -3109,7 +5054,7 @@ impl<'v> DnsProtocolReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -3117,7 +5062,7 @@ impl<'v> DnsProtocolReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -3125,7 +5070,7 @@ impl<'v> DnsProtocolReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -3133,7 +5078,7 @@ impl<'v> DnsProtocolReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -3141,7 +5086,7 @@ impl<'v> DnsProtocolReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -3149,15 +5094,15 @@ impl<'v> DnsProtocolReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -3165,7 +5110,7 @@ impl<'v> DnsProtocolReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("format")
     }
@@ -3173,7 +5118,7 @@ impl<'v> DnsProtocolReport<'v> {
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -3181,7 +5126,7 @@ impl<'v> DnsProtocolReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("measures")
     }
@@ -3189,7 +5134,7 @@ impl<'v> DnsProtocolReport<'v> {
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -3197,7 +5142,7 @@ impl<'v> DnsProtocolReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -3205,15 +5150,25 @@ impl<'v> DnsProtocolReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
     }
@@ -3222,15 +5177,179 @@ impl<'v> DnsProtocolReport<'v> {
 read_kind! {
     /// analytics/dns-protocol/scheduled-report.
     ///
-    /// Kind `analytics/dns-protocol/scheduled-report`. Access: refer.
-    DnsProtocolScheduledReport, "analytics/dns-protocol/scheduled-report", Refer
+    /// Kind `analytics/dns-protocol/scheduled-report`. Access: read.
+    DnsProtocolScheduledReport, "analytics/dns-protocol/scheduled-report", Read
+}
+
+impl<'v> DnsProtocolScheduledReport<'v> {
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+
+    /// first-time. Unit: seconds since 1970.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
+    }
+
+    /// frequency.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<DnsProtocolScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
+    }
+
+    /// include-total.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
+    }
+
+    /// predefined-report-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("predefined-report-name")
+    }
+
+    /// smtp-config.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/dns-protocol/scheduled-report`.
+    DnsProtocolScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
+    }
 }
 
 read_kind! {
     /// analytics/dns-rpz/report.
     ///
-    /// Kind `analytics/dns-rpz/report`. Access: refer.
-    DnsRpzReport, "analytics/dns-rpz/report", Refer
+    /// Kind `analytics/dns-rpz/report`. Access: read.
+    DnsRpzReport, "analytics/dns-rpz/report", Read
+}
+
+impl<'v> DnsRpzReport<'v> {
+    /// email-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// format.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<DnsRpzReportFormat>, Error> {
+        self.0.word("format")
+    }
+
+    /// limit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<DnsRpzReportMeasures>>, Error> {
+        self.0.words("measures")
+    }
+
+    /// range.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("range")
+    }
+
+    /// smtp-config-override.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config-override")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/dns-rpz/report`.
+    DnsRpzReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/dns-rpz/report`.
+    DnsRpzReportMeasures {
+        Queries = "queries",
+        RpzQueries = "rpz-queries",
+    }
 }
 
 read_kind! {
@@ -3244,7 +5363,7 @@ impl<'v> DnsReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -3252,7 +5371,7 @@ impl<'v> DnsReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -3260,7 +5379,7 @@ impl<'v> DnsReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -3268,7 +5387,7 @@ impl<'v> DnsReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -3276,7 +5395,7 @@ impl<'v> DnsReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -3284,15 +5403,15 @@ impl<'v> DnsReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -3300,15 +5419,15 @@ impl<'v> DnsReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<DnsReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -3316,15 +5435,15 @@ impl<'v> DnsReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<DnsReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -3332,7 +5451,7 @@ impl<'v> DnsReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -3340,17 +5459,66 @@ impl<'v> DnsReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<DnsReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/dns/report`.
+    DnsReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/dns/report`.
+    DnsReportMeasures {
+        AttacksCount = "attacks-count",
+        Packets = "packets",
+        PacketsPerSecond = "packets-per-second",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/dns/report`.
+    DnsReportViewBy {
+        ActivityType = "activity-type",
+        Application = "application",
+        AttackId = "attack-id",
+        ClientIp = "client-ip",
+        Country = "country",
+        CountryCode = "country-code",
+        DnsTransactionOutcome = "dns-transaction-outcome",
+        DosProfile = "dos-profile",
+        Mitigation = "mitigation",
+        QueryType = "query-type",
+        SuspectedIp = "suspected-ip",
+        Trigger = "trigger",
+        Vector = "vector",
+        Virtual = "virtual",
+        DomainName = "domain-name",
     }
 }
 
@@ -3365,55 +5533,65 @@ impl<'v> DnsScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<DnsScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -3421,57 +5599,115 @@ impl<'v> DnsScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/dns/scheduled-report`.
+    DnsScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -3486,7 +5722,7 @@ impl<'v> DosL3Report<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -3494,7 +5730,7 @@ impl<'v> DosL3Report<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -3502,7 +5738,7 @@ impl<'v> DosL3Report<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -3510,7 +5746,7 @@ impl<'v> DosL3Report<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -3518,7 +5754,7 @@ impl<'v> DosL3Report<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -3526,15 +5762,15 @@ impl<'v> DosL3Report<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -3542,15 +5778,15 @@ impl<'v> DosL3Report<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<DosL3ReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -3558,15 +5794,15 @@ impl<'v> DosL3Report<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<DosL3ReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -3574,7 +5810,7 @@ impl<'v> DosL3Report<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -3582,17 +5818,74 @@ impl<'v> DosL3Report<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<DosL3ReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/dos-l3/report`.
+    DosL3ReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/dos-l3/report`.
+    DosL3ReportMeasures {
+        AllowedRequests = "allowed-requests",
+        AllowedRequestsPerSecond = "allowed-requests-per-second",
+        AttacksCount = "attacks-count",
+        DroppedRequests = "dropped-requests",
+        DroppedRequestsPerSecond = "dropped-requests-per-second",
+        TotalRequests = "total-requests",
+        TotalRequestsPerSecond = "total-requests-per-second",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/dos-l3/report`.
+    DosL3ReportViewBy {
+        Action = "action",
+        ActivityType = "activity-type",
+        Application = "application",
+        AttackId = "attack-id",
+        Category = "category",
+        ClientIp = "client-ip",
+        Country = "country",
+        CountryCode = "country-code",
+        DestCountry = "dest-country",
+        DestCountryCode = "dest-country-code",
+        DosProfile = "dos-profile",
+        Mitigation = "mitigation",
+        ServerIp = "server-ip",
+        SuspectedIp = "suspected-ip",
+        Trigger = "trigger",
+        Vector = "vector",
+        Virtual = "virtual",
+        Vlan = "vlan",
+        VlanGroup = "vlan-group",
     }
 }
 
@@ -3607,55 +5900,65 @@ impl<'v> DosL3ScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<DosL3ScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -3663,57 +5966,115 @@ impl<'v> DosL3ScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/dos-l3/scheduled-report`.
+    DosL3ScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -3728,7 +6089,7 @@ impl<'v> DosL7Report<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -3736,7 +6097,7 @@ impl<'v> DosL7Report<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -3744,7 +6105,7 @@ impl<'v> DosL7Report<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -3752,7 +6113,7 @@ impl<'v> DosL7Report<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -3760,7 +6121,7 @@ impl<'v> DosL7Report<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -3768,15 +6129,15 @@ impl<'v> DosL7Report<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -3784,15 +6145,15 @@ impl<'v> DosL7Report<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<DosL7ReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -3800,15 +6161,15 @@ impl<'v> DosL7Report<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<DosL7ReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -3816,7 +6177,7 @@ impl<'v> DosL7Report<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -3824,17 +6185,115 @@ impl<'v> DosL7Report<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<DosL7ReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/dos-l7/report`.
+    DosL7ReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/dos-l7/report`.
+    DosL7ReportMeasures {
+        AverageConcurrentSessions = "average-concurrent-sessions",
+        AverageNewSessions = "average-new-sessions",
+        AveragePageLoadTime = "average-page-load-time",
+        AverageRequestThroughput = "average-request-throughput",
+        AverageResponseThroughput = "average-response-throughput",
+        AverageServerLatency = "average-server-latency",
+        AverageTps = "average-tps",
+        ClientSideSampledTransactions = "client-side-sampled-transactions",
+        MaxPageLoadTime = "max-page-load-time",
+        MaxRequestThroughput = "max-request-throughput",
+        MaxResponseThroughput = "max-response-throughput",
+        MaxServerLatency = "max-server-latency",
+        MaxTps = "max-tps",
+        Transactions = "transactions",
+        MinServerLatency = "min-server-latency",
+        AverageRequestSize = "average-request-size",
+        AverageResponseSize = "average-response-size",
+        AverageApplicationResponseTime = "average-application-response-time",
+        MinApplicationResponseTime = "min-application-response-time",
+        MaxApplicationResponseTime = "max-application-response-time",
+        AverageClientTtfb = "average-client-ttfb",
+        MinClientTtfb = "min-client-ttfb",
+        MaxClientTtfb = "max-client-ttfb",
+        AverageClientsideNetworkLatency = "average-clientside-network-latency",
+        MinClientsideNetworkLatency = "min-clientside-network-latency",
+        MaxClientsideNetworkLatency = "max-clientside-network-latency",
+        AverageServersideNetworkLatency = "average-serverside-network-latency",
+        MinServersideNetworkLatency = "min-serverside-network-latency",
+        MaxServersideNetworkLatency = "max-serverside-network-latency",
+        AverageRequestDuration = "average-request-duration",
+        MinRequestDuration = "min-request-duration",
+        MaxRequestDuration = "max-request-duration",
+        AverageResponseDuration = "average-response-duration",
+        MinResponseDuration = "min-response-duration",
+        MaxResponseDuration = "max-response-duration",
+        AttacksCount = "attacks-count",
+        Valid = "valid",
+        AverageValidTps = "average-valid-tps",
+        Mitigated = "mitigated",
+        AverageMitigatedTps = "average-mitigated-tps",
+        Blocked = "blocked",
+        AverageBlockedTps = "average-blocked-tps",
+        Incomplete = "incomplete",
+        AverageIncompleteTps = "average-incomplete-tps",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/dos-l7/report`.
+    DosL7ReportViewBy {
+        ActivityType = "activity-type",
+        Application = "application",
+        AttackId = "attack-id",
+        BehavioralSignature = "behavioral-signature",
+        Browser = "browser",
+        ClientIp = "client-ip",
+        ClientSubnet = "client-subnet",
+        Country = "country",
+        CountryCode = "country-code",
+        DeviceId = "device-id",
+        DosProfile = "dos-profile",
+        HttpMethod = "http-method",
+        HttpTransactionOutcome = "http-transaction-outcome",
+        Mitigation = "mitigation",
+        Os = "os",
+        PoolMember = "pool-member",
+        ResponseCode = "response-code",
+        SuspectedIp = "suspected-ip",
+        Trigger = "trigger",
+        Url = "url",
+        UserAgent = "user-agent",
+        Vector = "vector",
+        Virtual = "virtual",
     }
 }
 
@@ -3849,7 +6308,7 @@ impl<'v> DosVisAttacksReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -3857,7 +6316,7 @@ impl<'v> DosVisAttacksReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -3865,7 +6324,7 @@ impl<'v> DosVisAttacksReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -3873,7 +6332,7 @@ impl<'v> DosVisAttacksReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -3881,7 +6340,7 @@ impl<'v> DosVisAttacksReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -3889,15 +6348,15 @@ impl<'v> DosVisAttacksReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -3905,15 +6364,15 @@ impl<'v> DosVisAttacksReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<DosVisAttacksReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -3921,15 +6380,15 @@ impl<'v> DosVisAttacksReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<DosVisAttacksReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -3937,7 +6396,7 @@ impl<'v> DosVisAttacksReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -3945,17 +6404,61 @@ impl<'v> DosVisAttacksReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<DosVisAttacksReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/dos-vis-attacks/report`.
+    DosVisAttacksReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/dos-vis-attacks/report`.
+    DosVisAttacksReportMeasures {
+        EventStart = "event-start",
+        EventEnd = "event-end",
+        TotalBlocked = "total-blocked",
+        ConcurrentIps = "concurrent-ips",
+        Severity = "severity",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/dos-vis-attacks/report`.
+    DosVisAttacksReportViewBy {
+        AttackId = "attack-id",
+        EventIdx = "event-idx",
+        Protocol = "protocol",
+        Virtual = "virtual",
+        DosProfile = "dos-profile",
+        Trigger = "trigger",
+        Vector = "vector",
+        Mitigation = "mitigation",
     }
 }
 
@@ -3970,7 +6473,7 @@ impl<'v> DosVisCommonReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -3978,7 +6481,7 @@ impl<'v> DosVisCommonReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -3986,7 +6489,7 @@ impl<'v> DosVisCommonReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -3994,7 +6497,7 @@ impl<'v> DosVisCommonReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -4002,7 +6505,7 @@ impl<'v> DosVisCommonReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -4010,15 +6513,15 @@ impl<'v> DosVisCommonReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -4026,15 +6529,15 @@ impl<'v> DosVisCommonReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<DosVisCommonReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -4042,15 +6545,15 @@ impl<'v> DosVisCommonReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<DosVisCommonReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -4058,7 +6561,7 @@ impl<'v> DosVisCommonReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -4066,17 +6569,74 @@ impl<'v> DosVisCommonReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<DosVisCommonReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/dos-vis-common/report`.
+    DosVisCommonReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/dos-vis-common/report`.
+    DosVisCommonReportMeasures {
+        AttacksCount = "attacks-count",
+        AverageTps = "average-tps",
+        DnsHitsCount = "dns-hits-count",
+        HttpTransactions = "http-transactions",
+        NetworkAllowedRequests = "network-allowed-requests",
+        NetworkAllowedRequestsPerSecond = "network-allowed-requests-per-second",
+        NetworkDroppedRequests = "network-dropped-requests",
+        NetworkDroppedRequestsPerSecond = "network-dropped-requests-per-second",
+        NetworkTotalRequests = "network-total-requests",
+        NetworkTotalRequestsPerSecond = "network-total-requests-per-second",
+        PacketsPerSecond = "packets-per-second",
+        SipHitsCount = "sip-hits-count",
+        SipRequestsPerSec = "sip-requests-per-sec",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/dos-vis-common/report`.
+    DosVisCommonReportViewBy {
+        ActivityType = "activity-type",
+        Application = "application",
+        AttackId = "attack-id",
+        ClientIp = "client-ip",
+        Country = "country",
+        CountryCode = "country-code",
+        DosProfile = "dos-profile",
+        Mitigation = "mitigation",
+        Protocol = "protocol",
+        SuspectedIp = "suspected-ip",
+        Trigger = "trigger",
+        Vector = "vector",
+        Virtual = "virtual",
     }
 }
 
@@ -4091,7 +6651,7 @@ impl<'v> DosVisVipsReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -4099,7 +6659,7 @@ impl<'v> DosVisVipsReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -4107,7 +6667,7 @@ impl<'v> DosVisVipsReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -4115,7 +6675,7 @@ impl<'v> DosVisVipsReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -4123,7 +6683,7 @@ impl<'v> DosVisVipsReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -4131,15 +6691,15 @@ impl<'v> DosVisVipsReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -4147,15 +6707,15 @@ impl<'v> DosVisVipsReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<DosVisVipsReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -4163,15 +6723,15 @@ impl<'v> DosVisVipsReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<DosVisVipsReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -4179,7 +6739,7 @@ impl<'v> DosVisVipsReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -4187,7 +6747,142 @@ impl<'v> DosVisVipsReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config-override")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/dos-vis-vips/report`.
+    DosVisVipsReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/dos-vis-vips/report`.
+    DosVisVipsReportMeasures {
+        AvgAbandonedConns = "avg-abandoned-conns",
+        AvgClientInPps = "avg-client-in-pps",
+        AvgClientInThroughput = "avg-client-in-throughput",
+        AvgClientOutPps = "avg-client-out-pps",
+        AvgClientOutThroughput = "avg-client-out-throughput",
+        AvgClientSideConcurrentConns = "avg-client-side-concurrent-conns",
+        AvgExpiredConns = "avg-expired-conns",
+        AvgFailedConns = "avg-failed-conns",
+        AvgNewClientConns = "avg-new-client-conns",
+        AvgNewServerConns = "avg-new-server-conns",
+        AvgServerInPps = "avg-server-in-pps",
+        AvgServerInThroughput = "avg-server-in-throughput",
+        AvgServerLatency = "avg-server-latency",
+        AvgServerLatencyHealth = "avg-server-latency-health",
+        AvgServerOutPps = "avg-server-out-pps",
+        AvgServerOutThroughput = "avg-server-out-throughput",
+        AvgServerSideConcurrentConns = "avg-server-side-concurrent-conns",
+        AvgThroughputHealth = "avg-throughput-health",
+        ConcurrentAttackingIps = "concurrent-attacking-ips",
+        ConcurrentBlockedIps = "concurrent-blocked-ips",
+        ConcurrentConnsHealth = "concurrent-conns-health",
+        ConcurrentIps = "concurrent-ips",
+        MaxConcurrentAttacks = "max-concurrent-attacks",
+        MaxConcurrentAttacksOvertime = "max-concurrent-attacks-overtime",
+        MaxConcurrentClientConns = "max-concurrent-client-conns",
+        MaxConcurrentServerConns = "max-concurrent-server-conns",
+        SpecialConcurrentIpsForAllVips = "special-concurrent-ips-for-all-vips",
+        TotalAbandonedConns = "total-abandoned-conns",
+        TotalClientInBytes = "total-client-in-bytes",
+        TotalClientOutBytes = "total-client-out-bytes",
+        TotalExpiredConns = "total-expired-conns",
+        TotalFailedConns = "total-failed-conns",
+        TotalHealth = "total-health",
+        TotalNewClientConns = "total-new-client-conns",
+        TotalNewServerConns = "total-new-server-conns",
+        TotalServerInBytes = "total-server-in-bytes",
+        TotalServerOutBytes = "total-server-out-bytes",
+    }
+}
+
+read_kind! {
+    /// analytics/fw-nat/report.
+    ///
+    /// Kind `analytics/fw-nat/report`. Access: read.
+    FwNatReport, "analytics/fw-nat/report", Read
+}
+
+impl<'v> FwNatReport<'v> {
+    /// email-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// format.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<FwNatReportFormat>, Error> {
+        self.0.word("format")
+    }
+
+    /// limit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<FwNatReportMeasures>>, Error> {
+        self.0.words("measures")
+    }
+
+    /// range.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("range")
+    }
+
+    /// smtp-config-override.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
     pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
@@ -4195,24 +6890,131 @@ impl<'v> DosVisVipsReport<'v> {
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
     }
 }
 
-read_kind! {
-    /// analytics/fw-nat/report.
-    ///
-    /// Kind `analytics/fw-nat/report`. Access: refer.
-    FwNatReport, "analytics/fw-nat/report", Refer
+words! {
+    /// The words of `format` of `analytics/fw-nat/report`.
+    FwNatReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/fw-nat/report`.
+    FwNatReportMeasures {
+        AvgSourceTranslationRequests = "avg-source-translation-requests",
+        AvgSourceTranslationRequestFailures = "avg-source-translation-request-failures",
+        AvgDestinationTranslationRequests = "avg-destination-translation-requests",
+        AvgDestinationTranslationRequestFailures = "avg-destination-translation-request-failures",
+        AvgActiveTranslations = "avg-active-translations",
+        AvgBackupPoolTranslations = "avg-backup-pool-translations",
+        AvgLogAttempts = "avg-log-attempts",
+        AvgLogFailures = "avg-log-failures",
+        AvgActivePortBlocks = "avg-active-port-blocks",
+        AvgPortBlockAllocations = "avg-port-block-allocations",
+        AvgPortBlockDeallocations = "avg-port-block-deallocations",
+        AvgZombiePortBlocksCreated = "avg-zombie-port-blocks-created",
+        AvgZombiePortBlocksDeleted = "avg-zombie-port-blocks-deleted",
+        AvgActiveClientsReachedLimit = "avg-active-clients-reached-limit",
+        AvgClientsReachedLimit = "avg-clients-reached-limit",
+        AvgPcpRequest = "avg-pcp-request",
+        AvgPcpResponse = "avg-pcp-response",
+        AvgPcpError = "avg-pcp-error",
+    }
 }
 
 read_kind! {
     /// analytics/fw-nat/scheduled-report.
     ///
-    /// Kind `analytics/fw-nat/scheduled-report`. Access: refer.
-    FwNatScheduledReport, "analytics/fw-nat/scheduled-report", Refer
+    /// Kind `analytics/fw-nat/scheduled-report`. Access: read.
+    FwNatScheduledReport, "analytics/fw-nat/scheduled-report", Read
+}
+
+impl<'v> FwNatScheduledReport<'v> {
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+
+    /// first-time. Unit: seconds since 1970.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
+    }
+
+    /// frequency.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<FwNatScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
+    }
+
+    /// include-total.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
+    }
+
+    /// predefined-report-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("predefined-report-name")
+    }
+
+    /// smtp-config.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/fw-nat/scheduled-report`.
+    FwNatScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
+    }
 }
 
 read_kind! {
@@ -4226,7 +7028,7 @@ impl<'v> GlobalSettings<'v> {
     /// avrd-debug-mode. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn avrd_debug_mode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("avrd-debug-mode")
     }
@@ -4234,7 +7036,7 @@ impl<'v> GlobalSettings<'v> {
     /// avrd-interval. Default: `300`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn avrd_interval(&self) -> Result<Option<i64>, Error> {
         self.0.integer("avrd-interval")
     }
@@ -4242,7 +7044,7 @@ impl<'v> GlobalSettings<'v> {
     /// disable-all-internal-logging. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn disable_all_internal_logging(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("disable-all-internal-logging")
     }
@@ -4250,7 +7052,7 @@ impl<'v> GlobalSettings<'v> {
     /// ecm-address.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ecm_address(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("ecm-address")
     }
@@ -4258,7 +7060,7 @@ impl<'v> GlobalSettings<'v> {
     /// ecm-port.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn ecm_port(&self) -> Result<Option<i64>, Error> {
         self.0.integer("ecm-port")
     }
@@ -4266,7 +7068,7 @@ impl<'v> GlobalSettings<'v> {
     /// external-logging-publisher.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn external_logging_publisher(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("external-logging-publisher")
     }
@@ -4274,7 +7076,7 @@ impl<'v> GlobalSettings<'v> {
     /// tm-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn tm_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-name")
     }
@@ -4282,15 +7084,25 @@ impl<'v> GlobalSettings<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// use-ecm. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn use_ecm(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("use-ecm")
     }
@@ -4298,7 +7110,7 @@ impl<'v> GlobalSettings<'v> {
     /// use-hsl. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn use_hsl(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("use-hsl")
     }
@@ -4306,9 +7118,65 @@ impl<'v> GlobalSettings<'v> {
     /// use-offbox. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn use_offbox(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("use-offbox")
+    }
+
+    /// enable-bigiq-configuration. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn enable_bigiq_configuration(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("enable-bigiq-configuration")
+    }
+
+    /// offbox-protocol. Default: `none`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn offbox_protocol(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("offbox-protocol")
+    }
+
+    /// offbox-tcp-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn offbox_tcp_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("offbox-tcp-addresses")
+    }
+
+    /// offbox-tcp-port. Default: `0`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn offbox_tcp_port(&self) -> Result<Option<i64>, Error> {
+        self.0.integer("offbox-tcp-port")
+    }
+
+    /// source-id.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn source_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("source-id")
+    }
+
+    /// tenant-id. Default: `default`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn tenant_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("tenant-id")
+    }
+
+    /// trigger-configuration-update. Default: `disabled`.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn trigger_configuration_update(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("trigger-configuration-update")
     }
 }
 
@@ -4323,7 +7191,7 @@ impl<'v> GtmWideipReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -4331,7 +7199,7 @@ impl<'v> GtmWideipReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -4339,7 +7207,7 @@ impl<'v> GtmWideipReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -4347,7 +7215,7 @@ impl<'v> GtmWideipReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -4355,7 +7223,7 @@ impl<'v> GtmWideipReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -4363,15 +7231,15 @@ impl<'v> GtmWideipReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -4379,15 +7247,15 @@ impl<'v> GtmWideipReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<GtmWideipReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -4395,15 +7263,15 @@ impl<'v> GtmWideipReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<GtmWideipReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -4411,7 +7279,7 @@ impl<'v> GtmWideipReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -4419,17 +7287,51 @@ impl<'v> GtmWideipReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/gtm-wideip/report`.
+    GtmWideipReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/gtm-wideip/report`.
+    GtmWideipReportMeasures {
+        Alternate = "alternate",
+        CnameResolutions = "cname-resolutions",
+        Dropped = "dropped",
+        Fallback = "fallback",
+        Preferred = "preferred",
+        Requests = "requests",
+        Resolutions = "resolutions",
+        ReturnFromDns = "return-from-dns",
+        ReturnToDns = "return-to-dns",
     }
 }
 
@@ -4444,15 +7346,25 @@ impl<'v> GuiWidget<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// cent-report-destination-id.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn cent_report_destination_id(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("cent-report-destination-id")
     }
@@ -4460,7 +7372,7 @@ impl<'v> GuiWidget<'v> {
     /// cent-report-destination-type. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn cent_report_destination_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("cent-report-destination-type")
     }
@@ -4468,7 +7380,7 @@ impl<'v> GuiWidget<'v> {
     /// drilldown-entities.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown_entities(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown-entities")
     }
@@ -4476,7 +7388,7 @@ impl<'v> GuiWidget<'v> {
     /// drilldown-values.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown_values(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown-values")
     }
@@ -4484,7 +7396,7 @@ impl<'v> GuiWidget<'v> {
     /// entity-show-count. Default: `10`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn entity_show_count(&self) -> Result<Option<i64>, Error> {
         self.0.integer("entity-show-count")
     }
@@ -4492,7 +7404,7 @@ impl<'v> GuiWidget<'v> {
     /// gui-pagecode.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn gui_pagecode(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("gui-pagecode")
     }
@@ -4500,7 +7412,7 @@ impl<'v> GuiWidget<'v> {
     /// metrics.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn metrics(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("metrics")
     }
@@ -4508,7 +7420,7 @@ impl<'v> GuiWidget<'v> {
     /// module.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module")
     }
@@ -4516,7 +7428,7 @@ impl<'v> GuiWidget<'v> {
     /// order-on-page.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_on_page(&self) -> Result<Option<i64>, Error> {
         self.0.integer("order-on-page")
     }
@@ -4524,7 +7436,7 @@ impl<'v> GuiWidget<'v> {
     /// period.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn period(&self) -> Result<Option<i64>, Error> {
         self.0.integer("period")
     }
@@ -4532,7 +7444,7 @@ impl<'v> GuiWidget<'v> {
     /// username.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn username(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("username")
     }
@@ -4540,7 +7452,7 @@ impl<'v> GuiWidget<'v> {
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
     }
@@ -4548,7 +7460,7 @@ impl<'v> GuiWidget<'v> {
     /// widget-type.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn widget_type(&self) -> Result<Option<i64>, Error> {
         self.0.integer("widget-type")
     }
@@ -4565,7 +7477,7 @@ impl<'v> HttpReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -4573,7 +7485,7 @@ impl<'v> HttpReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -4581,7 +7493,7 @@ impl<'v> HttpReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -4589,7 +7501,7 @@ impl<'v> HttpReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -4597,7 +7509,7 @@ impl<'v> HttpReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -4605,15 +7517,15 @@ impl<'v> HttpReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -4621,15 +7533,15 @@ impl<'v> HttpReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<HttpReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -4637,15 +7549,15 @@ impl<'v> HttpReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<HttpReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -4653,7 +7565,7 @@ impl<'v> HttpReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -4661,17 +7573,115 @@ impl<'v> HttpReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<HttpReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/http/report`.
+    HttpReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/http/report`.
+    HttpReportMeasures {
+        AverageConcurrentSessions = "average-concurrent-sessions",
+        AverageNewSessions = "average-new-sessions",
+        AveragePageLoadTime = "average-page-load-time",
+        AverageRequestThroughput = "average-request-throughput",
+        AverageResponseThroughput = "average-response-throughput",
+        AverageServerLatency = "average-server-latency",
+        AverageTps = "average-tps",
+        ClientSideSampledTransactions = "client-side-sampled-transactions",
+        MaxPageLoadTime = "max-page-load-time",
+        MaxRequestThroughput = "max-request-throughput",
+        MaxResponseThroughput = "max-response-throughput",
+        MaxServerLatency = "max-server-latency",
+        MaxTps = "max-tps",
+        Transactions = "transactions",
+        MinServerLatency = "min-server-latency",
+        AverageRequestSize = "average-request-size",
+        AverageResponseSize = "average-response-size",
+        AverageApplicationResponseTime = "average-application-response-time",
+        MinApplicationResponseTime = "min-application-response-time",
+        MaxApplicationResponseTime = "max-application-response-time",
+        AverageClientTtfb = "average-client-ttfb",
+        MinClientTtfb = "min-client-ttfb",
+        MaxClientTtfb = "max-client-ttfb",
+        AverageClientsideNetworkLatency = "average-clientside-network-latency",
+        MinClientsideNetworkLatency = "min-clientside-network-latency",
+        MaxClientsideNetworkLatency = "max-clientside-network-latency",
+        AverageServersideNetworkLatency = "average-serverside-network-latency",
+        MinServersideNetworkLatency = "min-serverside-network-latency",
+        MaxServersideNetworkLatency = "max-serverside-network-latency",
+        AverageRequestDuration = "average-request-duration",
+        MinRequestDuration = "min-request-duration",
+        MaxRequestDuration = "max-request-duration",
+        AverageResponseDuration = "average-response-duration",
+        MinResponseDuration = "min-response-duration",
+        MaxResponseDuration = "max-response-duration",
+        AttacksCount = "attacks-count",
+        Valid = "valid",
+        AverageValidTps = "average-valid-tps",
+        Mitigated = "mitigated",
+        AverageMitigatedTps = "average-mitigated-tps",
+        Blocked = "blocked",
+        AverageBlockedTps = "average-blocked-tps",
+        Incomplete = "incomplete",
+        AverageIncompleteTps = "average-incomplete-tps",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/http/report`.
+    HttpReportViewBy {
+        ActivityType = "activity-type",
+        Application = "application",
+        AttackId = "attack-id",
+        BehavioralSignature = "behavioral-signature",
+        Browser = "browser",
+        ClientIp = "client-ip",
+        ClientSubnet = "client-subnet",
+        Country = "country",
+        CountryCode = "country-code",
+        DeviceId = "device-id",
+        DosProfile = "dos-profile",
+        HttpMethod = "http-method",
+        HttpTransactionOutcome = "http-transaction-outcome",
+        Mitigation = "mitigation",
+        Os = "os",
+        PoolMember = "pool-member",
+        ResponseCode = "response-code",
+        SuspectedIp = "suspected-ip",
+        Trigger = "trigger",
+        Url = "url",
+        UserAgent = "user-agent",
+        Vector = "vector",
+        Virtual = "virtual",
     }
 }
 
@@ -4686,55 +7696,65 @@ impl<'v> HttpScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<HttpScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -4742,57 +7762,115 @@ impl<'v> HttpScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/http/scheduled-report`.
+    HttpScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -4807,7 +7885,7 @@ impl<'v> IpIntelligenceReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -4815,7 +7893,7 @@ impl<'v> IpIntelligenceReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -4823,7 +7901,7 @@ impl<'v> IpIntelligenceReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -4831,7 +7909,7 @@ impl<'v> IpIntelligenceReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -4839,7 +7917,7 @@ impl<'v> IpIntelligenceReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -4847,15 +7925,15 @@ impl<'v> IpIntelligenceReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -4863,15 +7941,15 @@ impl<'v> IpIntelligenceReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<IpIntelligenceReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -4879,15 +7957,15 @@ impl<'v> IpIntelligenceReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<IpIntelligenceReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -4895,7 +7973,7 @@ impl<'v> IpIntelligenceReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -4903,17 +7981,59 @@ impl<'v> IpIntelligenceReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<IpIntelligenceReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/ip-intelligence/report`.
+    IpIntelligenceReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/ip-intelligence/report`.
+    IpIntelligenceReportMeasures {
+        CountClass = "count-class",
+        RequestCount = "request-count",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/ip-intelligence/report`.
+    IpIntelligenceReportViewBy {
+        Actions = "actions",
+        ContextType = "context-type",
+        HitType = "hit-type",
+        Policy = "policy",
+        Protocol = "protocol",
+        SourceIp = "source-ip",
+        Vlan = "vlan",
+        ClassName = "class-name",
+        ContextName = "context-name",
     }
 }
 
@@ -4928,55 +8048,65 @@ impl<'v> IpIntelligenceScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<IpIntelligenceScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -4984,57 +8114,115 @@ impl<'v> IpIntelligenceScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/ip-intelligence/scheduled-report`.
+    IpIntelligenceScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -5049,7 +8237,7 @@ impl<'v> IpLayerReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -5057,7 +8245,7 @@ impl<'v> IpLayerReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -5065,7 +8253,7 @@ impl<'v> IpLayerReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -5073,7 +8261,7 @@ impl<'v> IpLayerReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -5081,7 +8269,7 @@ impl<'v> IpLayerReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -5089,15 +8277,15 @@ impl<'v> IpLayerReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -5105,15 +8293,15 @@ impl<'v> IpLayerReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<IpLayerReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -5121,15 +8309,15 @@ impl<'v> IpLayerReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<IpLayerReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -5137,7 +8325,7 @@ impl<'v> IpLayerReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -5145,17 +8333,57 @@ impl<'v> IpLayerReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/ip-layer/report`.
+    IpLayerReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/ip-layer/report`.
+    IpLayerReportMeasures {
+        TransmittedPkts = "transmitted-pkts",
+        ReceivedPkts = "received-pkts",
+        DroppedPkts = "dropped-pkts",
+        ErrInvalidLen = "err-invalid-len",
+        ErrMemory = "err-memory",
+        ErrRetransmitted = "err-retransmitted",
+        ErrProtocol = "err-protocol",
+        ErrOptions = "err-options",
+        ErrChecksum = "err-checksum",
+        ReceivedFrags = "received-frags",
+        ReceivedDroppedFrags = "received_dropped_frags",
+        TransmittedFrags = "transmitted-frags",
+        TransmittedDroppedFrags = "transmitted-dropped-frags",
+        ReassembledFrags = "reassembled-frags",
+        ReassembledDroppedFrags = "reassembled-dropped-frags",
     }
 }
 
@@ -5170,55 +8398,65 @@ impl<'v> IpLayerScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<IpLayerScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -5226,57 +8464,115 @@ impl<'v> IpLayerScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/ip-layer/scheduled-report`.
+    IpLayerScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -5291,7 +8587,7 @@ impl<'v> LsnPoolReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -5299,7 +8595,7 @@ impl<'v> LsnPoolReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -5307,7 +8603,7 @@ impl<'v> LsnPoolReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -5315,7 +8611,7 @@ impl<'v> LsnPoolReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -5323,7 +8619,7 @@ impl<'v> LsnPoolReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -5331,15 +8627,15 @@ impl<'v> LsnPoolReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -5347,15 +8643,15 @@ impl<'v> LsnPoolReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<LsnPoolReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -5363,15 +8659,15 @@ impl<'v> LsnPoolReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<LsnPoolReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -5379,7 +8675,7 @@ impl<'v> LsnPoolReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -5387,17 +8683,58 @@ impl<'v> LsnPoolReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/lsn-pool/report`.
+    LsnPoolReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/lsn-pool/report`.
+    LsnPoolReportMeasures {
+        ActiveTranslations = "active-translations",
+        TranslationRequest = "translation-request",
+        TranslationFailure = "translation-failure",
+        TranslationFromBackup = "translation-from-backup",
+        ActivePb = "active-pb",
+        PbAllocations = "pb-allocations",
+        PbFreed = "pb-freed",
+        ZombieBlockCreated = "zombie-block-created",
+        ZombieBlockDeleted = "zombie-block-deleted",
+        ActivePbClientsReachedLimit = "active-pb-clients-reached-limit",
+        PbClientReachedLimit = "pb-client-reached-limit",
+        PcpRequests = "pcp-requests",
+        PcpResponses = "pcp-responses",
+        PcpErrors = "pcp-errors",
+        LogAttempts = "log-attempts",
+        LogFailures = "log-failures",
     }
 }
 
@@ -5412,55 +8749,65 @@ impl<'v> LsnPoolScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<LsnPoolScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -5468,65 +8815,215 @@ impl<'v> LsnPoolScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/lsn-pool/scheduled-report`.
+    LsnPoolScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
 read_kind! {
     /// analytics/memory-per-process/report.
     ///
-    /// Kind `analytics/memory-per-process/report`. Access: refer.
-    MemoryPerProcessReport, "analytics/memory-per-process/report", Refer
+    /// Kind `analytics/memory-per-process/report`. Access: read.
+    MemoryPerProcessReport, "analytics/memory-per-process/report", Read
+}
+
+impl<'v> MemoryPerProcessReport<'v> {
+    /// email-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// format.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<MemoryPerProcessReportFormat>, Error> {
+        self.0.word("format")
+    }
+
+    /// limit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<MemoryPerProcessReportMeasures>>, Error> {
+        self.0.words("measures")
+    }
+
+    /// range.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("range")
+    }
+
+    /// smtp-config-override.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config-override")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<MemoryPerProcessReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/memory-per-process/report`.
+    MemoryPerProcessReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/memory-per-process/report`.
+    MemoryPerProcessReportMeasures {
+        Rss = "rss",
+        Vsz = "vsz",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/memory-per-process/report`.
+    MemoryPerProcessReportViewBy {
+        Pid = "pid",
+        Slot = "slot",
+        ProcName = "proc-name",
+    }
 }
 
 read_kind! {
@@ -5540,7 +9037,7 @@ impl<'v> MemoryReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -5548,7 +9045,7 @@ impl<'v> MemoryReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -5556,7 +9053,7 @@ impl<'v> MemoryReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -5564,7 +9061,7 @@ impl<'v> MemoryReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -5572,7 +9069,7 @@ impl<'v> MemoryReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -5580,15 +9077,15 @@ impl<'v> MemoryReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -5596,15 +9093,15 @@ impl<'v> MemoryReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<MemoryReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -5612,15 +9109,15 @@ impl<'v> MemoryReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -5628,7 +9125,7 @@ impl<'v> MemoryReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -5636,17 +9133,36 @@ impl<'v> MemoryReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/memory/report`.
+    MemoryReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
     }
 }
 
@@ -5661,55 +9177,65 @@ impl<'v> MemoryScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<MemoryScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -5717,57 +9243,115 @@ impl<'v> MemoryScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/memory/scheduled-report`.
+    MemoryScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -5782,7 +9366,7 @@ impl<'v> NetworkReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -5790,7 +9374,7 @@ impl<'v> NetworkReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -5798,7 +9382,7 @@ impl<'v> NetworkReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -5806,7 +9390,7 @@ impl<'v> NetworkReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -5814,7 +9398,7 @@ impl<'v> NetworkReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -5822,15 +9406,15 @@ impl<'v> NetworkReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -5838,15 +9422,15 @@ impl<'v> NetworkReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<NetworkReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -5854,15 +9438,15 @@ impl<'v> NetworkReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<NetworkReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -5870,7 +9454,7 @@ impl<'v> NetworkReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -5878,17 +9462,94 @@ impl<'v> NetworkReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<NetworkReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/network/report`.
+    NetworkReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/network/report`.
+    NetworkReportMeasures {
+        AclMatches = "acl-matches",
+        Errors = "errors",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/network/report`.
+    NetworkReportViewBy {
+        L3l4ErrorsErrorReason = "l3l4-errors-error-reason",
+        L3l4ErrorsNetworkProtocol = "l3l4-errors-network-protocol",
+        L3l4ErrorsAction = "l3l4-errors-action",
+        L3l4ErrorsSourceIp = "l3l4-errors-source-ip",
+        L3l4ErrorsDestinationIp = "l3l4-errors-destination-ip",
+        L3l4ErrorsVlan = "l3l4-errors-vlan",
+        AclEnforcedApplication = "acl-enforced-application",
+        AclEnforcedDestinationIp = "acl-enforced-destination-ip",
+        AclEnforcedDestinationPort = "acl-enforced-destination-port",
+        AclEnforcedPolicy = "acl-enforced-policy",
+        AclEnforcedRule = "acl-enforced-rule",
+        AclEnforcedRuleAction = "acl-enforced-rule-action",
+        AclEnforcedRuleContext = "acl-enforced-rule-context",
+        AclEnforcedRuleContextType = "acl-enforced-rule-context-type",
+        AclEnforcedSelfIp = "acl-enforced-self-ip",
+        AclEnforcedServerIp = "acl-enforced-server-ip",
+        AclEnforcedSourceIp = "acl-enforced-source-ip",
+        AclEnforcedSourcePort = "acl-enforced-source-port",
+        AclEnforcedTranslationPool = "acl-enforced-translation-pool",
+        AclEnforcedTranslationType = "acl-enforced-translation-type",
+        AclEnforcedVlan = "acl-enforced-vlan",
+        AclMgmtApplication = "acl-mgmt-application",
+        AclMgmtDestinationIp = "acl-mgmt-destination-ip",
+        AclMgmtDestinationPort = "acl-mgmt-destination-port",
+        AclMgmtRule = "acl-mgmt-rule",
+        AclMgmtRuleAction = "acl-mgmt-rule-action",
+        AclMgmtRuleContext = "acl-mgmt-rule-context",
+        AclMgmtSourceIp = "acl-mgmt-source-ip",
+        AclMgmtSourcePort = "acl-mgmt-source-port",
+        AclStagedApplication = "acl-staged-application",
+        AclStagedDestinationIp = "acl-staged-destination-ip",
+        AclStagedDestinationPort = "acl-staged-destination-port",
+        AclStagedPolicy = "acl-staged-policy",
+        AclStagedRule = "acl-staged-rule",
+        AclStagedRuleAction = "acl-staged-rule-action",
+        AclStagedRuleContext = "acl-staged-rule-context",
+        AclStagedRuleContextType = "acl-staged-rule-context-type",
+        AclStagedSelfIp = "acl-staged-self-ip",
+        AclStagedServerIp = "acl-staged-server-ip",
+        AclStagedSourceIp = "acl-staged-source-ip",
+        AclStagedSourcePort = "acl-staged-source-port",
+        AclStagedTranslationPool = "acl-staged-translation-pool",
+        AclStagedTranslationType = "acl-staged-translation-type",
+        AclStagedVlan = "acl-staged-vlan",
     }
 }
 
@@ -5903,55 +9564,65 @@ impl<'v> NetworkScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<NetworkScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -5959,57 +9630,115 @@ impl<'v> NetworkScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/network/scheduled-report`.
+    NetworkScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -6024,7 +9753,7 @@ impl<'v> NetworkStaleRules<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -6032,7 +9761,7 @@ impl<'v> NetworkStaleRules<'v> {
     /// first-rule-number.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn first_rule_number(&self) -> Result<Option<i64>, Error> {
         self.0.integer("first-rule-number")
     }
@@ -6040,7 +9769,7 @@ impl<'v> NetworkStaleRules<'v> {
     /// number-of-rules.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn number_of_rules(&self) -> Result<Option<i64>, Error> {
         self.0.integer("number-of-rules")
     }
@@ -6048,7 +9777,7 @@ impl<'v> NetworkStaleRules<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -6056,7 +9785,7 @@ impl<'v> NetworkStaleRules<'v> {
     /// type. Default: `enforced`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn type_(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("type")
     }
@@ -6073,7 +9802,7 @@ impl<'v> PemReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -6081,7 +9810,7 @@ impl<'v> PemReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -6089,7 +9818,7 @@ impl<'v> PemReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -6097,7 +9826,7 @@ impl<'v> PemReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -6105,7 +9834,7 @@ impl<'v> PemReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -6113,15 +9842,15 @@ impl<'v> PemReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -6129,15 +9858,15 @@ impl<'v> PemReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<PemReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -6145,15 +9874,15 @@ impl<'v> PemReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<PemReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -6161,7 +9890,7 @@ impl<'v> PemReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -6169,17 +9898,73 @@ impl<'v> PemReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<PemReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/pem/report`.
+    PemReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/pem/report`.
+    PemReportMeasures {
+        Hitcount = "hitcount",
+        TotalBytesIn = "total-bytes-in",
+        TotalBytesOut = "total-bytes-out",
+        TotalFlowsOpened = "total-flows-opened",
+        TotalFlowsClosed = "total-flows-closed",
+        TotalSubscribersLogin = "total-subscribers-login",
+        TotalSubscribersLogout = "total-subscribers-logout",
+        AvgDistinctApps = "avg-distinct-apps",
+        AvgDistinctCategories = "avg-distinct-categories",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/pem/report`.
+    PemReportViewBy {
+        Application = "application",
+        Category = "category",
+        UrlCategory = "url-category",
+        Policy = "policy",
+        Service = "service",
+        Action = "action",
+        Tower = "tower",
+        Subscribers = "subscribers",
+        IpList = "ip-list",
+        DeviceOs = "device-os",
+        CalledStation = "called-station",
+        CallingStation = "calling-station",
+        SubscriberType = "subscriber-type",
+        SubscriberName = "subscriber-name",
+        DeviceName = "device-name",
+        UserName = "user-name",
     }
 }
 
@@ -6194,55 +9979,65 @@ impl<'v> PemScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<PemScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -6250,57 +10045,115 @@ impl<'v> PemScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/pem/scheduled-report`.
+    PemScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -6315,7 +10168,7 @@ impl<'v> PoolTrafficReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -6323,7 +10176,7 @@ impl<'v> PoolTrafficReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -6331,7 +10184,7 @@ impl<'v> PoolTrafficReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -6339,7 +10192,7 @@ impl<'v> PoolTrafficReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -6347,7 +10200,7 @@ impl<'v> PoolTrafficReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -6355,15 +10208,15 @@ impl<'v> PoolTrafficReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -6371,15 +10224,15 @@ impl<'v> PoolTrafficReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<PoolTrafficReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -6387,15 +10240,15 @@ impl<'v> PoolTrafficReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<PoolTrafficReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -6403,7 +10256,7 @@ impl<'v> PoolTrafficReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -6411,17 +10264,57 @@ impl<'v> PoolTrafficReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<PoolTrafficReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/pool-traffic/report`.
+    PoolTrafficReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/pool-traffic/report`.
+    PoolTrafficReportMeasures {
+        MaxServerConcurrentConnections = "max-server-concurrent-connections",
+        ServerBitsIn = "server-bits-in",
+        ServerBitsOut = "server-bits-out",
+        ServerConcurrentConnections = "server-concurrent-connections",
+        ServerConnections = "server-connections",
+        ServerPacketsIn = "server-packets-in",
+        ServerPacketsOut = "server-packets-out",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/pool-traffic/report`.
+    PoolTrafficReportViewBy {
+        PoolAddress = "pool-address",
+        PoolName = "pool-name",
     }
 }
 
@@ -6436,55 +10329,65 @@ impl<'v> PoolTrafficScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<PoolTrafficScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -6492,57 +10395,115 @@ impl<'v> PoolTrafficScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/pool-traffic/scheduled-report`.
+    PoolTrafficScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -6557,7 +10518,7 @@ impl<'v> PredefinedReport<'v> {
     /// absolute-time-range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn absolute_time_range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("absolute-time-range")
     }
@@ -6565,15 +10526,25 @@ impl<'v> PredefinedReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// description.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn description(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("description")
     }
@@ -6581,7 +10552,7 @@ impl<'v> PredefinedReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -6589,7 +10560,7 @@ impl<'v> PredefinedReport<'v> {
     /// filters.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn filters(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("filters")
     }
@@ -6597,7 +10568,7 @@ impl<'v> PredefinedReport<'v> {
     /// has-irrelevant-proxy-log-fields. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn has_irrelevant_proxy_log_fields(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("has-irrelevant-proxy-log-fields")
     }
@@ -6605,7 +10576,7 @@ impl<'v> PredefinedReport<'v> {
     /// irrelevant-fields-msg.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn irrelevant_fields_msg(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("irrelevant-fields-msg")
     }
@@ -6613,7 +10584,7 @@ impl<'v> PredefinedReport<'v> {
     /// is-proxy-log-filter. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn is_proxy_log_filter(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("is-proxy-log-filter")
     }
@@ -6621,7 +10592,7 @@ impl<'v> PredefinedReport<'v> {
     /// limit. Default: `10`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -6629,15 +10600,15 @@ impl<'v> PredefinedReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("measures")
     }
 
     /// module. Default: `asm`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module")
     }
@@ -6645,7 +10616,7 @@ impl<'v> PredefinedReport<'v> {
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
@@ -6653,7 +10624,7 @@ impl<'v> PredefinedReport<'v> {
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -6661,15 +10632,25 @@ impl<'v> PredefinedReport<'v> {
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// relative-time-range. Default: `0`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn relative_time_range(&self) -> Result<Option<i64>, Error> {
         self.0.integer("relative-time-range")
     }
@@ -6677,7 +10658,7 @@ impl<'v> PredefinedReport<'v> {
     /// request-type. Default: `regular`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn request_type(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("request-type")
     }
@@ -6685,7 +10666,7 @@ impl<'v> PredefinedReport<'v> {
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
     }
@@ -6702,7 +10683,7 @@ impl<'v> ProcCpuReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -6710,7 +10691,7 @@ impl<'v> ProcCpuReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -6718,7 +10699,7 @@ impl<'v> ProcCpuReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -6726,7 +10707,7 @@ impl<'v> ProcCpuReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -6734,7 +10715,7 @@ impl<'v> ProcCpuReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -6742,15 +10723,15 @@ impl<'v> ProcCpuReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -6758,15 +10739,15 @@ impl<'v> ProcCpuReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<ProcCpuReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -6774,15 +10755,15 @@ impl<'v> ProcCpuReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<ProcCpuReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -6790,7 +10771,7 @@ impl<'v> ProcCpuReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -6798,17 +10779,52 @@ impl<'v> ProcCpuReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<ProcCpuReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/proc-cpu/report`.
+    ProcCpuReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/proc-cpu/report`.
+    ProcCpuReportMeasures {
+        CpuUsage = "cpu-usage",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/proc-cpu/report`.
+    ProcCpuReportViewBy {
+        BladeNum = "blade-num",
+        ProcessId = "process-id",
+        ProcessName = "process-name",
     }
 }
 
@@ -6823,55 +10839,65 @@ impl<'v> ProcCpuScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<ProcCpuScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -6879,65 +10905,234 @@ impl<'v> ProcCpuScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/proc-cpu/scheduled-report`.
+    ProcCpuScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
 read_kind! {
     /// analytics/protocol-inspection/report.
     ///
-    /// Kind `analytics/protocol-inspection/report`. Access: refer.
-    ProtocolInspectionReport, "analytics/protocol-inspection/report", Refer
+    /// Kind `analytics/protocol-inspection/report`. Access: read.
+    ProtocolInspectionReport, "analytics/protocol-inspection/report", Read
+}
+
+impl<'v> ProtocolInspectionReport<'v> {
+    /// email-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// format.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<ProtocolInspectionReportFormat>, Error> {
+        self.0.word("format")
+    }
+
+    /// limit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<ProtocolInspectionReportMeasures>>, Error> {
+        self.0.words("measures")
+    }
+
+    /// range.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("range")
+    }
+
+    /// smtp-config-override.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config-override")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<ProtocolInspectionReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/protocol-inspection/report`.
+    ProtocolInspectionReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/protocol-inspection/report`.
+    ProtocolInspectionReportMeasures {
+        DestIpCount = "dest-ip-count",
+        LastUpdated = "last-updated",
+        Occurrences = "occurrences",
+        SourceIpCount = "source-ip-count",
+        VirtualCount = "virtual-count",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/protocol-inspection/report`.
+    ProtocolInspectionReportViewBy {
+        Accuracy = "accuracy",
+        Action = "action",
+        AttackType = "attack-type",
+        DestIp = "dest-ip",
+        DestPort = "dest-port",
+        InspectionId = "inspection-id",
+        Perfimpact = "perfimpact",
+        ProfileObject = "profile",
+        Protocol = "protocol",
+        Reference = "reference",
+        Risk = "risk",
+        Service = "service",
+        SourceCountry = "source-country",
+        SrcIp = "src-ip",
+        Subscriber = "subscriber",
+        SupportId = "support-id",
+        Virtual = "virtual",
+        Vlan = "vlan",
+        InspectionName = "inspection-name",
+    }
 }
 
 read_kind! {
@@ -6951,7 +11146,7 @@ impl<'v> ProtocolSecurityHttpReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -6959,7 +11154,7 @@ impl<'v> ProtocolSecurityHttpReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -6967,7 +11162,7 @@ impl<'v> ProtocolSecurityHttpReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -6975,7 +11170,7 @@ impl<'v> ProtocolSecurityHttpReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -6983,7 +11178,7 @@ impl<'v> ProtocolSecurityHttpReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -6991,15 +11186,15 @@ impl<'v> ProtocolSecurityHttpReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -7007,15 +11202,15 @@ impl<'v> ProtocolSecurityHttpReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<ProtocolSecurityHttpReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -7023,15 +11218,15 @@ impl<'v> ProtocolSecurityHttpReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<ProtocolSecurityHttpReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -7039,7 +11234,7 @@ impl<'v> ProtocolSecurityHttpReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -7047,17 +11242,56 @@ impl<'v> ProtocolSecurityHttpReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<ProtocolSecurityHttpReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/protocol-security-http/report`.
+    ProtocolSecurityHttpReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/protocol-security-http/report`.
+    ProtocolSecurityHttpReportMeasures {
+        Occurrences = "occurrences",
+        Requests = "requests",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/protocol-security-http/report`.
+    ProtocolSecurityHttpReportViewBy {
+        Action = "action",
+        Application = "application",
+        ClientIp = "client-ip",
+        Url = "url",
+        Violation = "violation",
+        Virtual = "virtual",
     }
 }
 
@@ -7072,55 +11306,65 @@ impl<'v> ProtocolSecurityHttpScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<ProtocolSecurityHttpScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -7128,57 +11372,115 @@ impl<'v> ProtocolSecurityHttpScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/protocol-security-http/scheduled-report`.
+    ProtocolSecurityHttpScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -7193,7 +11495,7 @@ impl<'v> ProtocolSecurityReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -7201,7 +11503,7 @@ impl<'v> ProtocolSecurityReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -7209,7 +11511,7 @@ impl<'v> ProtocolSecurityReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -7217,7 +11519,7 @@ impl<'v> ProtocolSecurityReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -7225,7 +11527,7 @@ impl<'v> ProtocolSecurityReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -7233,15 +11535,15 @@ impl<'v> ProtocolSecurityReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -7249,15 +11551,15 @@ impl<'v> ProtocolSecurityReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<ProtocolSecurityReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -7265,15 +11567,15 @@ impl<'v> ProtocolSecurityReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<ProtocolSecurityReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -7281,7 +11583,7 @@ impl<'v> ProtocolSecurityReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -7289,17 +11591,56 @@ impl<'v> ProtocolSecurityReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<ProtocolSecurityReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/protocol-security/report`.
+    ProtocolSecurityReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/protocol-security/report`.
+    ProtocolSecurityReportMeasures {
+        Requests = "requests",
+        Occurrences = "occurrences",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/protocol-security/report`.
+    ProtocolSecurityReportViewBy {
+        Application = "application",
+        VirtualServer = "virtual-server",
+        Ip = "ip",
+        Violation = "violation",
+        RequestType = "request-type",
+        ProtocolType = "protocol-type",
     }
 }
 
@@ -7314,55 +11655,65 @@ impl<'v> ProtocolSecurityScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<ProtocolSecurityScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -7370,57 +11721,115 @@ impl<'v> ProtocolSecurityScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/protocol-security/scheduled-report`.
+    ProtocolSecurityScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -7435,7 +11844,7 @@ impl<'v> Report<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -7443,7 +11852,7 @@ impl<'v> Report<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -7451,7 +11860,7 @@ impl<'v> Report<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -7459,7 +11868,7 @@ impl<'v> Report<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -7467,7 +11876,7 @@ impl<'v> Report<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -7475,15 +11884,15 @@ impl<'v> Report<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -7491,15 +11900,15 @@ impl<'v> Report<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<ReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -7507,15 +11916,15 @@ impl<'v> Report<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<ReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -7523,7 +11932,7 @@ impl<'v> Report<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -7531,17 +11940,115 @@ impl<'v> Report<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<ReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/report`.
+    ReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/report`.
+    ReportMeasures {
+        AverageConcurrentSessions = "average-concurrent-sessions",
+        AverageNewSessions = "average-new-sessions",
+        AveragePageLoadTime = "average-page-load-time",
+        AverageRequestThroughput = "average-request-throughput",
+        AverageResponseThroughput = "average-response-throughput",
+        AverageServerLatency = "average-server-latency",
+        AverageTps = "average-tps",
+        ClientSideSampledTransactions = "client-side-sampled-transactions",
+        MaxPageLoadTime = "max-page-load-time",
+        MaxRequestThroughput = "max-request-throughput",
+        MaxResponseThroughput = "max-response-throughput",
+        MaxServerLatency = "max-server-latency",
+        MaxTps = "max-tps",
+        Transactions = "transactions",
+        MinServerLatency = "min-server-latency",
+        AverageRequestSize = "average-request-size",
+        AverageResponseSize = "average-response-size",
+        AverageApplicationResponseTime = "average-application-response-time",
+        MinApplicationResponseTime = "min-application-response-time",
+        MaxApplicationResponseTime = "max-application-response-time",
+        AverageClientTtfb = "average-client-ttfb",
+        MinClientTtfb = "min-client-ttfb",
+        MaxClientTtfb = "max-client-ttfb",
+        AverageClientsideNetworkLatency = "average-clientside-network-latency",
+        MinClientsideNetworkLatency = "min-clientside-network-latency",
+        MaxClientsideNetworkLatency = "max-clientside-network-latency",
+        AverageServersideNetworkLatency = "average-serverside-network-latency",
+        MinServersideNetworkLatency = "min-serverside-network-latency",
+        MaxServersideNetworkLatency = "max-serverside-network-latency",
+        AverageRequestDuration = "average-request-duration",
+        MinRequestDuration = "min-request-duration",
+        MaxRequestDuration = "max-request-duration",
+        AverageResponseDuration = "average-response-duration",
+        MinResponseDuration = "min-response-duration",
+        MaxResponseDuration = "max-response-duration",
+        AttacksCount = "attacks-count",
+        Valid = "valid",
+        AverageValidTps = "average-valid-tps",
+        Mitigated = "mitigated",
+        AverageMitigatedTps = "average-mitigated-tps",
+        Blocked = "blocked",
+        AverageBlockedTps = "average-blocked-tps",
+        Incomplete = "incomplete",
+        AverageIncompleteTps = "average-incomplete-tps",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/report`.
+    ReportViewBy {
+        ActivityType = "activity-type",
+        Application = "application",
+        AttackId = "attack-id",
+        BehavioralSignature = "behavioral-signature",
+        Browser = "browser",
+        ClientIp = "client-ip",
+        ClientSubnet = "client-subnet",
+        Country = "country",
+        CountryCode = "country-code",
+        DeviceId = "device-id",
+        DosProfile = "dos-profile",
+        HttpMethod = "http-method",
+        HttpTransactionOutcome = "http-transaction-outcome",
+        Mitigation = "mitigation",
+        Os = "os",
+        PoolMember = "pool-member",
+        ResponseCode = "response-code",
+        SuspectedIp = "suspected-ip",
+        Trigger = "trigger",
+        Url = "url",
+        UserAgent = "user-agent",
+        Vector = "vector",
+        Virtual = "virtual",
     }
 }
 
@@ -7556,7 +12063,7 @@ impl<'v> SipDosReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -7564,7 +12071,7 @@ impl<'v> SipDosReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -7572,7 +12079,7 @@ impl<'v> SipDosReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -7580,7 +12087,7 @@ impl<'v> SipDosReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -7588,7 +12095,7 @@ impl<'v> SipDosReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -7596,15 +12103,15 @@ impl<'v> SipDosReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -7612,15 +12119,15 @@ impl<'v> SipDosReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<SipDosReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -7628,15 +12135,15 @@ impl<'v> SipDosReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<SipDosReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -7644,7 +12151,7 @@ impl<'v> SipDosReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -7652,17 +12159,68 @@ impl<'v> SipDosReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<SipDosReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/sip-dos/report`.
+    SipDosReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/sip-dos/report`.
+    SipDosReportMeasures {
+        AttacksCount = "attacks-count",
+        RequestsCount = "requests-count",
+        RequestsPerSec = "requests-per-sec",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/sip-dos/report`.
+    SipDosReportViewBy {
+        ActivityType = "activity-type",
+        Application = "application",
+        AttackId = "attack-id",
+        Callee = "callee",
+        Caller = "caller",
+        ClientIp = "client-ip",
+        Country = "country",
+        CountryCode = "country-code",
+        DosProfile = "dos-profile",
+        Mitigation = "mitigation",
+        SipMethod = "sip-method",
+        SipTransactionOutcome = "sip-transaction-outcome",
+        SuspectedIp = "suspected-ip",
+        Trigger = "trigger",
+        Vector = "vector",
+        Virtual = "virtual",
+        Vlan = "vlan",
     }
 }
 
@@ -7677,55 +12235,65 @@ impl<'v> SipDosScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<SipDosScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -7733,57 +12301,115 @@ impl<'v> SipDosScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/sip-dos/scheduled-report`.
+    SipDosScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -7798,7 +12424,7 @@ impl<'v> SipReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -7806,7 +12432,7 @@ impl<'v> SipReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -7814,7 +12440,7 @@ impl<'v> SipReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -7822,7 +12448,7 @@ impl<'v> SipReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -7830,7 +12456,7 @@ impl<'v> SipReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -7838,15 +12464,15 @@ impl<'v> SipReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -7854,15 +12480,15 @@ impl<'v> SipReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<SipReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -7870,15 +12496,15 @@ impl<'v> SipReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<SipReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -7886,7 +12512,7 @@ impl<'v> SipReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -7894,17 +12520,68 @@ impl<'v> SipReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<SipReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/sip/report`.
+    SipReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/sip/report`.
+    SipReportMeasures {
+        AttacksCount = "attacks-count",
+        RequestsCount = "requests-count",
+        RequestsPerSec = "requests-per-sec",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/sip/report`.
+    SipReportViewBy {
+        ActivityType = "activity-type",
+        Application = "application",
+        AttackId = "attack-id",
+        Callee = "callee",
+        Caller = "caller",
+        ClientIp = "client-ip",
+        Country = "country",
+        CountryCode = "country-code",
+        DosProfile = "dos-profile",
+        Mitigation = "mitigation",
+        SipMethod = "sip-method",
+        SipTransactionOutcome = "sip-transaction-outcome",
+        SuspectedIp = "suspected-ip",
+        Trigger = "trigger",
+        Vector = "vector",
+        Virtual = "virtual",
+        Vlan = "vlan",
     }
 }
 
@@ -7919,55 +12596,65 @@ impl<'v> SipScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<SipScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -7975,47 +12662,269 @@ impl<'v> SipScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("predefined-report-name")
+    }
+
+    /// smtp-config.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/sip/scheduled-report`.
+    SipScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
+    }
+}
+
+read_kind! {
+    /// analytics/ssl-orchestrator-service-virtual/report.
+    ///
+    /// Kind `analytics/ssl-orchestrator-service-virtual/report`. Access: read.
+    SslOrchestratorServiceVirtualReport, "analytics/ssl-orchestrator-service-virtual/report", Read
+}
+
+impl<'v> SslOrchestratorServiceVirtualReport<'v> {
+    /// email-addresses.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
+    }
+
+    /// file.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("file")
+    }
+
+    /// format.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<SslOrchestratorServiceVirtualReportFormat>, Error> {
+        self.0.word("format")
+    }
+
+    /// limit.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn limit(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("limit")
+    }
+
+    /// measures.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(
+        &self,
+    ) -> Result<Option<Vec<SslOrchestratorServiceVirtualReportMeasures>>, Error> {
+        self.0.words("measures")
+    }
+
+    /// range.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("range")
+    }
+
+    /// smtp-config-override.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("smtp-config-override")
+    }
+
+    /// view-by.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/ssl-orchestrator-service-virtual/report`.
+    SslOrchestratorServiceVirtualReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/ssl-orchestrator-service-virtual/report`.
+    SslOrchestratorServiceVirtualReportMeasures {
+        AvgServerSideConcurrentConns = "avg-server-side-concurrent-conns",
+        MaxServerSideConcurrentConns = "max-server-side-concurrent-conns",
+        ServerSideBitsIn = "server-side-bits-in",
+        ServerSideBitsOut = "server-side-bits-out",
+        ServerSideConns = "server-side-conns",
+    }
+}
+
+read_kind! {
+    /// analytics/ssl-orchestrator-service-virtual/scheduled-report.
+    ///
+    /// Kind `analytics/ssl-orchestrator-service-virtual/scheduled-report`. Access: read.
+    SslOrchestratorServiceVirtualScheduledReport, "analytics/ssl-orchestrator-service-virtual/scheduled-report", Read
+}
+
+impl<'v> SslOrchestratorServiceVirtualScheduledReport<'v> {
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+
+    /// first-time. Unit: seconds since 1970.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
+    }
+
+    /// frequency.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(
+        &self,
+    ) -> Result<Option<SslOrchestratorServiceVirtualScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
+    }
+
+    /// include-total.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
+    }
+
+    /// predefined-report-name.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
     pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
@@ -8023,24 +12932,31 @@ impl<'v> SipScheduledReport<'v> {
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
     }
 }
 
-read_kind! {
-    /// analytics/ssl-orchestrator-service-virtual/report.
-    ///
-    /// Kind `analytics/ssl-orchestrator-service-virtual/report`. Access: refer.
-    SslOrchestratorServiceVirtualReport, "analytics/ssl-orchestrator-service-virtual/report", Refer
-}
-
-read_kind! {
-    /// analytics/ssl-orchestrator-service-virtual/scheduled-report.
-    ///
-    /// Kind `analytics/ssl-orchestrator-service-virtual/scheduled-report`. Access: refer.
-    SslOrchestratorServiceVirtualScheduledReport, "analytics/ssl-orchestrator-service-virtual/scheduled-report", Refer
+words! {
+    /// The words of `frequency` of `analytics/ssl-orchestrator-service-virtual/scheduled-report`.
+    SslOrchestratorServiceVirtualScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
+    }
 }
 
 read_kind! {
@@ -8054,7 +12970,7 @@ impl<'v> SslOrchestratorReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -8062,7 +12978,7 @@ impl<'v> SslOrchestratorReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -8070,7 +12986,7 @@ impl<'v> SslOrchestratorReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -8078,7 +12994,7 @@ impl<'v> SslOrchestratorReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -8086,7 +13002,7 @@ impl<'v> SslOrchestratorReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -8094,15 +13010,15 @@ impl<'v> SslOrchestratorReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -8110,15 +13026,15 @@ impl<'v> SslOrchestratorReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<SslOrchestratorReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -8126,15 +13042,15 @@ impl<'v> SslOrchestratorReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<SslOrchestratorReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -8142,7 +13058,7 @@ impl<'v> SslOrchestratorReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -8150,17 +13066,74 @@ impl<'v> SslOrchestratorReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<SslOrchestratorReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/ssl-orchestrator/report`.
+    SslOrchestratorReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/ssl-orchestrator/report`.
+    SslOrchestratorReportMeasures {
+        ClientBytesIn = "client-bytes-in",
+        ClientBytesInPerSec = "client-bytes-in-per-sec",
+        ClientBytesOut = "client-bytes-out",
+        ClientBytesPerSec = "client-bytes-per-sec",
+        Duration = "duration",
+        HitsCount = "hits-count",
+        HitsCountPerSec = "hits-count-per-sec",
+        ServerBytesIn = "server-bytes-in",
+        ServerBytesInPerSec = "server-bytes-in-per-sec",
+        ServerBytesOut = "server-bytes-out",
+        ServerBytesOutPerSec = "server-bytes-out-per-sec",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/ssl-orchestrator/report`.
+    SslOrchestratorReportViewBy {
+        Application = "application",
+        ApplicationFamily = "application-family",
+        ClientCipherVersion = "client-cipher-version",
+        DecryptionStatus = "decryption-status",
+        DestCountry = "dest-country",
+        IpReputation = "ip-reputation",
+        PolicyAction = "policy-action",
+        ServerCipherVersion = "server-cipher-version",
+        ServicePath = "service-path",
+        SiteIp = "site-ip",
+        TrafficType = "traffic-type",
+        UrlCategory = "url-category",
+        Virtual = "virtual",
+        ClientCipherName = "client-cipher-name",
+        ServerCipherName = "server-cipher-name",
     }
 }
 
@@ -8175,55 +13148,65 @@ impl<'v> SslOrchestratorScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<SslOrchestratorScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -8231,57 +13214,115 @@ impl<'v> SslOrchestratorScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/ssl-orchestrator/scheduled-report`.
+    SslOrchestratorScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -8296,7 +13337,7 @@ impl<'v> SwgBlockedReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -8304,7 +13345,7 @@ impl<'v> SwgBlockedReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -8312,7 +13353,7 @@ impl<'v> SwgBlockedReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -8320,7 +13361,7 @@ impl<'v> SwgBlockedReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -8328,7 +13369,7 @@ impl<'v> SwgBlockedReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -8336,15 +13377,15 @@ impl<'v> SwgBlockedReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -8352,15 +13393,15 @@ impl<'v> SwgBlockedReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<SwgBlockedReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -8368,15 +13409,15 @@ impl<'v> SwgBlockedReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<SwgBlockedReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -8384,7 +13425,7 @@ impl<'v> SwgBlockedReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -8392,17 +13433,58 @@ impl<'v> SwgBlockedReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<SwgBlockedReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/swg-blocked/report`.
+    SwgBlockedReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/swg-blocked/report`.
+    SwgBlockedReportMeasures {
+        BlockedCount = "blocked-count",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/swg-blocked/report`.
+    SwgBlockedReportViewBy {
+        SslBypass = "ssl_bypass",
+        ClientIp = "client_ip",
+        Url = "url",
+        Category = "category",
+        UrlFilter = "url_filter",
+        FilterPolicy = "filter_policy",
+        SecurityCategory = "security-category",
+        Username = "username",
+        HostName = "host-name",
     }
 }
 
@@ -8417,55 +13499,65 @@ impl<'v> SwgBlockedScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<SwgBlockedScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -8473,57 +13565,115 @@ impl<'v> SwgBlockedScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/swg-blocked/scheduled-report`.
+    SwgBlockedScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -8538,7 +13688,7 @@ impl<'v> SwgReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -8546,7 +13696,7 @@ impl<'v> SwgReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -8554,7 +13704,7 @@ impl<'v> SwgReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -8562,7 +13712,7 @@ impl<'v> SwgReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -8570,7 +13720,7 @@ impl<'v> SwgReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -8578,15 +13728,15 @@ impl<'v> SwgReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -8594,15 +13744,15 @@ impl<'v> SwgReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<SwgReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -8610,15 +13760,15 @@ impl<'v> SwgReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<SwgReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -8626,7 +13776,7 @@ impl<'v> SwgReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -8634,17 +13784,58 @@ impl<'v> SwgReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<SwgReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/swg/report`.
+    SwgReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/swg/report`.
+    SwgReportMeasures {
+        RequestCount = "request-count",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/swg/report`.
+    SwgReportViewBy {
+        Action = "action",
+        SslBypass = "ssl_bypass",
+        ClientIp = "client_ip",
+        Url = "url",
+        Category = "category",
+        UrlFilter = "url_filter",
+        FilterPolicy = "filter_policy",
+        Username = "username",
+        HostName = "host-name",
     }
 }
 
@@ -8659,55 +13850,65 @@ impl<'v> SwgScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<SwgScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -8715,57 +13916,115 @@ impl<'v> SwgScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/swg/scheduled-report`.
+    SwgScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -8780,7 +14039,7 @@ impl<'v> SystemMonitorReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -8788,7 +14047,7 @@ impl<'v> SystemMonitorReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -8796,7 +14055,7 @@ impl<'v> SystemMonitorReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -8804,7 +14063,7 @@ impl<'v> SystemMonitorReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -8812,7 +14071,7 @@ impl<'v> SystemMonitorReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -8820,15 +14079,15 @@ impl<'v> SystemMonitorReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -8836,15 +14095,15 @@ impl<'v> SystemMonitorReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<SystemMonitorReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -8852,15 +14111,15 @@ impl<'v> SystemMonitorReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<SystemMonitorReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -8868,7 +14127,7 @@ impl<'v> SystemMonitorReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -8876,17 +14135,54 @@ impl<'v> SystemMonitorReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/system-monitor/report`.
+    SystemMonitorReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/system-monitor/report`.
+    SystemMonitorReportMeasures {
+        AvgConcurrentConnections = "avg-concurrent-connections",
+        AvgCpu = "avg-cpu",
+        AvgMemory = "avg-memory",
+        AvgThroughput = "avg-throughput",
+        ConcurrentConnectionsHealth = "concurrent-connections-health",
+        CpuHealth = "cpu-health",
+        MaxConcurrentConnections = "max-concurrent-connections",
+        MaxCpu = "max-cpu",
+        MaxMemory = "max-memory",
+        MaxThroughput = "max-throughput",
+        MemoryHealth = "memory-health",
+        ThroughputHealth = "throughput-health",
     }
 }
 
@@ -8901,7 +14197,7 @@ impl<'v> TcpAnalyticsReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -8909,7 +14205,7 @@ impl<'v> TcpAnalyticsReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -8917,7 +14213,7 @@ impl<'v> TcpAnalyticsReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -8925,7 +14221,7 @@ impl<'v> TcpAnalyticsReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -8933,7 +14229,7 @@ impl<'v> TcpAnalyticsReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -8941,15 +14237,15 @@ impl<'v> TcpAnalyticsReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -8957,15 +14253,15 @@ impl<'v> TcpAnalyticsReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<TcpAnalyticsReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -8973,15 +14269,15 @@ impl<'v> TcpAnalyticsReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<TcpAnalyticsReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -8989,7 +14285,7 @@ impl<'v> TcpAnalyticsReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -8997,17 +14293,87 @@ impl<'v> TcpAnalyticsReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<TcpAnalyticsReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/tcp-analytics/report`.
+    TcpAnalyticsReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/tcp-analytics/report`.
+    TcpAnalyticsReportMeasures {
+        AvgConnectionGoodputReceived = "avg-connection-goodput-received",
+        AvgConnectionGoodputSent = "avg-connection-goodput-sent",
+        ConnectionsClosed = "connections-closed",
+        ConnectionsLengthMean = "connections-length-mean",
+        ConnectionsOpened = "connections-opened",
+        Delaystate3whs = "delaystate-3whs",
+        DelaystateApp = "delaystate-app",
+        DelaystateClosing = "delaystate-closing",
+        DelaystateCwnd = "delaystate-cwnd",
+        DelaystateNagle = "delaystate-nagle",
+        DelaystateRatepace = "delaystate-ratepace",
+        DelaystateRetx = "delaystate-retx",
+        DelaystateRwnd = "delaystate-rwnd",
+        DelaystateSndbuf = "delaystate-sndbuf",
+        DelaystateWaitforack = "delaystate-waitforack",
+        GoodputReceived = "goodput-received",
+        GoodputSent = "goodput-sent",
+        MaxConnectionGoodputReceived = "max-connection-goodput-received",
+        MaxConnectionGoodputSent = "max-connection-goodput-sent",
+        MinConnectionGoodputReceived = "min-connection-goodput-received",
+        MinConnectionGoodputSent = "min-connection-goodput-sent",
+        PacketLossRate = "packet-loss-rate",
+        PacketsLost = "packets-lost",
+        PacketsReceived = "packets-received",
+        PacketsSent = "packets-sent",
+        RttAvg = "rtt-avg",
+        RttMax = "rtt-max",
+        RttMin = "rtt-min",
+        RttvarMean = "rttvar-mean",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/tcp-analytics/report`.
+    TcpAnalyticsReportViewBy {
+        Application = "application",
+        CityPostcode = "city-postcode",
+        ContinentCode = "continent-code",
+        CountryRegion = "country-region",
+        Nexthop = "nexthop",
+        RemoteAddress = "remote-address",
+        RequestSide = "request-side",
+        Subnet = "subnet",
+        UserKey = "user-key",
+        Virtual = "virtual",
     }
 }
 
@@ -9022,55 +14388,65 @@ impl<'v> TcpAnalyticsScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<TcpAnalyticsScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -9078,57 +14454,115 @@ impl<'v> TcpAnalyticsScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/tcp-analytics/scheduled-report`.
+    TcpAnalyticsScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -9143,7 +14577,7 @@ impl<'v> TcpReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -9151,7 +14585,7 @@ impl<'v> TcpReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -9159,7 +14593,7 @@ impl<'v> TcpReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -9167,7 +14601,7 @@ impl<'v> TcpReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -9175,7 +14609,7 @@ impl<'v> TcpReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -9183,15 +14617,15 @@ impl<'v> TcpReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -9199,15 +14633,15 @@ impl<'v> TcpReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<TcpReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -9215,15 +14649,15 @@ impl<'v> TcpReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<TcpReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -9231,7 +14665,7 @@ impl<'v> TcpReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -9239,17 +14673,67 @@ impl<'v> TcpReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<TcpReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/tcp/report`.
+    TcpReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/tcp/report`.
+    TcpReportMeasures {
+        AvgActiveConns = "avg-active-conns",
+        MaxActiveConns = "max-active-conns",
+        TotalAccepts = "total-accepts",
+        TotalAcceptFails = "total-accept_fails",
+        TotalNewConns = "total-new-conns",
+        TotalFailedConns = "total-failed-conns",
+        TotalExpiredConns = "total-expired-conns",
+        TotalAbandonedConnections = "total-abandoned-connections",
+        TotalRstPackets = "total-rst-packets",
+        TotalMalformedSegments = "total-malformed-segments",
+        TotalOoSegs = "total-oo-segs",
+        TotalRxCookie = "total-rx-cookie",
+        TotalRxbadcookies = "total-rxbadcookies",
+        TotalHwCookies = "total-hw-cookies",
+        TotalSyncacheover = "total-syncacheover",
+        TotalTxrexmits = "total-txrexmits",
+        TotalSndpack = "total-sndpack",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/tcp/report`.
+    TcpReportViewBy {
+        Virtual = "virtual",
+        Tcp = "tcp",
     }
 }
 
@@ -9264,55 +14748,65 @@ impl<'v> TcpScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<TcpScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -9320,57 +14814,115 @@ impl<'v> TcpScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/tcp/scheduled-report`.
+    TcpScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -9385,7 +14937,7 @@ impl<'v> TmmDnsZoneReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -9393,7 +14945,7 @@ impl<'v> TmmDnsZoneReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -9401,7 +14953,7 @@ impl<'v> TmmDnsZoneReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -9409,7 +14961,7 @@ impl<'v> TmmDnsZoneReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -9417,7 +14969,7 @@ impl<'v> TmmDnsZoneReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -9425,15 +14977,15 @@ impl<'v> TmmDnsZoneReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -9441,15 +14993,15 @@ impl<'v> TmmDnsZoneReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<TmmDnsZoneReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -9457,15 +15009,15 @@ impl<'v> TmmDnsZoneReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<TmmDnsZoneReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -9473,7 +15025,7 @@ impl<'v> TmmDnsZoneReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -9481,17 +15033,62 @@ impl<'v> TmmDnsZoneReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/tmm-dns-zone/report`.
+    TmmDnsZoneReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/tmm-dns-zone/report`.
+    TmmDnsZoneReportMeasures {
+        AQueries = "a-queries",
+        AaaaQueries = "aaaa-queries",
+        AnyQueries = "any-queries",
+        AxfrQueries = "axfr-queries",
+        CnameQueries = "cname-queries",
+        IxfrQueries = "ixfr-queries",
+        MxQueries = "mx-queries",
+        NsQueries = "ns-queries",
+        OtherQueries = "other-queries",
+        Queries = "queries",
+        Responses = "responses",
+        SoaQueries = "soa-queries",
+        SrvQueries = "srv-queries",
+        TsigBadKey = "tsig-bad-key",
+        TsigBadSig = "tsig-bad-sig",
+        TsigBadTime = "tsig-bad-time",
+        TsigMissing = "tsig-missing",
+        TsigNotRequired = "tsig-not-required",
+        TsigVerified = "tsig-verified",
+        TxtQueries = "txt-queries",
     }
 }
 
@@ -9506,7 +15103,7 @@ impl<'v> TrafficClassificationReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -9514,7 +15111,7 @@ impl<'v> TrafficClassificationReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -9522,7 +15119,7 @@ impl<'v> TrafficClassificationReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -9530,7 +15127,7 @@ impl<'v> TrafficClassificationReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -9538,7 +15135,7 @@ impl<'v> TrafficClassificationReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -9546,15 +15143,15 @@ impl<'v> TrafficClassificationReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -9562,15 +15159,15 @@ impl<'v> TrafficClassificationReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<TrafficClassificationReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -9578,15 +15175,15 @@ impl<'v> TrafficClassificationReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<TrafficClassificationReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -9594,7 +15191,7 @@ impl<'v> TrafficClassificationReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -9602,17 +15199,68 @@ impl<'v> TrafficClassificationReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<TrafficClassificationReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/traffic-classification/report`.
+    TrafficClassificationReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/traffic-classification/report`.
+    TrafficClassificationReportMeasures {
+        AverageThroughput = "average-throughput",
+        AverageThroughputIn = "average-throughput-in",
+        AverageThroughputOut = "average-throughput-out",
+        Flows = "flows",
+        TotalBytes = "total-bytes",
+        TotalBytesIn = "total-bytes-in",
+        TotalBytesOut = "total-bytes-out",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/traffic-classification/report`.
+    TrafficClassificationReportViewBy {
+        Application = "application",
+        ApplicationCategory = "application-category",
+        DestinationCountry = "destination-country",
+        DestinationIp = "destination-ip",
+        DestinationPort = "destination-port",
+        Profiles = "profiles",
+        Risk = "risk",
+        SourceCountry = "source-country",
+        SourceIp = "source-ip",
+        UrlCategory = "url-category",
+        Virtual = "virtual",
+        ActionName = "action-name",
+        UserName = "user-name",
     }
 }
 
@@ -9627,55 +15275,67 @@ impl<'v> TrafficClassificationScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(
+        &self,
+    ) -> Result<Option<TrafficClassificationScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -9683,57 +15343,115 @@ impl<'v> TrafficClassificationScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/traffic-classification/scheduled-report`.
+    TrafficClassificationScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -9748,7 +15466,7 @@ impl<'v> UdpReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -9756,7 +15474,7 @@ impl<'v> UdpReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -9764,7 +15482,7 @@ impl<'v> UdpReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -9772,7 +15490,7 @@ impl<'v> UdpReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -9780,7 +15498,7 @@ impl<'v> UdpReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -9788,15 +15506,15 @@ impl<'v> UdpReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -9804,15 +15522,15 @@ impl<'v> UdpReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<UdpReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -9820,15 +15538,15 @@ impl<'v> UdpReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<UdpReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -9836,7 +15554,7 @@ impl<'v> UdpReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -9844,17 +15562,63 @@ impl<'v> UdpReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<UdpReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/udp/report`.
+    UdpReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/udp/report`.
+    UdpReportMeasures {
+        AvgActiveConns = "avg-active-conns",
+        MaxActiveConns = "max-active-conns",
+        TotalAccepts = "total-accepts",
+        TotalAcceptFails = "total-accept_fails",
+        TotalNewConns = "total-new-conns",
+        TotalFailedConns = "total-failed-conns",
+        TotalExpiredConns = "total-expired-conns",
+        TotalReceivedDatagrams = "total-received-datagrams",
+        TotalMalformedDatagrams = "total-malformed-datagrams",
+        TotalIcmpUnreachable = "total-icmp-unreachable",
+        TotalBadSumDatagrams = "total-bad-sum-datagrams",
+        TotalNoSumDatagrams = "total-no-sum-datagrams",
+        TotalTransmittedDatagrams = "total-transmitted-datagrams",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/udp/report`.
+    UdpReportViewBy {
+        Virtual = "virtual",
+        Udp = "udp",
     }
 }
 
@@ -9869,55 +15633,65 @@ impl<'v> UdpScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<UdpScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -9925,65 +15699,151 @@ impl<'v> UdpScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/udp/scheduled-report`.
+    UdpScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
 read_kind! {
     /// analytics/uri-type.
     ///
-    /// Kind `analytics/uri-type`. Access: refer.
-    UriType, "analytics/uri-type", Refer
+    /// Kind `analytics/uri-type`. Access: read.
+    UriType, "analytics/uri-type", Read
+}
+
+impl<'v> UriType<'v> {
+    /// app-service.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("app-service")
+    }
+
+    /// file-extensions.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    pub fn file_extensions(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("file-extensions")
+    }
 }
 
 read_kind! {
@@ -9997,7 +15857,7 @@ impl<'v> VcmpReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -10005,7 +15865,7 @@ impl<'v> VcmpReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -10013,7 +15873,7 @@ impl<'v> VcmpReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -10021,7 +15881,7 @@ impl<'v> VcmpReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -10029,7 +15889,7 @@ impl<'v> VcmpReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -10037,15 +15897,15 @@ impl<'v> VcmpReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -10053,15 +15913,15 @@ impl<'v> VcmpReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<VcmpReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -10069,15 +15929,15 @@ impl<'v> VcmpReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<VcmpReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -10085,7 +15945,7 @@ impl<'v> VcmpReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -10093,17 +15953,104 @@ impl<'v> VcmpReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("view-by")
+    /// The source does not give it, or the load did not read it.
+    pub fn view_by(&self) -> Result<Option<VcmpReportViewBy>, Error> {
+        self.0.word("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/vcmp/report`.
+    VcmpReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/vcmp/report`.
+    VcmpReportMeasures {
+        NetworkBytesIn = "network-bytes-in",
+        NetworkBytesOut = "network-bytes-out",
+        NetworkAverageInThroughput = "network-average-in-throughput",
+        NetworkAverageOutThroughput = "network-average-out-throughput",
+        AverageGuestCpuUsage = "average-guest-cpu-usage",
+        DiskioBytesRead = "diskio-bytes-read",
+        DiskioBytesWritten = "diskio-bytes-written",
+        DiskioRequestsRead = "diskio-requests-read",
+        DiskioRequestsWritten = "diskio-requests-written",
+        AverageProcessCpuUsage = "average-process-cpu-usage",
+        TrafficClientNewConnections = "traffic-client-new-connections",
+        TrafficClientAvgConnections = "traffic-client-avg-connections",
+        TrafficClientPacketsIn = "traffic-client-packets-in",
+        TrafficClientPacketsOut = "traffic-client-packets-out",
+        TrafficClientBytesIn = "traffic-client-bytes-in",
+        TrafficClientBytesOut = "traffic-client-bytes-out",
+        TrafficServerNewConnections = "traffic-server-new-connections",
+        TrafficServerAvgConnections = "traffic-server-avg-connections",
+        TrafficServerPacketsIn = "traffic-server-packets-in",
+        TrafficServerPacketsOut = "traffic-server-packets-out",
+        TrafficServerBytesIn = "traffic-server-bytes-in",
+        TrafficServerBytesOut = "traffic-server-bytes-out",
+        TotalAssistedConnections = "total-assisted-connections",
+        CurrentAssistedConnections = "current-assisted-connections",
+        HardwareSyncookiesGenerated = "hardware-syncookies-generated",
+        HardwareSyncookiesDetected = "hardware-syncookies-detected",
+        HwAccelClientPacketsIn = "hw-accel-client-packets-in",
+        HwAccelClientPacketsOut = "hw-accel-client-packets-out",
+        HwAccelClientBytesIn = "hw-accel-client-bytes-in",
+        HwAccelClientBytesOut = "hw-accel-client-bytes-out",
+        HwAccelClientMaxConnections = "hw-accel-client-max-connections",
+        HwAccelClientNewConnections = "hw-accel-client-new-connections",
+        HwAccelClientCurrentConnections = "hw-accel-client-current-connections",
+        HwAccelServerPacketsIn = "hw-accel-server-packets-in",
+        HwAccelServerPacketsOut = "hw-accel-server-packets-out",
+        HwAccelServerBytesIn = "hw-accel-server-bytes-in",
+        HwAccelServerBytesOut = "hw-accel-server-bytes-out",
+        HwAccelServerMaxConnections = "hw-accel-server-max-connections",
+        HwAccelServerNewConnections = "hw-accel-server-new-connections",
+        HwAccelServerCurrentConnections = "hw-accel-server-current-connections",
+        TmmTotalRam = "tmm-total-ram",
+        TmmUsedRam = "tmm-used-ram",
+        TmmFreeRam = "tmm-free-ram",
+        OtherTotalRam = "other-total-ram",
+        OtherUsedRam = "other-used-ram",
+        OtherFreeRam = "other-free-ram",
+        SystemTotalRam = "system-total-ram",
+        SystemUsedRam = "system-used-ram",
+        SystemFreeRam = "system-free-ram",
+        SwapTotalRam = "swap-total-ram",
+        SwapUsedRam = "swap-used-ram",
+        SwapFreeRam = "swap-free-ram",
+    }
+}
+
+words! {
+    /// The words of `view-by` of `analytics/vcmp/report`.
+    VcmpReportViewBy {
+        Guest = "guest",
+        Slot = "slot",
+        Interface = "interface",
+        ProcessName = "process-name",
     }
 }
 
@@ -10118,55 +16065,65 @@ impl<'v> VcmpScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<VcmpScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -10174,57 +16131,115 @@ impl<'v> VcmpScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/vcmp/scheduled-report`.
+    VcmpScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }
 
@@ -10239,7 +16254,7 @@ impl<'v> VirtualReport<'v> {
     /// device.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device")
     }
@@ -10247,7 +16262,7 @@ impl<'v> VirtualReport<'v> {
     /// device-group.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_group(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-group")
     }
@@ -10255,7 +16270,7 @@ impl<'v> VirtualReport<'v> {
     /// device-list.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn device_list(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("device-list")
     }
@@ -10263,7 +16278,7 @@ impl<'v> VirtualReport<'v> {
     /// displayed-measure.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn displayed_measure(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("displayed-measure")
     }
@@ -10271,7 +16286,7 @@ impl<'v> VirtualReport<'v> {
     /// drilldown.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn drilldown(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("drilldown")
     }
@@ -10279,15 +16294,15 @@ impl<'v> VirtualReport<'v> {
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
     /// file.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn file(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("file")
     }
@@ -10295,15 +16310,15 @@ impl<'v> VirtualReport<'v> {
     /// format. Default: `csv-aggregated`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn format(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("format")
+    /// The source does not give it, or the load did not read it.
+    pub fn format(&self) -> Result<Option<VirtualReportFormat>, Error> {
+        self.0.word("format")
     }
 
     /// limit.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn limit(&self) -> Result<Option<i64>, Error> {
         self.0.integer("limit")
     }
@@ -10311,15 +16326,15 @@ impl<'v> VirtualReport<'v> {
     /// measures.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn measures(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("measures")
+    /// The source does not give it, or the load did not read it.
+    pub fn measures(&self) -> Result<Option<Vec<VirtualReportMeasures>>, Error> {
+        self.0.words("measures")
     }
 
     /// order-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn order_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("order-by")
     }
@@ -10327,7 +16342,7 @@ impl<'v> VirtualReport<'v> {
     /// range.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn range(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("range")
     }
@@ -10335,17 +16350,61 @@ impl<'v> VirtualReport<'v> {
     /// smtp-config-override.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config_override(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config-override")
+    }
+
+    /// The full path of the target of [`smtp_config_override`](Self::smtp_config_override), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_override_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config-override")
     }
 
     /// view-by.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn view_by(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("view-by")
+    }
+}
+
+words! {
+    /// The words of `format` of `analytics/virtual/report`.
+    VirtualReportFormat {
+        CsvAggregated = "csv-aggregated",
+        CsvTimeSeries = "csv-time-series",
+        Pdf = "pdf",
+    }
+}
+
+words! {
+    /// The words of `measures` of `analytics/virtual/report`.
+    VirtualReportMeasures {
+        TotalClientPacketsIn = "total-client-packets-in",
+        TotalClientPacketsOut = "total-client-packets-out",
+        TotalServerPacketsIn = "total-server-packets-in",
+        TotalServerPacketsOut = "total-server-packets-out",
+        TotalClientBitsIn = "total-client-bits-in",
+        TotalClientBitsOut = "total-client-bits-out",
+        TotalServerBitsIn = "total-server-bits-in",
+        TotalServerBitsOut = "total-server-bits-out",
+        TotalClientConns = "total-client-conns",
+        AvgClientConcurrentConns = "avg-client-concurrent-conns",
+        MaxClientConcurrentConns = "max-client-concurrent-conns",
+        TotalServerConns = "total-server-conns",
+        AvgServerConcurrentConns = "avg-server-concurrent-conns",
+        MaxServerConcurrentConns = "max-server-concurrent-conns",
+        TotalSyncookies = "total-syncookies",
+        TotalSyncookiesAccepts = "total-syncookies-accepts",
+        TotalSyncookiesRejects = "total-syncookies-rejects",
+        TotalHwSyncookies = "total-hw-syncookies",
+        TotalHwSyncookiesAccepts = "total-hw-syncookies-accepts",
     }
 }
 
@@ -10360,55 +16419,65 @@ impl<'v> VirtualScheduledReport<'v> {
     /// app-service.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn app_service(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn app_service(&self) -> Result<Option<super::sys::ApplicationService<'v>>, Error> {
+        self.0.link("app-service")
+    }
+
+    /// The full path of the target of [`app_service`](Self::app_service), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn app_service_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("app-service")
     }
 
     /// email-addresses.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn email_addresses(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("email-addresses")
+    /// The source does not give it, or the load did not read it.
+    pub fn email_addresses(&self) -> Result<Option<Vec<Cow<'v, str>>>, Error> {
+        self.0.list("email-addresses")
     }
 
-    /// first-time.
+    /// first-time. Unit: seconds since 1970.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn first_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("first-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn first_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("first-time")
     }
 
     /// frequency.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn frequency(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("frequency")
+    /// The source does not give it, or the load did not read it.
+    pub fn frequency(&self) -> Result<Option<VirtualScheduledReportFrequency>, Error> {
+        self.0.word("frequency")
     }
 
     /// include-total. Default: `disabled`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn include_total(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("include-total")
+    /// The source does not give it, or the load did not read it.
+    pub fn include_total(&self) -> Result<Option<bool>, Error> {
+        self.0.flag("include-total")
     }
 
-    /// last-failure-time. Default: `0`.
+    /// last-failure-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_failure_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-failure-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_failure_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-failure-time")
     }
 
     /// last-run-error-message.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_error_message(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-error-message")
     }
@@ -10416,56 +16485,114 @@ impl<'v> VirtualScheduledReport<'v> {
     /// last-run-status. Default: `none`.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn last_run_status(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("last-run-status")
     }
 
-    /// last-sent-time. Default: `0`.
+    /// last-sent-time. Unit: seconds since 1970. Default: `0`. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn last_sent_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("last-sent-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn last_sent_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("last-sent-time")
     }
 
     /// module-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
+    /// The source does not give it, or the load did not read it.
     pub fn module_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("module-name")
     }
 
-    /// next-time.
+    /// next-time. Unit: seconds since 1970. The device sets it.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn next_time(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("next-time")
+    /// The source does not give it, or the load did not read it.
+    pub fn next_time(&self) -> Result<Option<SystemTime>, Error> {
+        self.0.time("next-time")
     }
 
     /// tm-partition.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn tm_partition(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-auth")]
+    pub fn tm_partition(&self) -> Result<Option<super::auth::Partition<'v>>, Error> {
+        self.0.link("tm-partition")
+    }
+
+    /// The full path of the target of [`tm_partition`](Self::tm_partition), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn tm_partition_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("tm-partition")
     }
 
     /// predefined-report-name.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn predefined_report_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    pub fn predefined_report_name(&self) -> Result<Option<PredefinedReport<'v>>, Error> {
+        self.0.link("predefined-report-name")
+    }
+
+    /// The full path of the target of [`predefined_report_name`](Self::predefined_report_name), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn predefined_report_name_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("predefined-report-name")
     }
 
     /// smtp-config.
     ///
     /// # Errors
-    /// `bigip.view.not-loaded` when the load did not read it.
-    pub fn smtp_config(&self) -> Result<Option<Cow<'v, str>>, Error> {
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-sys")]
+    pub fn smtp_config(&self) -> Result<Option<super::sys::SmtpServer<'v>>, Error> {
+        self.0.link("smtp-config")
+    }
+
+    /// The full path of the target of [`smtp_config`](Self::smtp_config), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn smtp_config_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
         self.0.text("smtp-config")
+    }
+
+    /// device-group.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read it.
+    #[cfg(feature = "model-cm")]
+    pub fn device_group(&self) -> Result<Option<super::cm::DeviceGroup<'v>>, Error> {
+        self.0.link("device-group")
+    }
+
+    /// The full path of the target of [`device_group`](Self::device_group), also when the load did
+    /// not read it.
+    ///
+    /// # Errors
+    /// The source does not give it, or the load did not read this object.
+    pub fn device_group_name(&self) -> Result<Option<Cow<'v, str>>, Error> {
+        self.0.text("device-group")
+    }
+}
+
+words! {
+    /// The words of `frequency` of `analytics/virtual/scheduled-report`.
+    VirtualScheduledReportFrequency {
+        Every6Hours = "every-6-hours",
+        Every12Hours = "every-12-hours",
+        Every24Hours = "every-24-hours",
+        EveryWeek = "every-week",
+        EveryMonth = "every-month",
     }
 }

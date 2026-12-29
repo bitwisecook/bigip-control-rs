@@ -11,6 +11,28 @@ configuration domain and one designated writer. If two devices have objects
 with the same names, declare the authority of each device before they share a
 plan.
 
+Use the [estate definition](../design/estate-definition.md#small-and-large-estates) to declare devices and groups. Follow [checkout placement](../design/checkout-workload.md#estate-placement) to map an application role to its authority and writer, including an HA pair.
+
+## Identify the writer that owns each step
+
+Match the manifest's object authority to its writer. Acquire evidence for the [dependencies](../glossary.rst#term-Dependency). Check readiness and the final publication step. Use a retained run ID to resume an interrupted write.
+
+<a id="guide-estate-flow-diagram"></a>
+
+<!-- diagram: linked execution-flow -->
+
+![The journal records the plan's admission. A scoped worker sends and verifies its operation. Recovery reopens the same run.](execution-flow.svg)
+
+[Execution contract](../design/execution-contracts.md) · [Python estate workflows](../../bindings/python/docs/reference/estate/index.md) · [Diagram source](execution-flow.dot)
+
+<a id="guide-estate-flow-example"></a>
+
+Run the Python fixture with the binding installed. The unknown pool observation blocks the preview. The fixture that refuses publication restores the pool to versioned absence.
+
+```bash
+python bindings/python/examples/estate/observed_object.py
+```
+
 ## Build and inspect a plan
 
 1. Declare the application, the revision, the authorities and their writers,
@@ -98,3 +120,28 @@ and readers are settled.
 [Retirement reference](https://bitwisecook.github.io/bigip-control-rs/rustdoc/bigip_control/estate/struct.Retirement.html)
 ·
 [Retire unused objects](https://github.com/bitwisecook/tcl-lsp/blob/6c069906033462ca32328de14b928104813ac460/docs/design/f5/bigip-estate-operations.md#retire-unused-objects)
+
+## IPAM and authentication providers
+
+Use `provider` to show where an external service is hosted and which parts of
+the estate use it. Use a device, group or role name in `-on` and `-used-by`.
+Use `-site` or `-endpoint` for a service outside the managed device inventory.
+
+```tcl
+estate shops
+site east
+device edge-a -site east
+device edge-b -site east
+device directory-a -site east -kind identity
+group edge -members {edge-a edge-b}
+
+provider addresses -kind ipam -site east -endpoint ipam.example.test -used-by {edge}
+provider directory -kind active-directory -on {directory-a} -used-by {edge}
+provider sign-in -kind oidc -endpoint https://login.example.test -used-by {edge}
+```
+
+Other provider kinds include OAuth, SAML, LDAP, RADIUS, TACACS and Kerberos.
+The snapshot checks site and device references. The declarations describe
+dependencies. They do not allocate addresses, configure a provider or
+authenticate a request. Keep credentials and client secrets in your configured
+secret provider.

@@ -118,6 +118,7 @@ impl Preview {
                     .chain(unit.steps.iter().map(crate::port::Step::native))
                     .chain((!unit.device_wide()).then(|| "commit".to_owned()))
                     .chain(unit.each().flat_map(crate::copy::switch_effects))
+                    .chain(unit.operations.iter().flat_map(bigip_planner::as3::effects))
                     .collect::<Vec<_>>()
                     .join("; "),
             })
@@ -130,11 +131,7 @@ impl Preview {
             blockers: plan.blockers,
             irreversible: plan.irreversible,
             in_place: Vec::new(),
-            warnings: units
-                .iter()
-                .flat_map(Unit::each)
-                .filter_map(protected_inputs)
-                .collect(),
+            warnings: Vec::new(),
             groups: Vec::new(),
             typed_intent: None,
             creation_claims: None,
@@ -375,31 +372,6 @@ impl Preview {
     pub fn digest(&self) -> String {
         stored_digest(&self.to_json())
     }
-}
-
-/// A warning for the protected inputs of an iApp. The plan has only their token,
-/// because a driver gets the value immediately before the write. The template
-/// decides where a value goes, so the driver cannot refuse it either.
-fn protected_inputs(unit: &Unit) -> Option<Problem> {
-    let engine = match unit.key.kind.path().as_str() {
-        bigip_planner::iapps::SERVICE => "iApp",
-        bigip_planner::iapps_lx::KIND => "iApps LX",
-        _ => return None,
-    };
-    unit.operations.iter().find_map(|op| match &op.change {
-        Change::Secret(token) => Some(
-            bigip_call::secret::problem(
-                "invalid_value",
-                format!(
-                    "the plan cannot read the inputs in {token}. If a secret input has a double \
-                     quote or a backslash, and the {engine} template puts it in a monitor, \
-                     BIG-IP can store a different value and report no error"
-                ),
-            )
-            .target(unit.key.to_string()),
-        ),
-        _ => None,
-    })
 }
 
 /// The digest of a stored preview, as [`Preview::digest`] gives it for the
