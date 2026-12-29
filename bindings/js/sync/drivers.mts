@@ -9,6 +9,8 @@ import type { Credential, DriverSettings } from "../adaptor/drivers.mjs";
 import type { DriverTree } from "../driver/composition.mjs";
 import type { FixtureAnswer } from "../adaptor/fixture.mjs";
 import type { SyncOptions } from "../adaptor/run.mjs";
+import { inventoryOf, inventorySelection } from "../driver/inventory.mjs";
+import type { InventoryRequest, RestInventory } from "../driver/inventory.mjs";
 import { applicationsOf, checkOf, declaredPath, readOf } from "../driver/declared.mjs";
 import type {
   DeclaredApplicationRead, DeclaredApplications, DeclaredCheck, DeclaredPlan,
@@ -117,6 +119,11 @@ export class RestDriver extends ConnectedDriver {
   /** Read the two legs of each connection to a listener port, from 0 to 65535. */
   sampleConnections(listenerPort: number, options?: SyncDriverOptions): ConnectionSample {
     return raw(this, "connection_sample", { listener_port: portOf(listenerPort) }, options, connectionSampleOf);
+  }
+
+  /** Read selected configuration fields and generations for discovery. */
+  inventory(request: InventoryRequest, options?: SyncDriverOptions): RestInventory {
+    return raw(this, "rest_inventory", inventorySelection(request), options, inventoryOf);
   }
 
   /** Read the path of each application of the Declarative API. */

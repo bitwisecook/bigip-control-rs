@@ -1,11 +1,13 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
+use std::num::NonZeroUsize;
+use std::time::SystemTime;
 
 use crate::ReadError;
 use base64::Engine as _;
-use bigip_control::Call;
+use bigip_control::{Call, Kind, managed::InventoryRequest};
 use bigip_driver_rest::{
     RestDriver,
     routes::{EndpointPath, InspectMethod},
@@ -44,6 +46,48 @@ pub(crate) fn inspect(input: Value, transport: impl HttpExchange) -> Result<Valu
         .inspect_pinned(&call, &identity, &endpoint, input.method)
         .map_err(rest_read_failure)?;
     Ok(inspection_result(&response))
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct InventoryInput {
+    authority: String,
+    kind: String,
+    partition: String,
+    #[serde(default)]
+    fields: BTreeSet<String>,
+    page_size: NonZeroUsize,
+    max_rows: NonZeroUsize,
+}
+
+pub(crate) fn inventory(
+    input: Value,
+    transport: impl HttpExchange + 'static,
+) -> Result<Value, Failure> {
+    let input: InventoryInput = serde_json::from_value(input)?;
+    let selection = InventoryRequest {
+        authority: input.authority,
+        kind: Kind::new(&input.kind),
+        partition: input.partition,
+        fields: input.fields,
+        page_size: input.page_size,
+        max_rows: input.max_rows,
+    };
+    let inventory = Session::over(transport)
+        .and_then(|session| session.rest_inventory(&selection))
+        .map_err(|error| rest_read_failure(error.into()))?;
+    let millis = inventory
+        .read_at
+        .duration_since(SystemTime::UNIX_EPOCH)
+        .map_or(0, |time| time.as_millis());
+    Ok(json!({
+        "authority": inventory.authority,
+        "member": inventory.identity.member,
+        "version": inventory.identity.version,
+        "build": inventory.identity.build,
+        "read_at_ms": millis,
+        "observations": inventory.observations.iter().map(crate::observation::observation_out).collect::<Vec<_>>(),
+    }))
 }
 
 /// Inspects the route over the original native REST session.

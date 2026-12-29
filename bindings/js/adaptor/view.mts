@@ -104,6 +104,11 @@ export let placeOf: (observed: ObservedObject) => Place | null;
 
 let observedOf: (raw: RawObject, differences: Differences, place: Place | null) => ObservedObject;
 
+/** Copies an observation without retaining a device or view handle. @internal */
+export function copiedObservation(raw: RawObject): ObservedObject {
+  return observedOf(raw, new Map(), null);
+}
+
 /** The facts about one object from one source. It never changes, and access does no I/O. */
 export class ObservedObject {
   readonly #place: Place | null;

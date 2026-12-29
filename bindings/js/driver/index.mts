@@ -18,3 +18,5 @@ export type {
   DeclaredApplications, DeclaredBlocker, DeclaredChange, DeclaredCheck, DeclaredComparison, DeclaredFailure,
   DeclaredMember, DeclaredResource, DeclaredUnconfirmed, ObservedApplication, ObservedResource,
 } from "./declared.mjs";
+
+export type { InventoryRequest, RestInventory } from "./inventory.mjs";
