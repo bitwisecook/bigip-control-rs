@@ -539,6 +539,9 @@ pub(crate) fn list(state: &crate::State, command: &str) -> Option<Result<String,
         };
         let _ = writeln!(settings, "    {option} {text}");
     }
+    if !block.is_empty() {
+        settings.push_str("    }\n");
+    }
     if kind == "ltm/profile/client-ssl" {
         settings.push_str(&list_entries(object));
     }
