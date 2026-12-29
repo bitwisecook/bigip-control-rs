@@ -102,6 +102,16 @@ public final class Connection {
     }
 
     /**
+     * Select tmsh over an authenticated Bash login on a native SSH connection.
+     * Give the result to a tmsh driver. This call does no I/O. The first request
+     * verifies the Bash login and refuses a tmsh-only account.
+     *
+     * @param ssh native SSH connection
+     * @return the connection for the tmsh driver
+     */
+    public static Connection tmshOverBash(Connection ssh) { return ssh.derive(Native::tmshOverBash); }
+
+    /**
      * The device shell and tmsh through the iControl REST driver of an HTTPS connection.
      *
      * @param https HTTPS connection
@@ -238,6 +248,7 @@ public final class Connection {
         private static native long https(byte[] authority, byte[] account, boolean verifyTls, byte[] caFile,
                                          byte[] caPem);
         private static native long ssh(byte[] authority, byte[] account, byte[] knownHosts);
+        private static native long tmshOverBash(long ssh);
         private static native long shellOverRest(long https);
         private static native long asmShell(long shell);
         private static native long file(byte[] path);
