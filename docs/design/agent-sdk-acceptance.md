@@ -409,6 +409,15 @@ supplies independent member attribution, selector readback and the reviewed
 trust-policy revision. In the browser, pass evidence collected at an approved
 vantage to the portable evaluator.
 
+Device Operations keeps the verified connection open while it matches the local
+and remote socket tuple against the candidate member's connection table. It
+also verifies traffic-group ownership before and after the read because a
+standby can carry a mirrored row. Consumer qualification needs the same live
+tuple and before-and-after ownership evidence at the probe vantage. The
+one-shot SDK probe closes its connection before returning. Where an iRule
+selects a leaf during the HTTP exchange, preserve the separately reviewed
+application probe as part of qualification.
+
 ### Read configured expiry
 
 Use `bigip_control::tls::certificate_expiry_inventory` on each member's
