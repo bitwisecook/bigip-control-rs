@@ -706,7 +706,7 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         shutil.copy(BINDING / "tests/errors.json", package_dir.parent / "tests")
         tests = package_dir / "test/adaptor"
         run("node", "--test", *sorted(tests.glob("*.test.mjs")), cwd=consumer,
-            env=dict(env, BIGIP_NATIVE_REQUIRED="1",
+            env=dict(env, BIGIP_NATIVE_REQUIRED="1", BIGIP_FIXTURES=str(ROOT / "fixtures"),
                      BIGIP_ARCHIVE_FIXTURES=str(ROOT.parent / "bigip-archive-rs/fixtures")))
         check_error_table("js", "node", tests / "errors.fixture.mjs", env=env)
         for entry in ("async", "sync"):

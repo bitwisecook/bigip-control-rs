@@ -7,6 +7,7 @@
 import type { NativeError } from "./errors.mjs";
 import type { RunState } from "./run.mjs";
 import type { Change, OrderedGroup } from "./preview.mjs";
+import type { RawTLSRolloutVerification, TLSConfiguredInventory, TLSHandshakeProof, TLSRollout } from "./tls-rollout.mjs";
 import type { Field, Value } from "./view.mjs";
 
 declare const kind: unique symbol;
@@ -258,6 +259,8 @@ export interface Native {
   viewUsers(view: ViewHandle, at: ObjectIndex): Result<RawLinks>;
   viewCheckField(view: ViewHandle, at: ObjectIndex, field: string): Result<null>;
   viewCheckParts(view: ViewHandle, at: ObjectIndex, field: string, kind: string): Result<null>;
+  verifyTLSRollout(rollout: TLSRollout, inventory: TLSConfiguredInventory, proofs: readonly TLSHandshakeProof[],
+    now: bigint): Result<RawTLSRolloutVerification>;
   viewCertificateExpiry(view: ViewHandle): Result<RawCertificateExpiry>;
   viewCheckKind(view: ViewHandle, kind: string): Result<null>;
   viewVariable(view: ViewHandle, at: ObjectIndex, isDefault: boolean): Result<RawVariable>;

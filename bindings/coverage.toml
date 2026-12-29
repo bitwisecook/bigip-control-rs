@@ -5751,6 +5751,18 @@ source = "bindings/python/python/bigip_control/tls_rollout.py"
 fixture = "bindings/python/tests/adaptor/test_tls_rollout.py"
 manual = "bindings/python/docs/reference/adaptor/index.md#verify-a-fleet-tls-rollout"
 
+[parity_contract.bindings.typescript]
+symbol = "verifyTLSRollout"
+source = "bindings/js/adaptor/tls-rollout.mts"
+fixture = "bindings/js/test/adaptor/tls-rollout.test.mjs"
+manual = "bindings/js/typescript.md#verify-a-fleet-tls-rollout"
+
+[parity_contract.bindings.javascript]
+symbol = "verifyTLSRollout"
+source = "bindings/js/adaptor/tls-rollout.mts"
+fixture = "bindings/js/test/adaptor/tls-rollout.test.mjs"
+manual = "bindings/js/README.md#verify-a-fleet-tls-rollout"
+
 [[parity_contract]]
 id = "execution.preview"
 layer = "Execution"

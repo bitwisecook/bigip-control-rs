@@ -1201,3 +1201,24 @@ Check the inventory's coverage before interpreting an empty report as absence.
 A refused kind is retained when the load uses the partial option. Each file
 has either an exact signed Unix nanosecond value or a typed unavailable state.
 The sync entry exposes the same projection after a synchronous load.
+
+## Verify a fleet TLS rollout
+
+Use the approved rollout, the observed configuration inventory and independent
+handshake proofs. Each proof identifies the physical serving member and reports
+the observed selector, leaf, verified name and trust revision. Pass an absent
+server name for a default-profile path with no SNI. Use `bigint` Unix seconds
+for observation times and the evaluation time.
+
+```js
+import { verifyTLSRollout } from "bigip-control";
+
+const result = verifyTLSRollout(rollout, inventory, proofs, nowUnixSeconds);
+const heldPaths = result.selections.filter(row => row.status !== "verified");
+```
+
+A held rollout returns `complete: false`, with fleet-wide reasons in
+`scopeHolds` and evidence status for each approved path. A matching configured
+leaf can still produce `wrong-served-leaf` when the listener serves an older
+certificate. The function is synchronous in both Node.js entry points and
+verifies the supplied evidence without contacting the appliance.

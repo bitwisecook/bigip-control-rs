@@ -358,8 +358,10 @@ four selectors on the same inventory revision, with hostname and chain
 verification. Keep configured identity, observed served identity, selector
 coverage and the observation's freshness distinct in the public SDK replay.
 Missing or mismatched selector evidence must hold completion and preserve
-the original order for recovery. Separate read-only inventory returned
-configured expiry on all three devices and did not perform handshakes.
+the original order for recovery. A separate read-only inventory returned
+numeric expiry for all 17 configured certificate files across lab1 (5),
+lab2 (8) and lab3 (4). The inventory read did not perform handshakes. Lab3
+was outside the approved renewal scope.
 [Renewal and wrong-leaf hold evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/f2bad985985006f4276c95e129e649d274f69ae3/docs/fleet-renewal-evidence.json)
 · [Configured expiry evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/f2bad985985006f4276c95e129e649d274f69ae3/docs/lab123-expiry-evidence.json)
 
@@ -392,8 +394,9 @@ The public Rust replay uses the serial, selector, observation time and scope
 revision from the four- and six-path lab records. Test inputs supply digest
 and trust metadata omitted by those records. Live callers supply the
 independently observed values and retain the original order in their own
-workflow state. Checked consumer adoption and native bindings remain open for
-this verifier. The evaluator is portable because it works on supplied evidence.
+workflow state. The [binding coverage manifest](../../bindings/coverage.toml)
+tracks the `tls.verify-rollout` contract. Checked consumer adoption remains
+open. The evaluator is portable because it works on supplied evidence.
 
 Use `bigip_control::tls::certificate_expiry_inventory` on each member's
 certificate-file view. The Rust projection preserves the view authority, the

@@ -83,6 +83,7 @@ static char *utf8(napi_env env, napi_value value) {
 #include "fixture.c"
 #include "model.c"
 #include "error.c"
+#include "tls_rollout.c"
 #include "exports.c"
 
 NAPI_MODULE_INIT() { return adaptor_init(env, exports) ? exports : NULL; }

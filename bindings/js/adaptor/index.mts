@@ -10,6 +10,12 @@ export type {
   CertificateExpiryInventory, CertificateExpiryState, CertificateFileExpiry, CertificateInventoryRefusal,
   CertificateUnreadReason,
 } from "./certificate-expiry.mjs";
+export { verifyTLSRollout } from "./tls-rollout.mjs";
+export type {
+  TLSConfiguredInventory, TLSConfiguredSelection, TLSHandshakeProof, TLSLeafIdentity, TLSRequiredSelection,
+  TLSRollout, TLSRolloutVerification, TLSScopeHold, TLSSelectionStatus, TLSSelectionVerification, TLSSelector,
+  TLSServingPath,
+} from "./tls-rollout.mjs";
 export { Claim } from "./claim.mjs";
 export type { AdoptOptions, RelinquishOptions } from "./claim.mjs";
 export { Device } from "./device.mjs";

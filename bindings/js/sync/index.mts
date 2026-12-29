@@ -45,7 +45,7 @@ export {
   InDoubtError, IntegrityError, InternalError, InvalidError, InvalidRangeError, Key, LostRaceError, MissingInputError,
   NotFoundError, NotLoadedError, ObservedObject, PartialError, Pending, RefusedError, StaleError,
   UnauthenticatedError, UnavailableError, UnknownBigipError, UnsupportedError, View, WaitTimeoutError, isBigipError,
-  certificateExpiryInventory, isRetryable,
+  certificateExpiryInventory, isRetryable, verifyTLSRollout,
 } from "../adaptor/index.mjs";
 export type {
   Activation, AdoptOptions, AnyBigipError, AttemptRecord, BigipErrorFields, BlockedPreview, Change, ConvergeOptions,
@@ -56,6 +56,9 @@ export type {
   RunClosure, RunDecision, RunRef, RunReview, RunState, RunStatus, Scalar, SourceDifference, SourceValue,
   StatisticObject, StatisticSample,
   StatisticValue, Statistics, StoredPreview, TransactionOptions, Value, ValueRecord, ViewRecord,
+  TLSConfiguredInventory, TLSConfiguredSelection, TLSHandshakeProof, TLSLeafIdentity, TLSRequiredSelection,
+  TLSRollout, TLSRolloutVerification, TLSScopeHold, TLSSelectionStatus, TLSSelectionVerification, TLSSelector,
+  TLSServingPath,
 } from "../adaptor/index.mjs";
 export type {
   BaselineDrafts, BootVolume, FirstContact, LicenseStatus, NetworkChange, NetworkService, NetworkSettings,
