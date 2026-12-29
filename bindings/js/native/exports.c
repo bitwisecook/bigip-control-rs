@@ -58,6 +58,8 @@ static bool adaptor_init(napi_env env, napi_value exports) {
         {"fixtureAnswer", fixture_answer}, {"callNew", call_new}, {"callId", call_id}, {"callCancel", call_cancel},
         {"viewLinks", view_links}, {"viewUsers", view_users}, {"viewCheckField", view_check_field},
         {"verifyTLSRollout", verify_tls_rollout}, {"probeTLSHandshake", probe_tls_handshake},
+        {"inspectTLSHandshake", inspect_tls_handshake}, {"endTLSInspection", end_tls_inspection},
+        {"tlsInspectionIO", tls_inspection_io},
         {"viewCertificateExpiry", view_certificate_expiry}, {"viewCheckKind", view_check_kind}, {"viewIsPair", view_is_pair}, {"viewVariable", view_variable},
         {"viewVariableRange", view_variable_range}, {"declaredView", declared_view},
         {"viewDeclared", view_declared}, {"documentView", document_view},

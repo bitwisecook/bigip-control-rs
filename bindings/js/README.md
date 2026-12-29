@@ -1286,3 +1286,25 @@ listener address is shared. Browser code uses collected evidence through the
 rollout verifier.
 
 [Serving evidence contract](../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Inspect a verified TLS connection
+
+Use `inspectTLSHandshake` from `bigip-control/transport` to correlate the
+served certificate with an exact TCP flow while the verified socket is still open.
+The callback receives the owned handshake evidence and the actual local and
+peer socket addresses. It can use `read`, `write` and `flush` for explicitly
+approved application data on that connection.
+
+The main entry returns a Promise for `{ handshake, result }`. Await each
+socket operation before starting the next, and bound device lookups using
+`await connection.remainingMs()`. The `bigip-control/sync` entry returns
+the same shape directly and accepts a synchronous callback. Check the
+accepted byte count after each write.
+
+The SDK closes the socket on return and preserves callback errors. Trust
+failure skips the callback, and expiry of the original deadline yields no
+handshake observation. The browser uses evidence collected by an approved
+native vantage.
+
+[Typed inspection example](typescript.md#inspect-a-verified-tls-connection) ·
+[Serving evidence contract](../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)

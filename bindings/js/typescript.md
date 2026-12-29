@@ -701,3 +701,42 @@ Attribute the physical member independently when the endpoint is shared.
 The Wasm package evaluates supplied rollout evidence in the browser.
 
 [Serving evidence contract](../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Inspect a verified TLS connection
+
+```ts
+import { Endpoint } from "bigip-control/model";
+import { inspectTLSHandshake, type TLSSocketAddress } from "bigip-control/transport";
+
+function exactEndpoint({ ip, port }: TLSSocketAddress): Endpoint {
+  const withDomain = `${ip}%${routeDomain}`;
+  return Endpoint.parse(ip.includes(":") ? `[${withDomain}]:${port}` : `${withDomain}:${port}`);
+}
+
+const { handshake, result: sample } = await inspectTLSHandshake(
+  endpoint, { verificationName: "checkout.example", sni: "send", caPem, timeoutMs: 5000 },
+  async connection => {
+    const query = { client: exactEndpoint(connection.local), listener: exactEndpoint(connection.peer) };
+    const evidence = await driver.exactTCPConnection(expectedMember, query, {
+      credentials, signal: AbortSignal.timeout(await connection.remainingMs()),
+    });
+    if (evidence.result.match !== "unique") {
+      throw new Error(`Expected one flow, got ${evidence.result.match}`);
+    }
+    return evidence;
+  },
+);
+```
+
+The example requires independently established physical member identity and a
+direct path whose client-side tuple agrees with the device's view. IPv6
+`scopeId` identifies an interface. The device's routing configuration
+supplies `routeDomain`.
+
+`TLSConnection` methods return Promises in the main entry. Import the function
+and the type from `bigip-control/sync` for direct return values and use
+`{ timeout: connection.remainingMs() }` to bound the sync management read.
+Evidence objects and the callback result can be retained after the SDK closes
+the connection.
+
+[Serving evidence contract](../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)

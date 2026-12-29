@@ -7,6 +7,7 @@ test("the browser package gives each request to the WebAssembly module, and has 
   const exported = await import("../dist/browser.mjs");
   const { BigipError, MonitorPolicy, driverCapabilities, useModule } = exported;
   assert.equal("probeTLSHandshake" in exported, false);
+  assert.equal("inspectTLSHandshake" in exported, false);
   assert.equal(typeof exported.verifyTLSRollout, "function");
   assert.deepEqual(Object.keys(exported).filter(name => /Resolver|Agent|SecretValue|resolve|Driver|Adaptor|Connection/.test(name)), []);
   assert.throws(() => MonitorPolicy.parse("/Common/tcp"), { code: "bigip.call.no-native" });

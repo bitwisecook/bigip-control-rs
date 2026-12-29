@@ -83,6 +83,20 @@ export interface RawTLSHandshake {
   readonly leafDER: Uint8Array;
 }
 
+export interface RawTLSAddress {
+  readonly ip: string;
+  readonly port: number;
+  readonly scopeId: number;
+}
+
+export interface RawTLSInspection {
+  readonly handshake: RawTLSHandshake;
+  readonly local: RawTLSAddress;
+  readonly peer: RawTLSAddress;
+}
+
+export type TLSInspectionDispatch = (slot: SlotHandle, evidence: RawTLSInspection) => void;
+
 export interface RawCertificateExpiry {
   readonly authority: string;
   readonly readAt: RawCertificateTimestamp | null;
@@ -272,6 +286,15 @@ export interface Native {
     timeoutMs: number): Result<RawTLSHandshake>;
   probeTLSHandshake(sync: false, endpoint: string, name: string, sendSNI: boolean, caPem: string,
     timeoutMs: number): Promise<Result<RawTLSHandshake>>;
+  inspectTLSHandshake(sync: true, endpoint: string, name: string, sendSNI: boolean, caPem: string,
+    timeoutMs: number, dispatch: TLSInspectionDispatch): Result<RawTLSHandshake>;
+  inspectTLSHandshake(sync: false, endpoint: string, name: string, sendSNI: boolean, caPem: string,
+    timeoutMs: number, dispatch: TLSInspectionDispatch): Promise<Result<RawTLSHandshake>>;
+  endTLSInspection(slot: SlotHandle, accepted: boolean): boolean;
+  tlsInspectionIO(slot: SlotHandle, sync: true, operation: number,
+    value: number | Uint8Array | null): Result<number | Uint8Array | null>;
+  tlsInspectionIO(slot: SlotHandle, sync: false, operation: number,
+    value: number | Uint8Array | null): Promise<Result<number | Uint8Array | null>>;
   verifyTLSRollout(rollout: TLSRollout, inventory: TLSConfiguredInventory, proofs: readonly TLSHandshakeProof[],
     now: bigint): Result<RawTLSRolloutVerification>;
   viewCertificateExpiry(view: ViewHandle): Result<RawCertificateExpiry>;
