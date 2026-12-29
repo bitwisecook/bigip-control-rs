@@ -38,3 +38,40 @@ type RRDSample struct {
 	ObservedStepSeconds *uint64 // Nil if spacing could not be established.
 	Rows                []RRDRow
 }
+
+// RRDOrigin identifies the physical source and boot of an archive.
+type RRDOrigin struct {
+	Authority string
+	Device    DeviceIdentity
+	BootID    string
+}
+
+// RRDArchiveRequest selects one original database file and its byte ceiling.
+type RRDArchiveRequest struct {
+	Dataset  RRDDataset
+	MaxBytes int
+}
+
+// RRDConsistency records how the provider captured a consistent image.
+type RRDConsistency uint32
+
+const (
+	RRDUnverified RRDConsistency = iota
+	RRDImmutableSnapshot
+	RRDCoordinatedRead
+)
+
+// RRDReceipt is the evidence for the original bytes copied by the provider.
+type RRDReceipt struct {
+	Origin      RRDOrigin
+	Dataset     RRDDataset
+	Consistency RRDConsistency
+	Length      int
+	SHA256      [32]byte
+}
+
+// RRDArchive owns the original file bytes and their verified receipt.
+type RRDArchive struct {
+	Receipt RRDReceipt
+	Bytes   []byte
+}

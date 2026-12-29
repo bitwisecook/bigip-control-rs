@@ -613,3 +613,18 @@ An observed zero has a non-nil cell with the value zero.
 `model.Draft.ResultView` gives the projected view, including edits that fail
 validation. `model.Draft.Preview` gives ordered steps or the reason they are
 blocked. Both work offline with an archive-backed view.
+
+## Export original RRD files
+
+Call `Device.RRDArchive` with a `profile.RRDOrigin` containing the configured
+authority, appliance member, version, build and boot identifier. A
+`profile.RRDArchiveRequest` selects the dataset and maximum byte count.
+Implement `native.RRDArchiveProvider` with one qualified appliance connection.
+`Origin` observes that connection, and `Copy` writes the original file in
+bounded chunks and returns its consistency evidence and SHA-256 digest.
+
+The export returns owned bytes and a checked receipt. The wait honours
+context cancellation and closes the writer against late writes. The
+provider receives the context to stop its own I/O. It must open the
+canonical source, confirm stable snapshot semantics on the appliance, and
+stop on a write error. Use the REST history sampler for consolidated rows.

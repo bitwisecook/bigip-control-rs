@@ -5953,7 +5953,6 @@ scope = "Read original bounded RRD bytes through a qualified host provider, matc
 owner = "SDK observation integration"
 
 [parity_contract.open]
-go = "Support a scoped provider and a cancellable archive read."
 swift = "Bind qualified provider admission and owned archive bytes."
 java = "Expose the provider contract and owned archive through JNI."
 kotlin = "Expose an idiomatic qualified provider and archive type."
@@ -5981,3 +5980,9 @@ symbol = "Device::rrd_archive"
 source = "bindings/cpp/bigip/profile.hpp"
 fixture = "bindings/cpp/tests/transport/driver_test.cpp"
 manual = "bindings/cpp/docs/index.md#export-original-rrd-files"
+
+[parity_contract.bindings.go]
+symbol = "Device.RRDArchive"
+source = "bindings/go/adaptor/native/rrd_archive.go"
+fixture = "bindings/go/adaptor/native/rrd_archive_test.go"
+manual = "bindings/go/docs/reference/adaptor/native.md#export-original-rrd-files"

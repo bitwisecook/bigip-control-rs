@@ -80,29 +80,32 @@ func setCredentials(providers *C.bigip_providers, credentials CredentialsFunc) e
 	return nil
 }
 
-// settle runs a callback of the program in a goroutine of its own, so a panic or
-// runtime.Goexit never crosses the frames of the library. It settles one time:
-// ok is false after a panic or a Goexit.
-func settle[T any](work func() (T, error)) (result T, err error, ok bool) {
-	type settled struct {
-		result T
-		err    error
-		ok     bool
-	}
-	results := make(chan settled, 1)
+type callbackResult[T any] struct {
+	result T
+	err    error
+	ok     bool
+}
+
+// startCallback isolates a panic or Goexit from the frames of the native library.
+func startCallback[T any](work func() (T, error)) <-chan callbackResult[T] {
+	results := make(chan callbackResult[T], 1)
 	go func() {
-		finished := false
+		outcome := callbackResult[T]{}
 		defer func() {
-			if !finished {
+			if !outcome.ok {
 				_ = recover() // nil after runtime.Goexit
-				results <- settled{}
 			}
+			results <- outcome
 		}()
-		result, err := work()
-		finished = true
-		results <- settled{result, err, true}
+		outcome.result, outcome.err = work()
+		outcome.ok = true
 	}()
-	outcome := <-results
+	return results
+}
+
+// settle waits until one callback returns, panics or exits.
+func settle[T any](work func() (T, error)) (result T, err error, ok bool) {
+	outcome := <-startCallback(work)
 	settlements.Add(1)
 	return outcome.result, outcome.err, outcome.ok
 }
