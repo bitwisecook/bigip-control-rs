@@ -24,6 +24,23 @@ consumer to use the published SDK entry point for the matching case.
 | Native bindings | Inventory every applicable Rust public contract. Expose native types, errors, lifecycle, cancellation and recovery in each binding. Native packages call the library in process. WebAssembly covers portable contracts and uses an explicit trusted host for privileged operations. | Run installed consumer tests with no SDK bridge executable available. Compare dispatch counts, exact integers, refusal types, receipt state and cancellation effects. |
 | Structured logs and OpenTelemetry | Reuse the [telemetry provider contracts](api/operations.md#telemetry-without-coupling). Expose structured events and optional host-configured OpenTelemetry logs, traces and metrics. Keep stable run and attempt IDs independent of sampling. | Correlate an SDK call and its queued work across restart. Verify redaction, bounded metric labels and unchanged execution with export disabled or unavailable. |
 
+## Encrypted UCS recovery across worker restarts
+
+Start with a fresh private journal on durable storage. Publish one encrypted
+archive, interrupt cleanup, and restart the worker with the same journal.
+Require the same window and archive receipt after restart, successful retirement
+of the owned device artefact, and zero newly admitted work on a third invocation
+in the same window. Exercise reopening an existing journal at its original path
+as a separate compatibility case.
+
+The Control Offsite release workflow defines the three-invocation check using a
+packaged CronJob, a fresh persistent volume, and an isolated fixture appliance.
+The independent lab2 capture establishes appliance-side encrypted backup
+evidence. SDK acceptance requires the reference consumer to repeat its checks
+through the public SDK carrier, streaming sink and recovery API. [Packaged
+recovery gate](https://github.com/bitwisecook/bigip-estate-reference/blob/13cb23d7d249cfb23bf7ffa0a943b2b7d7b6b3ce/docs/k3s-lab.md#backup-scheduling-on-k3s)
+· [Lab2 and K3s evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/4b14f83848884ad6698f34af865a43ffffaaa09c/docs/lab-validation.md#lab2-encrypted-backup-and-k3s-journal-recovery)
+
 ## Ownership and evidence
 
 Keep site policy, external endpoint provider clients, watches, scheduling,
