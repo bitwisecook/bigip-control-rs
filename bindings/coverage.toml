@@ -5755,13 +5755,13 @@ manual = "bindings/python/docs/reference/adaptor/index.html#verify-a-fleet-tls-r
 symbol = "verifyTLSRollout"
 source = "bindings/js/adaptor/tls-rollout.mts"
 fixture = "bindings/js/test/adaptor/tls-rollout.test.mjs"
-manual = "bindings/js/typescript.md#verify-a-fleet-tls-rollout"
+manual = "bindings/js/typescript.html#verify-a-fleet-tls-rollout"
 
 [parity_contract.bindings.javascript]
 symbol = "verifyTLSRollout"
 source = "bindings/js/adaptor/tls-rollout.mts"
 fixture = "bindings/js/test/adaptor/tls-rollout.test.mjs"
-manual = "bindings/js/README.md#verify-a-fleet-tls-rollout"
+manual = "bindings/js/README.html#verify-a-fleet-tls-rollout"
 
 [[parity_contract]]
 id = "execution.preview"
