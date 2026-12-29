@@ -493,7 +493,8 @@ impl NativeProjectedSnapshot {
             .into_iter()
             .map(|text| read_document(&text).map_err(Error::from))
             .collect::<Outcome<Vec<_>>>())?;
-        js(ProjectedSnapshot::new(&Call::new(), captures).map_err(Error::from)).map(|snapshot| Self(Arc::new(snapshot)))
+        js(ProjectedSnapshot::new(&Call::new(), captures).map_err(Error::from))
+            .map(|snapshot| Self(Arc::new(snapshot)))
     }
 
     /// The physical member recorded by the host.

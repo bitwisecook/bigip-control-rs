@@ -861,6 +861,12 @@ facts = { class = "unsupported", advice = "never", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.connection.row-limit"
+facts = { class = "invalid", advice = "never", template = "the device returned more connections than the requested row budget" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.device.identity-changed"
 facts = { class = "integrity", advice = "never", template = "the identity of the device changed during the read", protocol = "wrong_device" }
 
@@ -1131,6 +1137,12 @@ facts = { class = "integrity", advice = "operator-action", template = "an invent
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.inventory.busy"
+facts = { class = "exhausted", advice = "after-delay", template = "inventory refresh is in progress" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.inventory.continuation"
 facts = { class = "stale", advice = "refresh", template = "the continuation belongs to another inventory scan" }
 
@@ -1145,6 +1157,12 @@ part = "errors"
 record = "code"
 id = "bigip.inventory.duplicate"
 facts = { class = "integrity", advice = "operator-action", template = "the observation contains conflicting records for one inventory key" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.inventory.lock"
+facts = { class = "internal", advice = "operator-action", template = "inventory set is unavailable" }
 
 [[record]]
 part = "errors"
@@ -1679,6 +1697,36 @@ part = "errors"
 record = "code"
 id = "bigip.save.partitions"
 facts = { class = "invalid", advice = "never", template = "name one partition or more to save, without Common" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rrd.budget"
+facts = { class = "exhausted", advice = "after-delay", template = "RRD history exceeded the response budget" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rrd.deadline"
+facts = { class = "deadline", advice = "never", template = "the appliance RRD read expired" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rrd.fetch"
+facts = { class = "refused", advice = "never", template = "the appliance refused the RRD read" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rrd.query"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rrd.reply"
+facts = { class = "integrity", advice = "operator-action", template = "" }
 
 [[record]]
 part = "errors"
