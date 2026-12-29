@@ -193,6 +193,13 @@ class Device internal constructor(private val device: AsyncDevice) {
     fun declaredWorkload(document: String, owner: String, requestId: String? = null): Transaction =
         Transaction(device.declaredWorkload(document, owner, requestId))
 
+    /**
+     * Drafts deployment for one AS3 tenant. AS3 owns that tenant's entire partition.
+     * Drafting makes no device request. Call [Transaction.compare] before preview.
+     */
+    fun as3Workload(document: String, tenant: String, owner: String, requestId: String? = null): Transaction =
+        Transaction(device.as3Workload(document, tenant, owner, requestId))
+
     /** Returns a transaction from the stored form of a preview. Qualify reads again. */
     fun restore(stored: String): Transaction = Transaction(device.restore(stored))
 }
