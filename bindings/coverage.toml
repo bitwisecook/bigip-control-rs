@@ -5548,7 +5548,7 @@ owner = "SDK transport integration"
 symbol = "transport::https::handshake::verify"
 source = "crates/transports/https/src/handshake.rs"
 fixture = "crates/transports/https/tests/private_ca.rs"
-manual = "docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence"
+manual = "docs/design/agent-sdk-acceptance.html#collect-native-serving-evidence"
 
 [parity_contract.open]
 c = "Expose the native TLS handshake probe."
