@@ -577,6 +577,17 @@ virtual server path to the script. One load gives the destination, the default p
 iRules in order and the revision. A field that the driver did not read is an error.
 To read through tmsh over HTTPS, add --tmsh.
 [comment {example adaptor/virtual_configuration.tcl}]
+[section {Project a running REST collection}]
+Call [method inventory] [arg authority] [arg kind] [arg partition] on a
+[uri RestDriver.html RestDriver]. Use [option -fields] to select catalogue
+fields, [option -page_size] to limit each exchange and [option -max_rows] to
+bound the collection. An empty field selection reads identity and object
+generation. A result beyond the row budget raises an error.
+[para]
+The driver owns the returned [cmd ::bigip::RestInventory]. Use
+[method observations] for the rows, [method revision] for each object's exact
+generation and [method fields] for the fields and their states. Use this
+evidence for discovery and load fresh adaptor evidence for checked changes.
 [section {Sample a connection table}]
 Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. Then pass the listener
 port to the script. [method sample_connections] on a [uri RestDriver.html RestDriver]

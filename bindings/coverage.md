@@ -36,7 +36,7 @@ that you use.
 | [journal](../crates/journal/src/lib.rs) | Encrypted checkpoints, so that an interrupted transaction can continue | Only in Rust. |
 | [estate::lifecycle](../crates/planner/src/lifecycle.rs) | Managed identity, observations, checked changes and fences | Plans use the identities and the observations. |
 | [logout](../crates/drivers/rest/src/logout.rs) | A wait at the end of a program, until each closed REST session gave its login token back | Python does it at exit. Go has `native.LogOut`, and C has `bigip_logout_wait` and `bigip_logout_all`. In the other native bindings, the close of a connection gives the token back. |
-| [managed](../crates/control/src/lib.rs) | Reads of the managed fields of one object, with a revision | Only in Rust. |
+| [managed](../crates/control/src/lib.rs) | Reads of managed fields and bounded projected REST collections | Rust, the [C ABI](c/docs/index.md#read-a-projected-rest-inventory), [C++](cpp/docs/read-a-snapshot.md#project-a-running-rest-collection), [Go](go/docs/read-a-snapshot.md#project-a-running-rest-collection), [Swift](swift/docs/core-workflow.md#project-a-running-rest-collection), [Java](java/docs/client.md#project-a-running-rest-collection), [Kotlin](kotlin/docs/core-workflow.md#project-a-running-rest-collection), [Python](python/docs/reference/adaptor/rest.md#project-a-running-rest-collection), [Node.js](js/typescript.md#project-a-running-rest-collection), [Ruby](ruby/docs/drivers.md#project-a-running-rest-collection) and [Tcl](tcl/docs/reference/libraries.md#project-a-running-rest-collection) expose bounded REST inventory. The browser package provides offline reads and planning, and currently requires a native host for live REST. |
 | [model](../crates/control/src/model/mod.rs) | Typed keys and fields for BIG-IP objects | Native bindings use these types to read views and stage edits. |
 | [LTM endpoint projection](../crates/adaptor/src/projection.rs) | Resolves pool member destinations from their address or linked node and their port | Shared by protocol views and drafts and the Rust object example. |
 | [projection](../crates/adaptor/src/projection.rs) | Observations that do not depend on a driver, monitor policies and connection reads | All bindings can parse a monitor policy. All native bindings give observations, and you select the driver. |
@@ -156,6 +156,7 @@ have an address that is not resolved.
 | `estate_secrets` | `Estate secrets` | `estate.EstateSecrets` | `estate.secrets` |
 | `rest_bind` | `RestCatalogue request_target` | `rest.RESTRequestTarget` | `rest.request_target` |
 | `rest_inspect` | `RestDriver route` with `get/head/options` | `native.RestDriver.Inspect` | `rest.Route` with `get/head/options` |
+| `rest_inventory` | `RestDriver.inventory` | `native.RestDriver.Inventory` through the C ABI | `rest.inventory` through PyO3 |
 
 The table gives the shared binding protocol. For the layered Go SDK, use
 `native.Open`, `Adaptor.Device` and `Device.Load`. A loaded view owns its

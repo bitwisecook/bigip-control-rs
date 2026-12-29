@@ -172,6 +172,26 @@ module BigIP
       RestRoute.new(self, template, parameters, providers, timeout)
     end
 
+    # Reads selected fields and object generations from one running partition.
+    # An empty field selection reads identity and generation. An over-budget collection raises BindingError.
+    def inventory(authority:, kind:, partition:, fields: [], page_size: 100, max_rows: 1000,
+                  providers: nil, timeout: nil)
+      unless page_size.is_a?(Integer) && (1..500).cover?(page_size)
+        raise ArgumentError, "page_size must be an integer from 1 through 500"
+      end
+      unless max_rows.is_a?(Integer) && max_rows.positive?
+        raise ArgumentError, "max_rows must be a positive integer"
+      end
+      unless fields.is_a?(Array) && fields.all? { |field| field.is_a?(String) }
+        raise TypeError, "fields must be an array of catalogue field names"
+      end
+
+      RestInventory.new(raw("rest_inventory", {
+        authority: authority, kind: kind, partition: partition,
+        fields: fields, page_size: page_size, max_rows: max_rows
+      }, providers, timeout))
+    end
+
     # Reads the timing counters of an iRule into a TimingSample.
     def sample_rule_timing(path, providers: nil, timeout: nil)
       TimingSample.new(raw("profile_timing_sample", { rule: path.to_s }, providers, timeout))

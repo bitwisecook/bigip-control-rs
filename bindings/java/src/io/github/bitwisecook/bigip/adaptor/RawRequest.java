@@ -3,6 +3,8 @@
 
 package io.github.bitwisecook.bigip.adaptor;
 
+import java.util.concurrent.CompletableFuture;
+
 /** Runs one raw request of a driver. Only the packages of this binding use it. */
 public final class RawRequest {
     private RawRequest() {}
@@ -33,13 +35,26 @@ public final class RawRequest {
      * @return the result
      */
     public static <T> T run(Providers providers, Work<T> work) {
-        return NativeCall.await(NativeCall.start(NativeCall.DIRECT, call -> {
+        return NativeCall.await(start(providers, work),
+            "The wait stopped. If the request is a change that was sent, it can still occur");
+    }
+
+    /**
+     * Starts one request. Cancelling the returned future cancels the native wait.
+     *
+     * @param <T> result type
+     * @param providers secrets and credentials
+     * @param work native work
+     * @return the request completion
+     */
+    public static <T> CompletableFuture<T> start(Providers providers, Work<T> work) {
+        return NativeCall.start(NativeCall.DIRECT, call -> {
             long pointer = providers.openWithoutJournal();
             try {
                 return work.run(pointer, call);
             } finally {
                 Native.providersFree(pointer);
             }
-        }), "The wait stopped. If the request is a change that was sent, it can still occur");
+        });
     }
 }
