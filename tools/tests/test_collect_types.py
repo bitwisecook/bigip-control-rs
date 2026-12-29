@@ -317,3 +317,32 @@ def test_a_word_beside_an_address_can_be_the_default() -> None:
     facts = {"form": "address", "keywords": ["any6"]}
     assert tool.with_default(facts, "any6")["default"] == "any6"
     assert tool.with_default(facts, "192.0.2.1")["unstated"] == "unread"
+
+
+def test_a_row_of_the_facts_file_wins_over_the_rest_tables(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "lab.json").write_text('{"kinds": {}}')
+    (tmp_path / "bigip.catalogue").write_text(
+        "model\tkind\tltm/thing\n"
+        "model\tfield\tltm/thing#mode\tdefault=slow\tform=text\n"
+        "model\tfield\tltm/thing#state\tdefault=unknown\tform=text\n"
+    )
+    (tmp_path / "type-facts.tsv").write_text(
+        "property\tform\tkinds or words\n"
+        "ltm/thing#mode\tdefault\tfast\n"
+        "ltm/thing#state\tdevice\t\n"
+    )
+    (tmp_path / "type-links.toml").write_text("")
+    monkeypatch.setattr(tool, "__file__", str(tmp_path / "collect-types.py"))
+    monkeypatch.setattr(tool, "OUTPUT", tmp_path / "types")
+    monkeypatch.setattr(tool, "reference_facts", lambda *_: {})
+    monkeypatch.chdir(tmp_path)
+    arguments = ["--lab", "lab.json", "--catalogue", "bigip.catalogue"]
+    monkeypatch.setattr(sys, "argv", ["x", *arguments, "--reference", "pages"])
+    tool.main()
+    pack = tomllib.loads((tmp_path / "types" / "ltm.toml").read_text())
+    facts = {r["id"]: r["facts"] for r in pack["record"] if r["part"] == "model"}
+    assert facts["ltm/thing#mode"] == {"default": "fast"}
+    # The device makes it, so text without it says nothing about its value.
+    assert facts["ltm/thing#state"] == {"device": "true", "unstated": "unread"}

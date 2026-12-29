@@ -43,7 +43,7 @@ facts = { name = "appService" }
 part = "model"
 record = "member"
 id = "apm/aaa/active-directory#domain-controllers/ip"
-facts = { form = "address" }
+facts = { form = "address", default = "any6" }
 
 [[record]]
 part = "rest"
@@ -1921,7 +1921,7 @@ facts = { keywords = ["true", "false"], closed = true }
 part = "model"
 record = "field"
 id = "apm/aaa/saml-idp-connector#signature-type"
-facts = { keywords = ["rsa-sha1", "rsa-sha384", "rsa-sha512"] }
+facts = { keywords = ["rsa-sha1", "rsa-sha384", "rsa-sha512"], default = "rsa-sha256" }
 
 [[record]]
 part = "model"
@@ -5501,6 +5501,18 @@ facts = { name = "rateLimitingConfig" }
 
 [[record]]
 part = "model"
+record = "member"
+id = "apm/policy/agent/api-rate-limiting#rate-limiting-configs/weight"
+facts = { form = "integer", default = "1" }
+
+[[record]]
+part = "rest"
+record = "member"
+id = "apm/policy/agent/api-rate-limiting#rate-limiting-configs/weight"
+facts = { name = "weight" }
+
+[[record]]
+part = "model"
 record = "field"
 id = "apm/policy/agent/api-rate-limiting#response"
 facts = { form = "text" }
@@ -6367,7 +6379,7 @@ facts = { name = "groupSidsSessVar" }
 part = "model"
 record = "field"
 id = "apm/policy/agent/kerberos#request-based-auth"
-facts = { closed = true, keywords = ["true", "false"] }
+facts = { closed = true, keywords = ["true", "false"], default = "false" }
 
 [[record]]
 part = "model"
@@ -7501,7 +7513,7 @@ facts = { name = "type" }
 part = "model"
 record = "field"
 id = "apm/policy/policy-item#item-type"
-facts = { keywords = ["action", "last", "macro-call", "terminal-out"] }
+facts = { keywords = ["action", "ending", "entry", "last", "macro-call", "terminal-out"] }
 
 [[record]]
 part = "model"
@@ -7645,7 +7657,7 @@ facts = { name = "cpcInspectionEnabled" }
 part = "model"
 record = "field"
 id = "apm/profile/access#cpc-log-level"
-facts = { form = "text", keywords = ["critical", "error", "trace", "warning"], unstated = "unread", reviewed = "true", unproven-write = "true" }
+facts = { form = "text", keywords = ["critical", "error", "info", "trace", "warning"], unstated = "unread", reviewed = "true", unproven-write = "true" }
 
 [[record]]
 part = "rest"
@@ -7831,7 +7843,7 @@ facts = { name = "samesiteCookie" }
 part = "model"
 record = "field"
 id = "apm/profile/access#samesite-cookie-attr-value"
-facts = { form = "text", keywords = ["lax", "none"], unstated = "unread", reviewed = "true", unproven-write = "true" }
+facts = { form = "text", keywords = ["lax", "none", "strict"], unstated = "unread", reviewed = "true", unproven-write = "true" }
 
 [[record]]
 part = "rest"
@@ -8119,7 +8131,7 @@ facts = { name = "androidEc" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#android-ec/device-lock-complexity"
-facts = { form = "text", keywords = ["none", "low", "medium", "high"], closed = true }
+facts = { form = "text", keywords = ["none", "low", "medium", "high"], closed = true, default = "medium" }
 
 [[record]]
 part = "rest"
@@ -8131,7 +8143,7 @@ facts = { name = "deviceLockComplexity" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#android-ec/device-lock-method"
-facts = { form = "text", keywords = ["alphabetic", "alphanumeric", "any", "numeric"], closed = true }
+facts = { form = "text", keywords = ["alphabetic", "alphanumeric", "any", "numeric"], closed = true, default = "numeric" }
 
 [[record]]
 part = "rest"
@@ -8287,7 +8299,7 @@ facts = { name = "androidEp" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#android-ep/device-lock-method"
-facts = { form = "text", keywords = ["alphabetic", "alphanumeric", "any", "numeric"], closed = true }
+facts = { form = "text", keywords = ["alphabetic", "alphanumeric", "any", "numeric"], closed = true, default = "numeric" }
 
 [[record]]
 part = "rest"
@@ -8503,7 +8515,7 @@ facts = { name = "ec" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#ec/component-update"
-facts = { form = "text", keywords = ["yes", "prompt", "no"], closed = true }
+facts = { form = "text", keywords = ["yes", "prompt", "no"], closed = true, default = "yes" }
 
 [[record]]
 part = "rest"
@@ -8623,7 +8635,7 @@ facts = { name = "saveServersOnExit" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#ec/warn-before-script-launch"
-facts = { form = "text", closed = true, keywords = ["true", "false"] }
+facts = { form = "text", closed = true, keywords = ["true", "false"], default = "true" }
 
 [[record]]
 part = "rest"
@@ -8743,7 +8755,7 @@ facts = { name = "savePasswordTimeout" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#ios-ec/vod-disconnect-timeout"
-facts = { form = "integer" }
+facts = { form = "integer", default = "2" }
 
 [[record]]
 part = "rest"
@@ -8899,7 +8911,7 @@ facts = { name = "macosEc" }
 part = "model"
 record = "member"
 id = "apm/profile/connectivity/client-policy#macos-ec/component-update"
-facts = { form = "text", keywords = ["yes", "prompt", "no"], closed = true }
+facts = { form = "text", keywords = ["yes", "prompt", "no"], closed = true, default = "yes" }
 
 [[record]]
 part = "rest"
@@ -9907,7 +9919,7 @@ facts = { keywords = ["app-tunnel", "last", "network-access", "remote-desktop", 
 part = "model"
 record = "field"
 id = "apm/resource/app-tunnel/apps#compression-adaptive"
-facts = { form = "text", keywords = ["true"], unstated = "unread" }
+facts = { form = "text", default = "true", keywords = ["true"] }
 
 [[record]]
 part = "rest"
@@ -9919,7 +9931,7 @@ facts = { name = "compressionAdaptive" }
 part = "model"
 record = "field"
 id = "apm/resource/app-tunnel/apps#compression-bzip2"
-facts = { form = "text", keywords = ["true"], unstated = "unread" }
+facts = { form = "text", default = "true", keywords = ["true"] }
 
 [[record]]
 part = "rest"
@@ -9931,7 +9943,7 @@ facts = { name = "compressionBzip2" }
 part = "model"
 record = "field"
 id = "apm/resource/app-tunnel/apps#compression-deflate"
-facts = { form = "text", keywords = ["true"], unstated = "unread" }
+facts = { form = "text", default = "true", keywords = ["true"] }
 
 [[record]]
 part = "rest"
@@ -9943,7 +9955,7 @@ facts = { name = "compressionDeflate" }
 part = "model"
 record = "field"
 id = "apm/resource/app-tunnel/apps#compression-lzo"
-facts = { form = "text", keywords = ["true"], unstated = "unread" }
+facts = { form = "text", default = "true", keywords = ["true"] }
 
 [[record]]
 part = "rest"
@@ -9955,7 +9967,7 @@ facts = { name = "compressionLzo" }
 part = "model"
 record = "field"
 id = "apm/resource/app-tunnel/apps#compression-null"
-facts = { form = "text", keywords = ["true"], unstated = "unread" }
+facts = { form = "text", default = "true", keywords = ["true"] }
 
 [[record]]
 part = "rest"
@@ -9967,7 +9979,7 @@ facts = { name = "compressionNull" }
 part = "model"
 record = "field"
 id = "apm/resource/app-tunnel/apps#deflate-level"
-facts = { form = "integer", unstated = "unread" }
+facts = { form = "integer", default = "1" }
 
 [[record]]
 part = "rest"
@@ -10003,7 +10015,7 @@ facts = { name = "host" }
 part = "model"
 record = "field"
 id = "apm/resource/app-tunnel/apps#ip"
-facts = { form = "address", unstated = "unread" }
+facts = { form = "address", default = "any6" }
 
 [[record]]
 part = "rest"
@@ -10015,7 +10027,7 @@ facts = { name = "ip" }
 part = "model"
 record = "field"
 id = "apm/resource/app-tunnel/apps#local-ip"
-facts = { form = "address", unstated = "unread" }
+facts = { form = "address", default = "any6" }
 
 [[record]]
 part = "rest"
@@ -10051,7 +10063,7 @@ facts = { name = "order" }
 part = "model"
 record = "field"
 id = "apm/resource/app-tunnel/apps#os-type"
-facts = { form = "text", keywords = ["android", "ios", "mac", "unix", "windows"], unstated = "unread" }
+facts = { form = "text", default = "windows", keywords = ["android", "ios", "mac", "unix", "windows"] }
 
 [[record]]
 part = "rest"
@@ -10411,7 +10423,7 @@ facts = { keywords = ["true", "false"], closed = true }
 part = "model"
 record = "field"
 id = "apm/resource/network-access#address-space-protect"
-facts = { keywords = ["true", "false"], closed = true }
+facts = { keywords = ["true", "false"], closed = true, default = "true" }
 
 [[record]]
 part = "model"
@@ -10735,7 +10747,7 @@ facts = { default = "any6", keywords = ["any6"], form = "address" }
 part = "model"
 record = "field"
 id = "apm/resource/network-access/optimized-app#compression-adaptive"
-facts = { form = "text", keywords = ["true"], unstated = "unread" }
+facts = { form = "text", default = "true", keywords = ["true"] }
 
 [[record]]
 part = "rest"
@@ -10747,7 +10759,7 @@ facts = { name = "compressionAdaptive" }
 part = "model"
 record = "field"
 id = "apm/resource/network-access/optimized-app#compression-bzip2"
-facts = { form = "text", keywords = ["true"], unstated = "unread" }
+facts = { form = "text", default = "true", keywords = ["true"] }
 
 [[record]]
 part = "rest"
@@ -10759,7 +10771,7 @@ facts = { name = "compressionBzip2" }
 part = "model"
 record = "field"
 id = "apm/resource/network-access/optimized-app#compression-deflate"
-facts = { form = "text", keywords = ["true"], unstated = "unread" }
+facts = { form = "text", default = "true", keywords = ["true"] }
 
 [[record]]
 part = "rest"
@@ -10771,7 +10783,7 @@ facts = { name = "compressionDeflate" }
 part = "model"
 record = "field"
 id = "apm/resource/network-access/optimized-app#compression-lzo"
-facts = { form = "text", keywords = ["true"], unstated = "unread" }
+facts = { form = "text", default = "true", keywords = ["true"] }
 
 [[record]]
 part = "rest"
@@ -10783,7 +10795,7 @@ facts = { name = "compressionLzo" }
 part = "model"
 record = "field"
 id = "apm/resource/network-access/optimized-app#compression-null"
-facts = { form = "text", keywords = ["true"], unstated = "unread" }
+facts = { form = "text", default = "true", keywords = ["true"] }
 
 [[record]]
 part = "rest"
@@ -10795,7 +10807,7 @@ facts = { name = "compressionNull" }
 part = "model"
 record = "field"
 id = "apm/resource/network-access/optimized-app#deflate-level"
-facts = { form = "integer", unstated = "unread" }
+facts = { form = "integer", default = "1" }
 
 [[record]]
 part = "rest"
@@ -10831,7 +10843,7 @@ facts = { name = "portRange" }
 part = "model"
 record = "field"
 id = "apm/resource/network-access/optimized-app#subnet"
-facts = { form = "text", unstated = "unread" }
+facts = { form = "network", default = "::/0" }
 
 [[record]]
 part = "rest"
@@ -10963,7 +10975,7 @@ facts = { name = "compressionType" }
 part = "model"
 record = "field"
 id = "apm/resource/portal-access/items#home-tab"
-facts = { form = "text", closed = true, keywords = ["true", "false"], unstated = "unread" }
+facts = { form = "text", closed = true, keywords = ["true", "false"], default = "true" }
 
 [[record]]
 part = "rest"
@@ -10987,7 +10999,7 @@ facts = { name = "host" }
 part = "model"
 record = "field"
 id = "apm/resource/portal-access/items#link-type"
-facts = { form = "text", keywords = ["hosted-content", "uri"], unstated = "unread" }
+facts = { form = "text", default = "uri", keywords = ["hosted-content", "uri"] }
 
 [[record]]
 part = "rest"
@@ -11059,7 +11071,7 @@ facts = { name = "scheme" }
 part = "model"
 record = "field"
 id = "apm/resource/portal-access/items#session-timeout"
-facts = { form = "text", closed = true, keywords = ["true", "false"], unstated = "unread" }
+facts = { form = "text", closed = true, keywords = ["true", "false"], default = "true" }
 
 [[record]]
 part = "rest"
@@ -11071,7 +11083,7 @@ facts = { name = "sessionTimeout" }
 part = "model"
 record = "field"
 id = "apm/resource/portal-access/items#session-update"
-facts = { form = "text", closed = true, keywords = ["true", "false"], unstated = "unread" }
+facts = { form = "text", closed = true, keywords = ["true", "false"], default = "true" }
 
 [[record]]
 part = "rest"
@@ -11791,7 +11803,7 @@ facts = { closed = true, keywords = ["true", "false"] }
 part = "model"
 record = "field"
 id = "apm/resource/webtop#show-url-entry-field"
-facts = { closed = true, keywords = ["true", "false"] }
+facts = { closed = true, keywords = ["true", "false"], default = "false" }
 
 [[record]]
 part = "model"
@@ -13603,7 +13615,7 @@ facts = { name = "multiDomainLocation" }
 part = "model"
 record = "field"
 id = "apm/sso/saml-sp-connector#signature-type"
-facts = { keywords = ["rsa-sha1", "rsa-sha256", "rsa-sha384", "rsa-sha512"], closed = true }
+facts = { keywords = ["rsa-sha1", "rsa-sha256", "rsa-sha384", "rsa-sha512"], closed = true, default = "rsa-sha256" }
 
 [[record]]
 part = "model"

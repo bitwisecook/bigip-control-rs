@@ -30,6 +30,7 @@ A new field has `unstated = "unread"`: text can leave it out when it has its
 default, and neither the example object nor a document here says which one. So a
 field that text does not state is not known, and is not a field without a value.
 A kind with a parent gets no default, because its objects take it from the parent.
+A `default` row of type-facts.tsv wins over the default of F5's REST tables.
 
 `closed` says that the keywords are all the words. The reference must give words
 only, and each word that the lab shows must be one of them.
@@ -682,6 +683,9 @@ def main() -> None:
         stated = names.apply(stated_facts(tools / "type-facts.tsv", kinds))
         for place, facts in stated.items():
             before = told.get(place, {})
+            if not before and place not in seen and place in models:
+                # Only the REST tables have it, so its form comes from there.
+                before = {"form": models[place].get("form", "text")}
             if facts.get("form", before.get("form")) != before.get("form"):
                 before = {}
             facts = {n: v for n, v in facts.items() if n not in OURS}
@@ -819,9 +823,11 @@ def main() -> None:
                 unwritten.append(place)
             if ours.get("device") and known.get("device") != "true":
                 facts["device"] = "true"
-            if (
-                default := stated.get(place, {}).get("default")
-            ) and "default" not in known:
+                if "default" in known:
+                    facts["unstated"] = "unread"
+            # F5's REST tables name some defaults that a device does not have.
+            default = ours.get("default")
+            if default and default != known.get("default"):
                 facts["default"] = default
                 facts.pop("unstated", None)
         else:

@@ -168,6 +168,12 @@ facts = { to = ["wam/policy"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "wam/application#predefined"
+facts = { device = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "wam/application#roi-report-collect-statistics"
 facts = { keywords = ["caching-bytes-saved", "client-ibred-links", "compression-bytes-saved", "icc-refed-links", "inlined-links", "caching-requests-saved", "client-ibred-links-recd", "icc-inlined-links", "image-opt-bytes-saved", "minification-bytes-saved"], closed = true, form = "list" }
 

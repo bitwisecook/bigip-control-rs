@@ -216,6 +216,12 @@ facts = { keywords = ["disabled", "enabled"], closed = true }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/auth/ldap#bind-timeout"
+facts = { default = "5" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/auth/ldap#check-host-attr"
 facts = { keywords = ["disabled", "enabled"], closed = true }
 
@@ -284,6 +290,12 @@ part = "model"
 record = "field"
 id = "ltm/auth/ldap#scope"
 facts = { keywords = ["base", "one", "sub"], closed = true }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/auth/ldap#search-timeout"
+facts = { default = "5" }
 
 [[record]]
 part = "model"
@@ -727,7 +739,7 @@ facts = { form = "time", device = "true" }
 part = "model"
 record = "field"
 id = "ltm/classification/signature-definition#progress-status"
-facts = { keywords = ["none", "success", "failure"] }
+facts = { keywords = ["none", "success", "failure"], device = "true", unstated = "unread" }
 
 [[record]]
 part = "model"
@@ -9528,8 +9540,20 @@ facts = { keywords = ["first-match", "all-match", "best-match"] }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/policy/rules#ordinal"
+facts = { default = "0" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/policy/rules/actions#clone-pool"
 facts = { to = ["ltm/pool"], form = "link" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/policy/rules/actions#code"
+facts = { default = "0" }
 
 [[record]]
 part = "model"
@@ -9552,6 +9576,12 @@ facts = { to = ["ltm/virtual"], form = "link" }
 [[record]]
 part = "model"
 record = "field"
+id = "ltm/policy/rules/actions#length"
+facts = { default = "0" }
+
+[[record]]
+part = "model"
+record = "field"
 id = "ltm/policy/rules/actions#nexthop"
 facts = { form = "address" }
 
@@ -9560,6 +9590,12 @@ part = "model"
 record = "field"
 id = "ltm/policy/rules/actions#node"
 facts = { form = "address" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/policy/rules/actions#offset"
+facts = { default = "0" }
 
 [[record]]
 part = "model"
@@ -9589,6 +9625,12 @@ facts = { to = ["ltm/snatpool"], form = "link" }
 part = "model"
 record = "field"
 id = "ltm/policy/rules/actions#status"
+facts = { default = "0" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/policy/rules/actions#timeout"
 facts = { default = "0" }
 
 [[record]]
@@ -10705,7 +10747,7 @@ facts = { name = "usage" }
 part = "model"
 record = "field"
 id = "ltm/profile/client-ssl#crl"
-facts = { form = "text", unstated = "unread", reviewed = "true", unproven-write = "true" }
+facts = { form = "link", to = ["sys/crypto/cert-validator/crl"], unstated = "unread", reviewed = "true", unproven-write = "true" }
 
 [[record]]
 part = "rest"
@@ -14827,7 +14869,7 @@ facts = { name = "nonce" }
 part = "model"
 record = "field"
 id = "ltm/profile/ocsp-stapling-params#cache-timeout"
-facts = { keywords = ["indefinite"], form = "integer" }
+facts = { keywords = ["indefinite"], form = "integer", default = "indefinite" }
 
 [[record]]
 part = "model"
@@ -14863,7 +14905,7 @@ facts = { to = ["sys/file/ssl-key"], form = "link" }
 part = "model"
 record = "field"
 id = "ltm/profile/ocsp-stapling-params#strict-resp-cert-check"
-facts = { closed = true, keywords = ["enabled", "disabled"] }
+facts = { closed = true, keywords = ["enabled", "disabled"], default = "enabled" }
 
 [[record]]
 part = "model"
@@ -17875,13 +17917,19 @@ facts = { keywords = ["disabled", "enabled"], closed = true }
 part = "model"
 record = "field"
 id = "ltm/snat-translation#ip-idle-timeout"
-facts = { keywords = ["indefinite"], form = "integer" }
+facts = { keywords = ["indefinite"], form = "integer", default = "indefinite" }
 
 [[record]]
 part = "model"
 record = "field"
 id = "ltm/snat-translation#tcp-idle-timeout"
-facts = { keywords = ["indefinite"], form = "integer" }
+facts = { keywords = ["indefinite"], form = "integer", default = "indefinite" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/snat-translation#traffic-acceleration-status"
+facts = { device = "true", unstated = "unread" }
 
 [[record]]
 part = "model"
@@ -17893,7 +17941,19 @@ facts = { to = ["cm/traffic-group"], keywords = ["default", "non-default"], form
 part = "model"
 record = "field"
 id = "ltm/snat-translation#udp-idle-timeout"
-facts = { keywords = ["indefinite"], form = "integer" }
+facts = { keywords = ["indefinite"], form = "integer", default = "indefinite" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/snat-translation#unit"
+facts = { device = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/snatpool#traffic-acceleration-status"
+facts = { device = "true", unstated = "unread" }
 
 [[record]]
 part = "model"
@@ -18517,7 +18577,7 @@ facts = { keywords = ["yes", "no"], closed = true }
 part = "model"
 record = "field"
 id = "ltm/virtual-address#floating"
-facts = { device = "true" }
+facts = { device = "true", unstated = "unread" }
 
 [[record]]
 part = "model"
@@ -18625,7 +18685,7 @@ facts = { to = ["cm/traffic-group"], form = "link" }
 part = "model"
 record = "field"
 id = "ltm/virtual-address#unit"
-facts = { device = "true" }
+facts = { device = "true", unstated = "unread" }
 
 [[record]]
 part = "model"

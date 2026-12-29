@@ -934,6 +934,7 @@ api-protection/profile/apiprotection#dns-mode	closed	ipv4-only ipv6-only ipv6-pr
 api-protection/profile/apiprotection/black-white-lists#type	open	blacklist whitelist
 api-protection/rate-limiting-config#enable-quota	closed	true false
 api-protection/rate-limiting-config#enable-spike-limit	closed	true false
+apm/aaa/active-directory#domain-controllers/ip	default	any6
 apm/aaa/active-directory#kdc-validation	closed	enabled disabled
 apm/aaa/active-directory#padata	open	none aes128-cts-hmac-sha1-96 aes256-cts-hmac-sha1-96 des-cbc-crc des-cbc-md4 des-cbc-md5 des-cbc-raw des-hmac-sha1 des3-cbc-env des3-cbc-raw des3-cbc-sha des3-cbc-sha1 dsa-sha1-cms md5-rsa-cms rc2-cbc-env rc4-hmac rc4-hmac-exp
 apm/aaa/active-directory#use-pool	closed	enabled disabled
@@ -987,6 +988,7 @@ apm/aaa/saml-idp-connector#artifact-resolution-service-port	default	0
 apm/aaa/saml-idp-connector#idp-certificate	link	sys/file/ssl-cert
 apm/aaa/saml-idp-connector#metadata-cert	link	sys/file/ssl-cert
 apm/aaa/saml-idp-connector#secondary-idp-certificate	link	sys/file/ssl-cert
+apm/aaa/saml-idp-connector#signature-type	default	rsa-sha256
 apm/aaa/saml-idp-connector#signature-type	open	rsa-sha1 rsa-sha384 rsa-sha512
 apm/aaa/saml-idp-connector#single-logout-binding	open	http-post
 apm/aaa/tacacsplus#use-pool	closed	enabled disabled
@@ -1106,6 +1108,8 @@ apm/policy/agent/acct-tacacsplus#server	link	apm/aaa/tacacsplus
 apm/policy/agent/api-rate-limiting#enable-blacklist	closed	enabled disabled
 apm/policy/agent/api-rate-limiting#enable-whitelist	closed	enabled disabled
 apm/policy/agent/api-rate-limiting#rate-limiting-configs/rate-limiting-config	link	api-protection/rate-limiting-config
+apm/policy/agent/api-rate-limiting#rate-limiting-configs/weight	default	1
+apm/policy/agent/api-rate-limiting#rate-limiting-configs/weight	integer	
 apm/policy/agent/api-server-selection#server	link	api-protection/server
 apm/policy/agent/application-filter-lookup#filter-name	link	apm/application-filter
 apm/policy/agent/category-lookup#input	open	sni http-connect-host http-uri subject-cn
@@ -1143,6 +1147,7 @@ apm/policy/agent/irule-event#expect-data	open	http client-accepted ssl-cert-avai
 apm/policy/agent/kerberos#extract-group-sids	closed	true false
 apm/policy/agent/kerberos#group-sids-sess-var	default	session.kerberos.last.groupsids
 apm/policy/agent/kerberos#request-based-auth	closed	true false
+apm/policy/agent/kerberos#request-based-auth	default	false
 apm/policy/agent/kerberos#server	link	apm/aaa/kerberos
 apm/policy/agent/localdb#allow-create-user	closed	true false
 apm/policy/agent/localdb#entries/action-type	open	read write
@@ -1186,7 +1191,7 @@ apm/policy/agent/url-filter-lookup#filter-name	link	apm/url-filter
 apm/policy/agent/variable-assign#type	open	general citrix-smart-access intranet-webtop sso-cred-mapping virtual-keyboard assign-credentials vmware-view-policy
 apm/policy/customization-group#type	open	logon aaa-f5-mfa-device-registration aaa-f5-mfa-user-verification decision-box message-box oauth-authz oauth-authz-client-app oauth-authz-scope okta-mfa resource-app-tunnel resource-network-access resource-portal-access resource-remote-desktop resource-saml resource-webssh resource-webtop-link resource-webtop-section secure-access-client webtop
 apm/policy/policy-item#agents/type	open	ending-section aaa-active-directory aaa-client-cert aaa-crldp aaa-f5-mfa-device-registration aaa-f5-mfa-user-verification aaa-http aaa-identity aaa-ldap aaa-localdb aaa-madm aaa-managed-endpoint-notification aaa-managed-endpoint-query aaa-managed-endpoint-status aaa-ntlm aaa-oam aaa-oauth aaa-ocsp aaa-radius aaa-rsa-aa aaa-saml aaa-securid aaa-tacacsplus acct-radius acct-tacacsplus api-authentication api-rate-limiting api-server-selection application-filter-lookup application-lookup category-lookup client-information connectivity-resource decision-box dynamic-acl email ending-abort ending-redirect ending-reject endpoint-check-machine-cert endpoint-check-software endpoint-linux-check-file endpoint-linux-check-process endpoint-mac-check-file endpoint-mac-checkprocess
-apm/policy/policy-item#item-type	open	action last macro-call terminal-out
+apm/policy/policy-item#item-type	open	action ending entry last macro-call terminal-out
 apm/policy/policy-item#item-type	reviewed	
 apm/policy/policy-item#loop	closed	true false
 apm/policy/psync-data#created-by-psync-mgr	closed	true false
@@ -1200,13 +1205,13 @@ apm/policy/psync-status#create-time	time
 apm/policy/psync-status#update-time	device	
 apm/policy/psync-status#update-time	time	
 apm/profile/access#cpc-inspection-enabled	closed	true false
-apm/profile/access#cpc-log-level	open	critical error trace warning
+apm/profile/access#cpc-log-level	open	critical error info trace warning
 apm/profile/access#enforce-policy	closed	true false
 apm/profile/access#exchange-profile	link	apm/profile/exchange
 apm/profile/access#generation-action	open	noop increment sync
 apm/profile/access#ntlm-auth-name	link	apm/ntlm/ntlm-auth
 apm/profile/access#samesite-cookie	closed	true false
-apm/profile/access#samesite-cookie-attr-value	open	lax none
+apm/profile/access#samesite-cookie-attr-value	open	lax none strict
 apm/profile/access#sandboxes	links	apm/resource/sandbox
 apm/profile/access#sso-name	link	apm/sso/*
 apm/profile/access#type	open	all identity-service ltm-apm oauth-resource-server rdg-rap ssl-vpn sso swg-explicit swg-transparent system-authentication api-protection ssl-orchestrator
@@ -1224,6 +1229,8 @@ apm/profile/connectivity#defaults-from	link	apm/profile/connectivity
 apm/profile/connectivity#fec-name	link	net/tunnels/fec
 apm/profile/connectivity#tunnel-name	link	net/tunnels/tunnel
 apm/profile/connectivity#vpn-profile-type	open	ipsec
+apm/profile/connectivity/client-policy#android-ec/device-lock-complexity	default	medium
+apm/profile/connectivity/client-policy#android-ec/device-lock-method	default	numeric
 apm/profile/connectivity/client-policy#android-ec/enable-mobilesafe	default	false
 apm/profile/connectivity/client-policy#android-ec/enforce-device-lock	default	true
 apm/profile/connectivity/client-policy#android-ec/enforce-logon-mode	default	false
@@ -1235,6 +1242,7 @@ apm/profile/connectivity/client-policy#android-ec/require-device-auth	default	fa
 apm/profile/connectivity/client-policy#android-ec/save-password	default	false
 apm/profile/connectivity/client-policy#android-ec/save-password-method	default	disk
 apm/profile/connectivity/client-policy#android-ec/save-password-timeout	default	240
+apm/profile/connectivity/client-policy#android-ep/device-lock-method	default	numeric
 apm/profile/connectivity/client-policy#android-ep/enable-mobilesafe	default	false
 apm/profile/connectivity/client-policy#android-ep/enforce-device-lock	default	true
 apm/profile/connectivity/client-policy#android-ep/enforce-logon-mode	default	false
@@ -1250,6 +1258,7 @@ apm/profile/connectivity/client-policy#chromeos-ec/logon-mode	default	native
 apm/profile/connectivity/client-policy#chromeos-ec/save-password	default	false
 apm/profile/connectivity/client-policy#chromeos-ec/save-password-method	default	disk
 apm/profile/connectivity/client-policy#chromeos-ec/save-password-timeout	default	240
+apm/profile/connectivity/client-policy#ec/component-update	default	yes
 apm/profile/connectivity/client-policy#ec/enable-system-browser	closed	true false
 apm/profile/connectivity/client-policy#ec/reuse-winlogon-creds	default	false
 apm/profile/connectivity/client-policy#ec/reuse-winlogon-session	default	false
@@ -1259,6 +1268,7 @@ apm/profile/connectivity/client-policy#ec/save-password-method	default	disk
 apm/profile/connectivity/client-policy#ec/save-password-timeout	default	240
 apm/profile/connectivity/client-policy#ec/save-servers-on-exit	default	true
 apm/profile/connectivity/client-policy#ec/warn-before-script-launch	closed	true false
+apm/profile/connectivity/client-policy#ec/warn-before-script-launch	default	true
 apm/profile/connectivity/client-policy#ios-ec/enable-mobilesafe	default	false
 apm/profile/connectivity/client-policy#ios-ec/enforce-logon-mode	default	false
 apm/profile/connectivity/client-policy#ios-ec/logon-mode	default	native
@@ -1267,6 +1277,7 @@ apm/profile/connectivity/client-policy#ios-ec/require-device-auth	default	false
 apm/profile/connectivity/client-policy#ios-ec/save-password	default	false
 apm/profile/connectivity/client-policy#ios-ec/save-password-method	default	disk
 apm/profile/connectivity/client-policy#ios-ec/save-password-timeout	default	240
+apm/profile/connectivity/client-policy#ios-ec/vod-disconnect-timeout	default	2
 apm/profile/connectivity/client-policy#ios-ep/enable-mobilesafe	default	false
 apm/profile/connectivity/client-policy#ios-ep/enforce-logon-mode	default	false
 apm/profile/connectivity/client-policy#ios-ep/enforce-pin-lock	default	true
@@ -1277,6 +1288,7 @@ apm/profile/connectivity/client-policy#ios-ep/save-password	default	false
 apm/profile/connectivity/client-policy#ios-ep/save-password-method	default	disk
 apm/profile/connectivity/client-policy#ios-ep/save-password-timeout	default	240
 apm/profile/connectivity/client-policy#location-specific	closed	true false
+apm/profile/connectivity/client-policy#macos-ec/component-update	default	yes
 apm/profile/connectivity/client-policy#macos-ec/enforce-logon-mode	default	false
 apm/profile/connectivity/client-policy#macos-ec/logon-mode	default	native
 apm/profile/connectivity/client-policy#macos-ec/save-password	default	false
@@ -1313,18 +1325,27 @@ apm/resource/address-space#last-discovery-time	time
 apm/resource/address-space#type	open	custom microsoft zoom
 apm/resource/app-tunnel#customization-group	link	apm/policy/customization-group
 apm/resource/app-tunnel#type	open	app-tunnel last network-access remote-desktop web-application saml webssh
+apm/resource/app-tunnel/apps#compression-adaptive	default	true
 apm/resource/app-tunnel/apps#compression-adaptive	open	true
+apm/resource/app-tunnel/apps#compression-bzip2	default	true
 apm/resource/app-tunnel/apps#compression-bzip2	open	true
+apm/resource/app-tunnel/apps#compression-deflate	default	true
 apm/resource/app-tunnel/apps#compression-deflate	open	true
+apm/resource/app-tunnel/apps#compression-lzo	default	true
 apm/resource/app-tunnel/apps#compression-lzo	open	true
+apm/resource/app-tunnel/apps#compression-null	default	true
 apm/resource/app-tunnel/apps#compression-null	open	true
+apm/resource/app-tunnel/apps#deflate-level	default	1
 apm/resource/app-tunnel/apps#deflate-level	integer	
 apm/resource/app-tunnel/apps#description	text	
 apm/resource/app-tunnel/apps#host	text	
 apm/resource/app-tunnel/apps#ip	address	
+apm/resource/app-tunnel/apps#ip	default	any6
 apm/resource/app-tunnel/apps#local-ip	address	
+apm/resource/app-tunnel/apps#local-ip	default	any6
 apm/resource/app-tunnel/apps#log	open	config none packet summary verbose
 apm/resource/app-tunnel/apps#order	integer	
+apm/resource/app-tunnel/apps#os-type	default	windows
 apm/resource/app-tunnel/apps#os-type	open	android ios mac unix windows
 apm/resource/app-tunnel/apps#param	text	
 apm/resource/app-tunnel/apps#path	text	
@@ -1333,6 +1354,7 @@ apm/resource/app-tunnel/apps#protocol	open	exch-comm exch-imap exch-ldap exch-mt
 apm/resource/client-traffic-classifier#location-specific	closed	true false
 apm/resource/client-traffic-classifier/entries#client-rate-class	link	apm/resource/client-rate-class
 apm/resource/client-traffic-classifier/entries#interface	open	all local vpn
+apm/resource/network-access#address-space-protect	default	true
 apm/resource/network-access#client-proxy-address	default	any6
 apm/resource/network-access#client-proxy-port	default	0
 apm/resource/network-access#client-traffic-classifier	link	apm/resource/client-traffic-classifier
@@ -1352,14 +1374,22 @@ apm/resource/network-access#snatpool	link	ltm/snatpool
 apm/resource/network-access#type	open	network-access app-tunnel last remote-desktop web-application saml webssh
 apm/resource/network-access#wins-primary	default	any6
 apm/resource/network-access#wins-secondary	default	any6
+apm/resource/network-access/optimized-app#compression-adaptive	default	true
 apm/resource/network-access/optimized-app#compression-adaptive	open	true
+apm/resource/network-access/optimized-app#compression-bzip2	default	true
 apm/resource/network-access/optimized-app#compression-bzip2	open	true
+apm/resource/network-access/optimized-app#compression-deflate	default	true
 apm/resource/network-access/optimized-app#compression-deflate	open	true
+apm/resource/network-access/optimized-app#compression-lzo	default	true
 apm/resource/network-access/optimized-app#compression-lzo	open	true
+apm/resource/network-access/optimized-app#compression-null	default	true
 apm/resource/network-access/optimized-app#compression-null	open	true
+apm/resource/network-access/optimized-app#deflate-level	default	1
 apm/resource/network-access/optimized-app#deflate-level	integer	
 apm/resource/network-access/optimized-app#host	text	
 apm/resource/network-access/optimized-app#port-range	text	
+apm/resource/network-access/optimized-app#subnet	default	::/0
+apm/resource/network-access/optimized-app#subnet	network	
 apm/resource/portal-access#ephemeral-auth	closed	true false
 apm/resource/portal-access#java-patching	closed	true false
 apm/resource/portal-access#link-type	open	uri hosted-content
@@ -1367,7 +1397,9 @@ apm/resource/portal-access#proxy-port	default	0
 apm/resource/portal-access/items#client-caching-type	open	cache-all default no-cache
 apm/resource/portal-access/items#compression-type	open	gzip none
 apm/resource/portal-access/items#home-tab	closed	true false
+apm/resource/portal-access/items#home-tab	default	true
 apm/resource/portal-access/items#host	text	
+apm/resource/portal-access/items#link-type	default	uri
 apm/resource/portal-access/items#link-type	open	hosted-content uri
 apm/resource/portal-access/items#log	open	config none packet summary verbose
 apm/resource/portal-access/items#order	integer	
@@ -1375,7 +1407,9 @@ apm/resource/portal-access/items#paths	text
 apm/resource/portal-access/items#port	integer	
 apm/resource/portal-access/items#scheme	open	any http https
 apm/resource/portal-access/items#session-timeout	closed	true false
+apm/resource/portal-access/items#session-timeout	default	true
 apm/resource/portal-access/items#session-update	closed	true false
+apm/resource/portal-access/items#session-update	default	true
 apm/resource/portal-access/items#sso	link	apm/sso/*
 apm/resource/remote-desktop/citrix#auto-launch	closed	enabled disabled
 apm/resource/remote-desktop/citrix#broker-auth	open	password anonymous kerberos smartcard
@@ -1400,6 +1434,7 @@ apm/resource/webtop#fallback-section-initial-state	open	expanded collapsed
 apm/resource/webtop#link-type	open	uri hosted-content
 apm/resource/webtop#show-search	closed	true false
 apm/resource/webtop#show-url-entry-field	closed	true false
+apm/resource/webtop#show-url-entry-field	default	false
 apm/resource/webtop-link#ephemeral-auth	closed	true false
 apm/resource/webtop-link#link-type	open	uri hosted-content
 apm/resource/webtop-section#customization-group	link	apm/policy/customization-group
@@ -1462,6 +1497,7 @@ apm/sso/saml-resource#sso-config-saml	link	apm/sso/saml
 apm/sso/saml-sp-automation#sso-config-saml	link	apm/sso/saml
 apm/sso/saml-sp-connector#assertion-consumer-services/is-default	closed	true false
 apm/sso/saml-sp-connector#metadata-cert	link	sys/file/ssl-cert
+apm/sso/saml-sp-connector#signature-type	default	rsa-sha256
 apm/sso/saml-sp-connector#single-logout-binding	open	http-post
 apm/sso/saml-sp-connector#sp-certificate	link	sys/file/ssl-cert
 apm/sso/saml-sp-connector#sp-encryption-certificate	link	sys/file/ssl-cert
@@ -1860,12 +1896,14 @@ asm/virtual-server-profiles#virtual-server-name	link	ltm/virtual
 auth/apm-auth#app-service	link	sys/application/service
 auth/apm-auth#profile-access	link	apm/profile/access
 auth/cert-ldap#app-service	link	sys/application/service
+auth/cert-ldap#bind-timeout	default	5
 auth/cert-ldap#check-host-attr	closed	disabled enabled
 auth/cert-ldap#check-roles-group	closed	disabled enabled
 auth/cert-ldap#debug	closed	disabled enabled
 auth/cert-ldap#ignore-auth-info-unavail	closed	no yes
 auth/cert-ldap#ignore-unknown-user	closed	disabled enabled
 auth/cert-ldap#scope	closed	base one sub
+auth/cert-ldap#search-timeout	default	5
 auth/cert-ldap#servers	list	
 auth/cert-ldap#ssl	open	disabled enabled
 auth/cert-ldap#ssl-ca-cert-file	link	sys/file/ssl-cert
@@ -1876,12 +1914,14 @@ auth/cert-ldap#ssl-cname-field	open	subjectname-cn san-other san-x400 san-dirnam
 auth/cert-ldap#sso	closed	on off
 auth/cert-ldap#warnings	closed	disabled enabled
 auth/ldap#app-service	link	sys/application/service
+auth/ldap#bind-timeout	default	5
 auth/ldap#check-host-attr	closed	disabled enabled
 auth/ldap#check-roles-group	closed	disabled enabled
 auth/ldap#debug	closed	disabled enabled
 auth/ldap#ignore-auth-info-unavail	closed	no yes
 auth/ldap#ignore-unknown-user	closed	disabled enabled
 auth/ldap#scope	closed	base one sub
+auth/ldap#search-timeout	default	5
 auth/ldap#servers	list	
 auth/ldap#ssl	open	disabled enabled
 auth/ldap#ssl-ca-cert-file	link	sys/file/ssl-cert
@@ -1915,6 +1955,8 @@ auth/user#partition-access/name	link	auth/partition
 auth/user#shell	open	bash none tmsh
 cli/admin-partitions#update-partition	link	auth/partition
 cli/global-settings#audit	closed	disabled enabled
+cli/global-settings#idle-timeout	default	disabled
+cli/global-settings#idle-timeout	integer	
 cli/global-settings#idle-timeout	open	disabled
 cli/global-settings#service	closed	number name
 cli/preference#alias-path	links	sys/folder
@@ -1987,8 +2029,10 @@ cm/cert#system-path	device
 cm/cert#system-path	text	
 cm/cert#version	device	
 cm/device#app-service	link	sys/application/service
+cm/device#chassis-type	device	
 cm/device#chassis-type	open	individual viprion
 cm/device#configsync-ip	address	
+cm/device#failover-state	device	
 cm/device#failover-state	open	active standby unknown
 cm/device#management-ip	address	
 cm/device#mgmt-unicast-mode	closed	both ipv4 ipv6
@@ -1998,6 +2042,7 @@ cm/device#mirror-secondary-ip	default	any6
 cm/device#multicast-ip	address	
 cm/device#multicast-ip	default	any6
 cm/device#multicast-port	default	0
+cm/device#self-device	device	
 cm/device#self-device	open	true false
 cm/device#unicast-address/effective-ip	address	
 cm/device#unicast-address/ip	address	
@@ -2029,12 +2074,15 @@ cm/traffic-group#auto-failback-enabled	default	false
 cm/traffic-group#auto-failback-enabled	open	enabled disabled false true
 cm/traffic-group#failover-method	closed	ha-score ha-order
 cm/traffic-group#ha-group	link	sys/ha-group
+cm/traffic-group#is-floating	device	
 cm/traffic-group#is-floating	open	false true
 cm/traffic-group#monitor	block	
 cm/traffic-group#monitor/ha-group	link	sys/ha-group
+cm/traffic-group#unit-id	device	
 cm/trust-domain#app-service	link	sys/application/service
 cm/trust-domain#ca-devices	links	cm/device
 cm/trust-domain#non-ca-devices	links	cm/device
+cm/trust-domain#status	device	
 cm/trust-domain#status	open	initialized not-set
 gtm/datacenter#prober-pool	link	gtm/prober-pool
 gtm/distributed-app#wideips	links	gtm/wideip/*
@@ -2247,8 +2295,10 @@ ltm/alg-log-profile#end-data-channel/elements	list
 ltm/alg-log-profile#start-control-channel/elements	list	
 ltm/alg-log-profile#start-data-channel/elements	list	
 ltm/auth/crldp-server#host	address	
+ltm/auth/ldap#bind-timeout	default	5
 ltm/auth/ldap#check-roles-group	closed	enabled disabled
 ltm/auth/ldap#referrals	open	yes no
+ltm/auth/ldap#search-timeout	default	5
 ltm/auth/ldap#servers	list	
 ltm/auth/ldap#ssl	open	disabled enabled start-tls
 ltm/auth/ldap#ssl-ca-cert-file	link	sys/file/ssl-cert
@@ -2279,6 +2329,7 @@ ltm/classification/signature-definition#last-attempt-datetime	device
 ltm/classification/signature-definition#last-attempt-datetime	time	
 ltm/classification/signature-definition#last-update-datetime	device	
 ltm/classification/signature-definition#last-update-datetime	time	
+ltm/classification/signature-definition#progress-status	device	
 ltm/classification/signature-definition#progress-status	open	none success failure
 ltm/classification/signature-version#updated-time	device	
 ltm/classification/urldb-feed-list#default-url-category	link	ltm/classification/url-category sys/url-db/url-category
@@ -2287,7 +2338,6 @@ ltm/clientssl-proxy/cached-certs#clientssl-profile	link	ltm/profile/client-ssl
 ltm/clientssl-proxy/cached-certs#virtual	link	ltm/virtual
 ltm/clientssl/ocsp-stapling-responses#clientssl-profile	link	ltm/profile/client-ssl
 ltm/clientssl/ocsp-stapling-responses#virtual	link	ltm/virtual
-ltm/data-group/external#ca-file	link	sys/file/ssl-cert
 ltm/data-group/internal#type	open	integer
 ltm/dns/cache/records/key#cache	link	ltm/dns/cache/resolver ltm/dns/cache/transparent ltm/dns/cache/validating-resolver
 ltm/dns/cache/records/msg#cache	link	ltm/dns/cache/resolver ltm/dns/cache/transparent ltm/dns/cache/validating-resolver
@@ -2522,13 +2572,17 @@ ltm/policy#copy-from	link	ltm/policy
 ltm/policy#draft-copy	link	ltm/policy
 ltm/policy#published-copy	link	ltm/policy
 ltm/policy-strategy#strategy	open	first-match all-match best-match
+ltm/policy/rules#ordinal	default	0
 ltm/policy/rules/actions#clone-pool	link	ltm/pool
+ltm/policy/rules/actions#code	default	0
 ltm/policy/rules/actions#expiry-secs	default	0
 ltm/policy/rules/actions#expiry-secs	integer	
 ltm/policy/rules/actions#ifile	link	ltm/ifile
 ltm/policy/rules/actions#internal-virtual	link	ltm/virtual
+ltm/policy/rules/actions#length	default	0
 ltm/policy/rules/actions#nexthop	address	
 ltm/policy/rules/actions#node	address	
+ltm/policy/rules/actions#offset	default	0
 ltm/policy/rules/actions#pool	link	ltm/pool
 ltm/policy/rules/actions#port	default	0
 ltm/policy/rules/actions#port	integer	
@@ -2536,6 +2590,7 @@ ltm/policy/rules/actions#rateclass	link	net/rate-shaping/class
 ltm/policy/rules/actions#snatpool	link	ltm/snatpool
 ltm/policy/rules/actions#status	default	0
 ltm/policy/rules/actions#status	integer	
+ltm/policy/rules/actions#timeout	default	0
 ltm/policy/rules/actions#virtual	link	ltm/virtual
 ltm/policy/rules/actions#vlan	link	net/tunnels/tunnel net/vlan net/vlan-group
 ltm/policy/rules/actions#vlan-id	default	0
@@ -2584,6 +2639,7 @@ ltm/profile/client-ssl#c3d-ocsp	link	ltm/profile/ocsp-stapling-params sys/crypto
 ltm/profile/client-ssl#c3d-ocsp	reviewed	
 ltm/profile/client-ssl#cert-key-chain/chain	link	sys/file/ssl-cert
 ltm/profile/client-ssl#cert-key-chain/usage	open	
+ltm/profile/client-ssl#crl	link	sys/crypto/cert-validator/crl
 ltm/profile/client-ssl#crl-file	link	sys/file/ssl-crl
 ltm/profile/client-ssl#data-0rtt	reviewed	
 ltm/profile/client-ssl#destination-ip-blacklist	link	ltm/data-group/external ltm/data-group/internal
@@ -2700,6 +2756,7 @@ ltm/profile/netflow#defaults-from	link	ltm/profile/netflow
 ltm/profile/netflow#netflow-version	open	version-5 either-version version-9
 ltm/profile/ntlm#defaults-from	link	ltm/profile/ntlm
 ltm/profile/ocsp#defaults-from	link	ltm/profile/ocsp
+ltm/profile/ocsp-stapling-params#cache-timeout	default	indefinite
 ltm/profile/ocsp-stapling-params#cache-timeout	integer	
 ltm/profile/ocsp-stapling-params#cache-timeout	open	indefinite
 ltm/profile/ocsp-stapling-params#dns-resolver	link	net/dns-resolver
@@ -2708,6 +2765,7 @@ ltm/profile/ocsp-stapling-params#sign-hash	open	sha256 sha1
 ltm/profile/ocsp-stapling-params#signer-cert	link	sys/file/ssl-cert
 ltm/profile/ocsp-stapling-params#signer-key	link	sys/file/ssl-key
 ltm/profile/ocsp-stapling-params#strict-resp-cert-check	closed	enabled disabled
+ltm/profile/ocsp-stapling-params#strict-resp-cert-check	default	enabled
 ltm/profile/ocsp-stapling-params#trusted-ca	link	sys/file/ssl-cert
 ltm/profile/ocsp-stapling-params#trusted-responders	link	sys/file/ssl-cert
 ltm/profile/one-connect#defaults-from	link	ltm/profile/one-connect
@@ -2831,7 +2889,16 @@ ltm/snat#snatpool	link	ltm/snatpool
 ltm/snat#translation	link	ltm/snat-translation
 ltm/snat#vlans	links	net/tunnels/tunnel net/vlan net/vlan-group
 ltm/snat-translation#address	address	
+ltm/snat-translation#ip-idle-timeout	default	indefinite
+ltm/snat-translation#ip-idle-timeout	integer	
+ltm/snat-translation#tcp-idle-timeout	default	indefinite
+ltm/snat-translation#tcp-idle-timeout	integer	
+ltm/snat-translation#traffic-acceleration-status	device	
 ltm/snat-translation#traffic-group	link	cm/traffic-group
+ltm/snat-translation#udp-idle-timeout	default	indefinite
+ltm/snat-translation#udp-idle-timeout	integer	
+ltm/snat-translation#unit	device	
+ltm/snatpool#traffic-acceleration-status	device	
 ltm/tacdb/customdb-file#ca-file	link	sys/file/ssl-cert
 ltm/tacdb/licenseddb#last-sync-datetime	device	
 ltm/traffic-class#destination-address	address	
@@ -2957,7 +3024,11 @@ net/bwc/policy#categories/max-cat-rate	integer
 net/bwc/policy#categories/max-cat-rate-percentage	integer	
 net/bwc/policy#categories/traffic-priority-map	link	net/bwc/priority-group
 net/bwc/policy#dynamic	closed	disabled enabled
+net/bwc/policy#ip-tos	default	pass-through
+net/bwc/policy#ip-tos	integer	
 net/bwc/policy#ip-tos	open	pass-through
+net/bwc/policy#link-qos	default	pass-through
+net/bwc/policy#link-qos	integer	
 net/bwc/policy#link-qos	open	pass-through
 net/bwc/policy#log-publisher	link	sys/log-config/publisher
 net/bwc/policy#measure	closed	disabled enabled
@@ -3015,13 +3086,17 @@ net/interface#bundle-speed	closed	100G 40G not-supported
 net/interface#flow-control	closed	none rx tx tx-rx
 net/interface#force-gigabit-fiber	closed	enabled disabled
 net/interface#forward-error-correction	open	enabled disabled not-supported
+net/interface#if-index	device	
 net/interface#link-traps-enabled	closed	true false
 net/interface#lldp-admin	closed	disable rxonly txonly txrx
 net/interface#mac-address	device	
 net/interface#mac-address	text	
 net/interface#media	open	auto no-phy
+net/interface#media-active	device	
 net/interface#media-fixed	open	auto no-phy
+net/interface#media-max	device	
 net/interface#media-sfp	open	auto none no-phy
+net/interface#mtu	device	
 net/interface#port-fwd-mode	closed	l3 passive virtual-wire
 net/interface#prefer-port	closed	fixed sfp
 net/interface#sflow/poll-interval-global	closed	no yes
@@ -3196,23 +3271,38 @@ net/route-domain/security-nat-rules#source/addresses	blocks
 net/route-domain/security-nat-rules#source/ports	blocks	
 net/route-domain/security-nat-rules#translation	block	
 net/router-advertisement#app-service	link	sys/application/service
+net/router-advertisement#router-lifetime	default	default
+net/router-advertisement#router-lifetime	integer	
 net/router-advertisement#vlan	link	net/vlan
 net/router-advertisement/prefixes#app-service	link	sys/application/service
+net/routing/access-list/entries#action	open	deny permit
 net/routing/access-list/entries#destination	address	
 net/routing/access-list/entries#exact-match	closed	disabled enabled
+net/routing/access-list/entries#exact-match	default	disabled
 net/routing/access-list/entries#source	address	
 net/routing/as-path#route-domain	link	net/route-domain
-net/routing/as-path/entries#action	open	permit
+net/routing/as-path/entries#action	open	deny permit
 net/routing/as-path/entries#regex	text	
+net/routing/bfd/multihop-peer#interval	default	50
+net/routing/bfd/multihop-peer#minrx	default	50
+net/routing/bfd/multihop-peer#multiplier	default	10
 net/routing/bfd/vlan#enabled	closed	true false
+net/routing/bfd/vlan#enabled	default	true
+net/routing/bfd/vlan#interval	default	50
+net/routing/bfd/vlan#minrx	default	50
+net/routing/bfd/vlan#multiplier	default	10
 net/routing/bgp#address-family	blocks	
 net/routing/bgp#address-family/aggregate-address	blocks	
 net/routing/bgp#address-family/aggregate-address/as-set	closed	disabled enabled
 net/routing/bgp#address-family/aggregate-address/summary-only	closed	disabled enabled
 net/routing/bgp#address-family/auto-summary	closed	disabled enabled
+net/routing/bgp#address-family/auto-summary	default	disabled
 net/routing/bgp#address-family/distance	block	
+net/routing/bgp#address-family/distance/external	default	20
 net/routing/bgp#address-family/distance/external	integer	
+net/routing/bgp#address-family/distance/internal	default	200
 net/routing/bgp#address-family/distance/internal	integer	
+net/routing/bgp#address-family/distance/local	default	200
 net/routing/bgp#address-family/distance/local	integer	
 net/routing/bgp#address-family/network-synchronization	closed	disabled enabled
 net/routing/bgp#address-family/redistribute	blocks	
@@ -3248,9 +3338,12 @@ net/routing/bgp#graceful-shutdown/local-preference	integer
 net/routing/bgp#graceful-shutdown/mode	closed	disabled enabled
 net/routing/bgp#profile	link	net/routing/profile/bgp
 net/routing/bgp/distance#access-list	link	net/routing/access-list
+net/routing/bgp/distance#distance	default	1
 net/routing/bgp/distance#distance	integer	
 net/routing/bgp/neighbor#address-family	blocks	
 net/routing/bgp/neighbor#address-family/activate	closed	disabled enabled
+net/routing/bgp/neighbor#address-family/activate	default	enabled
+net/routing/bgp/neighbor#address-family/allow-as-in	integer	
 net/routing/bgp/neighbor#address-family/as-override	closed	disabled enabled
 net/routing/bgp/neighbor#address-family/attribute-unchanged	block	
 net/routing/bgp/neighbor#address-family/attribute-unchanged/as-path	closed	disabled enabled
@@ -3258,18 +3351,29 @@ net/routing/bgp/neighbor#address-family/attribute-unchanged/med	closed	disabled 
 net/routing/bgp/neighbor#address-family/attribute-unchanged/next-hop	closed	disabled enabled
 net/routing/bgp/neighbor#address-family/capability	block	
 net/routing/bgp/neighbor#address-family/capability/graceful-restart	closed	disabled enabled
+net/routing/bgp/neighbor#address-family/capability/graceful-restart	default	enabled
 net/routing/bgp/neighbor#address-family/capability/orf	block	
+net/routing/bgp/neighbor#address-family/capability/orf/prefix-list	default	disabled
+net/routing/bgp/neighbor#address-family/capability/orf/prefix-list	open	both disabled receive send
 net/routing/bgp/neighbor#address-family/default-originate	block	
 net/routing/bgp/neighbor#address-family/default-originate/route-map	link	net/routing/route-map
 net/routing/bgp/neighbor#address-family/default-originate/state	closed	disabled enabled
+net/routing/bgp/neighbor#address-family/default-originate/state	default	disabled
 net/routing/bgp/neighbor#address-family/distribute-list	block	
 net/routing/bgp/neighbor#address-family/distribute-list/in	link	net/routing/access-list
 net/routing/bgp/neighbor#address-family/distribute-list/out	link	net/routing/access-list
 net/routing/bgp/neighbor#address-family/filter-list	block	
+net/routing/bgp/neighbor#address-family/filter-list/in	link	net/routing/access-list
+net/routing/bgp/neighbor#address-family/filter-list/out	link	net/routing/access-list
 net/routing/bgp/neighbor#address-family/maximum-prefix	block	
+net/routing/bgp/neighbor#address-family/maximum-prefix/threshold	default	1
+net/routing/bgp/neighbor#address-family/maximum-prefix/threshold	integer	
+net/routing/bgp/neighbor#address-family/maximum-prefix/value	default	0
 net/routing/bgp/neighbor#address-family/maximum-prefix/value	integer	
 net/routing/bgp/neighbor#address-family/maximum-prefix/warning-only	closed	disabled enabled
+net/routing/bgp/neighbor#address-family/maximum-prefix/warning-only	default	enabled
 net/routing/bgp/neighbor#address-family/next-hop-self	closed	disabled enabled
+net/routing/bgp/neighbor#address-family/next-hop-self	default	disabled
 net/routing/bgp/neighbor#address-family/prefix-list	block	
 net/routing/bgp/neighbor#address-family/prefix-list/in	link	net/routing/prefix-list
 net/routing/bgp/neighbor#address-family/prefix-list/out	link	net/routing/prefix-list
@@ -3278,11 +3382,17 @@ net/routing/bgp/neighbor#address-family/route-map	block
 net/routing/bgp/neighbor#address-family/route-map/in	link	net/routing/route-map
 net/routing/bgp/neighbor#address-family/route-map/out	link	net/routing/route-map
 net/routing/bgp/neighbor#address-family/route-reflector-client	closed	disabled enabled
+net/routing/bgp/neighbor#address-family/route-reflector-client	default	disabled
 net/routing/bgp/neighbor#address-family/route-server-client	closed	disabled enabled
+net/routing/bgp/neighbor#address-family/route-server-client	default	disabled
+net/routing/bgp/neighbor#address-family/send-community	open	both extended none standard
 net/routing/bgp/neighbor#address-family/soft-reconfiguration-inbound	closed	disabled enabled
+net/routing/bgp/neighbor#address-family/soft-reconfiguration-inbound	default	disabled
 net/routing/bgp/neighbor#address-family/unsuppress-map	link	net/routing/route-map
+net/routing/bgp/neighbor#address-family/weight	integer	
 net/routing/bgp/neighbor#advertisement-interval	integer	
 net/routing/bgp/neighbor#allow-infinite-hold-time	closed	disabled enabled
+net/routing/bgp/neighbor#allow-infinite-hold-time	default	enabled
 net/routing/bgp/neighbor#as-origination-interval	integer	
 net/routing/bgp/neighbor#capability	block	
 net/routing/bgp/neighbor#capability-negotiate	block	
@@ -3292,26 +3402,41 @@ net/routing/bgp/neighbor#capability-negotiate/strict-match	closed	disabled enabl
 net/routing/bgp/neighbor#capability/dynamic	closed	disabled enabled
 net/routing/bgp/neighbor#capability/route-refresh	closed	disabled enabled
 net/routing/bgp/neighbor#collide-established	closed	disabled enabled
+net/routing/bgp/neighbor#connect-timer	default	0
 net/routing/bgp/neighbor#connect-timer	integer	
+net/routing/bgp/neighbor#ebgp-multihop	default	1
 net/routing/bgp/neighbor#ebgp-multihop	integer	
 net/routing/bgp/neighbor#enabled	closed	true false
+net/routing/bgp/neighbor#enabled	default	true
 net/routing/bgp/neighbor#enforce-multihop	closed	disabled enabled
+net/routing/bgp/neighbor#enforce-multihop	default	disabled
+net/routing/bgp/neighbor#fall-over	open	bfd bfd-multihop none
 net/routing/bgp/neighbor#graceful-shutdown	block	
 net/routing/bgp/neighbor#graceful-shutdown/mode	closed	disabled enabled
 net/routing/bgp/neighbor#graceful-shutdown/timer	integer	
+net/routing/bgp/neighbor#hold-time	default	90
 net/routing/bgp/neighbor#hold-time	integer	
+net/routing/bgp/neighbor#keep-alive	default	30
 net/routing/bgp/neighbor#keep-alive	integer	
 net/routing/bgp/neighbor#local-as	integer	
 net/routing/bgp/neighbor#passive	closed	disabled enabled
+net/routing/bgp/neighbor#passive	default	disabled
+net/routing/bgp/neighbor#peer-group	text	
+net/routing/bgp/neighbor#port	default	179
 net/routing/bgp/neighbor#port	integer	
 net/routing/bgp/neighbor#remote-as	integer	
+net/routing/bgp/neighbor#restart-time	default	1
 net/routing/bgp/neighbor#restart-time	integer	
+net/routing/bgp/neighbor#update-source	text	
+net/routing/bgp/neighbor#version	default	4
 net/routing/bgp/neighbor#version	integer	
 net/routing/bgp/neighbor#vlan	link	net/vlan
 net/routing/bgp/network#backdoor	closed	disabled enabled
 net/routing/bgp/network#route-map	link	net/routing/route-map
 net/routing/bgp/peer-group#address-family	blocks	
 net/routing/bgp/peer-group#address-family/activate	closed	disabled enabled
+net/routing/bgp/peer-group#address-family/activate	default	enabled
+net/routing/bgp/peer-group#address-family/allow-as-in	integer	
 net/routing/bgp/peer-group#address-family/as-override	closed	disabled enabled
 net/routing/bgp/peer-group#address-family/attribute-unchanged	block	
 net/routing/bgp/peer-group#address-family/attribute-unchanged/as-path	closed	disabled enabled
@@ -3319,18 +3444,29 @@ net/routing/bgp/peer-group#address-family/attribute-unchanged/med	closed	disable
 net/routing/bgp/peer-group#address-family/attribute-unchanged/next-hop	closed	disabled enabled
 net/routing/bgp/peer-group#address-family/capability	block	
 net/routing/bgp/peer-group#address-family/capability/graceful-restart	closed	disabled enabled
+net/routing/bgp/peer-group#address-family/capability/graceful-restart	default	enabled
 net/routing/bgp/peer-group#address-family/capability/orf	block	
+net/routing/bgp/peer-group#address-family/capability/orf/prefix-list	default	disabled
+net/routing/bgp/peer-group#address-family/capability/orf/prefix-list	open	both disabled receive send
 net/routing/bgp/peer-group#address-family/default-originate	block	
 net/routing/bgp/peer-group#address-family/default-originate/route-map	link	net/routing/route-map
 net/routing/bgp/peer-group#address-family/default-originate/state	closed	disabled enabled
+net/routing/bgp/peer-group#address-family/default-originate/state	default	disabled
 net/routing/bgp/peer-group#address-family/distribute-list	block	
 net/routing/bgp/peer-group#address-family/distribute-list/in	link	net/routing/access-list
 net/routing/bgp/peer-group#address-family/distribute-list/out	link	net/routing/access-list
 net/routing/bgp/peer-group#address-family/filter-list	block	
+net/routing/bgp/peer-group#address-family/filter-list/in	link	net/routing/access-list
+net/routing/bgp/peer-group#address-family/filter-list/out	link	net/routing/access-list
 net/routing/bgp/peer-group#address-family/maximum-prefix	block	
+net/routing/bgp/peer-group#address-family/maximum-prefix/threshold	default	1
+net/routing/bgp/peer-group#address-family/maximum-prefix/threshold	integer	
+net/routing/bgp/peer-group#address-family/maximum-prefix/value	default	0
 net/routing/bgp/peer-group#address-family/maximum-prefix/value	integer	
 net/routing/bgp/peer-group#address-family/maximum-prefix/warning-only	closed	disabled enabled
+net/routing/bgp/peer-group#address-family/maximum-prefix/warning-only	default	enabled
 net/routing/bgp/peer-group#address-family/next-hop-self	closed	disabled enabled
+net/routing/bgp/peer-group#address-family/next-hop-self	default	disabled
 net/routing/bgp/peer-group#address-family/prefix-list	block	
 net/routing/bgp/peer-group#address-family/prefix-list/in	link	net/routing/prefix-list
 net/routing/bgp/peer-group#address-family/prefix-list/out	link	net/routing/prefix-list
@@ -3339,39 +3475,70 @@ net/routing/bgp/peer-group#address-family/route-map	block
 net/routing/bgp/peer-group#address-family/route-map/in	link	net/routing/route-map
 net/routing/bgp/peer-group#address-family/route-map/out	link	net/routing/route-map
 net/routing/bgp/peer-group#address-family/route-reflector-client	closed	disabled enabled
+net/routing/bgp/peer-group#address-family/route-reflector-client	default	disabled
 net/routing/bgp/peer-group#address-family/route-server-client	closed	disabled enabled
+net/routing/bgp/peer-group#address-family/route-server-client	default	disabled
+net/routing/bgp/peer-group#address-family/send-community	open	both extended none standard
 net/routing/bgp/peer-group#address-family/soft-reconfiguration-inbound	closed	disabled enabled
+net/routing/bgp/peer-group#address-family/soft-reconfiguration-inbound	default	disabled
 net/routing/bgp/peer-group#address-family/unsuppress-map	link	net/routing/route-map
+net/routing/bgp/peer-group#address-family/weight	integer	
 net/routing/bgp/peer-group#advertisement-interval	integer	
 net/routing/bgp/peer-group#allow-infinite-hold-time	closed	disabled enabled
+net/routing/bgp/peer-group#allow-infinite-hold-time	default	enabled
 net/routing/bgp/peer-group#as-origination-interval	integer	
 net/routing/bgp/peer-group#capability	block	
 net/routing/bgp/peer-group#capability-negotiate	block	
 net/routing/bgp/peer-group#capability-negotiate/override	closed	disabled enabled
+net/routing/bgp/peer-group#capability-negotiate/override	default	disabled
 net/routing/bgp/peer-group#capability-negotiate/state	closed	disabled enabled
+net/routing/bgp/peer-group#capability-negotiate/state	default	enabled
 net/routing/bgp/peer-group#capability-negotiate/strict-match	closed	disabled enabled
+net/routing/bgp/peer-group#capability-negotiate/strict-match	default	disabled
 net/routing/bgp/peer-group#capability/dynamic	closed	disabled enabled
+net/routing/bgp/peer-group#capability/dynamic	default	disabled
 net/routing/bgp/peer-group#capability/route-refresh	closed	disabled enabled
+net/routing/bgp/peer-group#capability/route-refresh	default	enabled
 net/routing/bgp/peer-group#collide-established	closed	disabled enabled
+net/routing/bgp/peer-group#connect-timer	default	0
 net/routing/bgp/peer-group#connect-timer	integer	
+net/routing/bgp/peer-group#ebgp-multihop	default	1
 net/routing/bgp/peer-group#ebgp-multihop	integer	
 net/routing/bgp/peer-group#enabled	closed	true false
+net/routing/bgp/peer-group#enabled	default	true
 net/routing/bgp/peer-group#enforce-multihop	closed	disabled enabled
+net/routing/bgp/peer-group#enforce-multihop	default	disabled
 net/routing/bgp/peer-group#fall-over	open	bfd bfd-multihop none
 net/routing/bgp/peer-group#graceful-shutdown	block	
 net/routing/bgp/peer-group#graceful-shutdown/mode	closed	disabled enabled
+net/routing/bgp/peer-group#graceful-shutdown/mode	default	disabled
+net/routing/bgp/peer-group#graceful-shutdown/timer	default	60
 net/routing/bgp/peer-group#graceful-shutdown/timer	integer	
+net/routing/bgp/peer-group#hold-time	default	90
 net/routing/bgp/peer-group#hold-time	integer	
+net/routing/bgp/peer-group#keep-alive	default	30
 net/routing/bgp/peer-group#keep-alive	integer	
 net/routing/bgp/peer-group#local-as	integer	
 net/routing/bgp/peer-group#passive	closed	disabled enabled
+net/routing/bgp/peer-group#passive	default	disabled
+net/routing/bgp/peer-group#port	default	179
 net/routing/bgp/peer-group#port	integer	
 net/routing/bgp/peer-group#remote-as	integer	
+net/routing/bgp/peer-group#restart-time	default	1
 net/routing/bgp/peer-group#restart-time	integer	
+net/routing/bgp/peer-group#update-source	text	
+net/routing/bgp/peer-group#version	default	4
 net/routing/bgp/peer-group#version	integer	
 net/routing/community-list#type	open	expanded standard
+net/routing/community-list/entries#action	open	deny permit
+net/routing/community-list/entries#community	list	
+net/routing/community-list/entries#regex	text	
 net/routing/extcommunity-list#type	open	expanded standard
+net/routing/extcommunity-list/entries#action	open	deny permit
+net/routing/extcommunity-list/entries#regex	text	
+net/routing/prefix-list/entries#action	open	deny permit
 net/routing/prefix-list/entries#prefix	address	
+net/routing/prefix-list/entries#prefix-len-range	text	
 net/routing/profile/bgp#adj-out	closed	enabled disabled
 net/routing/profile/bgp#aggregate-nexthop-check	closed	enabled disabled
 net/routing/profile/bgp#bgp-multiple-instance	closed	enabled disabled
@@ -3380,10 +3547,13 @@ net/routing/profile/bgp#nexthop-trigger/state	closed	disabled enabled
 net/routing/profile/bgp#rfc1771/path-select	closed	disabled enabled
 net/routing/profile/bgp#rfc1771/strict	closed	disabled enabled
 net/routing/profile/bgp#router-id	address	
+net/routing/route-map/entries#action	open	deny permit
 net/routing/route-map/entries#match	block	
 net/routing/route-map/entries#match/as-path	link	net/routing/as-path
 net/routing/route-map/entries#match/community	block	
+net/routing/route-map/entries#match/community/exact-match	open	false true unset
 net/routing/route-map/entries#match/community/list	link	net/routing/community-list
+net/routing/route-map/entries#match/extcommunity/exact-match	open	false true unset
 net/routing/route-map/entries#match/extcommunity/list	link	net/routing/extcommunity-list
 net/routing/route-map/entries#match/ipv4/address/access-list	link	net/routing/access-list
 net/routing/route-map/entries#match/ipv4/address/prefix-list	link	net/routing/prefix-list
@@ -3395,12 +3565,45 @@ net/routing/route-map/entries#match/ipv6/address/prefix-list	link	net/routing/pr
 net/routing/route-map/entries#match/ipv6/next-hop/access-list	link	net/routing/access-list
 net/routing/route-map/entries#match/ipv6/next-hop/prefix-list	link	net/routing/prefix-list
 net/routing/route-map/entries#match/ipv6/peer/access-list	link	net/routing/access-list
+net/routing/route-map/entries#match/metric	default	unset
+net/routing/route-map/entries#match/metric	integer	
+net/routing/route-map/entries#match/metric	open	unset
 net/routing/route-map/entries#match/origin	open	egp igp incomplete none
 net/routing/route-map/entries#match/route-type	open	external-type-1 external-type-2 none
-net/routing/route-map/entries#set/community/value	text	
+net/routing/route-map/entries#match/tag	default	unset
+net/routing/route-map/entries#match/tag	integer	
+net/routing/route-map/entries#match/tag	open	unset
+net/routing/route-map/entries#set/aggregator/as	default	unset
+net/routing/route-map/entries#set/aggregator/as	integer	
+net/routing/route-map/entries#set/aggregator/as	open	unset
+net/routing/route-map/entries#set/atomic-aggregate	default	unset
+net/routing/route-map/entries#set/atomic-aggregate	open	false true unset
+net/routing/route-map/entries#set/community/additive	open	false true unset
+net/routing/route-map/entries#set/community/exact-set	open	false true unset
+net/routing/route-map/entries#set/community/list	link	net/routing/community-list
+net/routing/route-map/entries#set/community/value	list	
+net/routing/route-map/entries#set/dampening/reachability-half-life	default	15
+net/routing/route-map/entries#set/dampening/reuse	default	750
+net/routing/route-map/entries#set/dampening/suppress	default	2000
+net/routing/route-map/entries#set/dampening/suppress-max	default	60
+net/routing/route-map/entries#set/dampening/unreachability-half-life	default	1
+net/routing/route-map/entries#set/extcommunity/rt	list	
+net/routing/route-map/entries#set/extcommunity/soo	list	
+net/routing/route-map/entries#set/ip/next-hop/address	default	255.255.255.255
+net/routing/route-map/entries#set/ipv6/next-hop/address	default	ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+net/routing/route-map/entries#set/ipv6/next-hop/local	default	ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
 net/routing/route-map/entries#set/level	open	level-1 level-1-2 level-2 none
+net/routing/route-map/entries#set/local-preference	default	unset
+net/routing/route-map/entries#set/local-preference	integer	
+net/routing/route-map/entries#set/local-preference	open	unset
 net/routing/route-map/entries#set/metric/type	open	external internal none type-1 type-2
 net/routing/route-map/entries#set/origin	open	egp igp incomplete none
+net/routing/route-map/entries#set/tag	default	unset
+net/routing/route-map/entries#set/tag	integer	
+net/routing/route-map/entries#set/tag	open	unset
+net/routing/route-map/entries#set/weight	default	unset
+net/routing/route-map/entries#set/weight	integer	
+net/routing/route-map/entries#set/weight	open	unset
 net/self#address	network	
 net/self#address-source	closed	from-management from-user
 net/self#allow-service	list	
@@ -3492,12 +3695,16 @@ net/timer-policy#rules	blocks
 net/timer-policy#rules/destination-ports	list	
 net/timer-policy#rules/timers	blocks	
 net/trunk#app-service	link	sys/application/service
+net/trunk#cfg-mbr-count	device	
 net/trunk#distribution-hash	closed	dst-mac src-dst-ipport src-dst-mac
+net/trunk#id	device	
 net/trunk#lacp	closed	disabled enabled
 net/trunk#lacp-mode	closed	active passive
 net/trunk#lacp-timeout	closed	short long
 net/trunk#link-select-policy	closed	auto maximum-bandwidth
+net/trunk#media	device	
 net/trunk#stp	closed	disabled enabled
+net/trunk#working-mbr-count	device	
 net/tunnels/etherip#app-service	link	sys/application/service
 net/tunnels/etherip#defaults-from	link	net/tunnels/etherip
 net/tunnels/fec#app-service	link	sys/application/service
@@ -3537,6 +3744,7 @@ net/tunnels/tcp-forward#app-service	link	sys/application/service
 net/tunnels/tcp-forward#defaults-from	link	net/tunnels/tcp-forward
 net/tunnels/tunnel#app-service	link	sys/application/service
 net/tunnels/tunnel#auto-lasthop	closed	default enabled disabled
+net/tunnels/tunnel#if-index	device	
 net/tunnels/tunnel#local-address	address	
 net/tunnels/tunnel#local-address	default	any6
 net/tunnels/tunnel#mode	closed	bidirectional inbound outbound
@@ -3544,6 +3752,8 @@ net/tunnels/tunnel#remote-address	address
 net/tunnels/tunnel#remote-address	default	any6
 net/tunnels/tunnel#secondary-address	address	
 net/tunnels/tunnel#secondary-address	default	any6
+net/tunnels/tunnel#tos	default	preserve
+net/tunnels/tunnel#tos	integer	
 net/tunnels/tunnel#traffic-group	link	cm/traffic-group
 net/tunnels/tunnel#transparent	closed	enabled disabled
 net/tunnels/tunnel#use-pmtu	closed	enabled disabled
@@ -3576,6 +3786,7 @@ net/vlan#failsafe-action	closed	failover failover-restart-tm reboot restart-all
 net/vlan#fwd-mode	closed	l3 passive virtual-wire none
 net/vlan#fwd-mode	device	
 net/vlan#hardware-syncookie	closed	enabled disabled
+net/vlan#if-index	device	
 net/vlan#learning	closed	disable-drop disable-forward enable-forward
 net/vlan#sflow/poll-interval-global	closed	no yes
 net/vlan#sflow/sampling-rate-global	closed	no yes
@@ -3585,6 +3796,7 @@ net/vlan-group#auto-lasthop	closed	default enabled disabled
 net/vlan-group#bridge-in-standby	closed	disabled enabled
 net/vlan-group#bridge-multicast	closed	disabled enabled
 net/vlan-group#bridge-traffic	closed	disabled enabled
+net/vlan-group#if-index	device	
 net/vlan-group#members	links	net/tunnels/tunnel net/vlan
 net/vlan-group#migration-keepalive	closed	disabled enabled
 net/vlan-group#mode	closed	opaque translucent transparent virtual-wire
@@ -3622,8 +3834,10 @@ saas/bd/profile/mobile-protected-endpoints#flow-label	open	account-creation add-
 saas/bd/profile/mobile-protected-endpoints#put	closed	enabled disabled
 saas/bd/profile/protected-endpoints#flow-label	open	account-creation add-to-cart checkout flight-search gift-card-validation login login-MFA logout money-transfer order-submit password-reset payment-billing product-search profile-update profile-view room-search token-refresh undefined
 saas/csd/profile#gui-advanced	closed	enabled disabled
+security/anti-fraud/engine-update#download-available	device	
 security/anti-fraud/engine-update#install-datetime	device	
 security/anti-fraud/engine-update#install-datetime	time	
+security/anti-fraud/engine-update#progress-status	device	
 security/anti-fraud/engine-update#progress-status-datetime	device	
 security/anti-fraud/engine-update#progress-status-datetime	time	
 security/anti-fraud/profile#phishing/application-css	open	enabled disabled
@@ -3633,8 +3847,10 @@ security/anti-fraud/profile#trigger-irule	open	enabled disabled
 security/anti-fraud/profile#urls/include-query-string	open	enabled disabled
 security/anti-fraud/profile#urls/inject-javascript	open	enabled disabled
 security/anti-fraud/profile#urls/mobilesafe-encryption	open	enabled disabled
+security/anti-fraud/signatures-update#download-available	device	
 security/anti-fraud/signatures-update#install-datetime	device	
 security/anti-fraud/signatures-update#install-datetime	time	
+security/anti-fraud/signatures-update#progress-status	device	
 security/anti-fraud/signatures-update#progress-status-datetime	device	
 security/anti-fraud/signatures-update#progress-status-datetime	time	
 security/blacklist-publisher/blacklist-publisher-stats#category-name	link	security/blacklist-publisher/category
@@ -3656,6 +3872,23 @@ security/cloud-services/application#service-class	open	globapp
 security/cloud-services/endpoint#compression	closed	enabled disabled
 security/cloud-services/endpoint#dns-resolver	link	net/dns-resolver
 security/cloud-services/endpoint#ssl-profile	link	ltm/profile/server-ssl
+security/datasync/device-stats#table	device	
+security/datasync/global-profile#activation-epoch	default	auto
+security/datasync/global-profile#activation-epoch	integer	
+security/datasync/global-profile#deactivation-epoch	default	always-active
+security/datasync/global-profile#deactivation-epoch	integer	
+security/datasync/global-profile#grace-time	default	default
+security/datasync/global-profile#grace-time	integer	
+security/datasync/global-profile#max-rows	default	default
+security/datasync/global-profile#max-rows	integer	
+security/datasync/global-profile#min-rows	default	default
+security/datasync/global-profile#min-rows	integer	
+security/datasync/global-profile#regen-interval	default	default
+security/datasync/global-profile#regen-interval	integer	
+security/datasync/global-profile#regen-time-offset	default	default
+security/datasync/global-profile#regen-time-offset	integer	
+security/datasync/global-profile#rsa-bits	default	default
+security/datasync/global-profile#rsa-bits	integer	
 security/datasync/update-file#original-create-time	device	
 security/dns/profile#query-type-inclusion	closed	yes no
 security/dos/bot-signature#category	link	security/dos/bot-signature-category
@@ -3777,8 +4010,13 @@ security/log/profile/application#report-challenge-failure-messages	closed	enable
 security/log/profile/network#filter/log-acl-to-box-deny	closed	enabled disabled
 security/log/profile/network#filter/log-user-always	closed	enabled disabled
 security/log/storage-field#hidden	closed	true false
+security/nat/policy/rules#destination/proxy-arp	default	disabled
+security/nat/policy/rules#destination/route-advertisement	default	disabled
+security/nat/policy/rules#next-hop/gw	default	any6
+security/nat/policy/rules#next-hop/type	default	default
 security/nat/source-translation#nat-stats-profile	link	ltm/profile/nat-stats
 security/nat/source-translation#pcp/profile	link	ltm/profile/pcp
+security/nat/source-translation#port-block-allocation/periodic-refresh-log	default	0
 security/nat/source-translation#port-block-allocation/periodic-refresh-log	integer	
 security/packet-filter/default-rules#policy	link	security/packet-filter/policy
 security/presentation/tmui/profile-list#user/creation-time	device	
@@ -3900,7 +4138,10 @@ sys/crypto/cert#consumer	closed	enterprise-manager iquery iquery-big3d ltm webse
 sys/crypto/cert#issuer-cert	link	sys/file/ssl-cert
 sys/crypto/cert#key	link	sys/file/ssl-key
 sys/crypto/cert-order-manager#internal-proxy	link	sys/internal-proxy
+sys/crypto/cert-validator/crl#internal-proxy	link	sys/internal-proxy
 sys/crypto/cert-validator/ocsp#app-service	link	sys/application/service
+sys/crypto/cert-validator/ocsp#cache-timeout	default	indefinite
+sys/crypto/cert-validator/ocsp#cache-timeout	integer	
 sys/crypto/cert-validator/ocsp#cache-timeout	open	indefinite
 sys/crypto/cert-validator/ocsp#dns-resolver	link	net/dns-resolver
 sys/crypto/cert-validator/ocsp#proxy-server-pool	link	ltm/pool
@@ -3909,9 +4150,12 @@ sys/crypto/cert-validator/ocsp#sign-hash	closed	sha1 sha256
 sys/crypto/cert-validator/ocsp#signer-cert	link	sys/file/ssl-cert
 sys/crypto/cert-validator/ocsp#signer-key	link	sys/file/ssl-key
 sys/crypto/cert-validator/ocsp#strict-resp-cert-check	closed	disabled enabled
+sys/crypto/cert-validator/ocsp#strict-resp-cert-check	default	enabled
 sys/crypto/cert-validator/ocsp#timeout	open	indefinite
 sys/crypto/cert-validator/ocsp#trusted-responders	link	sys/file/ssl-cert
 sys/crypto/client#addr	address	
+sys/crypto/client#max-retries	default	infinite
+sys/crypto/client#max-retries	integer	
 sys/crypto/client#max-retries	open	infinite
 sys/crypto/crl#app-service	link	sys/application/service
 sys/crypto/csr#app-service	link	sys/application/service
@@ -3949,7 +4193,9 @@ sys/daemon-log-settings/tmm#net-log-level	closed	critical debug error informatio
 sys/daemon-log-settings/tmm#os-log-level	closed	alert critical debug emergency error informational notice warning
 sys/daemon-log-settings/tmm#pva-log-level	closed	debug informational notice
 sys/daemon-log-settings/tmm#ssl-log-level	closed	alert critical debug emergency error informational notice warning
+sys/datastor#cache-size	device	
 sys/datastor#disk	closed	disabled enabled
+sys/datastor#store-size	device	
 sys/diags/ihealth#no-ihealth	open	false
 sys/diags/ihealth-request#qkview-filename	text	
 sys/diags/ihealth-result#app-service	link	sys/application/service
@@ -3988,6 +4234,7 @@ sys/file/data-group#create-time	device
 sys/file/data-group#create-time	time	
 sys/file/data-group#last-update-time	device	
 sys/file/data-group#last-update-time	time	
+sys/file/data-group#separator	default	:=
 sys/file/data-group#type	closed	integer ip string
 sys/file/device-capabilities-db#app-service	link	sys/application/service
 sys/file/device-capabilities-db#create-time	device	
@@ -4173,6 +4420,7 @@ sys/management-ovsdb#tunnel-maintenance-mode	closed	active passive
 sys/management-proxy-config#proxy-ip-addr	address	
 sys/management-route#app-service	link	sys/application/service
 sys/management-route#gateway	address	
+sys/management-route#mtu	default	0
 sys/management-route#network	network	
 sys/management-route#type	open	interface blackhole gateway
 sys/ntp#servers	list	
@@ -4232,7 +4480,9 @@ sys/snmp/users#auth-protocol	open	md5 sha none
 sys/snmp/users#privacy-protocol	open	aes des none
 sys/snmp/users#security-level	closed	auth-no-privacy auth-privacy no-auth-no-privacy
 sys/software/block-device-hotfix#app-service	link	sys/application/service
+sys/software/block-device-hotfix#device-agent	device	
 sys/software/block-device-image#app-service	link	sys/application/service
+sys/software/block-device-image#device-agent	device	
 sys/software/image#build	text	
 sys/software/image#checksum	text	
 sys/software/image#file-size	text	
@@ -4282,6 +4532,8 @@ sys/turboflex/profile-config#type	open
 sys/url-db/download-result#app-service	link	sys/application/service
 sys/url-db/download-schedule#app-service	link	sys/application/service
 sys/url-db/download-schedule#download-now	closed	true false
+sys/url-db/download-schedule#end-time	default	3:00
+sys/url-db/download-schedule#start-time	default	1:00
 sys/url-db/download-schedule#status	closed	true false
 sys/url-db/download-schedule#use-proxy	closed	true false
 sys/url-db/url-category#app-service	link	sys/application/service
@@ -4292,6 +4544,7 @@ vcmp/guest#management-network	open
 vcmp/guest#traffic-profile	link	vcmp/traffic-profile
 vcmp/guest#virtual-disk	link	vcmp/virtual-disk
 wam/application#policy	link	wam/policy
+wam/application#predefined	device	
 wam/application#roi-report-smtp-config	link	sys/smtp-server
 wam/policy#copy-from	link	wam/policy
 wam/policy/nodes#assembly-compression	open	
@@ -4325,6 +4578,7 @@ wom/advertised-route#dest	network
 wom/advertised-route#include	closed	disabled enabled
 wom/advertised-route#origin	closed	configured discovered manually-saved persistable
 wom/deduplication#codec	closed	sdd-v2 sdd-v3
+wom/deduplication#dictionary-size	device	
 wom/endpoint-discovery#auto-save	closed	disabled enabled
 wom/endpoint-discovery#discoverable	closed	disabled enabled
 wom/endpoint-discovery#discovered-endpoint	closed	disabled enabled
@@ -4362,6 +4616,7 @@ wom/remote-endpoint#address	address
 wom/remote-endpoint#allow-routing	closed	disabled enabled
 wom/remote-endpoint#app-service	link	sys/application/service
 wom/remote-endpoint#dedup-action	closed	none cache-refresh
+wom/remote-endpoint#dedup-codec	device	
 wom/remote-endpoint#dedup-codec	open	sdd-v2 sdd-v3
 wom/remote-endpoint#endpoint	closed	disabled enabled
 wom/remote-endpoint#internal-forwarding	closed	default disabled enabled
