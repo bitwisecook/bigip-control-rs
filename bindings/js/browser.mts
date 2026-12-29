@@ -17,7 +17,8 @@ import type { View } from "./adaptor/view.mjs";
 export { BrowserRestDriver } from "./browser-rest.mjs";
 export type { BrowserConnectionReader, BrowserLookupOptions } from "./browser-rest.mjs";
 export type {
-  ConnectionEnd, ConnectionLookup, ConnectionLookupSample, ConnectionReadTime, ConnectionRow, DeviceIdentity, EndpointMatch,
+  ConnectionEnd, ConnectionEndpoint, ConnectionLookup, ConnectionLookupSample, ConnectionReadTime, ConnectionRow,
+  DeviceIdentity, EndpointMatch, LegCounters,
 } from "./profile/profile.mjs";
 export { planRelease } from "./application/application.mjs";
 export { Declaration, DeclaredPlan } from "./driver/declared.mjs";
