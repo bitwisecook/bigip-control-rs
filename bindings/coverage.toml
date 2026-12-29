@@ -5871,7 +5871,6 @@ owner = "SDK observation integration"
 go = "Expose history with a context-aware wait and typed timestamped rows."
 java = "Expose typed history and cancellation through JNI."
 kotlin = "Expose typed history through the native JNI binding."
-swift = "Expose native history and a cancellable read."
 python = "Expose native history with typed rows and a UTC read time."
 javascript = "Expose native history through Node-API."
 typescript = "Declare and test native history, observed cadence and unknown values."
@@ -5884,6 +5883,12 @@ symbol = "RestSamples::rrd_history"
 source = "crates/adaptor/src/stats/rest.rs"
 fixture = "crates/adaptor/src/stats/rest/tests.rs"
 manual = "docs/design/api/adaptor.html#read-rrd-history"
+
+[parity_contract.bindings.swift]
+symbol = "RestDriver.rrdHistory"
+source = "bindings/swift/Sources/BigipAdaptor/RRDHistory.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/RRDHistoryTests.swift"
+manual = "bindings/swift/Sources/BigipAdaptor/BigipAdaptor.docc/RRDHistory.md"
 
 [parity_contract.bindings.c]
 symbol = "bigip_driver_rrd_history"
