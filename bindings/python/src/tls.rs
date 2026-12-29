@@ -67,8 +67,8 @@ pub(crate) fn certificate_expiry_inventory(view: &View) -> Inventory {
             .into_iter()
             .map(|file| {
                 let key = PyKey(file.key);
-                match file.expires {
-                    Ok(timestamp) => (key, Some(unix_ns(timestamp)), None),
+                match file.expires_unix_seconds {
+                    Ok(seconds) => (key, Some(i128::from(seconds) * 1_000_000_000), None),
                     Err(reason) => (key, None, Some(unavailable(reason))),
                 }
             })

@@ -169,6 +169,32 @@ bundler. The `archive-objects.scf` example has `/Tenant/App/checkout`.
 
 <!-- example: source bindings/wasm/examples/adaptor/archive.html -->
 
+## Read configured certificate expiry
+
+Use the native archive device to load the certificate file kind, then copy
+expiry evidence through the typed browser entry point.
+
+```javascript
+import { certificateExpiryInventory } from "bigip-control-wasm/browser";
+
+const view = device.loadView("sys/file/ssl-cert", [], "[]", true, true);
+let inventory;
+try {
+  inventory = certificateExpiryInventory(view);
+} finally {
+  view.free();
+}
+for (const file of inventory.files) {
+  console.log(file.key.name, file.state === "expires" ? file.expiresUnixNs : file.state);
+}
+```
+
+The optional last argument lets the load retain kind refusals. Check
+`inventory.complete` and `inventory.refusal` before using the report as a complete
+list. Saved configurations may identify a certificate file without recording
+its expiry. The browser projection uses the loaded view and makes no requests.
+Verification of the leaf served by a listener needs fresh TLS evidence.
+
 ## Read saved device statistics
 
 Use configuration bytes and saved tmstat segments from the same device. `NativeDevice.loadView`

@@ -365,7 +365,8 @@ configured expiry on all three devices and did not perform handshakes.
 
 Use `bigip_control::tls::certificate_expiry_inventory` on each member's
 certificate-file view. The Rust projection preserves the view authority, the
-certificate inventory's coverage, and a typed expiry result per file. For a
+certificate inventory's coverage, and a typed expiry result per file. A known
+expiry retains signed Unix seconds across native and browser targets. For a
 bundle it reports the expiry on the file object. Per-certificate detail
 remains available through `tls::certificates`. Require expiry for each file
 under review independently of inventory coverage. Verify the served leaf

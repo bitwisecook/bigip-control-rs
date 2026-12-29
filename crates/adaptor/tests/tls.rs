@@ -248,6 +248,7 @@ fn file_expiry_inventory_is_independent_of_key_and_bundle_details() {
         bundle.as_object_mut().unwrap().remove("certificateKeySize");
         bundle["bundleCertificatesReference"]["items"][0]["certificateKeySize"] = Json::Null;
         files[1]["expirationDate"] = json!("soon");
+        files[2]["expirationDate"] = json!(-1);
     });
     let snapshot = view(source, &read);
     let report = tls::certificate_expiry_inventory(&snapshot);
@@ -259,22 +260,19 @@ fn file_expiry_inventory_is_independent_of_key_and_bundle_details() {
     let by_name: BTreeMap<_, _> = report
         .files
         .iter()
-        .map(|file| (file.key.name.as_deref().unwrap(), &file.expires))
+        .map(|file| {
+            (
+                file.key.name.as_deref().unwrap(),
+                &file.expires_unix_seconds,
+            )
+        })
         .collect();
     assert_eq!(
         by_name["/Common/legacy.crt"],
         &Err(ExpiryUnavailable::Invalid)
     );
-    assert_eq!(
-        by_name["/Common/www.crt"]
-            .as_ref()
-            .unwrap()
-            .duration_since(UNIX_EPOCH)
-            .unwrap()
-            .as_secs(),
-        1_804_895_999
-    );
-    assert!(by_name["/Shop/api.crt"].is_ok());
+    assert_eq!(by_name["/Common/www.crt"], &Ok(1_804_895_999));
+    assert_eq!(by_name["/Shop/api.crt"], &Ok(-1));
     assert!(
         tls::certificates(&snapshot)
             .unread
@@ -290,7 +288,12 @@ fn file_expiry_distinguishes_unread_metadata_from_unscoped_inventory() {
     let report = tls::certificate_expiry_inventory(&unscoped);
     assert!(!report.complete);
     assert_eq!(report.files.len(), 3);
-    assert!(report.files.iter().all(|file| file.expires.is_ok()));
+    assert!(
+        report
+            .files
+            .iter()
+            .all(|file| file.expires_unix_seconds.is_ok())
+    );
 
     let archive_view = view(saved(SAVED), &read);
     let report = tls::certificate_expiry_inventory(&archive_view);
@@ -299,7 +302,7 @@ fn file_expiry_distinguishes_unread_metadata_from_unscoped_inventory() {
         report
             .files
             .iter()
-            .all(|file| matches!(file.expires, Err(ExpiryUnavailable::Unread(_))))
+            .all(|file| matches!(file.expires_unix_seconds, Err(ExpiryUnavailable::Unread(_))))
     );
 }
 
@@ -331,7 +334,7 @@ fn file_expiry_retains_refused_coverage_and_unproved_presence() {
     assert!(report.files.iter().all(|row| row.key != absent));
     let row = report.files.iter().find(|row| row.key == unknown).unwrap();
     assert_eq!(
-        row.expires,
+        row.expires_unix_seconds,
         Err(ExpiryUnavailable::PresenceUnknown(UnreadReason::NotVisible))
     );
 }

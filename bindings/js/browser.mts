@@ -14,6 +14,11 @@ import type { Statistics } from "./adaptor/statistics.mjs";
 import { viewOf } from "./adaptor/view.mjs";
 import type { View } from "./adaptor/view.mjs";
 
+export { certificateExpiryInventory } from "./browser-certificate-expiry.mjs";
+export type {
+  CertificateExpiryInventory, CertificateExpiryState, CertificateFileExpiry,
+  CertificateInventoryRefusal, CertificateUnreadReason,
+} from "./adaptor/certificate-expiry.mjs";
 export { planRelease } from "./application/application.mjs";
 export { Declaration, DeclaredPlan } from "./driver/declared.mjs";
 export { Route } from "./driver/rest.mjs";

@@ -61,11 +61,15 @@ struct Row {
 
 impl Row {
     fn new(file: CertificateFileExpiry) -> Self {
-        let (state, expiry, unread) = match file.expires {
-            Ok(time) => match Timestamp::from_time(time) {
-                Some(expiry) => (EXPIRES, expiry, None),
-                None => (OUT_OF_RANGE, Timestamp::default(), None),
-            },
+        let (state, expiry, unread) = match file.expires_unix_seconds {
+            Ok(seconds) => (
+                EXPIRES,
+                Timestamp {
+                    seconds,
+                    nanoseconds: 0,
+                },
+                None,
+            ),
             Err(reason) => {
                 let (state, unread) = match reason {
                     ExpiryUnavailable::PresenceUnknown(reason) => (PRESENCE_UNKNOWN, Some(reason)),

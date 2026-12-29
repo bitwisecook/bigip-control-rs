@@ -3,6 +3,7 @@
 
 //! Offline BIG-IP operations for a browser.
 
+mod certificate_expiry;
 mod front;
 
 use bigip_control::Report;
