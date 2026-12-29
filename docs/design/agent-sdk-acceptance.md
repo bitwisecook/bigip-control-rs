@@ -309,6 +309,33 @@ even a completed task leaves drain gated on independent observation of the
 expected realised member set. A stale permit, a task from another tenant or
 member, or missing or contradictory readback must leave drain held.
 
+## Live maintenance drain and fleet TLS verification
+
+The three-appliance drain used lab1 as upstream, lab2 as the retiring
+member and an existing lab3 fallback. Lab1 still counted one established
+connection after disabling the retiring member. The worker held entry while
+that response remained open. A new request returned HTTP 200 through lab3,
+with an independently matched response and advancing fallback counter.
+The original response completed through lab2. The worker verified entry
+only after a fresh zero count, then released the window. Scratch cleanup
+was verified. The public SDK replay should preserve the exact upstream and
+member identity and distinguish unavailable counts from observed zero.
+The physical replacement admission wave remains a separate requirement.
+[Held-drain device and worker evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/e9bfa2004e0d4060e9758a9efe29b5ec405487ea/docs/lab123-held-drain-evidence.json)
+
+A single recovered Pebble DNS-01 order supplied the new leaf for four SNI
+and reviewed iRule selectors across lab1 and lab2. Both devices reported
+the new configured leaf while one lab2 iRule served the fallback. The
+rollout stayed incomplete until fresh independent handshakes proved all
+four selectors on the same inventory revision, with hostname and chain
+verification. Keep configured identity, observed served identity, selector
+coverage and the observation's freshness distinct in the public SDK replay.
+Missing or mismatched selector evidence must hold completion and preserve
+the original order for recovery. Separate read-only inventory returned
+configured expiry on all three devices and did not perform handshakes.
+[Renewal and wrong-leaf hold evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/e9bfa2004e0d4060e9758a9efe29b5ec405487ea/docs/fleet-renewal-evidence.json)
+· [Configured expiry evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/e9bfa2004e0d4060e9758a9efe29b5ec405487ea/docs/lab123-expiry-evidence.json)
+
 ## Ownership and evidence
 
 Keep site policy, external endpoint provider clients, watches, scheduling,
