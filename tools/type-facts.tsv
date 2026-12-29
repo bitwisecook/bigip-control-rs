@@ -1932,6 +1932,7 @@ cm/traffic-group#ha-group	link	sys/ha-group
 cm/traffic-group#is-floating	open	false true
 cm/traffic-group#monitor	block	
 cm/traffic-group#monitor/ha-group	link	sys/ha-group
+cm/traffic-group#unit-id	device	
 cm/trust-domain#app-service	link	sys/application/service
 cm/trust-domain#ca-devices	links	cm/device
 cm/trust-domain#non-ca-devices	links	cm/device
