@@ -50,6 +50,28 @@ fn driver(fixture: &Device) -> Driver {
     RestDriver::new(Connection::fixture(fixture.clone())).into()
 }
 
+fn registry_observation(east: &ObjectId, west: &ObjectId) -> Observation {
+    // An external registry supplies candidates and definite associations at its own revision.
+    serde_json::from_value(serde_json::json!({
+        "source": "external-registry",
+        "revision": "rv-19",
+        "coverage": {"state": "partial", "reason": "one namespace is unavailable"},
+        "associations": [
+            {
+                "workload": {"provider": "registry", "name": "payments"},
+                "object": east,
+                "interpretation": {"state": "ambiguous", "reason": "two registry records disagree"}
+            },
+            {
+                "workload": {"provider": "registry", "name": "payments"},
+                "object": west,
+                "interpretation": {"state": "matched"}
+            }
+        ]
+    }))
+    .unwrap()
+}
+
 #[test]
 fn naming_description_and_registry_resolve_both_directions_without_claims() -> Result<(), Error> {
     let lab = Device::with_pool(POOL, &[]);
@@ -102,25 +124,7 @@ fn naming_description_and_registry_resolve_both_directions_without_claims() -> R
         vec![matched(billing.clone(), east.clone())],
     );
 
-    // An external registry supplies candidates and definite associations at its own revision.
-    let registry: Observation = serde_json::from_value(serde_json::json!({
-        "source": "external-registry",
-        "revision": "rv-19",
-        "coverage": {"state": "partial", "reason": "one namespace is unavailable"},
-        "associations": [
-            {
-                "workload": {"provider": "registry", "name": "payments"},
-                "object": east,
-                "interpretation": {"state": "ambiguous", "reason": "two registry records disagree"}
-            },
-            {
-                "workload": {"provider": "registry", "name": "payments"},
-                "object": west,
-                "interpretation": {"state": "matched"}
-            }
-        ]
-    }))
-    .unwrap();
+    let registry = registry_observation(&east, &west);
     let index = Index::new(&call, vec![naming, by_description, registry])?;
 
     let reverse = estate.workload_associations(&call, Lookup::Object(east.clone()), &index)?;
@@ -228,7 +232,7 @@ fn mismatched_evidence_and_foreign_authorities_are_refused() -> Result<(), Error
         estate.workload_associations(&call, Lookup::Workload(payment.clone()), &resolver),
         Err(Error::NotFound(_))
     ));
-    assert!(lab.state().log.is_empty());
+    assert_eq!(lab.state().log, Vec::<(String, String)>::new());
     Ok(())
 }
 
@@ -340,7 +344,7 @@ fn async_estate_separates_blocking_providers_and_refuses_a_late_answer() -> Resu
         .unwrap_err();
     assert!(matches!(err, Error::Cancelled(_)));
     assert_eq!(provider.calls.load(Ordering::SeqCst), 2);
-    assert!(lab.state().log.is_empty());
+    assert_eq!(lab.state().log, Vec::<(String, String)>::new());
     block_on(adaptor.close());
     Ok(())
 }
