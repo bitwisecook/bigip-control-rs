@@ -5700,7 +5700,7 @@ manual = "bindings/ruby/docs/adaptor.html#read-configured-certificate-expiry"
 symbol = "View certificate_expiry_inventory"
 source = "bindings/tcl/adaptor/view.tcl"
 fixture = "bindings/tcl/tests/adaptor/test-certificate-expiry.tcl"
-manual = "bindings/tcl/docs/reference/adaptor/adaptor.md#read-configured-certificate-expiry"
+manual = "bindings/tcl/docs/reference/adaptor/adaptor.html#read-configured-certificate-expiry"
 
 [[parity_contract]]
 id = "execution.preview"
