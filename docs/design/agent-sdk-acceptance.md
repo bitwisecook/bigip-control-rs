@@ -125,10 +125,12 @@ The immutable RC7 archive installed in an isolated physical K3s namespace.
 All eleven imported and seven running image identities matched the archive.
 Helm smoke, authenticated browser checks and encrypted backup recovery on a
 fresh claim passed. A replacement Job resumed the accepted archive and the
-same-window replay published no duplicate. Registry publication was queued
-at qualification and the physical device-facing deployment retained separate
-staged builds. The SDK consumer still needs its own protected-sink and
-recovery run.
+same-window replay published no duplicate. GHCR publication later completed.
+The lab's pull attempt timed out at DNS and a separate laptop pull received
+HTTP 403. The offline importer matched all eleven image config IDs and
+refused both a corrupt checksum and an incorrect config digest. Registry
+installation with approved pull access and the SDK consumer's protected-sink
+and recovery run remain separate acceptance checks.
 [RC7 archive and K3s evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/bdfb27b1a2a2cbc85fecf85bff771532ff3d9e4f/docs/rc7-k3s-evidence.json)
 
 The independent lab2 capture establishes appliance-side encrypted backup
@@ -136,6 +138,17 @@ evidence. SDK acceptance requires the reference consumer to repeat its checks
 through the public SDK carrier, streaming sink and recovery API. [Packaged
 recovery gate](https://github.com/bitwisecook/bigip-estate-reference/blob/13cb23d7d249cfb23bf7ffa0a943b2b7d7b6b3ce/docs/k3s-lab.md#backup-scheduling-on-k3s)
 · [Lab2 and K3s evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/4b14f83848884ad6698f34af865a43ffffaaa09c/docs/lab-validation.md#lab2-encrypted-backup-and-k3s-journal-recovery)
+
+Ten archive-verified RC7 container image bases were promoted in the live
+management and execution namespaces. The agent, broker, probe and Support
+Tool retained staged binaries or assets. Management regression passed on
+lab1–3. An approved lab1 native run reached independent iControl REST
+verification and advanced the Iggy consumer from offset 7 to 8. A separate
+ownership conflict preserved the existing pool and settled offset 9.
+Chrome showed both outcomes. Scratch cleanup and removal of the marker
+from Support Tool were verified. Repeat the connected SDK checks on one
+immutable deployment that includes the current staged components.
+[RC7 live image and execution evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/63c4d5ce7fee980ca4d76dc5378cbdff8afee5c0/docs/rc7-live-lab-evidence.json)
 
 ## Published Rust traffic reads
 
@@ -275,6 +288,18 @@ matched. The fixture made one submission and archived its provider receipt
 after that readback. The reference release build now runs the same receipt
 test against the image and worker at the package's pinned revisions.
 [Release fixture gate](https://github.com/bitwisecook/bigip-estate-reference/blob/7fab0057ec6c937ca8d817addd1cfba269b29801/deploy/release.sh)
+
+The staged Deployment UI exposes the classified provider receipt and
+outstanding independent observation through authenticated, read-only
+membership review. An isolated K3s run exercised accepted-task persistence,
+a late HTTP 422 and recovery after independent readback. The direct API and
+browser access to worker routes were refused. Chrome separately replayed
+lab2's historical, identity-checked receipt in an isolated ledger. A fresh
+current-tenant dry-run on lab2 repeated the denial and preserved the
+original declaration and realised membership. A supported AS3 package
+and checksum, a successful physical update, independent observation and
+cleanup remain open.
+[Browser and lab2 receipt evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/63c4d5ce7fee980ca4d76dc5378cbdff8afee5c0/docs/membership-browser-evidence.json)
 
 For the published SDK replay, bind each task observation to the exact
 physical member, tenant, task and durable attempt. Preserve the accepted
