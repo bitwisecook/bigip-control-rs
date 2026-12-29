@@ -122,16 +122,31 @@ private final class Slot<T: Sendable>: Sendable {
 /// waits; the function runs as a task on the global concurrent executor. The library calls a
 /// callback only on a thread of a wait or of the library, never on the cooperative pool, so
 /// this wait does not hold a thread of the pool.
-package func callback<T: Sendable>(_ body: @escaping @Sendable () async throws -> T) -> Result<T, any Error> {
+package func callback<T: Sendable>(
+    whileActive: (() -> Bool)? = nil, _ body: @escaping @Sendable () async throws -> T
+) -> Result<T, any Error> {
+    if whileActive?() == false { return .failure(CancellationError()) }
     let slot = Slot<T>()
     let done = DispatchSemaphore(value: 0)
-    Task.detached {
+    let task = Task.detached {
         do {
+            try Task.checkCancellation()
             slot.set(.success(try await body()))
         } catch {
             slot.set(.failure(error))
         }
         done.signal()
+    }
+    if let whileActive {
+        // Check the borrowed C answer only on its native thread. An uncooperative
+        // resolver can finish later, but it no longer has a path to that answer.
+        while whileActive() {
+            if done.wait(timeout: .now() + .milliseconds(10)) == .success {
+                return slot.take()
+            }
+        }
+        task.cancel()
+        return .failure(CancellationError())
     }
     done.wait()
     return slot.take()

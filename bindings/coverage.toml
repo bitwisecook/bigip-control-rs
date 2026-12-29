@@ -6038,7 +6038,6 @@ scope = "Resolve workloads and authority-qualified objects in both directions wi
 owner = "SDK observation integration"
 
 [parity_contract.open]
-swift = "Expose the qualified keys and resolver as native Swift types."
 wasm = "Expose offline snapshot lookup and explicit host-supplied evidence."
 
 [parity_contract.bindings.rust]
@@ -6106,3 +6105,9 @@ symbol = "CheckedEstate.workloadAssociations"
 source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/CheckedEstate.kt"
 fixture = "bindings/kotlin/test/adaptor/WorkloadAssociationsTest.kt"
 manual = "bindings/kotlin/docs/estate-stages.md#find-workload-associations"
+
+[parity_contract.bindings.swift]
+symbol = "CheckedEstate.workloadAssociations"
+source = "bindings/swift/Sources/BigipEstate/CheckedEstate.swift"
+fixture = "bindings/swift/Tests/BigipEstateTests/WorkloadAssociationTests.swift"
+manual = "bindings/swift/docs/getting-started.md#find-workload-associations"

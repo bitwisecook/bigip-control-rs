@@ -581,6 +581,10 @@ def swift_package(package, scratch, env):
                  cwd=consumer, env=swift_env, capture=True)
     assert "Application checkout" in estate and "Stage 2 promotion" in estate, estate
     assert "no driver for this authority" in estate, estate
+    run("swift", "build", "--product", "WorkloadLookup", cwd=consumer, env=swift_env)
+    bin_path = run("swift", "build", "--show-bin-path", cwd=consumer, env=swift_env, capture=True).strip()
+    observed = run(Path(bin_path) / "WorkloadLookup", cwd=consumer, env=dict(swift_env, PATH=""), capture=True)
+    assert observed.strip() == "registry r7 /Tenant/checkout", observed
     client = root / "swift/Tests/ErrorMatrix"
     run("swift", "build", cwd=client, env=swift_env)
     check_fault_table("swift", client / ".build/debug/ErrorMatrix", env=swift_env)
