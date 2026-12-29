@@ -189,6 +189,7 @@ Adaptor and drivers
    bigip_control.Transaction
    bigip_control.Preview
    bigip_control.Estate
+   bigip_control.AsyncEstate
    bigip_control.EstateTransaction
    bigip_control.Cohort
    bigip_control.ServingPath
@@ -448,6 +449,23 @@ A :class:`~bigip_control.driver.rest.Route` is a route template of the catalogue
    bigip_control.driver.rest.Route
    bigip_control.driver.rest.QueryValue
    bigip_control.driver.rest.Response
+
+Workload associations
+~~~~~~~~~~~~~~~~~~~~~
+
+:class:`~bigip_control.Estate` and :class:`~bigip_control.AsyncEstate` resolve
+a workload or an authority-qualified object through a caller-supplied resolver.
+Read the original lookup, scope and source observations in the typed report.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.application.association.WorkloadId
+   bigip_control.application.association.AssociationObject
+   bigip_control.application.association.WorkloadAssociation
+   bigip_control.application.association.AssociationSource
+   bigip_control.application.association.AssociationReport
 
 Device RRD history
 ~~~~~~~~~~~~~~~~~~
