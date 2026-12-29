@@ -68,6 +68,8 @@ type Form = "text" | "integer" | "flag" | "address" | "endpoint" | "network" | "
 interface FieldFacts {
   /** The kinds that a link can name, or the kind of the parts. */
   readonly to?: readonly string[];
+  /** Select only targets of this kind. */
+  readonly filter?: string;
   /** The link field of each part, if the parts are links with settings. */
   readonly through?: string;
   /** The words of a field that takes no other value. */
@@ -757,7 +759,9 @@ function readers(Read: KindClass, name: string, id: string, form: Form, facts: F
       return;
     }
     case "links":
-      return getter(Read, name, function (this: KindObject) { return makeLinks(this.observation, id); });
+      return getter(Read, name, function (this: KindObject) {
+        return makeLinks(this.observation, id, undefined, facts.filter);
+      });
     case "link":
       getter(Read, name, function (this: KindObject) { return followed(this.observation, id); });
       return getter(Read, `${name}Name`, function (this: KindObject) {

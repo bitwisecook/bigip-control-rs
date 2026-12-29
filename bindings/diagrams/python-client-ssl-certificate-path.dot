@@ -1,0 +1,13 @@
+digraph python_client_ssl_certificate_path {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    virtual [label="Virtual\nSelects Client SSL profiles"];
+    profile [label="ProfileClientSsl\nHolds named certificate choices"];
+    entry [label="ProfileClientSslCertKeyChain\nOne certificate choice"];
+    certificate [label="FileSslCert\nCertificate evidence"];
+    key [label="FileSslKey\nPublic-key evidence"];
+    compare [label="matches()\nChecks the recorded pair"];
+    virtual -> profile -> entry;
+    entry -> certificate -> compare;
+    entry -> key -> compare;
+}

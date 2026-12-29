@@ -1,0 +1,11 @@
+digraph python_saved_routing_acl {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    load [label="Device.load\nRead saved network configuration"];
+    acl [label="RoutingAccessList\nSelect a named rule"];
+    entry [label="RoutingAccessListEntry\nInspect action, exact match and address evidence"];
+    route [label="RoutingAccessListLinks.route_domain\nFollow the configured route domain"];
+    load -> acl;
+    acl -> entry;
+    acl -> route;
+}

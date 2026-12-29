@@ -50,21 +50,22 @@ extern "C" {
  * JSON reply.
  */
 typedef enum {
-    BIGIP_OK = 0, /**< The bridge sent a reply. */
-    BIGIP_INVALID_ARGUMENT, /**< A necessary argument is NULL. */
-    BIGIP_PROCESS_ERROR, /**< The bridge did not start, or it stopped with an error. */
-    BIGIP_OUTPUT_ERROR /**< The reply is empty, not readable or larger than 64 MiB. */
+    BIGIP_OK = 0, /**< The native library returned a reply. */
+    BIGIP_INVALID_ARGUMENT, /**< An argument is missing or invalid. */
+    BIGIP_PROCESS_ERROR, /**< Reserved for compatibility. */
+    BIGIP_OUTPUT_ERROR /**< The reply could not be produced or exceeds 64 MiB. */
 } bigip_status;
 
 /**
- * Runs one request of the binding protocol in a bigip-control-bridge process.
- * @param executable Path or name of the program. NULL finds bigip-control-bridge in PATH.
- * @param request JSON request for protocol version 1. The limit is 16 MiB.
- * @param response Output for the JSON reply. If the function fails, the output is NULL.
- * @return BIGIP_OK also for an operation that the bridge rejected. The error is in the
- *     reply.
+ * Runs one offline JSON request in the process of the caller.
+ * @param executable Legacy parameter. Pass NULL or an empty string. A non-empty value
+ *     returns BIGIP_INVALID_ARGUMENT.
+ * @param request NUL-terminated UTF-8 request for protocol version 1. The limit is 16 MiB.
+ * @param response Output for the JSON reply, terminated by a newline and NUL.
+ *     On failure the output is NULL.
+ * @return BIGIP_OK also for a rejected protocol operation. Inspect the JSON reply.
  *
- * Free the reply with bigip_free().
+ * Link the native C SDK library. Free the reply with bigip_free().
  */
 bigip_status bigip_invoke(const char *executable, const char *request, char **response);
 

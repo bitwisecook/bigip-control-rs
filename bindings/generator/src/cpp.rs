@@ -292,13 +292,6 @@ fn getter(out: &mut String, interface: &Interface, module: &Module, kind: &Kind,
         );
     };
     let optional = |value: &str| format!("::std::optional<{value}>");
-    let parts = |part: &Kind| {
-        let class = full(interface, part);
-        (
-            format!("::bigip::model::Parts<{class}>"),
-            format!("parts_<{class}>(\"{id}\", \"{}\")", part.id),
-        )
-    };
     let (value, reader) = match field.shape() {
         Shape::Text | Shape::Target => ("::std::string".into(), "text_".into()),
         Shape::Integer => ("::std::int64_t".into(), "integer_".into()),
@@ -337,11 +330,15 @@ fn getter(out: &mut String, interface: &Interface, module: &Module, kind: &Kind,
         }
         Shape::Links => {
             let to = target_class(interface, Some(field));
+            let filter = field
+                .filter
+                .as_deref()
+                .map_or_else(String::new, |kind| format!(", nullptr, \"{kind}\""));
             function(
                 &field.doc(),
                 &format!("::bigip::model::Links<{to}>"),
                 &name,
-                &format!("links_<{to}>(\"{id}\")"),
+                &format!("links_<{to}>(\"{id}\"{filter})"),
             );
             return;
         }
@@ -357,8 +354,7 @@ fn getter(out: &mut String, interface: &Interface, module: &Module, kind: &Kind,
                     field.through.as_deref().unwrap_or_default()
                 ),
             );
-            if let Some(part) = part(interface, field) {
-                let (result, body) = parts(part);
+            if let Some((result, body)) = parts_getter(interface, field) {
                 let base = name.strip_suffix('_').unwrap_or(&name);
                 function(
                     &format!("The links of `{base}` with the settings of each."),
@@ -370,8 +366,7 @@ fn getter(out: &mut String, interface: &Interface, module: &Module, kind: &Kind,
             return;
         }
         Shape::Parts => {
-            if let Some(part) = part(interface, field) {
-                let (result, body) = parts(part);
+            if let Some((result, body)) = parts_getter(interface, field) {
                 function(&field.doc(), &result, &name, &body);
             }
             return;
@@ -383,6 +378,16 @@ fn getter(out: &mut String, interface: &Interface, module: &Module, kind: &Kind,
         &name,
         &format!("{reader}(\"{id}\")"),
     );
+}
+
+/// The return type and reader for a field with typed entries.
+fn parts_getter(interface: &Interface, field: &Field) -> Option<(String, String)> {
+    let part = part(interface, field)?;
+    let class = full(interface, part);
+    Some((
+        format!("::bigip::model::Parts<{class}>"),
+        format!("parts_<{class}>(\"{}\", \"{}\")", field.id, part.id),
+    ))
 }
 
 /// The type of an item of a list. An item that does not fit stays text.

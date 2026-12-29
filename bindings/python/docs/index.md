@@ -2,16 +2,33 @@
 
 [Read-only archive drivers](../../../reference/python/archive/index.html)
 
-[Managed adaptor](adaptor.md) · [API and driver coverage](../../coverage.md) · [Preview and rehearse an estate](estate-deployment.md)
+[Getting Started](getting-started.md) · [Managed adaptor](adaptor.md) · [Errors and recovery](errors.md) · [API and driver coverage](../../coverage.md) · [Preview and rehearse an estate](estate-deployment.md)
 
 [Manual index](../../README.md) · [Source](api/index.rst)
 
 [Build the Sphinx reference locally](../../../docs/native-tools.md#python).
 
+## Read the checkout configuration
+
+Use the adaptor for typed reads. Use an estate or application for work
+that spans devices. This example parses a monitor rule and reads the
+checked-in SCF fixture. Install the Python package first.
+
+<a id="python-management-diagram"></a>
+
+<!-- diagram: linked control-layers -->
+
+![Python uses the adaptor for reads and a checked estate plan for changes.](../../../docs/guides/control-layers.svg)
+
+<a id="python-guide-quick-start-example"></a>
+
+<!-- example-links: python-guide-quick-start -->
+
 ```python
 import sys
 
-from bigip_control import Adaptor, Connection, invoke
+from bigip_control import Connection, invoke
+from bigip_control.adaptor import Adaptor
 from bigip_control.model import ltm
 
 # Parse a monitor rule. This call needs no device.
@@ -26,7 +43,9 @@ print(view.all(ltm.Virtual)["/Common/checkout"].destination.ip)
 ```
 
 `invoke` runs in the Python process and returns an envelope with a result or an error.
-The typed views use `ipaddress` values.
+The typed views use `ipaddress` values. Save the example as `read_checkout.py`.
+Run `python read_checkout.py fixtures/checkout.scf` from the repository root.
+The output includes the listener's IPv6 address.
 
 The [managed adaptor](adaptor.md) reads the objects of a device into typed views and
 changes them in transactions. The [REST route interface](reference/adaptor/rest.md)
@@ -136,7 +155,7 @@ Run `python agent_secrets.py agent.toml manifest.json`.
 A `SecretValue` clears its memory at the end of a `with` block. `reveal` returns a
 `str`, and Python cannot clear that copy.
 
-[Python API reference](../../../python-api/api/bigip_control.secret.html) · [Rules and limits](../../protocol/docs/secrets.md)
+[Python secret resolver](../../../python-api/api/bigip_control.secret.SecretSource.html#bigip_control.secret.SecretSource) · [Rules and limits](../../protocol/docs/secrets.md)
 
 ## Use any tmsh component
 
@@ -147,10 +166,27 @@ A `SecretValue` clears its memory at the end of a `with` block. `reveal` returns
 To send iControl REST requests with your own HTTP client, make a subclass of
 `transport.Exchange` with a `send` method. It gets a `Request` and returns a
 `rest.Response`. The library makes the requests, checks the answers and puts the value
-of each secret in the request. `Providers.secrets` supplies the values.
+of each secret in the request. For operations that use protected values,
+configure `Providers.secrets`.
+
+This example uses the `requests` package. Set `BIGIP_HOST`,
+`BIGIP_USERNAME` and `BIGIP_PASSWORD`. Set `BIGIP_CA_FILE` for a
+private certificate authority. The last call reads pools.
+
+<a id="exchange-example"></a>
+
+<!-- example-links: exchange -->
 
 ```python
-# The library makes each request. This class only sends it.
+from os import environ
+
+import requests
+
+from bigip_control import Adaptor, Connection, RestDriver, transport
+from bigip_control.model import ltm
+from bigip_control.transport import Response
+
+# Send the request the driver prepared.
 class SessionExchange(transport.Exchange):
     def __init__(self, session, origin):
         self.session, self.origin = session, origin
@@ -164,11 +200,12 @@ class SessionExchange(transport.Exchange):
 
 # Your client adds the credentials of the device.
 session = requests.Session()
-session.auth = (user, password)
-# Use the exchange as the connection of a REST driver.
-exchange = SessionExchange(session, "https://bigip.shop.example")
-providers = Providers.in_memory().secrets(EnvSecretResolver())
-adaptor = Adaptor.open({"shop": RestDriver(Connection.exchange(exchange))}, providers)
+session.auth = (environ["BIGIP_USERNAME"], environ["BIGIP_PASSWORD"])
+session.verify = environ.get("BIGIP_CA_FILE", True)
+exchange = SessionExchange(session, "https://" + environ["BIGIP_HOST"])
+with Adaptor.open({"shop": RestDriver(Connection.exchange(exchange))}) as adaptor:
+    pools = adaptor.device("shop").load(ltm.Pool)
+    print(list(pools.all(ltm.Pool)))
 ```
 
 Send each request one time. If `send` raises an exception, the library reports that the
@@ -178,7 +215,7 @@ request, because it can contain a secret.
 The exchange runs in the binding. The REST driver of the library sends its requests
 through it.
 
-[Python API reference](../../../python-api/api/bigip_control.transport.Exchange.html)
+[Python `Exchange.send`](../../../python-api/api/bigip_control.transport.Exchange.html#bigip_control.transport.Exchange.send)
 
 ## Read a pool's configured members
 

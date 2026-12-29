@@ -17,6 +17,18 @@ The states are:
 - **Partial**: some of the case has a test. The text says which part is open.
 - **Gap**: there is no test, or no code.
 
+## Read the evidence for the scope you need
+
+Start with the release milestone and find the test or lab row for the requested operation. Read its build, carrier and role before using it as release evidence. Synthetic tests cover fixture behaviour. Use the named lab evidence for device qualification.
+
+<a id="acceptance-evidence-flow-diagram"></a>
+
+<!-- diagram: linked execution-flow -->
+
+![The acceptance matrix follows the checked request from admission through native delivery, verification and recovery.](../guides/execution-flow.svg)
+
+[Check the project plan](../plan.md#acceptance-and-release) · [Inspect estate recovery evidence](estate-recovery-matrix.md) · [Diagram source](../guides/execution-flow.dot)
+
 ## The tag `bigip-control-v4`
 
 `218f8066` is batch forty-two (`20d1ca0f`) with three corrections: the clock of the
@@ -296,7 +308,7 @@ Ruby and Tcl 8.6 pass. Kotlin, Swift and Tcl 9 did not run there.
 | Gate | Current evidence and next action |
 | --- | --- |
 | Published revisions and workspace | The steward confirmed both dependency tags and a clean, locked all-feature and all-target workspace check on `5aab2345`. On the integrated control SHA, confirm both sibling commits and run the [Rust workflow](../../.github/workflows/ci.yml), including workspace lint and tests, documentation and WebAssembly target checks. Retain the failing command, first failing test or job, and rerun result for any recovery. |
-| Management bindings, manuals and packages | The steward confirmed the earlier manuals-coverage and GCC failures passed on `5aab2345`. Manuals run `50802112246` exposed a separate JSDoc 4.0.4 imported `Drivers` type failure. The published correction rendered the reference and resolved the Drivers link locally with JSDoc 4.0.4. The [hosted manuals job](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50804290802/job/156785986134) advanced to the Wasm reference and failed there. TypeDoc 0.28.15 with TypeScript 5.9.3 exited 4 for four public types referenced by `BrowserArchive`: `Device`, `RunStatus`, `Run` and `WaitOptions`. The published correction on `d7da7e86` maps all four browser types to their generated TypeScript pages. The steward rendered both TypeDoc references and checked all four links locally. See the hosted results below for each tested revision. Verify the [management workflow](../../.github/workflows/bindings.yml) and [package and manuals workflow](../../.github/workflows/packages.yml) on that same control SHA. Reproduce package checks in clean consumers with the built artifact and record package digest, public entry points, platform, runtime, commands and scope. Attach additional installed checks to milestone 6. |
+| Management bindings, manuals and packages | The steward confirmed the earlier manuals-coverage and GCC failures passed on `5aab2345`. Manuals run `50802112246` exposed a separate JSDoc 4.0.4 imported `Drivers` type failure. The published correction rendered the reference and resolved the Drivers link locally with JSDoc 4.0.4. The [hosted manuals job](https://github.com/bitwisecook/bigip-control-rs/actions/runs/50804290802/job/156785986134) advanced to the Wasm reference and failed there. TypeDoc 0.28.15 with TypeScript 5.9.3 exited 4 for four public types referenced by `BrowserArchive`: `Device`, `RunStatus`, `Run` and `WaitOptions`. The published correction on `d7da7e86` maps all four browser types to their generated TypeScript pages. The steward rendered both TypeDoc references and checked all four links locally. See the hosted results below for each tested revision. Verify the [management workflow](../../.github/workflows/bindings.yml) and [package and manuals workflow](../../.github/workflows/packages.yml) on that same control SHA. Reproduce package checks in clean consumers with the built artefact and record package digest, public entry points, platform, runtime, commands and scope. Attach additional installed checks to milestone 6. |
 | Terraform and Ansible | The steward independently verified local Terraform `3e431b22` and Ansible `fd4bf42c` against SDK candidate `98f83ffd`. Both repositories still need canonical remotes and current-SDK replay before these results can count toward published acceptance. Pin each published host separately and confirm its generated catalogue digest against the selected SDK. Repeat host fixtures and installed-provider or collection checks for import, preview, apply and journal recovery before booking live parity. Keep replacement, nested entries, generated writes and outstanding onboarding and engine cases open until they have matching evidence. |
 | Live | Use the [lab inventory and reservations](../../WHITEBOARD.md#reservations) to align each run with its approved guest, objects and starting state. Capture exact build, role, carrier, operations, receipt and observations, including native effects, refusal, recovery and verified cleanup. Link preserved evidence and report pending journals and other retained resources to the steward. |
 | Publication | Record the resulting remote revision of every accepted repository and rerun affected gates on those published revisions. Release remains open while any milestone or required acceptance check lacks evidence. The separate f5q-rs migration and then TypeScript work follow the rearchitecture gates. |
@@ -426,9 +438,9 @@ The run of the packages on `20d1ca0f` failed for these causes:
 The macOS packages of `218f8066` come from the lab: `bigip-control-0.1.0-darwin-arm64.tar.gz`,
 SHA-256 `a1d53edbe7064e7586a2d5104205701624085e85dad631a838495ccf315b9bc9`.
 
-The packages of `e2c92f66` are the artifacts of its run:
+The packages of `e2c92f66` are the artefacts of its run:
 
-| Artifact | SHA-256 |
+| Artefact | SHA-256 |
 | --- | --- |
 | `bigip-control-packages-x86_64-unknown-linux-musl` | `b061cb45c728427c3355b25ceeba880da202187c2f1590f2e1a2b1910dee6e2c` |
 | `bigip-control-packages-aarch64-unknown-linux-musl` | `5d54a9db25b5097c5f43f035ba0d31fd6b1f8a06d3c0951e55cee4110ee85079` |
@@ -541,6 +553,55 @@ all-target strict Clippy and all 854 workspace tests passed on `c7645990`.
 | Go on macOS ARM64 | The installed native adaptor suite passed 29 top-level cases on candidate `98f83ffd` with Go 1.27.5. The installed bridge request and loopback HTTPS driver checks also passed. The steward independently replayed the installed checks and published the isolated header discovery and Go environment fixes at `dbbc6cf7`. Other package platforms are open. |
 | Software install recovery | The steward independently replayed 18 software and onboarding tests and strict targeted all-feature Clippy for the receipt fix, published at `0d3afd45` and recorded in `e9bcbb99`. Live file custody, install effects, writer exclusion and reboot remain open. |
 
+## Accept interrupted onboarding evidence
+
+Before you place a workload, use the [onboarding guide](device-onboarding.md)
+to check the device. Keep the original request ID and [journal](../glossary.rst#term-Journal).
+Use the result of that run to decide which [workload prerequisite](../guides/binding-workflows.md#give-the-estate-evidence-for-the-selected-workload)
+still needs evidence.
+
+- **Expired management credential.** First contact distinguishes explicit
+  expiry, a verified login and an unconfirmed response. Review a replacement
+  for the configured account and verified HTTPS origin. The durable run
+  records possible submission before the write. On recovery it checks only
+  the replacement credential. An acknowledged change and a verified login
+  can give `committed`. After a lost acknowledgement, a verified replacement
+  login gives `satisfied` without write attribution. An unconfirmed login
+  keeps the run in doubt. The
+  [first-contact fixture](../../crates/control/tests/first_contact.rs)
+  `the_expired_password_change_is_durable_and_an_uncertain_send_is_never_replayed`
+  asserts one password change request across these cases.
+- **Provisioning restart.** Wait for exact module-level readback, MCP running,
+  and the configuration and provisioning readiness flags. A recorded
+  acknowledgement plus that evidence can give `committed`. A lost
+  acknowledgement or a legacy receipt can settle as `satisfied` when the
+  same evidence returns. While the level or readiness is unconfirmed, the
+  run can stay in doubt. The
+  [provisioning fixtures](../../crates/control/tests/baseline.rs)
+  `acknowledged_provisioning_waits_for_applied_level_and_configuration_readiness`
+  and `lost_provisioning_reply_is_recovered_by_readback_without_replay`
+  assert one native command.
+- **Declarative Onboarding acknowledgement.** Reopen the original run on
+  the recorded appliance and build. Poll the task ID from the POST receipt.
+  A missing task ID, a changed appliance or a failed task with possible
+  effects can keep the run in doubt. A successful named task can give
+  `committed` with an `incomplete` native audit. Read back the specific
+  settings the next stage needs. The
+  [DO recovery fixture](../../crates/control/tests/onboarding.rs)
+  `recovery_after_restart_uses_only_the_task_id_from_the_post_reply`
+  checks one POST. The separate `qualified_deployment_settles_through_the_public_run_api_after_restart`
+  uses an [overlay](#fixtures-that-need-an-overlay) and reopens without
+  resolving the protected declaration again.
+
+An unsettled device-wide run holds its [execution scope](execution-contracts.md#leases-claims-and-fences).
+Once it settles, refresh the readiness of the exact member and services that
+the estate step needs. Use the [lab results](../lab-results/2026-12-23.md) for
+LAB-27 first contact and LAB-09 module provisioning. Match the requested
+interruption, carrier and build before using those records as recovery evidence.
+The scoped [DO live record](#lab-evidence) covers an acknowledged NTP task after a lost
+task read. Keep evidence for a lost POST acknowledgement, additional native
+effects and exclusion of independent writers open.
+
 ## Installed coverage for the later TypeScript design
 
 The installed JavaScript smoke test reopens a committed run by its known run
@@ -566,3 +627,87 @@ Relevant records for BIG-IP 21.1.0.4 build 0.0.3 include:
 | `workload-stage-config-sync-ansible-2026-12-21.txt` and `workload-stage-config-sync-terraform-2026-12-21.txt` | Scoped host-path evidence for native workload staging and manual ConfigSync. |
 | `lab3-offline-activation-2026-12-21.txt` | Licensed a separate standalone BIG-IP using offline activation. Verified isolated management, disabled phone-home, no default routes and a clean rollback snapshot. |
 | `do-positive-settlement-live-2026-12-21.txt` | One acknowledged DO NTP POST on standalone lab3, named-task read loss, reopened journal, same-task settlement, native timezone effect and stored declaration ownership. Verified package cleanup and exact restored saved hashes. Saved effects beyond NTP and independent-writer exclusion remain open. |
+
+### Standalone HTTPS walkthrough preflight
+
+BTL2-FOOTPRINT-002 verified that the two pinned management routes reached
+the same physical member on BIG-IP 21.1.0.4 build 0.0.3. The read-only run
+verified a standalone configuration, the saved baseline and an empty native
+transaction list. It established absence of the exact demo certificate, key,
+listener, virtual address, client SSL profile, pool and node. It read only
+identity and safe key metadata. Both management routes closed.
+
+This preflight qualifies the exact named reads. The walkthrough still needs
+fresh evidence before changes, checked file installation and removal, a
+serving HTTPS listener and captures from that live run.
+
+### Native certificate import and removal
+
+BTL2-CERT-002 installed one synthetic public certificate on a standalone
+BIG-IP 21.1.0.4 build 0.0.3 through a pinned management session. Native
+readback confirmed the checksum and object ownership. A separate guarded
+operation on the same member removed the certificate. The final read
+confirmed that the certificate and staging file were absent. The saved
+configuration fingerprints matched the baseline before and after the cycle.
+
+### Checked SDK certificate install
+
+BTL2-PERLEG-001 installed one synthetic public certificate on a standalone
+BIG-IP 21.1.0.4 build 0.0.3. The lab used a private qualification entry and
+a pinned management carrier. The SDK recorded one possible send before
+the device change. The reopened journal identified the same run and
+attempt as committed. Readback confirmed the expected checksum and
+ownership state. The owned staging directory was absent after the change,
+and the management forwards closed.
+
+The result qualifies this install for the tested build, role, carrier and
+fixture. Checked removal and the private-key and profile lifecycle remain
+open. The connected Getting Started walkthrough also requires verified
+client HTTPS and captures from that run.
+
+### Checked SDK certificate removal fixture
+
+A closed fixture exercised checked removal of one synthetic public
+certificate. The same saved attempt joined one possible-send record,
+one acknowledged remove and separate command and forward closures.
+Reopening the journal returned a committed run and exact named absence.
+
+An already absent target, changed checksum or different scope sent no
+remove. An in-use response refused the change. A lost reply or unknown
+forward closure left the attempt in doubt after one send. Both cases
+kept the original run for recovery and sent no second remove.
+
+Live checked removal remains open. A separate lab reconciliation
+confirmed exact named absence after native cleanup of the checked
+install. The original native delete acknowledgement remains unresolved.
+
+### Protected public input staging
+
+BTL2-PUBSTAGE-001 sent 25 public test bytes once through a pinned SSH
+carrier on standalone BIG-IP 21.1.0.4 build 0.0.3. The sender verified
+the accepted principal, owned stage and readiness in the same live
+session before sending. Native readback matched the expected byte count
+and SHA-256. The same stage was retired. The command exited successfully
+and a separate check confirmed that the owned forward had closed.
+
+The only device effect was temporary staging. The live key metadata
+read so far confirms absence for the exact named target. A positive
+typed key read and checked private-key installation and removal on the
+device remain open.
+
+### Protected key operation fixtures
+
+A simulated install obtained synthetic data from one scoped in-memory
+resolver and used the protected shell input. The fixture joined intent,
+stage retirement, exact key metadata and the acknowledged SDK attempt.
+The retained captures passed the material scan.
+
+A separate checked removal fixture used the matching named metadata.
+It sent one remove, joined both closures and verified absence after
+reopening the committed run. Already absent, stale and wrong-scope
+cases stopped before the remove. The in-use response refused the change.
+Uncertain command or forward closure kept the same attempt in doubt.
+
+The connected HTTPS walkthrough still needs a verified client response
+and matching browser, BIG-IP web UI and SCF captures from one live
+deployment.

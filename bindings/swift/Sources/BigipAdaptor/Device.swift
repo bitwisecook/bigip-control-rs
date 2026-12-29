@@ -7,7 +7,36 @@ import BigipTransport
 import CBigip
 import Foundation
 
-/// A device of an adaptor.
+/// A handle for one authority configured on an ``Adaptor``.
+///
+/// Use `BigipAdaptor.Device` to read objects or draft a change for that
+/// authority. ``Adaptor/device(_:)`` selects the authority synchronously.
+/// It does not read the appliance or archive.
+///
+/// ## Read an observation
+///
+/// Await ``load(kinds:keys:follow:whole:partial:)`` to read through the
+/// configured driver. The returned ``View`` holds evidence from that call.
+/// Reading the view does not refresh the source. Call `load` again when
+/// the next decision requires current evidence.
+///
+/// ```swift
+/// import BigipAdaptor
+///
+/// let device: BigipAdaptor.Device = try adaptor.device("east-a")
+/// let key = try device.key(kind: "ltm/pool", path: "/P/checkout")
+/// let view = try await device.load(keys: [key])
+/// ```
+///
+/// ## Draft a checked change
+///
+/// ``transaction(requestID:owner:)`` creates a local ``Transaction``.
+/// Drafting does not change the device. Load and qualify the draft before
+/// admission. If the wait ends after admission, retain the original
+/// ``Run`` and inspect its outcome before starting another operation.
+///
+/// [Read and change a pool in the supplied Swift example](https://bitwisecook.github.io/bigip-control-rs/bindings/swift/docs/core-workflow.html).
+/// [Follow the shared execution sequence](https://bitwisecook.github.io/bigip-control-rs/docs/design/execution-timelines.html#checked-execution-sequence).
 public final class Device: Sendable {
     let handle: Handle
 
@@ -15,6 +44,7 @@ public final class Device: Sendable {
         self.handle = handle
     }
 
+    /// The authority name that the caller supplied to the adaptor. Reading it does no I/O.
     public var authority: String { text(bigip_device_authority(handle.pointer)) ?? "" }
 
     /// The key of an object of a catalogue kind, such as `ltm/pool`. No I/O.
@@ -31,15 +61,47 @@ public final class Device: Sendable {
         return try body(c)
     }
 
-    /// Loads objects into a view: every object of some kinds, or the keys, or both, and each
+    /// Loads fresh observations into a view: every object of some kinds, or the keys, or both, and each
     /// object that a link path reaches. `BigipModel` adds a load of its structs.
     /// - Parameter kinds: Catalogue kinds, such as `ltm/pool`.
+    /// - Parameter keys: The keys of individual objects to read.
     /// - Parameter follow: Paths of links, such as `profiles.cert-key-chain.cert`.
     /// - Parameter whole: The account sees every partition, so a missing object is absent.
     /// - Parameter partial: A kind that the device refuses does not fail the load, and
     ///   `View.refused` has it.
     public func load(
         kinds: [String] = [], keys: [Key] = [], follow: [String] = [], whole: Bool = false, partial: Bool = false
+    ) async throws -> View {
+        try await load(kinds: kinds, keys: keys, follow: follow, whole: whole, partial: partial, maxAgeMilliseconds: nil)
+    }
+
+    /// Loads a view and permits recent observations if the driver has a cache.
+    ///
+    /// The observed state can be older than this call. Both the driver's limit
+    /// and `maxAgeMilliseconds` must allow an answer. Use ``load(kinds:keys:follow:whole:partial:)``
+    /// for fresh observations. Transaction baselines, readback and recovery use fresh evidence.
+    ///
+    /// Await this method as you await a fresh read. When the driver can use its
+    /// cache, the view can contain an observation from before this call.
+    /// Use zero milliseconds to require fresh evidence.
+    ///
+    /// ```swift
+    /// let recent = try await device.loadKept(keys: [key], maxAgeMilliseconds: 1_000)
+    /// let fresh = try await device.load(keys: [key])
+    /// ```
+    ///
+    /// [Find the driver and cache in the stack](https://bitwisecook.github.io/bigip-control-rs/docs/design/api/adaptor.html#driver-composition-diagram).
+    public func loadKept(
+        kinds: [String] = [], keys: [Key] = [], follow: [String] = [], whole: Bool = false,
+        partial: Bool = false, maxAgeMilliseconds: UInt64
+    ) async throws -> View {
+        try await load(
+            kinds: kinds, keys: keys, follow: follow, whole: whole, partial: partial,
+            maxAgeMilliseconds: maxAgeMilliseconds)
+    }
+
+    private func load(
+        kinds: [String], keys: [Key], follow: [String], whole: Bool, partial: Bool, maxAgeMilliseconds: UInt64?
     ) async throws -> View {
         let handle = self.handle
         let keyHandles = try keyHandles(keys)
@@ -57,7 +119,10 @@ public final class Device: Sendable {
             options.partial = partial
             options.call = call
             let view = try withExtendedLifetime((arena, keyHandles)) { () throws(BigipError) in
-                try make { bigip_device_load(handle.pointer, &options, $0, $1) }
+                if let maxAgeMilliseconds {
+                    return try make { bigip_device_load_kept(handle.pointer, &options, maxAgeMilliseconds, $0, $1) }
+                }
+                return try make { bigip_device_load(handle.pointer, &options, $0, $1) }
             }
             return View(taking: view)
         }
@@ -123,7 +188,13 @@ public final class Device: Sendable {
     /// Records an ownership claim of each object in the journal, with no change to its fields.
     /// With `expected`, each object must be as that view read it: otherwise `bigip.adopt.changed`.
     /// All claims are written, or none.
-    /// - Parameter managed: The managed fields. None is the full object.
+    /// - Parameters:
+    ///   - keys: The objects to record in the journal.
+    ///   - owner: The application or controller that will manage these objects.
+    ///   - managed: The fields the owner can change. An empty list covers every field.
+    ///   - actor: The identity that requests adoption.
+    ///   - approval: The approval reference to retain in the journal.
+    ///   - expected: The reviewed view, when the objects must still have those revisions.
     public func adopt(
         _ keys: [Key], owner: String, managed: [String] = [], actor: String, approval: String,
         expected: View? = nil

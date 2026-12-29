@@ -1,12 +1,13 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-# The drivers over a connection. Give one driver, or a list of them in order, for each authority
-# to `::bigip::Adaptor open`. A driver keeps its own copy of each connection and driver that it
-# gets, so you can destroy them after. The adaptor takes a copy of each driver.
+# Give one driver for each authority to `::bigip::Adaptor open`. A RoutedDriver, ListDriver or CachedDriver
+# keeps its children, so you can destroy their TclOO objects after construction. The adaptor
+# retains the registered driver. Legacy ordered lists of drivers also work.
 #
 #   set https [::bigip::Connection https bigip.example:443 admin]
-#   set rest [::bigip::RestDriver new $https -tmui [::bigip::TmuiDriver new $https]]
+#   set rest [::bigip::RoutedDriver new [::bigip::RestDriver new $https] \
+#       -tmui [::bigip::TmuiDriver new $https]]
 #   set adaptor [::bigip::Adaptor open [dict create bigip.example $rest] \
 #       -providers [dict create credentials password_of]]
 #
@@ -22,13 +23,20 @@
 oo::class create ::bigip::adaptor::DriverHandle {
     superclass ::bigip::adaptor::Handle
 
-    constructor {kind connection args} {
+    constructor {kind source args} {
         package require bigip::native 1.0
-        set carrier [::bigip::_handle_of $connection ::bigip::Connection connection]
-        if {$kind eq "archive"} {
-            next [::bigip::_adaptor driver_archive $carrier {*}$args]
-        } else {
-            next [::bigip::_adaptor driver $kind $carrier]
+        switch -- $kind {
+            list - cached - routed {
+                next [::bigip::_adaptor driver_$kind $source {*}$args]
+            }
+            archive {
+                set carrier [::bigip::_handle_of $source ::bigip::Connection connection]
+                next [::bigip::_adaptor driver_archive $carrier {*}$args]
+            }
+            default {
+                set carrier [::bigip::_handle_of $source ::bigip::Connection connection]
+                next [::bigip::_adaptor driver $kind $carrier]
+            }
         }
     }
     method Invoke {operation shape input arguments} {
@@ -63,19 +71,22 @@ proc ::bigip::_credentials {command authority account} {
     return $password
 }
 
+# A driver handle that can be used by an adaptor or composition.
+proc ::bigip::_adaptor_driver_handle {driver} {
+    if {[info object isa typeof $driver ::bigip::TmuiDriver]} {
+        ::bigip::_invalid "a TmuiDriver is a route of a REST or tmsh driver"
+    }
+    return [::bigip::_handle_of $driver ::bigip::adaptor::DriverHandle "driver of an adaptor"]
+}
+
 # The native handles of a dictionary from an authority to its driver, or to its drivers in order.
 proc ::bigip::_driver_handles {drivers} {
     return [dict map {authority value} $drivers {
-        if {[llength $value] == 0} {::bigip::_invalid "$authority has no driver"}
-        lmap driver $value {
-            if {![info object isa typeof $driver ::bigip::RestDriver] &&
-                ![info object isa typeof $driver ::bigip::TmshDriver] &&
-                ![info object isa typeof $driver ::bigip::TmctlDriver] &&
-                ![info object isa typeof $driver ::bigip::ArchiveDriver]} {
-                ::bigip::_invalid "a driver of $authority is a RestDriver, TmshDriver, TmctlDriver or ArchiveDriver"
-            }
-            [info object namespace $driver]::my Handle
+        if {[info object isa typeof $value ::bigip::adaptor::DriverHandle]} {
+            set value [list $value]
         }
+        if {[llength $value] == 0} {::bigip::_invalid "$authority has no driver"}
+        lmap driver $value {::bigip::_adaptor_driver_handle $driver}
     }]
 }
 
@@ -102,6 +113,24 @@ oo::class create ::bigip::RestDriver {
         set options [::bigip::_options $args {-tmui {}}]
         next rest $connection
         if {[dict get $options -tmui] ne {}} {my Tmui [dict get $options -tmui]}
+    }
+}
+
+# Typed capabilities of a Bash login. This object cannot be used as an adaptor driver.
+oo::class create ::bigip::BashDriver {
+    superclass ::bigip::adaptor::Handle
+
+    constructor {ssh} {
+        package require bigip::native 1.0
+        set carrier [::bigip::_handle_of $ssh ::bigip::Connection "SSH connection"]
+        next [::bigip::_adaptor bash_driver $carrier]
+    }
+
+    method capabilities {args} {
+        package require json
+        set options [::bigip::_options $args {-providers {} -timeout 0}]
+        set providers [dict remove [::bigip::_providers [dict get $options -providers]] journal secrets]
+        return [::json::json2dict [my Native bash_capabilities $providers [dict get $options -timeout]]]
     }
 }
 
@@ -152,7 +181,57 @@ oo::class create ::bigip::ArchiveDriver {
     }
 }
 
-# The tmui driver over an HTTPS connection. It is only the -tmui option of a REST or tmsh driver.
+# An adaptor driver with a bare REST or tmsh primary and named operation routes.
+# -tmui is a TmuiDriver over the primary HTTPS connection or its HTTPS origin.
+# -asm-shell is Connection asm_shell of the primary tmsh connection.
+# -zonerunner-shell uses the primary tmsh connection's shell.
+oo::class create ::bigip::RoutedDriver {
+    superclass ::bigip::adaptor::DriverHandle
+
+    constructor {primary args} {
+        set options [::bigip::_options $args {-tmui {} -asm-shell {} -zonerunner-shell {}}]
+        set seen {}
+        foreach {option value} $args {
+            if {$option in $seen} {
+                ::bigip::_invalid "duplicate route $option"
+            }
+            lappend seen $option
+        }
+        set primary [::bigip::_adaptor_driver_handle $primary]
+        set routes {}
+        foreach {option class} {-tmui TmuiDriver -asm-shell Connection -zonerunner-shell Connection} {
+            set route [dict get $options $option]
+            if {$route ne {}} {
+                set route [::bigip::_handle_of $route ::bigip::$class $option]
+            }
+            lappend routes $route
+        }
+        next routed $primary {*}$routes
+    }
+}
+
+# An ordered composition of drivers for the same authority.
+oo::class create ::bigip::ListDriver {
+    superclass ::bigip::adaptor::DriverHandle
+
+    constructor {drivers args} {
+        set options [::bigip::_options $args {-rule ordered}]
+        set children [lmap driver $drivers {::bigip::_adaptor_driver_handle $driver}]
+        next list $children [dict get $options -rule]
+    }
+}
+
+# A configuration cache around a leaf or composition.
+oo::class create ::bigip::CachedDriver {
+    superclass ::bigip::adaptor::DriverHandle
+
+    constructor {driver max_age_ms args} {
+        set options [::bigip::_options $args {-max-bytes 67108864}]
+        next cached [::bigip::_adaptor_driver_handle $driver] $max_age_ms [dict get $options -max-bytes]
+    }
+}
+
+# The TMUI driver over HTTPS. Use it as the -tmui route of a RoutedDriver.
 oo::class create ::bigip::TmuiDriver {
     superclass ::bigip::adaptor::DriverHandle
 

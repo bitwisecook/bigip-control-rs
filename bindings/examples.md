@@ -33,16 +33,13 @@ duration, use the timing functions.
 
 ## Set up the examples
 
-Run these commands from the repository root. The process bindings find
-`bigip-control-bridge` on `PATH`. Python, Ruby, Tcl, JavaScript and the
-browser do not use the bridge. The [Node.js guide](js/README.md) tells how to build its
-native module.
-
-```sh
-bash tools/sync-bigip-conf-tree-rs.sh
-cargo build --locked --bin bigip-control-bridge
-export PATH="${CARGO_TARGET_DIR:-$PWD/target}/debug:$PATH"
-```
+Run these commands from the repository root. Install the matching SDK from the
+[bindings bundle](../docs/build-bindings.md#install-from-a-bundle). Set
+`BIGIP_SDK` to the absolute path of the extracted C SDK. For the Java
+example, set `BIGIP_JAVA_JAR` to the JAR and `BIGIP_JAVA_NATIVE` to the
+directory containing the JNI library. To run the Rust examples from source,
+run `make setup` first. The [Node.js guide](js/README.md) shows how to
+build its native module.
 
 Give one request path to run one operation, or use the pattern in the commands
 below to run all of them. Each client writes one JSON envelope for each request.
@@ -106,7 +103,7 @@ a deadline. It uses `errors.As` to get the `*bigip.APIError`.
 requests_dir=$(mktemp -d)
 trap 'rm -rf "$requests_dir"' EXIT
 python3 bindings/tests/prepare.py "$requests_dir"
-(cd bindings/go/examples && go run . "$requests_dir"/*.json)
+(cd bindings/go/examples && CGO_LDFLAGS="-L$BIGIP_SDK/lib" go run . "$requests_dir"/*.json)
 ```
 
 <!-- example: source bindings/go/examples/main.go -->
@@ -121,8 +118,8 @@ requests_dir=$(mktemp -d)
 build_examples=$(mktemp -d)
 trap 'rm -rf "$requests_dir" "$build_examples"' EXIT
 python3 bindings/tests/prepare.py "$requests_dir"
-cc -std=c11 -c bindings/c/bigip.c -o "$build_examples/bigip.o"
-cc -std=c11 bindings/c/examples/layers.c "$build_examples/bigip.o" -o "$build_examples/c-layers"
+cc -std=c11 -I"$BIGIP_SDK/include" bindings/c/examples/layers.c \
+  "$BIGIP_SDK/lib/libbigip-control.a" -lpthread -ldl -lm -o "$build_examples/c-layers"
 "$build_examples/c-layers" "$requests_dir"/*.json
 ```
 
@@ -130,17 +127,18 @@ cc -std=c11 bindings/c/examples/layers.c "$build_examples/bigip.o" -o "$build_ex
 
 ## C++ (C++17)
 
-The [C++ example](cpp/examples/layers.cpp) calls `bigip::invoke` and catches a
-process error through the C++ API. The commands first build the C transport, and
-then link it.
+The [C++ example](cpp/examples/layers.cpp) calls `bigip::invoke` and handles a
+failure to return a reply. The C and C++ commands use the Linux linker options.
+See the [C SDK install instructions](../docs/build-bindings.md#install-from-a-bundle)
+for macOS.
 
 ```sh
 requests_dir=$(mktemp -d)
 build_examples=$(mktemp -d)
 trap 'rm -rf "$requests_dir" "$build_examples"' EXIT
 python3 bindings/tests/prepare.py "$requests_dir"
-cc -std=c11 -c bindings/c/bigip.c -o "$build_examples/bigip.o"
-c++ -std=c++17 bindings/cpp/examples/layers.cpp "$build_examples/bigip.o" -o "$build_examples/cpp-layers"
+c++ -std=c++17 -I"$BIGIP_SDK/include" bindings/cpp/examples/layers.cpp \
+  "$BIGIP_SDK/lib/libbigip-control.a" -lpthread -ldl -lm -o "$build_examples/cpp-layers"
 "$build_examples/cpp-layers" "$requests_dir"/*.json
 ```
 
@@ -185,8 +183,9 @@ requests_dir=$(mktemp -d)
 build_examples=$(mktemp -d)
 trap 'rm -rf "$requests_dir" "$build_examples"' EXIT
 python3 bindings/tests/prepare.py "$requests_dir"
-javac -d "$build_examples" bindings/java/src/io/github/bitwisecook/bigip/*.java bindings/java/examples/BigipLayers.java
-java -cp "$build_examples" BigipLayers "$requests_dir"/*.json
+javac --release 21 -cp "$BIGIP_JAVA_JAR" -d "$build_examples" bindings/java/examples/BigipLayers.java
+java --enable-native-access=ALL-UNNAMED -Djava.library.path="$BIGIP_JAVA_NATIVE" \
+  -cp "$BIGIP_JAVA_JAR:$build_examples" BigipLayers "$requests_dir"/*.json
 ```
 
 <!-- example: source bindings/java/examples/BigipLayers.java -->

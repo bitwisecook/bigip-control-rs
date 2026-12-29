@@ -1,0 +1,22 @@
+digraph driver_composition {
+  graph [rankdir=TB, bgcolor="transparent", pad=0.15, nodesep=0.25, ranksep=0.4];
+  node [shape=box, style="rounded,filled", fontname="sans-serif", fontsize=11, color="#37546b", fillcolor="#edf5fb", fontcolor="#16334a", margin="0.13,0.10"];
+  edge [fontname="sans-serif", fontsize=9, color="#37546b", fontcolor="#16334a"];
+
+  adaptor [label="Adaptor\nOne driver per authority"];
+  cache [label="Optional configuration cache", fillcolor="#dcf4e3"];
+  rule [label="Composable driver\nOrdered selection rule", fillcolor="#f5f2e8"];
+  rest [label="REST driver"];
+  tmsh [label="tmsh driver"];
+  tmctl [label="tmctl statistics driver"];
+  device [label="One BIG-IP member"];
+
+  adaptor -> cache [label="one driver"];
+  cache -> rule [label="fresh read or cache miss"];
+  rule -> rest [label="primary"];
+  rule -> tmsh [label="fallback or supplement"];
+  rule -> tmctl [label="statistics"];
+  rest -> device [label="HTTPS"];
+  tmsh -> device [label="SSH"];
+  tmctl -> device [label="shell"];
+}

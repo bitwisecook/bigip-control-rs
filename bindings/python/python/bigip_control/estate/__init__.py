@@ -202,9 +202,11 @@ class Observation:
 
 @dataclass(frozen=True)
 class ObservedObject:
-    """An object and its observation before or after a fixture transaction."""
+    """Pair an estate object ID with the observation used to plan a change."""
 
+    #: Match the observation to the authority, kind, and name in the manifest.
     id: ObjectId
+    #: The evidence available about the object, such as a known state and revision.
     observation: Observation
 
 

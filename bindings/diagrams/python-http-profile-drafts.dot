@@ -1,0 +1,15 @@
+digraph python_http_profile_drafts {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    http [label="ProfileHttpEdit\nLocal HTTP field change"];
+    http2 [label="ProfileHttp2Edit\nLocal HTTP/2 field change"];
+    load [label="Transaction.load\nRead a baseline for each request"];
+    preview [label="Transaction.preview\nCompare changes with baseline and capabilities"];
+    ready [label="Preview.is_ready\nHTTP draft can proceed"];
+    blocked [label="Preview.blockers\nHTTP/2 capability missing"];
+    http -> load;
+    http2 -> load;
+    load -> preview;
+    preview -> ready;
+    preview -> blocked;
+}

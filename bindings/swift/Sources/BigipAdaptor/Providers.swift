@@ -69,7 +69,7 @@ private func credentialTrampoline(
 }
 
 /// The C providers of the Swift providers.
-func cProviders(_ providers: Providers) throws(BigipError) -> Handle {
+package func cProviders(_ providers: Providers) throws(BigipError) -> Handle {
     let handle: Handle
     if let directory = providers.directory {
         handle = Handle(try make { bigip_providers_journal(directory, $0, $1) }, free: bigip_providers_free)

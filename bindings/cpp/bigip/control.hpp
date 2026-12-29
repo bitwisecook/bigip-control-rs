@@ -192,7 +192,12 @@ public:
     const std::string &delivery() const noexcept { return record_->delivery; }
     /** The one retry question: true if the same call can run again. */
     bool retryable() const noexcept { return record_->retryable; }
-    /** Run of an error in doubt, or of a wait that stopped after the admission. */
+    /**
+     * The run ID from an uncertain result or a wait that stopped after admission,
+     * or an empty optional when the error has no ID. Copy the ID before the error
+     * is destroyed if you need to keep it. Reopen it in the same journal with
+     * @ref bigip::Adaptor::run "Adaptor::run()". See @ref cpp_checked_run_lookup "the checked-run example".
+     */
     const std::optional<std::string> &run_id() const noexcept { return record_->run; }
     /** Attempt of an error in doubt. */
     const std::optional<std::string> &attempt() const noexcept { return record_->attempt; }
@@ -868,7 +873,7 @@ enum class Presence : std::int32_t {
     unknown = -1 /**< No source can tell. */
 };
 
-/** The facts about one object from one source. A View lends it, so it is valid while the View lives. */
+/** The facts about one object from one source. Valid while the owning View or RestInventory lives. */
 class Observation {
 public:
     KeyView key() const noexcept { return KeyView(bigip_observation_key(observation_)); }
@@ -951,6 +956,7 @@ public:
 
 private:
     friend class View;
+    friend class RestInventory;
     friend struct detail::Handles;
     Observation(const bigip_observation *observation, const bigip_view *view) noexcept
         : observation_(observation), view_(view) {}
@@ -1153,10 +1159,11 @@ public:
 
     /** Digest that a stored preview and an approval name. */
     std::string_view digest() const noexcept { return bigip_preview_digest(preview_.get()); }
-    /** True when nothing blocks the change. */
+    /** True when the baseline requirements are met and no blocker prevents the change. */
     bool ready() const noexcept { return bigip_preview_ready(preview_.get()); }
     /** The whole preview as JSON: changes, units, requirements and blockers. */
     std::string_view json() const noexcept { return bigip_preview_json(preview_.get()); }
+    /** Describes the proposed changes. The preview owns the borrowed data in each change. */
     std::vector<Change> changes() const {
         std::vector<Change> changes;
         const auto count = bigip_preview_change_count(preview_.get());
@@ -1256,12 +1263,21 @@ class FastApplication;
 struct TenantReview;
 struct TemporaryFile;
 
-/** A durable run. Its destructor frees the handle, and the run continues. */
+/**
+ * An owning handle for an admitted run. Its destructor releases the handle.
+ * The admitted run continues. Request a safe stop with stop().
+ */
 class Run {
 public:
-    /** Run ID. Adaptor::run() finds it, also from another process. */
+    /**
+     * A view of the ID owned by this handle. Copy it to std::string before
+     * moving or destroying the handle. Adaptor::run() reopens that ID.
+     */
     std::string_view id() const noexcept { return bigip_run_id(run_.get()); }
-    /** The status. It reads only the journal. */
+    /**
+     * Reads the state, attempt count and cause from the journal. The result
+     * owns its data and remains usable after destruction of the Run handle.
+     */
     RunStatus status(const Call &call = Call::none()) const {
         bigip_run_status *status = nullptr;
         detail::control_call([&](bigip_error **error) {
@@ -1269,7 +1285,10 @@ public:
         });
         return status_of(status);
     }
-    /** Continues the run until it has an outcome or is in doubt. The call ends the wait only. */
+    /**
+     * Continues the same run or obtains its recorded outcome. A cancellation
+     * ends the current wait. To continue, use a fresh Call with this run.
+     */
     Outcome outcome(const Call &call = Call::none()) const;
     /** The temporary files that an AS3 deployment made. It reads only the journal, and is empty while the
      *  run has no result. Include as3.hpp. */
@@ -1480,6 +1499,29 @@ private:
  * A transaction: a draft bound to a device and its journal. The edits do no I/O. The destructor
  * discards a draft without a submit; a submitted run continues. One transaction has one user at a
  * time: a second concurrent call throws conflict_error with `bigip.transaction.busy`.
+ *
+ * Load the baseline with @ref bigip::Transaction::load "load()", then call
+ * @ref bigip::Transaction::preview "preview()" to inspect the proposed change. Both calls
+ * return synchronously. The load reads the configured source. The preview admits no run.
+ * A ready preview lets you proceed to @ref bigip::Transaction::qualify "qualify()", which can
+ * read fresh evidence or refuse a stale proposal before any configuration change.
+ *
+ * @anchor cpp_transaction_preview_flow
+ * <a href="../docs/design/execution-timelines.html#checked-execution-state">
+ * <img src="../docs/design/diagrams/error-execution-state.svg" alt="A draft and baseline produce a preview before qualification and run admission">
+ * </a>
+ *
+ * <a href="../python-api/glossary.html#term-Baseline">Baseline</a> ·
+ * <a href="../python-api/glossary.html#term-Preview">Preview</a> ·
+ * <a href="../docs/design/execution-timelines.html#preview-and-qualification">Preview and qualification</a>
+ *
+ * @anchor cpp_transaction_preview_example
+ * Load the fixture baseline and check that the preview has one ready change. At this point
+ * the ratio is still 2 and there is no run. The
+ * <a href="../bindings/cpp/docs/check-a-change.html#run-the-checked-change">complete C++ example</a>
+ * then commits ratio 5 and verifies the inverse.
+ *
+ * @snippet adaptor/checked_change.cpp preview-transaction
  */
 class Transaction {
 public:
@@ -1614,7 +1656,13 @@ public:
     void compare(const Call &call = Call::none());
     /** What the last compare() found for each AS3 tenant. No I/O. Include as3.hpp. */
     std::vector<TenantReview> tenant_reviews() const;
-    /** The pure preview. It does no I/O. */
+    /**
+     * Returns an owning @ref bigip::Preview of the current draft and baseline. No I/O.
+     * An unread baseline can give `ready() == false` with an empty blocker list. Read the
+     * requirements with @ref bigip::Preview::json "Preview::json()", load and preview again.
+     * Review @ref bigip::Preview::blockers "Preview::blockers()" for reasons that prevent the change.
+     * A call failure throws @ref bigip::error. Keep the preview alive while you use its borrowed text.
+     */
     Preview preview() const {
         bigip_preview *preview = nullptr;
         detail::control_call([&](bigip_error **error) { return bigip_transaction_preview(tx_.get(), &preview, error); });
@@ -1655,7 +1703,10 @@ public:
             return bigip_transaction_accept_ordered(tx_.get(), error);
         });
     }
-    /** Reads the footprint again and checks it. No effect. */
+    /**
+     * Checks the current evidence and can read the objects that the proposed change affects.
+     * Returns an owning preview or throws @ref bigip::error. Does not apply changes or admit a run.
+     */
     Preview qualify(const Call &call = Call::none()) {
         bigip_preview *preview = nullptr;
         detail::control_call([&](bigip_error **error) {
@@ -1663,7 +1714,10 @@ public:
         });
         return Preview(preview);
     }
-    /** Qualifies, admits with the request ID, and gives the run without a wait. */
+    /**
+     * Qualifies and admits the change with its request ID. Returns the owning
+     * Run handle before waiting for its outcome. Call Run::outcome() to do that.
+     */
     Run submit(const Call &call = Call::none()) {
         bigip_run *run = nullptr;
         detail::control_call([&](bigip_error **error) {
@@ -1671,7 +1725,11 @@ public:
         });
         return Run(run);
     }
-    /** Submits, then waits for the outcome. */
+    /**
+     * Submits and waits for an outcome. A cancelled wait can carry the
+     * admitted run ID in error::run_id(). Use a fresh Call with the same run
+     * to continue it.
+     */
     Outcome commit(const Call &call = Call::none()) {
         bigip_outcome *outcome = nullptr;
         detail::control_call([&](bigip_error **error) {
@@ -1697,7 +1755,10 @@ public:
             return bigip_transaction_set_hold_limit(tx_.get(), static_cast<std::uint64_t>(limit.count()), error);
         });
     }
-    /** The run, from the admission. std::nullopt before it. */
+    /**
+     * Returns an owning Run handle after admission. An empty optional means
+     * there is no handle available. A returned handle can outlive this draft.
+     */
     std::optional<Run> run() const {
         bigip_run *run = nullptr;
         if (!bigip_transaction_run(tx_.get(), &run) || !run) return std::nullopt;
@@ -1706,6 +1767,7 @@ public:
 
 private:
     friend class Device;
+    friend class EstateTransaction;
     explicit Transaction(bigip_transaction *tx) noexcept : tx_(tx) {}
 
     static std::vector<bigip_field_value> field_values(detail::NativeValues &values,
@@ -1747,6 +1809,30 @@ struct AccountAccess {
     bool sees_all_partitions; /**< The account sees every partition. */
 };
 
+/** Installed Declarative Onboarding (DO) extension and its schema range. */
+struct OnboardingExtension {
+    std::string version; /**< Installed extension version. */
+    std::string schema_current; /**< Newest supported declaration schema. */
+    std::string schema_minimum; /**< Oldest supported declaration schema. */
+};
+
+/** States of one named Declarative Onboarding task. */
+enum class OnboardingTaskState : std::uint32_t {
+    unknown = BIGIP_ONBOARDING_TASK_UNKNOWN,
+    running = BIGIP_ONBOARDING_TASK_RUNNING,
+    succeeded = BIGIP_ONBOARDING_TASK_SUCCEEDED,
+    failed = BIGIP_ONBOARDING_TASK_FAILED,
+};
+
+/** An owned observation of one Declarative Onboarding task. */
+struct OnboardingTask {
+    std::string id; /**< Verified UUID of the task. */
+    OnboardingTaskState state; /**< Current reported state. */
+    std::optional<std::uint16_t> result_code; /**< Result code from the task body, if reported. */
+    bool rolled_back; /**< DO reported a rollback. A restore can be incomplete. */
+    std::optional<std::string> message_id; /**< Native message identifier, if reported. */
+};
+
 /** What an adoption records. */
 struct Adoption {
     std::string_view owner = {}; /**< The owner, such as an application. */
@@ -1757,7 +1843,27 @@ struct Adoption {
     const Call *call = nullptr; /**< The call of the wait, or nullptr for none. */
 };
 
-/** A device of an adaptor. It stays usable after the Adaptor is destroyed. */
+/**
+ * Owns the native handle for one authority. @ref bigip::Adaptor::device "Adaptor::device()"
+ * selects it without I/O. Move the Device to transfer ownership. It stays usable after its
+ * adaptor is destroyed.
+ *
+ * @anchor cpp_device_observation_flow
+ * <a href="../docs/design/object-model.html#observation-flow-diagram">
+ * <img src="../docs/guides/observation-flow.svg" alt="A device load returns evidence in a view">
+ * </a>
+ *
+ * <a href="../python-api/glossary.html#term-Observation">Observation</a> ·
+ * <a href="../python-api/glossary.html#term-View">View</a>
+ *
+ * @anchor cpp_device_archive_example
+ * The <a href="../bindings/cpp/docs/read-a-snapshot.html#run-the-archive-example">complete C++ example</a>
+ * opens a saved SCF. The adaptor can leave scope before the device loads the listener.
+ * Inspect the default pool and monitor in the resulting view. The fixture shows
+ * `/Tenant/App/backend`.
+ *
+ * @snippet adaptor/archive.cpp cpp-archive-load
+ */
 class Device {
 public:
     std::string_view authority() const noexcept { return bigip_device_authority(device_.get()); }
@@ -1773,9 +1879,23 @@ public:
     }
     /**
      * @anchor device_load_cpp
-     * Loads objects into a view.
+     * Reads objects synchronously. @ref bigip::error reports a load failure.
+     *
+     * The returned @ref bigip::View shares ownership of its native evidence with its copies and
+     * the typed objects they return. Lookups use that evidence without I/O.
+     * Raw @ref bigip::Observation values from the view borrow from it. Keep an owning
+     * View or typed object alive while using them.
      */
     View load(const LoadOptions &options) const {
+        return load_kept(options, std::chrono::milliseconds::zero());
+    }
+
+    /**
+     * Accepts observations from the configured cache if they are younger
+     * than both age limits. Use load() when the decision needs a fresh read.
+     */
+    View load_kept(const LoadOptions &options, std::chrono::milliseconds max_age) const {
+        if (max_age.count() < 0) detail::throw_argument("The requested observation age is less than zero");
         detail::NativeValues values;
         std::vector<const bigip_key *> keys;
         for (const auto &key : options.keys) keys.push_back(detail::Handles::of(key));
@@ -1790,7 +1910,10 @@ public:
         native.partial = options.partial;
         native.call = options.call ? options.call->native() : nullptr;
         bigip_view *view = nullptr;
-        detail::control_call([&](bigip_error **error) { return bigip_device_load(device_.get(), &native, &view, error); });
+        detail::control_call([&](bigip_error **error) {
+            return bigip_device_load_kept(device_.get(), &native, static_cast<std::uint64_t>(max_age.count()), &view,
+                                          error);
+        });
         return View(view);
     }
     /**
@@ -1843,13 +1966,117 @@ public:
     /** Reads statistics joined to a loaded view of this device. Returns the facet as JSON. */
     std::string statistics(const View &view, std::string_view kind, const Call &call = Call::none()) const {
         const auto kind_text = detail::c_text(kind);
-        char *json = nullptr;
-        detail::control_call([&](bigip_error **error) {
-            return bigip_device_statistics(device_.get(), view.view_.get(), kind_text.c_str(), call.native(), &json, error);
+        return read_json([&](char **out, bigip_error **error) {
+            return bigip_device_statistics(device_.get(), view.view_.get(), kind_text.c_str(),
+                                           call.native(), out, error);
         });
-        const std::unique_ptr<char, decltype(&bigip_text_free)> owned(json, bigip_text_free);
-        return std::string(owned.get());
     }
+
+    /**
+     * Reads the installed Declarative Onboarding extension and supported schema range.
+     * @throws not_found_error If the device has no DO extension.
+     */
+    OnboardingExtension onboarding_extension(const Call &call = Call::none()) const {
+        bigip_onboarding_extension *extension = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_onboarding_extension_read(device_.get(), call.native(), &extension, error);
+        });
+        const detail::Owned<bigip_onboarding_extension, bigip_onboarding_extension_free> owned(extension);
+        return {bigip_onboarding_extension_version(extension), bigip_onboarding_extension_schema_current(extension),
+                bigip_onboarding_extension_schema_minimum(extension)};
+    }
+
+    /** Reads the installed extension and schema range as JSON. */
+    std::string onboarding_extension_json(const Call &call = Call::none()) const {
+        return read_json([&](char **out, bigip_error **error) {
+            return bigip_device_onboarding_extension(device_.get(), call.native(), out, error);
+        });
+    }
+
+    /** Reads the proposed scope of a DO document as JSON, with object names and without values. */
+    std::string onboarding_preview(std::string_view document, const Call &call = Call::none()) const {
+        const auto text = detail::c_text(document);
+        return read_json([&](char **out, bigip_error **error) {
+            return bigip_device_onboarding_preview(device_.get(), text.c_str(), call.native(), out, error);
+        });
+    }
+
+    /** Reads the current and proposed native field values of a DO document as JSON. */
+    std::string onboarding_changes(std::string_view document, const Call &call = Call::none()) const {
+        const auto text = detail::c_text(document);
+        return read_json([&](char **out, bigip_error **error) {
+            return bigip_device_onboarding_changes(device_.get(), text.c_str(), call.native(), out, error);
+        });
+    }
+
+    /**
+     * Reads a DO task observation by UUID. Does not start or continue a task.
+     * The result owns its fields and remains usable after the device is closed.
+     */
+    OnboardingTask onboarding_task(std::string_view id, const Call &call = Call::none()) const {
+        const auto text = detail::c_text(id);
+        bigip_onboarding_task *task = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_onboarding_task_read(device_.get(), text.c_str(), call.native(), &task, error);
+        });
+        const detail::Owned<bigip_onboarding_task, bigip_onboarding_task_free> owned(task);
+        std::optional<std::uint16_t> result_code;
+        std::uint16_t code = 0;
+        if (bigip_onboarding_task_result_code(task, &code)) result_code = code;
+        const char *message = bigip_onboarding_task_message_id(task);
+        return {bigip_onboarding_task_id(task),
+                static_cast<OnboardingTaskState>(bigip_onboarding_task_get_state(task)),
+                result_code, bigip_onboarding_task_rolled_back(task),
+                message ? std::optional<std::string>(message) : std::nullopt};
+    }
+
+    /** Reads a DO task by UUID and returns its status as JSON. */
+    std::string onboarding_task_json(std::string_view id, const Call &call = Call::none()) const {
+        const auto text = detail::c_text(id);
+        return read_json([&](char **out, bigip_error **error) {
+            return bigip_device_onboarding_task(device_.get(), text.c_str(), call.native(), out, error);
+        });
+    }
+
+    /** Drafts reviewed DO JSON with a versioned document token. No I/O. */
+    Transaction onboarding(std::string_view reviewed, const SecretToken &document,
+                           std::optional<std::string_view> request_id = std::nullopt) const {
+        const auto text = detail::c_text(reviewed);
+        const auto id = detail::c_text(request_id.value_or(""));
+        const detail::NativeSecretToken token(document);
+        bigip_transaction *tx = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_device_onboarding(device_.get(), text.c_str(), token.get(),
+                                            request_id ? id.c_str() : nullptr, &tx, error);
+        });
+        return Transaction(tx);
+    }
+
+    /** Drafts a native workload for this device from a document and a JSON role map. No I/O. */
+    Transaction workload(std::string_view document, std::string_view placement,
+                         std::optional<std::string_view> request_id = std::nullopt) const {
+        const auto text = detail::c_text(document);
+        const auto roles = detail::c_text(placement);
+        const auto id = detail::c_text(request_id.value_or(""));
+        bigip_transaction *tx = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_device_workload(device_.get(), text.c_str(), roles.c_str(),
+                                         request_id ? id.c_str() : nullptr, &tx, error);
+        });
+        return Transaction(tx);
+    }
+
+    /** Reads each native workload object's device-reported status as JSON. */
+    std::string workload_status(std::string_view document, std::string_view placement,
+                                const Call &call = Call::none()) const {
+        const auto text = detail::c_text(document);
+        const auto roles = detail::c_text(placement);
+        return read_json([&](char **out, bigip_error **error) {
+            return bigip_device_workload_status(device_.get(), text.c_str(), roles.c_str(),
+                                                 call.native(), out, error);
+        });
+    }
+
     /**
      * A transaction on the device. No I/O. With an owner, it changes objects for that owner; without
      * one, it changes only objects that have no claim.
@@ -1898,6 +2125,73 @@ public:
     /** Plans the removal of one application of FAST. The others of the tenant stay. No I/O. */
     Transaction fast_retirement(std::string_view tenant, std::string_view application, std::string_view owner,
                                 std::optional<std::string_view> request_id = std::nullopt) const;
+
+    /** Drafts the retirement of a Declarative API application. No I/O. */
+    Transaction declared_retirement(std::string_view path, std::string_view owner,
+                                    std::optional<std::string_view> request_id = std::nullopt) const {
+        return named_workload(bigip_device_declared_retirement, path, owner, request_id);
+    }
+
+    /** Drafts creation of a classic iApp from a reviewed template. No I/O. */
+    Transaction iapp_creation(std::string_view name, std::string_view template_name, std::uint64_t generation,
+                              const SecretToken &parameters, std::string_view owner,
+                              std::optional<std::string_view> request_id = std::nullopt) const {
+        return from_template(bigip_device_iapp_creation, name, template_name, generation,
+                             parameters, owner, request_id);
+    }
+
+    /** Drafts reconfiguration of a classic iApp from a reviewed template. No I/O. */
+    Transaction iapp_reconfiguration(std::string_view name, std::string_view template_name,
+                                     std::uint64_t generation, const SecretToken &parameters,
+                                     std::string_view owner,
+                                     std::optional<std::string_view> request_id = std::nullopt) const {
+        return from_template(bigip_device_iapp_reconfiguration, name, template_name, generation,
+                             parameters, owner, request_id);
+    }
+
+    /** Drafts irreversible retirement of a classic iApp service. No I/O. */
+    Transaction iapp_retirement(std::string_view name, std::string_view owner,
+                                std::optional<std::string_view> request_id = std::nullopt) const {
+        return named_workload(bigip_device_iapp_retirement, name, owner, request_id);
+    }
+
+    /** Drafts creation of an unbound iApps LX block from a reviewed template. No I/O. */
+    Transaction iapps_lx_creation(std::string_view name, std::string_view template_id, std::uint64_t generation,
+                                  const SecretToken &inputs, std::string_view owner,
+                                  std::optional<std::string_view> request_id = std::nullopt) const {
+        return from_template(bigip_device_iapps_lx_creation, name, template_id, generation, inputs, owner, request_id);
+    }
+
+    /** Drafts an input replacement on an iApps LX block. No I/O. */
+    Transaction iapps_lx_input_update(std::string_view block_id, const SecretToken &inputs, std::string_view owner,
+                                      std::optional<std::string_view> request_id = std::nullopt) const {
+        const auto block = detail::c_text(block_id);
+        const auto name = detail::c_text(owner);
+        const auto id = detail::c_text(request_id.value_or(""));
+        const detail::NativeSecretToken token(inputs);
+        bigip_transaction *tx = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_device_iapps_lx_input_update(device_.get(), block.c_str(), token.get(), name.c_str(),
+                                                       request_id ? id.c_str() : nullptr, &tx, error);
+        });
+        return Transaction(tx);
+    }
+
+    /** Drafts activation, deactivation or deletion of an iApps LX block. No I/O. */
+    Transaction iapps_lx_lifecycle(std::string_view block_id, std::string_view action, std::string_view owner,
+                                   std::optional<std::string_view> request_id = std::nullopt) const {
+        const auto block = detail::c_text(block_id);
+        const auto next = detail::c_text(action);
+        const auto name = detail::c_text(owner);
+        const auto id = detail::c_text(request_id.value_or(""));
+        bigip_transaction *tx = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_device_iapps_lx_lifecycle(device_.get(), block.c_str(), next.c_str(), name.c_str(),
+                                                    request_id ? id.c_str() : nullptr, &tx, error);
+        });
+        return Transaction(tx);
+    }
+
     /** A transaction from the stored form of a preview. Qualify reads again. */
     Transaction restore(std::string_view stored) const {
         const auto text = detail::c_text(stored);
@@ -1957,6 +2251,44 @@ public:
 private:
     friend class Adaptor;
     explicit Device(bigip_device *device) noexcept : device_(device) {}
+    template<class Read>
+    static std::string read_json(Read read) {
+        char *result = nullptr;
+        detail::control_call([&](bigip_error **error) { return read(&result, error); });
+        const detail::Owned<char, bigip_text_free> owned(result);
+        return std::string(owned.get());
+    }
+
+    template<class Draft>
+    Transaction named_workload(Draft make, std::string_view object, std::string_view owner,
+                               std::optional<std::string_view> request_id) const {
+        const auto target = detail::c_text(object);
+        const auto name = detail::c_text(owner);
+        const auto id = detail::c_text(request_id.value_or(""));
+        bigip_transaction *tx = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return make(device_.get(), target.c_str(), name.c_str(), request_id ? id.c_str() : nullptr, &tx, error);
+        });
+        return Transaction(tx);
+    }
+
+    template<class Draft>
+    Transaction from_template(Draft make, std::string_view object, std::string_view template_id,
+                              std::uint64_t generation, const SecretToken &input, std::string_view owner,
+                              std::optional<std::string_view> request_id) const {
+        const auto target = detail::c_text(object);
+        const auto model = detail::c_text(template_id);
+        const auto name = detail::c_text(owner);
+        const auto id = detail::c_text(request_id.value_or(""));
+        const detail::NativeSecretToken token(input);
+        bigip_transaction *tx = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return make(device_.get(), target.c_str(), model.c_str(), generation, token.get(), name.c_str(),
+                        request_id ? id.c_str() : nullptr, &tx, error);
+        });
+        return Transaction(tx);
+    }
+
     static std::vector<const bigip_key *> key_handles(const std::vector<KeyView> &keys) {
         std::vector<const bigip_key *> handles;
         for (const auto &key : keys) handles.push_back(key.key_);
@@ -2283,6 +2615,8 @@ struct ArchiveOptions {
 class Providers;
 class DeclaredPlan;
 class RestResponse;
+struct InventoryRequest;
+class RestInventory;
 class TmshQuery;
 class TmshWriter;
 struct ConnectionSample;
@@ -2354,6 +2688,40 @@ public:
     /** The tmui driver over an HTTPS connection. Give it to with_tmui(). */
     static Driver tmui(const transport::Connection &connection) { return make(bigip_driver_tmui, connection); }
 
+    /**
+     * Composes drivers of one device with the ordered selection rule.
+     *
+     * The result owns a copy of each child. Set leaf options before
+     * composing. Use the result as one driver in Drivers::add().
+     * A primary read tries the next driver after a failure that proves the
+     * request was not sent. A later driver can supplement a successful read.
+     * A write prefers a driver that can carry the whole change. Ordered
+     * write groups require Transaction::accept_ordered().
+     */
+    static Driver ordered(const std::vector<Driver> &children) {
+        detail::check_abi();
+        std::vector<const bigip_driver *> handles;
+        handles.reserve(children.size());
+        for (const auto &child : children) handles.push_back(child.driver_.get());
+        bigip_driver *driver = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_driver_list(handles.data(), handles.size(), BIGIP_LIST_ORDERED, &driver, error);
+        });
+        return Driver(driver);
+    }
+
+    /** Wraps a copy of this driver in a configuration cache. No I/O. */
+    Driver cached(std::chrono::milliseconds max_age, std::size_t max_bytes) const {
+        detail::check_abi();
+        if (max_age.count() < 0) detail::throw_argument("The cache age is less than zero");
+        const bigip_cache_options options{static_cast<std::uint64_t>(max_age.count()), max_bytes};
+        bigip_driver *driver = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_driver_cached(driver_.get(), &options, &driver, error);
+        });
+        return Driver(driver);
+    }
+
     /** Gives a REST or tmsh driver the tmui driver of the same device. */
     Driver &with_tmui(const Driver &tmui) {
         detail::control_call([&](bigip_error **error) {
@@ -2393,6 +2761,8 @@ public:
               typename Query = std::initializer_list<std::pair<std::string_view, std::string_view>>>
     RestResponse inspect(RestMethod method, std::string_view route, const std::vector<Parameter> &parameters,
                          const Query &query = {}, const RequestOptions &options = {}) const;
+    /** Reads selected running fields from one REST collection within a row budget. */
+    RestInventory inventory(const InventoryRequest &request, const RequestOptions &options = {}) const;
     /**
      * Reads the timing counters of an iRule through iControl REST. If the device changes during the
      * read, it throws integrity_error. See @ref cpp_sample_timing_example.
@@ -2436,12 +2806,13 @@ private:
 };
 
 /**
- * The drivers of an adaptor: for each authority, one driver or more in order. A read uses the next
- * driver only when the one before it did not send. A write goes through the first driver that
- * carries the whole change. When no driver carries it, it runs as ordered groups, which need
- * Transaction::accept_ordered(). When two drivers give a field differently, the first driver wins,
- * and View::differences() lists the difference. A live list may contain REST and tmsh drivers and
- * tmctl for statistics. An adaptor takes a copy, so you can use the drivers again.
+ * The drivers of an adaptor. Give each named authority one driver.
+ * Use Driver::ordered() to combine REST, tmsh and statistics for one
+ * authority. Optional caching belongs to the driver, including when it
+ * wraps the full composition.
+ *
+ * The adaptor takes copies. Repeated add() calls for one authority use
+ * the same ordered rule as Driver::ordered().
  */
 class Drivers {
 public:
@@ -2567,7 +2938,34 @@ struct Raw {
 }
 
 /**
- * An open adaptor. A Device, a Transaction or a Run that it gave stays usable after it is destroyed.
+ * Opens one entry point for the drivers of each authority and the journal of their changes.
+ *
+ * Add one or more drivers to @ref bigip::Drivers for each named authority. Open the adaptor,
+ * then call @ref bigip::Adaptor::device "device()" to select the authority for reads and changes.
+ * The lookup does no I/O. It throws @ref bigip::error with code `bigip.adaptor.authority` if
+ * the authority is unknown. Use @ref bigip::Device::load "Device::load()" to read objects.
+ *
+ * The adaptor owns its native handle. You can move it. A @ref bigip::Device,
+ * @ref bigip::Transaction or @ref bigip::Run stays usable after the adaptor is destroyed.
+ * Opening the adaptor waits synchronously. An optional @ref bigip::Call can limit the wait.
+ * The default journal is in memory. Use @ref bigip::Providers::journal with the same authority
+ * setup when another process must reopen a run.
+ *
+ * @anchor cpp_adaptor_flow
+ * <a href="../docs/design/api/adaptor.html#adaptor-flow-diagram">
+ * <img src="../docs/guides/projection-flow.svg" alt="The adaptor reads through a driver and projects the result into a typed view">
+ * </a>
+ *
+ * <a href="../python-api/glossary.html#term-Authority">Authority</a> ·
+ * <a href="../python-api/glossary.html#term-Journal">Journal</a> ·
+ * <a href="../docs/design/api/adaptor.html">Adaptor design</a>
+ *
+ * @anchor cpp_adaptor_fixture_open
+ * The fixture registers a REST driver for `east-a` and selects that device. The device lookup
+ * sends no request. The <a href="../bindings/cpp/docs/check-a-change.html#run-the-checked-change">
+ * complete C++ example</a> then loads and checks a pool change.
+ *
+ * @snippet adaptor/checked_change.cpp open-adaptor
  */
 class Adaptor {
 public:
@@ -2588,7 +2986,10 @@ public:
         });
         return Device(device);
     }
-    /** Finds a run by its ID, from this or another process. */
+    /**
+     * Opens a run by its ID. To reopen it in another process, use the same
+     * durable journal and configured authorities.
+     */
     Run run(std::string_view id, const Call &call = Call::none()) const {
         const auto text = detail::c_text(id);
         bigip_run *run = nullptr;
@@ -2611,6 +3012,7 @@ public:
     }
 
 private:
+    friend class Estate;
     static Adaptor open(const Drivers &drivers, const bigip_providers *providers, const Call &call) {
         bigip_adaptor *adaptor = nullptr;
         detail::check_abi();
@@ -2622,6 +3024,15 @@ private:
     explicit Adaptor(bigip_adaptor *adaptor) noexcept : adaptor_(adaptor) {}
     detail::Owned<bigip_adaptor, bigip_adaptor_free> adaptor_;
 };
+
+/** The handles owned by the adaptor layer. The root names denote the same types. */
+namespace adaptor {
+using Adaptor = ::bigip::Adaptor;
+using Device = ::bigip::Device;
+using Transaction = ::bigip::Transaction;
+using View = ::bigip::View;
+using Run = ::bigip::Run;
+}
 
 }
 #endif

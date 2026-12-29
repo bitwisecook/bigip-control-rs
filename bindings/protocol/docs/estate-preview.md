@@ -29,5 +29,5 @@ From the repository root, put the [estate input fixture](../../../fixtures/estat
 
 ```sh
 jq '{version:1, operation:"estate_preview", input:.}'   fixtures/estate/checkout-estate.json |
-  bigip-control-bridge binding | jq '.result[] | {id, action, reason}'
+  cargo run --quiet --locked -p bigip-control-protocol --example requests -- /dev/stdin | jq '.result[] | {id, action, reason}'
 ```

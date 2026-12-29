@@ -801,6 +801,10 @@ fn a_link_of_a_page_wins_over_the_one_kind_of_the_rest_reference() {
     ] {
         assert_eq!(targets(kind, field), vlans, "{kind}");
     }
+    assert_eq!(
+        targets("net/vlan-group", "members"),
+        ["net/tunnels/tunnel", "net/vlan"]
+    );
     assert_eq!(targets("ltm/profile/html", "rules"), ["ltm/html-rule/*"]);
     let radius = targets("ltm/auth/radius", "servers");
     assert_eq!(radius, ["ltm/auth/radius-server"]);

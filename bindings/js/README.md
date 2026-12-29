@@ -68,6 +68,13 @@ the [Wasm guide](../wasm/README.md). A tool that speaks the
 [binding protocol](../README.md#requests-and-responses) imports
 [`bigip-control/protocol`](docs/javascript/protocol.md).
 
+## Getting Started
+
+[Run the offline exercises](docs/getting-started.md) to read a saved listener and
+its TLS association, check and restore a pool member, and rehearse checkout
+publication and rollback. See the same guide for the
+[remaining connected HTTPS and HA/GTM evidence](docs/getting-started.md#evidence-for-the-connected-workflows).
+
 ## Typed classes for each kind
 
 Each module of the catalogue, such as `ltm`, `net` or `sys`, has a subpath:
@@ -325,7 +332,7 @@ try {
   await tx.load();
   console.log(tx.preview().changes);
 
-  // Send the change, and wait for a maximum of 30 seconds. After an abort, tx.run finds the result.
+  // Wait up to 30 seconds. The run can continue if admission happened before the abort.
   const outcome = await tx.commit({ signal: AbortSignal.timeout(30_000) });
   console.log(outcome.state, tx.run?.id);
 } finally {
@@ -339,10 +346,11 @@ try {
   key of a part, for `tx.add` and `tx.delete`. `key.parent` is the key of its object.
 - Each call that does I/O gives a Promise, and takes `{ signal }`. An abort
   stops the wait, and the Promise rejects with `signal.reason`. An abort
-  before the admission also ends the request: nothing is sent, and there is
-  no run. A run that the device admitted continues. `tx.run` gives it, and
-  `run.outcome()` waits for its outcome. `adaptor.run(id)` finds it from
-  another process. After a crash, see [Continue after a crash](#continue-after-a-crash).
+  before admission ends the request with no recorded run or native write.
+  Qualification might already have read the device. After admission,
+  `tx.run` gives the run and `run.outcome()` waits for its outcome. See
+  [the cancellation fixture](docs/javascript/checked-execution.md#stop-a-wait-at-the-admission-boundary)
+  and [Continue after a crash](#continue-after-a-crash).
 - A call refuses an option that it does not have, with an `InvalidError` and
   the code `bigip.call.option`. Thus a misspelt `requestID` is an error, and
   the library does not make a random ID.
@@ -739,6 +747,52 @@ An error has the same classes as an [error of the front door](#errors). If your
 exchange failed, its error is the `cause`. The sync entry has the same operations with
 `{ ...settings, timeout }`.
 
+### Compose drivers and choose read freshness
+
+Give the adaptor one driver tree per authority. Use
+`ListDriver([rest, tmsh], "ordered")` when the same appliance has both
+carriers. After a successful read, another driver can supply missing fields.
+A read failure permits fallback only when the request did not send.
+Existing arrays use the same order.
+
+Use `CachedDriver` for queries that can accept older configuration
+observations. `loadKept()` applies the shorter of the driver and call age
+limits in milliseconds. Use `load()` for a fresh observation. Qualification,
+readback and recovery use fresh evidence.
+
+This example reads a pool from an in-memory fixture. Run it in a Node
+project with the matching native package. It reports `present` twice
+and makes no writes.
+
+```js
+import { Adaptor, Connection, FixtureDevice, RestDriver } from "bigip-control";
+import { CachedDriver, ListDriver } from "bigip-control/driver";
+
+const path = "/P/web";
+const fixture = FixtureDevice.withPool(path, [["/P/node:80", 2]]);
+const rest = new RestDriver(Connection.fixture(fixture));
+const tree = new CachedDriver(new ListDriver([rest], "ordered"), {
+  maxAgeMilliseconds: 60_000,
+});
+
+const adaptor = await Adaptor.open({ east: tree });
+try {
+  const device = adaptor.device("east");
+  const key = device.key("ltm/pool", path);
+  const fresh = await device.load({ keys: [key] });
+  const kept = await device.loadKept({ keys: [key], maxAgeMilliseconds: 10_000 });
+  console.log(fresh.get(key)?.presence, kept.get(key)?.presence);
+} finally {
+  await adaptor.close();
+}
+```
+
+With `bigip-control/sync`, import the same composition classes from the
+sync entry. Open, load and close without `await`.
+
+[Driver routing](../../docs/design/layers.md#connections-and-drivers) ·
+[Observation glossary](../../python-api/glossary.html#term-Observation)
+
 ## Modules by layer
 
 `bigip-control` exports all of the binding. Each layer also has a module in a
@@ -758,19 +812,53 @@ The [layers guide](../../docs/design/layers.md) tells what each layer does.
 
 ## Rehearse an estate
 
-Run the checkout rehearsal. The fixture contains isolated LTM and DNS authorities. It
-shows deployment and compensation.
+Use the [checkout fixture](../../fixtures/estate/checkout-rehearsal.json)
+to inspect one deployment across separate LTM and DNS authorities. The
+[checkout timeline](../../docs/design/checkout-workload.md#checkout-timeline)
+shows where the monitor, pool, listener and DNS keys enter the plan.
+
+The [complete program](examples/estate/estate.mjs) builds an
+[EstateFixture](../../typescript-api/classes/EstateFixture.html) with the
+saved observations and a refusal of the Wide IP change. After you make
+the fixture, check readiness before you run it:
+
+[Check the fixture](../../typescript-api/classes/EstateFixture.html#check) and read the
+[deployment outcome](../../typescript-api/interfaces/DeploymentOutcome.html).
+
+<a id="check-and-run-the-checkout-fixture"></a>
+
+<!-- example-links: dynamic-javascript-estate -->
+
+```javascript
+const report = estate.check();
+if (!report.ready) throw new Error(report.blockers.map(item => item.reason).join("\n"));
+const outcome = estate.rehearse();
+console.log(outcome.mode, outcome.pending.length);
+```
+
+[Check the plan](../../typescript-api/classes/EstateFixture.html#check)
+· [Rehearse](../../typescript-api/classes/EstateFixture.html#rehearse)
+· [DeploymentOutcome](../../typescript-api/interfaces/DeploymentOutcome.html)
+
+From the source tree or unpacked manual, run:
 
 ```sh
 node bindings/js/examples/estate/estate.mjs fixtures/estate/checkout-rehearsal.json rollback
 ```
 
-To deploy the fixture without a publication failure, pass `deploy`. An
-`EstateFixture` opens no connection. An `Estate` has a connected driver for each
-authority, and only reads: `await estate.preview()` compares the manifest with the
-devices.
+Expect `rolled_back`, one refused DNS publish and five successful
+restorations in reverse order. The excerpt also reports the pending count. Expect zero. Pass `deploy` to see six successful writes and `complete`.
+
+Fixture methods are synchronous and use in-memory devices. Connected
+[Estate.preview](../../typescript-api/classes/Estate.html#preview) returns
+a promise and reads each configured authority. Use the
+[estate contract](../../docs/design/layers.md#estate-transactions) for
+connected journals and the DNS publication gate. This fixture has no
+HA peer and sends no ConfigSync.
 
 <!-- example: source bindings/js/examples/estate/estate.mjs -->
+
+<a id="checkout-fixture-diagram"></a>
 
 ![The JavaScript estate checks, applies and compensates the LTM and DNS authorities.](examples/javascript-estate.svg)
 

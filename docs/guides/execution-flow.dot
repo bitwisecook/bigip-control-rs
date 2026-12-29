@@ -1,0 +1,17 @@
+digraph execution_flow {
+  graph [rankdir=LR, bgcolor="transparent", pad=0.15, ranksep=0.45];
+  node [shape=box, style="rounded,filled", fontname="sans-serif", fontsize=11, color="#37546b", fillcolor="#edf5fb", fontcolor="#16334a", margin="0.13,0.10"];
+  edge [fontname="sans-serif", fontsize=9, color="#37546b", fontcolor="#16334a"];
+
+  host [label="Host submits\nrequest ID"];
+  journal [label="Admit and\nrecord run"];
+  worker [label="Worker sends\none scoped attempt"];
+  result [label="Verify or\nrecord uncertainty"];
+  recovery [label="Reopen run"];
+
+  host -> journal [label="submit"];
+  journal -> worker [label="authorise"];
+  worker -> result [label="read back"];
+  result -> recovery [label="if uncertain"];
+  recovery -> journal [label="read record"];
+}

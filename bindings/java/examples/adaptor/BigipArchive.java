@@ -25,8 +25,10 @@ public class BigipArchive {
     static void print(Device device, String folder) {
         // Load the virtual servers. Follow the links to the pools, the monitors and the iRules.
         // The steps after this one use the view, and do not read the archive.
-        var view = device.load(LoadOptions.of(Virtual.class).follow("default-pool.monitor", "rules"));
-        var server = view.get(Virtual.class, folder + "/checkout");
+        // @start region="loadSavedListener"
+        var view = device.load(LoadOptions.of(Virtual.class).follow("default-pool.monitor", "rules")); // @link substring="load" target="Device#load(LoadOptions)"
+        var server = view.get(Virtual.class, folder + "/checkout"); // @link substring="get" target="View#get(Class,String)"
+        // @end
         System.out.println(server.destination().orElseThrow());
 
         // Follow the link to the default pool. The value is empty for a virtual server without a pool.

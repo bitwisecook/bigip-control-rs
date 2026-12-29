@@ -6,8 +6,8 @@ from html import escape
 from pathlib import Path
 import tomllib
 
-from manual_examples import example_block, highlighted_code
-from render_rest_usage import native_example_setup, reference_slug
+from manual_examples import example_block, highlighted_code, python_example
+from render_rest_usage import PYTHON_MANUAL_SETUP, native_example_setup, reference_slug
 
 FORMATS = {
     "scf": ("SCF", "A single configuration file that contains text."),
@@ -39,6 +39,27 @@ FIELDS = {
         "pools": "Full paths of the DNS pools of the wide IP.",
         "record_type": "DNS record type of the wide IP.",
     }),
+}
+
+PYTHON_FIELDS = {
+    "virtual": ("ltm.Virtual", "checkout", {
+        "destination": "item.destination",
+        "pool": "item.links.default_pool.name",
+        "rule_paths": "item.rules.names",
+    }),
+    "pool": ("ltm.Pool", "backend", {
+        "members": "list(item.members)",
+        "member_endpoints": "[(name, member.address) for name, member in item.members.items()]",
+        "monitor_policy": "item.monitor.mode if item.monitor else 'default'",
+    }),
+    "monitor": ("ltm.MonitorTcp", "check", {
+        "type": "item.ref.kind",
+        "interval": "item.interval",
+        "timeout": "item.timeout",
+    }),
+    "rule": ("ltm.Rule", "policy", {"source": "item.definition"}),
+    "dns_pool": ("gtm.PoolA", "dns", {"members": "item.members", "record_type": "item.ref.kind"}),
+    "wide_ip": ("gtm.WideipA", "checkout.example.test", {"pools": "item.pools", "record_type": "item.ref.kind"}),
 }
 
 FIXTURE = "fixtures/archive-objects.scf"
@@ -78,7 +99,7 @@ def language_slug(language):
     return "wasm" if language == BROWSER else reference_slug(language)
 
 
-def archive_example(root, language, format_name):
+def archive_example(root, language, format_name, field=None):
     if language == BROWSER:
         directory = root / "bindings/wasm/examples/adaptor"
         program = (directory / "archive.mjs").read_text(encoding="utf-8")
@@ -103,6 +124,32 @@ def archive_example(root, language, format_name):
     elif language == "Rust":
         setup = "make setup\n"
     command = f"{setup}{runner} {format_name} {path}"
+    if language == "Python":
+        if field is None:
+            snippet = (
+                "from bigip_control import Adaptor, ArchiveDriver, Connection\n\n"
+                f"driver = ArchiveDriver(Connection.file({path!r}), format={format_name!r})\n"
+                "device = Adaptor.open({'archive': driver}).device('archive')\n"
+            )
+            comment = "The excerpt opens the snapshot as a read-only device."
+        else:
+            kind, name = field
+            model, example_name, fields = PYTHON_FIELDS[kind]
+            snippet = (
+                f"from bigip_control.model import {model.split('.')[0]}\n\n"
+                f"path = '/Tenant/App/{example_name}'\n"
+                f"item = device.load({model}, path).get({model}, path)\n"
+                "if item is not None:\n"
+                f"    print({fields[name]})\n"
+            )
+            comment = "The excerpt uses a device opened on the snapshot."
+        return (
+            f"<h2>Read a saved snapshot</h2><p>{PYTHON_MANUAL_SETUP} {comment}</p>"
+            f"<pre><code>{escape(command)}</code></pre>"
+            "<p>The full program prints the checkout listener, its pool and monitor data, iRules, and DNS links. "
+            "For a different snapshot, supply its folder and adjust the example object names.</p>"
+            + python_example("adaptor/archive.py", snippet)
+        )
     return (
         "<h2>Read a saved snapshot</h2><p>Start at the repository root. The script uses the objects "
         "in <code>/Tenant/App</code> of the sample SCF. For a different snapshot, change the folder and the "
@@ -131,12 +178,18 @@ def archive_inventory(root):
 
 def render(root: Path, language, page):
     projections = archive_inventory(root)
+    if language == "Python" and {kind: set(fields) for kind, fields in projections.items()} != {
+        kind: set(expressions) for kind, (_, _, expressions) in PYTHON_FIELDS.items()
+    }:
+        raise ValueError("Update Python archive examples to match the projected fields")
     parent = "../catalogue.html" if language != BROWSER else "../../../bindings/wasm/README.html"
     page("archive/index.html", "Read-only archive drivers",
          '<p>These drivers read a saved snapshot. They do not connect to a device.</p><ul>' +
          "".join(f'<li><a href="{name}/index.html">{title}</a></li>' for name, (title, _) in FORMATS.items()) +
          "</ul>", parent)
     for name, (format_title, introduction) in FORMATS.items():
+        if language == "Python" and name == "ucs":
+            introduction = "An archive containing configuration files. Open it with ArchiveDriver using the UCS format."
         example = archive_example(root, language, name)
         api = API[language]
         fields = ""
@@ -148,8 +201,9 @@ def render(root: Path, language, page):
                 route = f"{kind}/{field}.html"
                 fields += f'<li><a href="{route}">{field}</a></li>'
                 caveat = "If the snapshot does not prove a field, its value is unknown. A known empty collection contains zero items."
+                scenario = archive_example(root, language, name, (kind, field)) if language == "Python" else example
                 page(f"archive/{name}/{route}", title,
-                     f"<p>{descriptions[field]}</p><p>{caveat}</p>{example}", "../index.html", api)
+                     f"<p>{descriptions[field]}</p><p>{caveat}</p>{scenario}", "../index.html", api)
             fields += "</ul>"
         page(f"archive/{name}/index.html", f"{format_title} configuration",
              f"<p>{introduction}</p>{fields}{example}", "../index.html", api)

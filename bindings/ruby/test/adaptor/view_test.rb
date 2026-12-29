@@ -6,8 +6,16 @@
 require_relative "adaptor_case"
 
 class ViewTest < AdaptorCase
+  def test_layered_handle_names_are_the_existing_classes
+    names = %i[Device Key View Observation Transaction Preview Prepared Run RunStatus Outcome]
+    names.each do |name|
+      assert_same BigIP.const_get(name, false), BigIP::Adaptor.const_get(name, false), name
+    end
+  end
+
   def test_a_load_gives_a_typed_view
     device = device_of(BigIP::RestDriver.new(BigIP::Connection.fixture(fixture)))
+    assert_instance_of BigIP::Adaptor::Device, device
     assert_equal "east-a", device.authority
     pool = device.key("ltm/pool", POOL)
     assert_equal ["ltm/pool", POOL], [pool.kind, pool.name]
@@ -15,6 +23,7 @@ class ViewTest < AdaptorCase
     assert pool.frozen?
 
     view = device.load(pool)
+    assert_instance_of BigIP::Adaptor::View, view
     assert_equal 1, view.size
     assert_kind_of Enumerable, view
     observed = view.observation(pool)

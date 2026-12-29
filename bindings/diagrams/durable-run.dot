@@ -1,0 +1,20 @@
+digraph durable_run {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    identity [label="Saved run ID"];
+    lookup [label="Find the existing run"];
+    handle [label="Handle for the same run"];
+    journal [label="Run journal"];
+    status [label="Read recorded status"];
+    outcome [label="Continue until outcome or uncertainty"];
+    stop [label="Request a safe stop"];
+    identity -> lookup;
+    lookup -> handle;
+    handle -> status;
+    handle -> outcome;
+    handle -> stop;
+    status -> journal [label="Read only"];
+    outcome -> journal [label="Read or record evidence"];
+    stop -> journal [label="Read or record state"];
+}

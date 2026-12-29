@@ -1,0 +1,13 @@
+digraph python_estate_driver_preview {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.32];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    archive [label="ArchiveDriver\nReads a local snapshot"];
+    driver [label="Driver mapping\nSelects sources by authority"];
+    preview [label="preview_with_drivers\nReads and plans the manifest"];
+    raw [label="ConnectedPreview\nContains steps and diagnostics"];
+    helper [label="Estate.preview\nConverts the returned plan"];
+    result [label="EstatePreview\nPreserves order and diagnostics"];
+    diagnostic [label="ReadDiagnostic\nIdentifies unavailable evidence"];
+    archive -> driver -> preview -> raw;
+    raw -> helper -> result -> diagnostic;
+}

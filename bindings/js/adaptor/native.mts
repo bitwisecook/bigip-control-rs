@@ -18,7 +18,7 @@ import type { FixtureHandle, HostFunction, Native, SlotHandle } from "./host.mjs
 import { checkRuntime } from "./runtime.mjs";
 
 // The version of the ABI in bindings/c/bigip/call.h.
-const ABI_VERSION = 1;
+const ABI_VERSION = 2;
 
 let loaded: Native | null = null;
 

@@ -9,6 +9,8 @@ c = "C11 on POSIX"
 cpp = "C++17 on POSIX"
 ruby = "Ruby 2.7+"
 java = "Java 21+"
+swift = "Swift 6 on macOS 15+ (native C ABI)"
+kotlin = "Kotlin/JVM on Java 21+ (JNI and coroutines)"
 javascript = "Node.js 22, 24 and 26"
 typescript = "TypeScript ES2022 on Node.js 22, 24 and 26"
 wasm = "wasm-bindgen browser module"
@@ -26,6 +28,11 @@ ruby = ["ruby-2.7", "ruby-3.4", "ruby-4.0"]
 java = ["java-21", "java-27"]
 javascript = ["javascript-node22", "javascript-node26"]
 typescript = ["typescript-node22", "typescript-node26"]
+
+# First-class targets whose installed HTTPS fixture has yet to join the gate.
+[rest_https_pending]
+swift = "Add the native Swift HTTPS catalogue fixture and report."
+kotlin = "Add the native Kotlin HTTPS catalogue fixture and report."
 
 # Fields that the archive adaptor can establish if the snapshot contains the object
 # and the field. Each format has its own inventory entry.
@@ -2481,7 +2488,7 @@ test = "bindings/python/tests/driver/test_declared.py"
 language = "python"
 group = "declared_list"
 symbol = "declared.Applications"
-manual = "python-api/api/bigip_control.driver.declared.Applications.html#bigip_control.driver.declared.Applications"
+manual = "python-api/api/bigip_control.driver.declared.Applications-class.html#bigip_control.driver.declared.Applications"
 example = "bindings/python/examples/driver/declared.py"
 test = "bindings/python/tests/driver/test_declared.py"
 
@@ -2505,7 +2512,7 @@ test = "bindings/python/tests/driver/test_declared.py"
 language = "python"
 group = "declared_check"
 symbol = "declared.Check"
-manual = "python-api/api/bigip_control.driver.declared.Check.html#bigip_control.driver.declared.Check"
+manual = "python-api/api/bigip_control.driver.declared.Check-class.html#bigip_control.driver.declared.Check"
 example = "bindings/python/examples/driver/declared.py"
 test = "bindings/python/tests/driver/test_declared.py"
 
@@ -5469,6 +5476,14 @@ test = "bindings/cpp/tests/driver/tmsh_test.cpp"
 [[unavailable]]
 language = "wasm"
 family = "Binding protocol"
+items = ["operation:rest_inventory"]
+reason = "Live projected inventory needs a native REST carrier. Browser archive loads remain available."
+manual = "wasm-api/index.html#driver-availability"
+test = "bindings/js/test/browser.test.mjs"
+
+[[unavailable]]
+language = "wasm"
+family = "Binding protocol"
 items = ["operation:tmsh_read", "operation:tmsh_change"]
 reason = "The browser package has no connection to a device."
 manual = "wasm-api/index.html#driver-availability"
@@ -5497,3 +5512,350 @@ symbol = "as3.parse"
 manual = "bindings/js/typescript.html#types-of-a-document"
 example = "bindings/js/examples/document/as3.mts"
 test = "bindings/js/test/document/document.types.mts"
+
+# Phase 0 review of existing API source. A test or manual path is a source
+# pointer. Installed, connected and publication results need exact evidence.
+[parity_baseline]
+revision = "0829783d89e5d382c4e8285b3642aef0d55fc0f1fe817a20db58754482b1df85"
+
+[parity_owners]
+swift = "Swift binding maintainers"
+kotlin = "Kotlin binding maintainers"
+
+[[parity_contract]]
+id = "transport.https"
+layer = "Transport"
+rust = "rust:transport::Connection::https"
+scope = "Construct an iControl REST HTTPS connection with the account and trust settings."
+owner = "SDK transport integration"
+
+[parity_contract.bindings.swift]
+symbol = "Connection.https"
+source = "bindings/swift/Sources/BigipTransport/Connection.swift"
+
+[parity_contract.bindings.kotlin]
+symbol = "Connection.https"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/transport/Connection.kt"
+
+[[parity_contract]]
+id = "transport.tmsh-over-bash"
+layer = "Transport"
+rust = "rust:transport::Connection::tmsh_over_bash"
+rust_feature = "ssh"
+scope = "Select the explicit authenticated Bash route for native tmsh."
+owner = "SDK transport integration"
+
+[parity_contract.bindings.swift]
+symbol = "Connection.tmshOverBash"
+source = "bindings/swift/Sources/BigipTransport/Connection.swift"
+
+[parity_contract.bindings.java]
+symbol = "Connection.tmshOverBash"
+source = "bindings/java/src/io/github/bitwisecook/bigip/transport/Connection.java"
+
+[parity_contract.bindings.kotlin]
+symbol = "Connection.tmshOverBash"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/transport/Connection.kt"
+
+[[parity_contract]]
+id = "driver.ordered"
+layer = "Driver"
+rust = "rust:blocking::ListDriver::new"
+scope = "Retain an ordered set of drivers for one authority."
+owner = "SDK driver integration"
+
+[parity_contract.bindings.swift]
+symbol = "ListDriver.init"
+source = "bindings/swift/Sources/BigipDriver/Driver.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/AdaptorTests.swift"
+
+[parity_contract.bindings.kotlin]
+symbol = "Driver.ordered"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/driver/Drivers.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+
+[[parity_contract]]
+id = "adaptor.load"
+layer = "Adaptor"
+rust = "rust:blocking::Device::load"
+scope = "Load selected observations into a fresh view."
+owner = "SDK adaptor integration"
+
+[parity_contract.bindings.swift]
+symbol = "Device.load"
+source = "bindings/swift/Sources/BigipAdaptor/Device.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/AdaptorTests.swift"
+manual = "bindings/swift/docs/core-workflow.html#read-a-pool-member"
+
+[parity_contract.bindings.kotlin]
+symbol = "Device.load"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+manual = "bindings/kotlin/docs/core-workflow.html#read-a-pool-member"
+
+[[parity_contract]]
+id = "adaptor.load-kept"
+layer = "Adaptor"
+rust = "rust:blocking::Device::load_kept"
+scope = "Read with an explicit maximum age for kept configuration."
+owner = "SDK adaptor integration"
+
+[parity_contract.bindings.swift]
+symbol = "Device.loadKept"
+source = "bindings/swift/Sources/BigipAdaptor/Device.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/AdaptorTests.swift"
+
+[parity_contract.bindings.kotlin]
+symbol = "Device.loadKept"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+
+[[parity_contract]]
+id = "model.certificate-pair"
+layer = "Model"
+rust = "rust:tls::is_pair"
+scope = "Compare the public keys of a certificate and key in a saved view."
+owner = "SDK model integration"
+
+[parity_contract.bindings.swift]
+symbol = "Sys.FileSslCert.matches"
+source = "bindings/swift/Sources/BigipModel/Sys.swift"
+fixture = "bindings/swift/Examples/Consumer/Sources/CertificatePath/main.swift"
+manual = "bindings/swift/docs/getting-started.html#follow-the-listeners-tls-configuration"
+
+[parity_contract.bindings.kotlin]
+symbol = "FileSslCert.matches (Java model used by Kotlin)"
+source = "bindings/java/src/io/github/bitwisecook/bigip/model/sys/FileSslCert.java"
+fixture = "bindings/kotlin/examples/adaptor/BigipCertificatePath.kt"
+manual = "bindings/kotlin/docs/getting-started.html#follow-the-listeners-tls-configuration"
+
+[[parity_contract]]
+id = "execution.preview"
+layer = "Execution"
+rust = "rust:blocking::Transaction::preview"
+scope = "Read the proposal and blockers for a loaded single-device draft."
+owner = "SDK execution integration"
+
+[parity_contract.bindings.swift]
+symbol = "Transaction.preview"
+source = "bindings/swift/Sources/BigipAdaptor/Transaction.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/AdaptorTests.swift"
+manual = "bindings/swift/docs/core-workflow.html#load-and-review-a-change"
+
+[parity_contract.bindings.kotlin]
+symbol = "Transaction.preview"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Transaction.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+manual = "bindings/kotlin/docs/core-workflow.html#load-and-review-a-change"
+
+[[parity_contract]]
+id = "execution.recover-run"
+layer = "Execution"
+rust = "rust:blocking::Run::outcome"
+scope = "Wait for or recover the original admitted single-device run."
+owner = "SDK execution integration"
+
+[parity_contract.bindings.swift]
+symbol = "Run.outcome"
+source = "bindings/swift/Sources/BigipAdaptor/Run.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/AdaptorTests.swift"
+
+[parity_contract.bindings.kotlin]
+symbol = "Run.outcome"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Run.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+
+[[parity_contract]]
+id = "application.release"
+layer = "Application"
+rust = "rust:application::Release::plan"
+scope = "Plan release stages and traffic allocation from an application release document."
+owner = "SDK application integration"
+
+[parity_contract.bindings.swift]
+symbol = "ReleasePlan.init(document:)"
+source = "bindings/swift/Sources/BigipApplication/ReleasePlan.swift"
+fixture = "bindings/swift/Tests/BigipEstateTests/EstateTests.swift"
+manual = "swift-api/documentation/bigipapplication/releaseplan/index.html"
+
+[parity_contract.bindings.kotlin]
+symbol = "Application.plan"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/application/Application.kt"
+fixture = "bindings/kotlin/examples/application/BigipRollout.kt"
+manual = "bindings/kotlin/docs/application-and-estate.html#plan-a-release"
+
+[[parity_contract]]
+id = "estate.connected-preview"
+layer = "Estate"
+rust = "rust:estate::Plan::preview_readers"
+scope = "Read estate authorities through drivers and return the planned changes and read diagnostics."
+owner = "SDK estate integration"
+
+[parity_contract.bindings.swift]
+symbol = "Estate.preview(drivers:providers:)"
+source = "bindings/swift/Sources/BigipEstate/Estate.swift"
+fixture = "bindings/swift/Tests/BigipEstateTests/EstateTests.swift"
+manual = "swift-api/documentation/bigipestate/estate/index.html"
+
+[parity_contract.bindings.kotlin]
+symbol = "Estate.preview"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Estate.kt"
+fixture = "bindings/kotlin/examples/estate/BigipEstateReaders.kt"
+manual = "bindings/kotlin/docs/application-and-estate.html#preview-an-estate"
+
+[parity_contract.bindings.ruby]
+symbol = "BigIP::Estate.preview"
+source = "bindings/ruby/lib/bigip/estate/deployment.rb"
+fixture = "bindings/ruby/test/estate/connected_preview_test.rb"
+manual = "bindings/ruby/docs/getting-started.html#preview-an-estate-from-authority-readers"
+
+[[parity_contract]]
+id = "estate.durable-stage"
+layer = "Orchestrator"
+rust = "rust:blocking::EstateTransaction::prepare"
+scope = "Prepare a stage, record its decision or stop it, and recover the same stage from the journal."
+owner = "SDK estate integration"
+
+[parity_contract.bindings.cpp]
+symbol = "EstateTransaction::prepare"
+source = "bindings/cpp/bigip/estate.hpp"
+fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
+manual = "bindings/cpp/docs/index.html#coordinate-an-estate-stage"
+
+[parity_contract.bindings.go]
+symbol = "EstateStage.Prepare"
+source = "bindings/go/adaptor/native/estate_stage.go"
+fixture = "bindings/go/adaptor/native/workload_stage_test.go"
+manual = "bindings/go/docs/estate-deployment.html#bind-dns-serving-paths-to-an-estate"
+
+[parity_contract.bindings.swift]
+symbol = "EstateStage.prepare()"
+source = "bindings/swift/Sources/BigipEstate/CheckedEstate.swift"
+fixture = "bindings/swift/Tests/BigipEstateTests/CheckedEstateTests.swift"
+manual = "swift-api/documentation/bigipestate/checkedestate/index.html"
+
+[parity_contract.bindings.java]
+symbol = "CheckedEstate.Stage.prepare"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/CheckedEstate.java"
+fixture = "bindings/java/test/adaptor/EstateStageTest.java"
+manual = "bindings/java/docs/estate-stages.html#preview-and-prepare"
+
+[parity_contract.bindings.kotlin]
+symbol = "CheckedEstate.Stage.prepare"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/CheckedEstate.kt"
+fixture = "bindings/kotlin/test/adaptor/EstateStageTest.kt"
+manual = "bindings/kotlin/docs/estate-stages.html#preview-and-prepare"
+
+[[parity_contract]]
+id = "onboarding.preview"
+layer = "Onboarding"
+rust = "rust:blocking::Device::onboarding_preview"
+scope = "Preview a checked Declarative Onboarding request on a named device."
+owner = "SDK onboarding integration"
+
+[parity_contract.bindings.swift]
+symbol = "Device.onboardingPreview(_:)"
+source = "bindings/swift/Sources/BigipAdaptor/DeviceWorkloads.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/AdaptorTests.swift"
+manual = "swift-api/documentation/bigipadaptor/onboarding/index.html"
+
+[parity_contract.bindings.cpp]
+symbol = "Device::onboarding_preview"
+source = "bindings/cpp/bigip/control.hpp"
+fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
+manual = "bindings/cpp/docs/index.html#review-declarative-onboarding"
+
+[parity_contract.bindings.java]
+symbol = "Device.onboardingPreview"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/Device.java"
+fixture = "bindings/java/test/adaptor/OnboardingTest.java"
+manual = "bindings/java/docs/onboarding.html#read-the-device-and-review-the-scope"
+
+[parity_contract.bindings.kotlin]
+symbol = "Device.onboardingPreview"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.kt"
+fixture = "bindings/kotlin/test/adaptor/OnboardingTest.kt"
+manual = "bindings/kotlin/docs/onboarding.html#read-the-device-and-review-the-scope"
+
+[[parity_contract]]
+id = "engine.as3-workload"
+layer = "Workload engine"
+rust = "rust:blocking::Device::as3_workload"
+rust_feature = "document-types"
+scope = "Compile a named AS3 tenant into a checked workload transaction."
+owner = "SDK engine integration"
+
+[parity_contract.open]
+swift = "Expose preparation of an AS3 tenant workload transaction."
+kotlin = "Expose preparation of an AS3 tenant workload transaction."
+
+
+[[parity_contract]]
+id = "adaptor.projected-inventory"
+layer = "Adaptor"
+rust = "rust:managed::ManagedReads::inventory"
+scope = "Read one partition and kind from a pinned native REST source, with selected fields, bounded pagination and per-object generation."
+owner = "SDK observation integration"
+
+[parity_contract.open]
+wasm = "Native host required for the live REST carrier. Browser archive observation is covered separately."
+
+[parity_contract.bindings.rust]
+symbol = "ManagedReads::inventory"
+source = "crates/adaptor/src/codec/rest/managed_inventory.rs"
+fixture = "bindings/protocol/src/adaptor/operations.rs"
+
+[parity_contract.bindings.c]
+symbol = "bigip_driver_inventory_rest"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/transport/driver_test.c"
+
+[parity_contract.bindings.cpp]
+symbol = "Driver::inventory"
+source = "bindings/cpp/bigip/driver.hpp"
+fixture = "bindings/cpp/tests/transport/driver_test.cpp"
+
+[parity_contract.bindings.go]
+symbol = "RestDriver.Inventory"
+source = "bindings/go/adaptor/native/inventory.go"
+fixture = "bindings/go/adaptor/native/raw_test.go"
+
+[parity_contract.bindings.swift]
+symbol = "RestDriver.inventory(_:providers:)"
+source = "bindings/swift/Sources/BigipAdaptor/RestInventory.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/RestInventoryTests.swift"
+
+[parity_contract.bindings.java]
+symbol = "RestDriver.inventory"
+source = "bindings/java/src/io/github/bitwisecook/bigip/driver/RestDriver.java"
+fixture = "bindings/java/test/transport/DriverTest.java"
+
+[parity_contract.bindings.kotlin]
+symbol = "RestDriver.inventory"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/driver/Drivers.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+
+[parity_contract.bindings.python]
+symbol = "rest.inventory"
+source = "bindings/python/python/bigip_control/driver/rest.py"
+fixture = "bindings/python/tests/driver/test_rest.py"
+
+[parity_contract.bindings.javascript]
+symbol = "RestDriver.inventory"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/transport/driver.test.mjs"
+
+[parity_contract.bindings.typescript]
+symbol = "RestDriver.inventory"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/transport/driver.test.mjs"
+
+[parity_contract.bindings.ruby]
+symbol = "RestDriver#inventory"
+source = "bindings/ruby/lib/bigip/driver/drivers.rb"
+fixture = "bindings/ruby/test/transport/driver_test.rb"
+
+[parity_contract.bindings.tcl]
+symbol = "RestDriver inventory"
+source = "bindings/tcl/driver/rest.tcl"
+fixture = "bindings/tcl/tests/driver/test-raw.tcl"

@@ -1,5 +1,7 @@
 # BIG-IP C binding
 
+[Getting started](getting-started.md) · [Read a snapshot](read-a-snapshot.md) · [Check a change](check-a-change.md) · [Errors and recovery](errors-and-recovery.md) · [Shared architecture](../../../docs/design/workspace.md)
+
 [Read-only archive drivers](../../../reference/c/archive/index.html)
 
 [Browse tmsh commands and topics](../../../reference/c/tmsh/index.html).
@@ -8,19 +10,22 @@
 
 [Manual index](../../README.md) · [Source](../manual.dox)
 
-The C binding has two parts. The static library contains the typed API, which
-reads configuration and devices in your process. The POSIX transport, `bigip.c`,
-sends requests of the binding protocol to the bigip-control-bridge program.
-
-Build the transport from the parent binding folder:
+The typed C API and the offline JSON protocol run in your process.
+Use the C headers and link the native C SDK archive. From the source
+checkout, set `BIGIP_SDK` to the extracted SDK directory. On Linux, run
 
 ```sh
-cc -std=c11 -c c/bigip.c -o bigip.o
-doxygen c/Doxyfile
+cc -std=c11 -I"$BIGIP_SDK/include" bindings/c/examples/layers.c \
+  "$BIGIP_SDK/lib/libbigip-control.a" -lpthread -ldl -lm -o layers-c
 ```
 
-Link `bigip.o` into your C application. Put bigip-control-bridge on `PATH`, or
-give its path to `bigip_invoke`. Free the reply with `bigip_free`.
+See [build and install](../../../docs/build-bindings.md#install-from-a-bundle)
+for the native library and platform linker options. Free an owned JSON reply
+with [`bigip_free`](bigip_free.md).
+
+<a id="run-one-bridge-request"></a>
+
+## Run one offline request
 
 ```c
 #include "c/bigip.h"
@@ -28,12 +33,12 @@ give its path to `bigip_invoke`. Free the reply with `bigip_free`.
 #include <stdlib.h>
 
 int main(void) {
-    // Send one request to the bridge program. It does not connect to a device.
+    // Run an offline request through the native library.
     char *response = NULL;
     if (bigip_invoke(NULL,
             "{\"version\":1,\"operation\":\"monitor_policy\",\"input\":\"/Common/tcp\"}",
             &response) != BIGIP_OK) {
-        fputs("BIG-IP bridge invocation failed\n", stderr);
+        fputs("BIG-IP protocol invocation failed\n", stderr);
         return EXIT_FAILURE;
     }
     // Show the reply. It is JSON, with a result or with an error.
@@ -63,6 +68,51 @@ The headers and the library must come from the same release. Call
 newer, the call fails with the code `bigip.abi.version`. C++, Go and Swift do
 this check before the first connection. The other bindings do it when they load
 their native module.
+
+## Compose drivers for one authority
+
+[Driver rules and cache limits](../../../docs/design/api/adaptor.md#driver-composition-diagram)
+· [Driver declarations](../bigip/control.h)
+· [Complete fixture](../tests/adaptor/adaptor_test.c)
+
+<a id="c-driver-tree"></a>
+
+<!-- diagram: linked driver-composition -->
+
+![The adaptor receives one driver for an authority. An optional cache wraps the ordered children.](../../../docs/design/diagrams/driver-composition.svg)
+
+The adaptor owns devices. Give its authority map one driver for each device.
+The ordered driver selects the route. Add a cache if callers need to reuse a
+recent observation. The children must address the same device.
+
+<a id="c-compose-rest-and-tmsh"></a>
+
+The example uses a REST driver and a tmsh driver that you already created. The
+`check` helper reports and frees the error, then stops the example on failure.
+
+```c
+const bigip_driver *children[] = {rest, tmsh};
+bigip_driver *ordered = NULL;
+bigip_driver *cached = NULL;
+bigip_error *error = NULL;
+bigip_cache_options cache = {.max_age_ms = 1000, .max_bytes = 1024 * 1024};
+
+bigip_result result = bigip_driver_list(children, 2, BIGIP_LIST_ORDERED, &ordered, &error);
+check(result, error);
+result = bigip_driver_cached(ordered, &cache, &cached, &error);
+check(result, error);
+bigip_driver_free(ordered);
+result = bigip_drivers_add(drivers, "east-a", cached, &error);
+check(result, error);
+bigip_driver_free(cached);
+```
+
+Open the adaptor with that map and get its device. Use `bigip_device_load`
+for a fresh view. Use `bigip_device_load_kept` with an age in milliseconds if
+a recent observation is sufficient. The call checks both its age limit and
+the driver's age limit. Transaction baselines, readback and recovery use
+fresh evidence. Both load functions return before the caller can use the
+view.
 
 ## Open an adaptor and change a pool
 
@@ -188,10 +238,27 @@ The JSON gives `available`, `offline`, `absent` or `unknown`, next to the words
 of the device. `no_status` tells why a state is unknown. The read changes no
 run. Free the result with `bigip_text_free`.
 
-Call `bigip_device_onboarding_extension` to read the version of the Declarative
-Onboarding (DO) extension and the schemas that it takes. `bigip_device_onboarding_preview`
-shows what a deployment of a document would change, and changes nothing. Its
-JSON has names, and never a value of a document:
+Call `bigip_onboarding_extension_read` to read the installed Declarative
+Onboarding (DO) extension and its schema range. Keep the result handle until
+you finish reading its borrowed strings, then call `bigip_onboarding_extension_free`.
+The original `bigip_device_onboarding_extension` returns the same report as JSON.
+
+```c
+bigip_onboarding_extension *extension = NULL;
+bigip_error *error = NULL;
+if (bigip_onboarding_extension_read(device, NULL, &extension, &error) == BIGIP_SUCCEEDED) {
+    printf("DO %s uses schemas %s to %s\n", bigip_onboarding_extension_version(extension),
+           bigip_onboarding_extension_schema_minimum(extension),
+           bigip_onboarding_extension_schema_current(extension));
+    bigip_onboarding_extension_free(extension);
+} else {
+    fprintf(stderr, "%s\n", bigip_error_code(error));
+    bigip_error_free(error);
+}
+```
+
+`bigip_device_onboarding_preview` reads the scope of a proposed deployment.
+It sends no device change. Its JSON has names and no declaration values:
 
 | Member | Value |
 |---|---|
@@ -235,10 +302,17 @@ the `path` of each property that the library knows no native field for.
 `bigip_document_view` gives the same objects as a view, without a device, and
 `bigip_view_document_object` finds the object of a block.
 
-The preview is not complete, so an empty list does not prove that nothing else
-changes. `bigip_device_onboarding_task` reads one DO task from its UUID. Its
-`state` is `running`, `succeeded`, `failed` or `unknown`. Free each result with
-`bigip_text_free`.
+The DO preview can omit effects. Use `bigip_onboarding_task_read` to read one
+existing task by UUID. Its state is running, succeeded, failed or unknown.
+The result code comes from the task body and can be absent.
+`bigip_onboarding_task_result_code` reports whether it wrote the code.
+The message identifier is a borrowed string, or NULL when DO reports no
+matching identifier. Call `bigip_onboarding_task_free` when you finish.
+The original `bigip_device_onboarding_task` still returns JSON. Free JSON
+results with `bigip_text_free`.
+
+[Onboarding design](../../../docs/design/device-onboarding.md#configure-the-device-with-declarative-onboarding)
+· [C fixture](../tests/adaptor/adaptor_test.c)
 
 Call `bigip_device_network_settings` with `dns` or `ntp` to read the device's
 management lists. `bigip_device_network_baseline` drafts their replacement from
@@ -453,6 +527,35 @@ A REST driver reads the counters of each event. It reads the identity of the
 device before and after the counters. If the identity changes, the sample fails.
 See the [C sampling
 reference](../../../c-family-api/c_sample_timing_example.html).
+
+## Read a projected REST inventory
+
+Pass a native REST driver to `bigip_driver_inventory_rest` with a concrete
+catalogue kind, a partition, and a row budget. An empty field array requests
+only identity and generation. For example, request the interval of HTTP
+monitors in `Common`:
+
+```c
+const char *fields[] = {"interval"};
+const bigip_rest_inventory_request request = {
+    .authority = "edge", .kind = "ltm/monitor/http", .partition = "Common",
+    .fields = fields, .field_count = 1, .page_size = 100, .max_rows = 1000,
+};
+bigip_rest_inventory *inventory = NULL;
+if (bigip_driver_inventory_rest(driver, NULL, &request, NULL, &inventory, &error) == BIGIP_SUCCEEDED) {
+    for (size_t i = 0; i < bigip_rest_inventory_count(inventory); ++i) {
+        const bigip_observation *row = bigip_rest_inventory_at(inventory, i);
+        const bigip_field *interval = bigip_observation_field(row, "interval");
+        /* Check interval->state before reading its value. */
+    }
+    bigip_rest_inventory_free(inventory);
+}
+```
+
+The inventory owns the rows it lends. It preserves the member, build and
+per-object generations. Use the result for discovery. A missing selected
+field remains unread, and a complete offset scan cannot prove device-wide
+absence or one device-wide revision.
 
 ## Sample a connection table
 
@@ -685,7 +788,7 @@ rollback did not put back.
 
 [Build and run the complete
 program](../../../c-family-api/c_rollout_example.html) with the checkout release
-fixture. The planner does not use the bridge program. It returns the stages, the
+fixture. The planner returns the stages, the
 object changes in dependency order and the traffic weights.
 
 <!-- example: source bindings/c/examples/orchestrator/rollout.c -->

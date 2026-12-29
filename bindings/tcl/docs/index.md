@@ -13,6 +13,11 @@ The package loads a C extension for the stubs ABI of the interpreter.
 TclOO objects call the Rust library in the same process and wait for the result.
 [Build and install](../../../docs/build-bindings.md#build-the-native-tcl-package)
 
+## Getting Started
+
+[Run the offline Tcl exercises](getting-started.md) to read saved TLS evidence,
+recover a fixture commit and rehearse checkout publication.
+
 ## Open an adaptor and change a device
 
 `::bigip::Adaptor open` takes a driver, or a list of drivers in order, for each authority.
@@ -137,6 +142,8 @@ your own policy, pass a quoted tmsh monitor expression as the argument.
 
 ## Reference manuals
 
+[Handle errors and recover an admitted run](errors.md).
+
 - [iControl REST routes and methods](../../../reference/tcl/rest/index.html)
 - [tmsh commands and topics](../../../reference/tcl/tmsh/index.html)
 - [Kinds of objects](../../../reference/tcl/objects/index.html)
@@ -148,23 +155,25 @@ your own policy, pass a quoted tmsh monitor expression as the argument.
 - [Profiler methods](reference/profiler.md)
 - [Preview and rehearse an estate](reference/estate-deployment.md)
 
-## Object ownership and bridge
+<a id="object-ownership-and-bridge"></a>
+
+## Object ownership and the native client
 
 Create a client with `new`. To give the object a Tcl command name, use
 `create name`. Call `destroy` when you do not use the object again.
 
-A client owns its default `Bridge`. A driver copies its connection, and an adaptor copies
-its drivers, so you can destroy the originals. A `Bridge`
-selects how the operations run. `Bridge new` uses the native extension. To use
-the standalone JSON bridge, pass the path of its executable. Many clients can
-share one `Bridge`, and the caller then owns it. A `Bridge` is not a connection:
-each read connects to the device and authenticates again.
+The typed clients use a `::bigip::Client` to run local operations in the
+native extension. If you supply a client, you own it and can share it.
+A driver copies its device connection, and an adaptor copies its drivers.
+
+`::bigip::Bridge` is the former name. Its default constructor also uses the
+native extension. Both class names reject an executable argument.
 
 <!-- example: source bindings/tcl/examples/estate/plan.tcl -->
 
 [Download this script](../examples/estate/plan.tcl).
 
-`$bridge invoke request` accepts one JSON protocol request and returns its JSON
+`$client invoke request` accepts one JSON protocol request and returns its JSON
 response. Use it if you already have a JSON protocol document. The typed clients
 send requests directly and change each rejection into a Tcl error.
 

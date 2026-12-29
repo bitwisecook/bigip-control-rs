@@ -9,19 +9,18 @@ this process through cgo.
 
 ## Which calls need the package
 
-Every call of the front door needs `adaptor/native`. The bridge starts one
-process for each call, so it cannot hold a session, a transaction or a run.
+Use `adaptor/native` for operations that hold a session, a transaction or a run.
 
 | Need | Package | cgo |
 |---|---|---|
 | `Open`, `Device`, `Load`, `Transaction`, `Run`, `Outcome` | `adaptor/native` | Yes |
 | `RestDriver.Inspect`, `TmshDriver.Read`, `TmshWriter`, `Drivers.PreviewEstate`, timing and connection samples | `adaptor/native` | Yes |
 | Your `transport.Exchange` for a connection | `transport` (the interface), `adaptor/native` (the connection) | Yes |
-| Plans of an estate from saved observations, the model drafts, the profile decoders | The bridge | No |
+| Plans of an estate from saved observations, the model drafts, the profile decoders | `bigip.Client` | Yes |
 | The error taxonomy: `bigip.Error`, `bigip.Retryable` | `bigip` | No |
 
-The package needs a C compiler and `libbigip-control.a`. It finds the library in
-the folder of the package, or in a folder of `CGO_LDFLAGS`, for example
+The SDK needs a C compiler and `libbigip-control.a`. It finds the library in
+`adaptor/native`, or in a folder of `CGO_LDFLAGS`, for example
 `CGO_LDFLAGS=-L/opt/bigip/lib`. Without cgo the package has only its value types,
 so a program that calls `Open` does not compile.
 
@@ -44,9 +43,9 @@ defer lab.Close()
 
 // Give each device a name, and tell which driver reads it. The journal keeps the state of
 // each change, for a recovery after a crash.
-adaptor, err := native.Open(ctx, native.Drivers{
-	"east-a": {native.RestDriver{Connection: https}},
-	"lab":    {native.ArchiveDriver{Connection: lab}},
+adaptor, err := native.OpenDrivers(ctx, map[string]native.Driver{
+	"east-a": native.RestDriver{Connection: https},
+	"lab":    native.ArchiveDriver{Connection: lab},
 }, native.Providers{Journal: "/var/lib/shop/journal", Secrets: resolver, Credentials: password})
 if err != nil {
 	return err
@@ -91,12 +90,23 @@ library then selects the driver of the transport.
   the Configuration utility writes. It is only the `Tmui` option of a REST or a
   tmsh driver.
 
-`Drivers` give each authority one driver or more, in order, such as
-`native.Drivers{"east-a": {native.TmshDriver{Connection: fixture}, native.RestDriver{Connection: exchange}}}`.
-A read uses the next driver only when the one before it did not send. A write
-goes through the first driver that carries the whole change. More than one
-driver for an authority must all be REST or tmsh drivers: another list is the
-error `bigip.adaptor.drivers`.
+Pass one driver per authority to `OpenDrivers`. Use a list to set the order
+and a cache to keep recent observations. These wrappers can nest.
+
+```go
+ordered := native.NewListDriver(native.Ordered,
+    native.TmshDriver{Connection: shell}, native.RestDriver{Connection: https})
+cached := native.NewCachedDriver(ordered, native.CacheOptions{
+    MaxAge: 5 * time.Minute, MaxBytes: 64 << 20,
+})
+adaptor, err := native.OpenDrivers(ctx, map[string]native.Driver{"east-a": cached}, providers)
+```
+
+A read uses the next driver only when the previous one did not send. The first
+driver that can carry the whole change writes it. If the list must split a
+change into groups, call `Transaction.AcceptOrdered` before submitting.
+Existing `Open` calls with a `native.Drivers` map still use ordered entries.
+[See the shared driver tree and cache rules](../../../../../docs/design/api/adaptor.md#trees-of-drivers).
 
 `Providers` has three fields:
 
@@ -141,6 +151,11 @@ catalogue, as here, only for a program that gets the kind or the field at run ti
 | `Follow` | Also reads the objects at the end of each path of links. |
 | `Whole` | Says that the account sees every partition. |
 | `Partial` | Keeps the load if the device refuses a kind. `View.Refused` gives the error of each such kind. |
+
+`Device.Load` reads fresh evidence. Use `Device.LoadKept(ctx, options, time.Minute)`
+for a display or query that can use an earlier observation. The maximum age
+must satisfy both that call and the driver's cache limit. Transaction baselines,
+qualification, readback and recovery use fresh evidence.
 
 `Estate.Load` reads the same objects from every device of the adaptor, some at the same time. A
 device that fails has its error in place of its view.
@@ -202,6 +217,28 @@ stable request ID. Reuse that request after an uncertain result to recover
 by readback. `ConfigSyncStatus` reads the persisted record. The operation
 requires a durable journal and a qualified shared software build.
 
+### Review and commit an estate stage
+
+`estate.Stage(options)` creates a stage for existing transaction drafts.
+Add each draft with `stage.UseDraft(draft)`. Save `stage.ID()` and keep the
+journal. `stage.Preview(ctx)` gives the traffic guarantee and the checked
+participant plans in switch order. Check each plan's blockers before you
+prepare the stage.
+
+`stage.Commit(ctx)` prepares and switches the stage. To stop before the
+decision, call `stage.Prepare(ctx)` first. The prepared handle has
+`Commit(ctx)` and `Stop(ctx)` methods. Either commit method returns the
+participant names, original run IDs, committed flags and any attempt or
+audit evidence. A false committed flag means the run did not make the change.
+
+If the commit reports a partial outcome, use `errors.As` to inspect
+`*bigip.PartialError`. After a lost reply, an ended wait or an
+`*native.EstateStageResultError` from commit, read the original stage with
+`estate.StageStatus(ctx, id)` and a fresh context. Check the decision and
+participant phases before proceeding. Keep the original journal and stage ID.
+See [Recover a checked change](../../errors-and-recovery.md) for the wait
+and recovery rules.
+
 `estate.WorkloadStage(options)` compiles a native document into an ordered
 stage. Under the `hold` policy, `options.ConfigSync` can attach manual sync
 groups to their writers. List the writer in the stage's authority order and
@@ -210,10 +247,12 @@ protected tmsh driver for every peer. `AcceptReceivingSave` authorizes the
 receiver to persist changes and `TrafficGroup` identifies the floating group
 for the active-member readiness check.
 
-`stage.Preview(ctx)` returns the prior peer evidence with the participant plans
-and the workload approval for `CommitApproved`. `stage.PreviewConfigSync(ctx)`
-reads just the prior group evidence. A
-reopened stage with the same options can `Recover` by readback after an
+`stage.PreviewTyped(ctx)` returns the prior peer evidence with the participant
+plans and the workload approval for `CommitApprovedTyped`.
+`CommitTyped` returns the same typed outcomes for an unapproved commit.
+The established `Preview`, `Commit` and `CommitApproved` methods still
+return JSON. `stage.PreviewConfigSync(ctx)` reads just the prior group
+evidence. A reopened stage with the same options can `Recover` by readback after an
 uncertain push. `Status` and `Recover` report the captured revision, peer
 evidence and serving member under the ConfigSync participant's label.
 
@@ -454,7 +493,9 @@ Go has no async form. Each call that does I/O blocks, and takes a
   work.
 - After admission, the run continues. `WaitError.Run` has its ID when it was
   known, and `tx.Run()` gives the run later. Call `run.Outcome(ctx)` to wait again.
-- `run.Stop(ctx)` is the one way to stop a run.
+- `run.Stop(ctx)` requests a safe stop. Check the
+  [returned status](../../errors-and-recovery.md#read-a-run-status) to see
+  if recovery is still needed.
 - A context that ended before the call starts no work. No run starts, and the
   library sends nothing.
 - Each wait has a call of the library. The deadline of the context is the limit

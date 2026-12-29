@@ -723,16 +723,24 @@ func (preview *Preview) Groups() []Group {
 	return copied
 }
 
-// RunStatus is the status of a run, from the journal.
+// RunStatus is a snapshot of the run's journal record. The value remains
+// usable after [Run.Close]. Call [Run.Status] again for the current record.
+// See [Read a run status] for the lost-reply workflow.
+//
+// [Read a run status]: https://bitwisecook.github.io/bigip-control-rs/bindings/go/docs/errors-and-recovery.html#read-a-run-status
 type RunStatus struct {
-	// ID is the run ID.
+	// ID identifies the admitted run. Save it with the authority and journal
+	// identity for [Adaptor.Run].
 	ID string
-	// State is such as admitted, committed, satisfied or in-doubt.
+	// State is the recorded phase. In-doubt requires recovery evidence.
+	// Committed records a commit by this run. Satisfied records that the
+	// desired values were already present.
 	State string
-	// Attempts is the number of attempts.
+	// Attempts counts attempt records in the journal. Use transport evidence
+	// to count requests sent to a device.
 	Attempts uint32
-	// Cause is why the run did not commit or is in doubt, or what a revert did
-	// not find, or nil.
+	// Cause is the recorded failure, uncertainty or missing item found during
+	// an inverse. It is nil when the record has no cause. Inspect it with State.
 	Cause error
 }
 

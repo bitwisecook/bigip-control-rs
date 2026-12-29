@@ -6,13 +6,9 @@ oo::class create ::bigip::adaptor::Adaptor {
     superclass ::bigip::adaptor::Handle
     variable devices
 
-    # Opens an adaptor. `drivers` is a dictionary from an authority to its driver, or to a list of
-    # drivers in order: a ::bigip::RestDriver, a ::bigip::TmshDriver or a ::bigip::ArchiveDriver.
-    # A read uses the next driver only when the one before it did not send. A write goes through
-    # the first driver that carries the whole change. When no driver does, it runs as ordered
-    # groups, which need accept_ordered. More than one driver for an authority must all be REST
-    # or tmsh drivers: another driver gives the error bigip.adaptor.drivers. The adaptor takes a
-    # copy of each driver.
+    # Opens an adaptor. The drivers dictionary maps each authority to one driver or composition.
+    # A legacy list keeps its ordering. A live list can contain REST and tmsh drivers with tmctl
+    # for statistics. The adaptor retains the registered driver.
     #
     # -providers is a dictionary: `journal` is a folder for a durable journal, which is in memory
     # without it; `secrets` is a resolver, as in secret/secrets.tcl; `credentials` is a command
@@ -55,6 +51,7 @@ oo::class create ::bigip::adaptor::Adaptor {
 }
 
 # The front door: `::bigip::Adaptor open drivers ?-providers dict?`.
+# Give one driver or composition for each authority. Existing driver lists remain valid.
 namespace eval ::bigip::Adaptor {
     namespace ensemble create -map {open {::bigip::adaptor::Adaptor open}}
 }

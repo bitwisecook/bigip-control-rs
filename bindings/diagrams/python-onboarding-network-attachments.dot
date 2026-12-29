@@ -1,0 +1,26 @@
+digraph python_onboarding_network_attachments {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    document [label="onboarding.parse
+Read the named network blocks"];
+    trunk [label="Trunk
+Read LACP and interface references"];
+    native_trunk [label="net.Trunk
+Read projected trunk settings"];
+    tunnel [label="Tunnel
+Read key and endpoints"];
+    vxlan [label="TunnelVxlan
+VXLAN declaration variant"];
+    gre [label="TunnelGre
+GRE declaration variant"];
+    geneve [label="TunnelGeneve\nGENEVE declaration variant"];
+    tcp_forward [label="TunnelTcpForward\nTCP-forward declaration variant"];
+    native_tunnel [label="net.TunnelsTunnel
+Read projected endpoint settings"];
+    document -> trunk -> native_trunk;
+    document -> tunnel;
+    tunnel -> vxlan -> native_tunnel;
+    tunnel -> gre -> native_tunnel;
+    tunnel -> geneve -> native_tunnel;
+    tunnel -> tcp_forward -> native_tunnel;
+}

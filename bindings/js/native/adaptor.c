@@ -47,7 +47,7 @@ static bool provider_args(napi_env env, job *self, napi_value resolver, napi_val
            (self->credentials = new_callback(env, credentials, CREDENTIALS, sync)) != NULL;
 }
 
-/* Gives a job its drivers, from a list of [authority, driver] in order. */
+/* Gives a job its drivers by authority. Only the managed adaptor takes driver trees. */
 static bool driver_args(napi_env env, job *self, napi_value list, bool sync, bigip_error **error) {
     uint32_t length = 0;
     if (napi_get_array_length(env, list, &length) != napi_ok) {
@@ -58,7 +58,7 @@ static bool driver_args(napi_env env, job *self, napi_value list, bool sync, big
     for (uint32_t i = 0; i < length; ++i) {
         napi_value entry;
         if (napi_get_element(env, list, i, &entry) != napi_ok ||
-            !add_driver(env, self->drivers, entry, sync, &self->texts, error)) {
+            !add_driver(env, self->drivers, entry, sync, self->op == OP_OPEN, &self->texts, error)) {
             return false;
         }
     }
@@ -129,7 +129,7 @@ static napi_value invoke_over(napi_env env, napi_callback_info info, int op) {
     if (self == NULL) return NULL;
     self->call = wait_call_retain(call);
     bigip_error *error = NULL;
-    const bool driven = op == OP_INVOKE ? driver_arg(env, args[2], sync, &self->texts, &self->driver, &error)
+    const bool driven = op == OP_INVOKE ? driver_arg(env, args[2], sync, false, &self->texts, &self->driver, &error)
                                         : driver_args(env, self, args[2], sync, &error);
     if (!driven || !provider_args(env, self, args[3], args[4], sync)) {
         job_free(env, self);

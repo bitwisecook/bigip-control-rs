@@ -34,14 +34,36 @@ final class Native {
     static native long adaptorRun(long adaptor, byte[] id, long call);
     static native Object[] adaptorRecover(long adaptor, long call);
 
+    static native long estateOpen(long adaptor);
+    static native void estateFree(long estate);
+    static native long estateStage(long estate, byte[] release, byte[] name, byte[][] authorities, byte[] policy);
+    static native void estateStageFree(long stage);
+    static native byte[] estateStageId(long stage);
+    static native void estateStageUseDraft(long stage, long draft);
+    static native byte[] estateStagePreview(long stage, long call);
+    static native long estateStagePrepare(long stage, long call);
+    static native void estatePreparedFree(long prepared);
+    static native byte[] estatePreparedCommit(long prepared, long call);
+    static native byte[] estatePreparedStop(long prepared, long call);
+    static native byte[] estateStatus(long estate, byte[] id, long call);
+    static native byte[] estateRecover(long estate, long call);
+
     static native void deviceFree(long device);
     static native byte[][] deviceKey(long device, byte[][] key);
     static native Object[] deviceLoad(long device, byte[][] kinds, byte[][][] keys,
                                       byte[][] follow, boolean whole, boolean partial, long call);
+    static native Object[] deviceLoadKept(long device, byte[][] kinds, byte[][][] keys, byte[][] follow,
+                                          boolean whole, boolean partial, long maxAgeMillis, long call);
     static native byte[] deviceIdentity(long device, long call);
     static native byte[] deviceAccess(long device, long call);
     static native byte[] deviceStatistics(long device, long view, byte[] kind, long call);
     static native long deviceTransaction(long device, byte[] requestId);
+    static native byte[] deviceOnboardingExtension(long device, long call);
+    static native byte[] deviceOnboardingPreview(long device, byte[] document, long call);
+    static native byte[] deviceOnboardingChanges(long device, byte[] document, long call);
+    static native byte[] deviceOnboardingTask(long device, byte[] id, long call);
+    static native long deviceOnboarding(long device, byte[] reviewed, byte[] secret, byte[] source,
+                                        byte[] version, byte[] requestId);
     static native long deviceDeclaredWorkload(long device, byte[] document, byte[] owner, byte[] requestId);
     static native long deviceAs3Workload(long device, byte[] declaration, byte[] tenant, byte[] owner,
                                          byte[] requestId);

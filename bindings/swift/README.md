@@ -1,5 +1,7 @@
 # Swift binding
 
+[Getting Started](docs/getting-started.md) · [Read and change a pool](docs/core-workflow.md) · [Errors and recovery](docs/errors-and-recovery.md)
+
 `BigipControl` is a SwiftPM package for the front door of the library: open an
 adaptor, get a device, load a view, and change objects through a transaction.
 It calls the [C ABI](../c/bigip/control.h). It uses Swift 6 language mode with
@@ -15,12 +17,29 @@ The package has one target and one library for each layer:
 | `BigipDriver` | driver | `Driver`, `RestDriver`, `TmshDriver`, `TmctlDriver`, `ArchiveDriver`, `ArchiveFormat`, `TmuiDriver` and `DriverOrder` |
 | `BigipAdaptor` | adaptor | `Adaptor`, `Device`, `Transaction`, `Run`, the views and the values |
 | `BigipModel` | model | The generated structs of each kind |
+| `BigipApplication` | application | The offline release plan and its traffic targets |
+| `BigipEstate` | estate | Read-only previews with native steps and failed-read diagnostics |
 
 Import each target that you use.
 
 [Layers](../../docs/design/layers.md) ·
 [Async calls](../../docs/design/async-calls.md) ·
 [Retries and errors](../../docs/design/errors.md#swift)
+
+## Estate, workloads and onboarding
+
+- [Estate definition](../../docs/design/estate-definition.md) explains device
+  placement, HA groups and DNS authorities. Use `Estate.preview` to compare a
+  manifest with its drivers. Use the adaptor for checked writes on one device.
+  Grouped execution requires a binding with an estate executor.
+- [Application schema](../../docs/design/application-schema.md) defines a
+  workload. [Checkout](../../docs/design/checkout-workload.md) links the workload
+  to its LTM and DNS objects. Swift can read and change supported native
+  objects through the adaptor. Create a `ReleasePlan` before connecting to an
+  estate. [Run both read-only examples](docs/getting-started.md#estate-plan-and-preview).
+- [Device onboarding](../../docs/design/device-onboarding.md) covers first
+  contact, native setup, Declarative Onboarding and readiness for an estate.
+  Swift can configure supported objects on a managed device.
 
 ## Build
 
@@ -90,11 +109,11 @@ do {
     let outcome = try await tx.commit()
     _ = try await outcome.revert()
 } catch BigipError.inDoubt(let detail) {
-    // The library does not know if the device made the change. Do not send it again.
+    // The change might have reached the device. Keep the original run ID.
     print("keep the run \(detail.run ?? "")")
 } catch is CancellationError {
-    // Only the wait stopped. Wait for the result again.
-    _ = try await tx.run?.outcome()
+    // Keep an admitted run ID for a task that is still active.
+    print("resume run \(tx.run?.id ?? "-")")
 }
 ```
 
@@ -117,7 +136,7 @@ swift run CertificatePath ../../../../fixtures/tls-path/backup.ucs /Shop/checkou
 | `Key` | `kind`, `name`, `parent`, `part(kind:name:)`, which gives the key of a part, such as a member of a pool, for `add` and `delete`. No I/O. |
 | `Transaction` | Edits: `set`, `clear`, `pending`, `add`, `delete`, `converge`, `secret`, `edit { }`. Pure: `stored()`, `preview()`, `check()`, `acceptIrreversible()`, `forbidIrreversible()`, `acceptOrdered()`, `activation(_:_:)`. I/O: `load`, `qualify`, `submit`, `commit`, `prepare`. `setHoldLimit(_:)`. The property `run`. |
 | `Prepared` | `run`, `preview`, `commit()`, `stop()`, both `async throws`. Commit or stop uses it up. |
-| `Run` | `id`, `status()`, `outcome()`, `stop()`, all `async throws`. The `cause` of a `RunStatus` is the error that says why the run did not commit or is in doubt, or what a revert did not find. |
+| `Run` | `id` is synchronous. `status()`, `outcome()` and `stop()` are `async throws`. The `cause` of a `RunStatus` is the error that says why the run did not commit or is in doubt, or what a revert did not find. |
 | `Outcome` | `committed`, `attempt`, `run`, `acceptIrreversible()`, `forbidIrreversible()`, `acceptOrdered()`, `revert() async throws` |
 | `View`, `Observation`, `Field`, `Key`, `Preview`, `Change`, `SourceDifference`, `Claim` | Value types. Access does no I/O. |
 | `Value`, `Field.State`, `Desired` | Enums with associated values. `Value` and `Desired` accept literals. |
@@ -305,14 +324,16 @@ AS3 and of BIG-IP.
   continuation.
 - A cancellation of the task calls `bigip_call_cancel`. The wait stops at once,
   and the call throws `CancellationError`, never a `BigipError`.
-- Before the admission, the cancellation ends the request. Nothing is sent,
-  and `tx.run` stays `nil`. If the task is cancelled before the call starts,
-  the call does not start.
+- Before admission, cancellation ends the request without an admitted run
+  or a device write. Qualification can already have made device reads. If
+  the task was cancelled before the call starts, the call does not start.
 - After the admission, the run continues, and `tx.run` has it.
   `run.outcome()` gives the outcome later.
 - The binding gives no limit to a wait. To stop a wait at a limit, cancel its
   task with a timer, for example in a task group. It is a cancellation, with
   the same rules.
+
+[Cancel an outcome wait and resume the admitted run](docs/errors-and-recovery.md#cancel-the-wait-after-admission).
 
 ## Callbacks
 
@@ -350,6 +371,20 @@ AS3 and of BIG-IP.
 - When two drivers give a field differently, the first driver in the list wins. `Observation.sources` gives the driver of each field that another driver gave, and `sourceOf(_:)` the driver of one field. `Observation.differences` and `View.differences` give the values of the other drivers.
 - `activation(key, "in-place")` changes a WAF policy or an access profile that traffic uses before the switch, with no copy, and `preview().inPlace` lists it as a `BigipError`. `"copy"` stages a copy and switches to it.
 - `preview().warnings` gives what the plan cannot check and the program should, as a list of `BigipError`. A warning blocks nothing.
+
+### Recover after a lost commit reply
+
+Catch `BigipError.inDoubt(let detail)` and keep `detail.run` when it is present.
+Open the same run with
+`try await adaptor.run(id)` and read `try await run.outcome()`. A
+`CancellationError` ends the waiting task. If the run was admitted, get its
+handle from `tx.run` and recover it from a new task.
+
+The [Swift exchange fixture](Tests/ErrorMatrix/Sources/ErrorMatrix/main.swift)
+uses the [shared error case runner](../tests/test_error_matrix.py). The
+`rest-transaction/lost-after-apply` case checks that a lost reply leads to
+recovery after one native commit. See the
+[shared scenario and diagram](../../docs/guides/binding-workflows.md#recover-after-a-lost-reply).
 
 ## Limits
 

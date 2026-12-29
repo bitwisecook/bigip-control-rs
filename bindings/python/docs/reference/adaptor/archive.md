@@ -1,6 +1,17 @@
 # Python SCF, UCS and QKView drivers
 
 [Python adaptor](index.md)
+[`ArchiveDriver`](../../../../../python-api/api/bigip_control.ArchiveDriver.html#bigip_control.ArchiveDriver) · [`Connection`](../../../../../python-api/api/bigip_control.Connection.html#bigip_control.Connection) · [Adaptor in the architecture](../../../../../docs/design/layers.md#the-adaptor)
+
+## Read saved configuration as observations
+
+The archive [driver](../../../../../docs/glossary.rst#term-Driver) produces an isolated [view](../../../../../docs/glossary.rst#term-View) from the saved data. Field and object coverage depend on the contents of the snapshot. A missing item in a partial archive cannot prove that the live authority lacks it.
+
+<a id="archive-diagram"></a>
+
+<!-- diagram: linked observation-flow -->
+
+![A device or archive read becomes a view of observations. Draft changes and that evidence feed the preview.](../../../../../docs/guides/observation-flow.svg)
 
 ```python
 from bigip_control import Adaptor, ArchiveDriver, Connection
@@ -55,3 +66,15 @@ python3 bindings/python/examples/adaptor/observe.py /Common/checkout --scf fixtu
 ```
 
 [Observations](../../adaptor.md#observations) have the state of each field.
+
+## Follow saved links in the checkout archive
+
+From the repository root, open the SCF fixture and load the virtual, its pool
+and monitor references. The example also shows the distinction between absent
+and unread rules.
+
+```bash
+python bindings/python/examples/adaptor/archive.py scf fixtures/archive-objects.scf
+```
+
+<!-- example: source bindings/python/examples/adaptor/archive.py -->

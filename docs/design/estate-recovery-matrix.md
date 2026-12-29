@@ -2,7 +2,7 @@
 
 This matrix started with the Rust coordinator and checked execution paths at `9f638469`. Fixture entries use simulated native replies. Live qualification requires evidence from the intended carrier, build, role, and physical peers.
 
-| Topology at coordinator restart | Required behavior | Coverage at the audit |
+| Topology at coordinator restart | Required behaviour | Coverage at the audit |
 | --- | --- | --- |
 | Undecided group prepare with a durable reservation | Abort the preparation, release reservations, leave the original peer revision and serving path intact, and send no push | `recovery_before_the_decision_releases_the_group_reservation` in [traffic.rs](../../crates/control/tests/traffic.rs) |
 | Decided group writer with a lost forward push reply | Reopen at the captured writer revision, send no duplicate push, and hold DNS until convergence and serving readiness agree | `lost_group_push_and_disagreeing_failover_views_keep_dns_on_the_old_cohort` and `deferred_group_retry_never_writes_prepare_markers_and_recovers_the_push` in [traffic.rs](../../crates/control/tests/traffic.rs) |
@@ -17,6 +17,18 @@ This matrix started with the Rust coordinator and checked execution paths at `9f
 | Separate participants with a change in place before the switch, and a later refusal | Undo the change of each participant that did not switch, the one that refused too, before the first switch back. The order is the last participant first. The rules for another writer, for a failure and for an inverse in doubt are those of the row above. The message names each device that keeps a change from before its switch, with the objects | [estate_in_place.rs](../../crates/control/tests/estate_in_place.rs), and two tests of a stage in [cycle_revert.rs](../../crates/control/tests/cycle_revert.rs) |
 | Separate participants with a change in place, and an abort before the decision: a prepare that fails, or a `stop` | Stop every participant first. With the policy `revert`, undo each change, the last participant first, with the rules of the row above. With `hold` or `retry`, send no undo. The stage ends as `aborted`, and the error and `first_failure` of the status name each device that keeps a change, with the objects. A step without a way back stays, and the other devices still undo theirs. After an undo in doubt, the stage is not final, and recovery goes on from that undo without a second send | [estate_in_place.rs](../../crates/control/tests/estate_in_place.rs) |
 | One independent inverse with multiple native units, joined units, or a staged apply cycle | Require reviewed intermediate effects, restart boundaries and exact readback for the whole inverse before releasing group compensation | **Outside the qualified shape.** The independent direct admission and readback checks require the single-unit fenced form. |
+
+## Locate the branch that owns recovery
+
+Read the [journal](../glossary.rst#term-Journal) before acting on a partially applied estate. The durable decision and each participant's verified outcome determine the allowed recovery steps. The rows below identify which cases have fixture evidence. Match live claims to the published carrier, build, role and peers.
+
+<a id="estate-recovery-matrix-flow-diagram"></a>
+
+<!-- diagram: linked execution-flow -->
+
+![The host submits a request ID. The journal stores the admitted run. The worker sends a scoped attempt and verifies its effect.](../guides/execution-flow.svg)
+
+[Recover an admitted Python run](async-calls.md#recovering-an-admitted-run) · [Check the recovery tests](estate-recovery-matrix.md#verification-command) · [Diagram source](../guides/execution-flow.dot)
 
 ## A stage that no recovery can finish
 

@@ -1,0 +1,13 @@
+digraph python_as3_snat {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    document [label="as3.parse\nRead a local declaration"];
+    service [label="ServiceHttp.snat\nRead each declared service setting"];
+    pool [label="SnatPool.snat_addresses\nLocal pool's declared addresses"];
+    link [label="DeviceLink\nNamed pool on a device"];
+    translation [label="SnatTranslation\nSeparate address, ARP and limit settings"];
+    document -> service;
+    document -> translation;
+    service -> pool [label="local reference"];
+    service -> link [label="device reference"];
+}

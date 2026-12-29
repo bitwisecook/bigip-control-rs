@@ -23,6 +23,23 @@ module BigIP
     end
     private_class_method :new
 
+    def self.from_projection(name, field) # :nodoc:
+      state = field.fetch("state").to_sym
+      typed = field["value"]
+      value = state == :known ? projected_value(typed) : field["raw"]&.freeze
+      new(name.freeze, state, value, typed && typed.fetch("type").to_sym)
+    end
+
+    def self.projected_value(typed)
+      value = typed.fetch("value")
+      case typed.fetch("type")
+      when "integer" then Integer(value, 10)
+      when "list" then value.map { |item| projected_value(item) }.freeze
+      else value.freeze
+      end
+    end
+    private_class_method :projected_value
+
     def known?
       state == :known
     end
@@ -45,7 +62,34 @@ module BigIP
     end
   end
 
-  # The facts about one object from one source.
+  # Records the evidence for one object in a View. Use View#observation to
+  # find it by key. The observation records its key, source, presence, revision
+  # when available, fields and parts. Reading these values uses saved evidence
+  # from the load.
+  #
+  # Check Observation#presence before you use an object's fields. For example,
+  # +:present+ establishes a matching object. +:unknown+ leaves presence
+  # unresolved. Observation#field returns a Field or +nil+ if the source did not
+  # give it. Test the field state before using its value.
+  #
+  # == Observation and source
+  #
+  # {rdoc-image:../../docs/guides/observation-flow.svg:An observation stays with its loaded view}[link:../docs/design/object-model.html#observation-flow-diagram]
+  #
+  # {Observation}[link:../python-api/glossary.html#term-Observation] ·
+  # {Evidence and provenance}[link:../docs/design/object-model.html#read-evidence-and-draft-changes] ·
+  # {Read a saved topology}[link:../bindings/ruby/docs/archive-observation.html]
+  #
+  # == Read the saved presence
+  #
+  # From the source tree or unpacked manual, use
+  # <tt>ruby bindings/ruby/examples/adaptor/archive_evidence.rb</tt> with the gem installed.
+  #
+  # Expect <tt>snapshot present /Tenant/App/backend</tt>. The output describes the saved archive.
+  #
+  # {Download the complete example}[link:../bindings/ruby/examples/adaptor/archive_evidence.rb]
+  #
+  #   :include: adaptor/archive_evidence.rb
   class Observation
     # The Key.
     attr_reader :key
@@ -78,6 +122,18 @@ module BigIP
       freeze
     end
     private_class_method :new
+
+    def self.from_projection(row, parent = nil) # :nodoc:
+      identity = row.fetch("key")
+      kind = identity.fetch("kind")
+      name = identity.fetch("name")
+      key = parent ? parent.part(kind, name) : AdaptorNative.key(kind, name)
+      fields = row.fetch("fields").to_h { |field, state| [field, Field.from_projection(field, state)] }
+      parts = row.fetch("parts").to_h { |part, record| [part, from_projection(record, key)] }
+      revision = row["revision"]
+      new(key, row.fetch("source").freeze, row.fetch("presence").to_sym,
+          revision && Integer(revision, 10), fields.freeze, parts.freeze, {}.freeze, {}.freeze)
+    end
 
     # The Field of a catalogue name, or nil if the source did not give it.
     def field(name)
@@ -136,8 +192,9 @@ module BigIP
     end
   end
 
-  # A loaded view. It never changes, and access does no I/O. It is Enumerable over its objects, in
-  # key order. Each object has the class of its kind, such as BigIP::Model::Ltm::Pool.
+  # +BigIP::Adaptor::View+ holds the evidence from one load. It never changes.
+  # Reading it does no I/O. Enumerate the objects in key order. Each object has
+  # the class of its kind, such as BigIP::Model::Ltm::Pool.
   class View
     include Enumerable
 

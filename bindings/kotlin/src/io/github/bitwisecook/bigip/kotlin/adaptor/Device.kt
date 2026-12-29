@@ -11,15 +11,58 @@ import io.github.bitwisecook.bigip.adaptor.DeviceIdentity
 import io.github.bitwisecook.bigip.adaptor.FastApplication
 import io.github.bitwisecook.bigip.adaptor.Key
 import io.github.bitwisecook.bigip.adaptor.LoadOptions
+import io.github.bitwisecook.bigip.adaptor.OnboardingExtension
+import io.github.bitwisecook.bigip.adaptor.OnboardingTask
 import io.github.bitwisecook.bigip.adaptor.View
 import io.github.bitwisecook.bigip.model.Kinds
 import io.github.bitwisecook.bigip.model.Target
 import io.github.bitwisecook.bigip.model.TypedObject
+import io.github.bitwisecook.bigip.secret.SecretToken
 import kotlinx.coroutines.future.await
 import java.util.Optional
 import kotlin.reflect.KClass
+import kotlin.time.Duration
+import kotlin.time.toJavaDuration
 
-/** A device of an adaptor. More than one coroutine can use it. */
+/**
+ * Access to one authority through its configured driver or driver list. More than one coroutine
+ * can use the device.
+ *
+ * [Adaptor.device] selects the authority without reading it. [load] suspends while it reads
+ * through the driver. The returned view keeps the observations from that load. Looking up
+ * an object or following a link in the view is synchronous and does no I/O.
+ *
+ * <a id="kotlin-device-observation-flow"></a>
+ *
+ * <a href="../../../../bindings/kotlin/docs/getting-started.html#listener-observation-diagram"><img src="../../../../docs/guides/observation-flow.svg" alt="The device reads through a driver and returns a view with observations."/></a>
+ *
+ * <a id="kotlin-device-load-archive"></a>
+ *
+ * ## Load the listener configuration from an archive
+ *
+ * In the full example, `driver` reads the supplied UCS and `name` is `/Shop/checkout`.
+ * The example uses `runBlocking` at the command-line boundary. In a coroutine, call [load]
+ * directly. The `use` block closes the adaptor when it returns. The returned view remains
+ * usable after that block.
+ *
+ * ```kotlin
+ * val view = Adaptor.open(mapOf("backup" to driver)).use { adaptor ->
+ *     runBlocking {
+ *         adaptor.device("backup").load(
+ *             Virtual::class,
+ *             follow = listOf("profiles.cert-key-chain.cert", "profiles.cert-key-chain.key"),
+ *         )
+ *     }
+ * }
+ * val server = view.get<Virtual>(name)
+ * ```
+ *
+ * The full example follows the loaded links to the saved certificate and key. The supplied
+ * archive gives `the pair matches`.
+ *
+ * <a href="../../../../bindings/kotlin/docs/getting-started.html#listener-observation-diagram">Run the full archive example</a> ·
+ * <a href="../../../../python-api/glossary.html#term-Observation">Observation glossary entry</a>
+ */
 class Device internal constructor(private val device: AsyncDevice) {
     /** The authority. */
     val authority: String get() = device.authority()
@@ -27,8 +70,21 @@ class Device internal constructor(private val device: AsyncDevice) {
     /** Returns the key of an object. No I/O. */
     fun key(kind: String, path: String): Key = device.key(kind, path)
 
-    /** Loads objects into a view. */
+    /** Loads fresh objects into a view. */
     suspend fun load(options: LoadOptions): View = device.load(options).await()
+
+    /**
+     * Suspends until a read returns. A [Driver][io.github.bitwisecook.bigip.kotlin.driver.Driver]
+     * cache can return an earlier observation if it is younger than both limits.
+     * Use [load] for fresh evidence. Checked transaction reads stay fresh.
+     *
+     * @param options the objects and links to read
+     * @param maxAge oldest allowed answer, rounded down to milliseconds
+     */
+    suspend fun loadKept(options: LoadOptions, maxAge: Duration): View {
+        require(maxAge.isFinite() && !maxAge.isNegative()) { "Maximum age must be finite and non-negative" }
+        return device.loadKept(options, maxAge.toJavaDuration()).await()
+    }
 
     /**
      * Loads every object of some classes, such as `load(Virtual::class, follow = listOf("pool"))`.
@@ -113,6 +169,26 @@ class Device internal constructor(private val device: AsyncDevice) {
     /** Ends the management of objects by their owner, and leaves the objects in place. Journal only. */
     fun relinquish(keys: List<Key>, owner: String, actor: String, approval: String): List<Claim> =
         device.relinquish(keys, owner, actor, approval)
+
+    /** Reads the installed Declarative Onboarding (DO) extension and schema range. */
+    suspend fun onboardingExtension(): OnboardingExtension = device.onboardingExtension().await()
+
+    /** Reads the scope of a DO deployment, including possible effects on settings the declaration omits. */
+    suspend fun onboardingPreview(document: String): String = device.onboardingPreview(document).await()
+
+    /** Compares native fields set by a DO declaration with fresh observations. Returns JSON without secrets. */
+    suspend fun onboardingChanges(document: String): String = device.onboardingChanges(document).await()
+
+    /** Reads one DO task on this device. The result is a point-in-time observation. */
+    suspend fun onboardingTask(id: String): OnboardingTask = device.onboardingTask(id).await()
+
+    /**
+     * Drafts a DO deployment. No I/O. Review [onboardingPreview] first: DO can remove or restore
+     * settings the declaration omits. The [document] token must pin the exact version to send.
+     * Submit through [Transaction.submit]. After admission, continue the same [Run] if a wait stops.
+     */
+    fun onboardingDeployment(reviewed: String, document: SecretToken, requestId: String? = null): Transaction =
+        Transaction(device.onboardingDeployment(reviewed, document, requestId))
 
     /** Drafts a Declarative API workload from JSON. No I/O. */
     fun declaredWorkload(document: String, owner: String, requestId: String? = null): Transaction =

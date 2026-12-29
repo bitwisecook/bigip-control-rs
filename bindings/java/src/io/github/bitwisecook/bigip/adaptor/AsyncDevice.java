@@ -5,18 +5,22 @@ package io.github.bitwisecook.bigip.adaptor;
 
 import java.lang.ref.Cleaner;
 import java.lang.ref.Reference;
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.concurrent.Executor;
 import java.util.function.Function;
 import io.github.bitwisecook.bigip.Json;
 import io.github.bitwisecook.bigip.NativeText;
 import io.github.bitwisecook.bigip.model.Target;
 import io.github.bitwisecook.bigip.model.TypedObject;
+import io.github.bitwisecook.bigip.secret.SecretToken;
 
 /**
  * The async form of {@link Device}. {@link #key} and {@link #transaction} do no I/O, so they are
@@ -53,19 +57,47 @@ public final class AsyncDevice {
     }
 
     /**
-     * Loads objects into a view.
+     * Starts the read and returns a future for the same snapshot as {@link Device#load(LoadOptions)}.
+     * The future completes with the view or reports a read failure. Use a dependent stage to inspect
+     * the view without blocking the caller. Reuse the load options from the
+     * <a href="Device.html#device-saved-listener-example">saved-listener example</a>.
+     *
+     * {@snippet :
+     * var pending = asyncDevice.load(options); // @link substring="load" target="#load(LoadOptions)"
+     * var listener = pending.thenApply(view ->
+     *     view.get(Virtual.class, "/Tenant/App/checkout")); // @link substring="get" target="View#get(Class,String)"
+     * }
+     *
+     * @param options what to read and the links to follow
+     * @return a future for the view
+     */
+    public BigipFuture<View> load(LoadOptions options) { return read(options, 0); }
+
+    /**
+     * Starts a read that may use earlier evidence from a cached driver. The future has the
+     * same wait and cancellation behaviour as {@link #load(LoadOptions)}.
+     * Use {@link #load(LoadOptions)} to require fresh evidence.
      *
      * @param options what to read
-     * @return the view
+     * @param maxAge oldest allowed answer, rounded down to milliseconds
+     * @return a future for the view
+     * @throws IllegalArgumentException if the maximum age is negative
      */
-    public BigipFuture<View> load(LoadOptions options) {
+    public BigipFuture<View> loadKept(LoadOptions options, Duration maxAge) {
+        if (maxAge.isNegative()) throw new IllegalArgumentException("Maximum age cannot be negative");
+        return read(options, maxAge.toMillis());
+    }
+
+    private BigipFuture<View> read(LoadOptions options, long maxAgeMillis) {
         Objects.requireNonNull(options, "options");
         var kinds = ToNative.texts(options.kinds(), "kind");
         var texts = ToNative.keys(options.keys());
         var follow = ToNative.texts(options.follow(), "link path");
         boolean whole = options.whole(), partial = options.partial();
         return NativeCall.start(executor, call -> FromNative.ownedView(
-            handle.use(pointer -> Native.deviceLoad(pointer, kinds, texts, follow, whole, partial, call))));
+            handle.use(pointer -> maxAgeMillis == 0
+                ? Native.deviceLoad(pointer, kinds, texts, follow, whole, partial, call)
+                : Native.deviceLoadKept(pointer, kinds, texts, follow, whole, partial, maxAgeMillis, call))));
     }
 
     /**
@@ -110,10 +142,13 @@ public final class AsyncDevice {
 
     /** Reads a JSON object, or {@code null}, of the device. */
     private <T> BigipFuture<T> report(Report report, Function<Map<?, ?>, T> make) {
+        return reportText(report, json -> make.apply((Map<?, ?>) Json.read(json)));
+    }
+
+    private <T> BigipFuture<T> reportText(Report report, Function<String, T> make) {
         return NativeCall.start(executor, call -> {
             try {
-                var json = NativeText.decode(handle.use(pointer -> report.read(pointer, call)));
-                return make.apply((Map<?, ?>) Json.read(json));
+                return make.apply(NativeText.decode(handle.use(pointer -> report.read(pointer, call))));
             } finally {
                 Reference.reachabilityFence(this);
             }
@@ -165,6 +200,60 @@ public final class AsyncDevice {
                 Reference.reachabilityFence(view);
                 Reference.reachabilityFence(this);
             }
+        });
+    }
+
+    /**
+     * Reads the installed Declarative Onboarding (DO) extension and its schema range.
+     *
+     * @return the extension, or a failed future if the device has no DO extension
+     */
+    public BigipFuture<OnboardingExtension> onboardingExtension() {
+        return report(Native::deviceOnboardingExtension, fields -> new OnboardingExtension(
+            (String) fields.get("version"), (String) fields.get("schema_current"),
+            (String) fields.get("schema_minimum")));
+    }
+
+    /**
+     * Reads the device and reports the scope of a DO deployment, including possible changes to
+     * objects and fields omitted from the declaration. Does not submit a task.
+     *
+     * @param document the desired DO declaration as JSON
+     * @return the scope report as JSON with names and no declaration values
+     */
+    public BigipFuture<String> onboardingPreview(String document) {
+        var encoded = NativeText.encode(document, "DO declaration");
+        return reportText((device, call) -> Native.deviceOnboardingPreview(device, encoded, call),
+            Function.identity());
+    }
+
+    /**
+     * Compares the native fields set by a DO declaration with fresh observations.
+     * Also read {@link #onboardingPreview} to check possible effects on omitted objects.
+     *
+     * @param document the desired DO declaration as JSON
+     * @return the comparison as JSON without secret values
+     */
+    public BigipFuture<String> onboardingChanges(String document) {
+        var encoded = NativeText.encode(document, "DO declaration");
+        return reportText((device, call) -> Native.deviceOnboardingChanges(device, encoded, call),
+            Function.identity());
+    }
+
+    /**
+     * Reads one DO task on this device. The result is a point-in-time observation.
+     *
+     * @param id the UUID of the task on this device
+     * @return the task observation
+     */
+    public BigipFuture<OnboardingTask> onboardingTask(String id) {
+        var encoded = NativeText.encode(id, "DO task ID");
+        return report((device, call) -> Native.deviceOnboardingTask(device, encoded, call), fields -> {
+            var code = (Number) fields.get("result_code");
+            var state = OnboardingTask.State.valueOf(((String) fields.get("state")).toUpperCase(Locale.ROOT));
+            return new OnboardingTask((String) fields.get("id"), state,
+                code == null ? OptionalInt.empty() : OptionalInt.of(code.intValue()),
+                (Boolean) fields.get("rolled_back"), Optional.ofNullable((String) fields.get("message_id")));
         });
     }
 
@@ -259,6 +348,20 @@ public final class AsyncDevice {
      */
     public AsyncTransaction fastRetirement(String tenant, String application, String owner, String requestId) {
         return new AsyncTransaction(this, fastRetirementNative(tenant, application, owner, requestId));
+    }
+
+    /**
+     * Drafts a DO deployment. No I/O. Review the scope with {@link #onboardingPreview} first.
+     * DO can remove or restore settings that the declaration omits. A submit uses the checked
+     * transaction and journal. If the wait stops after admission, continue the same run.
+     *
+     * @param reviewed the reviewed DO declaration as JSON
+     * @param document a token for the exact version of the declaration to send
+     * @param requestId the durable request ID, or null to allocate one
+     * @return the deployment transaction
+     */
+    public AsyncTransaction onboardingDeployment(String reviewed, SecretToken document, String requestId) {
+        return new AsyncTransaction(this, onboardingNative(reviewed, document, requestId));
     }
 
     /**
@@ -384,6 +487,16 @@ public final class AsyncDevice {
 
     private static byte[] requestIdOf(String requestId) {
         return requestId == null ? null : NativeText.encode(requestId, "request ID");
+    }
+
+    long onboardingNative(String reviewed, SecretToken document, String requestId) {
+        Objects.requireNonNull(document, "document");
+        var text = NativeText.encode(reviewed, "reviewed DO declaration");
+        var secret = NativeText.encode(document.secret(), "secret");
+        var source = document.source().map(name -> NativeText.encode(name, "source")).orElse(null);
+        var version = document.version().map(name -> NativeText.encode(name, "version")).orElse(null);
+        var request = requestId == null ? null : NativeText.encode(requestId, "request ID");
+        return handle.use(pointer -> Native.deviceOnboarding(pointer, text, secret, source, version, request));
     }
 
     long restoreNative(String stored) {

@@ -25,9 +25,9 @@ device_key(VALUE self, VALUE kind, VALUE path)
     return key_value(key, true, Qnil);
 }
 
-/* device.native_load(kinds, keys, follow, whole, partial, limit_ms) => [authority, observations, differences] */
+/* device.native_load(kinds, keys, follow, whole, partial, limit_ms, max_age_ms) returns a view record. */
 static VALUE
-device_load(VALUE self, VALUE kinds, VALUE keys, VALUE follow, VALUE whole, VALUE partial, VALUE timeout)
+device_load(VALUE self, VALUE kinds, VALUE keys, VALUE follow, VALUE whole, VALUE partial, VALUE timeout, VALUE age)
 {
     handle *device = DEVICE(self);
     arena *memory;
@@ -58,7 +58,8 @@ device_load(VALUE self, VALUE kinds, VALUE keys, VALUE follow, VALUE whole, VALU
     options.whole = RTEST(whole);
     options.partial = RTEST(partial);
 
-    wait_call call = {.op = OP_LOAD, .a = device->pointer, .b = &options, .limit = limit_ms(timeout)};
+    wait_call call = {.op = OP_LOAD, .a = device->pointer, .b = &options, .limit = limit_ms(timeout),
+                      .max_age_ms = cache_number(age, "max_age in milliseconds")};
     bigip_view *view = wait_for(&call, device->adaptor);
     RB_GC_GUARD(keys);
     RB_GC_GUARD(holder);
@@ -274,7 +275,7 @@ void
 define_device_methods(void)
 {
     rb_define_private_method(cDevice, "native_key", device_key, 2);
-    rb_define_private_method(cDevice, "native_load", device_load, 6);
+    rb_define_private_method(cDevice, "native_load", device_load, 7);
     rb_define_private_method(cDevice, "native_identity", device_identity, 1);
     rb_define_private_method(cDevice, "native_access", device_access, 1);
     rb_define_private_method(cDevice, "native_statistics", device_statistics, 3);

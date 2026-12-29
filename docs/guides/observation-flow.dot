@@ -1,0 +1,17 @@
+digraph observation_flow {
+  graph [rankdir=LR, bgcolor="transparent", pad=0.15, nodesep=0.30, ranksep=0.46];
+  node [shape=box, style="rounded,filled", fontname="sans-serif", fontsize=11, color="#37546b", fillcolor="#edf5fb", fontcolor="#16334a", margin="0.13,0.10"];
+  edge [fontname="sans-serif", fontsize=9, color="#37546b", fontcolor="#16334a"];
+
+  device [label="Device or archive", fillcolor="#f5f2e8"];
+  view [label="View of\nobservations"];
+  draft [label="Draft of\ndesired changes"];
+  preview [label="Preview or\nblocker"];
+  execution [label="Checked execution", fillcolor="#f5f2e8"];
+
+  device -> view [label="explicit load"];
+  view -> draft [label="edit separately"];
+  view -> preview [label="starting evidence"];
+  draft -> preview [label="proposed state"];
+  preview -> execution [label="admit explicitly", style=dashed];
+}

@@ -6,9 +6,14 @@ package io.github.bitwisecook.bigip.errors;
 import java.util.Optional;
 
 /**
- * An effect was possibly applied. Keep the run ID, and get {@code run.outcome()} later. Never send
- * the change again. It is never retryable, and the class of the last try does not change its type.
- * It extends no JDK type of a network failure or a timeout, because a program tries those again.
+ * The effect may have been applied. Save the ID from {@link #run()}.
+ * Use that ID and the same journal to reopen the
+ * <a href="package-summary.html#java-errors-same-run">original run</a>.
+ * Read its journal record before continuing it. This failure is non-retryable.
+ * The class of the last attempt gives diagnostic evidence.
+ *
+ * <p>The <a href="../../../../../../bindings/java/docs/errors.html#recover-after-a-lost-commit-reply">
+ * lost-reply fixture</a> recovers the original run and reports one commit request.
  */
 public final class InDoubtException extends BigipException {
     private static final long serialVersionUID = 1L;

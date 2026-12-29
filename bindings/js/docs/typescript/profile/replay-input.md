@@ -1,52 +1,68 @@
 # ReplayInput
 
-[TypeScript manual](../../../typescript.md#api-reference) · [Source](../../../protocol/index.mts)
+[TypeScript manual](../../../typescript.md#api-reference)
+· [Binding protocol](../protocol.md#profile_replay)
+· [Type declaration](../../../protocol/index.mts)
 
-Captured profiler records, and the virtual server, iRule and event to select from them.
-
-```ts
-export interface ReplayInput {
-  virtual_path: string;
-  rule: string;
-  event: string;
-  records: string;
-  /** Records arrive newest first when true. The default is false. */
-  newest_first?: boolean;
-}
-```
+A `ReplayInput` selects one virtual server, iRule and event from a saved
+capture. Give the captured profiler text. The replay runs synchronously
+and does not contact a device.
 
 ## virtual_path
 
-```ts
-virtual_path: string;
-```
+The qualified virtual server path in the capture.
 
 ## rule
 
-```ts
-rule: string;
-```
+The qualified iRule path in the capture.
 
 ## event
 
-```ts
-event: string;
-```
+The event name from the capture, such as `HTTP_REQUEST`.
 
 ## records
 
-```ts
-records: string;
-```
+The original profiler text. Keep its line breaks so that result line
+numbers can identify the source records.
 
 ## newest_first
 
-```ts
-newest_first?: boolean;
-```
+Set this optional Boolean to `true` if the capture lists the newest
+records first. The default is `false`.
 
-If this is true, the newest record is first. The default is false.
+<a id="wire-replay-input-diagram"></a>
+
+<!-- diagram: linked dynamic-typescript-profiling-flow -->
+
+![The replay operation selects records from a saved profiler capture and returns a report.](../../../../../docs/guides/profiling-flow.svg)
 
 ## Usage
 
-Use qualified paths for the virtual server and the iRule, and the event name from the records. If the newest record is first, set `newest_first`.
+Save this program as `replay-input.mts`. Run it from the source tree
+or unpacked TypeScript manual with the Node.js binding installed.
+
+<a id="replay-the-saved-branch-trace"></a>
+
+<!-- example-links: dynamic-wire-replay-input -->
+
+```typescript
+import { readFileSync } from "node:fs";
+import { invoke, type ReplayInput } from "bigip-control/protocol";
+
+const input: ReplayInput = {
+  virtual_path: "/Common/checkout_vs",
+  rule: "/Common/checkout_branch",
+  event: "HTTP_REQUEST",
+  records: readFileSync("fixtures/profiler/branch-trace.txt", "utf8"),
+};
+const report = invoke("profile_replay", input);
+console.log(report.frames[0]?.frame, report.opcode_stacks.length);
+```
+
+```sh
+node replay-input.mts
+```
+
+The [saved branch trace](../../../../../fixtures/profiler/branch-trace.txt)
+returns `event 13`. Inspect the [Replay](replay.md) fields before
+using the report to compare executions.

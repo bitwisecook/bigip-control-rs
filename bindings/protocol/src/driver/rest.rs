@@ -15,9 +15,9 @@ use crate::{Failure, refused_input};
 #[cfg(not(target_family = "wasm"))]
 mod native;
 #[cfg(not(target_family = "wasm"))]
-pub(crate) use native::inspect;
-#[cfg(not(target_family = "wasm"))]
 pub use native::inspect_session;
+#[cfg(not(target_family = "wasm"))]
+pub(crate) use native::{inspect, inventory};
 
 #[cfg(not(target_family = "wasm"))]
 mod sampling;

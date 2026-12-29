@@ -1,0 +1,21 @@
+digraph python_onboarding_routing {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    domain [label="onboarding.RouteDomain\nDeclared routing scope"];
+    vlan [label="onboarding.Vlan\nLocal VLAN block"];
+    attachment [label="VlanInterfaces\nInterface reference and tagging"];
+    device [label="DeviceLink\nName of external configuration"];
+    route [label="onboarding.Route\nDeclared prefix and next hop"];
+    projected [label="net.RouteDomain\nProjected native object"];
+    links [label="RouteDomainLinks\nVLAN resolves; parent not loaded"];
+    native_route [label="net.Route\nProjected prefix and next hop"];
+    domain -> vlan [label="vlans"];
+    vlan -> attachment [label="interfaces"];
+    domain -> device [label="external parent"];
+    attachment -> device [label="interface name"];
+    domain -> projected [label="object"];
+    projected -> links [label="links"];
+    route -> native_route [label="object"];
+    {rank=same; domain; route}
+    {rank=same; projected; native_route}
+}

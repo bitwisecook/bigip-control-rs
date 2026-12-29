@@ -29,7 +29,32 @@ module BigIP
     end
   end
 
-  # One device of an adaptor. Adaptor#device gives it.
+  # +BigIP::Adaptor::Device+ is a handle for one authority. Adaptor#device
+  # returns it. The BigIP::Device constant refers to the same class.
+  # Device#key builds an object key without a read. Device#load reads one key,
+  # a kind, or the objects reached by the given link paths. It returns a
+  # {BigIP::Adaptor::View}[rdoc-ref:BigIP::View] with the evidence from that call.
+  # Device#transaction creates a {BigIP::Adaptor::Transaction}[rdoc-ref:BigIP::Transaction]
+  # for this authority.
+  #
+  # == Device and load
+  #
+  # {rdoc-image:../../docs/guides/observation-flow.svg:An explicit load returns evidence for one view}[link:../docs/design/object-model.html#observation-flow-diagram]
+  #
+  # {Observation}[link:../python-api/glossary.html#term-Observation] ·
+  # {Load semantics}[link:../docs/design/layers.html#load] ·
+  # {Ruby device and view guide}[link:../bindings/ruby/docs/adaptor.html#device-and-view]
+  #
+  # == Load a listener and its default pool
+  #
+  # From the source tree or unpacked manual, use
+  # <tt>ruby bindings/ruby/examples/adaptor/archive_evidence.rb</tt> with the gem installed.
+  #
+  # Expect <tt>snapshot present /Tenant/App/backend</tt>. The two lookups use the loaded view.
+  #
+  # {Download the complete example}[link:../bindings/ruby/examples/adaptor/archive_evidence.rb]
+  #
+  #   :include: adaptor/archive_evidence.rb
   class Device
     attr_reader :authority
 
@@ -41,7 +66,7 @@ module BigIP
       native_key(kind.is_a?(Class) ? kind::KIND : kind, name)
     end
 
-    # Loads objects into a View: every object of each class or kind, and each object of a Key.
+    # Loads fresh observations into a View: every object of each class or kind, and each object of a Key.
     #
     #   device.load(BigIP::Model::Ltm::Virtual, follow: ["default_pool.monitor"])
     #   device.load(pool)     # a Key, or an object to load again
@@ -51,15 +76,29 @@ module BigIP
     # missing object is absent. With +partial+, a kind that the device refuses does not fail the
     # load, and View#refused has it.
     def load(*targets, follow: [], whole: false, partial: false, timeout: nil)
+      read_view(targets, follow, whole, partial, timeout, 0)
+    end
+
+    # Loads a View allowing kept answers within both age limits. The per-read
+    # +max_age:+ is in seconds. Use #load for fresh observations. Qualification,
+    # readback and recovery use fresh evidence.
+    #
+    #   device.load_kept(pool, max_age: 10)
+    def load_kept(*targets, max_age:, follow: [], whole: false, partial: false, timeout: nil)
+      read_view(targets, follow, whole, partial, timeout, AdaptorNative.cache_age_ms(max_age))
+    end
+
+    def read_view(targets, follow, whole, partial, timeout, max_age)
       kinds, keys = targets.flatten.partition { |target| target.is_a?(Class) || target.is_a?(String) }
       kinds = kinds.map { |kind| kind.is_a?(Class) ? kind::KIND : kind }
       keys = keys.map { |target| Model::Kinds.key_of(target) }
       follow = Array(follow).map { |path| path.to_s.tr("_", "-") }
       authority, observations, differences, handle =
         native_load(kinds, keys, follow, whole ? true : false, partial ? true : false,
-                    AdaptorNative.milliseconds(timeout))
+                    AdaptorNative.milliseconds(timeout), max_age)
       View.__send__(:new, authority, observations, differences, handle)
     end
+    private :read_view
 
     # Reads the version and the build, as a DeviceIdentity with no member. It is one small read, so it also shows if
     # the device answers. An archive raises an error.

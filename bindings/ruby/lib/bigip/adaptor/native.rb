@@ -12,8 +12,9 @@ module BigIP
   # for each exchange, resolver, credentials function and error.
   module AdaptorNative # :nodoc:
     MAXIMUM_MS = 0xFFFF_FFFF
+    MAXIMUM_CACHE_VALUE = 0xFFFF_FFFF_FFFF_FFFF
     # The version of the ABI in bindings/c/bigip/call.h.
-    ABI_VERSION = 1
+    ABI_VERSION = 2
     @loaded = false
 
     # Loads the native module. Its folder has the version of the Ruby interface for extensions.
@@ -52,6 +53,18 @@ module BigIP
       raise ArgumentError, "timeout is too long" if milliseconds > MAXIMUM_MS
 
       milliseconds
+    end
+
+    # Round down so a fraction of a millisecond cannot extend the caller's limit.
+    def self.cache_age_ms(seconds)
+      unless seconds.is_a?(Numeric) && seconds.real? && seconds.finite?
+        raise TypeError, "max_age is a finite number of seconds"
+      end
+      if seconds.negative? || seconds > Rational(MAXIMUM_CACHE_VALUE, 1000)
+        raise ArgumentError, "max_age is out of range"
+      end
+
+      (seconds.to_r * 1000).floor
     end
 
     # The answer of an exchange as [status, pairs of headers, body].

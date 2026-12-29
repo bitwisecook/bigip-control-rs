@@ -7,11 +7,13 @@ use std::collections::BTreeMap;
 use std::ffi::{CString, c_char, c_void};
 use std::path::Path;
 use std::sync::Arc;
+use std::time::Duration;
 
-use bigip_control::blocking::{self, Providers};
+use bigip_control::blocking::{self, CacheOptions, DriverRoute, ListDriver, ListRule, Providers};
 use bigip_control::credential::{CredentialProvider, Password};
 use bigip_control::driver::{
     archive::{self, ArchiveDriver},
+    bash::BashDriver,
     rest::RestDriver,
     tmsh::TmshDriver,
 };
@@ -20,12 +22,12 @@ use bigip_control::{Call, Class, Problem};
 use bigip_control_protocol::ConnectedDriver;
 
 use crate::driver::Driver as ProgramDriver;
-use crate::ffi::{Bytes, Out};
+use crate::ffi::{Bytes, Out, array};
 use crate::resolver::{Answer, Resolver};
 use crate::secrets::TokenInput;
 
 use super::call::{CallHandle, wait, wait_for_request};
-use super::error::{ErrorOut, Outcome, done, invalid, status, text_out};
+use super::error::{ErrorOut, Outcome, done, invalid, json_out, status, text_out};
 use super::fixture::FixtureDevice;
 use super::raw::connected;
 use super::value::text_in;
@@ -134,6 +136,72 @@ pub unsafe extern "C" fn bigip_connection_ssh(
         )?))
     })
 }
+
+/// Selects tmsh over an authenticated Bash login from native SSH.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_connection_tmsh_over_bash(
+    ssh: Option<&ConnectionHandle>,
+    out: Out<'_, Option<Box<ConnectionHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let ssh = connection(ssh)?;
+        Ok(ConnectionHandle(Connection::tmsh_over_bash(&ssh)?))
+    })
+}
+
+/// Owns a Bash capability driver and the connection whose credential slot it uses.
+pub struct BashHandle {
+    driver: BashDriver,
+    ssh: Connection,
+}
+
+/// Selects the Bash login from native SSH. No I/O.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_bash_driver_new(
+    ssh: Option<&ConnectionHandle>,
+    out: Out<'_, Option<Box<BashHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let ssh = connection(ssh)?;
+        let driver = BashDriver::new(&ssh)?;
+        Ok(BashHandle { driver, ssh })
+    })
+}
+
+/// Reads the Bash version and protected-input and protected-reply capabilities.
+/// Free the JSON result with `bigip_text_free`.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_bash_driver_capabilities(
+    bash: Option<&BashHandle>,
+    providers: Option<&ProvidersHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    json_out(out, error, || {
+        let bash = bash.ok_or_else(|| invalid("missing Bash driver"))?;
+        let driver = bash.driver.clone();
+        let ssh = bash.ssh.clone();
+        let providers = providers.map(|handle| handle.0.clone());
+        let capabilities = wait_for_request(call, move |gate| {
+            if let Some(providers) = providers {
+                providers.configure_connection(&ssh);
+            }
+            driver.capabilities(gate.call())
+        })?;
+        Ok(serde_json::json!({
+            "version": capabilities.version,
+            "protected_input": capabilities.protected_input,
+            "protected_replies": capabilities.protected_replies,
+        }))
+    })
+}
+
+/// Releases the Bash capability driver. NULL is safe.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_bash_driver_free(_: Option<Box<BashHandle>>) {}
 
 /// The device shell and tmsh through the iControl REST driver of an HTTPS
 /// connection, with its login and its account.
@@ -257,10 +325,9 @@ pub unsafe extern "C" fn bigip_connection_with_account(
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_connection_free(_: Option<Box<ConnectionHandle>>) {}
 
-/// A driver over a connection, before it goes into the drivers of an
-/// authority.
+/// A driver before it goes into the drivers of an authority.
 pub enum DriverHandle {
-    /// A REST, tmsh, tmctl or archive driver.
+    /// A leaf driver, list or cache.
     Adaptor(blocking::Driver, Raw),
     /// A tmui driver, for `bigip_driver_set_tmui`.
     Tmui(Connection),
@@ -274,6 +341,7 @@ pub enum Raw {
     /// Only the reads of an estate.
     Archive,
     None,
+    Composite,
 }
 
 fn make(
@@ -398,6 +466,114 @@ pub extern "C" fn bigip_driver_tmui(
     make(connection, out, error, DriverHandle::Tmui)
 }
 
+/// Builds an ordered list that owns a copy of each child.
+///
+/// # Safety
+/// A non-null array has `count` readable pointers, each NULL or a readable
+/// driver handle. Those handles remain valid for the duration of this call.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_driver_list(
+    children: *const *const DriverHandle,
+    count: usize,
+    rule: u32,
+    out: Out<'_, Option<Box<DriverHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let rule = match rule {
+            0 => ListRule::Ordered,
+            _ => return Err(invalid("unknown driver list rule")),
+        };
+        if children.is_null()
+            || count == 0
+            || count > isize::MAX as usize / size_of::<*const DriverHandle>()
+        {
+            return Err(invalid("a driver list needs a non-empty array of children"));
+        }
+        // SAFETY: the caller supplies the array. Its checked length fits a Rust slice.
+        let children = unsafe { std::slice::from_raw_parts(children, count) };
+        let children = children
+            .iter()
+            .map(|&child| {
+                // SAFETY: the caller supplies valid or null pointers for each child.
+                let child = unsafe { child.as_ref() };
+                adaptor_driver(child).map(|(driver, _)| driver.clone())
+            })
+            .collect::<Outcome<Vec<_>>>()?;
+        Ok(DriverHandle::Adaptor(
+            ListDriver::new(children, rule).into(),
+            Raw::Composite,
+        ))
+    })
+}
+
+/// Retains a primary driver and specialised carrier routes for adaptor use.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_driver_routed(
+    primary: Option<&DriverHandle>,
+    tmui: Option<&DriverHandle>,
+    asm: Option<&ConnectionHandle>,
+    shell: Option<&ConnectionHandle>,
+    out: Out<'_, Option<Box<DriverHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let (primary, _) = adaptor_driver(primary)?;
+        let mut routes = Vec::new();
+        if let Some(tmui) = tmui {
+            let DriverHandle::Tmui(https) = tmui else {
+                return Err(invalid("the TMUI route needs a TMUI driver"));
+            };
+            routes.push(DriverRoute::Tmui(https.clone()));
+        }
+        if let Some(asm) = asm {
+            routes.push(DriverRoute::AsmShell(asm.0.clone()));
+        }
+        if let Some(shell) = shell {
+            routes.push(DriverRoute::ZoneRunnerShell(shell.0.clone()));
+        }
+        let driver = blocking::Driver::routed(primary.clone(), routes)?;
+        Ok(DriverHandle::Adaptor(driver, Raw::Composite))
+    })
+}
+
+/// The maximum age and approximate size of the driver cache.
+#[repr(C)]
+pub struct CacheOptionsInput {
+    max_age_ms: u64,
+    max_bytes: usize,
+}
+
+fn adaptor_driver(driver: Option<&DriverHandle>) -> Outcome<(&blocking::Driver, Raw)> {
+    match driver {
+        Some(DriverHandle::Adaptor(driver, raw)) => Ok((driver, *raw)),
+        Some(DriverHandle::Tmui(_)) => {
+            Err(invalid("a TMUI driver is a route of a REST or tmsh driver"))
+        }
+        None => Err(invalid("missing driver")),
+    }
+}
+
+/// Wraps a copy of a driver in a read cache.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_driver_cached(
+    driver: Option<&DriverHandle>,
+    options: Option<&CacheOptionsInput>,
+    out: Out<'_, Option<Box<DriverHandle>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let (driver, _) = adaptor_driver(driver)?;
+        let options = options.ok_or_else(|| invalid("missing cache options"))?;
+        let options = CacheOptions::new(Duration::from_millis(options.max_age_ms))
+            .max_bytes(options.max_bytes);
+        Ok(DriverHandle::Adaptor(
+            driver.clone().cached(options),
+            Raw::Composite,
+        ))
+    })
+}
+
 fn change(
     driver: Option<&mut DriverHandle>,
     error: ErrorOut<'_>,
@@ -405,8 +581,14 @@ fn change(
 ) -> u32 {
     done(error, || {
         let driver = driver.ok_or_else(|| invalid("missing driver"))?;
-        let DriverHandle::Adaptor(inner, _) = driver else {
-            return Err(invalid("a tmui driver takes no option"));
+        let inner = match driver {
+            DriverHandle::Adaptor(_, Raw::Composite) => {
+                return Err(invalid(
+                    "set the option on a leaf driver before wrapping it",
+                ));
+            }
+            DriverHandle::Adaptor(inner, _) => inner,
+            DriverHandle::Tmui(_) => return Err(invalid("a tmui driver takes no option")),
         };
         *inner = f(inner.clone())?;
         Ok(())
@@ -467,6 +649,21 @@ pub(super) fn connection_of(driver: &blocking::Driver) -> Outcome<Connection> {
 }
 
 impl Drivers {
+    /// One driver per authority, with implicit ordered composition for legacy lists.
+    pub(super) fn adaptor_drivers(&self) -> impl Iterator<Item = (String, blocking::Driver)> + '_ {
+        self.0.iter().map(|(authority, drivers)| {
+            let driver = match drivers.as_slice() {
+                [(driver, _)] => driver.clone(),
+                _ => ListDriver::new(
+                    drivers.iter().map(|(driver, _)| driver.clone()),
+                    ListRule::Ordered,
+                )
+                .into(),
+            };
+            (authority.clone(), driver)
+        })
+    }
+
     /// The driver of each authority of a connected estate.
     pub(super) fn connected(&self) -> Outcome<BTreeMap<String, ConnectedDriver>> {
         self.0
@@ -476,7 +673,12 @@ impl Drivers {
                     [(driver, Raw::Rest)] => ConnectedDriver::Rest(connection_of(driver)?),
                     [(driver, Raw::Tmsh)] => ConnectedDriver::Tmsh(connection_of(driver)?),
                     [(driver, Raw::Archive)] => ConnectedDriver::Archive(driver.clone()),
-                    [_] => return Err(invalid("a tmctl driver has only statistics")),
+                    [(_, Raw::Composite)] => {
+                        return Err(invalid(
+                            "an estate takes a REST, tmsh or archive leaf driver",
+                        ));
+                    }
+                    [(_, Raw::None)] => return Err(invalid("a tmctl driver has only statistics")),
                     _ => return Err(invalid("an estate takes one driver for each authority")),
                 };
                 Ok((authority.clone(), connected))
@@ -511,15 +713,8 @@ pub unsafe extern "C" fn bigip_drivers_add(
         let drivers = drivers.ok_or_else(|| invalid("missing drivers"))?;
         // SAFETY: the caller promises a readable string.
         let authority = unsafe { text_in(authority, "authority") }?;
-        let driver = match driver {
-            Some(DriverHandle::Adaptor(driver, raw)) => (driver.clone(), *raw),
-            Some(DriverHandle::Tmui(_)) => {
-                return Err(invalid(
-                    "a tmui driver goes to a REST or tmsh driver with bigip_driver_set_tmui",
-                ));
-            }
-            None => return Err(invalid("missing driver")),
-        };
+        let (driver, raw) = adaptor_driver(driver)?;
+        let driver = (driver.clone(), raw);
         match drivers.0.iter_mut().find(|(a, _)| a == authority) {
             Some((_, list)) => list.push(driver),
             None => drivers.0.push((authority.into(), vec![driver])),
@@ -715,6 +910,25 @@ pub unsafe extern "C" fn bigip_driver_invoke(
             )
             .map_err(|error| encode(&error))
         })
+    })
+}
+
+/// Runs one device-free request of the binding protocol on a byte slice.
+///
+/// # Safety
+/// The request points to `length` readable bytes. NULL is valid at length zero.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_protocol_invoke(
+    request: *const u8,
+    length: usize,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    text_out(out, error, || {
+        // SAFETY: the caller promises a readable request slice.
+        let request = unsafe { array(request, length, "invalid protocol request bytes") }
+            .map_err(|error| invalid(error.to_string()))?;
+        bigip_control_protocol::invoke_bytes(request).map_err(|error| encode(&error))
     })
 }
 

@@ -15,6 +15,18 @@ bundler. The declarations come from the [TypeScript source](index.mts). Install
 `@types/node` also, because the declarations use the types of Node.js. From version 22.18,
 Node.js runs the `.mts` examples without a build.
 
+The [driver composition example](README.md#compose-drivers-and-choose-read-freshness)
+also runs as TypeScript. `load()` and `loadKept()` return `Promise<View>` from
+the main entry and `View` from the sync entry. In both entries, a kept load
+requires `maxAgeMilliseconds`.
+
+## Getting Started
+
+[Run the same Node.js exercises](docs/getting-started.md) to inspect an archive
+and TLS association, check a typed pool edit and inverse, and rehearse checkout
+publication and rollback. The guide links the native types and explains
+[which connected HTTPS and HA/GTM steps remain open](docs/getting-started.md#evidence-for-the-connected-workflows).
+
 ## Types of the objects
 
 Each kind has a class, and each property has its type: a word, a number, a `Date`, or the
@@ -305,13 +317,47 @@ node bindings/js/examples/adaptor/certificate_path.mts fixtures/tls-path/backup.
 
 ### Typed estate deployment
 
-[What the program does](README.md#rehearse-an-estate)
+[Fixture and connected rules](README.md#rehearse-an-estate)
+· [Checkout timeline](../../docs/design/checkout-workload.md#checkout-timeline)
+
+The [complete TypeScript program](examples/estate/estate.mts) checks that
+each desired resource has object configuration. It converts the saved
+site field `dns_member` to the typed manifest field `dnsMember`. The
+result of the synchronous rehearsal is a
+`DeploymentOutcome`:
+
+<a id="check-the-typed-outcome"></a>
+
+<!-- example-links: dynamic-typescript-estate -->
+
+```typescript
+import type { DeploymentOutcome, EstateFixture } from "bigip-control";
+
+function checkedRehearsal(estate: EstateFixture): DeploymentOutcome {
+  const report = estate.check();
+  if (!report.ready) throw new Error(report.blockers.map(item => item.reason).join("\n"));
+  const outcome = estate.rehearse();
+  if (outcome.mode !== "rolled_back" || outcome.pending.length) {
+    throw new Error("expected a completed rollback");
+  }
+  return outcome;
+}
+```
+
+Run the complete program with the shared checkout fixture. Expect
+`rolled_back` followed by the six attempted writes and five
+restorations. Use `write.object.authority` and `write.object.path` to
+identify each participant and resource.
 
 ```sh
 node bindings/js/examples/estate/estate.mts fixtures/estate/checkout-rehearsal.json rollback
 ```
 
 <!-- example: source bindings/js/examples/estate/estate.mts -->
+
+[Rehearse the fixture](../../typescript-api/classes/EstateFixture.html#rehearse) with typed inputs.
+
+<a id="typed-checkout-fixture-diagram"></a>
 
 ![The TypeScript estate applies LTM resources before DNS publication and compensates in reverse order.](examples/typescript-estate.svg)
 
@@ -533,3 +579,23 @@ For a tool that speaks the binding protocol:
 - [`ApplicationPlan`](docs/typescript/application/application-plan.md)
 - [`ReplayInput`](docs/typescript/profile/replay-input.md)
 - [`Replay`](docs/typescript/profile/replay.md)
+
+
+## Project a running REST collection
+
+```typescript
+const snapshot = await driver.inventory({
+  authority: "site",
+  kind: "ltm/monitor/http",
+  partition: "Common",
+  fields: ["interval"],
+  pageSize: 100,
+  maxRows: 1000,
+}, { signal });
+```
+
+The Node.js driver returns copied observations and records the verified
+member, build, version and capture time. An object generation is a
+`bigint`. The sync entry exposes the same projection with a blocking wait.
+Use the result for discovery and load fresh adaptor evidence before a
+checked change.

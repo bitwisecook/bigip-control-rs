@@ -146,8 +146,12 @@ export type HostFunction = (...args: never[]) => void;
 /** A connection as the native module reads it. */
 export type RawConnection = readonly [kind: string, ...parts: unknown[]];
 
-export type RawDriver = readonly [
-  kind: string, connection: RawConnection, tmui: RawConnection | null, asm: RawConnection | null,
+export type RawDriver = RawLeafDriver
+  | readonly [kind: "list", rule: "ordered", children: readonly RawDriver[]]
+  | readonly [kind: "cached", child: RawDriver, maxAgeMilliseconds: number, maxBytes: number];
+
+export type RawLeafDriver = readonly [
+  kind: "rest" | "tmsh" | "tmctl" | "archive", connection: RawConnection, tmui: RawConnection | null, asm: RawConnection | null,
   shell: RawConnection | null, format: string | null, secret: string | null, source: string | null,
   version: string | null,
 ];
@@ -165,11 +169,13 @@ export interface Native {
   adaptorRunForRequest: Io<[AdaptorHandle, requestId: string], RawRun>;
   adaptorRecover: Io<[AdaptorHandle], readonly RawStatus[]>;
   invoke(request: string): Result<string>;
-  driverInvoke: Io<[driver: RawDriver, ...DriverSettingsRaw], string>;
-  driversInvoke: Io<[drivers: readonly (readonly [string, RawDriver])[], ...DriverSettingsRaw], string>;
+  driverInvoke: Io<[driver: RawLeafDriver, ...DriverSettingsRaw], string>;
+  driversInvoke: Io<[drivers: readonly (readonly [string, RawLeafDriver])[], ...DriverSettingsRaw], string>;
   deviceKey(device: DeviceHandle, key: readonly [kind: string, path: string]): Result<RawKey>;
   deviceLoad: Io<[DeviceHandle, kind: string | null, keys: readonly KeyTexts[], follow: readonly string[],
     whole: boolean], RawView>;
+  deviceLoadKept: Io<[DeviceHandle, kind: string | null, keys: readonly KeyTexts[], follow: readonly string[],
+    whole: boolean, maxAgeMilliseconds: number], RawView>;
   deviceStatistics: Io<[DeviceHandle, ViewHandle, kind: string], string>;
   deviceTransaction(device: DeviceHandle, requestId: string | null): Result<RawDraft>;
   deviceDraft(device: DeviceHandle, name: string, texts: readonly string[], generation: number | bigint | null,

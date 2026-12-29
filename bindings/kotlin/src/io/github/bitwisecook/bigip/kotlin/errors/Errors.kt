@@ -52,7 +52,23 @@ val BigipException.device: String? get() = device().orElse(null)
 /** The layer and the driver, such as `driver:rest`, or null. */
 val BigipException.source: String? get() = source().orElse(null)
 
-/** The ID of the run, for an error in doubt or a wait that stopped after admission, or null. */
+/**
+ * The run ID carried by this SDK failure, or `null`.
+ *
+ * For an [InDoubtException], save the ID. In an active coroutine, use
+ * [io.github.bitwisecook.bigip.kotlin.adaptor.Adaptor.run] with the same journal.
+ * Its [io.github.bitwisecook.bigip.kotlin.adaptor.Run.status] reads the record.
+ * Await [io.github.bitwisecook.bigip.kotlin.adaptor.Run.outcome] to continue that run.
+ *
+ * After coroutine cancellation, inspect the original
+ * [io.github.bitwisecook.bigip.kotlin.adaptor.Transaction.run] property for an admitted handle.
+ *
+ * <a id="kotlin-error-run-recovery"></a>
+ *
+ * <a href="../../../bindings/kotlin/docs/errors-and-recovery.html#reopen-the-admitted-run">Open the original run</a> ·
+ * <a href="../../../bindings/kotlin/docs/errors-and-recovery.html#rehearse-a-lost-reply">Run the lost-reply fixture</a> ·
+ * <a href="../../../python-api/glossary.html#term-In-doubt">In doubt</a>
+ */
 val BigipException.run: String? get() = run().orElse(null)
 
 /** The HTTP status of the device, or null. For people and tests only. */

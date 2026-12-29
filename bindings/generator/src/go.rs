@@ -278,17 +278,24 @@ impl<'i> Source<'i> {
             let link = entry.and_then(|entry| entry.fields.iter().find(|f| *f.id == *through));
             target = link.map_or_else(|| "Object".into(), |link| self.target(link));
         }
+        let call = format!(
+            "linksOf[{target}](o.node, \"{}\", \"{}\")",
+            field.id,
+            through.unwrap_or_default(),
+        );
+        let call = if field.filter.is_some() {
+            format!("Of[{target}]({call})")
+        } else {
+            call
+        };
         let _ = write!(
             self.out,
-            "\n{}func (o {class}) {name}() Links[{target}] {{ \
-             return linksOf[{target}](o.node, \"{}\", \"{}\") }}\n",
+            "\n{}func (o {class}) {name}() Links[{target}] {{ return {call} }}\n",
             comment(&format!(
                 "{name} follows the links {}. {}",
                 field.id,
                 field.doc()
             )),
-            field.id,
-            through.unwrap_or_default(),
         );
         if through.is_some() {
             let doc = format!(

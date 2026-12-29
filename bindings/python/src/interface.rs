@@ -98,6 +98,9 @@ fn described<'py>(
         let to = field.to.iter().map(|kind| &**kind);
         out.set_item("to", to.collect::<Vec<_>>())?;
     }
+    if let Some(filter) = &field.filter {
+        out.set_item("filter", &**filter)?;
+    }
     if let Some(through) = &field.through {
         out.set_item("through", &**through)?;
     }

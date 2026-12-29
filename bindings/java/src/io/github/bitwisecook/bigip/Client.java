@@ -5,70 +5,96 @@ package io.github.bitwisecook.bigip;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.Objects;
+import java.util.Arrays;
 
 /**
- * Runs requests of the binding protocol in the bigip-control-bridge program. Each call
- * starts one process.
+ * Runs version 1 JSON requests that require no device. The native library runs each request
+ * in the calling JVM and returns a reply with a result or a protocol error.
+ *
+ * <p>To read or change a connected device, open an
+ * {@link io.github.bitwisecook.bigip.adaptor.Adaptor} with a driver.
  */
 public final class Client {
-    private static final long MAX_RESPONSE_BYTES = 64L * 1024 * 1024;
-    private final String executable;
+    // One byte over the protocol limit is enough for the native size error.
+    private static final int REQUEST_PREFIX_BYTES = 16 * 1024 * 1024 + 1;
+
+    /** Creates a client that loads the native library on its first call. */
+    public Client() {}
 
     /**
-     * Selects the bridge program.
-     *
-     * @param executable path of bigip-control-bridge, or its name on PATH
-     */
-    public Client(String executable) {
-        this.executable = Objects.requireNonNull(executable);
-    }
-
-    /**
-     * Runs one request and waits for the reply. The limit for a request is 16 MiB,
-     * and the limit for a reply is 64 MiB.
+     * Runs one JSON request in UTF-8. See {@link #run(byte[]...)} for byte limits and interruption.
      *
      * @param request JSON request for protocol version 1
-     * @return the JSON reply, which contains the error if the bridge rejected the
-     *     operation
-     * @throws IOException if the process fails or the reply is too large
-     * @throws InterruptedException if another thread interrupts the wait
+     * @return the JSON reply with one final newline
+     * @throws IOException if the native call fails or the reply exceeds 64 MiB
+     * @throws InterruptedException if the thread is interrupted before or after native dispatch
      */
     public String invoke(String request) throws IOException, InterruptedException {
-        return run(request.getBytes(StandardCharsets.UTF_8));
+        byte[] bytes = request.getBytes(StandardCharsets.UTF_8);
+        try {
+            return invokeNative(bytes);
+        } finally {
+            Arrays.fill(bytes, (byte) 0);
+        }
     }
 
     /**
-     * Runs the request that the parts make. A part can have a secret, so it does not go in a file.
+     * Runs the request formed by the byte parts. The request limit is 16 MiB. The native
+     * protocol returns an error reply for oversized or malformed requests. This call does
+     * not modify the caller's byte arrays.
      *
-     * @param parts parts of one JSON request, in order
-     * @return the JSON reply
-     * @throws IOException if the process fails or the reply is too large
-     * @throws InterruptedException if another thread interrupts the wait
+     * <p>Interruption is checked before the native call and when it returns. An interrupt
+     * during native execution does not end that execution.
+     *
+     * @param parts parts of one request in order, encoded as UTF-8
+     * @return the JSON reply with one final newline
+     * @throws IOException if the native call fails or the reply exceeds 64 MiB
+     * @throws InterruptedException if the thread is interrupted before or after native dispatch
      */
     public String run(byte[]... parts) throws IOException, InterruptedException {
-        Path output = Files.createTempFile("bigip-response-", ".json");
-        try {
-            Process child = new ProcessBuilder(executable, "binding")
-                .redirectOutput(output.toFile())
-                .redirectError(ProcessBuilder.Redirect.INHERIT)
-                .start();
-            try {
-                try (var input = child.getOutputStream()) {
-                    for (var part : parts) input.write(part);
-                } catch (IOException closed) {
-                    // The bridge does not read all of a request that is too large. Its reply has the error.
-                }
-                if (child.waitFor() != 0) throw new IOException("bigip-control-bridge binding failed");
-                if (Files.size(output) > MAX_RESPONSE_BYTES) throw new IOException("BIG-IP response is too large");
-                return Files.readString(output, StandardCharsets.UTF_8);
-            } finally {
-                if (child.isAlive()) child.destroyForcibly();
-            }
-        } finally {
-            Files.deleteIfExists(output);
+        int length = 0;
+        for (byte[] part : parts) {
+            length += Math.min(part.length, REQUEST_PREFIX_BYTES - length);
         }
+        byte[] request = new byte[length];
+        try {
+            int offset = 0;
+            for (byte[] part : parts) {
+                int count = Math.min(part.length, length - offset);
+                System.arraycopy(part, 0, request, offset, count);
+                offset += count;
+            }
+            return invokeNative(request);
+        } finally {
+            Arrays.fill(request, (byte) 0);
+        }
+    }
+
+    private static String invokeNative(byte[] request) throws IOException, InterruptedException {
+        checkInterrupted();
+        final byte[] reply;
+        try {
+            reply = Native.invoke(request);
+        } catch (LinkageError failure) {
+            throw new IOException("Cannot load the BIG-IP native client", failure);
+        }
+        try {
+            checkInterrupted();
+            return new String(reply, StandardCharsets.UTF_8) + '\n';
+        } finally {
+            Arrays.fill(reply, (byte) 0);
+        }
+    }
+
+    private static void checkInterrupted() throws InterruptedException {
+        if (Thread.interrupted()) {
+            throw new InterruptedException("BIG-IP native client wait interrupted");
+        }
+    }
+
+    private static final class Native {
+        static { NativeLibrary.load(); }
+
+        private static native byte[] invoke(byte[] request) throws IOException;
     }
 }

@@ -1,0 +1,15 @@
+digraph python_dns_listener {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    view [label="Device.load\nLoad a scoped view from the SCF"];
+    listener [label="Listener\nSaved address, port and protocol"];
+    links [label="ListenerLinks\nVLAN and forwarding pool evidence"];
+    entry [label="ListenerProfile.context\nNamed profile attachment"];
+    profile [label="ProfileDns\nSaved DNS query processing settings"];
+    parent [label="ProfileDnsLinks.defaults_from\nNamed profile parent and link evidence"];
+    view -> listener;
+    listener -> links [label="read links"];
+    listener -> entry [label="select profile by name"];
+    entry -> profile [label="load the DNS profile separately"];
+    profile -> parent [label="read links"];
+}

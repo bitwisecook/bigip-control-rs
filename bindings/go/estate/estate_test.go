@@ -19,10 +19,6 @@ import (
 )
 
 func TestEstateRehearsalAndReadOnlyDrivers(t *testing.T) {
-	bridge := os.Getenv("BIGIP_TEST_BRIDGE")
-	if bridge == "" {
-		t.Skip("set BIGIP_TEST_BRIDGE to the built bridge to replay fixtures")
-	}
 	root, err := filepath.Abs(filepath.Join("..", "..", "..", "fixtures", "estate"))
 	if err != nil {
 		t.Fatal(err)
@@ -35,7 +31,7 @@ func TestEstateRehearsalAndReadOnlyDrivers(t *testing.T) {
 	if err := json.Unmarshal(fixture, &input); err != nil {
 		t.Fatal(err)
 	}
-	client := bigip.Client{Executable: bridge}
+	client := bigip.Client{}
 	ctx := context.Background()
 	success, err := estate.RehearseEstate(ctx, client, input)
 	if err != nil || success.Mode != estate.TransactionComplete || len(success.Writes) != 6 ||
@@ -101,11 +97,7 @@ func TestEstateRehearsalAndReadOnlyDrivers(t *testing.T) {
 	}
 }
 
-func TestTypedOperationsWithBridge(t *testing.T) {
-	bridge := os.Getenv("BIGIP_TEST_BRIDGE")
-	if bridge == "" {
-		t.Skip("set BIGIP_TEST_BRIDGE to the built bridge to replay fixtures")
-	}
+func TestTypedOperationsWithNative(t *testing.T) {
 	read := func(path string) []byte {
 		t.Helper()
 		data, err := os.ReadFile(filepath.Join("..", "..", "..", path))
@@ -114,7 +106,7 @@ func TestTypedOperationsWithBridge(t *testing.T) {
 		}
 		return data
 	}
-	client := bigip.Client{Executable: bridge}
+	client := bigip.Client{}
 	ctx := context.Background()
 
 	var input estate.EstateInput

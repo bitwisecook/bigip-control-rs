@@ -54,6 +54,13 @@ class Connection private constructor(internal val java: JavaConnection) {
         fun ssh(authority: String, account: String, knownHosts: Path): Connection =
             Connection(JavaConnection.ssh(authority, account, knownHosts))
 
+        /**
+         * Selects tmsh over an authenticated Bash login on a native [ssh] connection.
+         * Give the result to a tmsh driver. This call does no I/O. The first request
+         * verifies the Bash login and refuses a tmsh-only account.
+         */
+        fun tmshOverBash(ssh: Connection): Connection = Connection(JavaConnection.tmshOverBash(ssh.java))
+
         /** The device shell and tmsh through the iControl REST driver of an HTTPS connection. */
         fun shellOverRest(https: Connection): Connection = Connection(JavaConnection.shellOverRest(https.java))
 

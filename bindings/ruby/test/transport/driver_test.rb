@@ -11,6 +11,9 @@ VERSION = JSON.generate(
                                                   Build: { description: "0.0.26" } } } } }
 )
 
+PROJECTED = "/mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition" \
+            "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0"
+
 # A device in memory that has one monitor.
 class Device
   attr_accessor :before_answer, :status, :headers, :shown
@@ -31,6 +34,10 @@ class Device
     case request.target
     when "/mgmt/tm/sys/version" then answer(200, VERSION)
     when "/mgmt/tm/cm/device" then answer(200, JSON.generate(items: [{ selfDevice: true, machineId: "lab" }]))
+    when PROJECTED
+      answer(200, JSON.generate(kind: "tm:ltm:monitor:http:httpcollectionstate", totalItems: 1, items: [
+        { name: "probe", partition: "Common", fullPath: "/Common/probe", generation: 9_007_199_254_740_993, interval: 5 }
+      ]))
     when "/mgmt/tm/ltm/monitor/http/~Common~probe"
       @changes << request.body.dup if request.method == "PATCH"
       monitor = { kind: "tm:ltm:monitor:http:httpstate", name: "probe", fullPath: "/Common/probe" }
@@ -74,6 +81,15 @@ same(response.status, 200)
 same(response.body, VERSION.b)
 same(response.header_values("set-cookie"), ["a=1", "b=é"])
 same(device.requests.map(&:body).uniq, [nil])
+
+inventory = driver.inventory(authority: "site", kind: "ltm/monitor/http", partition: "Common",
+                             fields: ["interval"], page_size: 2, max_rows: 2)
+same([inventory.authority, inventory.member, inventory.version, inventory.build], ["site", "machineId:lab", "21.1.0.1", "0.0.26"])
+same(inventory.read_at.utc?, true)
+row, = inventory.observations
+same([row.key.name, row.revision, row.field("interval").value], ["/Common/probe", 9_007_199_254_740_993, 5])
+same(row.field("interval").type, :integer)
+same(device.requests.count { |request| request.target == PROJECTED && request.method == "GET" }, 1)
 
 # The exception of the driver is the cause, and its text is not in the message.
 offline = IOError.new(SECRET)

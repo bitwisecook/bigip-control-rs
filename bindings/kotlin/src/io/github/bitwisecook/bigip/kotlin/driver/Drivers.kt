@@ -3,6 +3,9 @@
 
 package io.github.bitwisecook.bigip.kotlin.driver
 
+import io.github.bitwisecook.bigip.adaptor.RestInventory
+import io.github.bitwisecook.bigip.driver.InventoryRequest as JavaInventoryRequest
+import io.github.bitwisecook.bigip.kotlin.adaptor.Providers
 import io.github.bitwisecook.bigip.driver.ArchiveDriver as JavaArchiveDriver
 import io.github.bitwisecook.bigip.driver.ArchiveFormat
 import io.github.bitwisecook.bigip.driver.Driver as JavaDriver
@@ -12,19 +15,81 @@ import io.github.bitwisecook.bigip.driver.TmshDriver as JavaTmshDriver
 import io.github.bitwisecook.bigip.driver.TmuiDriver as JavaTmuiDriver
 import io.github.bitwisecook.bigip.kotlin.transport.Connection
 import io.github.bitwisecook.bigip.secret.SecretToken
+import kotlin.time.Duration
+import kotlin.time.toJavaDuration
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.future.await
 
 /**
- * A driver of the adaptor over a [Connection]. Give one driver, or a list of drivers in order, for
- * each authority to [io.github.bitwisecook.bigip.kotlin.adaptor.Adaptor.open]. A driver is the list
- * of itself, so a map can hold a driver or a list.
+ * A driver of the adaptor. Create a leaf over a [Connection] or use [ordered]
+ * to combine drivers as one managed driver. Register it with
+ * [io.github.bitwisecook.bigip.kotlin.adaptor.Adaptor.openDrivers].
+ * [io.github.bitwisecook.bigip.kotlin.adaptor.Adaptor.open] accepts existing maps
+ * with a driver or a list for each authority.
+ *
+ * <a id="kotlin-driver-composition"></a>
+ *
+ * <a href="../../../../docs/design/api/adaptor.html#driver-composition-diagram"><img src="../../../../docs/design/diagrams/driver-composition.svg" alt="One authority has a driver tree with an optional cache."/></a>
+ *
+ * Keep the outer handle in a `use` block until you register it. The adaptor retains its
+ * own reference. [io.github.bitwisecook.bigip.kotlin.adaptor.Adaptor.device] selects the
+ * authority synchronously. A read such as [io.github.bitwisecook.bigip.kotlin.adaptor.Device.load]
+ * suspends and uses fresh evidence.
+ *
+ * <a href="../../../../bindings/kotlin/docs/core-workflow.html#run-the-fixture">Run the Kotlin pool fixture with a REST driver</a>.
  */
 sealed class Driver : Iterable<Driver> {
-    /** The connection of the driver. */
+    /** The connection of a leaf. A composed driver has no direct connection. */
     abstract val connection: Connection
 
     internal abstract val java: JavaDriver
 
     override fun iterator(): Iterator<Driver> = listOf(this).iterator()
+
+    /**
+     * Retains this driver in an observation cache. Use
+     * [io.github.bitwisecook.bigip.kotlin.adaptor.Device.loadKept] to allow cached evidence.
+     * Default loads and checked changes use fresh evidence.
+     *
+     * @param maxAge oldest allowed answer, rounded down to milliseconds
+     * @param maxBytes approximate byte limit. Zero keeps no answers.
+     */
+    fun cached(maxAge: Duration, maxBytes: Long): ComposedDriver {
+        require(maxAge.isFinite() && !maxAge.isNegative()) { "Maximum age must be finite and non-negative" }
+        return ComposedDriver(java.cached(maxAge.toJavaDuration(), maxBytes))
+    }
+
+    companion object {
+        /**
+         * Creates one managed driver without contacting the source. It retains its children.
+         * Primary reads fall back after a refusal to send. Checked writes use the first route
+         * that carries the whole change.
+         */
+        fun ordered(drivers: List<Driver>): ComposedDriver = ComposedDriver(JavaDriver.ordered(drivers.map { it.java }))
+    }
+}
+
+/**
+ * Owns one managed driver without a direct transport. An adaptor or cache that retains
+ * this driver can keep using its own reference after [close].
+ */
+class ComposedDriver internal constructor(override val java: JavaDriver.Composed) : Driver(), AutoCloseable {
+    override val connection: Connection
+        get() = throw UnsupportedOperationException("The composed driver has no direct connection")
+
+    override fun close() = java.close()
+}
+
+/** One exact partition and catalogue kind with field projection and explicit row limits. */
+data class InventoryRequest(
+    val authority: String,
+    val kind: String,
+    val partition: String,
+    val fields: List<String> = emptyList(),
+    val pageSize: Int = 100,
+    val maxRows: Int = 1000,
+) {
+    internal fun java() = JavaInventoryRequest(authority, kind, partition, fields, pageSize, maxRows)
 }
 
 /** The iControl REST driver, for reads and writes, with the [tmui] driver of the same device as an option. */
@@ -32,6 +97,10 @@ class RestDriver(override val connection: Connection, val tmui: TmuiDriver? = nu
     override val java: JavaRestDriver = JavaRestDriver(connection.java).let { rest ->
         tmui?.let { rest.withTmui(it.java) } ?: rest
     }
+
+    /** Reads selected running fields for discovery. Cancellation ends the native wait. */
+    suspend fun inventory(request: InventoryRequest, providers: Providers = Providers.inMemory()): RestInventory =
+        coroutineScope { java.inventory(request.java(), providers.java(this)).await() }
 }
 
 /**

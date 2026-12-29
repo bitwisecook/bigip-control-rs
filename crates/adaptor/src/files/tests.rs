@@ -510,6 +510,75 @@ fn an_upload_checks_the_digest_on_the_device() {
 }
 
 #[test]
+fn a_bulk_rest_download_accepts_the_exact_limit_and_refuses_one_byte_less() {
+    #[derive(Default)]
+    struct Bulk {
+        disk: Disk,
+        requests: Mutex<Vec<HttpRequest>>,
+    }
+
+    impl HttpExchange for Bulk {
+        fn exchange(&self, call: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
+            self.requests.lock().unwrap().push(request.clone());
+            self.disk.exchange(call, request)
+        }
+    }
+
+    const NAME: &str = "boundary.bin";
+    const SIZE: usize = 1_048_577;
+    const UPLOAD: &str = "/mgmt/shared/file-transfer/bulk/uploads/boundary.bin";
+    const DOWNLOAD: &str = "/mgmt/shared/file-transfer/bulk/boundary.bin";
+
+    let wire = Arc::new(Bulk::default());
+    let access = admin_tmsh();
+    let transfer = Transfer::new(&access).with_rest(wire.clone(), &access);
+    let bytes = content(SIZE);
+    let digest = Digest::of(&bytes);
+    let check = |method: &str, path: &str, ranges: &[&str]| {
+        let requests = std::mem::take(&mut *wire.requests.lock().unwrap());
+        assert_eq!(requests.len(), ranges.len());
+        for (request, range) in requests.iter().zip(ranges) {
+            assert_eq!(request.method, method);
+            assert_eq!(request.path, path);
+            assert_eq!(request.header_value("Content-Range"), Some(*range));
+        }
+    };
+
+    let staged = upload(&transfer, "bulk", NAME, &bytes).unwrap();
+    assert_eq!(staged.carrier, Carrier::Rest);
+    assert_eq!(staged.verified, Verified::NotVerified);
+    assert_eq!(
+        staged.file.path.as_ref(),
+        "/var/config/rest/bulk/boundary.bin"
+    );
+    assert_eq!(staged.size, SIZE as u64);
+    assert_eq!(staged.digest, digest);
+    assert_eq!(
+        wire.disk.files.lock().unwrap()[staged.file.path.as_ref()],
+        bytes
+    );
+    check(
+        "POST",
+        UPLOAD,
+        &["0-1048575/1048577", "1048576-1048576/1048577"],
+    );
+
+    let call = Call::new();
+    let fetched = transfer.download(&call, &staged.file, SIZE as u64).unwrap();
+    assert_eq!(fetched.bytes, bytes);
+    assert_eq!(fetched.digest, digest);
+    check("GET", DOWNLOAD, &["0-1048575/0", "1048576-2097151/0"]);
+
+    let problem = transfer
+        .download(&call, &staged.file, (SIZE - 1) as u64)
+        .unwrap_err();
+    assert_eq!(problem.code, "bigip.file.limit");
+    assert_eq!(problem.class, Class::Invalid);
+    assert_eq!(problem.delivery, Delivery::Answered);
+    check("GET", DOWNLOAD, &["0-1048575/0"]);
+}
+
+#[test]
 fn a_rest_download_rejects_a_changed_total_between_parts() {
     struct Parts(Mutex<std::collections::VecDeque<(String, HttpReply)>>);
 

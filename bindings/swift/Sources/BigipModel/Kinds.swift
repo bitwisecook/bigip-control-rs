@@ -136,6 +136,8 @@ extension Catalogue {
 
 extension BigipAdaptor.Device {
     /// Loads every object of some kinds, such as `load(Ltm.Virtual.self, follow: ["pool"])`.
+    /// - Parameter type: The first generated object type to read.
+    /// - Parameter more: Additional object types to read in the same load.
     /// - Parameter follow: Paths of links with the catalogue names of the fields. The view then also
     ///   has the objects at their ends.
     /// - Parameter whole: The account sees every partition, so a missing object is absent.
@@ -263,8 +265,8 @@ extension TypedObject {
         return .word(word)
     }
 
-    func _links<T: Sendable>(_ field: String, through: String? = nil) throws(BigipError) -> Links<T> {
-        try Links(view: view, from: ref, field: field, through: through)
+    func _links<T: Sendable>(_ field: String, through: String? = nil, kind: String? = nil) throws(BigipError) -> Links<T> {
+        try Links(view: view, from: ref, field: field, through: through, kind: kind)
     }
 
     func _monitors(_ field: String) throws(BigipError) -> MonitorRule? {

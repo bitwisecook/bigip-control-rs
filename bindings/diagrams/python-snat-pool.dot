@@ -1,0 +1,17 @@
+digraph python_snat_pool {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    view [label="Device.load\nLoad from the local SCF"];
+    rule [label="Snat\nSaved source-translation rule"];
+    rule_links [label="SnatLinks.snatpool\nNamed pool reference"];
+    pool [label="Snatpool\nSaved translation pool"];
+    pool_links [label="SnatpoolLinks.members\nTranslation names and link evidence"];
+    translation [label="SnatTranslation\nOne configured translation address"];
+    group [label="SnatTranslationLinks.traffic_group\nConfigured traffic group reference"];
+    view -> rule;
+    rule -> rule_links [label="links"];
+    rule_links -> pool [label="load by pool name"];
+    pool -> pool_links [label="links"];
+    pool_links -> translation [label="follow members"];
+    translation -> group [label="links"];
+}

@@ -1,0 +1,18 @@
+digraph python_observation_evidence {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    key [label="Key selects the object"];
+    load [label="Device.load"];
+    view [label="View from one load"];
+    evidence [label="Observation records presence"];
+    field_state [label="FieldState records knowledge"];
+    not_loaded [label="No typed value loaded"];
+    unread [label="Explicitly unread field"];
+    key -> load;
+    load -> view;
+    view -> evidence [label="Read evidence"];
+    evidence -> field_state [label="Inspect a field"];
+    field_state -> not_loaded [label="Omitted field gets NotLoadedError"];
+    field_state -> unread [label="Typed access raises UnsupportedError"];
+}

@@ -1,13 +1,14 @@
 # BIG-IP Go binding
 
+[Getting started](getting-started.md) · [Read a snapshot](read-a-snapshot.md) · [Check a change](check-a-change.md) · [Errors and recovery](errors-and-recovery.md) · [Shared architecture](../../../docs/design/workspace.md)
+
 [Read-only archive drivers](../../../reference/go/archive/index.html)
 
 [Go package reference](../doc.go)
 
 To read or change a device, use the [front door](reference/adaptor/native.md) of the
 package `adaptor/native`: `native.Open`, `Adaptor.Device`, `Device.Load` and
-`Device.Transaction`. It needs cgo, because the bridge cannot hold a session or
-a run. A `Connection` (`native.HTTPS`, `native.SSH`, `native.Fixture`,
+`Device.Transaction`. It uses cgo to hold sessions and runs in the linked library. A `Connection` (`native.HTTPS`, `native.SSH`, `native.Fixture`,
 `native.Exchange` and others) goes to a driver (`RestDriver`, `TmshDriver` or
 `ArchiveDriver`), and `native.Open` takes the `Drivers` of each authority. The
 `Credentials` function of the `Providers` gives the password at each login.
@@ -43,10 +44,12 @@ typed fields and links. Start with it for a program that reads or changes a devi
 
 [Manual index](../../README.md) · [Source](../doc.go)
 
-The packages that do not connect use the bigip-control-bridge program. Put the
-program on PATH, or set `Client.Executable`. Use a `replace` directive to import this module from a
-local folder. Run `go doc` to read the API. Each call accepts a context. If the
-context ends, the bridge process stops.
+The local operations also use the linked library through cgo. The downloadable
+Go module contains the matching headers and native archive. From a source
+checkout, build the C library and
+[make it available to cgo](reference/adaptor/native.md#which-calls-need-the-package).
+Use a `replace` directive to import the module from a local folder.
+Run `go doc` to read the native Go reference.
 
 To run this example, save it as `main.go` in your module and run
 `go run main.go`.
@@ -80,7 +83,7 @@ func main() {
 
 Use `Client.Invoke` for an operation that has no typed function. Give it a
 pointer for the result. The [protocol manual](../../protocol/docs/README.md)
-shows the input of each operation. If the bridge rejects a request, the method
+shows the input of each operation. If the library refuses a request, the method
 returns `*APIError`.
 
 ## Reference manuals
@@ -122,7 +125,7 @@ layers. A counter or source range that can be absent is a pointer.
 
 ## Decode a saved timing response
 
-Put `bigip-control-bridge` on PATH. From `bindings/go/examples`, run
+With the native Go SDK installed, run this from `bindings/go/examples`
 `go run ./profile/timing /Common/checkout ../rule-timing.json`. The program prints the
 event, the number of runs, the minimum cycles and the aborts. A dash shows a
 counter that is not in the reply.
@@ -139,7 +142,7 @@ Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. From
 
 ## Read a pool monitor policy
 
-Put `bigip-control-bridge` on PATH. From `bindings/go/examples`, run
+With the native Go SDK installed, run this from `bindings/go/examples`
 `go run ./model/monitor`. To read your own policy, give a quoted tmsh monitor
 expression as the first argument.
 
@@ -172,7 +175,7 @@ arguments are the component and the full path of an object. To read a device, us
 
 ## Preview a REST request target
 
-Put `bigip-control-bridge` on PATH. From `bindings/go/examples`, run
+With the native Go SDK installed, run this from `bindings/go/examples`
 `go run ./driver/rest-target`. The program prints the encoded request target for a pool
 member. The full path of the pool is an optional argument.
 

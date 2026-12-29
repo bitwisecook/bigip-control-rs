@@ -1,0 +1,15 @@
+digraph python_management_settings {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    view [label="Device.load\nLoad from the local SCF"];
+    management_address [label="ManagementIp\nManagement address and MTU"];
+    management_route [label="ManagementRoute\nManagement prefix and gateway"];
+    traffic_route [label="net.Route\nApplication traffic prefix and gateway"];
+    resolver [label="sys.Dns\nSaved resolver servers and suffixes"];
+    time [label="sys.Ntp\nSaved time sources and time zone"];
+    view -> management_address [label="address key"];
+    view -> management_route [label="named management route"];
+    view -> traffic_route [label="named traffic route"];
+    view -> resolver [label="empty path"];
+    view -> time [label="empty path"];
+}

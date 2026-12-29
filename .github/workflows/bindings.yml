@@ -46,7 +46,14 @@ jobs:
         with:
           python-version: "3.12"
       - name: Check binding coverage accounting
-        run: python tools/tests/test_binding_coverage.py
+        run: |
+          python tools/tests/test_binding_coverage.py
+          python tools/binding_coverage.py --parity-source --out "$RUNNER_TEMP/binding-parity.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: binding-parity-source
+          path: ${{ runner.temp }}/binding-parity.json
+          if-no-files-found: error
       - name: Check that the old names stay out
         run: python tools/tests/test_retired_names.py
       - name: Check Rust builds
@@ -55,7 +62,7 @@ jobs:
           cargo fmt --manifest-path bindings/python/Cargo.toml --check
           cargo fmt --manifest-path bindings/wasm/Cargo.toml --check
           cargo clippy --locked --all-targets -- -D warnings
-          cargo build --locked --bin bigip-control-bridge
+          cargo build --locked -p bigip-control-protocol --example requests
           cargo clippy --locked -p bigip-control-protocol --features ssh --example tmsh_fixture -- -D warnings
           cargo build --locked -p bigip-control-protocol --features ssh --example tmsh_fixture
           cargo build --locked -p bigip-control-c
@@ -441,7 +448,7 @@ jobs:
             "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_slice.py
             "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_objects.py
             "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_declared.py
-            "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_adaptor.py -k test_declared -k workload_drafts
+            "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_adaptor.py -k test_declared -k workload_drafts -k composition -k test_cache -k nested_drivers
             "$interpreter" -m unittest discover -s bindings/python/tests -t bindings/python -p test_secrets.py
             python bindings/tests/test_objects.py -- "$interpreter" bindings/python/examples/model/objects.py
             python bindings/tests/test_rest_catalogue.py -- "$interpreter" bindings/python/tests/driver/rest_catalogue_fixture.py
@@ -507,14 +514,13 @@ jobs:
           ln -s "$CARGO_TARGET_DIR/debug/libbigip_control_c.a" bindings/go/adaptor/native/libbigip-control.a
           (
             cd bindings/go
-            export BIGIP_TEST_BRIDGE="$CARGO_TARGET_DIR/debug/bigip-control-bridge"
-            estate_tests='^Test(ObjectIdentityPathRespectsAuthorityName|TypedOperationsWithBridge|EstateRehearsalAndReadOnlyDrivers)$'
+            estate_tests='^Test(ObjectIdentityPathRespectsAuthorityName|TypedOperationsWithNative|EstateRehearsalAndReadOnlyDrivers)$'
             go test -run "$estate_tests" ./...
             GOTOOLCHAIN=go1.26.12 go test -run "$estate_tests" ./...
             object_tests='^Test(AddressesKeepEveryPart|ObjectRefsAreExactKeys|ZeroObjectsAreHarmless|LinksLeadToObjects|ObjectsSayWhatUsesThem|Drafts.*|AnObjectInUseIsNotDeleted)$'
             go test -run "$object_tests" ./...
             GOTOOLCHAIN=go1.26.12 go test -run "$object_tests" ./...
-            offline_tests='^Test(Declar.*|PlanDeclaredWithBridge|.*Secret.*)$'
+            offline_tests='^Test(Client.*|Declar.*|PlanDeclaredWithNative|RehearseAndCompareWithNative|.*Secret.*)$'
             go test -run "$offline_tests" ./...
             GOTOOLCHAIN=go1.26.12 go test -run "$offline_tests" ./...
             go test -race ./adaptor/native ./objects
@@ -575,6 +581,7 @@ jobs:
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
           python tools/ruby_binding.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
           ruby -I bindings/ruby/lib bindings/ruby/test/model/types_test.rb
+          ruby -I bindings/ruby/lib bindings/ruby/test/adaptor/drivers_test.rb --name "/explicit_and_legacy|cached_reads|composed_drivers/"
           ruby -I bindings/ruby/lib bindings/ruby/test/driver/declared_test.rb
           ruby -I bindings/ruby/lib bindings/ruby/test/secret/secrets_test.rb fixtures/estate/checkout-rehearsal.json
           ruby -I bindings/ruby/lib bindings/ruby/test/estate/estate_test.rb fixtures/estate/checkout-rehearsal.json
@@ -611,6 +618,7 @@ jobs:
           export PATH="$CARGO_TARGET_DIR/debug:$PATH"
           python tools/ruby_binding.py "$CARGO_TARGET_DIR/debug/libbigip_control_c.a"
           ruby -I bindings/ruby/lib bindings/ruby/test/model/types_test.rb
+          ruby -I bindings/ruby/lib bindings/ruby/test/adaptor/drivers_test.rb --name "/explicit_and_legacy|cached_reads|composed_drivers/"
           ruby -I bindings/ruby/lib bindings/ruby/test/driver/declared_test.rb
           ruby -I bindings/ruby/lib bindings/ruby/test/secret/secrets_test.rb fixtures/estate/checkout-rehearsal.json
           ruby -I bindings/ruby/lib bindings/ruby/test/estate/estate_test.rb fixtures/estate/checkout-rehearsal.json

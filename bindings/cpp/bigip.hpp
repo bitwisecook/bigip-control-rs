@@ -28,12 +28,13 @@
 namespace bigip {
 
 /**
- * Runs one request of the binding protocol in a bigip-control-bridge process.
+ * Runs one offline JSON request in the process of the caller.
  * @param request JSON request for protocol version 1.
- * @param executable Path or name of the program. nullptr finds bigip-control-bridge in PATH.
- * @return JSON reply. If the bridge rejected the operation, the reply contains the error.
+ * @param executable Legacy parameter. Pass nullptr or an empty string.
+ *     A non-empty value fails with BIGIP_INVALID_ARGUMENT.
+ * @return An owned JSON reply. A rejected operation is an error in the reply.
  * @throws std::invalid_argument If the request contains a NUL byte.
- * @throws std::runtime_error If the process fails or its reply is not readable.
+ * @throws std::runtime_error If the arguments are otherwise invalid or no reply is produced.
  */
 inline std::string invoke(std::string_view request, const char *executable = nullptr) {
     if (request.find('\0') != std::string_view::npos) {

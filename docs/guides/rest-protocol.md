@@ -6,6 +6,18 @@
 native iControl REST. It keeps native paths, statuses and transaction IDs.
 The adaptor owns managed names and desired state.
 
+## Use native REST at the driver boundary
+
+Inspect a native route when the managed model does not expose the detail you need. Read the response status before interpreting its body. Use the [adaptor](../glossary.rst#term-Adaptor) for typed objects and the checked executor for managed changes.
+
+<a id="guide-rest-protocol-flow-diagram"></a>
+
+<!-- diagram: linked control-layers -->
+
+![The adaptor chooses a REST driver operation. The transport carries it. The result returns through the driver.](control-layers.svg)
+
+[Driver contract](../design/workspace.md#driver-and-transport-contracts) · [Python REST route workflow](../../bindings/python/docs/reference/adaptor/rest.md#inspect-a-catalogued-route) · [Diagram source](control-layers.dot)
+
 ## Catalogued v21 reads
 
 `driver::rest::routes::RouteCatalogue::v21()` gives the paths and templates in the

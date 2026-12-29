@@ -2,19 +2,27 @@
 
 [Python manual](index.md) · [Driver coverage](../../coverage.md)
 
-`bigip_control` has the adaptor, the connections and the drivers. `bigip_control.model`
-has the typed classes of the objects, and `bigip_control.driver` has the raw calls of
-each driver.
+Use `bigip_control.adaptor` to select an authority, read a device and manage
+a checked change. Use `bigip_control.model` for typed observations of native
+objects and `bigip_control.driver` for native driver calls.
+
+<a id="adaptor-observations-diagram"></a>
+
+<!-- diagram: linked observation-flow -->
+
+![A load supplies starting observations. A draft and the observations feed a preview. Checked execution starts after admission.](../../../docs/guides/observation-flow.svg)
+
+[Architecture and layer contracts](../../../docs/design/layers.md#the-adaptor) · [`Device`](../../../python-api/api/bigip_control.adaptor.Device.html#bigip_control.adaptor.Device) · [`Transaction`](../../../python-api/api/bigip_control.adaptor.Transaction.html#bigip_control.adaptor.Transaction)
 
 ## Open an adaptor and change a pool
 
-`Adaptor.open` is the front door. Give it a driver, or a list of drivers in
-order, for each authority. Each driver goes over a `Connection`. Get the device
-of an authority, load objects into a view, and change them through a
-transaction. A transaction gives a durable run and its outcome.
+Open the adaptor with one driver per authority. Select a device, load its
+objects into a view and change them through a transaction. The transaction
+gives a durable run and its outcome.
 
 ```python
-from bigip_control import Adaptor, Connection, Providers, RestDriver, pool
+from bigip_control import Connection, RestDriver, pool
+from bigip_control.adaptor import Adaptor, Providers
 
 # Describe the connection. It has no password.
 https = Connection.https("bigip.example:443", "admin")
@@ -30,17 +38,74 @@ with device.transaction(request_id="change-42") as tx:
     outcome = tx.commit(timeout=30)
 ```
 
-- `AsyncAdaptor` has the same methods with `async def`, for asyncio. Use
-  `asyncio.timeout` or a cancellation to end a wait. Async functions of the
-  program run on the loop of the call.
-- The sync `Adaptor` refuses async functions, and refuses to wait inside a
-  running loop. Each sync wait takes `timeout=`, in seconds.
-- A limit or a cancellation ends the wait, never the run. The sync form raises
-  `TimeoutError`, and its field `run` has the run once it was admitted. Before
-  the admission, the request ends and nothing was sent. After it, the run
-  continues, `tx.run` gives it, and `run.outcome()` waits again.
-- A source of the place `Place.CALLER` runs on the thread of the call, so a
-  sync wait with a limit refuses it with the code `bigip.wait.caller-place`.
+### Compose drivers and choose read freshness
+
+Use [`ListDriver`](../../../python-api/api/bigip_control.driver.ListDriver.html#bigip_control.driver.ListDriver)
+with `rule="ordered"` to compose drivers for one authority. A later driver
+can supply fields missing from the first answer. A legacy list or tuple
+uses the same rule. Give each protocol driver its own transport.
+
+[Driver routing and carrier contract](../../../docs/design/layers.md#connections-and-drivers) · [Driver glossary](../../../python-api/glossary.html#term-Driver)
+
+Wrap a driver or a list in
+[`CachedDriver`](../../../python-api/api/bigip_control.driver.CachedDriver.html#bigip_control.driver.CachedDriver)
+for queries that can use older observations. Its age limit is in seconds.
+Use [`Device.load_kept()`](../../../python-api/api/bigip_control.Device.html#bigip_control.adaptor.Device.load_kept)
+with a per-read limit. The cache uses the shorter limit. Call `device.load()`
+for a fresh answer. In asyncio, await either read on
+[`AsyncDevice`](../../../python-api/api/bigip_control.AsyncDevice.html#bigip_control.adaptor.AsyncDevice.load_kept).
+
+A local write clears the cache. An outside writer can change the device
+while a kept answer is still within its limit. Qualification, readback and
+recovery read fresh evidence.
+
+Run the fixture with
+`python3 bindings/python/examples/adaptor/compose_drivers.py`.
+It reports the tmsh source, then a kept ratio of 2 and a fresh ratio of 3.
+It does not contact an appliance.
+
+<a id="python-driver-composition-example"></a>
+
+<!-- example: source bindings/python/examples/adaptor/compose_drivers.py -->
+
+### Load and preview the edits
+
+`tx.edit()` gives you a draft to change in memory. `tx.load()` reads the
+baseline for the edited objects. `tx.preview()` builds a plan from the draft
+and the current baseline. `tx.qualify()` reads the footprint again and checks
+the plan against current conditions. These calls send no changes to BIG-IP.
+
+With `AsyncAdaptor`, `tx.edit()` and `tx.preview()` are still ordinary calls.
+Use `await tx.load()` for the baseline read and `await tx.qualify()` for the
+fresh qualification. The synchronous adaptor blocks the calling thread.
+For I/O from an asyncio loop, use the async adaptor.
+
+### Admit the change and wait for its outcome
+
+`tx.commit(timeout=30)` qualifies the edits, admits a run, and waits for its
+outcome. The timeout is in seconds. If it raises `TimeoutError`, check
+`error.run` or `tx.run`. If you have a handle, use its `outcome()` to wait
+again on the same run. If timeout ends the request before admission, the
+request sends no mutation. A provider with `Place.CALLER` runs on the calling
+thread, so a synchronous wait with a time limit refuses that provider with
+`bigip.wait.caller-place`.
+
+In asyncio, [`await tx.commit()`](../../../python-api/api/bigip_control.AsyncTransaction.html#bigip_control.AsyncTransaction.commit)
+also admits a run and waits for its outcome. You can wrap the await in
+`asyncio.timeout()`. If the wait is cancelled before admission, this request
+ends without sending a mutation. If the run has already been admitted, it
+continues. Retrieve the handle from `tx.run` and use
+[`await run.outcome()`](../../../python-api/api/bigip_control.AsyncRun.html#bigip_control.AsyncRun.outcome)
+to wait for that run again. When you need the handle before waiting for
+completion, use
+[`await tx.submit()`](../../../python-api/api/bigip_control.AsyncTransaction.html#bigip_control.AsyncTransaction.submit).
+
+The [cancellation and recovery example](../../../python-api/api/bigip_control.AsyncTransaction.html#async-transaction-commit-example)
+shows how to cancel the waiter on a simulated device and recover the outcome
+from the original run.
+
+### Supply credentials and choose drivers
+
 - A secret field takes a `SecretToken`. `Providers.secrets` has the resolver,
   and only a driver that verifies the device gets the value.
 - A connection holds no password. `Connection.https` and `Connection.ssh` ask
@@ -55,10 +120,10 @@ with device.transaction(request_id="change-42") as tx:
   that you connect to in its subject alternative name. The certificate that a
   new BIG-IP makes for itself normally does not have it, so give the device its
   own certificate first.
-- `{"east-a": [TmshDriver(ssh), RestDriver(https)]}` reaches one device
-  through more than one driver, in this order. `RestDriver(https,
-  tmui=TmuiDriver(https))` writes the items that only the Configuration utility
-  writes.
+- Use [an ordered driver list](#compose-drivers-and-choose-read-freshness)
+  to reach one device through more than one driver. Supply `TmuiDriver(https)`
+  as `tmui` on a REST or tmsh driver for items that need the Configuration
+  utility.
 
 ## Check the roles of an account
 
@@ -191,6 +256,8 @@ outcomes = tx.commit(timeout=60)
 that it links to. Without a name, it reads all the objects of the kind. You can give a
 connection in place of a driver, and the library selects the driver for it. The read calls
 are the same for all drivers.
+
+<a id="follow-device-links-example"></a>
 
 <!-- example: source bindings/python/examples/adaptor/observe.py -->
 

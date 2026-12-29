@@ -1,7 +1,7 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-// Send requests of the binding protocol to the bigip-control-bridge program, and show the replies.
+// Run native offline protocol requests and show the replies.
 //
 // Each argument is a file with one JSON request. The program does not connect to a device.
 //
@@ -23,11 +23,11 @@ int main(int argc, char **argv) {
             }
             const std::string request(
                 (std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-            // Send the request. The reply is JSON, with a result or with an error of the request.
+            // Run the request. The reply is JSON, with a result or with an error of the request.
             std::cout << bigip::invoke(request);
         }
     } catch (const std::exception &error) {
-        // The bridge program did not start, or it stopped without a reply.
+        // The library could not produce a reply.
         std::cerr << error.what() << '\n';
         return 1;
     }

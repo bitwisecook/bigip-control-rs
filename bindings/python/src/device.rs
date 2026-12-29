@@ -236,6 +236,7 @@ impl PyDevice {
     /// one named `name`, or the `keys`, and every object of each kind that a
     /// `follow` path reaches. `whole` says that the account sees every
     /// partition, so a missing object of a kind read in full is not there.
+    /// Reads the source even with a cached driver.
     #[pyo3(signature = (kind = None, name = None, *, keys = None, follow = Vec::new(), whole = false, partial = false, timeout = None))]
     #[expect(clippy::too_many_arguments, reason = "the keyword arguments of Python")]
     fn load(
@@ -249,6 +250,26 @@ impl PyDevice {
         partial: bool,
         timeout: Option<f64>,
     ) -> PyResult<PyView> {
+        self.load_kept(py, kind, name, 0.0, keys, follow, whole, partial, timeout)
+    }
+
+    /// Loads a view allowing kept answers less than `max_age` seconds old.
+    /// The cache's own age limit still applies. Zero always reads the source.
+    #[pyo3(signature = (kind = None, name = None, *, max_age, keys = None, follow = Vec::new(), whole = false, partial = false, timeout = None))]
+    #[expect(clippy::too_many_arguments, reason = "the keyword arguments of Python")]
+    fn load_kept(
+        &self,
+        py: Python<'_>,
+        kind: Option<Kinds>,
+        name: Option<&str>,
+        max_age: f64,
+        keys: Option<Vec<PyKey>>,
+        follow: Vec<String>,
+        whole: bool,
+        partial: bool,
+        timeout: Option<f64>,
+    ) -> PyResult<PyView> {
+        let max_age = crate::connection::cache_age(max_age)?;
         let read = read_of(py, &self.0, kind, name, keys, follow, whole, partial)?;
         let device = self.0.clone();
         let caller = device.place() == CorePlace::Caller;
@@ -257,7 +278,7 @@ impl PyDevice {
             timeout,
             caller,
             || None,
-            move |call| device.load(call, read),
+            move |call| device.load_kept(call, read, max_age),
         )
         .map(PyView)
     }

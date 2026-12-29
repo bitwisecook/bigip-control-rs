@@ -1,6 +1,14 @@
 # Estate examples in each language
 
-This page is part of the [design](workspace.md). The [language manuals](../../bindings/README.md) describe the functions that are available.
+These examples describe the estate definition design. They specify placement
+callbacks, rules and the saved text format. Some examples include interfaces
+that the installed bindings do not expose.
+
+For runnable examples, start with the [language manuals](../../bindings/README.md).
+Use the [checkout walkthrough](checkout-workload.md#rehearse-and-interpret-results)
+to see the current planner's inputs, publication order and rollback result.
+Swift and Kotlin have checkout planning guides. Use a binding with an estate
+executor for the grouped rehearsal.
 
 [Estate definition](estate-definition.md) · [Estates and releases](planning.md) · [Native types](native-types.md)
 
@@ -32,9 +40,29 @@ The tables in the examples are data of the user. A real project can read them fr
 
 If a placement has no unit for a role, each language gives an empty list for that role.
 
+## Trace the same placement in each binding
+
+Each binding supplies data and placement callbacks to the estate definition. The core applies the rules. Start with the Python fixture to see how authorities and [desired objects](../glossary.rst#term-Manifest) reach the planner.
+
+<a id="estate-languages-flow-diagram"></a>
+
+<!-- diagram: linked plan-flow -->
+
+![Desired resources enter the estate planner. Qualify the preview before admitting checked execution.](../guides/plan-flow.svg)
+
+[Try the checkout estate](../../bindings/python/docs/estate-deployment.md) · [Review the Python definitions](estate-languages.md#python) · [Diagram source](../guides/plan-flow.dot)
+
+<a id="estate-languages-worked-example"></a>
+
+Run the fixture with the Python binding installed. It reports `create` for a versioned absence and `blocked` for unknown evidence.
+
+```bash
+python bindings/python/examples/estate/observed_object.py
+```
+
 ## The text
 
-All languages write the same text for the same definition. This is the text of the first example:
+The design specifies one text format for the same definition in each language. This is the text of the first example.
 
 ```tcl
 estate lookups

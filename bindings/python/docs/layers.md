@@ -2,10 +2,51 @@
 
 [Python manual](index.md) · [Rust and binding coverage](../../coverage.md)
 
+## Import from the owning layer
+
+Use the estate to decide which authorities take part in a change. The adaptor
+gives you a device for one authority. That device owns its reads and drafts.
+Import those handles from the adaptor namespace.
+
+```python
+from bigip_control.adaptor import Adaptor, Device, Transaction, View
+from bigip_control.driver.rest import Route
+from bigip_control.model import ltm
+```
+
+[Device](../../../python-api/api/bigip_control.adaptor.Device.html#bigip_control.adaptor.Device)
+and [Transaction](../../../python-api/api/bigip_control.adaptor.Transaction.html#bigip_control.adaptor.Transaction)
+have separate async forms. In an asyncio application,
+[AsyncAdaptor](../../../python-api/api/bigip_control.adaptor.AsyncAdaptor.html#bigip_control.adaptor.AsyncAdaptor)
+returns an
+[AsyncDevice](../../../python-api/api/bigip_control.adaptor.AsyncDevice.html#bigip_control.adaptor.AsyncDevice).
+Await its reads and checked execution. Creating a draft is local in either
+form. The existing top-level imports give the same types.
+
+`Route` describes a native REST request. `ltm` supplies types for LTM objects.
+
+## From a Python call to a source
+
+Start here when choosing the highest-level API that owns the operation. Read
+specific configuration through the [adaptor](../../../docs/glossary.rst#term-Adaptor),
+use an [estate](../../../docs/glossary.rst#term-Estate) for placement and
+dependency ordering, and use the application layer to plan a staged release.
+
+<a id="python-control-layer-diagram"></a>
+
+<!-- diagram: linked control-layers -->
+
+![Python callers read through the adaptor or submit a checked estate plan through execution. The adaptor projects observations and calls a native driver.](../../../docs/guides/control-layers.svg)
+
+[Architecture and layer contracts](../../../docs/design/layers.md#system-boundaries-and-a-first-read) ·
+[Python `Adaptor`](../../../python-api/api/bigip_control.adaptor.Adaptor.html#bigip_control.adaptor.Adaptor) ·
+[Python `Estate`](../../../python-api/api/bigip_control.Estate.html#bigip_control.Estate) ·
+[Python `Run`](../../../python-api/api/bigip_control.adaptor.Run.html#bigip_control.adaptor.Run)
+
 | Layer | Input | Result |
 | --- | --- | --- |
 | Driver | A connection or a snapshot path | The reads and writes of one interface. It has no journal and no policy. |
-| Adaptor | One driver, or drivers in order, for each authority | A `Device` for each authority. `device.load` gives an immutable view of typed observations, and `device.transaction` changes them. |
+| Adaptor | One driver, or drivers in order, for each authority | A `Device` for each authority. `device.load()` reads typed observations, and `device.transaction()` opens a draft for changes. |
 | Estate | A `Manifest` and an authority-to-driver map or fixture | A preview in dependency order, a list of blockers, or the outcome of a transaction. A manifest records writers, site roles, object identities, desired values and the publication dependency. |
 | Application | A `Release` with that topology, two revisions, the ingress targets and a strategy | A plan in stages. Each stage has the weights before and after the change at each site, and the ordered estate steps. `Estate(adaptor).transaction` carries out a stage. |
 
@@ -33,6 +74,14 @@ component of each object.
 
 ## Adaptor to estate
 
+At the adaptor layer, `device.load()` returns a view of observations from a
+read. To change one of those objects, open a transaction. `tx.edit()` changes
+the draft in memory, `tx.load()` reads the baseline for that draft, and
+`tx.preview()` builds the plan locally. A checked commit can send changes
+through the configured driver. See the [adaptor guide](adaptor.md#admit-the-change-and-wait-for-its-outcome)
+and [`AsyncTransaction.commit()`](../../../python-api/api/bigip_control.AsyncTransaction.html#bigip_control.adaptor.AsyncTransaction.commit)
+for how an admitted run continues if its caller stops waiting.
+
 Create a `Manifest` from `Authority`, `ServingPath` and `DesiredObject` instances. A typed
 desired value is a `PoolConfiguration`, `ListenerConfiguration`,
 `MonitorConfiguration`, `RuleConfiguration` or `DNSConfiguration`. A desired
@@ -40,14 +89,26 @@ destination is the same `Endpoint` type that the `destination` property of a vir
 server returns. Give a desired linked object as its identity. The
 estate converts these values when you call an operation.
 
-`Estate.preview()` returns Python objects for the planned steps and the read
-diagnostics. `Estate.check()` examines the state before the change. It also makes sure
-that the change and its inverse are qualified. A deployment reads the observations
-again before it changes a fixture. A write to a device must have a backend with
-qualified forward and inverse operations. No driver in this package has one.
+[`bigip_control.estate.Estate.preview()`](../../../python-api/api/bigip_control.estate.Estate.html#bigip_control.estate.Estate.preview)
+reads the target and returns the planned steps in dependency order, together
+with any read diagnostics. For a fixture, it uses the observations stored in
+the fixture. With connected drivers, it reads the devices without changing
+them. `check()` and `deploy()` on this helper require a fixture. `check()`
+examines the proposed changes and their inverses. `deploy()` reads the
+fixture again before applying the changes.
+
+For connected writes, use the native
+[`bigip_control.Estate`](../../../python-api/api/bigip_control.Estate.html#bigip_control.Estate)
+and its checked transaction. An
+[`EstateTransaction.commit()`](../../../python-api/api/bigip_control.EstateTransaction.html#bigip_control.EstateTransaction.commit)
+is a synchronous call that can send changes through the adaptor's drivers.
+The [layer design](../../../docs/design/layers.md) describes the boundaries
+between driver reads, adaptor transactions and estate policy.
 
 The script below can read the desired LTM values from an SCF. Its observations belong
 to the isolated fixture.
+
+<a id="python-estate-deploy-example"></a>
 
 <!-- example: source bindings/python/examples/estate/typed_deploy.py -->
 

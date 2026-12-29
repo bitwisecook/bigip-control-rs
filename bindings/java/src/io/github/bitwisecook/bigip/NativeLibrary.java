@@ -5,7 +5,7 @@ package io.github.bitwisecook.bigip;
 /** Loads the native library. Only the packages of this binding use it. */
 public final class NativeLibrary {
     /** The version of the ABI in bindings/c/bigip/call.h. */
-    private static final int ABI_VERSION = 1;
+    private static final int ABI_VERSION = 2;
 
     private NativeLibrary() {}
 

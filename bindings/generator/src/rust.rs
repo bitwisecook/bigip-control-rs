@@ -216,7 +216,10 @@ fn read(interface: &Interface, module: &Module, kind: &Kind, field: &Field) -> R
             let (target, feature) = target(interface, module, field);
             Read {
                 result: format!("Links<'v, {target}>"),
-                call: format!("links(\"{id}\")"),
+                call: match &field.filter {
+                    Some(filter) => format!("links_of_kind(\"{id}\", \"{filter}\")"),
+                    None => format!("links(\"{id}\")"),
+                },
                 feature,
             }
         }

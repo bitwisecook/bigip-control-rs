@@ -1,0 +1,20 @@
+digraph python_read_errors {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    read [label="Device.load()\nRead through the driver"];
+    qa [label="UnauthenticatedError\nAuthentication refused"];
+    role [label="DeniedError\nAccess refused"];
+    native [label="Native\nSource diagnostic fields"];
+    view [label="View\nRead captured facts"];
+    absent [label="NotFoundError\nRequired object absent"];
+    lookup [label="resolve()\nLook up a required secret"];
+    missing [label="MissingInputError\nInput absent"];
+    unavailable [label="UnavailableError\nService failed"];
+    read -> qa;
+    read -> role;
+    qa -> native;
+    role -> native;
+    view -> absent;
+    lookup -> missing;
+    lookup -> unavailable;
+}

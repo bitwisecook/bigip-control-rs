@@ -1,0 +1,10 @@
+digraph python_native_dns_logging {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    dns [label="ProfileDns.enable_logging\nRead the configured logging switch"];
+    selection [label="ProfileDnsLinks.log_profile\nFollow the selected logging profile"];
+    logging [label="ProfileDnsLogging\nRead query, response and record controls"];
+    route [label="ProfileDnsLoggingLinks.log_publisher\nFollow the named publisher"];
+    publisher [label="LogConfigPublisher\nRead the separate routing object"];
+    dns -> selection -> logging -> route -> publisher;
+}

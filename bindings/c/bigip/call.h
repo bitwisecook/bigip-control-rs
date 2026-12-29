@@ -29,15 +29,14 @@ typedef struct bigip_call bigip_call;
 /** One error of the taxonomy. See bigip_error_code(). */
 typedef struct bigip_error bigip_error;
 
-/** A driver over a connection. See bigip_driver_rest(). Add it with bigip_drivers_add(). */
+/** A leaf driver, cache or list. See bigip_driver_rest(), bigip_driver_cached() and
+ * bigip_driver_list(). Register it with bigip_drivers_add(). */
 typedef struct bigip_driver bigip_driver;
 
 /**
- * The drivers of an adaptor: for each authority, one driver or more in order. A read uses the
- * next driver only when the one before it did not send. A write goes through the first driver
- * that carries the whole change; when none does, it runs as ordered groups, which need
- * bigip_transaction_accept_ordered(). More than one driver for an authority must all be REST or
- * tmsh drivers. An adaptor takes a copy, so you can use the drivers again.
+ * Registers a driver for each authority of an adaptor. Use bigip_driver_list() to compose
+ * several drivers before registration. Existing callers can add several drivers in order.
+ * An adaptor retains the registered drivers, so you can reuse the map.
  */
 typedef struct bigip_drivers bigip_drivers;
 
@@ -49,7 +48,7 @@ typedef struct bigip_providers bigip_providers;
  * by one if any function, struct, constant or rule of ownership is not the same as in the release
  * before it. A new function counts, because an older library does not have it.
  */
-#define BIGIP_ABI_VERSION 1
+#define BIGIP_ABI_VERSION 2
 /** Version of the ABI of the linked library. */
 uint32_t bigip_abi_version(void);
 /**

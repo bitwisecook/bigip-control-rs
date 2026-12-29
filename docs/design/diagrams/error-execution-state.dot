@@ -1,0 +1,41 @@
+digraph checked_state {
+  graph [rankdir=TB, bgcolor="transparent", compound=true, nodesep=0.36, ranksep=0.40];
+  node [shape=box, style="rounded,filled", fillcolor="#edf5fb", color="#37546b", fontname="sans-serif", fontsize=11];
+  edge [fontname="sans-serif", fontsize=9, color="#37546b"];
+
+  subgraph cluster_local {
+    label="Caller evidence and proposal"; color="#a6b8c5";
+    {rank=same; proposed; blocked; ready;}
+    proposed [label="Draft and observations"];
+    blocked [label="Blocker or stale refusal", fillcolor="#fff3db"];
+    ready [label="Qualified proposal"];
+    proposed -> blocked [label="evidence missing or changed"];
+    proposed -> ready [label="checks pass"];
+    blocked -> proposed [label="refresh and review", constraint=false];
+  }
+  subgraph cluster_durable {
+    label="Journalled execution"; color="#a6b8c5";
+    admitted [label="Admitted run"];
+    prepared [label="Prepared at switch"];
+    uncertain [label="In doubt", fillcolor="#fff3db"];
+    evidence [label="Recover the same run"];
+    committed [label="Committed"];
+    no_effect [label="Refused, stopped or\nverified not committed"];
+    inverse [label="Checked inverse"];
+    restored [label="Reverted effect"];
+    admitted -> prepared [label="prerequisites settle"];
+    admitted -> committed [label="direct effect verified"];
+    admitted -> uncertain [label="possible delivery; no proof"];
+    admitted -> no_effect [label="refusal or stop before effect"];
+    prepared -> committed [label="switch and verify"];
+    prepared -> uncertain [label="switch result unresolved"];
+    prepared -> no_effect [label="safe stop confirmed"];
+    uncertain -> evidence [label="reopen by run ID"];
+    evidence -> uncertain [label="proof still missing", constraint=false];
+    evidence -> committed [label="receipt and readback agree"];
+    evidence -> no_effect [label="proof of no effect"];
+    committed -> inverse [label="fresh state and inverse qualified"];
+    inverse -> restored [label="restoration verified"];
+  }
+  ready -> admitted [label="admit under request ID"];
+}

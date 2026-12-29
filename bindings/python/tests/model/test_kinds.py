@@ -7,10 +7,10 @@ import importlib
 import unittest
 from pathlib import Path
 
-from bigip_control import Adaptor, Connection, RestDriver, pool
+from bigip_control import Adaptor, ArchiveDriver, Connection, RestDriver, pool
 from bigip_control._native import interface_digest
 from bigip_control.errors import NotFoundError, NotLoadedError
-from bigip_control.model import _catalogue, gtm, ltm
+from bigip_control.model import _catalogue, gtm, ltm, net
 from bigip_control.model._kinds import Reason
 from bigip_control.transport.fixture import FixtureDevice
 
@@ -25,6 +25,25 @@ def opened() -> tuple[FixtureDevice, object]:
 
 
 class GeneratedClassesTest(unittest.TestCase):
+    def test_vlan_group_keeps_typed_tunnels_and_exposes_mixed_member_targets(self) -> None:
+        fixture = Path(__file__).parents[4] / "fixtures/objects/vlan-group-members.scf"
+        driver = ArchiveDriver(Connection.file(str(fixture)), format="scf")
+        with Adaptor.open({"archive": driver}) as adaptor:
+            device = adaptor.device("archive")
+            key = device.key(net.VlanGroup, "/Common/mixed")
+            group = device.load(keys=[key], follow=["members"]).get(key)
+            self.assertIsInstance(group, net.VlanGroup)
+            tunnel, = group.members
+            self.assertIsInstance(tunnel, net.TunnelsTunnel)
+            self.assertEqual(tunnel.key, 801)
+            self.assertEqual([link.get() for link in group.links.members], [tunnel])
+
+            vlan, same_tunnel = group.member_targets
+            self.assertIsInstance(vlan, net.Vlan)
+            self.assertEqual((vlan.name, vlan.tag), ("/Common/application", 230))
+            self.assertEqual(same_tunnel, tunnel)
+            self.assertEqual([link.get() for link in group.links.member_targets], [vlan, tunnel])
+
     def test_a_class_reads_typed_fields_of_an_observation(self) -> None:
         _, device = opened()
         view = device.load(keys=[pool(POOL)])

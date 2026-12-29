@@ -1,0 +1,14 @@
+digraph python_adaptor_qualification {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    edge [fontname="sans-serif"];
+    adaptor [label="Adaptor owns connection choices"];
+    device [label="Device selects one authority"];
+    read [label="Load a view"];
+    draft [label="Open and edit a draft"];
+    qualify [label="Qualify against the device"];
+    adaptor -> device [label="Look up authority"];
+    device -> read [label="Read"];
+    device -> draft [label="Create local draft"];
+    draft -> qualify [label="Read and check the footprint"];
+}

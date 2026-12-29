@@ -1,0 +1,11 @@
+digraph python_allocation_release {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.28];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    listener [label="Object\nIdentifies the listener"];
+    binding [label="Binding\nRecords address use"];
+    drain [label="drain()\nChecks zero connections"];
+    release [label="release()\nChecks address removal"];
+    proof [label="Proof\nDrain and unused evidence"];
+    provider [label="Allocator.release()\nReturns the address"];
+    listener -> binding -> drain -> release -> proof -> provider;
+}

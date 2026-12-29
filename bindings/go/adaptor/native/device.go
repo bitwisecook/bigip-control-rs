@@ -14,12 +14,37 @@ import (
 	"context"
 	"encoding/json"
 	"runtime"
+	"time"
 	"unsafe"
 
 	"github.com/bitwisecook/bigip-control-rs/bindings/go/secret"
 )
 
-// Device is a device of an adaptor.
+// Device addresses one authority. Use [Adaptor.Device] to select it without a
+// read, then [Device.Load] to read objects. Use [Device.Key] to make a key
+// without contacting the source. Call [Device.Close] when you finish.
+//
+// # Read a saved listener and follow its default pool
+//
+// Use a Device opened with an [ArchiveDriver]. The load reads the saved
+// configuration. Later lookups use that view and do not read the file again.
+//
+//	view, err := device.Load(ctx, native.LoadOptions{
+//		Kinds:  []string{objects.KindLTMVirtual},
+//		Follow: []string{"default-pool.monitor", "rules"},
+//	})
+//	if err != nil {
+//		return err
+//	}
+//	defer view.Close()
+//
+// Run the [complete archive fixture] as shown in the [Go manual]. Its saved SCF
+// gives listener destination 2001:db8::10%0.443 and pool /Tenant/App/backend.
+// See the [read-to-view diagram] for the path from the source to the view.
+//
+// [complete archive fixture]: https://bitwisecook.github.io/bigip-control-rs/bindings/go/examples/adaptor/archive/main.go
+// [Go manual]: https://bitwisecook.github.io/bigip-control-rs/bindings/go/docs/getting-started.html#read-a-saved-listener-and-tls-association
+// [read-to-view diagram]: https://bitwisecook.github.io/bigip-control-rs/docs/design/object-model.html#observation-flow-diagram
 type Device struct {
 	h         *handle
 	authority string
@@ -87,8 +112,35 @@ func cKey(args *memory, key Key) *C.bigip_key {
 	return made
 }
 
-// Load loads objects into a view.
+// Load requests fresh evidence from the configured source and returns a [View]
+// from that read. It does not change configuration. [LoadOptions] selects
+// kinds, keys and link paths. Keep the view open while you follow links, then
+// call [View.Close].
+//
+// A deadline or cancellation in ctx can end the wait with a [WaitError]. Its
+// [WaitError.Unwrap] gives the context error. A failed load returns no view.
+// With a partial load, [View.Refused] gives errors for refused kinds.
+//
+// [View.Get] reports false if the view has no entry for the key. If it has an
+// entry, [Observation.Presence] distinguishes Present, Absent and
+// PresenceUnknown. A saved file can omit fields. [Observation.Field] reports
+// false when the source did not give that field.
 func (device *Device) Load(ctx context.Context, options LoadOptions) (*View, error) {
+	return device.load(ctx, options, 0)
+}
+
+// LoadKept loads the same scope as [Device.Load]. It allows observations younger
+// than maxAge and the driver's cache limit. A maximum age below one millisecond
+// requests fresh evidence. An earlier observation can be useful for display.
+// Transaction baselines, qualification and readback use fresh evidence.
+func (device *Device) LoadKept(ctx context.Context, options LoadOptions, maxAge time.Duration) (*View, error) {
+	if maxAge < 0 {
+		return nil, argumentError("the maximum observation age must be non-negative")
+	}
+	return device.load(ctx, options, C.uint64_t(maxAge.Milliseconds()))
+}
+
+func (device *Device) load(ctx context.Context, options LoadOptions, maxAge C.uint64_t) (*View, error) {
 	ptr, ok := device.h.use()
 	if !ok {
 		return nil, closedError("device")
@@ -98,7 +150,7 @@ func (device *Device) Load(ctx context.Context, options LoadOptions) (*View, err
 	found, err := wait(ctx, []*handle{device.h}, args,
 		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
 			settings.call = call
-			return C.bigip_device_load((*C.bigip_device)(ptr), settings, (**C.bigip_view)(unsafe.Pointer(out)), problem)
+			return C.bigip_device_load_kept((*C.bigip_device)(ptr), settings, maxAge, (**C.bigip_view)(unsafe.Pointer(out)), problem)
 		})
 	if err != nil {
 		return nil, err
@@ -131,7 +183,7 @@ func newView(loaded *C.bigip_view) *View {
 	view.native = &libraryView{newHandle(unsafe.Pointer(loaded), free)}
 	runtime.SetFinalizer(view, (*View).Close)
 	for index := range C.bigip_view_count(loaded) {
-		view.observations = append(view.observations, observation(C.bigip_view_at(loaded, index)))
+		view.observations = append(view.observations, observation(C.bigip_view_at(loaded, index), true))
 	}
 	// The library gives one entry for each other driver of a field, in order.
 	for index := range C.bigip_view_difference_count(loaded) {

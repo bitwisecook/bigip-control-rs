@@ -1,0 +1,15 @@
+digraph python_rule_timing {
+    graph [rankdir=LR, bgcolor="transparent"];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    driver [label="REST driver verifies the device identity"];
+    parse [label="parse_timing reads saved JSON text"];
+    reader [label="sample_timing reads one configured rule"];
+    sample [label="TimingSample retains the counters and source"];
+    identity [label="DeviceIdentity records member and build"];
+    rule [label="RuleTiming groups the event rows"];
+    event [label="EventTiming records counters and CPU cycles"];
+    driver -> reader -> sample;
+    sample -> identity;
+    sample -> rule -> event;
+    parse -> rule;
+}

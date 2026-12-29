@@ -76,7 +76,6 @@ RANKS: dict[str, int] = {
     "bigip-control": 11,
     "bigip-control-protocol": 12,
     "bigip-control-generator": 12,
-    "bigip-control-bridge": 13,
     # The C ABI of control.h. The other native extensions call it.
     "bigip-control-c": 13,
     "bigip-control-tcl": 14,

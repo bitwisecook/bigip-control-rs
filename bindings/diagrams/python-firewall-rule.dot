@@ -1,0 +1,19 @@
+digraph python_firewall_rule {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    view [label="Device.load\nLoad a scoped view"];
+    policy [label="FirewallPolicy.rules\nConfigured entries by name"];
+    rule [label="FirewallPolicyRule\nOne saved rule"];
+    source [label="FirewallPolicyRuleLinks.source_address_lists\nConfigured names and link evidence"];
+    draft [label="FirewallPolicyEdit.rules\nDraft entries by name"];
+    edit [label="FirewallPolicyRuleEdit.source_address_lists\nRecord replacement names"];
+    preview [label="Transaction.preview\nInspect the planned edit and apply"];
+    outcome [label="Transaction.commit\nCheck the result of edit and apply"];
+    view -> policy;
+    policy -> rule [label="select a name"];
+    rule -> source [label="read"];
+    policy -> draft [label="Transaction.edit"];
+    draft -> edit [label="select the same name"];
+    edit -> preview [label="Transaction.load"];
+    preview -> outcome [label="commit if ready"];
+}

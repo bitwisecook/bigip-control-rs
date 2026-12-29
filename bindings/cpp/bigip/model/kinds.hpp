@@ -667,8 +667,8 @@ protected:
         return LinkOrWord<Target>(*std::move(word));
     }
     template <typename Target>
-    Links<Target> links_(const char *field, const char *through = nullptr) const {
-        return Links<Target>(view(), ref(), field, through, detail::field_links(view(), ref(), field, through, nullptr));
+    Links<Target> links_(const char *field, const char *through = nullptr, const char *kind = nullptr) const {
+        return Links<Target>(view(), ref(), field, through, detail::field_links(view(), ref(), field, through, kind));
     }
     std::optional<MonitorRule> monitors_(const char *field) const {
         auto text = text_(field);

@@ -1,0 +1,14 @@
+digraph python_as3_http_profiles {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    service [label="ServiceHttps\nRead a parsed service declaration"];
+    http [label="HttpProfile\nInspect HTTP request handling"];
+    reverse [label="HttpProfileReverse\nInspect the selected proxy mode"];
+    pair [label="ServiceHttpsProfileHttp2\nRead ingress and egress separately"];
+    ingress [label="Http2Profile\nRead the declared ingress settings"];
+    egress [label="DeviceLink\nRead the name of the existing egress profile"];
+    service -> http -> reverse;
+    service -> pair;
+    pair -> ingress;
+    pair -> egress;
+}

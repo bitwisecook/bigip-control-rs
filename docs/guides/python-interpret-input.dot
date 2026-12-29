@@ -1,0 +1,12 @@
+digraph python_interpret_input {
+  graph [rankdir=LR, bgcolor="transparent", pad=0.15, ranksep=0.45];
+  node [shape=box, style="rounded,filled", fontname="sans-serif", fontsize=11, color="#37546b", fillcolor="#edf5fb", fontcolor="#16334a", margin="0.13,0.10"];
+  edge [fontname="sans-serif", fontsize=9, color="#37546b", fontcolor="#16334a"];
+
+  input [label="Caller input", fillcolor="#f5f2e8"];
+  binding [label="Python API"];
+  value [label="Value or diagnostic"];
+
+  input -> binding [label="inspect or parse"];
+  binding -> value [label="return"];
+}

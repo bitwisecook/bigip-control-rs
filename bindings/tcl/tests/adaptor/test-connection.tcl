@@ -83,6 +83,59 @@ proc ::adaptor_test::a_list_of_drivers_reads_and_writes_through_its_first_driver
     }
 }
 
+# A cache needs an explicit age on each load that can use a previous observation.
+proc ::adaptor_test::a_composed_cache_answers_only_kept_loads {} {
+    variable pool
+    variable web1
+    variable calls
+    set lab [fixture]
+    set calls 0
+    set rest [exchange_driver [list ::adaptor_test::send $lab]]
+    refused {BIGIP INVALID bigip.tcl.argument} {::bigip::ListDriver new {}}
+    refused {BIGIP INVALID bigip.tcl.argument} {::bigip::ListDriver new [list $rest] -rule unknown}
+    refused {BIGIP INVALID bigip.tcl.argument} {::bigip::CachedDriver new $rest -1}
+    refused {BIGIP INVALID bigip.tcl.argument} {::bigip::CachedDriver new $rest -9223372036854775809}
+    set list [::bigip::ListDriver new [list $rest]]
+    $rest destroy
+    set cache [::bigip::CachedDriver new $list 300000 -max-bytes 1048576]
+    $list destroy
+    set adaptor [::bigip::Adaptor open [dict create east-a $cache]]
+    $cache destroy
+    try {
+        set device [$adaptor device east-a]
+        set key [$device ref ltm/pool $pool]
+        set view [$device load_kept 60000 -keys [list $key] -timeout 5000]
+        same [dict get [$view to_dict] objects $key parts $web1 fields ratio value] 2 "initial ratio"
+        set initial $calls
+        if {$initial == 0} {error "the first kept load did not contact the fixture"}
+
+        set view [$device load_kept 60000 -keys [list $key]]
+        same [dict get [$view to_dict] objects $key parts $web1 fields ratio value] 2 "kept ratio"
+        same $calls $initial "kept load sends no request"
+
+        $device load -keys [list $key]
+        set fresh $calls
+        if {$fresh <= $initial} {error "the ordinary load used an earlier observation"}
+        $device load_kept 0 -keys [list $key]
+        if {$calls <= $fresh} {error "a zero age used an earlier observation"}
+        refused {BIGIP INVALID bigip.tcl.argument} {$device load_kept -1 -keys [list $key]}
+        refused {BIGIP INVALID bigip.tcl.argument} {
+            $device load_kept -18446744073709551615 -keys [list $key]
+        }
+
+        set tx [$device transaction -request-id cached-write-1]
+        $tx set $key [list members $web1 ratio] 5
+        $tx load
+        set outcome [$tx commit]
+        same [$outcome committed] 1 "cached driver commit"
+        set view [$device load_kept 60000 -keys [list $key]]
+        same [dict get [$view to_dict] objects $key parts $web1 fields ratio value] 5 "ratio after commit"
+    } finally {
+        $adaptor destroy
+        $lab destroy
+    }
+}
+
 # Each option of a driver takes the connection or the driver that it names, with no I/O.
 proc ::adaptor_test::a_driver_takes_its_options {} {
     set https [::bigip::Connection https 127.0.0.1:1 ops -verify_tls 0]
@@ -101,6 +154,108 @@ proc ::adaptor_test::a_driver_takes_its_options {} {
     } finally {
         foreach object [list $other $tmui $asm $shell $https] {$object destroy}
     }
+}
+
+# The routed node holds its carriers and refuses ambiguous bindings before I/O.
+proc ::adaptor_test::a_routed_driver_keeps_its_bare_primary_and_bound_carriers {} {
+    set https [::bigip::Connection https 127.0.0.1:1 ops]
+    set independent [::bigip::Connection https 127.0.0.1:1 ops]
+    set anotherAccount [$https with_account auditor]
+    set shell [::bigip::Connection shell_over_rest $https]
+    set otherShell [::bigip::Connection shell_over_rest $independent]
+    set asm [::bigip::Connection asm_shell $shell]
+    set tmui [::bigip::TmuiDriver new $https]
+    set otherTmui [::bigip::TmuiDriver new $independent]
+    set anotherAccountTmui [::bigip::TmuiDriver new $anotherAccount]
+    set tmsh [::bigip::TmshDriver new $shell]
+    set rest [::bigip::RestDriver new $https]
+    set legacy [::bigip::TmshDriver new $shell -tmui $tmui]
+    try {
+        foreach command {
+            {::bigip::RoutedDriver new $rest -asm-shell $asm}
+            {::bigip::RoutedDriver new $tmsh -tmui $otherTmui}
+            {::bigip::RoutedDriver new $tmsh -tmui $anotherAccountTmui}
+            {::bigip::RoutedDriver new $tmsh -asm-shell $otherShell}
+            {::bigip::RoutedDriver new $tmsh -zonerunner-shell $otherShell}
+            {::bigip::RoutedDriver new $legacy -tmui $tmui}
+            {::bigip::RoutedDriver new $tmsh}
+        } {
+            refused {BIGIP INVALID bigip.adaptor.drivers} $command
+        }
+        refused {BIGIP INVALID bigip.tcl.argument} {
+            ::bigip::RoutedDriver new $tmsh -tmui $rest
+        }
+        refused {BIGIP INVALID bigip.tcl.argument} {
+            ::bigip::RoutedDriver new $tmsh -tmui $tmui -tmui $tmui
+        }
+        set routedRest [::bigip::RoutedDriver new $rest -tmui $tmui]
+        set routedTmsh [::bigip::RoutedDriver new $tmsh -tmui $tmui \
+            -asm-shell $asm -zonerunner-shell $shell]
+        # Routing does not set options on the bare driver.
+        set second [::bigip::RoutedDriver new $tmsh -zonerunner-shell $shell]
+        $second destroy
+    } finally {
+        foreach object [list $legacy $rest $tmsh $anotherAccountTmui $otherTmui $tmui \
+            $asm $otherShell $shell $anotherAccount $independent $https] {
+            $object destroy
+        }
+    }
+    set ordered [::bigip::ListDriver new [list $routedTmsh $routedRest]]
+    $routedTmsh destroy
+    $routedRest destroy
+    set cached [::bigip::CachedDriver new $ordered 3000]
+    $ordered destroy
+    set adaptor [::bigip::Adaptor open [dict create east-a $cached]]
+    $cached destroy
+    try {
+        same [[$adaptor device east-a] authority] east-a "retained routed driver"
+    } finally {
+        $adaptor destroy
+    }
+}
+
+# Bash discovery and tmsh over Bash are distinct handles over native SSH.
+proc ::adaptor_test::bash_routes_keep_the_native_ssh_binding {root} {
+    set knownHosts [file join $root fixtures no-bash-fixture-known-hosts]
+    set ssh [::bigip::Connection ssh 127.0.0.1:1 ops $knownHosts]
+    set https [::bigip::Connection https 127.0.0.1:1 ops]
+    try {
+        refused {BIGIP UNSUPPORTED bigip.connection.carrier} {
+            ::bigip::Connection tmsh_over_bash $https
+        }
+        refused {BIGIP UNSUPPORTED bigip.connection.carrier} {
+            ::bigip::BashDriver new $https
+        }
+        set bash [::bigip::BashDriver new $ssh]
+        set carrier [::bigip::Connection tmsh_over_bash $ssh]
+        set tmsh [::bigip::TmshDriver new $carrier]
+    } finally {
+        $ssh destroy
+        $https destroy
+    }
+    try {
+        refused {BIGIP INVALID bigip.tcl.argument} {
+            ::bigip::Adaptor open [dict create east-a $bash]
+        }
+        refused {BIGIP INVALID bigip.tcl.argument} {
+            ::bigip::TmshDriver new $bash
+        }
+        refused {BIGIP INVALID bigip.tcl.argument} {
+            $bash capabilities -timeout -1
+        }
+        set adaptor [::bigip::Adaptor open [dict create east-a $tmsh]]
+        $tmsh destroy
+        try {
+            same [[$adaptor device east-a] authority] east-a "retained tmsh-over-Bash driver"
+        } finally {
+            $adaptor destroy
+        }
+    } finally {
+        $carrier destroy
+        $bash destroy
+        if {[info object isa object $tmsh]} {$tmsh destroy}
+    }
+    same [file exists $knownHosts] 0 "construction did not write known_hosts"
 }
 
 # The credentials command gets the authority and the account at each login. Nothing listens on

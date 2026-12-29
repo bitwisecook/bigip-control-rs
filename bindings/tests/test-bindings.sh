@@ -17,9 +17,7 @@ if (( $# == 0 )); then
     set -- c cpp go java kotlin js ts tcl ruby
 fi
 
-for request in "${requests[@]}"; do
-    bigip-control-bridge binding < "$request"
-done > "$scratch/reference.jsonl"
+cargo run --quiet --locked -p bigip-control-protocol --example requests -- "${requests[@]}" > "$scratch/reference.jsonl"
 
 # The native archive that can refuse to register a callback, made once. It needs GNU objcopy.
 refused() {
@@ -83,11 +81,19 @@ for language in "$@"; do
                 expected='IPv6, 16 bytes domain=0 port=0 folder=/Common/apps'
             fi
             compiler+=(-Wall -Wextra -Werror -Ibindings)
-            "${compiler[@]}" "bindings/$language/examples/layers.$extension" "$scratch/bigip.o" -o "$scratch/client"
             library="${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a"
+            native_links=(-lpthread -ldl -lm)
+            if [[ $(uname) == Darwin ]]; then
+                native_links+=(-framework Security -framework CoreFoundation -framework SystemConfiguration)
+            fi
+            "${compiler[@]}" "bindings/$language/examples/layers.$extension" "$scratch/bigip.o" \
+                "$library" "${native_links[@]}" -o "$scratch/client"
             "${compiler[@]}" "bindings/$language/tests/model/endpoint_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/endpoint-test"
             "$scratch/endpoint-test"
             if [[ "$language" == c ]]; then
+                "${compiler[@]}" bindings/c/tests/protocol_test.c "$scratch/bigip.o" \
+                    "$library" "${native_links[@]}" -o "$scratch/protocol-test"
+                "$scratch/protocol-test"
                 "${compiler[@]}" bindings/c/tests/model/declared_view_test.c "$library" -lpthread -ldl -lm -o "$scratch/declared-view-test"
                 "$scratch/declared-view-test"
                 "${compiler[@]}" bindings/c/tests/adaptor/adaptor_test.c "$library" -lpthread -ldl -lm -o "$scratch/adaptor-test"
@@ -124,7 +130,7 @@ for language in "$@"; do
             ;;
         go)
             ln -sf "${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a" "$scratch/libbigip-control.a"
-            (cd bindings/go && CGO_LDFLAGS="-L$scratch" BIGIP_TEST_BRIDGE="$(command -v bigip-control-bridge)" go test ./... >&2)
+            (cd bindings/go && CGO_LDFLAGS="-L$scratch" go test ./... >&2)
             (cd bindings/go && CGO_LDFLAGS="-L$scratch" go build -o "$scratch/error-matrix" ./internal/test/errormatrix >&2)
             python3 bindings/tests/test_error_matrix.py go -- "$scratch/error-matrix" >&2
             (cd bindings/go/examples && go run ./document/as3-service "$root/fixtures/documents/as3.json" | grep -Fxq '  certificate /shop/web/certificate, with its key')
@@ -229,7 +235,12 @@ for language in "$@"; do
                     java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \
                     -cp "$scratch/java" TmshTest /Tenant/App/checkout >&2
             fi
-            java -cp "$scratch/java" BigipLayers "${requests[@]}"
+            javac --release 21 -encoding UTF-8 -cp "$scratch/java" -d "$scratch/java" \
+                bindings/java/test/client/ClientTest.java
+            java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \
+                -cp "$scratch/java" ClientTest >&2
+            java --enable-native-access=ALL-UNNAMED -Xcheck:jni -Djava.library.path="$scratch/jni" \
+                -cp "$scratch/java" BigipLayers "${requests[@]}"
             ;;
         js)
             python3 tools/node_binding.py "${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a" >&2

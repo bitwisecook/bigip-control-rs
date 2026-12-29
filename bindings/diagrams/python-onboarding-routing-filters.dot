@@ -1,0 +1,17 @@
+digraph python_onboarding_routing_filters {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    document [label="onboarding.parse\nRead a local declaration"];
+    acl [label="onboarding.RoutingAccessList\nRead the declared access list"];
+    condition [label="RoutingAccessListEntries\nRead address conditions and action"];
+    native_acl [label="model.net.RoutingAccessList\nProject the native access list"];
+    native_condition [label="RoutingAccessListEntry\nInspect the available native fields"];
+    path [label="onboarding.RoutingAsPath\nFollow the declared route map condition"];
+    pattern [label="RoutingAsPathEntries\nRead the declared pattern"];
+    native_path [label="model.net.RoutingAsPath\nProject the native AS-path filter"];
+    native_pattern [label="RoutingAsPathEntry\nRead the projected pattern"];
+    document -> acl -> condition;
+    acl -> native_acl -> native_condition;
+    document -> path -> pattern;
+    path -> native_path -> native_pattern;
+}

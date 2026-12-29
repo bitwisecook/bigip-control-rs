@@ -1,0 +1,17 @@
+digraph python_native_external_monitor {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    load [label="Device.load
+Read saved monitor configuration"];
+    monitor [label="MonitorExternal
+Read arguments and timing"];
+    run_link [label="MonitorExternalLinks.run
+Follow the file reference"];
+    file [label="FileExternalMonitor
+Read the file metadata"];
+    ca_link [label="FileExternalMonitorLinks.ca_file
+Follow the CA reference"];
+    certificate [label="FileSslCert
+Read certificate metadata"];
+    load -> monitor -> run_link -> file -> ca_link -> certificate;
+}

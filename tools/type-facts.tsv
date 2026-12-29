@@ -1926,7 +1926,7 @@ cm/key#last-update-time	device
 cm/key#last-update-time	time	
 cm/key#security-type	open	normal fips password nethsm
 cm/traffic-group#app-service	link	sys/application/service
-cm/traffic-group#auto-failback-enabled	open	enabled disabled false
+cm/traffic-group#auto-failback-enabled	open	enabled disabled false true
 cm/traffic-group#failover-method	closed	ha-score ha-order
 cm/traffic-group#ha-group	link	sys/ha-group
 cm/traffic-group#is-floating	open	false true
@@ -3463,6 +3463,7 @@ net/vlan-group#auto-lasthop	closed	default enabled disabled
 net/vlan-group#bridge-in-standby	closed	disabled enabled
 net/vlan-group#bridge-multicast	closed	disabled enabled
 net/vlan-group#bridge-traffic	closed	disabled enabled
+net/vlan-group#members	links	net/tunnels/tunnel net/vlan
 net/vlan-group#migration-keepalive	closed	disabled enabled
 net/vlan-group#mode	closed	opaque translucent transparent virtual-wire
 net/vlan-group#vwire-propagate-linkstatus	open	disabled enabled

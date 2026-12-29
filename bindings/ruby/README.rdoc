@@ -1,5 +1,15 @@
 = BIG-IP Ruby binding
 
+Start with the {estate design}[link:../docs/design/estate-definition.html]
+to map placement to authorities. Use BigIP::Adaptor.open to give each
+authority its drivers. BigIP::Adaptor#device selects one authority and returns
+a {BigIP::Adaptor::Device}[rdoc-ref:BigIP::Device]. Its load returns
+a {BigIP::Adaptor::View}[rdoc-ref:BigIP::View]. Use a
+{BigIP::Adaptor::Transaction}[rdoc-ref:BigIP::Transaction] for a checked change
+and a {BigIP::Adaptor::Run}[rdoc-ref:BigIP::Run] to inspect admitted execution.
+The earlier BigIP constants refer to the same classes.
+See {device and run handles}[rdoc-ref:BigIP::Adaptor@Select+an+authority+and+inspect+its+run].
+
 Install the gem. Its native module runs each operation in the process of your program,
 and is for one platform and one version of Ruby.
 
@@ -12,6 +22,20 @@ and is for one platform and one version of Ruby.
 BigIP.invoke runs one operation of the binding protocol that needs no device. Its
 result is Ruby hashes and arrays with string keys. If the library refuses the operation,
 the call raises BigIP::BindingError.
+
+== Getting Started
+
+{Run the offline Ruby exercises}[link:../bindings/ruby/docs/getting-started.html]
+to read saved TLS evidence, check a pool change and rehearse checkout publication.
+
+* {Open an adaptor and change a pool}[#label-Open+an+adaptor+and+change+a+pool].
+  Review the {checked execution and recovery guide}[link:../bindings/ruby/docs/checked-execution.html]
+  for a refusal, a lost reply and partial outcomes.
+* {Rehearse a failed DNS publication}[#label-Rehearse+a+failed+DNS+publication].
+  Use the {checkout placement and deployment walkthrough}[link:../docs/design/checkout-workload.html]
+  for the connected HA and GTM prerequisites.
+
+* {Inspect saved topology and observation evidence}[link:../bindings/ruby/docs/archive-observation.html].
 
 == Open an adaptor and change a pool
 
@@ -214,7 +238,7 @@ BIGIP_USERNAME and BIGIP_PASSWORD. Then run <tt>ruby declared.rb /Common/shop</t
 
 BigIP::Declaration.plan compares two declarations and opens no connection.
 BigIP::RestDriver#check_declared shows what prevents the plan on a device. Draft changes with
-BigIP::Device#declared_workload, load the baseline and review the preview before committing.
+{BigIP::Adaptor::Device#declared_workload}[rdoc-ref:BigIP::Device#declared_workload], load the baseline and review the preview before committing.
 
 BigIP::Declaration#compare compares it with a saved response.
 BigIP::DeclaredPlan#rehearse runs a plan on a device in memory. A
@@ -280,7 +304,7 @@ one version of Ruby.
 Install the gem. Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. Then run
 <tt>ruby pool_members.rb /Tenant/Apps/backend</tt>.
 
-BigIP::Device#load reads the pool with its members. If the device does not give one clear
+{BigIP::Adaptor::Device#load}[rdoc-ref:BigIP::Device#load] reads the pool with its members. If the device does not give one clear
 list, the members are not known, and the script stops. With <tt>--with-monitor</tt>, the
 script also shows the monitor policy and the revision, from the same load.
 

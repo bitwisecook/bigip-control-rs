@@ -24,7 +24,8 @@ wait_body(void *data)
     case OP_LOAD:
         /* The options are on the stack of device_load, which can change them. */
         ((bigip_load_options *) self->b)->call = call;
-        self->result = bigip_device_load(self->a, self->b, (bigip_view **) &self->out, &self->error);
+        self->result = bigip_device_load_kept(self->a, self->b, self->max_age_ms,
+                                             (bigip_view **) &self->out, &self->error);
         break;
     case OP_STATISTICS: {
         const statistics_input *input = self->b;
@@ -99,6 +100,9 @@ wait_body(void *data)
     case OP_TEMPORARY_FILES:
         self->result = bigip_run_temporary_files(self->a, call, (bigip_temporary_files **) &self->out, &self->error);
         break;
+    case OP_INVOKE_DRIVERS:
+        self->result = bigip_drivers_invoke(self->a, self->b, self->subject, call, (char **) &self->out, &self->error);
+        break;
     default:
         self->result = BIGIP_FAILED;
     }
@@ -115,7 +119,8 @@ free_output(int op, void *out)
     switch (op) {
     case OP_OPEN: bigip_adaptor_free(out); break;
     case OP_LOAD: bigip_view_free(out); break;
-    case OP_STATISTICS: case OP_IDENTITY: case OP_ACCESS: case OP_INVOKE: bigip_text_free(out); break;
+    case OP_STATISTICS: case OP_IDENTITY: case OP_ACCESS: case OP_INVOKE: case OP_INVOKE_DRIVERS:
+        bigip_text_free(out); break;
     case OP_QUALIFY: bigip_preview_free(out); break;
     case OP_SUBMIT: case OP_ADAPTOR_RUN: bigip_run_free(out); break;
     case OP_PREPARE: bigip_prepared_free(out); break;
@@ -133,7 +138,7 @@ free_output(int op, void *out)
 static void
 free_inputs(wait_call *self)
 {
-    if (self->op == OP_OPEN) {
+    if (self->op == OP_OPEN || self->op == OP_INVOKE_DRIVERS) {
         bigip_drivers_free((bigip_drivers *) self->a);
         bigip_providers_free((bigip_providers *) self->b);
         self->a = self->b = NULL;

@@ -1,0 +1,17 @@
+digraph python_as3_http_policy_actions {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    rule [label="EndpointPolicyRule\nOne declared rule"];
+    path [label="PolicyConditionHttpUri.path\nRequest URI path comparison"];
+    redirect [label="PolicyActionHttpRedirect\nDeclared event, code and location"];
+    header [label="PolicyActionHttpHeader\nDeclared header action and event"];
+    insert [label="PolicyActionHttpHeaderInsert\nName and value"];
+    replace [label="PolicyActionHttpHeaderReplace\nName and replacement value"];
+    remove [label="PolicyActionHttpHeaderRemove\nName"];
+    rule -> path [label="conditions"];
+    rule -> redirect [label="actions"];
+    rule -> header [label="actions"];
+    header -> insert;
+    header -> replace;
+    header -> remove;
+}

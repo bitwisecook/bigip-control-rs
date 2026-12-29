@@ -28,6 +28,13 @@ let package = Package(
         .executableTarget(name: "CertificatePath", dependencies: layers),
         // Shows what AS3 changes for one tenant, and deploys the tenant.
         .executableTarget(name: "As3Tenant", dependencies: layers),
+        .executableTarget(name: "EstatePlanning", dependencies: [
+            .product(name: "BigipApplication", package: "BigipControl"),
+            .product(name: "BigipDriver", package: "BigipControl"),
+            .product(name: "BigipErrors", package: "BigipControl"),
+            .product(name: "BigipEstate", package: "BigipControl"),
+            .product(name: "BigipTransport", package: "BigipControl"),
+        ]),
     ],
     swiftLanguageModes: [.v6]
 )

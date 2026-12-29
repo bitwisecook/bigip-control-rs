@@ -85,6 +85,19 @@ def links(text: str, change) -> str:
     return _splice(text, changes)
 
 
+def link_titles(text: str, choose) -> str:
+    """Add link titles selected from each href, preserving existing titles."""
+    changes = []
+    for kind, tag, start, end, attrs, closed in _Tags(text).tags:
+        attributes = dict(attrs)
+        if kind != "start" or tag != "a" or "title" in attributes or not attributes.get("href"):
+            continue
+        title = choose(attributes["href"])
+        if title:
+            changes.append((start, end, _start_tag(tag, [*attrs, ("title", title)], closed)))
+    return _splice(text, changes)
+
+
 def _elements(parsed: _Tags, tag: str, cls: str | None):
     """Gives the start and the end tag of each element with this tag and class.
 

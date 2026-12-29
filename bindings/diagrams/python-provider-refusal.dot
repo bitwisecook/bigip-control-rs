@@ -1,0 +1,11 @@
+digraph python_provider_refusal {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    reserve [label="Allocations.reserve()\nAdmits one request"];
+    provider [label="Allocator\nChecks reserved capacity"];
+    held [label="Reservation\nFirst hold remains"];
+    refused [label="RefusedError\nSecond proposal refused"];
+    reserve -> provider;
+    provider -> held;
+    provider -> refused;
+}

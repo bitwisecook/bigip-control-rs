@@ -23,6 +23,7 @@ use bigip_profiler::{
 use bigip_transport::{HttpExchange, HttpRequest};
 use serde::Serialize;
 
+const CONNECTION_STATS: &str = "/mgmt/tm/sys/connection";
 const RULE_STATS: &str = "/mgmt/tm/ltm/rule/{resource-id}/stats";
 const LOG_KIND: &str = "tm:sys:log:logstats";
 /// The start of the text of a 400 for a range without a record.
@@ -126,12 +127,15 @@ impl<E: HttpExchange> RestSamples<E> {
         query: ConnectionQuery,
     ) -> Result<ConnectionSample, Problem> {
         let port = query.listener_port;
-        let path = format!("/mgmt/tm/sys/connection?options=cs-server-port,{port},all-properties");
+        let options = format!("cs-server-port,{port},all-properties");
+        let path = format!("{CONNECTION_STATS}?options={options}");
         let table = self.read(call, &path, |body, warning| {
-            if body.get("kind")?.as_str()? != CONNECTION_STATS_KIND {
+            let link = body.get("selfLink")?.as_str()?;
+            let target = self.driver.exchange().page_path(link)?;
+            if !connection_scope(&target, &options) || !connection_envelope(body) {
                 return None;
             }
-            if no_connections(body) {
+            if body.get("entries").is_none() {
                 return Some(ConnectionTable {
                     query,
                     connections: Vec::new(),
@@ -206,8 +210,9 @@ impl<E: HttpExchange> RestSamples<E> {
             .into_iter()
             .find(|(name, _)| name.eq_ignore_ascii_case("x-f5-api-status"))
             .map(|(_, warning)| warning);
-        let value = serde_json::from_slice(&reply.body)
-            .ok()
+        let value = (reply.status == 200)
+            .then(|| serde_json::from_slice(&reply.body).ok())
+            .flatten()
             .and_then(|body| decode(&body, warning))
             .ok_or_else(|| {
                 Problem::new(
@@ -250,16 +255,41 @@ pub(crate) fn utc(time: SystemTime) -> Option<String> {
         .then(|| format!("{year:04}-{month:02}-{date:02}T{hour:02}:{minute:02}:{second:02}Z"))
 }
 
-/// Whether the reply has only its kind, its link and the title of an empty
-/// table: BIG-IP leaves out `entries` when no connection matches (LAB-73).
-fn no_connections(body: &serde_json::Value) -> bool {
+/// Verifies the echoed filter on the already origin-checked link. BIG-IP
+/// percent-encodes commas and can append a REST protocol version to the link.
+fn connection_scope(target: &str, options: &str) -> bool {
+    let Some((CONNECTION_STATS, query)) = target.split_once('?') else {
+        return false;
+    };
+    let mut matched = false;
+    let mut version_seen = false;
+    for (name, value) in form_urlencoded::parse(query.as_bytes()) {
+        match name.as_ref() {
+            "options" if !matched && value == options => matched = true,
+            "ver"
+                if !version_seen
+                    && value.split('.').all(|part| {
+                        !part.is_empty() && part.bytes().all(|byte| byte.is_ascii_digit())
+                    }) =>
+            {
+                version_seen = true;
+            }
+            _ => return false,
+        }
+    }
+    matched
+}
+
+/// Recognises the connection reply envelope. An empty table can omit
+/// `entries` and include the title, as observed in LAB-73. Unknown or paginated framing cannot
+/// establish what the requested table contains.
+fn connection_envelope(body: &serde_json::Value) -> bool {
     let Some(fields) = body.as_object() else {
         return false;
     };
-    let link = fields.get("selfLink").and_then(|link| link.as_str());
-    link.is_some_and(|link| link.contains("/mgmt/tm/sys/connection"))
+    body.get("kind").and_then(serde_json::Value::as_str) == Some(CONNECTION_STATS_KIND)
         && fields.iter().all(|(key, value)| match key.as_str() {
-            "kind" | "selfLink" => true,
+            "kind" | "selfLink" | "entries" => true,
             "apiRawValues" => *value == serde_json::json!({"apiAnonymous": "Sys::Connections\n"}),
             _ => false,
         })

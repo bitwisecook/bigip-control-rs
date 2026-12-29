@@ -1,0 +1,14 @@
+digraph python_as3_https_tls {
+    graph [rankdir=TB, bgcolor="transparent", ranksep=0.36];
+    node [shape=box, style="rounded,filled", fillcolor="#e7f0ff", color="#3c5986", fontname="sans-serif"];
+    service [label="ServiceHttps\nAS3 service in one application"];
+    server [label="TlsServer\nClient-facing TLS"];
+    choice [label="TlsServerCertificates\nOne certificate choice"];
+    certificate [label="Certificate\nLocal certificate block"];
+    client [label="TlsClient\nUpstream TLS"];
+    device [label="DeviceLink\nReference to an existing profile"];
+    service -> server [label="serverTLS"];
+    server -> choice -> certificate;
+    service -> client [label="clientTLS"];
+    service -> device [label="existing upstream profile"];
+}

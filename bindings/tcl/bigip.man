@@ -8,13 +8,26 @@ Install the native package and Tcllib. Add the package directory to
 auto_path. Tcl 9.0 is the default. The package also supports Tcl 8.6 and 9.1.
 [para]
 Create a client with [method new] and release it with [method destroy].
-A client creates its own bridge unless you pass one to its constructor.
+A typed client creates a native [cmd ::bigip::Client] unless you pass an existing one to its constructor.
+[para]
+See the [uri ../bindings/tcl/docs/errors.html {worked Tcl recovery example}] for
+the error fields, an uncertain commit and a wait that stops.
+[para]
+[uri ../bindings/tcl/docs/getting-started.html {Run the offline Tcl exercises}]
+to read saved TLS evidence, recover a fixture commit and rehearse checkout publication.
 [section {Front door}]
-Open an adaptor, get the device of an authority, load objects into a view, and change
-them through a transaction. The transaction gives a durable run and its outcome. Each
-handle with state is a TclOO object. Each result without state is a typed dictionary or
-list. An object owns the objects that it gives. Destroy an object to free its handle and
-the objects that it owns. When the interpreter is deleted, the handles that stay are freed.
+Open an adaptor with [method open], then use [method device] to select the
+authority. [method load] reads objects into a view. A saved archive gives
+observations of its captured configuration. View commands use the loaded
+evidence. Load again to read a later state.
+[para]
+The adaptor owns the TclOO handles that it returns. Destroy it when you
+finish with those handles. A value result, such as a run status, is a Tcl
+dictionary or list.
+[para]
+[uri ../bindings/tcl/docs/reference/adaptor/adaptor.html#tcl-observation-flow {How a load becomes a view}] ·
+[uri ../docs/design/layers.html#the-adaptor {Adaptor architecture}] ·
+[uri ../python-api/glossary.html#term-Observation {Observation glossary entry}].
 [list_begin definitions]
 [call [cmd ::bigip::Connection] [method https] [arg authority] [arg account] [opt {-verify_tls bool}] [opt {-ca_file path}] [opt {-ca_pem text}]]
 [call [cmd ::bigip::Connection] [method ssh] [arg authority] [arg account] [arg knownHosts]]
@@ -59,8 +72,8 @@ utility writes. [option -asm] gives a tmsh driver the carrier of the /mgmt/tm/as
 and [option -shell] a shell of the same device, for ZoneRunner. A tmctl driver reads
 statistics over a shell connection. Pair it with a REST or tmsh configuration driver.
 [call [cmd ::bigip::Adaptor] [method open] [arg drivers] [opt {-providers providers}]]
-Opens an adaptor. [arg drivers] is a dictionary from an authority to its driver, or to a
-list of drivers in order. A read uses the next driver only when the one before it did not
+Opens an adaptor. [arg drivers] maps each authority to one driver or composition.
+Existing ordered lists also work. See [sectref {Compose drivers and permit cached reads}]. A read uses the next driver only when the one before it did not
 send. A write goes through the first driver that carries the whole change. When no driver
 does, it runs as ordered groups, which need [method accept_ordered]. A live list may contain
 REST and tmsh drivers and tmctl for statistics. The adaptor takes a copy of each driver.
@@ -83,7 +96,7 @@ Returns the ref of an object: the list of its catalogue kind and its full name. 
 name such as [const ltm::Pool], or a kind such as [const ltm/pool]. No I/O. Each command that takes
 a ref or a key also takes an object of a view.
 [call [arg device] [method load] [opt {-kinds classes}] [opt {-keys refs}] [opt {-follow paths}] [opt {-partial bool}] [opt {-whole bool}] [opt {-timeout ms}]]
-Loads every object of the classes, or the objects of the refs, into a view. [option -follow] also
+Loads fresh observations of every object of the classes, or of the objects of the refs, into a view. [option -follow] also
 loads the objects at the end of the links, such as [const default_pool.monitor]. With
 [option -partial], a kind that the device refuses does not stop the load.
 [call [arg view] [method get] [arg class] [opt [arg name]]]
@@ -196,8 +209,8 @@ Returns the stored form of the preview, as JSON text with no secret.
 Reads the footprint again, checks it, and returns the preview.
 [call [arg tx] [method submit] [opt {-timeout ms}]]
 [call [arg tx] [method commit] [opt {-timeout ms}]]
-[method submit] admits the transaction and returns its run without a wait.
-[method commit] submits and returns the outcome.
+[method submit] waits for admission and returns the run. [method commit] also
+waits for the outcome. Both calls are synchronous.
 [call [arg tx] [method prepare] [opt {-timeout ms}]]
 [call [arg tx] [method set_hold_limit] [arg seconds]]
 [method prepare] locks, runs each step before the switch, and stops before it. It returns
@@ -248,12 +261,16 @@ Returns true if the same call can run again, from the options of a caught error.
 Throws the error of a record, such as the record of an error in another process.
 [list_end]
 [para]
-A wait takes [option -timeout] [arg ms], and 0 has no limit. The limit ends the wait,
-never the run. Then the error code is [const bigip.wait.timeout], the type is CANCELLED,
-and the fields have the run if it was admitted. [cmd {interp cancel}] also ends a wait,
-with the error of the cancel. A Tcl exchange, resolver or credentials command runs only on
-the thread of its interpreter: during the wait of its command, or later in the event loop or in the next
-wait. A callback cannot call the library during its wait.
+On supported calls, [option -timeout] limits the caller's wait in milliseconds.
+Zero gives no limit. A limit gives [const {BIGIP CANCELLED bigip.wait.timeout}].
+After [uri ../python-api/glossary.html#term-Admission admission] the run can
+continue. [cmd {interp cancel}] gives Tcl's cancellation error.
+[para]
+The Tcl command returns a value or an error before your script continues.
+Exchange, resolver and credentials callbacks run on the interpreter thread.
+A timeout does not interrupt a blocking callback. A later SDK wait or the
+Tcl event loop can service callbacks for a run that continues.
+See [sectref {Continue a run after a Tcl timeout}].
 [para]
 An error has the error code [const {BIGIP TYPE code fields}]. TYPE is the class in
 capitals, such as INVALID or STALE, or IN-DOUBT or PARTIAL. [arg fields] is a dictionary
@@ -261,32 +278,22 @@ with [const class], [const kind], [const code], [const retry], [const delivery],
 [const retryable], and [const run], [const attempt], [const winner] and [const status]
 where they apply. [cmd try] [const trap] matches a prefix, so a program can match a class
 or one code.
-[example {
-# Connect to the device with iControl REST. The library asks for the password when it logs in.
-set https [::bigip::Connection https bigip.example:443 admin]
-set driver [::bigip::RestDriver new $https]
-set adaptor [::bigip::Adaptor open [dict create east-a $driver] \
-    -providers [dict create credentials password_of]]
-try {
-    # Load the pool. This step reads the device.
-    set device [$adaptor device east-a]
-    set view [$device load -keys [list [$device ref ltm::Pool /Common/checkout]]]
-    set pool [$view get ltm::Pool /Common/checkout]
-
-    # Draft a change of one member. This step does not write to the device.
-    set tx [$device transaction -request-id change-1]
-    [[$tx edit $pool] part members /Common/web1:80] configure -ratio 5
-
-    # Commit the change. The device gets all of the transaction, or none of it.
-    set outcome [$tx commit]
-    puts "run [[$outcome run] id]: committed [$outcome committed]"
-} trap {BIGIP IN-DOUBT} {message options} {
-    # The library does not know the result. Keep the ID of the run, and read the outcome later.
-    puts "keep run [dict get [lindex [dict get $options -errorcode] 3] run]"
-} finally {
-    $adaptor destroy
-}
-}]
+[para]
+For [const {BIGIP IN-DOUBT}], use the [const run] field from the error code.
+[method run] reopens that ID in the journal. [method status] reads the
+recorded state. [method outcome] continues the named run to its result or
+reports that it is still in doubt. [method recover] on the adaptor can
+continue every unsettled run in its journal. Select [method outcome] on one
+run when you need to resolve one attempt.
+[para]
+[uri ../bindings/tcl/docs/errors.html#tcl-execution-flow {See admission and same-run recovery}] ·
+[uri ../docs/design/async-calls.html#recovering-an-admitted-run {Recovery contract}] ·
+[uri ../python-api/glossary.html#term-In-doubt {In doubt glossary entry}].
+[para]
+Run the [uri ../bindings/tcl/examples/adaptor/recover_reply.tcl {complete Tcl fixture example}]
+with the native package installed. It drops a single commit reply, reopens
+that run, and reports a committed result and one native commit request.
+[comment {example adaptor/recover_reply.tcl}]
 [section {Kinds of the catalogue}]
 Each kind of the catalogue has a TclOO class, such as [cmd ::bigip::model::ltm::Pool]. The name
 is the kind without its module, in Pascal case, in the namespace [const ::bigip::model::][arg module].
@@ -429,7 +436,7 @@ gives the qualified monitor paths.
 [list_end]
 [section {Endpoint values}]
 [list_begin definitions]
-[call [cmd ::bigip::Endpoint] new [arg text] [opt [arg bridge]]]
+[call [cmd ::bigip::Endpoint] new [arg text] [opt [arg client]]]
 An endpoint has [method address], [method ip], [method family],
 [method route_domain], [method port], [method port_spelling], [method text],
 [method folder] and [method partition]. A DNS endpoint has an address, but
@@ -488,7 +495,7 @@ the path parameters to this script.
 [comment {example driver/inspect_rest.tcl}]
 [section Estate]
 [list_begin definitions]
-[call [cmd ::bigip::Estate] new [opt [arg bridge]]]
+[call [cmd ::bigip::Estate] new [opt [arg client]]]
 Pass a [cmd ::bigip::Manifest] to [method preview],
 [method preview_with_drivers], [method check_deployment] or [method deploy].
 A manifest has [method application], [method revision],
@@ -512,7 +519,7 @@ are a dictionary from each authority to its driver. The options are [option -pro
 [list_end]
 [section {Application and profiling}]
 [list_begin definitions]
-[call [cmd ::bigip::Application] new [opt [arg bridge]]]
+[call [cmd ::bigip::Application] new [opt [arg client]]]
 Pass a [cmd ::bigip::Release] to [method plan]. The [method topology] of a
 release is a Manifest. [method ingress] maps each site to an Ingress object,
 and [method rollout] gives the strategy and stages.
@@ -527,7 +534,7 @@ Build the package with [cmd {make tcl}]. Then run
 See the
 [uri ../bindings/tcl/docs/reference/application/plan.html {two-site allocation diagram}].
 [comment {example orchestrator/rollout.tcl}]
-[call [cmd ::bigip::Profiler] new [opt [arg bridge]]]
+[call [cmd ::bigip::Profiler] new [opt [arg client]]]
 Pass a [cmd ::bigip::Capture] to [method replay]. The replay has frame
 objects, opcode occurrences and stack counts.
 Pass a [cmd ::bigip::BytecodeRecord] to [method disassemble]. The disassembly
@@ -570,6 +577,17 @@ virtual server path to the script. One load gives the destination, the default p
 iRules in order and the revision. A field that the driver did not read is an error.
 To read through tmsh over HTTPS, add --tmsh.
 [comment {example adaptor/virtual_configuration.tcl}]
+[section {Project a running REST collection}]
+Call [method inventory] [arg authority] [arg kind] [arg partition] on a
+[uri RestDriver.html RestDriver]. Use [option -fields] to select catalogue
+fields, [option -page_size] to limit each exchange and [option -max_rows] to
+bound the collection. An empty field selection reads identity and object
+generation. A result beyond the row budget raises an error.
+[para]
+The driver owns the returned [cmd ::bigip::RestInventory]. Use
+[method observations] for the rows, [method revision] for each object's exact
+generation and [method fields] for the fields and their states. Use this
+evidence for discovery and load fresh adaptor evidence for checked changes.
 [section {Sample a connection table}]
 Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. Then pass the listener
 port to the script. [method sample_connections] on a [uri RestDriver.html RestDriver]
@@ -747,4 +765,77 @@ dictionaries or lists. [cmd ::bigip::value] adds a JSON type to the values of a
 configuration that has a different schema for each kind. If the protocol
 rejects a request, the method causes a Tcl error with the error code
 BIGIP, the type, the code and the fields.
+[subsection {Compose drivers and permit cached reads}]
+[list_begin definitions]
+[call [cmd ::bigip::ListDriver] new [arg drivers] [opt {-rule ordered}]]
+Retains a non-empty list of drivers for one authority. A read falls back only
+after the previous driver did not send. The first driver that can carry the
+whole change writes it. Call [method accept_ordered] before submitting a
+change that needs ordered groups.
+[call [cmd ::bigip::CachedDriver] new [arg driver] [arg maxAgeMs] [opt {-max-bytes bytes}]]
+Retains a driver and keeps configuration observations within the age limit.
+The approximate byte limit defaults to 67108864. Both wrappers retain native
+copies, so you can destroy the TclOO children after construction.
+[call [arg device] [method load_kept] [arg maxAgeMs] [opt {-kinds classes}] [opt {-keys refs}] [opt {-follow paths}] [opt {-partial bool}] [opt {-whole bool}] [opt {-timeout ms}]]
+Uses the same selection and view ownership as [method load]. It permits an
+earlier observation only within both the call's age limit and the driver's
+cache limit. Zero requires fresh evidence. Ordinary loads, transaction
+baselines, qualification, readback and recovery use fresh evidence.
+[list_end]
+[para]
+[uri ../docs/design/api/adaptor.html#driver-composition-diagram {Linked driver composition diagram}] ·
+[uri ListDriver.html {ListDriver reference}] · [uri CachedDriver.html {CachedDriver reference}].
+[example {
+set lab [::bigip::FixtureDevice new /P/checkout {/P/web1:8443 2}]
+set connection [::bigip::Connection fixture $lab]
+set leaf [::bigip::RestDriver new $connection]
+set ordered [::bigip::ListDriver new [list $leaf]]
+set cached [::bigip::CachedDriver new $ordered 300000]
+set adaptor [::bigip::Adaptor open [dict create east-a $cached]]
+foreach object [list $connection $leaf $ordered $cached] {$object destroy}
+try {
+    set device [$adaptor device east-a]
+    set ref [$device ref ltm/pool /P/checkout]
+    set view [$device load_kept 60000 -keys [list $ref]]
+    puts [dict get [$view to_dict] objects $ref parts /P/web1:8443 fields ratio value]
+} finally {
+    $adaptor destroy
+    $lab destroy
+}
+}]
+[subsection {Continue a run after a Tcl timeout}]
+The [uri ../bindings/tcl/examples/adaptor/continue_after_timeout.tcl {complete Tcl fixture}]
+holds the first write in an exchange callback. The first wait ends after the
+adaptor admits the change. The script reopens the run from the error's
+[const run] field and waits for the outcome on that same run.
+[para]
+Run [cmd {tclsh bindings/tcl/examples/adaptor/continue_after_timeout.tcl}]
+with the native package on Tcl's package path. The fixture prints
+[const {Commit wait: bigip.wait.timeout}], [const {Recovered: committed}]
+and [const {Commit requests: 1}]. It uses a device in memory.
+[para]
+[uri ../docs/design/execution-timelines.html#checked-execution-sequence {Shared execution sequence}] ·
+[uri ../python-api/glossary.html#term-Synchronous-call {Synchronous call}] ·
+[uri ../python-api/glossary.html#term-Cancellation {Cancellation}].
+[comment {example adaptor/continue_after_timeout.tcl}]
+[subsection {Compose operation routes}]
+Create a bare REST or tmsh driver. Use [uri RoutedDriver.html#new {RoutedDriver new}]
+to attach TMUI, ASM over shell or a ZoneRunner shell route from the primary
+connection. The example registers one authority without contacting a device.
+It prints [const {Registered east-a}].
+[para]
+[uri ../bindings/tcl/docs/reference/adaptor/adaptor.html#compose-a-primary-driver-with-operation-routes {Route and carrier rules}] ·
+[uri ../bindings/tcl/examples/adaptor/routed_driver.tcl {Download the complete Tcl example}].
+[comment {example adaptor/routed_driver.tcl}]
+[subsection {Select tmsh over Bash}]
+Use [uri Connection.html#tmsh_over_bash {Connection tmsh_over_bash}] with a native
+SSH connection and create a [uri TmshDriver.html {TmshDriver}]. The first exchange
+verifies the authenticated Bash login. A tmsh-only login is refused.
+[para]
+The [uri BashDriver.html#capabilities {Bash capabilities}] call reads login
+information. The complete setup registers a tmsh driver without contacting the
+device. It prints [const {Registered east-a}].
+[para]
+[uri ../bindings/tcl/examples/adaptor/bash_route.tcl {Download the complete Tcl example}].
+[comment {example adaptor/bash_route.tcl}]
 [manpage_end]

@@ -8,7 +8,6 @@ import (
 	"encoding/json"
 	"errors"
 	"maps"
-	"os"
 	"slices"
 	"testing"
 
@@ -69,12 +68,8 @@ func TestDeclaredCheckHasTypedBlockers(t *testing.T) {
 	}
 }
 
-func TestPlanDeclaredWithBridge(t *testing.T) {
-	bridge := os.Getenv("BIGIP_TEST_BRIDGE")
-	if bridge == "" {
-		t.Skip("set BIGIP_TEST_BRIDGE to the built bridge to plan applications")
-	}
-	client, ctx := bigip.Client{Executable: bridge}, context.Background()
+func TestPlanDeclaredWithNative(t *testing.T) {
+	client, ctx := bigip.Client{}, context.Background()
 	for _, test := range []struct {
 		previous, desired *declared.Declaration
 		action            declared.DeclaredAction
@@ -123,12 +118,8 @@ func TestPlanDeclaredWithBridge(t *testing.T) {
 	}
 }
 
-func TestRehearseAndCompareWithBridge(t *testing.T) {
-	bridge := os.Getenv("BIGIP_TEST_BRIDGE")
-	if bridge == "" {
-		t.Skip("set BIGIP_TEST_BRIDGE to the built bridge to rehearse changes")
-	}
-	client, ctx := bigip.Client{Executable: bridge}, context.Background()
+func TestRehearseAndCompareWithNative(t *testing.T) {
+	client, ctx := bigip.Client{}, context.Background()
 	plan, err := declared.PlanDeclared(ctx, client, declaredShop("before"), declaredShop("after"))
 	if err != nil {
 		t.Fatal(err)

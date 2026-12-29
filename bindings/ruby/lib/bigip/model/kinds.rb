@@ -494,11 +494,12 @@ module BigIP
           name = field.fetch("name")
           id = field.fetch("id").freeze
           through = field["through"]&.freeze
+          filter = field["filter"]&.freeze
           part = field["part"] && field["part"].fetch("kind").freeze
           body = case field.fetch("shape")
                  when "link" then -> { Kinds.target(self, id, nil) }
                  when "link-or-word" then -> { Kinds.target(self, id, words) }
-                 when "links" then -> { Links.new(view, ref, id) }
+                 when "links" then -> { Links.new(view, ref, id, nil, filter) }
                  when "attachments" then -> { Links.new(view, ref, id, through) }
                  when "parts" then -> { Kinds.parts(self, id, part) }
                  when "monitors" then -> { Kinds.monitors(self, id) }
@@ -514,10 +515,11 @@ module BigIP
 
         def add_link(states, field)
           id = field.fetch("id").freeze
+          filter = field["filter"]&.freeze
           part = field["part"] && field["part"].fetch("kind").freeze
           body = case field.fetch("shape")
                  when "link", "link-or-word" then -> { Kinds.link(@object, id) }
-                 when "links" then -> { Kinds.links(@object.view, @object.ref, id, nil, nil) }
+                 when "links" then -> { Kinds.links(@object.view, @object.ref, id, nil, filter) }
                  when "attachments" then -> { Kinds.parts(@object, id, part) }
                  else return
                  end

@@ -456,14 +456,21 @@ static inline bigip_got bigip_model_next_link(bigip_object object, const char *f
     return bigip_model_target(object.view, links, (*cursor)++, target, error);
 }
 
-/** The links of a field, with the name of each target. */
-static inline bigip_got bigip_model_links(bigip_object object, const char *field, const char *through,
-                                          const bigip_links **value, bigip_error **error) {
+/** The links of a field that can point to the selected kind. */
+static inline bigip_got bigip_model_links_of_kind(bigip_object object, const char *field, const char *through,
+                                          const char *kind, const bigip_links **value,
+                                                  bigip_error **error) {
     const bigip_links *links =
-        bigip_view_lend_links(object.view, bigip_object_ref(object), field, through, NULL, error);
+        bigip_view_lend_links(object.view, bigip_object_ref(object), field, through, kind, error);
     if (!links) return BIGIP_GOT_FAILED;
     *value = links;
     return BIGIP_GOT_VALUE;
+}
+
+/** The links of a field, with the name of each target. */
+static inline bigip_got bigip_model_links(bigip_object object, const char *field, const char *through,
+                                          const bigip_links **value, bigip_error **error) {
+    return bigip_model_links_of_kind(object, field, through, NULL, value, error);
 }
 
 /** The word of a field that can have a word in place of a link. */
