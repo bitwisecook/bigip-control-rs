@@ -3,8 +3,11 @@
 
 package io.github.bitwisecook.bigip.adaptor;
 
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
+import io.github.bitwisecook.bigip.NativeText;
 import io.github.bitwisecook.bigip.model.Kinds;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
@@ -20,13 +23,30 @@ import io.github.bitwisecook.bigip.model.TypedObject;
  * @param follow link paths to follow, such as {@code default-pool}
  * @param whole the account sees every partition, so a missing object is absent
  * @param partial keep the load if the device refuses a kind. {@link View#refused} gives its error
+ * @param maxAge greatest age of an answer from a cache. Empty is the limit of the cache, and zero makes
+ *     the device answer
  */
-public record LoadOptions(List<String> kinds, List<Key> keys, List<String> follow, boolean whole, boolean partial) {
+public record LoadOptions(List<String> kinds, List<Key> keys, List<String> follow, boolean whole, boolean partial,
+                          Optional<Duration> maxAge) {
     /** Keeps immutable copies. */
     public LoadOptions {
         kinds = List.copyOf(kinds);
         keys = List.copyOf(keys);
         follow = List.copyOf(follow);
+        maxAge.ifPresent(NativeText::milliseconds);
+    }
+
+    /**
+     * Makes options with the limit of the cache as the greatest age.
+     *
+     * @param kinds every object of each of these catalogue kinds
+     * @param keys objects by key
+     * @param follow link paths to follow
+     * @param whole the account sees every partition
+     * @param partial keep the load if the device refuses a kind
+     */
+    public LoadOptions(List<String> kinds, List<Key> keys, List<String> follow, boolean whole, boolean partial) {
+        this(kinds, keys, follow, whole, partial, Optional.empty());
     }
 
     /**
@@ -76,7 +96,7 @@ public record LoadOptions(List<String> kinds, List<Key> keys, List<String> follo
      * @return new options
      */
     public LoadOptions follow(String... paths) {
-        return new LoadOptions(kinds, keys, Arrays.asList(paths), whole, partial);
+        return new LoadOptions(kinds, keys, Arrays.asList(paths), whole, partial, maxAge);
     }
 
     /**
@@ -85,7 +105,7 @@ public record LoadOptions(List<String> kinds, List<Key> keys, List<String> follo
      * @param whole true if a missing object is absent
      * @return new options
      */
-    public LoadOptions whole(boolean whole) { return new LoadOptions(kinds, keys, follow, whole, partial); }
+    public LoadOptions whole(boolean whole) { return new LoadOptions(kinds, keys, follow, whole, partial, maxAge); }
 
     /**
      * Says whether to keep the load if the device refuses a kind.
@@ -93,5 +113,16 @@ public record LoadOptions(List<String> kinds, List<Key> keys, List<String> follo
      * @param partial true to keep it
      * @return new options
      */
-    public LoadOptions partial(boolean partial) { return new LoadOptions(kinds, keys, follow, whole, partial); }
+    public LoadOptions partial(boolean partial) { return new LoadOptions(kinds, keys, follow, whole, partial, maxAge); }
+
+    /**
+     * Limits the age of an answer from a cache.
+     *
+     * @param maxAge greatest age. {@link Duration#ZERO} makes the device answer
+     * @return new options
+     * @throws IllegalArgumentException if the age is negative
+     */
+    public LoadOptions maxAge(Duration maxAge) {
+        return new LoadOptions(kinds, keys, follow, whole, partial, Optional.of(maxAge));
+    }
 }

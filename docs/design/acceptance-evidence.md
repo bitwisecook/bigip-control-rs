@@ -40,18 +40,19 @@ These parts pass on the tag:
 | LAB-28, steps 1 to 6 | `20d1ca0f` | Pass on lab1 and lab2 as two separate devices, with one WAF policy, one Access policy and one LTM policy in each stage |
 | LAB-28, short run: a commit under traffic, a refusal, and a stop with `recover` | `218f8066` | Pass on lab1 and lab2 over REST. None of 9,376 requests failed during the commit |
 | Secrets | `20d1ca0f` | The lab found no invented secret in a view, a preview, an outcome, a journal, an error or a log |
-| Python on a device, from the installed wheel | `20d1ca0f` and `218f8066` | Pass on lab1 and lab2 |
+| Python in LAB-28, from the installed wheel | `20d1ca0f` and `218f8066` | Passes on lab1 and lab2 |
+| Each language on a device, from the installed macOS packages | `218f8066` | C, C++, Go, Java, Kotlin, Node.js, Python, Ruby, Rust, Swift and Tcl 8.6 and 9.1 pass on lab1. See [LAB-28](#lab-28) |
 
 The rows of these lab runs are not in the [lab results](../lab-results/2026-12-23.md)
 yet. The lab reported them on 2026-12-25.
 
-These parts rest on `bigip-control-v3`, because nobody repeated them:
+These parts rest on `bigip-control-v3` or on a commit between the two tags, because
+nobody repeated them:
 
 | Part | Last pass |
 | --- | --- |
 | Failover of a pair that serves the changed WAF and Access policies | `83e13517`, with `asm-sync` disabled (G16) |
-| C, C++, Go, Java, Kotlin, Node.js, Ruby, Swift and Tcl on a device, from the installed packages | `83e13517` |
-| Rust on a device, from the Cargo package | `e2c92f66` |
+| Refusal of a WAF change by copy with `asm-sync` enabled, on a pair | `faeb5b90` (G16) |
 | Swift and Wasm packages on Linux arm64 | `83e13517`. The other nine packages pass on `20d1ca0f` |
 
 The [lab results](../lab-results/2026-12-23.md) name the revision of each other live
@@ -64,7 +65,7 @@ These parts are open:
   correction passes on [`6c842c6b`](https://github.com/bitwisecook/bigip-control-rs/actions/runs/51682174664).
 - No ConfigSync ran in LAB-28 on this tag, because lab1 and lab2 were not a pair.
 - The restore of a device from a UCS, and the drain of an address, have no lab run.
-- The known limits WB-125 to WB-129 of the [board](../../WHITEBOARD.md) apply. The lab
+- The known limits WB-125 to WB-130 of the [board](../../WHITEBOARD.md) apply. The lab
   saw WB-129 on `20d1ca0f`: on a device with AFM, the revert of a new virtual server
   needs `accept_irreversible()`.
 - Go 1.26.11 and Go 1.27.4 refuse the static library on Linux with `disallowed LTO section
@@ -79,7 +80,7 @@ These parts are open:
 | 3. Operation breadth | Complete | The live records are complete. A rename and its use in one transaction pass live on `43187a54`. |
 | 4. Mixed-driver policy release | Complete. The failover rests on `bigip-control-v3` | Steps 1 to 6 of LAB-28 pass on two guests, with one stage that changes an LTM rule, a WAF policy and an Access policy under traffic. LAB-89 shows the firewall-rule edit. A failover of lab1 and lab2 serves the changed WAF and Access policies with `asm-sync` disabled, and the preview refuses a WAF change by copy with it enabled (G16). The firewall-rule edit has a test from Python and from an estate stage (G8). |
 | 5. Customer estate extension | Fixture | Each case has a fixture in Rust and in Python. The drain of an address has no lab check. |
-| 6. Installed languages | Complete on macOS arm64 and Linux x86-64. Two parts rest on `bigip-control-v3` | On Linux arm64, Swift and Wasm have no pass on this tag. On a guest, only Python ran from the packages of this tag. On `bigip-control-v3`, each language changed and reverted a pool member, except Wasm, which has no connection. |
+| 6. Installed languages | Complete on macOS arm64 and Linux x86-64. One part rests on `bigip-control-v3` | On Linux arm64, Swift and Wasm have no pass on this tag. On a guest, each language changes and reverts a pool member from the packages of this tag, except Wasm, which has no connection. |
 | 7. Estate boundaries | Complete, with two stated limits | LAB-03 to LAB-06 and LAB-92 pass. The program decides which DNS scopes to exclude (G9). A change of another writer between the last read and the inverse is lost, which is a stated limit. |
 
 ## Milestone 1, contracts
@@ -374,7 +375,27 @@ The result:
 | Failover with the changed policies | `83e13517` | Passes on lab1 and lab2 with `asm-sync` disabled, and fails with it enabled (G16) |
 | Steps 1 to 6 | `20d1ca0f` | Pass on lab1 and lab2, which were not a pair. `asm-sync` was disabled |
 | Short run: commit under traffic, refusal, stop and `recover` | `218f8066` | Passes on lab1 and lab2, over REST with public records. A first attempt does not count, because other tests ran on lab1 at the same time. `recover` undid it on both |
-| Languages, from the macOS packages of the lab | `218f8066` | All eleven packages pass their own tests. On a device, only Python ran |
+| Languages, from the macOS packages of the lab | `218f8066` | All eleven packages pass their own tests. Twelve runs pass on lab1, with Tcl 8.6 and 9.1. Wasm has no connection |
+
+The language run on `218f8066` used REST, public records and an account with the role
+administrator. Each program read the ratio 2, set 5, read 5, reverted and read 2. tmsh
+on the guest showed the same values. More than 300 s after the last commit, `recover()`
+found all 24 runs committed, and none of the 24 fences stayed. The tools were:
+
+| Language | Version |
+| --- | --- |
+| C and C++ | clang 21.0.0 |
+| Go | 1.27.5 |
+| Java | 27.0.1.1 |
+| Kotlin | 2.5.0 |
+| Node.js | 26.15.1 |
+| Python | 3.14 |
+| Ruby | 4.0.10 |
+| Rust | 1.101.0 |
+| Swift | 6.4.4 |
+| Tcl | 8.6.19 and 9.1.0 |
+
+Some programs of `bigip-control-v3` needed a change. The [upgrade guide](../guides/upgrade-to-v4.md) lists them.
 
 No device check used the hosted macOS packages or the Linux arm64 packages. The lab
 has no arm64 Linux host.

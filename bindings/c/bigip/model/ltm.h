@@ -24981,16 +24981,39 @@ static inline bigip_got bigip_ltm_policy_rule_get_ordinal(bigip_ltm_policy_rule 
                                                           int64_t *value, bigip_error **error) {
     return bigip_model_integer(object.object, "ordinal", value, error);
 }
-/** actions. */
+/** actions. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_ltm_policy_rule_get_actions(bigip_ltm_policy_rule object,
-                                                          const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "actions", value, error);
+                                                          const char *name,
+                                                          bigip_ltm_policy_rule_action *part,
+                                                          bigip_error **error) {
+    return bigip_model_part(object.object, "actions", "ltm/policy/rules/actions", name,
+                            &part->object, error);
 }
-/** conditions. */
+/** The next part of `actions`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_ltm_policy_rule_next_actions(bigip_ltm_policy_rule object,
+                                                           size_t *cursor,
+                                                           bigip_ltm_policy_rule_action *part,
+                                                           bigip_error **error) {
+    return bigip_model_next_part(object.object, "actions", "ltm/policy/rules/actions", cursor,
+                                 &part->object, error);
+}
+/** conditions. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_ltm_policy_rule_get_conditions(bigip_ltm_policy_rule object,
-                                                             const char **value,
+                                                             const char *name,
+                                                             bigip_ltm_policy_rule_condition *part,
                                                              bigip_error **error) {
-    return bigip_model_text(object.object, "conditions", value, error);
+    return bigip_model_part(object.object, "conditions", "ltm/policy/rules/conditions", name,
+                            &part->object, error);
+}
+/** The next part of `conditions`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got bigip_ltm_policy_rule_next_conditions(bigip_ltm_policy_rule object,
+                                                              size_t *cursor,
+                                                              bigip_ltm_policy_rule_condition *part,
+                                                              bigip_error **error) {
+    return bigip_model_next_part(object.object, "conditions", "ltm/policy/rules/conditions", cursor,
+                                 &part->object, error);
 }
 
 // ltm/policy/rules/actions
@@ -25405,9 +25428,15 @@ static inline bigip_got bigip_ltm_policy_rule_action_get_pin(bigip_ltm_policy_ru
 }
 /** policy. */
 static inline bigip_got bigip_ltm_policy_rule_action_get_policy(bigip_ltm_policy_rule_action object,
-                                                                const char **value,
+                                                                bigip_asm_policy *target,
                                                                 bigip_error **error) {
-    return bigip_model_text(object.object, "policy", value, error);
+    return bigip_model_link(object.object, "policy", &target->object, error);
+}
+/** The full path that `policy` gives. */
+static inline bigip_got
+bigip_ltm_policy_rule_action_get_policy_name(bigip_ltm_policy_rule_action object,
+                                             const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "policy", value, error);
 }
 /** pool. */
 static inline bigip_got bigip_ltm_policy_rule_action_get_pool(bigip_ltm_policy_rule_action object,
@@ -26323,8 +26352,8 @@ bigip_ltm_policy_rule_condition_get_value(bigip_ltm_policy_rule_condition object
 /** values. */
 static inline bigip_got
 bigip_ltm_policy_rule_condition_get_values(bigip_ltm_policy_rule_condition object,
-                                           const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "values", value, error);
+                                           bigip_texts *value, bigip_error **error) {
+    return bigip_model_texts(object.object, "values", value, error);
 }
 /** version. Default: `all`. */
 static inline bigip_got
@@ -27059,6 +27088,12 @@ static inline bigip_got bigip_ltm_pool_member_next_profiles(bigip_ltm_pool_membe
                                                             bigip_object *target,
                                                             bigip_error **error) {
     return bigip_model_next_link(object.object, "profiles", NULL, kind, cursor, target, error);
+}
+/** delay-timeout. */
+static inline bigip_got bigip_ltm_pool_member_get_delay_timeout(bigip_ltm_pool_member object,
+                                                                int64_t *value,
+                                                                bigip_error **error) {
+    return bigip_model_integer(object.object, "delay-timeout", value, error);
 }
 /** fqdn. Default: `none`. Only a replacement of the object changes it. */
 static inline bigip_got bigip_ltm_pool_member_get_fqdn(bigip_ltm_pool_member object,
@@ -29073,6 +29108,12 @@ static inline bigip_got
 bigip_ltm_profile_client_ssl_get_c3d_ocsp_name(bigip_ltm_profile_client_ssl object,
                                                const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "c3d-ocsp", value, error);
+}
+/** crl. */
+static inline bigip_got bigip_ltm_profile_client_ssl_get_crl(bigip_ltm_profile_client_ssl object,
+                                                             const char **value,
+                                                             bigip_error **error) {
+    return bigip_model_text(object.object, "crl", value, error);
 }
 /** cert-key-chain. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_ltm_profile_client_ssl_get_cert_key_chain(
@@ -39256,11 +39297,36 @@ bigip_ltm_profile_server_ssl_get_c3d_cache_forged_cert(bigip_ltm_profile_server_
                                                        bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "c3d-cache-forged-cert", value, error);
 }
+/** c3d-cert-lifespan. */
+static inline bigip_got
+bigip_ltm_profile_server_ssl_get_c3d_cert_lifespan(bigip_ltm_profile_server_ssl object,
+                                                   int64_t *value, bigip_error **error) {
+    return bigip_model_integer(object.object, "c3d-cert-lifespan", value, error);
+}
 /** c3d-override-cert-start-date. */
 static inline bigip_got
 bigip_ltm_profile_server_ssl_get_c3d_override_cert_start_date(bigip_ltm_profile_server_ssl object,
                                                               bool *value, bigip_error **error) {
     return bigip_model_flag(object.object, "c3d-override-cert-start-date", value, error);
+}
+/** crl. */
+static inline bigip_got
+bigip_ltm_profile_server_ssl_get_crl(bigip_ltm_profile_server_ssl object,
+                                     bigip_sys_crypto_cert_validator_crl *target,
+                                     bigip_error **error) {
+    return bigip_model_link(object.object, "crl", &target->object, error);
+}
+/** The full path that `crl` gives. */
+static inline bigip_got
+bigip_ltm_profile_server_ssl_get_crl_name(bigip_ltm_profile_server_ssl object, const char **value,
+                                          bigip_error **error) {
+    return bigip_model_link_name(object.object, "crl", value, error);
+}
+/** data-0rtt. */
+static inline bigip_got
+bigip_ltm_profile_server_ssl_get_data_0rtt(bigip_ltm_profile_server_ssl object, bool *value,
+                                           bigip_error **error) {
+    return bigip_model_flag(object.object, "data-0rtt", value, error);
 }
 /** log-publisher. */
 static inline bigip_got
@@ -46808,16 +46874,43 @@ static inline bigip_got bigip_ltm_virtual_next_traffic_classes(bigip_ltm_virtual
     return bigip_model_next_link(object.object, "traffic-classes", NULL, NULL, cursor,
                                  &target->object, error);
 }
+/** app-cloud-security-services. */
+static inline bigip_got bigip_ltm_virtual_get_app_cloud_security_services(bigip_ltm_virtual object,
+                                                                          bigip_texts *value,
+                                                                          bigip_error **error) {
+    return bigip_model_texts(object.object, "app-cloud-security-services", value, error);
+}
+/** auto-discovery. */
+static inline bigip_got bigip_ltm_virtual_get_auto_discovery(bigip_ltm_virtual object, bool *value,
+                                                             bigip_error **error) {
+    return bigip_model_flag(object.object, "auto-discovery", value, error);
+}
 /** creation-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_ltm_virtual_get_creation_time(bigip_ltm_virtual object, time_t *value,
                                                             bigip_error **error) {
     return bigip_model_time(object.object, "creation-time", value, error);
+}
+/** ephemeral-auth-access-config. */
+static inline bigip_got bigip_ltm_virtual_get_ephemeral_auth_access_config(
+    bigip_ltm_virtual object, bigip_apm_ephemeral_auth_access_config *target, bigip_error **error) {
+    return bigip_model_link(object.object, "ephemeral-auth-access-config", &target->object, error);
+}
+/** The full path that `ephemeral-auth-access-config` gives. */
+static inline bigip_got
+bigip_ltm_virtual_get_ephemeral_auth_access_config_name(bigip_ltm_virtual object,
+                                                        const char **value, bigip_error **error) {
+    return bigip_model_link_name(object.object, "ephemeral-auth-access-config", value, error);
 }
 /** last-modified-time. Unit: seconds since 1970. The device sets it. */
 static inline bigip_got bigip_ltm_virtual_get_last_modified_time(bigip_ltm_virtual object,
                                                                  time_t *value,
                                                                  bigip_error **error) {
     return bigip_model_time(object.object, "last-modified-time", value, error);
+}
+/** parent-name. */
+static inline bigip_got bigip_ltm_virtual_get_parent_name(bigip_ltm_virtual object,
+                                                          const char **value, bigip_error **error) {
+    return bigip_model_text(object.object, "parent-name", value, error);
 }
 
 /** True, and the edit, if the key has the kind `ltm/virtual`. The edit borrows the transaction and

@@ -293,6 +293,12 @@ facts = { name = "haGroup" }
 
 [[record]]
 part = "model"
+record = "field"
+id = "cm/traffic-group#unit-id"
+facts = { device = "true" }
+
+[[record]]
+part = "model"
 record = "member"
 id = "cm/trust-domain#add-device"
 facts = { form = "block" }

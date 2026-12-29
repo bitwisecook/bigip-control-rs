@@ -17,6 +17,9 @@
 namespace bigip::model::auth {
 class User;
 }
+namespace bigip::model::ltm {
+class Virtual;
+}
 namespace bigip::model::sys {
 class ApplicationService;
 }
@@ -559,7 +562,9 @@ class EventsBotDefenseEvents : public ::bigip::model::Typed<EventsBotDefenseEven
     /** support-id. */
     ::std::optional<::std::string> support_id() const { return text_("support-id"); }
     /** virtual-server-name. */
-    ::std::optional<::std::string> virtual_server_name() const { return text_("virtual-server-name"); }
+    ::bigip::model::Link<::bigip::model::ltm::Virtual> virtual_server_name() const {
+        return link_<::bigip::model::ltm::Virtual>("virtual-server-name");
+    }
 };
 
 /**
@@ -621,7 +626,9 @@ class EventsBotIncidents : public ::bigip::model::Typed<EventsBotIncidents> {
     /** top-i-ps. */
     ::std::optional<::std::vector<::std::string>> top_i_ps() const { return list_<::std::string>("top-i-ps"); }
     /** virtual-server-name. */
-    ::std::optional<::std::string> virtual_server_name() const { return text_("virtual-server-name"); }
+    ::bigip::model::Link<::bigip::model::ltm::Virtual> virtual_server_name() const {
+        return link_<::bigip::model::ltm::Virtual>("virtual-server-name");
+    }
 };
 
 /**
@@ -717,7 +724,9 @@ class EventsBruteForceAttacks : public ::bigip::model::Typed<EventsBruteForceAtt
         return integer_("total-successful-mitigations");
     }
     /** virtual-server-name. */
-    ::std::optional<::std::string> virtual_server_name() const { return text_("virtual-server-name"); }
+    ::bigip::model::Link<::bigip::model::ltm::Virtual> virtual_server_name() const {
+        return link_<::bigip::model::ltm::Virtual>("virtual-server-name");
+    }
 };
 
 /**
@@ -777,7 +786,9 @@ class EventsIncidents : public ::bigip::model::Typed<EventsIncidents> {
     /** requests-blocked-percent. Default: `0`. */
     ::std::optional<::std::int64_t> requests_blocked_percent() const { return integer_("requests-blocked-percent"); }
     /** virtual-server-name. */
-    ::std::optional<::std::string> virtual_server_name() const { return text_("virtual-server-name"); }
+    ::bigip::model::Link<::bigip::model::ltm::Virtual> virtual_server_name() const {
+        return link_<::bigip::model::ltm::Virtual>("virtual-server-name");
+    }
 };
 
 /**
@@ -961,7 +972,9 @@ class EventsRequests : public ::bigip::model::Typed<EventsRequests> {
     /** violations. */
     ::std::optional<::std::vector<::std::string>> violations() const { return list_<::std::string>("violations"); }
     /** virtual-server-name. */
-    ::std::optional<::std::string> virtual_server_name() const { return text_("virtual-server-name"); }
+    ::bigip::model::Link<::bigip::model::ltm::Virtual> virtual_server_name() const {
+        return link_<::bigip::model::ltm::Virtual>("virtual-server-name");
+    }
     /** web-socket-message-type. Default: `continuation`. */
     ::std::optional<::std::string> web_socket_message_type() const { return text_("web-socket-message-type"); }
     /** web-socket-message-type-enums. */
@@ -2325,6 +2338,42 @@ class Policy : public ::bigip::model::Typed<Policy> {
     /** Inheritance of the sections. */
     ::bigip::model::Parts<::bigip::model::asm_::PolicySection> sections() const {
         return parts_<::bigip::model::asm_::PolicySection>("sections", "asm/policy/section");
+    }
+    /** created-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> created_datetime() const { return time_("created-datetime"); }
+    /** creator-name. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> creator_name() const {
+        return link_<::bigip::model::auth::User>("creator-name");
+    }
+    /** has-parent. */
+    ::std::optional<bool> has_parent() const { return flag_("has-parent"); }
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** managed-by-bewaf. */
+    ::std::optional<bool> managed_by_bewaf() const { return flag_("managed-by-bewaf"); }
+    /** manual-virtual-servers. */
+    ::std::optional<::std::vector<::std::string>> manual_virtual_servers() const {
+        return list_<::std::string>("manual-virtual-servers");
+    }
+    /** modifier-name. The device sets it. */
+    ::bigip::model::Link<::bigip::model::auth::User> modifier_name() const {
+        return link_<::bigip::model::auth::User>("modifier-name");
+    }
+    /** policy-builder. */
+    ::std::optional<bool> policy_builder() const { return flag_("policy-builder"); }
+    /** version-datetime. Unit: seconds since 1970. The device sets it. */
+    ::std::optional<::bigip::model::Time> version_datetime() const { return time_("version-datetime"); }
+    /** version-device-name. */
+    ::std::optional<::std::string> version_device_name() const { return text_("version-device-name"); }
+    /** version-last-change. */
+    ::std::optional<::std::string> version_last_change() const { return text_("version-last-change"); }
+    /** version-policy-name. */
+    ::bigip::model::Link<::bigip::model::Object> version_policy_name() const {
+        return link_<::bigip::model::Object>("version-policy-name");
+    }
+    /** virtual-servers. */
+    ::std::optional<::std::vector<::std::string>> virtual_servers() const {
+        return list_<::std::string>("virtual-servers");
     }
 };
 
@@ -8567,6 +8616,16 @@ class SignatureSets : public ::bigip::model::Typed<SignatureSets> {
     ::std::optional<::std::string> filter_user_defined() const { return text_("filter-user-defined"); }
     /** Signatures. The name of one signature on each line. Only a manual set has it. The order has no meaning. */
     ::std::optional<::std::string> signatures() const { return text_("signatures"); }
+    /** category. Default: `User-defined`. */
+    ::std::optional<::std::string> category() const { return text_("category"); }
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** last-update-micros. Default: `0`. */
+    ::std::optional<::std::int64_t> last_update_micros() const { return integer_("last-update-micros"); }
+    /** signature-count. Default: `0`. */
+    ::std::optional<::std::int64_t> signature_count() const { return integer_("signature-count"); }
+    /** type-enums. */
+    ::std::optional<::std::vector<::std::string>> type_enums() const { return list_<::std::string>("type-enums"); }
 };
 
 /**
@@ -8918,6 +8977,46 @@ class Signatures : public ::bigip::model::Typed<Signatures> {
     ::std::optional<::std::string> keywords() const { return text_("keywords"); }
     /** Tag. BIG-IP 21.1.0.4 answers 200 to a change of the tag, and keeps the old one. The device sets it. */
     ::std::optional<::std::string> tag() const { return text_("tag"); }
+    /** accuracy-enums. */
+    ::std::optional<::std::vector<::std::string>> accuracy_enums() const {
+        return list_<::std::string>("accuracy-enums");
+    }
+    /** has-cve. Default: `false`. */
+    ::std::optional<bool> has_cve() const { return flag_("has-cve"); }
+    /** id. */
+    ::std::optional<::std::string> id() const { return text_("id"); }
+    /** matches-within-cookie. Default: `false`. */
+    ::std::optional<bool> matches_within_cookie() const { return flag_("matches-within-cookie"); }
+    /** matches-within-gwt. Default: `false`. */
+    ::std::optional<bool> matches_within_gwt() const { return flag_("matches-within-gwt"); }
+    /** matches-within-header. Default: `false`. */
+    ::std::optional<bool> matches_within_header() const { return flag_("matches-within-header"); }
+    /** matches-within-json. Default: `false`. */
+    ::std::optional<bool> matches_within_json() const { return flag_("matches-within-json"); }
+    /** matches-within-parameter. Default: `false`. */
+    ::std::optional<bool> matches_within_parameter() const { return flag_("matches-within-parameter"); }
+    /** matches-within-plain-text. Default: `false`. */
+    ::std::optional<bool> matches_within_plain_text() const { return flag_("matches-within-plain-text"); }
+    /** matches-within-request. Default: `false`. */
+    ::std::optional<bool> matches_within_request() const { return flag_("matches-within-request"); }
+    /** matches-within-response. Default: `false`. */
+    ::std::optional<bool> matches_within_response() const { return flag_("matches-within-response"); }
+    /** matches-within-uri. Default: `false`. */
+    ::std::optional<bool> matches_within_uri() const { return flag_("matches-within-uri"); }
+    /** matches-within-xml. Default: `false`. */
+    ::std::optional<bool> matches_within_xml() const { return flag_("matches-within-xml"); }
+    /** revision. */
+    ::std::optional<::std::string> revision() const { return text_("revision"); }
+    /** risk-enums. */
+    ::std::optional<::std::vector<::std::string>> risk_enums() const { return list_<::std::string>("risk-enums"); }
+    /** signature-id. Default: `0`. */
+    ::std::optional<::std::int64_t> signature_id() const { return integer_("signature-id"); }
+    /** signature-type-enums. */
+    ::std::optional<::std::vector<::std::string>> signature_type_enums() const {
+        return list_<::std::string>("signature-type-enums");
+    }
+    /** tag-policy. */
+    ::std::optional<::std::string> tag_policy() const { return text_("tag-policy"); }
 };
 
 /**
@@ -10974,7 +11073,9 @@ class VirtualServerProfiles : public ::bigip::model::Typed<VirtualServerProfiles
         return list_<::std::string>("profile-type-enums");
     }
     /** virtual-server-name. */
-    ::std::optional<::std::string> virtual_server_name() const { return text_("virtual-server-name"); }
+    ::bigip::model::Link<::bigip::model::ltm::Virtual> virtual_server_name() const {
+        return link_<::bigip::model::ltm::Virtual>("virtual-server-name");
+    }
 };
 
 /**

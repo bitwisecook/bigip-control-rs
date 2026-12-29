@@ -768,6 +768,43 @@ fn action_with_files() -> Action {
     Action::Deploy(declaration)
 }
 
+#[test]
+fn a_run_that_ends_after_the_wait_removes_its_files() {
+    let device = Device::default();
+    let unit = unit(&device, action_with_files());
+    device.edit(|state| state.fault = Fault::RestartBefore);
+    let (_, receipts) = submit(&device, &unit);
+    // The restart also lost the list of tasks.
+    device.edit(|state| state.tasks.clear());
+    long_ago(&receipts);
+    let outcome = recover(&device, &unit, &receipts);
+    assert!(matches!(outcome, Outcome::Refused { .. }), "{outcome:?}");
+    let last = receipts.0.lock().unwrap().last().unwrap().clone();
+    let own_files = |device: &Device| {
+        let mut count = 0;
+        device.edit(|state| {
+            count = state
+                .files
+                .iter()
+                .filter(|name| name.contains("Shop"))
+                .count();
+        });
+        count
+    };
+    assert_eq!(own_files(&device), 2);
+
+    // Another request of AS3 can use a file with the same name.
+    let tidy = || codec(&device).tidy(&Call::new(), &unit, "attempt-1", &last, &outcome);
+    let other = json!({"id": "other", "results": [{"code": 0, "message": "in progress"}]});
+    device.edit(|state| state.tasks = vec![other]);
+    assert!(tidy().is_some());
+    assert_eq!(own_files(&device), 2);
+
+    device.edit(|state| state.tasks.clear());
+    assert!(tidy().is_some());
+    assert_eq!(own_files(&device), 0);
+}
+
 /// The files after a deployment that the device refused, as `name: state`.
 fn tidied(device: &Device) -> Vec<String> {
     let unit = unit(device, action_with_files());

@@ -3,6 +3,7 @@
 
 package io.github.bitwisecook.bigip.adaptor;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -112,7 +113,8 @@ final class FromNative {
             var observed = observation(item, others);
             objects.put(observed.key(), observed);
         }
-        return new View(text(parts[0]), objects, differences, parts[3] == null ? 0 : number(parts[3]));
+        return new View(text(parts[0]), objects, differences,
+            Optional.ofNullable(parts[4]).map(time -> Instant.ofEpochMilli(number(time))), parts[3] == null ? 0 : number(parts[3]));
     }
 
     /**

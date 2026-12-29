@@ -11382,6 +11382,41 @@ static inline bigip_got bigip_sys_file_ssl_key_get_updated_by_name(bigip_sys_fil
                                                                    bigip_error **error) {
     return bigip_model_link_name(object.object, "updated-by", value, error);
 }
+/** acme-provider. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_sys_file_ssl_key_get_acme_provider(bigip_sys_file_ssl_key object, const char *name,
+                                         bigip_sys_file_ssl_key_acme_provider *part,
+                                         bigip_error **error) {
+    return bigip_model_part(object.object, "acme-provider", "sys/file/ssl-key/acme-provider", name,
+                            &part->object, error);
+}
+/** The next part of `acme-provider`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_sys_file_ssl_key_next_acme_provider(bigip_sys_file_ssl_key object, size_t *cursor,
+                                          bigip_sys_file_ssl_key_acme_provider *part,
+                                          bigip_error **error) {
+    return bigip_model_next_part(object.object, "acme-provider", "sys/file/ssl-key/acme-provider",
+                                 cursor, &part->object, error);
+}
+/** cert-order-manager. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_sys_file_ssl_key_get_cert_order_manager(bigip_sys_file_ssl_key object, const char *name,
+                                              bigip_sys_file_ssl_key_cert_order_manager *part,
+                                              bigip_error **error) {
+    return bigip_model_part(object.object, "cert-order-manager",
+                            "sys/file/ssl-key/cert-order-manager", name, &part->object, error);
+}
+/** The next part of `cert-order-manager`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got
+bigip_sys_file_ssl_key_next_cert_order_manager(bigip_sys_file_ssl_key object, size_t *cursor,
+                                               bigip_sys_file_ssl_key_cert_order_manager *part,
+                                               bigip_error **error) {
+    return bigip_model_next_part(object.object, "cert-order-manager",
+                                 "sys/file/ssl-key/cert-order-manager", cursor, &part->object,
+                                 error);
+}
 
 // sys/file/ssl-key/acme-provider
 

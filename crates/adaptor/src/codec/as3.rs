@@ -680,7 +680,10 @@ impl<E: HttpExchange> RestCodec<E> {
         }
         let request = self.as3_whole(call, checked(unit).ok()?).ok()?;
         let names = file_names(&request);
-        let files = self.as3_removed(call, &names, before, attempt, task.as_deref());
+        // The request changed nothing, and its time is over or AS3 gave its result.
+        let is_over = matches!(outcome, Outcome::Refused { .. });
+        let others = self.other_request(call, before, attempt, task.as_deref(), is_over);
+        let files = self.as3_removed(call, &names, before, others);
         (!files.is_empty()).then(|| Receipt::As3 {
             task: task.clone(),
             device: device.clone(),
@@ -697,8 +700,7 @@ impl<E: HttpExchange> RestCodec<E> {
         call: &Call,
         names: &FileNames,
         before: &FilesBefore,
-        attempt: &str,
-        task: Option<&str>,
+        others: Option<Reason>,
     ) -> Vec<TemporaryFile> {
         let left = |reason| FileState::Left(reason);
         let all = names.own().chain(names.shared());
@@ -708,7 +710,6 @@ impl<E: HttpExchange> RestCodec<E> {
                 .map(|name| TemporaryFile::new(name, no_access))
                 .collect();
         };
-        let others = self.other_request(call, before, attempt, task);
         let state = |name: &str| {
             if !names.is_own(name) {
                 return left(Reason::NoTenantInName);
@@ -738,14 +739,16 @@ impl<E: HttpExchange> RestCodec<E> {
             .collect()
     }
 
-    /// Why a file can be of another request than this attempt. `None` if AS3 ran
-    /// only this one since the look.
+    /// Why a file can be of another request than this attempt, or this one can
+    /// still use it. `None` if AS3 ran only this one since the look. A restart of
+    /// AS3 can lose its task, which matters only if it is not `is_over`.
     fn other_request(
         &self,
         call: &Call,
         before: &FilesBefore,
         attempt: &str,
         task: Option<&str>,
+        is_over: bool,
     ) -> Option<Reason> {
         let Ok(tasks) = self.as3_tasks(call) else {
             return Some(Reason::InDoubt);
@@ -756,7 +759,7 @@ impl<E: HttpExchange> RestCodec<E> {
                 || task == Some(one.id.as_str())
                 || (task.is_none() && one.attempt.as_deref() == Some(attempt))
         };
-        if !tasks.iter().any(|one| !one.dry_run && is_own(one)) {
+        if !is_over && !tasks.iter().any(|one| !one.dry_run && is_own(one)) {
             return Some(Reason::InDoubt);
         }
         let mut others = tasks.iter().filter(|one| !is_own(one));

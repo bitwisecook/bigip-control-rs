@@ -9203,12 +9203,12 @@ val PolicyRule.ordinal: Long?
     get() = ordinal().orNull()
 
 /** actions. */
-val PolicyRule.actions: String?
-    get() = actions().orElse(null)
+val PolicyRule.actions: Map<String, PolicyRuleAction>
+    get() = actions()
 
 /** conditions. */
-val PolicyRule.conditions: String?
-    get() = conditions().orElse(null)
+val PolicyRule.conditions: Map<String, PolicyRuleCondition>
+    get() = conditions()
 
 /** app-service. */
 val PolicyRuleAction.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?
@@ -9487,8 +9487,12 @@ val PolicyRuleAction.pin: Boolean?
     get() = pin().orElse(null)
 
 /** policy. */
-val PolicyRuleAction.policy: String?
+val PolicyRuleAction.policy: io.github.bitwisecook.bigip.model.asm.Policy?
     get() = policy().orElse(null)
+
+/** The link of [policy], with the name of its target. It does not follow the link. */
+val PolicyRuleAction.policyLink: Link<io.github.bitwisecook.bigip.model.asm.Policy>?
+    get() = policyLink().orElse(null)
 
 /** pool. */
 val PolicyRuleAction.pool: Pool?
@@ -10096,7 +10100,7 @@ val PolicyRuleCondition.value: Boolean?
     get() = value().orElse(null)
 
 /** values. */
-val PolicyRuleCondition.values: String?
+val PolicyRuleCondition.values: List<String>?
     get() = values().orElse(null)
 
 /** version. Default: `all`. */
@@ -10516,6 +10520,10 @@ val PoolMember.trafficAccelerationStatus: String?
 /** profiles. */
 val PoolMember.profiles: Links<BigipObject>
     get() = profiles()
+
+/** delay-timeout. */
+val PoolMember.delayTimeout: Long?
+    get() = delayTimeout().orNull()
 
 /** fqdn. Default: `none`. Only a replacement of the object changes it. */
 val PoolMember.fqdn: String?
@@ -11537,6 +11545,10 @@ val ProfileClientSsl.c3dOcsp: BigipObject?
 /** The link of [c3dOcsp], with the name of its target. It does not follow the link. */
 val ProfileClientSsl.c3dOcspLink: Link<BigipObject>?
     get() = c3dOcspLink().orElse(null)
+
+/** crl. */
+val ProfileClientSsl.crl: String?
+    get() = crl().orElse(null)
 
 /** cert-key-chain. */
 val ProfileClientSsl.certKeyChain: Map<String, ProfileClientSslCertKeyChain>
@@ -16758,9 +16770,25 @@ val ProfileServerSsl.c3dCaKeyLink: Link<io.github.bitwisecook.bigip.model.sys.Fi
 val ProfileServerSsl.c3dCacheForgedCert: Boolean?
     get() = c3dCacheForgedCert().orElse(null)
 
+/** c3d-cert-lifespan. */
+val ProfileServerSsl.c3dCertLifespan: Long?
+    get() = c3dCertLifespan().orNull()
+
 /** c3d-override-cert-start-date. */
 val ProfileServerSsl.c3dOverrideCertStartDate: Boolean?
     get() = c3dOverrideCertStartDate().orElse(null)
+
+/** crl. */
+val ProfileServerSsl.crl: io.github.bitwisecook.bigip.model.sys.CryptoCertValidatorCrl?
+    get() = crl().orElse(null)
+
+/** The link of [crl], with the name of its target. It does not follow the link. */
+val ProfileServerSsl.crlLink: Link<io.github.bitwisecook.bigip.model.sys.CryptoCertValidatorCrl>?
+    get() = crlLink().orElse(null)
+
+/** data-0rtt. */
+val ProfileServerSsl.data0rtt: Boolean?
+    get() = data0rtt().orElse(null)
 
 /** log-publisher. */
 val ProfileServerSsl.logPublisher: io.github.bitwisecook.bigip.model.sys.LogConfigPublisher?
@@ -20837,13 +20865,38 @@ val Virtual.securityLogProfiles: Links<io.github.bitwisecook.bigip.model.securit
 val Virtual.trafficClasses: Links<TrafficClass>
     get() = trafficClasses()
 
+/** app-cloud-security-services. */
+val Virtual.appCloudSecurityServices: List<String>?
+    get() = appCloudSecurityServices().orElse(null)
+
+/** auto-discovery. */
+val Virtual.autoDiscovery: Boolean?
+    get() = autoDiscovery().orElse(null)
+
 /** creation-time. Unit: seconds since 1970. The device sets it. */
 val Virtual.creationTime: Instant?
     get() = creationTime().orNull()
 
+/** ephemeral-auth-access-config. */
+val Virtual.ephemeralAuthAccessConfig:
+    io.github.bitwisecook.bigip.model.apm.EphemeralAuthAccessConfig?
+    get() = ephemeralAuthAccessConfig().orElse(null)
+
+/**
+ * The link of [ephemeralAuthAccessConfig], with the name of its target. It does not follow the
+ * link.
+ */
+val Virtual.ephemeralAuthAccessConfigLink:
+    Link<io.github.bitwisecook.bigip.model.apm.EphemeralAuthAccessConfig>?
+    get() = ephemeralAuthAccessConfigLink().orElse(null)
+
 /** last-modified-time. Unit: seconds since 1970. The device sets it. */
 val Virtual.lastModifiedTime: Instant?
     get() = lastModifiedTime().orNull()
+
+/** parent-name. */
+val Virtual.parentName: String?
+    get() = parentName().orElse(null)
 
 /**
  * Edits a `ltm/virtual` in this transaction, in a block or with the edit that it returns. No I/O.

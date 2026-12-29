@@ -4111,6 +4111,15 @@ class FileSslKey : public ::bigip::model::Typed<FileSslKey> {
     ::bigip::model::Link<::bigip::model::auth::User> updated_by() const {
         return link_<::bigip::model::auth::User>("updated-by");
     }
+    /** acme-provider. */
+    ::bigip::model::Parts<::bigip::model::sys::FileSslKeyAcmeProvider> acme_provider() const {
+        return parts_<::bigip::model::sys::FileSslKeyAcmeProvider>("acme-provider", "sys/file/ssl-key/acme-provider");
+    }
+    /** cert-order-manager. */
+    ::bigip::model::Parts<::bigip::model::sys::FileSslKeyCertOrderManager> cert_order_manager() const {
+        return parts_<::bigip::model::sys::FileSslKeyCertOrderManager>("cert-order-manager",
+                                                                       "sys/file/ssl-key/cert-order-manager");
+    }
 };
 
 /**

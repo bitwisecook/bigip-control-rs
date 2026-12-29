@@ -14,23 +14,38 @@ import io.github.bitwisecook.bigip.kotlin.transport.Connection
 import io.github.bitwisecook.bigip.secret.SecretToken
 
 /**
- * A driver of the adaptor over a [Connection]. Give one driver, or a list of drivers in order, for
+ * A driver of the adaptor. A [ConnectedDriver] uses a [Connection]. A [CachedDriver] and a [DriverList]
+ * use other drivers. Give one driver, or a list of drivers in order, for
  * each authority to [io.github.bitwisecook.bigip.kotlin.adaptor.Adaptor.open]. A driver is the list
  * of itself, so a map can hold a driver or a list.
  */
 sealed class Driver : Iterable<Driver> {
-    /** The connection of the driver. */
-    abstract val connection: Connection
-
     internal abstract val java: JavaDriver
 
     override fun iterator(): Iterator<Driver> = listOf(this).iterator()
 }
 
+/** A driver over a [Connection]. */
+sealed class ConnectedDriver : Driver() {
+    /** The connection of the driver. */
+    abstract val connection: Connection
+
+    /**
+     * The name of the driver, or null for the name of the type, such as `rest`. A device cannot have two
+     * drivers with one name. The name is the source of each fact, and the journal keeps it for a recovery.
+     */
+    abstract val name: String?
+}
+
 /** The iControl REST driver, for reads and writes, with the [tmui] driver of the same device as an option. */
-class RestDriver(override val connection: Connection, val tmui: TmuiDriver? = null) : Driver() {
+class RestDriver(
+    override val connection: Connection,
+    val tmui: TmuiDriver? = null,
+    override val name: String? = null,
+) : ConnectedDriver() {
     override val java: JavaRestDriver = JavaRestDriver(connection.java).let { rest ->
-        tmui?.let { rest.withTmui(it.java) } ?: rest
+        val withTmui = tmui?.let { rest.withTmui(it.java) } ?: rest
+        name?.let(withTmui::withName) ?: withTmui
     }
 }
 
@@ -43,17 +58,21 @@ class TmshDriver(
     val tmui: TmuiDriver? = null,
     val asm: Connection? = null,
     val shell: Connection? = null,
-) : Driver() {
+    override val name: String? = null,
+) : ConnectedDriver() {
     override val java: JavaTmshDriver = JavaTmshDriver(connection.java).let { tmsh ->
         val withTmui = tmui?.let { tmsh.withTmui(it.java) } ?: tmsh
         val withAsm = asm?.let { withTmui.withAsm(it.java) } ?: withTmui
-        shell?.let { withAsm.withShell(it.java) } ?: withAsm
+        val withShell = shell?.let { withAsm.withShell(it.java) } ?: withAsm
+        name?.let(withShell::withName) ?: withShell
     }
 }
 
 /** The tmctl statistics driver over a shell connection. Pair it with a REST or tmsh driver. */
-class TmctlDriver(override val connection: Connection) : Driver() {
-    override val java: JavaTmctlDriver = JavaTmctlDriver(connection.java)
+class TmctlDriver(override val connection: Connection, override val name: String? = null) : ConnectedDriver() {
+    override val java: JavaTmctlDriver = JavaTmctlDriver(connection.java).let { tmctl ->
+        name?.let(tmctl::withName) ?: tmctl
+    }
 }
 
 /**
@@ -65,10 +84,12 @@ class ArchiveDriver(
     override val connection: Connection,
     val format: ArchiveFormat? = null,
     val passphrase: SecretToken? = null,
-) : Driver() {
+    override val name: String? = null,
+) : ConnectedDriver() {
     override val java: JavaArchiveDriver = JavaArchiveDriver(connection.java).let { archive ->
         val withFormat = format?.let(archive::withFormat) ?: archive
-        passphrase?.let(withFormat::withPassphrase) ?: withFormat
+        val withPassphrase = passphrase?.let(withFormat::withPassphrase) ?: withFormat
+        name?.let(withPassphrase::withName) ?: withPassphrase
     }
 }
 

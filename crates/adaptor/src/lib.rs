@@ -833,6 +833,8 @@ fn observe(
             {
                 continue;
             }
+            // A reply without a number does not say that the object has none.
+            Form::Integer if !given && codec::is_unstated(&input.kind, name) => continue,
             // The source does not give the field, such as a field that the
             // device sets, in a saved configuration.
             _ if !given && input.not_given.contains(name) => {

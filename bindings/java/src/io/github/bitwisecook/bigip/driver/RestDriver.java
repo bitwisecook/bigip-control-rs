@@ -25,7 +25,7 @@ import io.github.bitwisecook.bigip.transport.RestResponse;
  * var rest = new RestDriver(https).withTmui(new TmuiDriver(https));
  * }</pre>
  */
-public final class RestDriver extends Driver {
+public final class RestDriver extends ConnectedDriver {
     private final Optional<TmuiDriver> tmui;
 
     /**
@@ -34,10 +34,10 @@ public final class RestDriver extends Driver {
      * @param connection connection with iControl REST, such as HTTPS, an exchange or the fixture
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the connection does not carry it
      */
-    public RestDriver(Connection connection) { this(connection, Optional.empty()); }
+    public RestDriver(Connection connection) { this(connection, Optional.empty(), Optional.empty()); }
 
-    private RestDriver(Connection connection, Optional<TmuiDriver> tmui) {
-        super(connection, Native::rest);
+    private RestDriver(Connection connection, Optional<TmuiDriver> tmui, Optional<String> name) {
+        super(connection, name, Native::rest);
         this.tmui = tmui;
         tmui.ifPresent(this::set);
     }
@@ -50,7 +50,12 @@ public final class RestDriver extends Driver {
      * @return the new driver
      */
     public RestDriver withTmui(TmuiDriver tmui) {
-        return new RestDriver(connection(), Optional.of(Objects.requireNonNull(tmui, "tmui")));
+        return new RestDriver(connection(), Optional.of(Objects.requireNonNull(tmui, "tmui")), name());
+    }
+
+    @Override
+    public RestDriver withName(String name) {
+        return new RestDriver(connection(), tmui, Optional.of(Objects.requireNonNull(name, "name")));
     }
 
     /** {@return the tmui driver, if there is one} */

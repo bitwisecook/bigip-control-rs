@@ -37,7 +37,7 @@ folders with the same names.
 |---|---|
 | `io.github.bitwisecook.bigip` | `Client`, which sends requests to bigip-control-bridge |
 | `io.github.bitwisecook.bigip.transport` | `Connection`, the transport to one authority. `Exchange`, `AsyncExchange`, `RestRequest` and `RestResponse`, for the HTTP client that you write, and `FixtureDevice` for tests |
-| `io.github.bitwisecook.bigip.driver` | `Driver`, `RestDriver`, `TmshDriver`, `TmctlDriver`, `ArchiveDriver` with `ArchiveFormat`, and `TmuiDriver`. Also `RestMethod`, `Tmsh`, `TmshWriter` and `Declared` |
+| `io.github.bitwisecook.bigip.driver` | `Driver`, `RestDriver`, `TmshDriver`, `TmctlDriver`, `ArchiveDriver` with `ArchiveFormat`, `CachedDriver`, `DriverList` and `TmuiDriver`. Also `RestMethod`, `Tmsh`, `TmshWriter` and `Declared` |
 | `io.github.bitwisecook.bigip.model` | `Endpoint`, `MonitorPolicy`, `ObjectIdentity` and `ObjectPath`, the types of the values and of the links, such as `Address`, `Network`, `Link`, `Links` and `Ref`, and the base of the classes of the objects |
 | `io.github.bitwisecook.bigip.model.ltm` and one package for each other module | A class for each kind of object, such as `Virtual`, `Pool` and `PoolEdit` |
 | `io.github.bitwisecook.bigip.adaptor` | The front door: `Adaptor`, `AsyncAdaptor`, `Device`, `Transaction`, `Prepared`, `Run`, `Outcome`, `View` and `Providers`. Also `Estate` |
@@ -100,6 +100,7 @@ try (var adaptor = Adaptor.open(Map.of("east-a", new RestDriver(https)), provide
   `withPassphrase(SecretToken)` names the passphrase of an encrypted UCS, which the resolver of
   the `Providers` gives when the first read opens the file. `TmuiDriver` is only an option: `withTmui` of a REST or tmsh
   driver. Add `new TmctlDriver(shell)` alongside REST or tmsh to read statistics over a shell.
+  A [cache and a list](#use-a-cache-and-a-list-of-drivers) use other drivers.
 - **Statistics.** `device.statistics(view, "ltm/virtual")` reads against a view loaded from
   that device. `AsyncDevice.statistics` returns a `BigipFuture<String>`. Both give JSON with
   the full object keys, exact numeric values, and diagnostics for unmatched rows and refused
@@ -301,6 +302,44 @@ deletes one.
 `bigip-control-generate java` writes the classes from the catalogue. Do not edit them.
 `Catalogue.DIGEST` is the digest of the catalogue. The test
 `bindings/java/test/model/LinksTest.java` shows each call.
+
+## Use a cache and a list of drivers
+
+A cache and a list are drivers too, so they nest in any order:
+
+| Tree | Use |
+| --- | --- |
+| `new DriverList(rest, tmsh)` | A read uses the first driver that answers. The next driver gives the fields that the first does not give, and answers if a request to the first was not sent. A write goes through the first driver that can carry it. |
+| `new CachedDriver(driver, Duration.ofMinutes(5))` | `device.load` and `device.names` can give an answer that the cache kept. |
+| `new DriverList(new CachedDriver(rest, age), tmsh)` | Only the answers of iControl REST are kept. |
+| `new CachedDriver(new DriverList(rest, tmsh), age)` | The joined answers are kept. |
+
+This program puts a cache in front of a list:
+
+<!-- example: source bindings/java/examples/adaptor/BigipCachedDrivers.java -->
+
+- **A cache is your choice.** Without one, nothing is kept. You give the maximum age, and
+  the memory if 64 MiB is not right. The data is in memory only, and secret values are not
+  in it.
+- **A write never uses a cache.** A transaction, its readback, an adoption and a recovery
+  read from the device. Each write, file transfer and ConfigSync push of this adaptor
+  empties the caches of all its devices. While a write runs or is in doubt, the caches of
+  its device give nothing.
+- **A cache does not see a change by another program,** such as the Configuration utility
+  or a ConfigSync that starts on a peer. Give
+  `LoadOptions.maxAge` a shorter time, or `Duration.ZERO` for an answer of the device.
+  `device.clearCaches` empties the caches.
+- **A view can have answers of different ages.** `view.readAt()` gives the time of the oldest one.
+- **An archive does not go into a cache.** The driver opens the file one time, so open a
+  new adaptor for a file that changed.
+- **All drivers of a list must reach one device.** The list compares the version, the build
+  and the base MAC before it uses a second driver, and before each write. If they are
+  different, the code is `bigip.device.identity-changed`. If the account of a driver cannot
+  see the base MAC, that driver cannot write in a list. The code is
+  `bigip.device.identity-unknown`.
+- **Each driver has a name,** such as `rest` or `tmsh`, and the journal keeps the name for
+  each change. Give a second driver of the same type a name with `withName`. A recovery uses
+  the driver with that name. A cache and a list have no name.
 
 ## API reference
 

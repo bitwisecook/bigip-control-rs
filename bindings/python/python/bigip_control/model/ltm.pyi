@@ -10,6 +10,7 @@ from typing import Literal
 from bigip_control import Key
 from bigip_control.model import addresses
 from bigip_control.model import apm as _apm
+from bigip_control.model import asm as _asm
 from bigip_control.model import auth as _auth
 from bigip_control.model import cm as _cm
 from bigip_control.model import ilx as _ilx
@@ -9533,10 +9534,10 @@ class PolicyRule(Object):
     def ordinal(self) -> int | None:
         """ordinal."""
     @property
-    def actions(self) -> str | None:
+    def actions(self) -> Mapping[str, PolicyRuleAction]:
         """actions."""
     @property
-    def conditions(self) -> str | None:
+    def conditions(self) -> Mapping[str, PolicyRuleCondition]:
         """conditions."""
 
 class PolicyRuleActionLinks(ObjectLinks):
@@ -9554,6 +9555,9 @@ class PolicyRuleActionLinks(ObjectLinks):
     @property
     def internal_virtual(self) -> Link[Virtual]:
         """internal-virtual."""
+    @property
+    def policy(self) -> Link[_asm.Policy]:
+        """policy."""
     @property
     def pool(self) -> Link[Pool]:
         """pool."""
@@ -9775,7 +9779,7 @@ class PolicyRuleAction(Object):
     def pin(self) -> bool | None:
         """pin."""
     @property
-    def policy(self) -> str | None:
+    def policy(self) -> _asm.Policy | None:
         """policy."""
     @property
     def pool(self) -> Pool | None:
@@ -10230,7 +10234,7 @@ class PolicyRuleCondition(Object):
     def value(self) -> bool | None:
         """value. Default: ``all``."""
     @property
-    def values(self) -> str | None:
+    def values(self) -> tuple[str, ...] | None:
         """values."""
     @property
     def version(self) -> bool | None:
@@ -10661,6 +10665,9 @@ class PoolMember(Object):
     @property
     def profiles(self) -> Links[Object]:
         """profiles."""
+    @property
+    def delay_timeout(self) -> int | None:
+        """delay-timeout."""
     @property
     def fqdn(self) -> str | None:
         """fqdn. Default: ``none``. Only a replacement of the object changes it."""
@@ -11779,6 +11786,9 @@ class ProfileClientSsl(Object):
         self,
     ) -> ProfileOcspStaplingParams | _sys.CryptoCertValidatorOcsp | None:
         """c3d-ocsp."""
+    @property
+    def crl(self) -> str | None:
+        """crl."""
     @property
     def cert_key_chain(self) -> Mapping[str, ProfileClientSslCertKeyChain]:
         """cert-key-chain."""
@@ -17136,6 +17146,9 @@ class ProfileServerSslLinks(ObjectLinks):
     def c3d_ca_key(self) -> Link[_sys.FileSslKey]:
         """c3d-ca-key."""
     @property
+    def crl(self) -> Link[_sys.CryptoCertValidatorCrl]:
+        """crl."""
+    @property
     def log_publisher(self) -> Link[_sys.LogConfigPublisher]:
         """log-publisher."""
 
@@ -17312,8 +17325,17 @@ class ProfileServerSsl(Object):
     def c3d_cache_forged_cert(self) -> bool | None:
         """c3d-cache-forged-cert."""
     @property
+    def c3d_cert_lifespan(self) -> int | None:
+        """c3d-cert-lifespan."""
+    @property
     def c3d_override_cert_start_date(self) -> bool | None:
         """c3d-override-cert-start-date."""
+    @property
+    def crl(self) -> _sys.CryptoCertValidatorCrl | None:
+        """crl."""
+    @property
+    def data_0rtt(self) -> bool | None:
+        """data-0rtt."""
     @property
     def log_publisher(self) -> _sys.LogConfigPublisher | None:
         """log-publisher."""
@@ -21090,6 +21112,9 @@ class VirtualLinks(ObjectLinks):
     @property
     def traffic_classes(self) -> tuple[Link[TrafficClass], ...]:
         """traffic-classes."""
+    @property
+    def ephemeral_auth_access_config(self) -> Link[_apm.EphemeralAuthAccessConfig]:
+        """ephemeral-auth-access-config."""
 
 class Virtual(Object):
     """Virtual server.
@@ -21307,11 +21332,23 @@ class Virtual(Object):
     def traffic_classes(self) -> Links[TrafficClass]:
         """traffic-classes."""
     @property
+    def app_cloud_security_services(self) -> tuple[str, ...] | None:
+        """app-cloud-security-services."""
+    @property
+    def auto_discovery(self) -> bool | None:
+        """auto-discovery."""
+    @property
     def creation_time(self) -> datetime | None:
         """creation-time. Unit: seconds since 1970. The device sets it."""
     @property
+    def ephemeral_auth_access_config(self) -> _apm.EphemeralAuthAccessConfig | None:
+        """ephemeral-auth-access-config."""
+    @property
     def last_modified_time(self) -> datetime | None:
         """last-modified-time. Unit: seconds since 1970. The device sets it."""
+    @property
+    def parent_name(self) -> str | None:
+        """parent-name."""
     def _edit(self) -> VirtualEdit: ...
 
 class VirtualEdit(Edit):

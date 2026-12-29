@@ -798,6 +798,7 @@
         max_macro_loop_count {max-macro-loop-count integer 1 {} {} 0 {}}
         tm_partition {tm-partition link 1 auth/partition {} 0 {}}
         type {type words 1 {} {access-policy api-protection api-protection-macro api-protection-subroutine api-protection-subroutine-macro macro per-rq-policy per-rq-policy-macro ssl-orchestrator-policy ssl-orchestrator-policy-macro subroutine subroutine-macro} 0 {}}
+        oneshot_macro {oneshot-macro switch 0 {} {true false} 1 {}}
     }}
     PolicyAgentAaaActiveDirectory {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1592,6 +1593,16 @@
         user_identity_method {user-identity-method words 1 {} {http ip-address credentials oauth-token} 0 {}}
         domain_groups {domain-groups parts 1 apm/profile/access/domain-groups {} 0 {}}
         log_settings {log-settings links 1 apm/log-setting {} 0 {}}
+        cpc_check_interval {cpc-check-interval integer 0 {} {} 0 {}}
+        cpc_inspection_enabled {cpc-inspection-enabled switch 0 {} {true false} 1 {}}
+        cpc_log_level {cpc-log-level words 0 {} {critical error trace warning} 0 {}}
+        customization_key {customization-key text 0 {} {} 0 {}}
+        enforce_policy {enforce-policy switch 0 {} {true false} 1 {}}
+        kerberos_auth_name {kerberos-auth-name text 0 {} {} 0 {}}
+        named_scope {named-scope text 0 {} {} 0 {}}
+        samesite_cookie {samesite-cookie switch 0 {} {true false} 1 {}}
+        samesite_cookie_attr_value {samesite-cookie-attr-value words 0 {} {lax none} 0 {}}
+        webtop_redirect_on_root_uri {webtop-redirect-on-root-uri switch 0 {} {true false} 1 {}}
     }}
     ProfileAccessDomainGroup {read {
         httponly_cookie {httponly-cookie switch 1 {} {true false} 1 {}}

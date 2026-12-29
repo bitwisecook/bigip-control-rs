@@ -2413,7 +2413,7 @@ impl State {
 /// not have the read, so a count shows only the requests of a change.
 const AS3_FOLDER: &str = "/Common/appsvcs";
 
-/// The answer about [`AS3_FOLDER`], for a test with an exchange of its own.
+/// The answer about the folder of AS3, for a test with an exchange of its own.
 #[must_use]
 pub fn without_as3(request: &HttpRequest) -> Option<HttpReply> {
     let route = request.path.split('?').next();

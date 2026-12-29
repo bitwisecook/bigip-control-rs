@@ -39,12 +39,13 @@ try {
 | Object | Methods |
 |---|---|
 | `::bigip::Connection https\|ssh\|shell_over_rest\|asm_shell\|file\|bytes\|fixture\|exchange ...` | `with_account account` |
-| `::bigip::RestDriver new connection ?-tmui t?` | `route`, `sample_timing`, `sample_connections`, `declared_applications`, `declared_application`, `check_declared` |
-| `::bigip::TmshDriver new connection ?-tmui t? ?-asm c? ?-shell c?` | `read`, `writer` |
-| `::bigip::TmctlDriver new shell`, `::bigip::ArchiveDriver new connection ?-format f? ?-passphrase token?`, `::bigip::TmuiDriver new connection` | none |
+| `::bigip::RestDriver new connection ?-tmui t? ?-name n?` | `route`, `sample_timing`, `sample_connections`, `declared_applications`, `declared_application`, `check_declared` |
+| `::bigip::TmshDriver new connection ?-tmui t? ?-asm c? ?-shell c? ?-name n?` | `read`, `writer` |
+| `::bigip::TmctlDriver new shell ?-name n?`, `::bigip::ArchiveDriver new connection ?-format f? ?-passphrase token? ?-name n?`, `::bigip::TmuiDriver new connection` | none |
+| `::bigip::CachedDriver new driver -max_age seconds ?-max_bytes n?`, `::bigip::DriverList new driver ?driver ...?` | none. See [Use a cache and a list of drivers](#use-a-cache-and-a-list-of-drivers). |
 | `::bigip::Adaptor open drivers ?-providers p?` | `device authority`, `run id`, `recover` |
-| Device | `authority`, `ref class ?name?`, `load`, `statistics view class ?-timeout ms?`, `transaction ?-request-id id? ?-owner owner?`, `restore stored`, `adopt keys`, `claims keys`, `relinquish keys` |
-| View | `get class ?name?`, `find class ?name?`, `all class`, `objects`, `object ref`, `refused`, `differences`, `authority`, `to_dict` |
+| Device | `authority`, `ref class ?name?`, `load`, `names class ?-timeout ms?`, `caches`, `clear_caches`, `statistics view class ?-timeout ms?`, `transaction ?-request-id id? ?-owner owner?`, `restore stored`, `adopt keys`, `claims keys`, `relinquish keys` |
+| View | `get class ?name?`, `find class ?name?`, `all class`, `objects`, `object ref`, `refused`, `differences`, `authority`, `read_at`, `to_dict` |
 | Object | a method for each field, `ref`, `kind`, `name`, `parent`, `view`, `names field`, `links field ?class?`, `used_by ?class?`, `field_state field`, `to_dict` |
 | Edit | `configure -field value ...`, `clear field ...`, `part field name`, `add field name ?-field value ...?`, `remove field name`, `fields`, `ref` |
 | Transaction | `edit object`, `create class name ?-field value ...?`, `set`, `clear`, `pending`, `add`, `delete`, `activation`, `converge`, `secret`, `stored`, `load`, `preview`, `check`, `accept_irreversible`, `forbid_irreversible`, `accept_ordered`, `qualify`, `submit`, `commit`, `prepare`, `set_hold_limit seconds`, `run`, `request_id` |
@@ -84,10 +85,14 @@ try {
   the ref of a part, for `$tx add` and `$tx delete`: the list `{kind name ref}` with the ref of its
   object. Each command that takes a ref also takes an object.
 - **Load.** `$device load ?-kinds classes? ?-keys refs? ?-follow paths? ?-partial bool?
-  ?-whole bool? ?-timeout ms?` gives a view. `-kinds` reads all the objects of the classes, and
+  ?-whole bool? ?-max_age seconds? ?-timeout ms?` gives a view. `-kinds` reads all the objects of the classes, and
   `-keys` reads the objects that you name. `-follow` also reads the objects at the end of the
   links, such as `{default_pool.monitor rules}`. With `-partial 1`, a kind that the device refuses
   does not stop the load: `$view refused` gives its error, and the use of that kind is an error.
+- **Names.** `$device names ltm::Pool` gives the ref of each object of a class, without its
+  settings.
+- **Caches.** `$device caches` gives a dictionary for each cache in the driver, with `entries`,
+  `bytes`, `hits`, `misses` and `writes`.
 - **View.** An object that owns the objects of one load. It does not read the device again.
   [Typed objects](../../index.md#read-and-change-typed-objects) shows how to use them. `to_dict`
   gives the whole view as a dictionary with `authority`, `objects` and `differences`. `objects`
@@ -142,6 +147,44 @@ try {
   `commit` sends the switch and gives the outcome. `stop` aborts before the switch, gives
   up the locks and gives the status. A second `commit` or `stop` gives
   `bigip.prepare.done`.
+
+## Use a cache and a list of drivers
+
+A cache and a list are drivers too, so they nest in any order:
+
+| Tree | Use |
+| --- | --- |
+| `::bigip::DriverList new $rest $tmsh` | A read uses the first driver that answers. The next driver gives the fields that the first does not give, and answers if a request to the first was not sent. A write goes through the first driver that can carry it. |
+| `::bigip::CachedDriver new $driver -max_age 300` | `$device load` and `$device names` can give an answer that the cache kept. |
+| `::bigip::DriverList new [::bigip::CachedDriver new $rest -max_age 300] $tmsh` | Only the answers of iControl REST are kept. |
+| `::bigip::CachedDriver new [::bigip::DriverList new $rest $tmsh] -max_age 300` | The joined answers are kept. |
+
+This program puts a cache in front of a list:
+
+<!-- example: source bindings/tcl/examples/adaptor/cached_drivers.tcl -->
+
+- **A cache is your choice.** Without one, nothing is kept. You give the maximum age, and
+  the memory if 64 MiB is not right. The data is in memory only, and secret values are not
+  in it.
+- **A write never uses a cache.** A transaction, its readback, an adoption and a recovery
+  read from the device. Each write, file transfer and ConfigSync push of this adaptor
+  empties the caches of all its devices. While a write runs or is in doubt, the caches of
+  its device give nothing.
+- **A cache does not see a change by another program,** such as the Configuration utility
+  or a ConfigSync that starts on a peer. Give `load` a
+  shorter `-max_age` in seconds, or 0 for an answer of the device. `$device clear_caches` empties
+  the caches.
+- **A view can have answers of different ages.** `$view read_at` gives the time of the oldest one.
+- **An archive does not go into a cache.** The driver opens the file one time, so open a
+  new adaptor for a file that changed.
+- **All drivers of a list must reach one device.** The list compares the version, the build
+  and the base MAC before it uses a second driver, and before each write. If they are
+  different, the code is `bigip.device.identity-changed`. If the account of a driver cannot
+  see the base MAC, that driver cannot write in a list. The code is
+  `bigip.device.identity-unknown`.
+- **Each driver has a name,** such as `rest` or `tmsh`, and the journal keeps the name for
+  each change. Give a second driver of the same type a name with `-name`. A recovery uses
+  the driver with that name. A cache and a list have no name.
 
 ## Device statistics
 

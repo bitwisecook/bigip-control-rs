@@ -8,6 +8,7 @@ package io.github.bitwisecook.bigip.model.asm;
 import io.github.bitwisecook.bigip.adaptor.Observation;
 import io.github.bitwisecook.bigip.adaptor.View;
 import io.github.bitwisecook.bigip.model.Access;
+import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
@@ -251,11 +252,23 @@ public final class EventsBotIncidents extends TypedObject implements Named<Event
     /**
      * virtual-server-name.
      *
-     * @return the value, or empty when it is not set
+     * @return the object at the end of the link, or empty when it is not set
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> virtualServerName() {
-        return readText("virtual-server-name");
+    public Optional<io.github.bitwisecook.bigip.model.ltm.Virtual> virtualServerName() {
+        return virtualServerNameLink().map(Link::get);
+    }
+
+    /**
+     * The link of {@link #virtualServerName}, with the name of its target. It does not follow the
+     * link.
+     *
+     * @return the link, or empty when it is not set
+     * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
+     *     value, such as a field that the load did not read
+     */
+    public Optional<Link<io.github.bitwisecook.bigip.model.ltm.Virtual>> virtualServerNameLink() {
+        return readLink("virtual-server-name", io.github.bitwisecook.bigip.model.ltm.Virtual.class);
     }
 }

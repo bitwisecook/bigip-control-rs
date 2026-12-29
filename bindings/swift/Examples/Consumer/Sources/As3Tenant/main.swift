@@ -43,7 +43,10 @@ do {
     // partition and not in the declaration.
     for review in try change.tenantReviews() {
         print("AS3 \(review.version)")
-        for item in review.changes { print(item.effect.text, item.key) }
+        for item in review.changes {
+            // AS3 encrypts each secret again, so no comparison shows if a secret is another one.
+            print(item.onlySecrets ? "can't compare the secret of" : item.effect.text, item.key)
+        }
     }
 
     // Show the reasons that stop the change, and the steps without an undo. A device that the

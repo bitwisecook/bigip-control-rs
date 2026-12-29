@@ -11,7 +11,7 @@ use bigip_adaptor::codec::archive::ArchiveCodec;
 use bigip_adaptor::codec::tmsh::{read_text, units};
 use bigip_adaptor::port::{ChangeSet, Step, overtaken};
 use bigip_adaptor::{Read, ReadPlan, assemble};
-use bigip_call::Call;
+use bigip_call::{Call, Problem};
 use bigip_object::{Kind, ObjectRef, Observation, Value};
 use bigip_planner::{Change, Desired, Edit, FieldPath, plan, plan_with, root};
 use bigip_transport_file::Bytes;
@@ -1263,4 +1263,49 @@ fn a_secret_of_an_snmp_entry_has_its_own_command() {
         let refused = steps(&[new]).unwrap_err();
         assert_eq!(refused.code, "bigip.units.field", "{name}: {refused:?}");
     }
+}
+
+/// REST takes a number for a new traffic group and gives it the next free one, and
+/// it refuses a change of the number (lab, 21.1.0.4).
+#[test]
+fn a_unit_number_of_a_traffic_group_is_refused_before_a_request() {
+    let text = "cm traffic-group /Common/web {\n    unit-id 3\n}\n";
+    let group = |name: &str| ObjectRef::new("cm/traffic-group", name);
+    let unit = |value: i64| [("unit-id".into(), Value::Integer(value))].into();
+    let new = Edit::Add {
+        key: group("/Common/new"),
+        fields: unit(7),
+    };
+    let ensured = Edit::Ensure {
+        key: group("/Common/new"),
+        fields: unit(7),
+    };
+    let changed = Edit::Set {
+        key: group("/Common/web"),
+        path: FieldPath::new(["unit-id"]),
+        value: Value::Integer(7),
+    };
+    let cleared = Edit::Clear {
+        key: group("/Common/web"),
+        path: FieldPath::new(["unit-id"]),
+    };
+    for edit in [new, ensured, changed, cleared] {
+        let edits = [edit];
+        let preview = preview(&baselines_of(text, &edits), &edits, None);
+        let refused = |problem: &Problem| {
+            problem.code == "bigip.units.field" && problem.message.contains("the device sets it")
+        };
+        assert!(
+            preview.blockers.iter().any(refused),
+            "{edits:?} {:?}",
+            preview.blockers
+        );
+    }
+    // The number that the device gave is no change.
+    let same = [Edit::Ensure {
+        key: group("/Common/web"),
+        fields: unit(3),
+    }];
+    let preview = preview(&baselines_of(text, &same), &same, None);
+    assert!(preview.blockers.is_empty(), "{:?}", preview.blockers);
 }

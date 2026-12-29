@@ -46,7 +46,11 @@ begin
   # AS3 deletes an object that is in the partition and not in the declaration.
   change.tenant_reviews.each do |review|
     puts "AS3 #{review.version}"
-    review.changes.each { |item| puts "#{item.effect} #{item.kind} #{item.path}" }
+    review.changes.each do |item|
+      # AS3 encrypts each secret again, so no comparison shows if a secret is another one.
+      effect = item.only_secrets? ? "can't compare the secret of" : item.effect
+      puts "#{effect} #{item.kind} #{item.path}"
+    end
   end
 
   # Show the reasons that stop the change, and the steps without an undo.

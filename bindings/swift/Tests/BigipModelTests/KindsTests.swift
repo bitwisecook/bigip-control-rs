@@ -51,6 +51,18 @@ func code(_ body: () throws -> Void) -> String? {
         #expect("\(checkout)" == "ltm/pool /P/checkout")
     }
 
+    @Test func namesAndACachedLoadKeepTheTypes() async throws {
+        let fixture = try FixtureDevice.pool(pool, members: [(web1, 2)])
+        let driver = try CachedDriver(RestDriver(.fixture(fixture)), maxAge: .seconds(60))
+        let device = try await Adaptor.open(["east-a": driver]).device("east-a")
+        #expect(try await device.names(Ltm.Pool.self) == [Ltm.Pool.named(pool)])
+        _ = try await loaded(device)
+        #expect(try await loaded(device).members[web1]?.ratio == 2)
+        let fresh = try await device.load(Ltm.Pool.named(pool), maxAge: .zero)
+        #expect(try fresh.object(Ltm.Pool.self, named: pool).members.count == 1)
+        #expect(try device.caches().first?.hits ?? 0 > 0)
+    }
+
     @Test func aFieldThatTheLoadDidNotReadIsAnErrorNotNil() async throws {
         let (_, device) = try await opened()
         let checkout = try await loaded(device)

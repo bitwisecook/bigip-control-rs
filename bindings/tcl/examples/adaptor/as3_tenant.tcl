@@ -39,7 +39,10 @@ try {
     foreach review [$change tenant_reviews] {
         puts "AS3 [dict get $review version]"
         foreach item [dict get $review changes] {
-            puts "[dict get $item effect] [dict get $item key]"
+            # AS3 encrypts each secret again, so no comparison shows if a secret is another one.
+            set effect [dict get $item effect]
+            if {[dict get $item only_secrets]} { set effect "can't compare the secret of" }
+            puts "$effect [dict get $item key]"
         }
     }
 

@@ -15,6 +15,13 @@ oo::class create ::bigip::adaptor::View {
 
     method authority {} {return [my Native view_authority]}
 
+    # The time of the oldest answer in the view, in seconds since 1970 as clock seconds, or an empty
+    # string if the source does not tell it. A cache can give answers of different ages.
+    method read_at {} {
+        set ms [my Native view_read_at]
+        return [expr {$ms eq {} ? {} : $ms / 1000}]
+    }
+
     # The object of a class and a full path. Leave out the name for the only object of its class. It is
     # an error if the device does not have the object.
     method get {class {name {}}} {
