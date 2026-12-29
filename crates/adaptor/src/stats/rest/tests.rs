@@ -495,8 +495,12 @@ fn a_lookup_checks_its_budget_and_selectors_before_reading() {
     }
 }
 
-#[test]
-fn asynchronous_lookup_verifies_its_scope_and_surrounding_identity() {
+fn run_async_lookup(
+    fixture: &Fixture,
+    identity: &DeviceIdentity,
+    query: ConnectionLookup,
+    abort_on: Option<&str>,
+) -> (Result<ConnectionLookupSample, Problem>, Vec<String>) {
     use bigip_transport::page_path;
     use std::{
         future::ready,
@@ -504,6 +508,36 @@ fn asynchronous_lookup_verifies_its_scope_and_surrounding_identity() {
         task::{Context, Poll, Waker},
     };
 
+    let call = Call::new();
+    let mut paths = Vec::new();
+    let result = {
+        let mut lookup = pin!(lookup_connections_over(
+            &call,
+            identity,
+            query,
+            |request| {
+                let result = fixture.exchange(&call, &request);
+                if abort_on == Some(request.path.as_str()) {
+                    call.cancel();
+                }
+                paths.push(request.path);
+                ready(result)
+            },
+            |link| page_path(link, None),
+        ));
+        let Poll::Ready(result) = lookup
+            .as_mut()
+            .poll(&mut Context::from_waker(Waker::noop()))
+        else {
+            panic!("fixture replies immediately")
+        };
+        result
+    };
+    (result, paths)
+}
+
+#[test]
+fn asynchronous_lookup_verifies_its_scope_and_surrounding_identity() {
     let query = ConnectionLookup::new(
         ConnectionEnd::Listener,
         EndpointMatch::Port { port: 19_960 },
@@ -577,31 +611,7 @@ fn asynchronous_lookup_verifies_its_scope_and_surrounding_identity() {
             changes: changed,
             ..Fixture::new([(CONNECTIONS, status, body)])
         };
-        let call = Call::new();
-        let mut paths = Vec::new();
-        let result = {
-            let mut lookup = pin!(lookup_connections_over(
-                &call,
-                &identity,
-                query.clone(),
-                |request| {
-                    let result = fixture.exchange(&call, &request);
-                    if abort_on == Some(request.path.as_str()) {
-                        call.cancel();
-                    }
-                    paths.push(request.path);
-                    ready(result)
-                },
-                |link| page_path(link, None),
-            ));
-            let Poll::Ready(result) = lookup
-                .as_mut()
-                .poll(&mut Context::from_waker(Waker::noop()))
-            else {
-                panic!("fixture replies immediately")
-            };
-            result
-        };
+        let (result, paths) = run_async_lookup(&fixture, &identity, query.clone(), abort_on);
         assert_eq!(paths, expected_paths);
         if let Some(code) = expected_code {
             assert_eq!(result.unwrap_err().code, code);
