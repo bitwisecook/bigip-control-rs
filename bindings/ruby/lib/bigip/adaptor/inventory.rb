@@ -108,11 +108,25 @@ module BigIP
 
   # An immutable discovery snapshot of one verified running member.
   class InventorySnapshot
-    def authority = native_identity[0]
-    def member = native_identity[1]
-    def version = native_identity[2]
-    def build = native_identity[3]
-    def read_at = Time.at(native_identity[4] / 1000r).utc
+    def authority
+      native_identity[0]
+    end
+
+    def member
+      native_identity[1]
+    end
+
+    def version
+      native_identity[2]
+    end
+
+    def build
+      native_identity[3]
+    end
+
+    def read_at
+      Time.at(native_identity[4] / 1000r).utc
+    end
 
     # Looks up a captured Key or a kind and a name.
     def observation(key, name = nil)
