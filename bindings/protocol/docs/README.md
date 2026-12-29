@@ -59,7 +59,7 @@ a cancelled request, a transport error or a reply it cannot decode.
 The [estate deployment guide](../../../docs/guides/estate-deployment.md) describes
 `estate_preview_drivers` and `estate_rehearse`. `estate_rehearse` operates on all hosts.
 
-A raw operation (`rest_inspect`, `profile_timing_sample`, `connection_sample`, the reads of a
+A raw operation (`rest_inspect`, `rest_inventory`, `profile_timing_sample`, `connection_sample`, the reads of a
 declared application, `tmsh_read` and `tmsh_change`) and `estate_preview_drivers` connect to a
 device. They operate only on a native host, on the drivers that the program gives to the call. A
 request never has the settings of a connection.

@@ -11,6 +11,8 @@ import { Worker } from "node:worker_threads";
 import { BigipError, Connection, Exchange, IntegrityError, RestDriver } from "bigip-control";
 import { Connection as SyncConnection, RestDriver as SyncRestDriver } from "bigip-control/sync";
 
+import { Connection as SyncConnection, RestDriver as SyncRestDriver } from "bigip-control/sync";
+
 const SECRET = "sentinel-hunter2";
 const entry = import.meta.resolve("bigip-control");
 const version = JSON.stringify({
@@ -220,4 +222,38 @@ setInterval(() => {}, 1000);`;
     assert.equal(await worker.terminate(), 1);
   }
   assert.equal((await readVersion(new Device().driver())).status, 200);
+});
+
+test("native REST inventories keep field state and exact generations in both entries", async () => {
+  const target = "/mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition"
+    + "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0";
+  const send = request => {
+    assert.equal(request.method, "GET");
+    switch (request.target) {
+      case "/mgmt/tm/sys/version": return { status: 200, body: version };
+      case "/mgmt/tm/cm/device": return { status: 200, body: machine };
+      case target: return {
+        status: 200,
+        body: '{"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":1,"items":['
+          + '{"name":"probe","partition":"Common","fullPath":"/Common/probe","generation":9007199254740993,"interval":5}]}',
+      };
+      default: assert.fail(`unexpected route ${request.target}`);
+    }
+  };
+  const selection = { authority: "site", kind: "ltm/monitor/http", partition: "Common",
+    fields: ["interval"], pageSize: 2, maxRows: 2 };
+  const asynchronous = new RestDriver(Connection.exchange(new Exchange(send, { verifiesTls: true })));
+  const synchronous = new SyncRestDriver(SyncConnection.exchange(send));
+  for (const result of [await asynchronous.inventory(selection), synchronous.inventory(selection)]) {
+    assert.equal(result.authority, "site");
+    assert.equal(result.member, "machineId:lab");
+    assert.equal(result.version, "21.1.0.1");
+    assert.equal(result.build, "0.0.26");
+    assert.ok(result.readAtMilliseconds > 0);
+    assert.equal(result.observations.length, 1);
+    const [row] = result.observations;
+    assert.equal(row.key.name, "/Common/probe");
+    assert.equal(row.revision, 9007199254740993n);
+    assert.deepEqual(row.field("interval"), { name: "interval", state: "known", value: { type: "integer", value: 5n } });
+  }
 });
