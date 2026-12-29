@@ -89,6 +89,49 @@ availability on the page.
 
 <!-- example: source bindings/wasm/examples/transport/drivers.mjs -->
 
+## Draft an AS3 tenant
+
+The browser compiles one AS3 tenant into the same local transaction as the
+native SDK. The AS3 declaration owns the selected tenant's whole partition.
+Supply the exact tenant and workload owner before sharing the draft for review.
+
+```js
+import init, {
+  NativeAdaptor, NativeDrivers, NativeFixture, useBrowserClock,
+} from "bigip-control-wasm";
+
+await init();
+useBrowserClock();
+const fixture = NativeFixture.withPool("/Shop/App/web", "[]");
+const drivers = new NativeDrivers();
+drivers.addFixture("site", fixture);
+const adaptor = NativeAdaptor.open(drivers);
+const device = adaptor.device("site");
+const draft = device.as3Workload(JSON.stringify({
+  class: "ADC", schemaVersion: "3.50.0",
+  Shop: {
+    class: "Tenant",
+    App: { class: "Application", web: { class: "Pool", members: [] } },
+  },
+}), "Shop", "payments", "shop-review");
+try {
+  const request = JSON.parse(draft.stored());
+  console.log(request.owner, request.request_id);
+} finally {
+  draft.free();
+  device.free();
+  adaptor.free();
+  drivers.free();
+  fixture.free();
+}
+```
+
+Drafting performs no device request and admits no run. Use a configured AS3
+carrier in a native SDK to run the comparison before qualification. The
+comparison uses authorised AS3 dry-runs and can change AS3 comparison state.
+See the [shared workload engine guide](../../docs/design/checkout-workload.md#as3)
+for the transaction lifecycle.
+
 ## Preview a REST request target
 
 Call `Route.requestTarget` with a v21 template, path keys and optional

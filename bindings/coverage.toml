@@ -5785,8 +5785,11 @@ rust_feature = "document-types"
 scope = "Compile a named AS3 tenant into a checked workload transaction."
 owner = "SDK engine integration"
 
-[parity_contract.open]
-wasm = "Native browser AS3 tenant drafts and connected comparison are unqualified."
+[parity_contract.bindings.wasm]
+symbol = "NativeDevice.as3Workload"
+source = "bindings/wasm/src/front.rs"
+fixture = "bindings/wasm/test/adaptor/as3-workload.mjs"
+manual = "bindings/wasm/README.html#draft-an-as3-tenant"
 
 [parity_contract.bindings.c]
 symbol = "bigip_device_as3_workload"
@@ -5851,6 +5854,72 @@ symbol = "Device.as3Workload"
 source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.kt"
 fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
 manual = "bindings/kotlin/docs/application-and-estate.html#review-an-as3-tenant"
+
+[[parity_contract]]
+id = "engine.as3-comparison"
+layer = "Workload engine"
+rust = "rust:blocking::Transaction::compare"
+scope = "Compare a tenant through its negotiated AS3 carrier before preview and qualification, preserving the unadmitted draft."
+owner = "SDK engine integration"
+
+[parity_contract.open]
+wasm = "Qualify browser comparison over a carrier authorised for AS3 dry-runs and their device effects."
+
+[parity_contract.bindings.c]
+symbol = "bigip_transaction_compare"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/adaptor/adaptor_test.c"
+
+[parity_contract.bindings.cpp]
+symbol = "Transaction::compare"
+source = "bindings/cpp/bigip/control.hpp"
+fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
+
+[parity_contract.bindings.go]
+symbol = "Transaction.Compare"
+source = "bindings/go/adaptor/native/transaction.go"
+fixture = "bindings/go/adaptor/native/baseline_test.go"
+
+[parity_contract.bindings.python]
+symbol = "Transaction.compare"
+source = "bindings/python/src/transaction.rs"
+fixture = "bindings/python/tests/adaptor/test_adaptor.py"
+
+[parity_contract.bindings.javascript]
+symbol = "Transaction.compare"
+source = "bindings/js/adaptor/transaction.mts"
+fixture = "bindings/js/test/adaptor/workload.test.mjs"
+
+[parity_contract.bindings.typescript]
+symbol = "Transaction.compare"
+source = "bindings/js/adaptor/transaction.mts"
+fixture = "bindings/js/test/adaptor/workload.test.mjs"
+
+[parity_contract.bindings.ruby]
+symbol = "Transaction#compare"
+source = "bindings/ruby/lib/bigip/adaptor/transaction.rb"
+fixture = "bindings/ruby/test/adaptor/transaction_test.rb"
+
+[parity_contract.bindings.tcl]
+symbol = "Transaction compare"
+source = "bindings/tcl/adaptor/transaction.tcl"
+fixture = "bindings/tcl/tests/adaptor/test-transaction.tcl"
+
+[parity_contract.bindings.java]
+symbol = "Transaction.compare"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/Transaction.java"
+fixture = "bindings/java/test/adaptor/AdaptorTest.java"
+
+[parity_contract.bindings.kotlin]
+symbol = "Transaction.compare"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Transaction.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+
+[parity_contract.bindings.swift]
+symbol = "Transaction.compare"
+source = "bindings/swift/Sources/BigipAdaptor/Transaction.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/AdaptorTests.swift"
+
 
 [[parity_contract]]
 id = "adaptor.projected-inventory"

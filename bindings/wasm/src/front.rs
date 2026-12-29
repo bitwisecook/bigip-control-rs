@@ -542,6 +542,39 @@ impl NativeDevice {
         NativeTransaction::new(self.0.transaction(request_id.as_deref()))
     }
 
+    /// Drafts deployment for one AS3 tenant. No device I/O.
+    ///
+    /// The resulting transaction still needs an AS3 comparison before it can
+    /// be qualified for execution.
+    ///
+    /// # Errors
+    /// A record for an invalid declaration, tenant, or owner.
+    #[wasm_bindgen(js_name = as3Workload)]
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "wasm-bindgen gives an owned optional text"
+    )]
+    pub fn as3_workload(
+        &self,
+        document: &str,
+        tenant: &str,
+        owner: &str,
+        request_id: Option<String>,
+    ) -> Result<NativeTransaction, JsValue> {
+        use bigip_control::application::as3::Declaration;
+
+        if document.len() > bigip_control_protocol::MAX_REQUEST_BYTES {
+            return Err(thrown(&invalid("AS3 declaration exceeds the input limit")));
+        }
+        let document = js(parse(document, "AS3 declaration").and_then(|json| {
+            Declaration::from_json(json).map_err(|_| invalid("invalid AS3 declaration"))
+        }))?;
+        js(self
+            .0
+            .as3_workload(&document, tenant, owner, request_id.as_deref())
+            .map(NativeTransaction::new))
+    }
+
     /// A transaction from the stored form of a preview.
     ///
     /// # Errors
