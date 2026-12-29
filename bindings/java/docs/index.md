@@ -422,6 +422,23 @@ out-of-scope reply throws `IntegrityException`.
 
 [Java lookup reference](../../../java-api/io/github/bitwisecook/bigip/driver/RestDriver.html#lookupConnections(io.github.bitwisecook.bigip.profile.ConnectionLookup))
 
+## Count scoped persistence records
+
+Use `Device.persistenceCount` or `AsyncDevice.persistenceCount` with a
+protected tmsh driver. Select a client, a node or an exact member of a fully
+qualified pool. `Address.parse` preserves explicit route domains such as `%0`.
+
+```java
+var query = new PersistenceQuery.PoolMember("/Tenant/App/web", Address.parse("2001:db8::1%0"), 8443);
+var count = device.persistenceCount(query);
+```
+
+The observation retains the physical member, build, query, host read time
+and exact `BigInteger` count. Incomplete replies raise `IntegrityException`.
+Cancel the async future to stop waiting for the read.
+
+[Java persistence reference](../../../java-api/io/github/bitwisecook/bigip/adaptor/Device.html#persistenceCount(io.github.bitwisecook.bigip.adaptor.PersistenceQuery))
+
 ## Sample a connection table
 
 Give the example a listener port. An address is an `InetAddress`. A counter is a `BigInteger`,

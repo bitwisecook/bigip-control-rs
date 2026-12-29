@@ -121,6 +121,10 @@ class Device internal constructor(private val device: AsyncDevice) {
     /** Returns a JSON statistics facet joined to [view], a view loaded from this device. */
     suspend fun statistics(view: View, kind: String): String = device.statistics(view, kind).await()
 
+    /** Counts scoped records through the protected tmsh driver. Cancellation ends the read. */
+    suspend fun persistenceCount(query: PersistenceQuery): PersistenceCount =
+        PersistenceCount(device.persistenceCount(query.toJava()).await())
+
     /**
      * Returns a new transaction. No I/O. A second submit with the same request ID finds the same run.
      * With [owner], it changes objects for that owner: a claim of another owner is a blocker. Without

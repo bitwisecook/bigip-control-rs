@@ -5874,8 +5874,6 @@ owner = "SDK observation integration"
 
 [parity_contract.open]
 cpp = "Expose the native persistence count with typed selectors."
-java = "Expose the native persistence count with typed selectors."
-kotlin = "Expose the native persistence count with typed selectors."
 ruby = "Expose the native persistence count with typed selectors."
 tcl = "Expose the native persistence count with typed selectors."
 wasm = "Qualify a protected browser-compatible persistence carrier."
@@ -5920,3 +5918,15 @@ symbol = "Device.persistenceCount"
 source = "bindings/js/adaptor/device.mts"
 fixture = "bindings/js/test/index.types.mts"
 manual = "bindings/protocol/docs/connection-sample.html#count-scoped-persistence-records"
+
+[parity_contract.bindings.java]
+symbol = "Device.persistenceCount"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/Device.java"
+fixture = "bindings/java/test/adaptor/AdaptorTest.java"
+manual = "bindings/java/docs/index.html#count-scoped-persistence-records"
+
+[parity_contract.bindings.kotlin]
+symbol = "Device.persistenceCount"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+manual = "bindings/kotlin/docs/core-workflow.html#count-scoped-persistence-records"

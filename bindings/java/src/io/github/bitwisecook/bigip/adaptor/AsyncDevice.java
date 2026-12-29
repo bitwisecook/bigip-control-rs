@@ -204,6 +204,17 @@ public final class AsyncDevice {
     }
 
     /**
+     * Starts a scoped count through the protected tmsh driver.
+     * @param query exact selector for the count
+     * @return a cancellable future containing the count from the verified device
+     */
+    public BigipFuture<PersistenceCount> persistenceCount(PersistenceQuery query) {
+        var scope = NativeText.encode(PersistenceCount.wire(Objects.requireNonNull(query, "query")), "persistence query");
+        return reportText((pointer, call) -> Native.devicePersistenceCount(pointer, scope, call),
+            json -> PersistenceCount.fromNative(json, query));
+    }
+
+    /**
      * Reads the installed Declarative Onboarding (DO) extension and its schema range.
      *
      * @return the extension, or a failed future if the device has no DO extension

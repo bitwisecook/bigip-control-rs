@@ -5,6 +5,7 @@
 // and a cancellation of a coroutine, which ends the request before the admission and stops only the
 // wait after it, and a prepared transaction. Run it with -ea and -Xcheck:jni.
 
+import io.github.bitwisecook.bigip.Json
 import io.github.bitwisecook.bigip.adaptor.Desired
 import io.github.bitwisecook.bigip.adaptor.LoadOptions
 import io.github.bitwisecook.bigip.adaptor.Presence
@@ -17,6 +18,7 @@ import io.github.bitwisecook.bigip.errors.StaleException
 import io.github.bitwisecook.bigip.errors.InvalidException
 import io.github.bitwisecook.bigip.errors.IntegrityException
 import io.github.bitwisecook.bigip.kotlin.adaptor.Adaptor
+import io.github.bitwisecook.bigip.kotlin.adaptor.PersistenceQuery
 import io.github.bitwisecook.bigip.kotlin.adaptor.Providers
 import io.github.bitwisecook.bigip.kotlin.adaptor.Run
 import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
@@ -30,6 +32,7 @@ import io.github.bitwisecook.bigip.kotlin.profile.ConnectionLookup
 import io.github.bitwisecook.bigip.kotlin.profile.EndpointMatch
 import io.github.bitwisecook.bigip.kotlin.transport.Connection
 import io.github.bitwisecook.bigip.kotlin.transport.Exchange
+import io.github.bitwisecook.bigip.model.Address
 import io.github.bitwisecook.bigip.secret.SecretToken
 import io.github.bitwisecook.bigip.secret.SecretValue
 import io.github.bitwisecook.bigip.transport.CaCertificates
@@ -39,6 +42,7 @@ import io.github.bitwisecook.bigip.transport.RestResponse
 import java.net.Inet6Address
 import java.nio.file.Files
 import java.nio.file.Path
+import java.time.Instant
 import java.util.Optional
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
@@ -628,9 +632,59 @@ private suspend fun filteredConnectionsUseNativeRest() = coroutineScope {
     }
 }
 
+private suspend fun scopedPersistenceUsesTheProtectedDriver() = coroutineScope {
+    val reads = AtomicInteger()
+    val hold = AtomicBoolean()
+    val entered = CompletableDeferred<Unit>()
+    val release = CompletableDeferred<Unit>()
+    val exchange = Exchange { request ->
+        check(request.method() == "POST" && request.target() == "/mgmt/tm/util/bash")
+        val command = (Json.read(request.body().decodeToString()) as Map<*, *>)["utilCmdArgs"] as String
+        val output = when {
+            "show sys version" in command ->
+                "Sys::Version\nMain Package\n  Version  21.1.0.4\n  Build    0.0.3\n"
+            "list /cm device recursive self-device base-mac" in command ->
+                "cm device /Common/a {\n self-device true\n base-mac 02:00:00:00:00:01\n}\n"
+            else -> {
+                check("show ltm persistence persist-records pool /Tenant/App/web node-addr 2001:db8::1%0 node-port 8443" in command)
+                val read = reads.incrementAndGet()
+                if (hold.get()) {
+                    entered.complete(Unit)
+                    release.await()
+                }
+                "Sys::Persistent Connections\nTotal records returned: ${if (read == 2) 1 else 0}\n"
+            }
+        }
+        RestResponse.of(200, mapOf("Content-Type" to listOf("application/json")), Json.write(mapOf(
+            "kind" to "tm:util:bash:runstate", "commandResult" to (output + "\n__bigip_shell_status=0\n"),
+        )).encodeToByteArray())
+    }
+    val connection = Connection.shellOverRest(Connection.exchange(exchange, verifiesTls = true))
+    Adaptor.open(mapOf("east-a" to TmshDriver(connection))).use { adaptor ->
+        val device = adaptor.device("east-a")
+        val query = PersistenceQuery.PoolMember("/Tenant/App/web", Address.parse("2001:db8::1%0"), 8443u)
+        val start = Instant.now()
+        val count = device.persistenceCount(query)
+        check(count.query == query && count.records == 0uL)
+        check(count.device.member == "baseMac:02:00:00:00:00:01" && count.device.version == "21.1.0.4")
+        check(!count.readStartedAt.isBefore(start) && !count.readStartedAt.isAfter(Instant.now()))
+        check(expect<IntegrityException> { device.persistenceCount(query) }.code() == "bigip.persistence.reply")
+        hold.set(true)
+        val reading = async { device.persistenceCount(query) }
+        try {
+            withTimeout(5000) { entered.await() }
+            withTimeout(5000) { reading.cancelAndJoin() }
+            check(reading.isCancelled && reads.get() == 3)
+        } finally {
+            release.complete(Unit)
+        }
+    }
+}
+
 fun main() = runBlocking {
     tmshOverBashRequiresNativeSsh()
     filteredConnectionsUseNativeRest()
+    scopedPersistenceUsesTheProtectedDriver()
     aLoadAndATransactionBlock()
     aNamedEntryIsAddedOrDeleted()
     anAdoptionClaimsAndBlocksAnotherOwner()
