@@ -21,7 +21,7 @@ fn invalid(py: Python<'_>, code: &'static str, message: String) -> PyErr {
 }
 
 /// Takes a JSON text, or a document that `parse` gave.
-fn json_of(py: Python<'_>, document: &Bound<'_, PyAny>, code: &'static str) -> PyResult<Json> {
+pub(crate) fn json_of(py: Python<'_>, document: &Bound<'_, PyAny>, code: &'static str) -> PyResult<Json> {
     let text: String = if let Ok(text) = document.extract() {
         text
     } else {

@@ -357,6 +357,11 @@ module BigIP
     def statistics: (View view, String | singleton(Model::KindObject) kind, ?timeout: Numeric?) -> Hash[String, untyped]
     def persistence_count: (PersistenceQuery query, ?timeout: Numeric?) -> PersistenceCount
     def transaction: (?request_id: String?, ?owner: String?) -> Adaptor::Transaction
+    def onboarding_extension: (?timeout: Numeric?) -> Onboarding::Extension
+    def onboarding_preview: (Hash[String, untyped] | String document, ?timeout: Numeric?) -> Onboarding::Preview
+    def onboarding_changes: (Hash[String, untyped] | String document, ?timeout: Numeric?) -> Onboarding::Changes
+    def onboarding_task: (String id, ?timeout: Numeric?) -> Onboarding::Task
+    def onboarding: (Hash[String, untyped] | String reviewed, SecretToken document, ?request_id: String?) -> Adaptor::Transaction
     def as3_workload: (Hash[String, untyped] | String declaration, tenant: String, owner: String, ?request_id: String?) -> Adaptor::Transaction
     def as3_retirement: (String tenant, owner: String, ?request_id: String?) -> Adaptor::Transaction
     def fast_render: (Hash[String, untyped] | String request, ?timeout: Numeric?) -> FastApplication
@@ -631,6 +636,97 @@ module BigIP
     def outcome: (?timeout: Numeric?) -> Adaptor::Outcome
     def stop: () -> Adaptor::RunStatus
     def temporary_files: () -> Array[TemporaryFile]
+  end
+
+  module Onboarding
+    class Extension < Struct[String]
+      attr_reader version: String
+      attr_reader schema_current: String
+      attr_reader schema_minimum: String
+    end
+
+    class Task < Struct[untyped]
+      attr_reader id: String
+      attr_reader state: :running | :succeeded | :failed | :unknown
+      attr_reader result_code: Integer?
+      attr_reader rolled_back: bool
+      attr_reader message_id: String?
+
+      def rolled_back?: () -> bool
+    end
+
+    class Entry < Struct[untyped]
+      attr_reader class_name: String
+      attr_reader name: String?
+      attr_reader properties: Array[String]
+    end
+
+    class Refusal < Struct[untyped]
+      attr_reader code: Integer
+      attr_reader reasons: Array[String]
+    end
+
+    class ObjectEffect < Struct[untyped]
+      attr_reader kind: :remove | :may_remove | :create
+      attr_reader class_name: String
+      attr_reader name: String
+      attr_reader text: String
+    end
+
+    class CommunityEffect < Struct[untyped]
+      attr_reader kind: :remove_communities | :create_communities
+      attr_reader count: Integer
+      attr_reader text: String
+    end
+
+    class CommunityDifference < Struct[untyped]
+      attr_reader device: Integer
+      attr_reader document: Integer
+      attr_reader text: String
+    end
+
+    class ModuleEffect < Struct[untyped]
+      attr_reader module_name: String
+      attr_reader from: String
+      attr_reader to: String
+      attr_reader text: String
+    end
+
+    type side_effect = ObjectEffect | CommunityEffect | CommunityDifference | ModuleEffect
+
+    class Preview < Struct[untyped]
+      attr_reader requested: Array[Entry]
+      attr_reader previous: Array[Entry]?
+      attr_reader observed: Array[Entry] | Refusal
+      attr_reader known_classes: Array[String]
+      attr_reader possible_restores: Array[Entry]?
+      attr_reader side_effects: Array[side_effect]
+      attr_reader side_effects_known: bool
+      attr_reader unknown_variables: Array[String]
+      attr_reader wrong_variables: Hash[String, String]
+
+      def side_effects_known?: () -> bool
+    end
+
+    class FieldChange < Struct[untyped]
+      attr_reader paths: Array[String]
+      attr_reader key: Key?
+      attr_reader field: String
+      attr_reader effect: :same | :change | :create | :extra | :secret | :unclear
+      attr_reader reason: :no_name | :packed | :not_read | :no_type | :form | nil
+      attr_reader now: Field?
+      attr_reader after: Field?
+    end
+
+    class Unmapped < Struct[String]
+      attr_reader class_name: String
+      attr_reader path: String
+    end
+
+    class Changes < Struct[untyped]
+      attr_reader fields: Array[FieldChange]
+      attr_reader unmapped: Array[Unmapped]
+    end
   end
 
   class TenantChange

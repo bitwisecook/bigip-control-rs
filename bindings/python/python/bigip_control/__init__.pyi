@@ -10,6 +10,7 @@ from ipaddress import IPv4Address, IPv6Address
 from os import PathLike
 from typing import Any, Generic, Literal, Protocol, Self, TypeVar, overload
 
+from bigip_control import baseline
 from bigip_control.application.association import (
     AssociationLookup, AssociationReport, AssociationResolver, AsyncAssociationResolver,
 )
@@ -810,8 +811,20 @@ class Device:
         level: Literal["none", "minimum", "nominal", "dedicated"],
         request_id: str | None = None,
     ) -> Transaction: ...
+    def onboarding_extension(self, *, timeout: float | None = None) -> baseline.OnboardingExtension:
+        """Read the Declarative Onboarding extension. ``NotFoundError`` if the device has none."""
+    def onboarding_preview(
+        self, document: str | Document[Any], *, timeout: float | None = None,
+    ) -> baseline.OnboardingPreview:
+        """Read what a deployment would change, also outside the document. It changes nothing."""
+    def onboarding_changes(
+        self, document: str | Document[Any], *, timeout: float | None = None,
+    ) -> baseline.OnboardingChanges:
+        """Compare each native field that the document sets with the device. It changes nothing."""
+    def onboarding_task(self, id: str, *, timeout: float | None = None) -> baseline.OnboardingTask:
+        """Read one task from its UUID. It starts no task."""
     def onboarding(
-        self, reviewed: str, document: SecretToken, request_id: str | None = None,
+        self, reviewed: str | Document[Any], document: SecretToken, request_id: str | None = None,
     ) -> Transaction: ...
     def extension_package(
         self, action: Literal["install", "uninstall"], package: str,
@@ -1268,8 +1281,20 @@ class AsyncDevice:
         level: Literal["none", "minimum", "nominal", "dedicated"],
         request_id: str | None = None,
     ) -> AsyncTransaction: ...
+    async def onboarding_extension(self) -> baseline.OnboardingExtension:
+        """Read the Declarative Onboarding extension. ``NotFoundError`` if the device has none."""
+    async def onboarding_preview(
+        self, document: str | Document[Any],
+    ) -> baseline.OnboardingPreview:
+        """Read what a deployment would change, also outside the document. It changes nothing."""
+    async def onboarding_changes(
+        self, document: str | Document[Any],
+    ) -> baseline.OnboardingChanges:
+        """Compare each native field that the document sets with the device. It changes nothing."""
+    async def onboarding_task(self, id: str) -> baseline.OnboardingTask:
+        """Read one task from its UUID. It starts no task."""
     def onboarding(
-        self, reviewed: str, document: SecretToken, request_id: str | None = None,
+        self, reviewed: str | Document[Any], document: SecretToken, request_id: str | None = None,
     ) -> AsyncTransaction: ...
     def extension_package(
         self, action: Literal["install", "uninstall"], package: str,

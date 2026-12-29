@@ -285,7 +285,7 @@ for language in "$@"; do
             ;;
         ruby)
             python3 tools/ruby_binding.py "${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a" >&2
-            for test in view drivers cache transaction secret wait run claim as3; do
+            for test in view drivers cache transaction secret wait run claim as3 onboarding; do
                 ruby -w -Ibindings/ruby/lib "bindings/ruby/test/adaptor/${test}_test.rb" >&2
             done
             for test in kinds certificate_path lists blocks variables; do

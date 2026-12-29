@@ -85,6 +85,13 @@ free_json_string(VALUE json)
     return Qnil;
 }
 
+/* Takes the text of the library, and frees it. */
+VALUE
+owned_json(char *json)
+{
+    return rb_ensure(json_string, (VALUE) json, free_json_string, (VALUE) json);
+}
+
 static VALUE
 device_statistics(VALUE self, VALUE view, VALUE kind, VALUE timeout)
 {
@@ -100,7 +107,7 @@ device_statistics(VALUE self, VALUE view, VALUE kind, VALUE timeout)
     RB_GC_GUARD(self);
     RB_GC_GUARD(view);
     RB_GC_GUARD(holder);
-    return rb_ensure(json_string, (VALUE) json, free_json_string, (VALUE) json);
+    return owned_json(json);
 }
 
 static VALUE
@@ -125,7 +132,7 @@ device_read(VALUE self, int op, VALUE timeout)
     wait_call call = {.op = op, .a = device->pointer, .limit = limit_ms(timeout)};
     char *json = wait_for(&call, device->adaptor);
     RB_GC_GUARD(self);
-    return rb_ensure(json_string, (VALUE) json, free_json_string, (VALUE) json);
+    return owned_json(json);
 }
 
 static VALUE

@@ -80,7 +80,8 @@ enum {
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_OUTCOME, OP_RUN_STOP, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
     OP_ADOPT, OP_STATISTICS, OP_PERSISTENCE_COUNT, OP_IDENTITY, OP_ACCESS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_INVENTORY_SNAPSHOT, OP_INVENTORY_SET, OP_INVENTORY_SET_REFRESH, OP_INVENTORY_SET_SNAPSHOT, OP_INVENTORY_SCAN, OP_INVENTORY_SEARCH, OP_INVENTORY_PAGE, OP_RRD_ARCHIVE,
     OP_WORKLOAD_ASSOCIATIONS, OP_DOWNLOAD_ENCRYPTED_UCS,
-    OP_FAST_RENDER, OP_TEMPORARY_FILES, OP_NAMES
+    OP_FAST_RENDER, OP_TEMPORARY_FILES, OP_NAMES,
+    OP_ONBOARDING_EXTENSION, OP_ONBOARDING_PREVIEW, OP_ONBOARDING_CHANGES, OP_ONBOARDING_TASK
 };
 
 typedef struct {
@@ -272,6 +273,13 @@ void define_run_methods(void);
 
 /* as3.c */
 void define_as3_methods(void);
+
+/* The parts that onboarding.c shares. */
+bigip_secret_token arena_secret_token(arena *memory, VALUE token);
+VALUE owned_json(char *json);
+
+/* onboarding.c */
+void define_onboarding_methods(void);
 
 /* fixture.c */
 void define_fixture_methods(void);

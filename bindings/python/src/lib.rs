@@ -27,6 +27,7 @@ mod logs;
 mod node;
 mod objects;
 mod observation;
+mod onboarding;
 mod persistence;
 mod preview;
 mod rrd_archive;

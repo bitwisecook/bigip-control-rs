@@ -101,7 +101,8 @@ typedef enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_TX_COMPARE, OP_QUALIFY, OP_SUBMIT, OP_PREPARE, OP_COMMIT, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_STOP, OP_RUN_OUTCOME, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
     OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_PERSISTENCE_COUNT, OP_INVOKE, OP_INVOKE_DRIVERS, OP_BASH_CAPABILITIES, OP_INVENTORY_SNAPSHOT, OP_INVENTORY_SET, OP_INVENTORY_SET_REFRESH, OP_INVENTORY_SET_SNAPSHOT, OP_INVENTORY_SCAN, OP_INVENTORY_SEARCH, OP_INVENTORY_PAGE, OP_TLS_HANDSHAKE, OP_HTTP_PROBE, OP_DOWNLOAD_ENCRYPTED_UCS,
-    OP_FAST_RENDER, OP_TEMPORARY_FILES, OP_NAMES
+    OP_FAST_RENDER, OP_TEMPORARY_FILES, OP_NAMES,
+    OP_ONBOARDING_EXTENSION, OP_ONBOARDING_PREVIEW, OP_ONBOARDING_CHANGES, OP_ONBOARDING_TASK
 } Operation;
 
 typedef struct {
@@ -329,6 +330,10 @@ int cmd_fast_workload(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_fast_retirement(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_tenant_reviews(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_temporary_files(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+
+/* Declarative Onboarding, in onboarding.c. */
+int cmd_onboarding_read(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_onboarding(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 
 /* Transactions and prepared transactions, in transaction.c. */
 int cmd_set_owner(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);

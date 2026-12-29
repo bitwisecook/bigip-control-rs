@@ -363,6 +363,8 @@ static const Entry ENTRIES[] = {
     {"fast_retirement", cmd_fast_retirement, 5, "device tenant application owner request-id"},
     {"tenant_reviews", cmd_tenant_reviews, 1, "transaction"},
     {"temporary_files", cmd_temporary_files, 1, "run"},
+    {"onboarding_read", cmd_onboarding_read, 4, "device report input timeout"},
+    {"onboarding", cmd_onboarding, 6, "device reviewed secret source version request_id"},
     {"restore", cmd_restore, 2, "device stored"},
     {"adopt", cmd_adopt, 8, "device keys owner managed actor approval expected timeout"},
     {"claims", cmd_claims, 2, "device keys"},

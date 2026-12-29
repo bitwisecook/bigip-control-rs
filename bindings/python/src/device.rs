@@ -603,13 +603,95 @@ impl PyDevice {
             .map(|tx| PyTransaction(shared(tx)))
     }
 
+    /// Reads the extension and its schema range.
+    #[pyo3(signature = (*, timeout = None))]
+    fn onboarding_extension(
+        &self,
+        py: Python<'_>,
+        timeout: Option<f64>,
+    ) -> PyResult<Py<PyAny>> {
+        let device = self.0.clone();
+        let caller = device.place() == CorePlace::Caller;
+        let report = wait(
+            py,
+            timeout,
+            caller,
+            || None,
+            move |call| device.onboarding_extension(call),
+        )?;
+        crate::onboarding::extension(py, report)
+    }
+
+    /// Reads the scope of a deployment. It changes nothing.
+    #[pyo3(signature = (document, *, timeout = None))]
+    fn onboarding_preview(
+        &self,
+        py: Python<'_>,
+        document: &Bound<'_, PyAny>,
+        timeout: Option<f64>,
+    ) -> PyResult<Py<PyAny>> {
+        let document = crate::onboarding::document(py, document)?;
+        let device = self.0.clone();
+        let caller = device.place() == CorePlace::Caller;
+        let report = wait(
+            py,
+            timeout,
+            caller,
+            || None,
+            move |call| device.onboarding_preview(call, &document),
+        )?;
+        crate::onboarding::preview(py, report)
+    }
+
+    /// Compares the native fields that a document sets with the device.
+    #[pyo3(signature = (document, *, timeout = None))]
+    fn onboarding_changes(
+        &self,
+        py: Python<'_>,
+        document: &Bound<'_, PyAny>,
+        timeout: Option<f64>,
+    ) -> PyResult<Py<PyAny>> {
+        let document = crate::onboarding::document(py, document)?;
+        let device = self.0.clone();
+        let caller = device.place() == CorePlace::Caller;
+        let report = wait(
+            py,
+            timeout,
+            caller,
+            || None,
+            move |call| device.onboarding_changes(call, &document),
+        )?;
+        crate::onboarding::changes(py, report)
+    }
+
+    /// Reads one task. It starts no task.
+    #[pyo3(signature = (id, *, timeout = None))]
+    fn onboarding_task(
+        &self,
+        py: Python<'_>,
+        id: &str,
+        timeout: Option<f64>,
+    ) -> PyResult<Py<PyAny>> {
+        let id = crate::onboarding::task_id(py, id)?;
+        let device = self.0.clone();
+        let caller = device.place() == CorePlace::Caller;
+        let report = wait(
+            py,
+            timeout,
+            caller,
+            || None,
+            move |call| device.onboarding_task(call, &id),
+        )?;
+        crate::onboarding::task(py, report)
+    }
+
     /// Plans a Declarative Onboarding deployment from reviewed JSON and a
     /// versioned document token. No I/O.
     #[pyo3(signature = (reviewed, document, request_id = None))]
     fn onboarding(
         &self,
         py: Python<'_>,
-        reviewed: &str,
+        reviewed: &Bound<'_, PyAny>,
         document: &Bound<'_, PyAny>,
         request_id: Option<&str>,
     ) -> PyResult<PyTransaction> {
@@ -1089,12 +1171,11 @@ pub(crate) fn provisioning(
 pub(crate) fn onboarding(
     py: Python<'_>,
     device: &blocking::Device,
-    reviewed: &str,
+    reviewed: &Bound<'_, PyAny>,
     document: &Bound<'_, PyAny>,
     request_id: Option<&str>,
 ) -> PyResult<blocking::Transaction> {
-    let reviewed = serde_json::from_str(reviewed)
-        .map_err(|_| PyValueError::new_err("expected a JSON Declarative Onboarding declaration"))?;
+    let reviewed = crate::onboarding::document(py, reviewed)?;
     let token = crate::secret::token_of(document)?;
     core(
         py,
