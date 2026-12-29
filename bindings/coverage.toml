@@ -5701,6 +5701,33 @@ tcl = "Expose the typed floating traffic-group scope and owner-bracketed tuple r
 wasm = "Native tmsh read requires a trusted host carrier."
 
 [[parity_contract]]
+id = "adaptor.listener-tcp-connection"
+layer = "Adaptor"
+rust = "rust:stats::tmsh::TmshSamples::listener_tcp_connection"
+scope = "Verify the reviewed native virtual and host virtual address before and after the exact client tuple, including local-only and floating ownership."
+owner = "SDK transport integration"
+
+[parity_contract.bindings.rust]
+symbol = "stats::tmsh::TmshSamples::listener_tcp_connection"
+source = "crates/adaptor/src/codec/tmsh/connections.rs"
+fixture = "crates/control/tests/exact_connection.rs"
+manual = "docs/design/agent-sdk-acceptance.md#verify-the-exact-listener-binding"
+
+[parity_contract.open]
+c = "Expose the exact virtual and address binding with local-only or floating ownership."
+cpp = "Expose the exact virtual and address binding with local-only or floating ownership."
+go = "Expose the exact virtual and address binding with local-only or floating ownership."
+python = "Expose the exact virtual and address binding with local-only or floating ownership."
+javascript = "Expose the exact virtual and address binding with local-only or floating ownership."
+typescript = "Expose the exact virtual and address binding with local-only or floating ownership."
+ruby = "Expose the exact virtual and address binding with local-only or floating ownership."
+swift = "Expose the exact virtual and address binding with local-only or floating ownership."
+java = "Expose the exact virtual and address binding with local-only or floating ownership."
+kotlin = "Expose the exact virtual and address binding with local-only or floating ownership."
+tcl = "Expose the exact virtual and address binding with local-only or floating ownership."
+wasm = "Native tmsh read requires a trusted host carrier."
+
+[[parity_contract]]
 id = "transport.tmsh-over-bash"
 layer = "Transport"
 rust = "rust:transport::Connection::tmsh_over_bash"

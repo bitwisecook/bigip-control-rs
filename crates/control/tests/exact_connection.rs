@@ -11,7 +11,9 @@ use std::{
 
 use bigip_control::{
     Call, Class, DeviceIdentity, Problem,
-    stats::tmsh::{TcpMatch, TcpOwnerScope, TcpTuple, TmshSamples},
+    stats::tmsh::{
+        TcpListenerOwnership, TcpListenerScope, TcpMatch, TcpOwnerScope, TcpTuple, TmshSamples,
+    },
     transport::{TmshCarrier, TmshReply, TmshRequest},
 };
 
@@ -257,7 +259,7 @@ fn changed_identity_and_unscoped_requests_hold_before_a_sample_is_released() {
 }
 
 #[test]
-fn a_live_verified_socket_drives_the_owner_bracketed_query() {
+fn a_live_verified_socket_drives_the_listener_bound_query() {
     use bigip_control::transport::https::{CaCertificates, handshake};
     use rustls::pki_types::PrivateKeyDer;
 
@@ -296,8 +298,30 @@ fn a_live_verified_socket_drives_the_owner_bracketed_query() {
             let (client, listener) = server_tuple.recv_timeout(live.remaining()?).unwrap();
             let query = TcpTuple::from_sockets(live.local_addr(), live.peer_addr(), 0).unwrap();
             let carrier = Recorded::default();
+            let ip = listener.ip();
+            let address = format!("/Common/{ip}%0");
+            let scope = TcpListenerScope {
+                virtual_address: address.clone(),
+                ..listener_scope(TcpListenerOwnership::Floating(scope()))
+            };
+            let bound = || {
+                carrier.push(
+                    VIRTUAL,
+                    format!(
+                        "ltm virtual /Common/listener {{\n destination {address}:{}\n ip-protocol tcp\n mask 255.255.255.255\n}}",
+                        listener.port()
+                    ),
+                );
+                carrier.push(
+                    &format!("cd / ; list ltm virtual-address {address} address mask spanning traffic-group"),
+                    format!(
+                        "ltm virtual-address {address} {{\n address {ip}%0\n mask 255.255.255.255\n spanning disabled\n traffic-group {GROUP}\n}}"
+                    ),
+                );
+                ownership(&carrier, &[(LOCAL, "active"), (PEER, "standby")]);
+            };
             carrier.member(MAC, "0.0.3");
-            ownership(&carrier, &[(LOCAL, "active"), (PEER, "standby")]);
+            bound();
             carrier.push(
                 &format!(
                     "show sys connection cs-client-addr {}%0 cs-client-port {} cs-server-addr {}%0 cs-server-port {} protocol tcp",
@@ -305,10 +329,10 @@ fn a_live_verified_socket_drives_the_owner_bracketed_query() {
                 ),
                 reply(&[&format!("{client} {listener} any6.any any6.any tcp 0 (tmm: 1) none")]),
             );
-            ownership(&carrier, &[(LOCAL, "active"), (PEER, "standby")]);
+            bound();
             carrier.member(MAC, "0.0.3");
             let sample = TmshSamples::pinned(carrier.clone(), expected())
-                .owned_tcp_connection(&Call::within(live.remaining()?), query, &scope())
+                .listener_tcp_connection(&Call::within(live.remaining()?), query, &scope)
                 .unwrap();
             assert!(matches!(sample.result, TcpMatch::Unique(_)));
             carrier.done();
@@ -461,4 +485,192 @@ fn invalid_and_local_only_groups_refuse_before_native_dispatch() {
         assert_eq!(err.class, Class::Invalid);
         carrier.done();
     }
+}
+
+const LOCAL_ONLY: &str = "/Common/traffic-group-local-only";
+const VIRTUAL: &str = "cd / ; list ltm virtual /Common/listener destination ip-protocol mask";
+const ADDRESS: &str =
+    "cd / ; list ltm virtual-address /Common/192.0.2.2 address mask spanning traffic-group";
+const PARTITION: &str = "cd / ; list auth partition Common default-route-domain";
+const VIRTUAL_REPLY: &str = "ltm virtual Common/listener {
+ destination /Common/192.0.2.2:443
+ ip-protocol tcp
+ mask 255.255.255.255
+}";
+
+fn address_reply(group: &str) -> String {
+    format!(
+        "ltm virtual-address /Common/192.0.2.2 {{\n address 192.0.2.2\n mask 255.255.255.255\n spanning disabled\n traffic-group {group}\n}}"
+    )
+}
+
+fn listener_scope(ownership: TcpListenerOwnership) -> TcpListenerScope {
+    TcpListenerScope {
+        virtual_server: "/Common/listener".into(),
+        virtual_address: "/Common/192.0.2.2".into(),
+        ownership,
+    }
+}
+
+fn binding(carrier: &Recorded, group: &str, domain: u32) {
+    carrier.push(VIRTUAL, VIRTUAL_REPLY);
+    carrier.push(ADDRESS, address_reply(group));
+    carrier.push(
+        PARTITION,
+        format!("auth partition Common {{\n default-route-domain {domain}\n}}"),
+    );
+}
+
+#[test]
+fn scoped_listener_read_proves_local_only_and_floating_bindings() {
+    for mode in [
+        TcpListenerOwnership::LocalOnly,
+        TcpListenerOwnership::Floating(scope()),
+    ] {
+        let carrier = Recorded::default();
+        let confirm = || {
+            if mode == TcpListenerOwnership::LocalOnly {
+                binding(&carrier, LOCAL_ONLY, 0);
+            } else {
+                binding(&carrier, GROUP, 0);
+                ownership(&carrier, &[(LOCAL, "active"), (PEER, "standby")]);
+            }
+        };
+        carrier.member(MAC, "0.0.3");
+        confirm();
+        carrier.push(QUERY, reply(&[ROW]));
+        confirm();
+        carrier.member(MAC, "0.0.3");
+        let sample = TmshSamples::pinned(carrier.clone(), expected())
+            .listener_tcp_connection(&Call::new(), tuple(), &listener_scope(mode))
+            .unwrap();
+        assert_eq!(sample.device, expected());
+        assert!(matches!(sample.result, TcpMatch::Unique(_)));
+        carrier.done();
+    }
+}
+
+#[test]
+fn listener_preflight_denies_unrelated_or_ambiguous_virtual_configuration() {
+    for server in [
+        VIRTUAL_REPLY.replace("/Common/192.0.2.2:443", "/Other/192.0.2.2:443"),
+        VIRTUAL_REPLY.replace(":443", ":8443"),
+        VIRTUAL_REPLY.replace("ip-protocol tcp", "ip-protocol udp"),
+        VIRTUAL_REPLY.replace("255.255.255.255", "255.255.255.0"),
+        VIRTUAL_REPLY.replace("ip-protocol tcp", "ip-protocol tcp\n ip-protocol tcp"),
+        VIRTUAL_REPLY.replace("Common/listener", "Other/listener"),
+        format!("{VIRTUAL_REPLY}\n{VIRTUAL_REPLY}"),
+    ] {
+        let carrier = Recorded::default();
+        carrier.member(MAC, "0.0.3");
+        carrier.push(VIRTUAL, server);
+        let err = TmshSamples::pinned(carrier.clone(), expected())
+            .listener_tcp_connection(
+                &Call::new(),
+                tuple(),
+                &listener_scope(TcpListenerOwnership::LocalOnly),
+            )
+            .unwrap_err();
+        assert_eq!(err.class, Class::Stale);
+        carrier.done();
+    }
+}
+
+#[test]
+fn local_receipts_withhold_the_sample_after_binding_or_route_domain_drift() {
+    for address in [
+        address_reply(GROUP),
+        address_reply(LOCAL_ONLY).replace("spanning disabled", "spanning enabled"),
+        address_reply(LOCAL_ONLY).replace("address 192.0.2.2", "address 192.0.2.8"),
+        address_reply(LOCAL_ONLY).replace("/Common/192.0.2.2", "/Other/192.0.2.2"),
+        address_reply(LOCAL_ONLY).replace("traffic-group", "unknown-group"),
+        address_reply(LOCAL_ONLY).replace("192.0.2.2\n", "192.0.2.2%12\n"),
+    ] {
+        let carrier = Recorded::default();
+        carrier.member(MAC, "0.0.3");
+        binding(&carrier, LOCAL_ONLY, 0);
+        carrier.push(QUERY, reply(&[ROW]));
+        carrier.push(VIRTUAL, VIRTUAL_REPLY);
+        carrier.push(ADDRESS, address);
+        let err = TmshSamples::pinned(carrier.clone(), expected())
+            .listener_tcp_connection(
+                &Call::new(),
+                tuple(),
+                &listener_scope(TcpListenerOwnership::LocalOnly),
+            )
+            .unwrap_err();
+        assert_eq!(err.class, Class::Stale);
+        carrier.done();
+    }
+    let carrier = Recorded::default();
+    carrier.member(MAC, "0.0.3");
+    binding(&carrier, LOCAL_ONLY, 0);
+    carrier.push(QUERY, reply(&[ROW]));
+    binding(&carrier, LOCAL_ONLY, 12);
+    let err = TmshSamples::pinned(carrier.clone(), expected())
+        .listener_tcp_connection(
+            &Call::new(),
+            tuple(),
+            &listener_scope(TcpListenerOwnership::LocalOnly),
+        )
+        .unwrap_err();
+    assert_eq!(err.class, Class::Stale);
+    carrier.done();
+}
+
+#[test]
+fn implicit_listener_domain_uses_the_confirmed_nonzero_default() {
+    let query = TcpTuple::from_sockets(
+        "192.0.2.1:51000".parse().unwrap(),
+        "192.0.2.2:443".parse().unwrap(),
+        12,
+    )
+    .unwrap();
+    let carrier = Recorded::default();
+    carrier.member(MAC, "0.0.3");
+    binding(&carrier, LOCAL_ONLY, 12);
+    carrier.push(&QUERY.replace("%0", "%12"), EMPTY);
+    binding(&carrier, LOCAL_ONLY, 12);
+    carrier.member(MAC, "0.0.3");
+    let sample = TmshSamples::pinned(carrier.clone(), expected())
+        .listener_tcp_connection(
+            &Call::new(),
+            query,
+            &listener_scope(TcpListenerOwnership::LocalOnly),
+        )
+        .unwrap();
+    assert_eq!(sample.result, TcpMatch::Absent);
+    carrier.done();
+}
+
+#[test]
+fn literal_ipv6_with_an_explicit_domain_needs_no_partition_default() {
+    let query = TcpTuple::from_sockets(
+        "[2001:db8::1]:51000".parse().unwrap(),
+        "[2001:db8::2]:443".parse().unwrap(),
+        12,
+    )
+    .unwrap();
+    let scope = TcpListenerScope {
+        virtual_address: "/Common/2001:db8::2%12".into(),
+        ..listener_scope(TcpListenerOwnership::LocalOnly)
+    };
+    let carrier = Recorded::default();
+    carrier.member(MAC, "0.0.3");
+    let binding = || {
+        carrier.push(VIRTUAL, "ltm virtual /Common/listener {\n destination /Common/2001:db8::2%12.443\n ip-protocol tcp\n mask ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff\n}");
+        carrier.push(
+            "cd / ; list ltm virtual-address /Common/2001:db8::2%12 address mask spanning traffic-group",
+            format!("ltm virtual-address /Common/2001:db8::2%12 {{\n address 2001:db8::2%12\n mask ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff\n spanning disabled\n traffic-group {LOCAL_ONLY}\n}}"),
+        );
+    };
+    binding();
+    carrier.push(QUERY_V6, EMPTY);
+    binding();
+    carrier.member(MAC, "0.0.3");
+    let sample = TmshSamples::pinned(carrier.clone(), expected())
+        .listener_tcp_connection(&Call::new(), query, &scope)
+        .unwrap();
+    assert_eq!(sample.result, TcpMatch::Absent);
+    carrier.done();
 }

@@ -470,11 +470,36 @@ sample. A successful sample still reports whether the tuple was absent,
 unique or ambiguous. Mirrored rows make that distinction important on
 active/active pairs.
 
-The caller verifies the configured listener binding separately, handles
-any address translation before BIG-IP and retains the TLS socket for the
-duration. Local-only listeners require their own listener binding proof.
-The SDK loopback and recorded carrier fixtures check the tuple and
-ownership contracts. Live use in Device Operations remains to be verified.
+For this lower-level call, the caller verifies the configured listener
+binding independently. The SDK loopback and recorded carrier fixtures check
+the tuple and ownership contracts. Live use in Device Operations remains
+to be verified.
+
+### Verify the exact listener binding
+
+`TmshSamples::listener_tcp_connection` adds exact reads of the named LTM
+virtual server and virtual address before and after the tuple query. Supply
+both full native names in a `TcpListenerScope`. Set `ownership` to
+`TcpListenerOwnership::LocalOnly` for the system local-only group, or to
+`Floating` with the reviewed CM member set for a floating group.
+
+Both reads must confirm a TCP virtual with the requested port, an exact
+host address, the expected traffic group and spanning disabled. The SDK
+checks explicit route domains against the tuple and reads the partition
+default when the configured address omits a domain. A floating address
+also requires a unique active owner on both sides of the tuple read. The
+local-only case checks the protected physical member and the configured
+local-only binding. The fixture refuses drift in the binding and partition
+default. [F5 virtual server reference](https://docs.f5.com/cli/tmsh-reference/16.0.0/modules/ltm/ltm_virtual/) ·
+[F5 virtual address reference](https://docs.f5.com/cli/tmsh-reference/16.0.0/modules/ltm/ltm_virtual-address/) ·
+[F5 partition reference](https://clouddocs.f5.com/cli/tmsh-reference/v16/modules/auth/auth_partition.html)
+
+The caller holds the verified TLS socket open, accounts for translation
+before BIG-IP, and verifies the selector separately. Several virtuals
+can share an endpoint and differ by source or ingress VLAN. The tuple
+alone cannot identify which of those virtuals handled the socket. The
+recorded fixtures use the scoped read carrier; actual TMOS response shapes
+and the Device Operations consumer transition still need live qualification.
 
 ### Read configured expiry
 

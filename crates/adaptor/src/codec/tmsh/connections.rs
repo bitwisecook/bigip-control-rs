@@ -3,10 +3,19 @@
 
 //! Exact, member-pinned client-side TCP connection observations.
 
-use std::{collections::BTreeSet, net::SocketAddr, time::SystemTime};
+use std::{
+    collections::BTreeSet,
+    net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr},
+    time::SystemTime,
+};
 
 use bigip_call::{Call, Class, Delivery, DeviceIdentity, Problem, clock};
-use bigip_object::{Address, Endpoint};
+use bigip_conf_tree::{
+    objects::quote,
+    tmsh::show::{Section, field_fmt},
+    value::{Folder, ObjectPath},
+};
+use bigip_object::{Address, Endpoint, name::split_port};
 use bigip_transport::TmshCarrier;
 
 use super::TmshCodec;
@@ -123,6 +132,41 @@ pub struct TcpOwnerScope {
     pub members: BTreeSet<String>,
 }
 
+impl TcpOwnerScope {
+    fn validate(&self) -> Result<(), Problem> {
+        if ha::full_name(&self.group)
+            && self.group != ha::LOCAL_ONLY
+            && self.members.contains(&self.local)
+            && self.members.iter().all(|name| ha::full_name(name))
+        {
+            return Ok(());
+        }
+        Err(invalid_listener(
+            "expected a floating traffic group and full CM paths for its reviewed members",
+        ))
+    }
+}
+
+/// Ownership expected for a reviewed virtual address.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum TcpListenerOwnership {
+    /// The virtual address belongs to `/Common/traffic-group-local-only`.
+    LocalOnly,
+    /// The virtual address belongs to a floating group with known peers.
+    Floating(TcpOwnerScope),
+}
+
+/// Exact virtual server and virtual address expected for a TCP listener.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct TcpListenerScope {
+    /// Fully qualified native LTM virtual server name.
+    pub virtual_server: String,
+    /// Fully qualified native LTM virtual address name.
+    pub virtual_address: String,
+    /// Expected traffic-group configuration and ownership.
+    pub ownership: TcpListenerOwnership,
+}
+
 /// Exact TCP connection reads over a native tmsh carrier.
 #[derive(Debug)]
 pub struct TmshSamples<C> {
@@ -174,18 +218,69 @@ impl<C: TmshCarrier> TmshSamples<C> {
         scope: &TcpOwnerScope,
     ) -> Result<TcpSample, Problem> {
         query.validate()?;
-        if !ha::full_name(&scope.group)
-            || scope.group == ha::LOCAL_ONLY
-            || !scope.members.contains(&scope.local)
-            || !scope.members.iter().all(|name| ha::full_name(name))
-        {
-            return Err(Problem::new(
-                Class::Invalid,
-                "bigip.key.invalid",
-                "expected a floating traffic group and full CM paths for its reviewed members",
-            )
-            .delivered(Delivery::NotSent));
-        }
+        scope.validate()?;
+        self.require_protected_carrier()?;
+        self.verify_named_member(call, &scope.local)?;
+        self.verify_owner(call, scope)?;
+        let sample = self.read_exact(call, query)?;
+        self.verify_owner(call, scope)?;
+        self.verify_named_member(call, &scope.local)?;
+        call.check()?;
+        Ok(sample)
+    }
+
+    /// Reads an exact TCP tuple bracketed by the reviewed listener binding.
+    ///
+    /// Each bracket binds the literal endpoint to the named TCP virtual and
+    /// host virtual address on the same protected, physically pinned member.
+    /// A floating address additionally requires unique local group ownership.
+    /// The caller still verifies which virtual and certificate selector served
+    /// the connection when several virtuals can match the endpoint.
+    ///
+    /// # Errors
+    /// Refuses unqualified names, incomplete or changed bindings, non-host or
+    /// spanning addresses, unknown route domains, and unproved ownership.
+    pub fn listener_tcp_connection(
+        &self,
+        call: &Call,
+        query: TcpTuple,
+        scope: &TcpListenerScope,
+    ) -> Result<TcpSample, Problem> {
+        query.validate()?;
+        let address = virtual_address_folder(&scope.virtual_address)
+            .ok_or_else(|| invalid_listener("expected a full virtual address path"))?;
+        let server = ObjectPath::parse_qualified(&scope.virtual_server)
+            .map_err(|_| invalid_listener("expected a full virtual server path"))?;
+        let (group, floating) = match &scope.ownership {
+            TcpListenerOwnership::LocalOnly => (ha::LOCAL_ONLY, None),
+            TcpListenerOwnership::Floating(owner) => {
+                owner.validate()?;
+                (owner.group.as_str(), Some(owner))
+            }
+        };
+        self.require_protected_carrier()?;
+
+        let verify_identity = || match floating {
+            Some(owner) => self.verify_named_member(call, &owner.local),
+            None => self.verify_member(&self.codec.local_device(call)?),
+        };
+        let verify_binding = || {
+            self.verify_listener(call, query.listener, scope, group, &server, &address)?;
+            if let Some(owner) = floating {
+                self.verify_owner(call, owner)?;
+            }
+            Ok::<(), Problem>(())
+        };
+        verify_identity()?;
+        verify_binding()?;
+        let sample = self.read_exact(call, query)?;
+        verify_binding()?;
+        verify_identity()?;
+        call.check()?;
+        Ok(sample)
+    }
+
+    fn require_protected_carrier(&self) -> Result<(), Problem> {
         // Check the management carrier before even asking for physical identity.
         if !self.codec.driver.carrier().protects_replies() {
             return Err(Problem::new(
@@ -195,13 +290,115 @@ impl<C: TmshCarrier> TmshSamples<C> {
             )
             .delivered(Delivery::NotSent));
         }
-        self.verify_named_member(call, &scope.local)?;
-        self.verify_owner(call, scope)?;
-        let sample = self.read_exact(call, query)?;
-        self.verify_owner(call, scope)?;
-        self.verify_named_member(call, &scope.local)?;
-        call.check()?;
-        Ok(sample)
+        Ok(())
+    }
+
+    fn verify_listener(
+        &self,
+        call: &Call,
+        endpoint: Endpoint,
+        scope: &TcpListenerScope,
+        group: &str,
+        server_path: &ObjectPath,
+        address_folder: &Folder,
+    ) -> Result<(), Problem> {
+        let server = self.listener_section(
+            call,
+            "ltm virtual",
+            &scope.virtual_server,
+            "destination ip-protocol mask",
+        )?;
+        let (destination, port) = unique_field(&server, "destination")
+            .and_then(split_port)
+            .ok_or_else(listener_mismatch)?;
+        if !exact_path(destination, &scope.virtual_address)
+            || port.parse::<u16>().ok() != Some(endpoint.port)
+            || unique_field(&server, "ip-protocol") != Some("tcp")
+            || !host_mask(&server, endpoint.address.ip)
+        {
+            return Err(listener_mismatch());
+        }
+
+        let address = self.listener_section(
+            call,
+            "ltm virtual-address",
+            &scope.virtual_address,
+            "address mask spanning traffic-group",
+        )?;
+        let observed: Address = unique_field(&address, "address")
+            .and_then(|value| value.parse().ok())
+            .ok_or_else(listener_mismatch)?;
+        if observed.ip != endpoint.address.ip
+            || !host_mask(&address, observed.ip)
+            || unique_field(&address, "spanning") != Some("disabled")
+            || !unique_field(&address, "traffic-group").is_some_and(|path| exact_path(path, group))
+        {
+            return Err(listener_mismatch());
+        }
+
+        let domain = match observed.route_domain {
+            Some(domain) => domain,
+            None => self.partition_domain(call, address_folder.partition.short_name())?,
+        };
+        if Some(domain) != endpoint.address.route_domain {
+            return Err(listener_mismatch());
+        }
+        let destination_leaf = destination
+            .rsplit('/')
+            .next()
+            .ok_or_else(listener_mismatch)?;
+        if let Ok(destination_address) = destination_leaf.parse::<Address>() {
+            let destination_domain = match destination_address.route_domain {
+                Some(domain) => domain,
+                None if observed.route_domain.is_none()
+                    && *server_path.partition() == address_folder.partition =>
+                {
+                    domain
+                }
+                None => self.partition_domain(call, server_path.partition().short_name())?,
+            };
+            if destination_address.ip != observed.ip || destination_domain != domain {
+                return Err(listener_mismatch());
+            }
+        }
+        Ok(())
+    }
+
+    fn partition_domain(&self, call: &Call, partition: &str) -> Result<u32, Problem> {
+        let section =
+            self.listener_section(call, "auth partition", partition, "default-route-domain")?;
+        unique_field(&section, "default-route-domain")
+            .and_then(|value| value.parse().ok())
+            .ok_or_else(listener_mismatch)
+    }
+
+    fn listener_section(
+        &self,
+        call: &Call,
+        kind: &str,
+        name: &str,
+        fields: &str,
+    ) -> Result<Section, Problem> {
+        let reply = self.codec.command(
+            call,
+            &format!("cd / ; list {kind} {} {fields}", quote(name)),
+            crate::steps::TMSH_READ.class,
+        )?;
+        if reply.len() > MAX_REPLY_BYTES {
+            return Err(listener_mismatch());
+        }
+        let mut report = field_fmt(&reply);
+        if !report.complete || report.sections.len() != 1 {
+            return Err(listener_mismatch());
+        }
+        let section = report.sections.pop().ok_or_else(listener_mismatch)?;
+        if !section
+            .named(kind)
+            .is_some_and(|path| exact_path(path, name))
+        {
+            return Err(listener_mismatch());
+        }
+        Ok(section)
     }
 
     fn verify_owner(&self, call: &Call, scope: &TcpOwnerScope) -> Result<(), Problem> {
@@ -265,6 +462,55 @@ impl<C: TmshCarrier> TmshSamples<C> {
         }
         Ok(())
     }
+}
+
+fn virtual_address_folder(path: &str) -> Option<Folder> {
+    if let Ok(name) = ObjectPath::parse_qualified(path) {
+        return Some(name.folder);
+    }
+    // A virtual-address object's leaf may be a literal IPv6 address or
+    // include an explicit route domain, unlike an ordinary object name.
+    let (parent, leaf) = path.rsplit_once('/')?;
+    let folder = Folder::parse(parent).ok()?;
+    let address: Address = leaf.parse().ok()?;
+    if address.ip.is_unspecified()
+        || folder.to_string() != parent
+        || parent.split('/').any(|name| matches!(name, "." | ".."))
+    {
+        return None;
+    }
+    Some(folder)
+}
+
+fn exact_path(reported: &str, expected: &str) -> bool {
+    reported.strip_prefix('/').unwrap_or(reported) == expected.strip_prefix('/').unwrap_or(expected)
+}
+
+fn unique_field<'a>(section: &'a Section, key: &str) -> Option<&'a str> {
+    let mut fields = section.fields.iter().filter(|field| field.path == key);
+    let value = fields.next()?.value.trim();
+    (!value.is_empty() && fields.next().is_none()).then_some(value)
+}
+
+fn host_mask(section: &Section, ip: IpAddr) -> bool {
+    let full = match ip {
+        IpAddr::V4(_) => IpAddr::V4(Ipv4Addr::BROADCAST),
+        IpAddr::V6(_) => IpAddr::V6(Ipv6Addr::from(u128::MAX)),
+    };
+    unique_field(section, "mask").and_then(|value| value.parse().ok()) == Some(full)
+}
+
+fn invalid_listener(message: &str) -> Problem {
+    Problem::new(Class::Invalid, "bigip.key.invalid", message).delivered(Delivery::NotSent)
+}
+
+fn listener_mismatch() -> Problem {
+    Problem::new(
+        Class::Stale,
+        "bigip.preview.incomplete-baseline",
+        "the reviewed TCP virtual and host virtual address do not confirm the requested listener",
+    )
+    .delivered(Delivery::Answered)
 }
 
 fn invalid_tuple() -> Problem {
