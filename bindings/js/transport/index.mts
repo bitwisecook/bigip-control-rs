@@ -10,7 +10,7 @@ export type { ConnectionKind, HttpsOptions } from "./connection.mjs";
 export { Exchange, RestRequest } from "./exchange.mjs";
 export type { ExchangeAnswer, ExchangeLike, RestAnswer, RestSender } from "./exchange.mjs";
 export { TmctlDriver, TmuiDriver } from "./options.mjs";
-export type { ArchiveFormat, ConnectedDriver } from "./options.mjs";
+export type { ArchiveFormat, ConnectedDriver, NameOption } from "./options.mjs";
 export { ArchiveDriver, RestDriver, TmshDriver } from "./transport.mjs";
 export type { ArchiveOptions, RestOptions, TmshOptions } from "./transport.mjs";
 

@@ -69,7 +69,7 @@ function nativeDriver(driver: ConnectedDriver, sync: boolean): RawLeafDriver {
     (connection === null ? null : nativeConnection(connection, sync));
   return [over.kind, nativeConnection(over.connection, sync), optional(over.tmui?.connection ?? null),
     optional(over.asm), optional(over.shell), over.format, over.passphrase?.secret ?? null,
-    over.passphrase?.source ?? null, over.passphrase?.version ?? null];
+    over.passphrase?.source ?? null, over.passphrase?.version ?? null, over.name];
 }
 
 /** The names of the settings that each call over a driver takes. */

@@ -6,10 +6,12 @@
 import { fastOf } from "../adaptor/as3.mjs";
 import type { FastApplication } from "../adaptor/as3.mjs";
 import { block, blockJournal } from "../adaptor/call.mjs";
+import { cachesOf, clearCaches } from "../adaptor/cache.mjs";
+import type { CacheStatus } from "../adaptor/cache.mjs";
 import { claimsOf, heldOf } from "../adaptor/claim.mjs";
 import type { AdoptOptions, Claim, RelinquishOptions } from "../adaptor/claim.mjs";
-import { calls, keyOn, names, newTransaction, restored } from "../adaptor/device.mjs";
-import type { KeptLoadOptions, LoadOptions } from "../adaptor/device.mjs";
+import { calls, keyOn, names, namesOf, newTransaction, restored } from "../adaptor/device.mjs";
+import type { KeptLoadOptions, KeptOptions, LoadOptions } from "../adaptor/device.mjs";
 import { draftsOn } from "../adaptor/draft.mjs";
 import type { DeviceHandle } from "../adaptor/host.mjs";
 import type { Key } from "../adaptor/key.mjs";
@@ -162,6 +164,23 @@ export class Device {
     const maxAge = nonNegativeInteger(options?.maxAgeMilliseconds, "maxAgeMilliseconds");
     return block(options, calls.load(this.#handle, options, maxAge), viewOf, names.loadKept);
   }
+
+  /** Reads the key of each object of a kind, without its settings. The device answers. */
+  names<K extends KindName>(kind: K, options?: SyncOptions): readonly Key<K>[] {
+    return block(options, calls.names(this.#handle, kind, 0), namesOf<K>);
+  }
+
+  /** As `names`, and permits kept answers by the rule of {@link Device.loadKept}. */
+  namesKept<K extends KindName>(kind: K, options: KeptOptions & SyncOptions): readonly Key<K>[] {
+    const maxAge = nonNegativeInteger(options?.maxAgeMilliseconds, "maxAgeMilliseconds");
+    return block(options, calls.names(this.#handle, kind, maxAge), namesOf<K>, names.namesKept);
+  }
+
+  /** The status of each cache in the driver of the device, an inner cache before the outer one. No I/O. */
+  caches(): readonly CacheStatus[] { return cachesOf(this.#handle); }
+
+  /** Empties each cache of the device, for example after a change in the Configuration utility. No I/O. */
+  clearCaches(): void { clearCaches(this.#handle); }
 
   /** Reads statistics against a loaded view of this device, preserving integer values as bigint. */
   statistics(view: View, kind: KindName, options?: SyncOptions): Statistics {

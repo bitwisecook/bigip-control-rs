@@ -10,7 +10,8 @@ export type { TemporaryFile, TenantChange, TenantReview } from "./as3.mjs";
 export { Claim } from "./claim.mjs";
 export type { AdoptOptions, RelinquishOptions } from "./claim.mjs";
 export { Device } from "./device.mjs";
-export type { KeptLoadOptions, LoadOptions, LoadScope } from "./device.mjs";
+export type { CacheStatus } from "./cache.mjs";
+export type { KeptLoadOptions, KeptOptions, LoadOptions, LoadScope } from "./device.mjs";
 export type { AdaptorDriver, Credential, CredentialsFunction, Drivers, DriverSettings } from "./drivers.mjs";
 export {
   BigipError, CancelledError, ConflictError, DeadlineError, DeniedError, ExhaustedError, InDoubtError,

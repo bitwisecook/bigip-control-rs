@@ -192,7 +192,8 @@ static bool cached_driver(napi_env env, napi_value spec, napi_value child_value,
     return ok;
 }
 
-/* A leaf from [kind, connection, tmui, asm, shell, format, secret, source, version], or an adaptor composition. */
+/* A leaf from [kind, connection, tmui, asm, shell, format, secret, source, version, name], or an adaptor
+ * composition. */
 static bool driver_arg(napi_env env, napi_value spec, bool sync, bool compose, arena *texts, bigip_driver **driver,
                        bigip_error **error) {
     napi_value kind_value, connection_value;
@@ -219,14 +220,17 @@ static bool driver_arg(napi_env env, napi_value spec, bool sync, bool compose, a
                                    : make(connection, driver, error) == BIGIP_SUCCEEDED;
     bigip_connection_free(connection);
     if (!done) return false;
-    for (uint32_t index = 2; index <= 4; ++index) {
-        if (!driver_option(env, spec, index, sync, texts, *driver, error)) {
-            bigip_driver_free(*driver);
-            *driver = NULL;
-            return false;
-        }
+    napi_value name_value;
+    bool ok = element(env, spec, 9, &name_value);
+    char *name = ok ? optional_text(env, name_value, texts, &ok) : NULL;
+    if (ok && name != NULL) ok = bigip_driver_set_name(*driver, name, error) == BIGIP_SUCCEEDED;
+    for (uint32_t index = 2; ok && index <= 4; ++index) {
+        ok = driver_option(env, spec, index, sync, texts, *driver, error);
     }
-    return true;
+    if (ok) return true;
+    bigip_driver_free(*driver);
+    *driver = NULL;
+    return false;
 }
 
 /* Registers an authority and its driver. */
