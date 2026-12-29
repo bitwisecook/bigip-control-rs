@@ -24,7 +24,7 @@ mod sampling;
 #[cfg(not(target_family = "wasm"))]
 pub(crate) use sampling::{connections, timing};
 #[cfg(not(target_family = "wasm"))]
-pub use sampling::{sample_connections, sample_rule_timing};
+pub use sampling::{sample_connections, sample_rrd_history, sample_rule_timing};
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

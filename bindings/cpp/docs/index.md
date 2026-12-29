@@ -343,6 +343,29 @@ server leg. A route domain or port that the device did not report is empty.
 
 [C++ sampling reference](../../../c-family-api/cpp_sample_connections_example.html)
 
+## Read RRD history
+
+Use a connected REST driver with access to the device utility. The request names
+one fixed dataset and a window of Unix seconds. The returned values own their
+storage and use `std::optional<double>` for samples the archive could not
+supply.
+
+```cpp
+const auto history = rest.rrd_history({
+    bigip::RrdDataset::connections, start_unix, end_unix, 60
+});
+for (const auto &row : history.rows) {
+    if (row.values[0]) {
+        std::cout << row.unix_seconds << ": " << *row.values[0] << '\n';
+    }
+}
+```
+
+The sample identifies the verified member and software build. Its two columns
+match the value order, and `observed_step_seconds` records the spacing the RRD
+returned when it can be established. Pass a `Call` through `RequestOptions`
+to bound or cancel the wait.
+
 ## Plan a declared application
 
 The Declarative API of BIG-IP 21.1 holds all the objects of one application in one

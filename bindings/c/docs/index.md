@@ -565,6 +565,36 @@ server leg. A route domain or port that the device did not report has a flag.
 
 [C sampling reference](../../../c-family-api/c_sample_connections_example.html)
 
+## Read RRD history
+
+Use a connected REST driver with access to the device utility. The request names
+one fixed dataset, a window of Unix seconds, and a requested resolution. Rows
+cover the interval after the start through the end, inclusive of the end.
+
+```c
+const bigip_rrd_query query = {BIGIP_RRD_CONNECTIONS, start_unix, end_unix, 60};
+bigip_rrd_sample *sample = NULL;
+bigip_error *error = NULL;
+if (bigip_driver_rrd_history(rest, NULL, &query, NULL, &sample, &error) == BIGIP_SUCCEEDED) {
+    bigip_rrd_info info;
+    if (bigip_rrd_sample_info(sample, &info)) {
+        for (size_t i = 0; i < info.count; ++i) {
+            bigip_rrd_row row;
+            if (bigip_rrd_sample_row(sample, i, &row) && row.values[0].present) {
+                printf("%" PRIu64 ": %g\n", row.unix_seconds, row.values[0].value);
+            }
+        }
+    }
+}
+bigip_rrd_sample_free(sample);
+bigip_error_free(error);
+```
+
+Include `<inttypes.h>` for `PRIu64`. The two column names and the verified
+member identity borrow the sample. Numeric rows are copied. The sample
+records the observed cadence separately from the requested resolution.
+Supply a `bigip_call` to bound or cancel the wait.
+
 ## Plan a declared application
 
 The Declarative API of BIG-IP 21.1 holds all the objects of one application in one

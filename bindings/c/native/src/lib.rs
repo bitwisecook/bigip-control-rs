@@ -14,6 +14,7 @@ mod fixture;
 mod object;
 mod policy;
 mod profile;
+mod rrd;
 mod resolver;
 mod rest;
 mod secrets;

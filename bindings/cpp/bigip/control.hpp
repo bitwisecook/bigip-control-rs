@@ -2585,6 +2585,8 @@ class RestInventory;
 class TmshQuery;
 class TmshWriter;
 struct ConnectionSample;
+struct RrdQuery;
+struct RrdSample;
 struct DeclaredApplicationRead;
 struct DeclaredApplications;
 struct DeclaredCheck;
@@ -2738,6 +2740,8 @@ public:
      * the read, it throws integrity_error. See @ref cpp_sample_connections_example.
      */
     ConnectionSample sample_connections(std::uint16_t listener_port, const RequestOptions &options = {}) const;
+    /** Reads one bounded RRD window from this REST connection's verified member. */
+    RrdSample rrd_history(const RrdQuery &query, const RequestOptions &options = {}) const;
     /**
      * Reads the path of each application of the Declarative API through iControl REST. See
      * @ref cpp_declared_example.
