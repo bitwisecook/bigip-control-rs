@@ -4,9 +4,14 @@
 //! The async surface of the durable estate coordinator.
 
 use std::collections::BTreeMap;
+#[cfg(not(target_family = "wasm"))]
+use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
 use std::sync::{Arc, Mutex};
 
 use bigip_adaptor::{Preview, Read, View};
+#[cfg(not(target_family = "wasm"))]
+use bigip_application::association::Resolver;
+use bigip_application::association::{self, AsyncResolver, Lookup, Report};
 use bigip_call::{Call, Class, Error, Problem};
 
 use crate::blocking::{
@@ -59,6 +64,47 @@ impl Estate {
     #[must_use]
     pub fn adaptor(&self) -> &Adaptor {
         &self.adaptor
+    }
+
+    /// Looks up workload associations using a blocking resolver on the SDK worker pool.
+    ///
+    /// # Errors
+    /// As in the blocking estate lookup.
+    #[cfg(not(target_family = "wasm"))]
+    pub async fn workload_associations(
+        &self,
+        call: &Call,
+        lookup: Lookup,
+        resolver: Arc<dyn Resolver>,
+    ) -> Result<Report, Error> {
+        let (estate, call) = (self.inner.clone(), call.clone());
+        let result = pool::run(move || {
+            catch_unwind(AssertUnwindSafe(|| {
+                estate.workload_associations(&call, lookup, resolver.as_ref())
+            }))
+        })
+        .await;
+        match result {
+            Ok(answer) => answer,
+            Err(panic) => resume_unwind(panic),
+        }
+    }
+
+    /// Looks up workload associations through a resolver with its own async I/O.
+    ///
+    /// # Errors
+    /// As in the blocking estate lookup.
+    pub async fn workload_associations_async(
+        &self,
+        call: &Call,
+        lookup: Lookup,
+        resolver: &dyn AsyncResolver,
+    ) -> Result<Report, Error> {
+        call.check()?;
+        self.inner.check_association_target(&lookup)?;
+        let report = association::lookup_async(call, resolver, lookup).await?;
+        self.inner.check_association_report(call, &report)?;
+        Ok(report)
     }
 
     /// Loads the same read from every device of the estate.

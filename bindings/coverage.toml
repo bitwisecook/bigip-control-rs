@@ -6029,3 +6029,30 @@ symbol = "importRrdArchive / readHostedRrdArchive"
 source = "bindings/js/browser-rrd-archive.mts"
 fixture = "bindings/wasm/test/adaptor/rrd-archive.mjs"
 manual = "bindings/wasm/README.md#import-original-rrd-files"
+
+[[parity_contract]]
+id = "workload.read-only-association"
+layer = "Application"
+rust = "rust:blocking::Estate::workload_associations"
+scope = "Resolve workloads and authority-qualified objects in both directions with per-source revision, coverage and ambiguous candidates. Association evidence grants no write authority."
+owner = "SDK observation integration"
+
+[parity_contract.open]
+c = "Bind the resolver and attributed lookup receipt in the native C ABI."
+cpp = "Expose typed workload and object selectors with a native resolver."
+go = "Expose context-aware lookup and attributed matches."
+python = "Expose blocking and async lookup with typed results."
+swift = "Expose the qualified keys and resolver as native Swift types."
+javascript = "Expose the native callback and typed lookup receipt."
+typescript = "Expose typed selectors and scoped association evidence."
+java = "Expose qualified keys and asynchronous resolver through JNI."
+kotlin = "Expose a suspending lookup with attributed matches."
+ruby = "Expose the native resolver and attributed lookup."
+tcl = "Expose a resolver command prefix and typed association dictionaries."
+wasm = "Expose offline snapshot lookup and explicit host-supplied evidence."
+
+[parity_contract.bindings.rust]
+symbol = "Estate::workload_associations and Estate::workload_associations_async"
+source = "crates/control/src/adaptor/estate.rs"
+fixture = "crates/control/tests/workload_association.rs"
+manual = "docs/design/checkout-workload.html#find-workload-associations"
