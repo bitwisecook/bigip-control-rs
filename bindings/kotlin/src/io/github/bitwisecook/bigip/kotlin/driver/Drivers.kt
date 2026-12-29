@@ -101,6 +101,10 @@ class RestDriver(override val connection: Connection, val tmui: TmuiDriver? = nu
     /** Reads selected running fields for discovery. Cancellation ends the native wait. */
     suspend fun inventory(request: InventoryRequest, providers: Providers = Providers.inMemory()): RestInventory =
         coroutineScope { java.inventory(request.java(), providers.java(this)).await() }
+
+    /** Reads one verified RRD window over a trusted connection with REST shell access. */
+    suspend fun rrdHistory(query: RrdQuery, providers: Providers = Providers.inMemory()): RrdSample =
+        coroutineScope { RrdSample(java.rrdHistory(query.java(), providers.java(this)).await(), query) }
 }
 
 /**

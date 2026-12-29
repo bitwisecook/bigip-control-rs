@@ -130,6 +130,30 @@ public final class RestDriver extends Driver {
     }
 
     /**
+     * Reads a bounded device-wide RRD window over a trusted connection with REST shell access.
+     *
+     * @param query requested history window
+     * @return the owned history
+     */
+    public CompletableFuture<RrdSample> rrdHistory(RrdQuery query) {
+        return rrdHistory(query, Providers.inMemory());
+    }
+
+    /**
+     * Reads a bounded device-wide RRD window. Cancelling the future cancels the native wait.
+     *
+     * @param query requested history window
+     * @param providers credentials of the account with REST shell access
+     * @return the owned history and its verified source
+     */
+    public CompletableFuture<RrdSample> rrdHistory(RrdQuery query, Providers providers) {
+        Objects.requireNonNull(query, "query");
+        return requestAsync(providers, (driver, provided, call) -> RrdSample.decode(
+            Native.rrdHistory(driver, provided, query.dataset().code(), query.start().getEpochSecond(),
+                query.end().getEpochSecond(), query.resolutionSeconds(), call), query));
+    }
+
+    /**
      * Returns the encoded path and query of a v21 route. It does not connect to a device.
      *
      * {@snippet file="driver/BigipRestTarget.java"}

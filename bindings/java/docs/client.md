@@ -58,3 +58,16 @@ Java copies the observations out of the native result. The inventory includes
 the physical member, software version, build and capture time. The future
 can be cancelled while the operation is waiting. Use the rows for discovery
 and obtain fresh adaptor evidence for checked changes.
+
+## Read RRD history
+
+Use RestDriver.rrdHistory with an RrdQuery for CPU, TMM memory, throughput,
+or connections. Give it whole-second Instant values for the exclusive
+start and inclusive end, and a requested archive resolution in seconds.
+The trusted REST connection must have access to the device's shell utility.
+
+The future returns an immutable RrdSample with the verified physical
+member, software build, read start time, and observed cadence where known.
+Each row has two OptionalDouble readings in the reported column order.
+An empty reading is unknown. An observed zero is present.
+Cancelling the future cancels the native wait.

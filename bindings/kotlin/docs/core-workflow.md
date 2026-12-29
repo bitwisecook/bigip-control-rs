@@ -116,3 +116,15 @@ The copied rows have typed fields and object generations. The result records
 the physical member, software version, build and capture time. Coroutine
 cancellation ends the native wait. Use the rows for discovery and obtain
 fresh adaptor evidence for checked changes.
+
+## Read RRD history
+
+Use the suspending RestDriver.rrdHistory with an RrdQuery for CPU, TMM
+memory, throughput, or connections. Set whole-second Instant values
+for the exclusive start and inclusive end, and a resolution in seconds.
+The trusted REST connection must have access to the device's shell utility.
+
+The RrdSample contains the verified member and build, the read start time,
+the observed cadence where known, and decoded rows. A null reading marks
+an unknown value, while 0.0 is a measured value. Cancelling the coroutine
+cancels the native wait.
