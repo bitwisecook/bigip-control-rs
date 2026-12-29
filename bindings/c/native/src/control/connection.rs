@@ -574,7 +574,7 @@ pub extern "C" fn bigip_driver_cached(
     })
 }
 
-fn change(
+pub(super) fn change(
     driver: Option<&mut DriverHandle>,
     error: ErrorOut<'_>,
     f: impl FnOnce(blocking::Driver) -> Outcome<blocking::Driver>,

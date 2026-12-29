@@ -371,11 +371,32 @@ impl Device {
     /// # Errors
     /// As [`blocking::Device::names`].
     pub async fn names(&self, call: &Call, kind: &str) -> Result<Vec<ObjectRef>, Error> {
+        self.names_kept(call, kind, Duration::MAX).await
+    }
+
+    /// As [`Self::names`], and the device answers.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::names_fresh`].
+    pub async fn names_fresh(&self, call: &Call, kind: &str) -> Result<Vec<ObjectRef>, Error> {
+        self.names_kept(call, kind, Duration::ZERO).await
+    }
+
+    /// As [`Self::names`], with answers that are less than `max_age` old.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::names_kept`].
+    pub async fn names_kept(
+        &self,
+        call: &Call,
+        kind: &str,
+        max_age: Duration,
+    ) -> Result<Vec<ObjectRef>, Error> {
         if self.0.place() == Place::Caller {
-            return self.0.names(call, kind);
+            return self.0.names_kept(call, kind, max_age);
         }
         let (device, call, kind) = (self.0.clone(), call.clone(), kind.to_owned());
-        pool::run(move || device.names(&call, &kind)).await
+        pool::run(move || device.names_kept(&call, &kind, max_age)).await
     }
 
     /// What each cache in the driver holds.

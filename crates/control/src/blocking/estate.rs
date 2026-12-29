@@ -14,6 +14,7 @@ use std::{
     fmt::Write as _,
     panic::{AssertUnwindSafe, catch_unwind},
     sync::{Arc, Mutex, PoisonError},
+    time::Duration,
 };
 
 use bigip_adaptor::baseline::ha::{Convergence, GroupAudit, GroupKind, GroupSync};
@@ -964,16 +965,38 @@ impl PreparedEstate {
 impl Estate {
     /// Loads the same read from every device of the estate, some at the same
     /// time. Each device has its own result, so one that does not answer hides
-    /// no other.
+    /// no other. As with [`super::Device::load`], a view can have an answer that
+    /// a cache kept.
     #[must_use]
     pub fn load(
         &self,
         call: &Call,
         read: impl Into<Read>,
     ) -> BTreeMap<String, Result<View, Error>> {
+        self.load_kept(call, read, Duration::MAX)
+    }
+
+    /// As [`Self::load`], and each device answers. The caches keep the answers.
+    #[must_use]
+    pub fn load_fresh(
+        &self,
+        call: &Call,
+        read: impl Into<Read>,
+    ) -> BTreeMap<String, Result<View, Error>> {
+        self.load_kept(call, read, Duration::ZERO)
+    }
+
+    /// As [`Self::load`], with answers that are less than `max_age` old.
+    #[must_use]
+    pub fn load_kept(
+        &self,
+        call: &Call,
+        read: impl Into<Read>,
+        max_age: Duration,
+    ) -> BTreeMap<String, Result<View, Error>> {
         let read = read.into();
         let devices = self.adaptor.devices();
-        let load = |device: &Device| device.load(call, read.clone());
+        let load = |device: &Device| device.load_kept(call, read.clone(), max_age);
         let views = if devices.iter().any(|device| device.place() == Place::Caller) {
             devices.iter().map(load).collect()
         } else {

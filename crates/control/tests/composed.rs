@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use bigip_control::blocking::{
-    Adaptor, CacheOptions, Device, Driver, ListDriver, ListRule, Providers,
+    Adaptor, CacheOptions, Device, Driver, Estate, ListDriver, ListRule, Providers,
 };
 use bigip_control::driver::archive::{ArchiveDriver, Format};
 use bigip_control::driver::rest::RestDriver;
@@ -493,6 +493,42 @@ fn an_adoption_records_the_live_object_and_not_the_kept_one() -> Result<(), Erro
     let live = other.adopt(&Call::new(), &[pool(POOL)], &adoption, None)?;
     assert_eq!(claims[0].digest, live[0].digest);
     assert_eq!(claims[0].revision, live[0].revision);
+    Ok(())
+}
+
+#[test]
+fn an_estate_uses_kept_answers_only_as_young_as_the_caller_permits() -> Result<(), Error> {
+    let call = Call::new();
+    let fixture = checkout();
+    let device = open(
+        rest(fixture.clone()).cached(minutes()),
+        Providers::in_memory(),
+    )?;
+    let estate = Estate::new(device.0.clone(), vec![]);
+    let first = estate
+        .load(&call, vec![pool(POOL)])
+        .remove("east")
+        .unwrap()?;
+    let other = open(rest(fixture.clone()), Providers::in_memory())?;
+    set_ratio(&other, 9).commit(&call)?;
+
+    let kept = |view: &View| facts(view) == facts(&first);
+    let minute = Duration::from_mins(1);
+    assert!(kept(&estate.load(&call, vec![pool(POOL)])["east"].clone()?));
+    assert!(kept(
+        &estate.load_kept(&call, vec![pool(POOL)], minute)["east"].clone()?
+    ));
+    assert!(!kept(
+        &estate.load_fresh(&call, vec![pool(POOL)])["east"].clone()?
+    ));
+
+    let asked = || fixture.state().log.len();
+    assert_eq!(device.names(&call, "ltm/pool")?, [pool(POOL)]);
+    let before = asked();
+    assert_eq!(device.names_kept(&call, "ltm/pool", minute)?, [pool(POOL)]);
+    assert_eq!(asked(), before);
+    assert_eq!(device.names_fresh(&call, "ltm/pool")?, [pool(POOL)]);
+    assert!(asked() > before);
     Ok(())
 }
 

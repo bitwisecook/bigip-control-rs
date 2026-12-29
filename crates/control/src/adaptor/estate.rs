@@ -5,6 +5,7 @@
 
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use bigip_adaptor::{Preview, Read, View};
 use bigip_call::{Call, Class, Error, Problem};
@@ -61,7 +62,8 @@ impl Estate {
         &self.adaptor
     }
 
-    /// Loads the same read from every device of the estate.
+    /// Loads the same read from every device of the estate. A view can have an
+    /// answer that a cache kept.
     ///
     /// # Errors
     /// The work could not start. The problem of a device is in its own result.
@@ -70,12 +72,37 @@ impl Estate {
         call: &Call,
         read: impl Into<Read>,
     ) -> Result<BTreeMap<String, Result<View, Error>>, Error> {
+        self.load_kept(call, read, Duration::MAX).await
+    }
+
+    /// As [`Self::load`], and each device answers.
+    ///
+    /// # Errors
+    /// As [`Self::load`].
+    pub async fn load_fresh(
+        &self,
+        call: &Call,
+        read: impl Into<Read>,
+    ) -> Result<BTreeMap<String, Result<View, Error>>, Error> {
+        self.load_kept(call, read, Duration::ZERO).await
+    }
+
+    /// As [`Self::load`], with answers that are less than `max_age` old.
+    ///
+    /// # Errors
+    /// As [`Self::load`].
+    pub async fn load_kept(
+        &self,
+        call: &Call,
+        read: impl Into<Read>,
+        max_age: Duration,
+    ) -> Result<BTreeMap<String, Result<View, Error>>, Error> {
         let read = read.into();
         if self.adaptor.0.has_caller_sources() {
-            return Ok(self.inner.load(call, read));
+            return Ok(self.inner.load_kept(call, read, max_age));
         }
         let (estate, call) = (self.inner.clone(), call.clone());
-        pool::run(move || Ok(estate.load(&call, read))).await
+        pool::run(move || Ok(estate.load_kept(&call, read, max_age))).await
     }
 
     /// Audits one expected `ConfigSync` commit against every named peer.
