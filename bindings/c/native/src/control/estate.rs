@@ -7,6 +7,7 @@ use std::collections::BTreeSet;
 use std::ffi::{CString, c_char};
 use std::ptr;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
+use std::time::Duration;
 
 use bigip_control::application::native::{Document, Placement, compile_estate};
 use bigip_control::blocking::{self, EstateStatus, ReleasePolicy, Stage};
@@ -105,7 +106,7 @@ struct DeviceResult {
     error: Option<ErrorHandle>,
 }
 
-/// Loads the same objects from every device.
+/// Loads fresh views of the same objects from every device.
 ///
 /// # Safety
 /// The options and each text, key and array that they point at are readable.
@@ -116,16 +117,34 @@ pub unsafe extern "C" fn bigip_estate_load(
     out: Out<'_, Option<Box<EstateViews>>>,
     error: ErrorOut<'_>,
 ) -> u32 {
+    // SAFETY: the caller promises readable options and pointed-to data.
+    unsafe { bigip_estate_load_kept(estate, options, 0, out, error) }
+}
+
+/// Loads the same objects from every device and permits cached answers younger
+/// than the given limit.
+///
+/// # Safety
+/// The options and each text, key and array that they point at are readable.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_estate_load_kept(
+    estate: Option<&EstateHandle>,
+    options: Option<&LoadOptions>,
+    max_age_ms: u64,
+    out: Out<'_, Option<Box<EstateViews>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
     status(out, error, || {
         let estate = estate.ok_or_else(|| invalid("missing estate"))?;
         let options = options.ok_or_else(|| invalid("missing options"))?;
         // SAFETY: the caller promises readable options.
         let read = unsafe { options.read() }?;
         let estate = estate.estate.clone();
+        let max_age = Duration::from_millis(max_age_ms);
         let found = wait(
             options.call,
             || None,
-            move |call| Ok::<_, bigip_control::Error>(estate.load(call, read)),
+            move |call| Ok::<_, bigip_control::Error>(estate.load_kept(call, read, max_age)),
         )?;
         let results = found.into_iter().map(|(authority, result)| {
             let (view, error) = match result {

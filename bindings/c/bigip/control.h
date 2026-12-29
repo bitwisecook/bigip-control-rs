@@ -314,6 +314,13 @@ typedef struct {
  * Register the result with bigip_drivers_add() for bigip_adaptor_open(). */
 bigip_result bigip_driver_cached(const bigip_driver *driver, const bigip_cache_options *options,
                                  bigip_driver **cached, bigip_error **error);
+/**
+ * Gives a REST, tmsh, tmctl or archive driver another name before you wrap it. Views give the name as
+ * the source, and errors and the journal have it. The default is `rest`, `tmsh`, `tmctl` or
+ * `archive`. Two drivers of a device need two names. A recovery needs the driver with the name that
+ * the run had.
+ */
+bigip_result bigip_driver_set_name(bigip_driver *driver, const char *name, bigip_error **error);
 
 /**
  * Gives a REST or tmsh driver the tmui driver of the same device, for the items that only the
@@ -603,6 +610,40 @@ bigip_result bigip_device_load(const bigip_device *device, const bigip_load_opti
  * A kept answer describes an earlier observation. Transaction baselines and readback stay fresh. */
 bigip_result bigip_device_load_kept(const bigip_device *device, const bigip_load_options *options,
                                     uint64_t max_age_ms, bigip_view **view, bigip_error **error);
+/** The keys of the objects of a kind. */
+typedef struct bigip_keys bigip_keys;
+/** Reads the key of each object of a kind, such as `ltm/pool`, without its settings. The device
+ *  answers. Free the keys with bigip_keys_free(). */
+bigip_result bigip_device_names(const bigip_device *device, const char *kind, const bigip_call *call,
+                                bigip_keys **keys, bigip_error **error);
+/** As bigip_device_names(), and permits a cached answer by the rule of bigip_device_load_kept(). */
+bigip_result bigip_device_names_kept(const bigip_device *device, const char *kind, uint64_t max_age_ms,
+                                     const bigip_call *call, bigip_keys **keys, bigip_error **error);
+size_t bigip_keys_count(const bigip_keys *keys);
+/** A key, lent until you free the keys, or NULL. */
+const bigip_key *bigip_keys_at(const bigip_keys *keys, size_t index);
+void bigip_keys_free(bigip_keys *keys);
+
+/** What a cache holds now. */
+typedef struct {
+    size_t entries; /**< Answers that it keeps. */
+    size_t bytes; /**< Their approximate size. */
+    uint64_t hits; /**< Answers that it gave. */
+    uint64_t misses; /**< Questions that it asked the device. */
+    size_t writes; /**< Writes that run or are in doubt. While there is one, the device answers. */
+} bigip_cache_status;
+/** The status of each cache in the driver of a device. */
+typedef struct bigip_caches bigip_caches;
+/** Gives the status of each cache, with an inner cache before the outer one. It does not ask the
+ *  device. Free it with bigip_caches_free(). */
+bigip_result bigip_device_caches(const bigip_device *device, bigip_caches **caches, bigip_error **error);
+size_t bigip_caches_count(const bigip_caches *caches);
+/** The status of a cache, lent until you free the statuses, or NULL. */
+const bigip_cache_status *bigip_caches_at(const bigip_caches *caches, size_t index);
+void bigip_caches_free(bigip_caches *caches);
+/** Empties each cache of the device, for example after a change in the Configuration utility. */
+bigip_result bigip_device_clear_caches(const bigip_device *device, bigip_error **error);
+
 /** The software of a device. */
 typedef struct {
     const char *version; /**< Version, such as `21.1.0`. */
@@ -791,6 +832,9 @@ bigip_result bigip_view_document_object(const bigip_view *view, const char *poin
 /** Releases the view. Observations and other values borrowed from it become invalid. */
 void bigip_view_free(bigip_view *view);
 const char *bigip_view_authority(const bigip_view *view);
+/** The time of the oldest answer in the view, in milliseconds after the start of 1970 in UTC. It is
+ *  older than the load if a cache gave the answer. Returns false if the source does not tell it. */
+bool bigip_view_read_at(const bigip_view *view, int64_t *unix_ms);
 size_t bigip_view_count(const bigip_view *view);
 /**
  * The view as JSON: each object with its values, its links and its parts, and what the view covers.
@@ -1429,10 +1473,13 @@ void bigip_estate_free(bigip_estate *estate);
 
 /** The result of a load for each device of an estate. */
 typedef struct bigip_estate_views bigip_estate_views;
-/** Loads the same objects from every device, some at the same time. A device that fails has its error
- *  in place of its view. */
+/** Loads the same objects from every device, some at the same time. Each device answers. A device that
+ *  fails has its error in place of its view. */
 bigip_result bigip_estate_load(const bigip_estate *estate, const bigip_load_options *options,
                                bigip_estate_views **views, bigip_error **error);
+/** As bigip_estate_load(), and permits cached answers by the rule of bigip_device_load_kept(). */
+bigip_result bigip_estate_load_kept(const bigip_estate *estate, const bigip_load_options *options,
+                                    uint64_t max_age_ms, bigip_estate_views **views, bigip_error **error);
 size_t bigip_estate_views_count(const bigip_estate_views *views);
 /** Authority by index, in the order of the names, or NULL. */
 const char *bigip_estate_views_authority_at(const bigip_estate_views *views, size_t index);

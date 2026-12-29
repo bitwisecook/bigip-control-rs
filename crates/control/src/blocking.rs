@@ -1235,9 +1235,30 @@ impl Device {
     /// # Errors
     /// The problem of the source, or `invalid` for an unknown kind.
     pub fn names(&self, call: &Call, kind: &str) -> Result<Vec<ObjectRef>, Error> {
+        self.names_kept(call, kind, Duration::MAX)
+    }
+
+    /// As [`Self::names`], and the device answers. The caches keep the answer.
+    ///
+    /// # Errors
+    /// As [`Self::names`].
+    pub fn names_fresh(&self, call: &Call, kind: &str) -> Result<Vec<ObjectRef>, Error> {
+        self.names_kept(call, kind, Duration::ZERO)
+    }
+
+    /// As [`Self::names`], with answers that are less than `max_age` old.
+    ///
+    /// # Errors
+    /// As [`Self::names`].
+    pub fn names_kept(
+        &self,
+        call: &Call,
+        kind: &str,
+        max_age: Duration,
+    ) -> Result<Vec<ObjectRef>, Error> {
         self.adaptor.caches(&self.authority)?;
         let appliance = self.adaptor.appliance(&self.authority)?;
-        Ok(appliance.names_kept(call, &bigip_object::Kind::new(kind), Duration::MAX)?)
+        Ok(appliance.names_kept(call, &bigip_object::Kind::new(kind), max_age)?)
     }
 
     /// What each cache in the driver holds, in the order of the driver, with an
