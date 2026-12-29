@@ -183,7 +183,7 @@ func newView(loaded *C.bigip_view) *View {
 	view.native = &libraryView{newHandle(unsafe.Pointer(loaded), free)}
 	runtime.SetFinalizer(view, (*View).Close)
 	for index := range C.bigip_view_count(loaded) {
-		view.observations = append(view.observations, observation(C.bigip_view_at(loaded, index)))
+		view.observations = append(view.observations, observation(C.bigip_view_at(loaded, index), true))
 	}
 	// The library gives one entry for each other driver of a field, in order.
 	for index := range C.bigip_view_difference_count(loaded) {

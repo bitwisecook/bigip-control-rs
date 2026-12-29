@@ -62,7 +62,9 @@ answer within a caller-supplied age limit. Both calls run synchronously in the
 browser module. The [driver tree](../../docs/design/api/adaptor.md#driver-composition-diagram)
 shows where the cache and selection rule are used.
 
-`driverCapabilities` shows which drivers the package has.
+`driverCapabilities` shows which drivers the package has. Live projected REST inventory uses the
+native REST driver. The browser package can load saved observations without
+a live connection.
 
 The archive driver reads the bytes of a saved configuration. These functions
 are possible only from a native host:

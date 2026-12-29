@@ -15,8 +15,6 @@ static jobject field_tree(const jni_context *c, const bigip_field *field) {
     return keep(c, tree);
 }
 
-static jobject observation_tree(const jni_context *c, const bigip_observation *observation);
-
 static jobject part_tree(const jni_context *c, const bigip_observation *observation, size_t index) {
     if (!frame(c)) return NULL;
     jobjectArray tree = objects(c, 2);
@@ -51,7 +49,7 @@ static jobject sources_tree(const jni_context *c, const bigip_observation *obser
 
 /* Object[]{key, source, Long presence, Long revision or null, Object[] fields, Object[] parts,
  * Object[] sources}. */
-static jobject observation_tree(const jni_context *c, const bigip_observation *observation) {
+jobject observation_tree(const jni_context *c, const bigip_observation *observation) {
     if (observation == NULL || !frame(c)) return NULL;
     jobjectArray tree = objects(c, 7);
     put(c, tree, 0, key_tree(c, bigip_observation_key(observation)));
@@ -308,6 +306,28 @@ JNIEXPORT jlong NATIVE(deviceDeclaredWorkload)(JNIEnv *env, jclass type, jlong d
     }
     free(id);
     free(name);
+    free(text);
+    return HANDLE(tx);
+}
+
+JNIEXPORT jlong NATIVE(deviceAs3Workload)(JNIEnv *env, jclass type, jlong device,
+    jbyteArray document, jbyteArray tenant, jbyteArray owner, jbyteArray request_id
+) {
+    (void)type;
+    char *text = jni_copy_text(env, document);
+    char *partition = text == NULL ? NULL : jni_copy_text(env, tenant);
+    char *name = partition == NULL ? NULL : jni_copy_text(env, owner);
+    char *id = name == NULL || request_id == NULL ? NULL : jni_copy_text(env, request_id);
+    bigip_transaction *tx = NULL;
+    bigip_error *error = NULL;
+    if (name != NULL && (request_id == NULL || id != NULL) &&
+        bigip_device_as3_workload(POINTER(bigip_device, device), text, partition, name, id,
+                                  &tx, &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+    }
+    free(id);
+    free(name);
+    free(partition);
     free(text);
     return HANDLE(tx);
 }
