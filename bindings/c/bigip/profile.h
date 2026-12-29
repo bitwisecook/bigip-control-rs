@@ -257,8 +257,8 @@ bool bigip_rrd_transfer_finish(bigip_rrd_transfer *transfer, const bigip_rrd_rec
  * synchronously on the calling thread. They must use the same authenticated
  * appliance connection, enforce the source and byte limit, and use a
  * verified stable snapshot. Use the activity checks during a long callback.
- * Do not retain any callback arguments. Free the result with
- * bigip_rrd_archive_free().
+ * Use callback arguments only on that thread and only until the callback
+ * returns. Free the result with bigip_rrd_archive_free().
  */
 bigip_result bigip_device_rrd_archive(const bigip_device *device, const bigip_rrd_origin *expected,
     bigip_rrd_dataset dataset, size_t max_bytes, const bigip_rrd_provider *provider,
