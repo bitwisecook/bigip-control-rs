@@ -73,3 +73,5 @@ export type {
   DocumentValue, IappChange, Management, ObjectStatus, Placement,
   WorkloadDocument, WorkloadDrafts,
 } from "../workload/index.mjs";
+
+export type { InventoryRequest, RestInventory } from "../driver/inventory.mjs";

@@ -17,6 +17,7 @@ namespace eval ::bigip {
         connected_estate {manifest manifest drivers json}
         rest_binding {route text parameters {list text} query {map text}}
         inspection {method text route text parameters {list text} query {map text}}
+        rest_inventory {authority text kind text partition text fields {list text} page_size uint max_rows uint}
         ingress {listener object_id blue object_id green object_id}
         rollout {strategy text stages {list {map uint}}}
         release {topology manifest blue_revision text green_revision text ingress {map ingress} rollout rollout}

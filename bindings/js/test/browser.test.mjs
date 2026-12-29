@@ -3,10 +3,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-test("the browser package gives each request to the WebAssembly module, and has no driver", async () => {
+test("the browser package gives each request to the WebAssembly module, and exposes only its scoped REST driver", async () => {
   const exported = await import("../dist/browser.mjs");
   const { BigipError, MonitorPolicy, driverCapabilities, useModule } = exported;
-  assert.deepEqual(Object.keys(exported).filter(name => /Resolver|Agent|SecretValue|resolve|Driver|Adaptor|Connection/.test(name)), []);
+  assert.equal(typeof exported.BrowserRestDriver, "function");
+  assert.deepEqual(Object.keys(exported).filter(name =>
+    name !== "BrowserRestDriver" && /Resolver|Agent|SecretValue|resolve|Driver|Adaptor|Connection/.test(name)), []);
   assert.throws(() => MonitorPolicy.parse("/Common/tcp"), { code: "bigip.call.no-native" });
   assert.throws(() => useModule({}), TypeError);
 

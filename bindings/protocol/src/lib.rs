@@ -37,6 +37,7 @@ pub mod adaptor;
 mod document;
 pub mod driver;
 pub mod model;
+pub mod observation;
 pub mod onboarding;
 mod read_error;
 pub use read_error::ReadError;
@@ -505,6 +506,7 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
         "declared_rehearse" => declared::rehearse(input),
         "object_draft" => model::draft(input),
         "rest_inspect"
+        | "rest_inventory"
         | "profile_timing_sample"
         | "connection_sample"
         | "connection_lookup"
