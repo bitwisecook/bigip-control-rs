@@ -656,6 +656,9 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         run("node", BINDING / "wasm/test/adaptor/statistics.mjs", entry, browser, env=env)
         run("node", BINDING / "wasm/test/adaptor/commit.mjs", entry, env=env)
         run("node", BINDING / "wasm/test/adaptor/as3-workload.mjs", entry, env=env)
+        native_sdk = scratch / "unpacked-js/consumer/node_modules/bigip-control/dist/sync/index.mjs"
+        if native_sdk.is_file() and (package / f"{NAME}.tgz").is_file():
+            run("node", BINDING / "wasm/test/adaptor/as3-handoff.mjs", entry, native_sdk.as_uri(), env=env)
         estate_example = installed / "package/estate-example.mjs"
         shutil.copy(BINDING / "wasm/examples/estate/estate.mjs", estate_example)
         estate_test = (BINDING / "wasm/test/estate/estate.mjs", entry, browser, estate_example.as_uri(),

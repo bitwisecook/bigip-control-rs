@@ -126,11 +126,33 @@ try {
 }
 ```
 
-Drafting performs no device request and admits no run. Use a configured AS3
-carrier in a native SDK to run the comparison before qualification. The
-comparison uses authorised AS3 dry-runs and can change AS3 comparison state.
+Drafting performs no device request and admits no run. Save the JSON
+returned by `draft.stored()` before freeing the draft. Pass that JSON to the
+connected operator for review.
+
+On a host with the native SDK, open the reviewed authority with its authorised
+AS3 carrier. Restore the JSON on that same authority, run the comparison,
+and review the preview. For example, with the synchronous Node binding:
+
+```js
+const draft = connectedAdaptor.device("site").restore(storedDraftJson);
+try {
+  draft.compare();
+  const preview = draft.preview();
+  console.log(preview.units, preview.warnings, preview.blockers);
+} finally {
+  draft.close();
+}
+```
+
+The native restore checks the stored format, authority and preview digest.
+Review the desired tenant and generated effects on the connected host before
+any approval. Comparison performs an authorised AS3 dry-run. It can change
+AS3's comparison state and leaves admission as a separate step. The browser
+package has no connected comparison carrier.
 See the [shared workload engine guide](../../docs/design/checkout-workload.md#as3)
-for the transaction lifecycle.
+for the transaction lifecycle and qualification.
+
 
 ## Preview a REST request target
 

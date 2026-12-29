@@ -41,7 +41,22 @@ try {
     assert.doesNotMatch(payload, /Other/);
     const preview = JSON.parse(draft.preview());
     assert.equal(preview.ready, false);
+    assert.throws(() => draft.submit(), error => {
+      assert.equal(typeof error, "string");
+      const record = JSON.parse(error);
+      assert.equal(record.code, "bigip.rest.400");
+      return true;
+    });
+    assert.equal(draft.run, undefined);
 
+    const restored = device.restore(draft.stored());
+    try {
+      assert.equal(restored.requestId, "shop-review");
+      assert.equal(restored.run, undefined);
+      assert.deepEqual(JSON.parse(restored.stored()).edits, stored.edits);
+    } finally {
+      restored.free();
+    }
   } finally {
     draft.free();
   }
