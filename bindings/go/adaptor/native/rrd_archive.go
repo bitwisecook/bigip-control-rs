@@ -62,7 +62,7 @@ func (device *Device) RRDArchive(ctx context.Context, expected profile.RRDOrigin
 	if err != nil {
 		var problem *bigip.Error
 		if registration.err != nil && errors.As(err, &problem) && problem.Code == "bigip.rrd.archive-provider" {
-			err = &rrdProviderError{native: err, cause: registration.err}
+			err = &callbackError{native: err, cause: registration.err}
 		}
 		return profile.RRDArchive{}, err
 	}
@@ -70,13 +70,6 @@ func (device *Device) RRDArchive(ctx context.Context, expected profile.RRDOrigin
 	defer C.bigip_rrd_archive_free(archive)
 	return copyRRDArchive(archive, request.MaxBytes)
 }
-
-type rrdProviderError struct {
-	native, cause error
-}
-
-func (err *rrdProviderError) Error() string   { return err.native.Error() }
-func (err *rrdProviderError) Unwrap() []error { return []error{err.native, err.cause} }
 
 type rrdRegistration struct {
 	ctx      context.Context

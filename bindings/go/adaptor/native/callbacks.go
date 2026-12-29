@@ -80,6 +80,13 @@ func setCredentials(providers *C.bigip_providers, credentials CredentialsFunc) e
 	return nil
 }
 
+type callbackError struct {
+	native, cause error
+}
+
+func (err *callbackError) Error() string   { return err.native.Error() }
+func (err *callbackError) Unwrap() []error { return []error{err.native, err.cause} }
+
 type callbackResult[T any] struct {
 	result T
 	err    error

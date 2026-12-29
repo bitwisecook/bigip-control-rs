@@ -50,3 +50,14 @@ bigip_result bigip_go_rrd_archive(const bigip_device *device, const bigip_rrd_or
     const bigip_rrd_provider provider = {(void *)handle, rrd_origin, rrd_copy};
     return bigip_device_rrd_archive(device, origin, dataset, max_bytes, &provider, call, archive, error);
 }
+
+static bool observe_associations(void *context, const bigip_association_lookup *lookup,
+                                 bigip_association_answer *answer) {
+    return bigipGoWorkloadAssociations((uintptr_t)context, (bigip_association_lookup *)lookup, answer);
+}
+
+bigip_result bigip_go_workload_associations(const bigip_estate *estate, const bigip_association_lookup *lookup,
+    uintptr_t handle, const bigip_call *call, bigip_association_report **report, bigip_error **error) {
+    const bigip_association_resolver resolver = {(void *)handle, observe_associations};
+    return bigip_estate_workload_associations(estate, lookup, &resolver, call, report, error);
+}

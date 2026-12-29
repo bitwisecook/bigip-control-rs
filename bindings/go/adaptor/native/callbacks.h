@@ -19,4 +19,8 @@ bigip_result bigip_go_rrd_archive(const bigip_device *device, const bigip_rrd_or
     bigip_rrd_dataset dataset, size_t max_bytes, uintptr_t handle, const bigip_call *call,
     bigip_rrd_archive **archive, bigip_error **error);
 
+/* Calls one estate lookup with a Go-owned association resolver handle. */
+bigip_result bigip_go_workload_associations(const bigip_estate *estate, const bigip_association_lookup *lookup,
+    uintptr_t handle, const bigip_call *call, bigip_association_report **report, bigip_error **error);
+
 #endif

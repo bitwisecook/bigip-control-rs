@@ -6038,7 +6038,6 @@ scope = "Resolve workloads and authority-qualified objects in both directions wi
 owner = "SDK observation integration"
 
 [parity_contract.open]
-go = "Expose context-aware lookup and attributed matches."
 python = "Expose blocking and async lookup with typed results."
 swift = "Expose the qualified keys and resolver as native Swift types."
 javascript = "Expose the native callback and typed lookup receipt."
@@ -6066,3 +6065,9 @@ symbol = "Estate::workload_associations"
 source = "bindings/cpp/bigip/estate.hpp"
 fixture = "bindings/cpp/tests/adaptor/workload_association_test.cpp"
 manual = "bindings/cpp/docs/index.md#find-workload-associations"
+
+[parity_contract.bindings.go]
+symbol = "Estate.WorkloadAssociations"
+source = "bindings/go/adaptor/native/association.go"
+fixture = "bindings/go/adaptor/native/association_test.go"
+manual = "bindings/go/docs/reference/adaptor/native.md#find-workload-associations"
