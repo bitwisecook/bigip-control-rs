@@ -78,7 +78,7 @@ module BigIP
     attr_reader :ip, :route_domain, :port
 
     def initialize(ip: nil, route_domain: nil, port: nil)
-      unless ip.nil? || (ip.is_a?(IPAddr) && (ip.ipv4? || ip.zone_id.nil?) && ip.prefix == (ip.ipv4? ? 32 : 128))
+      unless ip.nil? || (ip.is_a?(IPAddr) && !ip.to_s.include?("%") && ip.prefix == (ip.ipv4? ? 32 : 128))
         raise ArgumentError, "ip must be a single IPAddr without an interface zone"
       end
       unless route_domain.nil? || (ip && route_domain.is_a?(Integer) && (0..0xffff_ffff).cover?(route_domain))
