@@ -113,8 +113,9 @@ module BigIP
   class RestDriver
     attr_reader connection: Connection
     attr_reader tmui: TmuiDriver?
+    attr_reader name: String?
 
-    def initialize: (Connection connection, ?tmui: TmuiDriver?) -> void
+    def initialize: (Connection connection, ?tmui: TmuiDriver?, ?name: String?) -> void
     def route: (String template, *untyped parameters, ?providers: Providers?, ?timeout: Numeric?) -> RestRoute
     def inventory: (authority: String, kind: String, partition: String, ?fields: Array[String],
                     ?page_size: Integer, ?max_rows: Integer, ?providers: Providers?, ?timeout: Numeric?) -> RestInventory
@@ -131,8 +132,9 @@ module BigIP
     attr_reader tmui: TmuiDriver?
     attr_reader asm: Connection?
     attr_reader shell: Connection?
+    attr_reader name: String?
 
-    def initialize: (Connection connection, ?tmui: TmuiDriver?, ?asm: Connection?, ?shell: Connection?) -> void
+    def initialize: (Connection connection, ?tmui: TmuiDriver?, ?asm: Connection?, ?shell: Connection?, ?name: String?) -> void
     def read: (TmshQuery query, ?providers: Providers?, ?timeout: Numeric?) -> TmshOutput
     def writer: (?limit: Numeric, ?providers: Providers?) -> TmshWriter
   end
@@ -142,15 +144,17 @@ module BigIP
     attr_reader connection: Connection
     attr_reader format: (Symbol | String)?
     attr_reader passphrase: SecretToken?
+    attr_reader name: String?
 
-    def initialize: (Connection connection, ?format: (Symbol | String)?, ?passphrase: SecretToken?) -> void
+    def initialize: (Connection connection, ?format: (Symbol | String)?, ?passphrase: SecretToken?, ?name: String?) -> void
   end
 
   # The tmctl statistics driver over a shell connection.
   class TmctlDriver
     attr_reader connection: Connection
+    attr_reader name: String?
 
-    def initialize: (Connection connection) -> void
+    def initialize: (Connection connection, ?name: String?) -> void
   end
 
   class ListDriver
@@ -210,12 +214,24 @@ module BigIP
 
   type load_target = singleton(Model::KindObject) | String | Model::target
 
+  class CacheStatus
+    attr_reader entries: Integer
+    attr_reader bytes: Integer
+    attr_reader hits: Integer
+    attr_reader misses: Integer
+    attr_reader writes: Integer
+  end
+
   class Device
     attr_reader authority: String
 
     def key: (String | singleton(Model::KindObject) kind, ?String name) -> Adaptor::Key
     def load: (*(load_target | Array[load_target]) targets, ?follow: (String | Symbol | Array[String | Symbol]), ?whole: bool, ?partial: bool, ?timeout: Numeric?) -> Adaptor::View
     def load_kept: (*(load_target | Array[load_target]) targets, max_age: Numeric, ?follow: (String | Symbol | Array[String | Symbol]), ?whole: bool, ?partial: bool, ?timeout: Numeric?) -> Adaptor::View
+    def names: (String | singleton(Model::KindObject) kind, ?timeout: Numeric?) -> Array[Key]
+    def names_kept: (String | singleton(Model::KindObject) kind, max_age: Numeric, ?timeout: Numeric?) -> Array[Key]
+    def caches: () -> Array[CacheStatus]
+    def clear_caches: () -> self
     def identity: (?timeout: Numeric?) -> DeviceIdentity
     def access: (?timeout: Numeric?) -> AccountAccess?
     def statistics: (View view, String | singleton(Model::KindObject) kind, ?timeout: Numeric?) -> Hash[String, untyped]
@@ -300,6 +316,7 @@ module BigIP
     attr_reader observations: Array[Observation]
     attr_reader differences: Array[SourceDifference]
 
+    def read_at: () -> Time?
     def all: [T] (Model::_Kind[T] type) -> Hash[String, T]
     def []: [T] (Model::_Kind[T] type, ?String name) -> T?
           | (Model::target target) -> Model::KindObject?

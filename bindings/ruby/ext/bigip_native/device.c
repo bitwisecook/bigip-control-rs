@@ -271,11 +271,90 @@ device_restore(VALUE self, VALUE stored)
     return transaction_value(transaction, device->adaptor);
 }
 
+static VALUE
+convert_keys(VALUE data)
+{
+    const bigip_keys *keys = (const bigip_keys *) data;
+    VALUE list = rb_ary_new();
+    for (size_t i = 0; i < bigip_keys_count(keys); ++i) {
+        rb_ary_push(list, key_value(bigip_key_copy(bigip_keys_at(keys, i)), true, Qnil));
+    }
+    return rb_obj_freeze(list);
+}
+
+static VALUE
+free_keys(VALUE data)
+{
+    bigip_keys_free((bigip_keys *) data);
+    return Qnil;
+}
+
+static VALUE
+device_names(VALUE self, VALUE kind, VALUE timeout, VALUE age)
+{
+    handle *device = DEVICE(self);
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    wait_call call = {.op = OP_NAMES, .a = device->pointer, .b = arena_text(memory, kind, "the kind"),
+                      .limit = limit_ms(timeout), .max_age_ms = cache_number(age, "max_age in milliseconds")};
+    bigip_keys *keys = wait_for(&call, device->adaptor);
+    RB_GC_GUARD(self);
+    RB_GC_GUARD(holder);
+    return rb_ensure(convert_keys, (VALUE) keys, free_keys, (VALUE) keys);
+}
+
+static VALUE
+convert_caches(VALUE data)
+{
+    const bigip_caches *caches = (const bigip_caches *) data;
+    VALUE list = rb_ary_new();
+    for (size_t i = 0; i < bigip_caches_count(caches); ++i) {
+        const bigip_cache_status *status = bigip_caches_at(caches, i);
+        rb_ary_push(list, rb_ary_new_from_args(5, SIZET2NUM(status->entries), SIZET2NUM(status->bytes),
+                                               ULL2NUM(status->hits), ULL2NUM(status->misses),
+                                               SIZET2NUM(status->writes)));
+    }
+    return list;
+}
+
+static VALUE
+free_caches(VALUE data)
+{
+    bigip_caches_free((bigip_caches *) data);
+    return Qnil;
+}
+
+static VALUE
+device_caches(VALUE self)
+{
+    handle *device = DEVICE(self);
+    bigip_caches *caches = NULL;
+    bigip_error *error = NULL;
+    if (bigip_device_caches(device->pointer, &caches, &error) != BIGIP_SUCCEEDED) {
+        raise_error(error, device->adaptor, Qnil);
+    }
+    return rb_ensure(convert_caches, (VALUE) caches, free_caches, (VALUE) caches);
+}
+
+static VALUE
+device_clear_caches(VALUE self)
+{
+    handle *device = DEVICE(self);
+    bigip_error *error = NULL;
+    if (bigip_device_clear_caches(device->pointer, &error) != BIGIP_SUCCEEDED) {
+        raise_error(error, device->adaptor, Qnil);
+    }
+    return Qnil;
+}
+
 void
 define_device_methods(void)
 {
     rb_define_private_method(cDevice, "native_key", device_key, 2);
     rb_define_private_method(cDevice, "native_load", device_load, 7);
+    rb_define_private_method(cDevice, "native_names", device_names, 3);
+    rb_define_private_method(cDevice, "native_caches", device_caches, 0);
+    rb_define_private_method(cDevice, "native_clear_caches", device_clear_caches, 0);
     rb_define_private_method(cDevice, "native_identity", device_identity, 1);
     rb_define_private_method(cDevice, "native_access", device_access, 1);
     rb_define_private_method(cDevice, "native_statistics", device_statistics, 3);

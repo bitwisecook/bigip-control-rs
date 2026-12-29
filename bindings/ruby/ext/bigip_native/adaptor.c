@@ -95,6 +95,7 @@ check_driver(arena *memory, VALUE spec)
             check_connection(memory, carrier);
         }
     }
+    arena_optional_text(memory, rb_ary_entry(spec, 6), "the name");
     if (is(kind, "archive")) {
         VALUE options = rb_ary_entry(spec, 5);
         Check_Type(options, T_ARRAY);
@@ -297,6 +298,8 @@ make_driver(arena *memory, VALUE spec, group *owner, bigip_error **error, VALUE 
     }
     done = done && set_carrier(made, memory, rb_ary_entry(spec, 3), owner, error, message, bigip_driver_set_asm);
     done = done && set_carrier(made, memory, rb_ary_entry(spec, 4), owner, error, message, bigip_driver_set_shell);
+    const char *name = arena_optional_text(memory, rb_ary_entry(spec, 6), "the name");
+    done = done && (name == NULL || bigip_driver_set_name(made, name, error) == BIGIP_SUCCEEDED);
     if (!done) {
         bigip_driver_free(made);
         if (*error == NULL && NIL_P(*message)) {

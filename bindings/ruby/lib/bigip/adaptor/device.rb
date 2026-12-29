@@ -6,6 +6,15 @@ require_relative "native"
 require_relative "../profile/timing"
 
 module BigIP
+  # What a cache of a device holds now. Device#caches gives it.
+  #
+  # +entries+:: the answers that it keeps
+  # +bytes+:: their approximate size
+  # +hits+:: the answers that it gave
+  # +misses+:: the questions that it asked the device
+  # +writes+:: the writes that run or are in doubt. While there is one, the device answers
+  CacheStatus = Struct.new(:entries, :bytes, :hits, :misses, :writes)
+
   # What the account of a connection can see. Device#access gives it.
   class AccountAccess
     # The name of the account.
@@ -99,6 +108,34 @@ module BigIP
       View.__send__(:new, authority, observations, differences, handle)
     end
     private :read_view
+
+    # Reads the Key of each object of a class or a kind, without its settings. The device answers.
+    #
+    #   device.names(BigIP::Model::Ltm::Pool).each { |pool| puts pool.name }
+    def names(kind, timeout: nil)
+      read_names(kind, timeout, 0)
+    end
+
+    # As #names, and permits kept answers by the rule of #load_kept.
+    def names_kept(kind, max_age:, timeout: nil)
+      read_names(kind, timeout, AdaptorNative.cache_age_ms(max_age))
+    end
+
+    def read_names(kind, timeout, max_age)
+      native_names(kind.is_a?(Class) ? kind::KIND : kind, AdaptorNative.milliseconds(timeout), max_age)
+    end
+    private :read_names
+
+    # The CacheStatus of each cache in the driver, an inner cache before the outer one. No I/O.
+    def caches
+      native_caches.map { |numbers| CacheStatus.new(*numbers).freeze }.freeze
+    end
+
+    # Empties each cache of the device, for example after a change in the Configuration utility.
+    def clear_caches
+      native_clear_caches
+      self
+    end
 
     # Reads the version and the build, as a DeviceIdentity with no member. It is one small read, so it also shows if
     # the device answers. An archive raises an error.

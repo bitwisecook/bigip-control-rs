@@ -78,7 +78,7 @@ enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_OUTCOME, OP_RUN_STOP, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
     OP_ADOPT, OP_STATISTICS, OP_IDENTITY, OP_ACCESS, OP_INVOKE, OP_FAST_RENDER, OP_COMPARE,
-    OP_TEMPORARY_FILES, OP_INVOKE_DRIVERS
+    OP_TEMPORARY_FILES, OP_INVOKE_DRIVERS, OP_NAMES
 };
 
 typedef struct {
@@ -98,7 +98,7 @@ typedef struct {
     const void *a, *b;
     void *subject;
     uint32_t limit;      /* milliseconds, or 0 for none */
-    uint64_t max_age_ms;  /* for OP_LOAD. Zero requires fresh evidence. */
+    uint64_t max_age_ms;  /* for OP_LOAD and OP_NAMES. Zero requires fresh evidence. */
     group *group;        /* the group of callbacks for a standalone wait */
     const bigip_call *call;
     void *out;
