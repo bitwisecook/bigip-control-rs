@@ -113,6 +113,20 @@ An archive and a live session have the same read API. A difference in provenance
 | `transaction` | Optional request ID and run deadlines → a transaction | No I/O. Binds a draft to the device and to the journal of the adaptor. |
 | `close` | Drain deadline → nothing | Stops new calls and releases the sessions that the appliance owns. A run that is not complete stays in the journal, and `adaptor.recover()` continues it. Does not change resources that the caller owns. |
 
+### Review an AS3 tenant
+
+With the `document-types` feature, parse the ADC declaration and call
+`blocking::Device::as3_workload` with the reviewed tenant, owner and request
+ID. Drafting makes no device request. The declaration covers the tenant's
+entire partition.
+
+Call `Transaction::compare` with a bounded `Call` to obtain the baseline and
+request an AS3 dry run for that tenant. This uses the appliance and requires
+write permission because AS3 can record comparison state. Review the
+transaction preview and tenant review before admission. Treat an
+unavailable comparison, a changed baseline or an unqualified deployment
+route as a hold.
+
 ### Bounded configuration discovery over REST
 
 The Rust `managed::ManagedReads` reader can inventory one concrete REST
@@ -456,3 +470,37 @@ These sources give the same public result wherever they support the input: REST 
 | An edit of one member on a shared pool | The direct preview, the estate plan and the audit agree on the path and the values. Only authorised execution can change it. |
 
 **Equivalence is for one operation and its proof**, also between two drivers for the same object. It compares the canonical arguments, the coverage of effects and facets, the unowned state that stays, the intermediate behaviour that is visible, the conflict protection, and the verification and recovery. A different encoding or transport alone changes nothing. A change of the approved footprint, principal, confidentiality, exposure or guarantee needs a new qualified candidate and its approval. A route with fewer rights can add read evidence, but it does not inherit the write qualification of another route. A route that is unavailable during preparation gives a reason on that candidate. An operation that possibly ran gives an attempt to inspect.
+
+## Read RRD history
+
+The REST sampler can read four fixed device-wide RRD datasets through the
+authenticated utility session. The first and last identity reads must match
+the member and build that opened the sampler. Each call reads one dataset
+without creating a file. The result carries the dataset, requested time
+window, observed cadence and an optional value for each selected column.
+
+```rust
+use bigip_control::{stats::rrd::{Dataset, Query}, Call, Device, Error};
+
+async fn read_connections(
+    device: &Device, start_unix: u64, end_unix: u64, call: &Call,
+) -> Result<(), Error> {
+    let query = Query::new(Dataset::Connections, start_unix, end_unix, 60)?;
+    let sample = device.rrd_history(call, query).await?;
+    for row in sample.history.rows {
+        println!("{} {:?}", row.unix_seconds, row.values);
+    }
+    Ok(())
+}
+```
+
+Set a call deadline when a caller needs one. The appliance command also
+limits its execution time and response size. Choose an absolute window
+aligned to the requested resolution when the intended archive cadence
+matters. Read the observed cadence from the reply before charting. RRD rows
+report consolidated averages, and unknown values retain their own state. Use
+the row timestamps to assess freshness.
+[RRDtool fetch format](https://oss.oetiker.ch/rrdtool/doc/rrdfetch.en.html)
+
+The Rust shell reader also works with a separately authenticated shell
+carrier. Use the REST sampler for the built-in physical identity check.

@@ -5630,6 +5630,19 @@ fixture = "bindings/kotlin/examples/adaptor/BigipCertificatePath.kt"
 manual = "bindings/kotlin/docs/getting-started.html#follow-the-listeners-tls-configuration"
 
 [[parity_contract]]
+id = "adaptor.certificate-expiry-inventory"
+layer = "Adaptor"
+rust = "rust:tls::certificate_expiry_inventory"
+scope = "Project configured certificate file expiry from one view with authority, observation time, inventory coverage and typed per-file evidence."
+owner = "SDK observation integration"
+
+[parity_contract.bindings.rust]
+symbol = "tls::certificate_expiry_inventory"
+source = "crates/adaptor/src/tls.rs"
+fixture = "crates/adaptor/tests/tls.rs"
+manual = "docs/design/agent-sdk-acceptance.html"
+
+[[parity_contract]]
 id = "execution.preview"
 layer = "Execution"
 rust = "rust:blocking::Transaction::preview"
@@ -5791,10 +5804,17 @@ source = "bindings/wasm/src/front.rs"
 fixture = "bindings/wasm/test/adaptor/as3-workload.mjs"
 manual = "bindings/wasm/README.html#draft-an-as3-tenant"
 
+[parity_contract.bindings.rust]
+symbol = "blocking::Device::as3_workload"
+source = "crates/control/src/blocking.rs"
+fixture = "crates/control/tests/as3_workload.rs"
+manual = "docs/design/api/adaptor.html#review-an-as3-tenant"
+
 [parity_contract.bindings.c]
 symbol = "bigip_device_as3_workload"
 source = "bindings/c/bigip/control.h"
 fixture = "bindings/c/tests/adaptor/adaptor_test.c"
+manual = "bindings/c/docs/index.html#review-an-as3-tenant"
 
 [parity_contract.bindings.cpp]
 symbol = "Device::as3_workload"
@@ -5812,7 +5832,7 @@ manual = "bindings/go/docs/reference/adaptor/native.html#review-an-as3-tenant"
 symbol = "Device.as3_workload"
 source = "bindings/python/src/device.rs"
 fixture = "bindings/python/tests/adaptor/test_adaptor.py"
-manual = "bindings/python/docs/api/index.html#review-an-as3-tenant"
+manual = "python-api/index.html#review-an-as3-tenant"
 
 [parity_contract.bindings.javascript]
 symbol = "Workloads.as3"
@@ -5848,6 +5868,7 @@ manual = "bindings/java/docs/index.html#review-an-as3-tenant"
 symbol = "Device.as3Workload"
 source = "bindings/swift/Sources/BigipAdaptor/DeviceWorkloads.swift"
 fixture = "bindings/swift/Tests/BigipAdaptorTests/AdaptorTests.swift"
+manual = "swift-api/documentation/bigipadaptor/workloads/index.html"
 
 [parity_contract.bindings.kotlin]
 symbol = "Device.as3Workload"
@@ -5990,3 +6011,61 @@ fixture = "bindings/ruby/test/transport/driver_test.rb"
 symbol = "RestDriver inventory"
 source = "bindings/tcl/driver/rest.tcl"
 fixture = "bindings/tcl/tests/driver/test-raw.tcl"
+
+[[parity_contract]]
+id = "adaptor.filtered-connections"
+layer = "Adaptor"
+rust = "rust:stats::rest::RestSamples::lookup_connections"
+scope = "Read a bounded two-leg connection table through the native REST driver, retaining the device, endpoint roles, route domains, and observation scope."
+owner = "SDK observation integration"
+
+[parity_contract.open]
+c = "Expose typed connection filters and retain the scope of each sample."
+cpp = "Wrap the native typed connection lookup."
+go = "Expose typed filters and context-aware waits."
+java = "Expose typed filters through JNI."
+kotlin = "Wrap the typed JNI lookup."
+swift = "Expose typed filters and a cancellable native lookup."
+ruby = "Expose native endpoint-role selectors and observation results."
+tcl = "Expose endpoint-role selectors through the native package."
+javascript = "Expose typed filters through the native Node driver."
+typescript = "Declare and verify the native Node lookup."
+wasm = "Qualify a browser-supported transport for scoped live reads."
+
+[parity_contract.bindings.rust]
+symbol = "RestSamples::lookup_connections"
+source = "crates/adaptor/src/stats/rest.rs"
+fixture = "crates/adaptor/src/stats/rest/tests.rs"
+
+[parity_contract.bindings.python]
+symbol = "profile.connections.lookup_connections"
+source = "bindings/python/python/bigip_control/profile/connections.py"
+fixture = "bindings/python/tests/profile/test_connection_lookup.py"
+manual = "bindings/protocol/docs/connection-sample.html#find-a-flow-across-both-legs"
+
+[[parity_contract]]
+id = "adaptor.rrd-history"
+layer = "Adaptor"
+rust = "rust:stats::rest::RestSamples::rrd_history"
+scope = "Read a bounded window from a fixed RRD dataset, verify the physical member and build, and preserve the observed cadence and unknown values."
+owner = "SDK observation integration"
+
+[parity_contract.open]
+c = "Expose the dataset, window, member and owned history rows through the C ABI."
+cpp = "Wrap the native history sample and row ownership."
+go = "Expose history with a context-aware wait and typed timestamped rows."
+java = "Expose typed history and cancellation through JNI."
+kotlin = "Expose typed history through the native JNI binding."
+swift = "Expose native history and a cancellable read."
+python = "Expose native history with typed rows and a UTC read time."
+javascript = "Expose native history through Node-API."
+typescript = "Declare and test native history, observed cadence and unknown values."
+ruby = "Expose typed native history and its member attribution."
+tcl = "Expose bounded device history through the native Tcl package."
+wasm = "Qualify history through an explicit trusted carrier and keep browser portability separate from the appliance shell."
+
+[parity_contract.bindings.rust]
+symbol = "RestSamples::rrd_history"
+source = "crates/adaptor/src/stats/rest.rs"
+fixture = "crates/adaptor/src/stats/rest/tests.rs"
+manual = "docs/design/api/adaptor.html#read-rrd-history"
