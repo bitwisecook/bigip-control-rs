@@ -27,3 +27,31 @@ in the language packages. A missing counter is not the same as zero.
 [C](../../c/docs/index.md#sample-a-connection-table) ·
 [C++](../../cpp/docs/index.md#sample-a-connection-table) ·
 [Java](../../java/docs/index.md#sample-a-connection-table)
+
+## Find a flow across both legs
+
+The native Rust method `RestSamples::lookup_connections` and the Python
+`lookup_connections` helper send one filtered connection-table request.
+Specify address, port, or both for any combination of the client, listener,
+translated source, and origin. Each returned row must satisfy every
+selector. Select a positive row budget. An over-budget reply returns an
+error without returning a partial table.
+
+```python
+from ipaddress import ip_address
+from bigip_control.profile.connections import ConnectionEnd, EndpointMatch, lookup_connections
+
+sample = lookup_connections(driver, {
+    ConnectionEnd.CLIENT: EndpointMatch(ip=ip_address("192.0.2.80"), route_domain=7),
+    ConnectionEnd.ORIGIN: EndpointMatch(port=8443),
+}, max_rows=200, timeout=5)
+
+for row in sample.connections:
+    print(row.client, row.origin)
+```
+
+The sample keeps the physical member and build, the exact selector, the
+caller's read-start time, and the device warning if present. An omitted
+route-domain selector does not establish that the appliance searched every
+domain. Results are attributed to the requested member and the scope of its
+native query.
