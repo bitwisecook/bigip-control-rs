@@ -5743,7 +5743,7 @@ manual = "bindings/cpp/docs/index.html#verify-a-fleet-tls-rollout"
 symbol = "VerifyTLSRollout"
 source = "bindings/go/adaptor/native/tls_rollout_cgo.go"
 fixture = "bindings/go/adaptor/native/tls_rollout_test.go"
-manual = "bindings/go/docs/reference/adaptor/index.md#verify-a-fleet-tls-rollout"
+manual = "bindings/go/docs/reference/adaptor/index.html#verify-a-fleet-tls-rollout"
 
 [[parity_contract]]
 id = "execution.preview"
