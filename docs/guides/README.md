@@ -30,6 +30,7 @@ Start at the highest layer that gives the output for your task:
 | [Profiling and diagnostics](profiling.md) | Timing, replay, line and branch attribution, disassembly, connection and packet data |
 | [Hosts and execution](hosts-and-execution.md) | CLI, language coverage, editor workflows, worker and persistence boundaries |
 | [Upgrade to v4](upgrade-to-v4.md) | What a program for `bigip-control-v3` must change |
+| [Upgrade to v5](upgrade-to-v5.md) | What a program for `bigip-control-v4` must change |
 
 ## Follow a request through the stack
 
