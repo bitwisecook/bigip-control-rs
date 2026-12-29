@@ -5,6 +5,7 @@
 // module.
 
 import type { RawRrdHistory, RawRrdQuery } from "../driver/rrd.mjs";
+import type { AssociationInput, RawAssociationReport, SelectorParts } from "./association.mjs";
 import type { RawRrdArchive } from "./rrd-archive.mjs";
 import type { NativeError } from "./errors.mjs";
 import type { RunState } from "./run.mjs";
@@ -173,6 +174,7 @@ export interface Native {
   invoke(request: string): Result<string>;
   driverInvoke: Io<[driver: RawLeafDriver, ...DriverSettingsRaw], string>;
   driversInvoke: Io<[drivers: readonly (readonly [string, RawLeafDriver])[], ...DriverSettingsRaw], string>;
+  adaptorWorkloadAssociations: Io<[AdaptorHandle, by: number, parts: SelectorParts, HostFunction], RawAssociationReport>;
   deviceKey(device: DeviceHandle, key: readonly [kind: string, path: string]): Result<RawKey>;
   deviceLoad: Io<[DeviceHandle, kind: string | null, keys: readonly KeyTexts[], follow: readonly string[],
     whole: boolean], RawView>;
@@ -227,6 +229,7 @@ export interface Native {
   outcomeForbidIrreversible(outcome: OutcomeHandle): void;
   outcomeAcceptOrdered(outcome: OutcomeHandle): void;
   close(handle: AdaptorHandle | DraftHandle | PreparedHandle): void;
+  slotAssociationAnswer(slot: SlotHandle, sources: AssociationInput): boolean;
   slotAnswer(slot: SlotHandle, status?: number, headers?: readonly string[], body?: Uint8Array): boolean;
   slotSecret(slot: SlotHandle, secret: Uint8Array | null): void;
   /** Fails the slot, and gives the number of the call that it serves. */

@@ -42,3 +42,9 @@ export { ObservedObject, View } from "./view.mjs";
 export type {
   Field, FieldRecord, ObservedObjectRecord, SourceDifference, SourceValue, Value, ValueRecord, ViewRecord,
 } from "./view.mjs";
+
+export { ConnectedEstate } from "./association.mjs";
+export type {
+  AssociationLookup, AssociationObject, AssociationReport, AssociationResolver,
+  AssociationSource, WorkloadAssociation, WorkloadId,
+} from "./association.mjs";

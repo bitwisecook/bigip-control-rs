@@ -647,3 +647,23 @@ once the running provider callback settles. Bound the provider's own I/O.
 The sync entry accepts a `SyncRrdArchiveProvider` and a timeout in
 milliseconds. This export uses the Node.js native package. Raw archive
 import through an explicit trusted WebAssembly host has its own parity gate.
+
+
+## Find workload associations
+
+Use `adaptor.estate().workloadAssociations(lookup, resolver)` on a native
+Node.js adaptor. Look up a provider-qualified workload with
+`{ by: "workload", workload: { provider, name } }` or use
+`{ by: "object", object: { authority, key } }` to find workloads related to a
+native key. A part key preserves its parent.
+
+The resolver returns its attributed sources with a revision, any partial
+coverage reason and the association rows. An ambiguous row carries a reason.
+Multiple definite matches can coexist. A partial source with no rows may lack
+a known revision. The immutable report retains the original selector and
+gives navigation evidence without granting write authority.
+
+Pass `{ signal }` to cancel an async lookup. The resolver can observe the
+signal to stop its own I/O. Import `bigip-control/sync` for the synchronous
+API and supply an ordinary resolver. This connected lookup is a native Node
+operation. Browser association support is tracked separately.

@@ -81,3 +81,9 @@ export type {
   RrdArchive, RrdArchiveConsistency, RrdArchiveOrigin, RrdArchiveReceipt, RrdArchiveRequest,
   SyncRrdArchiveProvider, SyncRrdArchiveStream,
 } from "../profile/rrd-archive.mjs";
+
+export { SyncConnectedEstate as ConnectedEstate } from "../adaptor/association.mjs";
+export type {
+  AssociationLookup, AssociationObject, AssociationReport, AssociationSource,
+  SyncAssociationResolver as AssociationResolver, WorkloadAssociation, WorkloadId,
+} from "../adaptor/association.mjs";

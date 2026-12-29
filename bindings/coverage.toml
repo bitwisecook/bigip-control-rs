@@ -6039,8 +6039,6 @@ owner = "SDK observation integration"
 
 [parity_contract.open]
 swift = "Expose the qualified keys and resolver as native Swift types."
-javascript = "Expose the native callback and typed lookup receipt."
-typescript = "Expose typed selectors and scoped association evidence."
 java = "Expose qualified keys and asynchronous resolver through JNI."
 kotlin = "Expose a suspending lookup with attributed matches."
 ruby = "Expose the native resolver and attributed lookup."
@@ -6076,3 +6074,15 @@ symbol = "Estate.workload_associations and AsyncEstate.workload_associations"
 source = "bindings/python/src/association.rs"
 fixture = "bindings/python/tests/adaptor/test_association.py"
 manual = "bindings/python/docs/reference/adaptor/index.md#find-workload-associations"
+
+[parity_contract.bindings.javascript]
+symbol = "ConnectedEstate.workloadAssociations"
+source = "bindings/js/adaptor/association.mts"
+fixture = "bindings/js/test/adaptor/association.test.mjs"
+manual = "bindings/js/README.md#find-workload-associations"
+
+[parity_contract.bindings.typescript]
+symbol = "ConnectedEstate.workloadAssociations"
+source = "bindings/js/adaptor/association.mts"
+fixture = "bindings/js/test/adaptor/association.types.mts"
+manual = "bindings/js/typescript.md#find-workload-associations"

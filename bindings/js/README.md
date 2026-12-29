@@ -1189,3 +1189,23 @@ To add query arguments, put `NAME=VALUE` pairs after `--`. The program prints
 the HTTP status, the repeated headers and the exact bytes of the response.
 
 <!-- example: source bindings/js/examples/driver/inspect_rest.mjs -->
+
+
+## Find workload associations
+
+Use `adaptor.estate().workloadAssociations(lookup, resolver)` on a native
+Node.js adaptor. Look up a provider-qualified workload with
+`{ by: "workload", workload: { provider, name } }` or use
+`{ by: "object", object: { authority, key } }` to find workloads related to a
+native key. A part key preserves its parent.
+
+The resolver returns its attributed sources with a revision, any partial
+coverage reason and the association rows. An ambiguous row carries a reason.
+Multiple definite matches can coexist. A partial source with no rows may lack
+a known revision. The immutable report retains the original selector and
+gives navigation evidence without granting write authority.
+
+Pass `{ signal }` to cancel an async lookup. The resolver can observe the
+signal to stop its own I/O. Import `bigip-control/sync` for the synchronous
+API and supply an ordinary resolver. This connected lookup is a native Node
+operation. Browser association support is tracked separately.
