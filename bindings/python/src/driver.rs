@@ -5,12 +5,13 @@
 
 use std::collections::BTreeMap;
 use std::num::NonZeroUsize;
+use std::sync::Arc;
 use std::time::SystemTime;
 
 use bigip_control::{
     Call, Class, Delivery, Kind, Problem,
     blocking::Providers,
-    inventory::{LinkReason, ProjectedSnapshot},
+    inventory::{Continuation, Inventory, LinkReason, ProjectedSnapshot, Query},
     managed::InventoryRequest,
 };
 use bigip_control_protocol::{
@@ -22,6 +23,7 @@ use bigip_control_protocol::{
 };
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
+use pyo3::types::PyTuple;
 
 use crate::call::{async_in_sync, wait};
 use crate::connection::{PyArchiveDriver, PyProviders, PyRestDriver, PyTmshDriver};
@@ -114,7 +116,7 @@ pub(crate) fn invoke_driver(
     )
 }
 
-type Inventory = (String, String, String, String, u64, Vec<PyObservation>);
+type InventoryReply = (String, String, String, String, u64, Vec<PyObservation>);
 
 /// Reads selected running fields through a native REST driver.
 #[pyfunction]
@@ -134,7 +136,7 @@ pub(crate) fn inventory_rest(
     max_rows: usize,
     providers: Option<&PyProviders>,
     timeout: Option<f64>,
-) -> PyResult<Inventory> {
+) -> PyResult<InventoryReply> {
     let request = inventory_request((
         authority,
         kind.into(),
@@ -249,6 +251,34 @@ impl PyProjectedSnapshot {
         self.0.snapshot().view().read_at().map_or(0, inventory_time)
     }
 
+    #[pyo3(signature = (kind, partition=None, fields=None, timeout=None))]
+    fn scan(
+        &self,
+        py: Python<'_>,
+        kind: &str,
+        partition: Option<String>,
+        fields: Option<Vec<String>>,
+        timeout: Option<f64>,
+    ) -> PyResult<PyInventoryScan> {
+        let captured = self.0.clone();
+        let query = Query {
+            kind: Kind::new(kind),
+            partition,
+            fields: fields.map(|fields| fields.into_iter().collect()),
+        };
+        wait(
+            py,
+            timeout,
+            false,
+            || None,
+            move |call| {
+                Ok(PyInventoryScan(Arc::new(
+                    captured.snapshot().scan(call, query)?.into_owned(),
+                )))
+            },
+        )
+    }
+
     fn link<'py>(
         &self,
         py: Python<'py>,
@@ -266,6 +296,74 @@ impl PyProjectedSnapshot {
                 Ok((None, Some(reason)))
             }
         }
+    }
+}
+
+/// The continuation of one exact scan.
+#[pyclass(frozen, module = "bigip_control.driver.rest", name = "InventoryCursor")]
+pub(crate) struct PyInventoryCursor(Continuation);
+
+/// Copied observations and an optional continuation.
+#[pyclass(frozen, module = "bigip_control.driver.rest", name = "InventoryPage")]
+pub(crate) struct PyInventoryPage {
+    #[pyo3(get)]
+    rows: Py<PyTuple>,
+    #[pyo3(get)]
+    next: Option<Py<PyInventoryCursor>>,
+}
+
+/// An immutable local query. It can outlive its snapshot.
+#[pyclass(frozen, module = "bigip_control.driver.rest", name = "InventoryScan")]
+pub(crate) struct PyInventoryScan(Arc<Inventory<'static>>);
+
+#[pymethods]
+impl PyInventoryScan {
+    /// Whether the source proves collection coverage.
+    #[getter]
+    fn has_coverage(&self) -> bool {
+        self.0.is_complete()
+    }
+
+    /// Whether both queries see the same pinned revision.
+    fn shares_revision(&self, other: &Self) -> bool {
+        self.0.revision() == other.0.revision()
+    }
+
+    /// Read up to limit observations. An error leaves the cursor usable.
+    #[pyo3(signature = (limit, *, after=None, timeout=None))]
+    fn page(
+        &self,
+        py: Python<'_>,
+        limit: usize,
+        after: Option<&PyInventoryCursor>,
+        timeout: Option<f64>,
+    ) -> PyResult<PyInventoryPage> {
+        let limit = NonZeroUsize::new(limit)
+            .ok_or_else(|| PyValueError::new_err("limit must be a positive integer"))?;
+        let scan = Arc::clone(&self.0);
+        let after = after.map(|cursor| cursor.0.clone());
+        let (rows, next) = wait(
+            py,
+            timeout,
+            false,
+            || None,
+            move |call| {
+                let page = scan.page(call, limit, after.as_ref())?;
+                let mut rows = Vec::with_capacity(page.rows.len());
+                for row in page.rows {
+                    call.check()?;
+                    rows.push(PyObservation(row.to_observation()));
+                }
+                call.check()?;
+                Ok((rows, page.next))
+            },
+        )?;
+        Ok(PyInventoryPage {
+            rows: PyTuple::new(py, rows)?.unbind(),
+            next: next
+                .map(|cursor| Py::new(py, PyInventoryCursor(cursor)))
+                .transpose()?,
+        })
     }
 }
 

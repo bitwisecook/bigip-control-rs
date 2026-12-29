@@ -152,9 +152,36 @@ class RestTests(unittest.TestCase):
         with self.assertRaises(BigipError) as duplicate:
             inventory_snapshot(driver, [pool, pool])
         self.assertEqual(duplicate.exception.code, "bigip.inventory.duplicate")
+        requests = tuple(peer.requests)
+        scan = snapshot.scan("ltm/virtual", partition="Common", fields=())
+        all_fields = snapshot.scan("ltm/virtual")
+        self.assertTrue(scan.shares_revision(all_fields))
+        self.assertFalse(scan.has_coverage)
         saved = snapshot.view
         del driver, snapshot
         self.assertEqual(saved.observation(back).field("description").value, "backend")
+        del saved
+
+        first = scan.page(1, timeout=1)
+        self.assertIsInstance(first.rows, tuple)
+        listener, = first.rows
+        self.assertEqual(listener.key, front)
+        self.assertEqual(listener.field("default-pool").state, "unread")
+        cursor = first.next
+        self.assertIsNotNone(cursor)
+        del first
+        with self.assertRaises(BigipError) as foreign:
+            all_fields.page(1, after=cursor)
+        self.assertEqual(foreign.exception.code, "bigip.inventory.continuation")
+        with self.assertRaises(ValueError):
+            scan.page(0, after=cursor)
+        with self.assertRaises(ValueError):
+            scan.page(1, after=cursor, timeout=-1)
+        second = scan.page(1, after=cursor)
+        self.assertEqual([row.key for row in second.rows], [pending])
+        self.assertIsNone(second.next)
+        self.assertEqual(all_fields.page(2).rows[0].field("default-pool").value, "/Common/back")
+        self.assertEqual(tuple(peer.requests), requests)
 
     def test_the_limit_ends_the_wait(self):
         with self.assertRaises(TimeoutError):
