@@ -8,6 +8,7 @@
 #include "../../c/bigip/estate.h"
 
 #include <array>
+#include <chrono>
 #include <cstddef>
 #include <cstdint>
 #include <exception>
@@ -201,6 +202,12 @@ private:
     detail::Owned<bigip_estate_tx, bigip_estate_transaction_free> tx_;
 };
 
+/** What an estate load gives for one device: a view or a failure. */
+struct EstateView {
+    std::optional<View> view; /**< The view, or std::nullopt for a device that failed. */
+    std::optional<error> failure; /**< The error of a device that failed. */
+};
+
 /** An estate shares the adaptor's drivers and journal. */
 class Estate {
 public:
@@ -228,6 +235,31 @@ public:
             return bigip_estate_open(adaptor.adaptor_.get(), native.data(), native.size(), &estate, error);
         });
         return Estate(estate);
+    }
+
+    /** Reads the same objects from every device, by authority. Each device answers, and one that fails hides no other. */
+    std::map<std::string, EstateView> load(const LoadOptions &options) const {
+        return load_kept(options, std::chrono::milliseconds::zero());
+    }
+    /** As load(), and accepts answers of the caches by the rule of Device::load_kept(). */
+    std::map<std::string, EstateView> load_kept(const LoadOptions &options, std::chrono::milliseconds max_age) const {
+        const auto age = detail::age_ms(max_age);
+        const detail::NativeLoad load(options);
+        bigip_estate_views *found = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_estate_load_kept(estate_.get(), &load.native, age, &found, error);
+        });
+        const detail::Owned<bigip_estate_views, bigip_estate_views_free> owned(found);
+        std::map<std::string, EstateView> views;
+        for (std::size_t i = 0; i < bigip_estate_views_count(found); ++i) {
+            auto &result = views[bigip_estate_views_authority_at(found, i)];
+            if (auto *view = bigip_estate_views_take(found, i)) {
+                result.view = detail::Handles::view(std::shared_ptr<const bigip_view>(view, bigip_view_free));
+            } else {
+                result.failure = error(detail::error_record(bigip_estate_views_error_at(found, i)));
+            }
+        }
+        return views;
     }
 
     /** Starts a draft for the named stage and its ordered authorities. No I/O. */
