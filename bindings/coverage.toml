@@ -5791,7 +5791,7 @@ manual = "bindings/kotlin/docs/getting-started.html#verify-a-fleet-tls-rollout"
 symbol = "::bigip::Adaptor verify_tls_rollout"
 source = "bindings/tcl/adaptor/adaptor.tcl"
 fixture = "bindings/tcl/tests/adaptor/test-tls-rollout.tcl"
-manual = "bindings/tcl/docs/reference/adaptor/adaptor.md#verify-a-fleet-tls-rollout"
+manual = "bindings/tcl/docs/reference/adaptor/adaptor.html#verify-a-fleet-tls-rollout"
 
 [[parity_contract]]
 id = "execution.preview"
