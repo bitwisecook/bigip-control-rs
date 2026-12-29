@@ -36,10 +36,10 @@ public final class RestDriver extends Driver {
      * @param connection connection with iControl REST, such as HTTPS, an exchange or the fixture
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the connection does not carry it
      */
-    public RestDriver(Connection connection) { this(connection, Optional.empty()); }
+    public RestDriver(Connection connection) { this(connection, Optional.empty(), Optional.empty()); }
 
-    private RestDriver(Connection connection, Optional<TmuiDriver> tmui) {
-        super(connection, Native::rest);
+    private RestDriver(Connection connection, Optional<TmuiDriver> tmui, Optional<String> name) {
+        super(connection, name, Native::rest);
         this.tmui = tmui;
         tmui.ifPresent(this::set);
     }
@@ -52,7 +52,18 @@ public final class RestDriver extends Driver {
      * @return the new driver
      */
     public RestDriver withTmui(TmuiDriver tmui) {
-        return new RestDriver(connection(), Optional.of(Objects.requireNonNull(tmui, "tmui")));
+        return new RestDriver(connection(), Optional.of(Objects.requireNonNull(tmui, "tmui")), name());
+    }
+
+    /**
+     * Returns a copy with another name. An authority cannot have two drivers with one name. The name
+     * is the source of each fact, and the journal keeps it for a recovery.
+     *
+     * @param name name
+     * @return the new driver
+     */
+    public RestDriver withName(String name) {
+        return new RestDriver(connection(), tmui, Optional.of(Objects.requireNonNull(name, "name")));
     }
 
     /** {@return the tmui driver, if there is one} */

@@ -54,6 +54,11 @@ final class Native {
                                       byte[][] follow, boolean whole, boolean partial, long call);
     static native Object[] deviceLoadKept(long device, byte[][] kinds, byte[][][] keys, byte[][] follow,
                                           boolean whole, boolean partial, long maxAgeMillis, long call);
+    /** Each key of the kind, as {@link FromNative#key} reads it. With an age of 0, the device answers. */
+    static native Object[] deviceNames(long device, byte[] kind, long maxAgeMillis, long call);
+    /** The five numbers of each cache, one cache after the other. */
+    static native long[] deviceCaches(long device);
+    static native void deviceClearCaches(long device);
     static native byte[] deviceIdentity(long device, long call);
     static native byte[] deviceAccess(long device, long call);
     static native byte[] deviceStatistics(long device, long view, byte[] kind, long call);

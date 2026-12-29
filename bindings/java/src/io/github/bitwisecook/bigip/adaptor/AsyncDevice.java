@@ -16,8 +16,11 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.concurrent.Executor;
 import java.util.function.Function;
+import java.util.stream.IntStream;
 import io.github.bitwisecook.bigip.Json;
 import io.github.bitwisecook.bigip.NativeText;
+import io.github.bitwisecook.bigip.model.Kinds;
+import io.github.bitwisecook.bigip.model.Ref;
 import io.github.bitwisecook.bigip.model.Target;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.secret.SecretToken;
@@ -133,6 +136,82 @@ public final class AsyncDevice {
      */
     public BigipFuture<View> load(Target... targets) {
         return load(LoadOptions.keys(Arrays.stream(targets).map(Target::ref).toList()));
+    }
+
+    /**
+     * Reads the name of each object of a class, without its settings. The device answers.
+     *
+     * @param <T> the class
+     * @param type class, such as {@code Pool.class}
+     * @return the names, in key order
+     */
+    public <T extends TypedObject> BigipFuture<List<Ref<T>>> names(Class<T> type) {
+        return names(Kinds.of(type), 0, Ref<T>::new);
+    }
+
+    /**
+     * Reads the key of each object of a kind, without its settings. The device answers.
+     *
+     * @param kind catalogue kind, such as {@code ltm/pool}
+     * @return the keys, in key order
+     */
+    public BigipFuture<List<Key>> names(String kind) { return names(kind, 0, Function.identity()); }
+
+    /**
+     * As {@link #names(Class)}, and permits kept answers by the rule of {@link #loadKept}.
+     *
+     * @param <T> the class
+     * @param type class, such as {@code Pool.class}
+     * @param maxAge oldest allowed answer, rounded down to milliseconds
+     * @return the names, in key order
+     * @throws IllegalArgumentException if the maximum age is negative
+     */
+    public <T extends TypedObject> BigipFuture<List<Ref<T>>> namesKept(Class<T> type, Duration maxAge) {
+        return names(Kinds.of(type), milliseconds(maxAge), Ref<T>::new);
+    }
+
+    /**
+     * As {@link #names(String)}, and permits kept answers by the rule of {@link #loadKept}.
+     *
+     * @param kind catalogue kind, such as {@code ltm/pool}
+     * @param maxAge oldest allowed answer, rounded down to milliseconds
+     * @return the keys, in key order
+     * @throws IllegalArgumentException if the maximum age is negative
+     */
+    public BigipFuture<List<Key>> namesKept(String kind, Duration maxAge) {
+        return names(kind, milliseconds(maxAge), Function.identity());
+    }
+
+    private static long milliseconds(Duration maxAge) {
+        if (maxAge.isNegative()) throw new IllegalArgumentException("Maximum age cannot be negative");
+        return maxAge.toMillis();
+    }
+
+    private <T> BigipFuture<List<T>> names(String kind, long maxAgeMillis, Function<Key, T> make) {
+        var text = NativeText.encode(kind, "kind");
+        return NativeCall.start(executor, call -> {
+            try {
+                Object[] keys = handle.use(pointer -> Native.deviceNames(pointer, text, maxAgeMillis, call));
+                return Arrays.stream(keys).map(FromNative::key).map(make).toList();
+            } finally {
+                Reference.reachabilityFence(this);
+            }
+        });
+    }
+
+    /** {@return the status of each cache in the driver, an inner cache before the outer one. No I/O} */
+    public List<CacheStatus> caches() {
+        var numbers = handle.use(Native::deviceCaches);
+        return IntStream.range(0, numbers.length / 5).map(i -> 5 * i).mapToObj(i ->
+            new CacheStatus(numbers[i], numbers[i + 1], numbers[i + 2], numbers[i + 3], numbers[i + 4])).toList();
+    }
+
+    /** Empties each cache of the device, for example after a change in the Configuration utility. */
+    public void clearCaches() {
+        handle.use(pointer -> {
+            Native.deviceClearCaches(pointer);
+            return null;
+        });
     }
 
     @FunctionalInterface

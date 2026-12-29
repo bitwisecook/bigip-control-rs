@@ -28,11 +28,13 @@ public final class TmshDriver extends Driver {
      * @param connection connection with tmsh, such as SSH, the shell over REST or the fixture
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the connection does not carry it
      */
-    public TmshDriver(Connection connection) { this(connection, Optional.empty(), Optional.empty(), Optional.empty()); }
+    public TmshDriver(Connection connection) {
+        this(connection, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
+    }
 
     private TmshDriver(Connection connection, Optional<TmuiDriver> tmui, Optional<Connection> asm,
-                       Optional<Connection> shell) {
-        super(connection, Native::tmsh);
+                       Optional<Connection> shell, Optional<String> name) {
+        super(connection, name, Native::tmsh);
         this.tmui = tmui;
         this.asm = asm;
         this.shell = shell;
@@ -48,7 +50,7 @@ public final class TmshDriver extends Driver {
      * @return the new driver
      */
     public TmshDriver withTmui(TmuiDriver tmui) {
-        return new TmshDriver(connection(), Optional.of(Objects.requireNonNull(tmui, "tmui")), asm, shell);
+        return new TmshDriver(connection(), Optional.of(Objects.requireNonNull(tmui, "tmui")), asm, shell, name());
     }
 
     /**
@@ -59,7 +61,7 @@ public final class TmshDriver extends Driver {
      * @return the new driver
      */
     public TmshDriver withAsm(Connection carrier) {
-        return new TmshDriver(connection(), tmui, Optional.of(Objects.requireNonNull(carrier, "asm")), shell);
+        return new TmshDriver(connection(), tmui, Optional.of(Objects.requireNonNull(carrier, "asm")), shell, name());
     }
 
     /**
@@ -69,7 +71,18 @@ public final class TmshDriver extends Driver {
      * @return the new driver
      */
     public TmshDriver withShell(Connection shell) {
-        return new TmshDriver(connection(), tmui, asm, Optional.of(Objects.requireNonNull(shell, "shell")));
+        return new TmshDriver(connection(), tmui, asm, Optional.of(Objects.requireNonNull(shell, "shell")), name());
+    }
+
+    /**
+     * Returns a copy with another name. An authority cannot have two drivers with one name. The name
+     * is the source of each fact, and the journal keeps it for a recovery.
+     *
+     * @param name name
+     * @return the new driver
+     */
+    public TmshDriver withName(String name) {
+        return new TmshDriver(connection(), tmui, asm, shell, Optional.of(Objects.requireNonNull(name, "name")));
     }
 
     /** {@return the tmui driver, if there is one} */

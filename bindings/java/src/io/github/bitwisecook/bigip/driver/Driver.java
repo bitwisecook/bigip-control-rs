@@ -7,9 +7,11 @@ import java.time.Duration;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.LongUnaryOperator;
 import io.github.bitwisecook.bigip.NativeLibrary;
+import io.github.bitwisecook.bigip.NativeText;
 import io.github.bitwisecook.bigip.adaptor.Providers;
 import io.github.bitwisecook.bigip.adaptor.RawRequest;
 import io.github.bitwisecook.bigip.transport.Connection;
@@ -48,15 +50,19 @@ import io.github.bitwisecook.bigip.transport.NativeHandle;
  */
 public abstract sealed class Driver implements Iterable<Driver> permits RestDriver, TmshDriver, TmctlDriver, ArchiveDriver, Driver.Composed {
     private final Connection connection;
+    private final Optional<String> name;
     private final NativeHandle handle;
 
-    Driver(Connection connection, LongUnaryOperator make) {
+    Driver(Connection connection, Optional<String> name, LongUnaryOperator make) {
         this.connection = Objects.requireNonNull(connection, "connection");
+        this.name = name;
         handle = own(this, use(connection, make));
+        name.ifPresent(this::setName);
     }
 
     private Driver(long pointer) {
         this.connection = null;
+        this.name = Optional.empty();
         handle = own(this, pointer);
     }
 
@@ -68,6 +74,21 @@ public abstract sealed class Driver implements Iterable<Driver> permits RestDriv
     public final Connection connection() {
         if (connection == null) throw new UnsupportedOperationException("The composed driver has no direct connection");
         return connection;
+    }
+
+    /**
+     * {@return the name that {@code withName} of a leaf driver gave, or empty. Without a name, the source
+     * of a fact is the type of the driver, such as {@code rest}. A composed driver has no name}
+     */
+    public final Optional<String> name() { return name; }
+
+    private void setName(String name) {
+        long driver = borrow();
+        try {
+            Native.setName(driver, NativeText.encode(name, "driver name"));
+        } finally {
+            giveBack();
+        }
     }
 
     /**
@@ -227,6 +248,7 @@ public abstract sealed class Driver implements Iterable<Driver> permits RestDriv
         static native long tmctl(long connection);
         static native long archive(long connection, byte[] format, byte[] secret, byte[] source, byte[] version);
         static native long tmui(long connection);
+        static native void setName(long driver, byte[] name);
         static native long ordered(long[] drivers);
         static native long cached(long driver, long maxAgeMillis, long maxBytes);
         static native void setTmui(long driver, long tmui);

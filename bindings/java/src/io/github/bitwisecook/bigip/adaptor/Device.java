@@ -7,6 +7,7 @@ import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import io.github.bitwisecook.bigip.model.Ref;
 import io.github.bitwisecook.bigip.model.Target;
 import io.github.bitwisecook.bigip.secret.SecretToken;
 import io.github.bitwisecook.bigip.model.TypedObject;
@@ -120,6 +121,54 @@ public final class Device {
     public View load(Target... targets) {
         return load(LoadOptions.keys(Arrays.stream(targets).map(Target::ref).toList()));
     }
+
+    /**
+     * Reads the name of each object of a class, without its settings. The device answers.
+     *
+     * @param <T> the class
+     * @param type class, such as {@code Pool.class}
+     * @return the names, in key order
+     */
+    public <T extends TypedObject> List<Ref<T>> names(Class<T> type) { return NativeCall.await(device.names(type)); }
+
+    /**
+     * Reads the key of each object of a kind, without its settings. The device answers.
+     *
+     * @param kind catalogue kind, such as {@code ltm/pool}
+     * @return the keys, in key order
+     */
+    public List<Key> names(String kind) { return NativeCall.await(device.names(kind)); }
+
+    /**
+     * As {@link #names(Class)}, and permits kept answers by the rule of {@link #loadKept}.
+     *
+     * @param <T> the class
+     * @param type class, such as {@code Pool.class}
+     * @param maxAge oldest allowed answer, rounded down to milliseconds
+     * @return the names, in key order
+     * @throws IllegalArgumentException if the maximum age is negative
+     */
+    public <T extends TypedObject> List<Ref<T>> namesKept(Class<T> type, Duration maxAge) {
+        return NativeCall.await(device.namesKept(type, maxAge));
+    }
+
+    /**
+     * As {@link #names(String)}, and permits kept answers by the rule of {@link #loadKept}.
+     *
+     * @param kind catalogue kind, such as {@code ltm/pool}
+     * @param maxAge oldest allowed answer, rounded down to milliseconds
+     * @return the keys, in key order
+     * @throws IllegalArgumentException if the maximum age is negative
+     */
+    public List<Key> namesKept(String kind, Duration maxAge) {
+        return NativeCall.await(device.namesKept(kind, maxAge));
+    }
+
+    /** {@return the status of each cache in the driver, an inner cache before the outer one. No I/O} */
+    public List<CacheStatus> caches() { return device.caches(); }
+
+    /** Empties each cache of the device, for example after a change in the Configuration utility. */
+    public void clearCaches() { device.clearCaches(); }
 
     /**
      * Reads the version and the build. It is one small read, so it also shows if the device answers.
