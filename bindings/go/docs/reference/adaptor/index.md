@@ -60,3 +60,31 @@ A held rollout returns a report with `Complete` false. Read
 typed SDK error. The report owns its data and the call performs no I/O.
 
 [Fleet evidence contract](../../../../../docs/design/agent-sdk-acceptance.md#reconcile-the-fleet-tls-rollout)
+
+## Probe a serving TLS listener
+
+Use `native.ProbeTLSHandshake` with a literal `netip.AddrPort` and an explicit
+DNS verification name, PEM roots and deadline.
+
+```go
+evidence, err := native.ProbeTLSHandshake(endpoint, native.TLSHandshakeOptions{
+    VerificationName: "checkout.example",
+    SNI:              native.TLSSNIOmit,
+    CAPEM:            caPEM,
+    Timeout:          3 * time.Second,
+})
+if err != nil {
+    return err
+}
+```
+
+Choose `native.TLSSNISend` for a named path or `native.TLSSNIOmit` for a
+default-profile path. Both verify the DNS name. The result owns the leaf DER,
+the trust-root fingerprint and its connection start time. Establish the
+physical serving member separately before submitting the rollout proof.
+
+The probe uses the in-process native library and sends no application data.
+A failure returns the ordinary Go SDK error, including `bigip.ErrIntegrity`
+for a refused certificate and `bigip.ErrDeadline` when the handshake times out.
+
+[Serving evidence contract](../../../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
