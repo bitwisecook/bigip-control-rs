@@ -36,6 +36,7 @@ pub(crate) fn invoke(
         "rest_inventory" => rest::inventory(input, transport),
         "profile_timing_sample" => rest::timing(input, transport),
         "connection_sample" => rest::connections(input, transport),
+        "connection_lookup" => rest::connection_lookup(input, transport),
         "rrd_history" => rest::rrd_history(input, transport),
         "declared_applications" => declared::applications(input, transport),
         "declared_application" => declared::application(input, transport),

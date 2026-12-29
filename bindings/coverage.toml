@@ -5630,6 +5630,19 @@ fixture = "bindings/kotlin/examples/adaptor/BigipCertificatePath.kt"
 manual = "bindings/kotlin/docs/getting-started.html#follow-the-listeners-tls-configuration"
 
 [[parity_contract]]
+id = "adaptor.certificate-expiry-inventory"
+layer = "Adaptor"
+rust = "rust:tls::certificate_expiry_inventory"
+scope = "Project configured certificate file expiry from one view with authority, observation time, inventory coverage and typed per-file evidence."
+owner = "SDK observation integration"
+
+[parity_contract.bindings.rust]
+symbol = "tls::certificate_expiry_inventory"
+source = "crates/adaptor/src/tls.rs"
+fixture = "crates/adaptor/tests/tls.rs"
+manual = "docs/design/agent-sdk-acceptance.html"
+
+[[parity_contract]]
 id = "execution.preview"
 layer = "Execution"
 rust = "rust:blocking::Transaction::preview"
@@ -5861,6 +5874,37 @@ source = "bindings/tcl/driver/rest.tcl"
 fixture = "bindings/tcl/tests/driver/test-raw.tcl"
 
 [[parity_contract]]
+id = "adaptor.filtered-connections"
+layer = "Adaptor"
+rust = "rust:stats::rest::RestSamples::lookup_connections"
+scope = "Read a bounded two-leg connection table through the native REST driver, retaining the device, endpoint roles, route domains, and observation scope."
+owner = "SDK observation integration"
+
+[parity_contract.open]
+c = "Expose typed connection filters and retain the scope of each sample."
+cpp = "Wrap the native typed connection lookup."
+go = "Expose typed filters and context-aware waits."
+java = "Expose typed filters through JNI."
+kotlin = "Wrap the typed JNI lookup."
+swift = "Expose typed filters and a cancellable native lookup."
+ruby = "Expose native endpoint-role selectors and observation results."
+tcl = "Expose endpoint-role selectors through the native package."
+javascript = "Expose typed filters through the native Node driver."
+typescript = "Declare and verify the native Node lookup."
+wasm = "Qualify a browser-supported transport for scoped live reads."
+
+[parity_contract.bindings.rust]
+symbol = "RestSamples::lookup_connections"
+source = "crates/adaptor/src/stats/rest.rs"
+fixture = "crates/adaptor/src/stats/rest/tests.rs"
+
+[parity_contract.bindings.python]
+symbol = "profile.connections.lookup_connections"
+source = "bindings/python/python/bigip_control/profile/connections.py"
+fixture = "bindings/python/tests/profile/test_connection_lookup.py"
+manual = "bindings/protocol/docs/connection-sample.html#find-a-flow-across-both-legs"
+
+[[parity_contract]]
 id = "adaptor.rrd-history"
 layer = "Adaptor"
 rust = "rust:stats::rest::RestSamples::rrd_history"
@@ -5871,55 +5915,55 @@ owner = "SDK observation integration"
 symbol = "RestDriver.RRDHistory"
 source = "bindings/go/adaptor/native/rrd.go"
 fixture = "bindings/go/adaptor/native/rrd_test.go"
-manual = "bindings/go/docs/reference/adaptor/native.md#read-rrd-history"
+manual = "bindings/go/docs/reference/adaptor/native.html#read-rrd-history"
 
 [parity_contract.bindings.wasm]
 symbol = "readHostedRrdHistory"
 source = "bindings/js/browser-rrd.mts"
 fixture = "bindings/wasm/test/adaptor/rrd-history.mjs"
-manual = "bindings/wasm/README.md#read-rrd-history"
+manual = "bindings/wasm/README.html#read-rrd-history"
 
 [parity_contract.bindings.ruby]
 symbol = "rrd_history"
 source = "bindings/ruby/lib/bigip/driver/drivers.rb"
 fixture = "bindings/ruby/test/transport/driver_test.rb"
-manual = "bindings/ruby/docs/drivers.md#read-rrd-history"
+manual = "bindings/ruby/docs/drivers.html#read-rrd-history"
 
 [parity_contract.bindings.tcl]
 symbol = "RestDriver rrd_history"
 source = "bindings/tcl/profile/profiler.tcl"
 fixture = "bindings/tcl/tests/driver/test-raw.tcl"
-manual = "bindings/tcl/docs/reference/adaptor/rest.md#read-rrd-history"
+manual = "bindings/tcl/docs/reference/adaptor/rest.html#read-rrd-history"
 
 [parity_contract.bindings.javascript]
 symbol = "RestDriver.rrdHistory"
 source = "bindings/js/transport/transport.mts"
 fixture = "bindings/js/test/transport/driver.test.mjs"
-manual = "bindings/js/typescript.md#read-rrd-history"
+manual = "bindings/js/typescript.html#read-rrd-history"
 
 [parity_contract.bindings.typescript]
 symbol = "RestDriver.rrdHistory"
 source = "bindings/js/transport/transport.mts"
 fixture = "bindings/js/test/transport/driver.test.mjs"
-manual = "bindings/js/typescript.md#read-rrd-history"
+manual = "bindings/js/typescript.html#read-rrd-history"
 
 [parity_contract.bindings.java]
 symbol = "RestDriver.rrdHistory"
 source = "bindings/java/src/io/github/bitwisecook/bigip/driver/RestDriver.java"
 fixture = "bindings/java/test/transport/DriverTest.java"
-manual = "bindings/java/docs/client.md#read-rrd-history"
+manual = "bindings/java/docs/client.html#read-rrd-history"
 
 [parity_contract.bindings.kotlin]
 symbol = "RestDriver.rrdHistory"
 source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/driver/Drivers.kt"
 fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
-manual = "bindings/kotlin/docs/core-workflow.md#read-rrd-history"
+manual = "bindings/kotlin/docs/core-workflow.html#read-rrd-history"
 
 [parity_contract.bindings.python]
 symbol = "rrd_history"
 source = "bindings/python/python/bigip_control/driver/rest.py"
 fixture = "bindings/python/tests/driver/test_rest.py"
-manual = "bindings/python/docs/reference/adaptor/rest.md#read-rrd-history"
+manual = "bindings/python/docs/reference/adaptor/rest.html#read-rrd-history"
 
 [parity_contract.bindings.rust]
 symbol = "RestSamples::rrd_history"
@@ -5931,19 +5975,19 @@ manual = "docs/design/api/adaptor.html#read-rrd-history"
 symbol = "RestDriver.rrdHistory"
 source = "bindings/swift/Sources/BigipAdaptor/RRDHistory.swift"
 fixture = "bindings/swift/Tests/BigipAdaptorTests/RRDHistoryTests.swift"
-manual = "bindings/swift/Sources/BigipAdaptor/BigipAdaptor.docc/RRDHistory.md"
+manual = "swift-api/documentation/bigipadaptor/rrdhistory/index.html"
 
 [parity_contract.bindings.c]
 symbol = "bigip_driver_rrd_history"
 source = "bindings/c/bigip/profile.h"
 fixture = "bindings/c/tests/transport/driver_test.c"
-manual = "bindings/c/docs/index.md#read-rrd-history"
+manual = "bindings/c/docs/index.html#read-rrd-history"
 
 [parity_contract.bindings.cpp]
 symbol = "Driver::rrd_history"
 source = "bindings/cpp/bigip/profile.hpp"
 fixture = "bindings/cpp/tests/transport/driver_test.cpp"
-manual = "bindings/cpp/docs/index.md#read-rrd-history"
+manual = "bindings/cpp/docs/index.html#read-rrd-history"
 
 [[parity_contract]]
 id = "adaptor.raw-rrd-archive"
@@ -5962,55 +6006,55 @@ manual = "docs/design/api/adaptor.html#export-original-rrd-files"
 symbol = "bigip_device_rrd_archive"
 source = "bindings/c/bigip/profile.h"
 fixture = "bindings/c/tests/transport/driver_test.c"
-manual = "bindings/c/docs/index.md#export-original-rrd-files"
+manual = "bindings/c/docs/index.html#export-original-rrd-files"
 
 [parity_contract.bindings.cpp]
 symbol = "Device::rrd_archive"
 source = "bindings/cpp/bigip/profile.hpp"
 fixture = "bindings/cpp/tests/transport/driver_test.cpp"
-manual = "bindings/cpp/docs/index.md#export-original-rrd-files"
+manual = "bindings/cpp/docs/index.html#export-original-rrd-files"
 
 [parity_contract.bindings.go]
 symbol = "Device.RRDArchive"
 source = "bindings/go/adaptor/native/rrd_archive.go"
 fixture = "bindings/go/adaptor/native/rrd_archive_test.go"
-manual = "bindings/go/docs/reference/adaptor/native.md#export-original-rrd-files"
+manual = "bindings/go/docs/reference/adaptor/native.html#export-original-rrd-files"
 
 [parity_contract.bindings.python]
 symbol = "rrd_archive"
 source = "bindings/python/src/device.rs"
 fixture = "bindings/python/tests/adaptor/test_rrd_archive.py"
-manual = "bindings/python/docs/reference/adaptor/rest.md#export-original-rrd-files"
+manual = "bindings/python/docs/reference/adaptor/rest.html#export-original-rrd-files"
 
 [parity_contract.bindings.swift]
 symbol = "Device.rrdArchive"
 source = "bindings/swift/Sources/BigipAdaptor/RRDArchive.swift"
 fixture = "bindings/swift/Tests/BigipAdaptorTests/RRDArchiveTests.swift"
-manual = "bindings/swift/Sources/BigipAdaptor/BigipAdaptor.docc/RawRRDExport.md"
+manual = "swift-api/documentation/bigipadaptor/rawrrdexport/index.html"
 
 [parity_contract.bindings.javascript]
 symbol = "Device.rrdArchive"
 source = "bindings/js/native/archive.c"
 fixture = "bindings/js/test/adaptor/rrd-archive.test.mjs"
-manual = "bindings/js/README.md#export-original-rrd-files"
+manual = "bindings/js/README.html#export-original-rrd-files"
 
 [parity_contract.bindings.typescript]
 symbol = "Device.rrdArchive"
 source = "bindings/js/adaptor/device.mts"
 fixture = "bindings/js/test/index.types.mts"
-manual = "bindings/js/typescript.md#export-original-rrd-files"
+manual = "bindings/js/typescript.html#export-original-rrd-files"
 
 [parity_contract.bindings.java]
 symbol = "Device.rrdArchive"
 source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/Device.java"
 fixture = "bindings/java/test/adaptor/RrdArchiveTest.java"
-manual = "bindings/java/docs/client.md#export-original-rrd-files"
+manual = "bindings/java/docs/client.html#export-original-rrd-files"
 
 [parity_contract.bindings.kotlin]
 symbol = "Device.rrdArchive"
 source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.kt"
 fixture = "bindings/kotlin/test/adaptor/RrdArchiveTest.kt"
-manual = "bindings/kotlin/docs/core-workflow.md#export-original-rrd-files"
+manual = "bindings/kotlin/docs/core-workflow.html#export-original-rrd-files"
 
 [parity_contract.bindings.ruby]
 symbol = "Device#rrd_archive"
@@ -6028,7 +6072,7 @@ manual = "bindings/tcl/bigip.man#export-original-rrd-files"
 symbol = "importRrdArchive / readHostedRrdArchive"
 source = "bindings/js/browser-rrd-archive.mts"
 fixture = "bindings/wasm/test/adaptor/rrd-archive.mjs"
-manual = "bindings/wasm/README.md#import-original-rrd-files"
+manual = "bindings/wasm/README.html#import-original-rrd-files"
 
 [[parity_contract]]
 id = "workload.read-only-association"
@@ -6053,46 +6097,46 @@ manual = "docs/design/checkout-workload.html#find-workload-associations"
 symbol = "bigip_estate_workload_associations"
 source = "bindings/c/bigip/association.h"
 fixture = "bindings/c/tests/adaptor/workload_association_test.c"
-manual = "bindings/c/docs/index.md#find-workload-associations"
+manual = "bindings/c/docs/index.html#find-workload-associations"
 
 [parity_contract.bindings.cpp]
 symbol = "Estate::workload_associations"
 source = "bindings/cpp/bigip/estate.hpp"
 fixture = "bindings/cpp/tests/adaptor/workload_association_test.cpp"
-manual = "bindings/cpp/docs/index.md#find-workload-associations"
+manual = "bindings/cpp/docs/index.html#find-workload-associations"
 
 [parity_contract.bindings.go]
 symbol = "Estate.WorkloadAssociations"
 source = "bindings/go/adaptor/native/association.go"
 fixture = "bindings/go/adaptor/native/association_test.go"
-manual = "bindings/go/docs/reference/adaptor/native.md#find-workload-associations"
+manual = "bindings/go/docs/reference/adaptor/native.html#find-workload-associations"
 
 [parity_contract.bindings.python]
 symbol = "Estate.workload_associations and AsyncEstate.workload_associations"
 source = "bindings/python/src/association.rs"
 fixture = "bindings/python/tests/adaptor/test_association.py"
-manual = "bindings/python/docs/reference/adaptor/index.md#find-workload-associations"
+manual = "bindings/python/docs/reference/adaptor/index.html#find-workload-associations"
 
 [parity_contract.bindings.javascript]
 symbol = "ConnectedEstate.workloadAssociations"
 source = "bindings/js/adaptor/association.mts"
 fixture = "bindings/js/test/adaptor/association.test.mjs"
-manual = "bindings/js/README.md#find-workload-associations"
+manual = "bindings/js/README.html#find-workload-associations"
 
 [parity_contract.bindings.typescript]
 symbol = "ConnectedEstate.workloadAssociations"
 source = "bindings/js/adaptor/association.mts"
 fixture = "bindings/js/test/adaptor/association.types.mts"
-manual = "bindings/js/typescript.md#find-workload-associations"
+manual = "bindings/js/typescript.html#find-workload-associations"
 
 [parity_contract.bindings.ruby]
 symbol = "ConnectedEstate#workload_associations"
 source = "bindings/ruby/lib/bigip/adaptor/association.rb"
 fixture = "bindings/ruby/test/adaptor/workload_association_test.rb"
-manual = "bindings/ruby/docs/adaptor.md#find-workload-associations"
+manual = "bindings/ruby/docs/adaptor.html#find-workload-associations"
 
 [parity_contract.bindings.tcl]
 symbol = "ConnectedEstate workload_associations"
 source = "bindings/tcl/adaptor/association.tcl"
 fixture = "bindings/tcl/tests/adaptor/test-workload-associations.tcl"
-manual = "bindings/tcl/docs/reference/adaptor/adaptor.md#find-workload-associations"
+manual = "bindings/tcl/docs/reference/adaptor/adaptor.html#find-workload-associations"
