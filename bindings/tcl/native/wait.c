@@ -326,6 +326,12 @@ wait_thread_body(Wait *wait)
                                             (char **) out, error);
         break;
     }
+    case OP_TLS_HANDSHAKE: {
+        const TlsProbe *probe = wait->argument;
+        wait->result = bigip_tls_probe_handshake(probe->endpoint, probe->name, probe->sni, probe->roots,
+                                                 probe->timeout, (bigip_tls_handshake **) out, error);
+        break;
+    }
     case OP_TX_LOAD:
         wait->result = bigip_transaction_load(wait->subject, call, error);
         break;
@@ -406,6 +412,7 @@ free_output(Operation op, void *out)
     case OP_PREPARED_STOP: case OP_RUN_STATUS: case OP_RUN_STOP: bigip_run_status_free(out); break;
     case OP_RECOVER: bigip_run_statuses_free(out); break;
     case OP_ADOPT: case OP_RELINQUISH: bigip_claims_free(out); break;
+    case OP_TLS_HANDSHAKE: bigip_tls_handshake_free(out); break;
     case OP_TX_LOAD: break;
     }
 }

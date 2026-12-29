@@ -64,7 +64,7 @@ cmd_view_refused(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     return TCL_OK;
 }
 
-static Tcl_Obj *
+Tcl_Obj *
 certificate_time(bigip_certificate_timestamp time)
 {
     Tcl_Obj *result = Tcl_NewDictObj();

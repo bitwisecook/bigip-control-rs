@@ -58,6 +58,17 @@ write. A driver keeps its own copy, so you can destroy the connection after.
 [call [arg connection] [method with_account] [arg account]]
 Returns a new connection for another account. A driver reads the roles of the account at
 the first qualify, and refuses what they do not permit.
+[call [cmd ::bigip::tls] [method probe_handshake] [arg endpoint] [arg verification_name] [option -ca_pem] [arg text] [opt {-sni named|omit}] [opt {-timeout milliseconds}]]
+Collect a fresh, chain- and name-verified serving TLS handshake. Give a literal
+IPv4 or bracketed IPv6 endpoint with a port, and trusted CA certificates as PEM.
+The SNI mode defaults to [const named]. Use [const omit] to test the default
+selection while still verifying the DNS name. The deadline defaults to 3000 ms.
+The probe sends no application data and returns [const endpoint], [const verification_name],
+[const sni], [const started_at], [const trust_roots_sha256] and [const leaf_der].
+The timestamp is a dictionary of Unix [const seconds] and [const nanoseconds].
+The fingerprint and the leaf are byte arrays. Attribute a shared listener to a
+physical member separately. If the Tcl wait is interrupted, the native call can
+continue until its deadline.
 [call [cmd ::bigip::RestDriver] new [arg connection] [opt {-tmui tmuiDriver}]]
 [call [cmd ::bigip::TmshDriver] new [arg connection] [opt {-tmui tmuiDriver}] [opt {-asm connection}] [opt {-shell connection}]]
 [call [cmd ::bigip::TmctlDriver] new [arg connection]]
