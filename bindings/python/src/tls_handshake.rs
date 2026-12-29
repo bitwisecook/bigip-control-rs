@@ -14,10 +14,33 @@ use pyo3::{prelude::*, types::PyBytes};
 
 use crate::{error::core, tls::unix_ns};
 
-type Record = (String, String, &'static str, i128, Py<PyBytes>, Py<PyBytes>);
+pub(super) type Record = (String, String, &'static str, i128, Py<PyBytes>, Py<PyBytes>);
 
 fn invalid(message: &str) -> Error {
     Problem::new(Class::Invalid, "bigip.tls.probe-input", message).into()
+}
+
+pub(super) fn inputs(
+    endpoint: &str,
+    sni: &str,
+    timeout_ms: i64,
+) -> Result<(SocketAddr, Sni, Duration), Error> {
+    let endpoint = endpoint
+        .parse::<SocketAddr>()
+        .ok()
+        .filter(|address| address.port() != 0)
+        .ok_or_else(|| invalid("expected a literal TLS socket address and nonzero port"))?;
+    let mode = match sni {
+        "send" => Sni::Send,
+        "omit" => Sni::Omit,
+        _ => return Err(invalid("invalid TLS SNI mode")),
+    };
+    let timeout = u64::try_from(timeout_ms)
+        .ok()
+        .filter(|&value| value != 0)
+        .map(Duration::from_millis)
+        .ok_or_else(|| invalid("the TLS timeout must be at least one millisecond"))?;
+    Ok((endpoint, mode, timeout))
 }
 
 #[pyfunction]
@@ -29,25 +52,7 @@ pub(crate) fn probe_tls_handshake(
     ca_pem: &Bound<'_, PyBytes>,
     timeout_ms: i64,
 ) -> PyResult<Record> {
-    let parse = || {
-        let endpoint = endpoint
-            .parse::<SocketAddr>()
-            .ok()
-            .filter(|address| address.port() != 0)
-            .ok_or_else(|| invalid("expected a literal TLS socket address and nonzero port"))?;
-        let mode = match sni {
-            "send" => Sni::Send,
-            "omit" => Sni::Omit,
-            _ => return Err(invalid("invalid TLS SNI mode")),
-        };
-        let timeout = u64::try_from(timeout_ms)
-            .ok()
-            .filter(|&value| value != 0)
-            .map(Duration::from_millis)
-            .ok_or_else(|| invalid("the TLS timeout must be at least one millisecond"))?;
-        Ok((endpoint, mode, timeout))
-    };
-    let (endpoint, mode, timeout) = core(py, parse())?;
+    let (endpoint, mode, timeout) = core(py, inputs(endpoint, sni, timeout_ms))?;
     // The immutable bytes and DNS text stay alive during this synchronous call.
     let pem = ca_pem.as_bytes();
     let observation = core(
@@ -60,9 +65,13 @@ pub(crate) fn probe_tls_handshake(
             )
         }),
     )?;
-    Ok((
+    Ok(record(py, &observation))
+}
+
+pub(super) fn record(py: Python<'_>, observation: &handshake::Observation) -> Record {
+    (
         observation.endpoint.to_string(),
-        observation.verified_name,
+        observation.verified_name.clone(),
         match observation.sni {
             Sni::Send => "send",
             Sni::Omit => "omit",
@@ -70,5 +79,5 @@ pub(crate) fn probe_tls_handshake(
         unix_ns(observation.started_at),
         PyBytes::new(py, &observation.trust_roots_sha256).unbind(),
         PyBytes::new(py, &observation.leaf_der).unbind(),
-    ))
+    )
 }

@@ -799,6 +799,8 @@ def python_package(package, scratch, env):
     check_fault_table("python", python, BINDING / "python/tests/driver/error_matrix.py", env=env)
     run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py", python,
         BINDING / "python/tests/adaptor/test_tcp_evidence.py", env=env)
+    run(sys.executable, ROOT / "bindings/tests/test_tls_inspection.py", python,
+        BINDING / "python/tests/transport/tls_inspection_fixture.py", env=env)
     for program, check, *options in (
         ("examples/driver/declared", "test_declared.py", "--taxonomy-codes"),
         ("tests/secret/write_secret", "test_write_secret.py"),

@@ -74,7 +74,8 @@ def check(command, *, keep_path=False):
         issuer = authority(folder, "TCP sample fixture CA")
         with serve(folder, issuer, partial(Device, answer, requests)) as port:
             result = subprocess.run(
-                [Path(command[0]).resolve(), *command[1:], f"localhost:{port}", issuer[0]],
+                # Keep the interpreter's venv path while running with an empty PATH.
+                [Path(command[0]).absolute(), *command[1:], f"localhost:{port}", issuer[0]],
                 env=None if keep_path else {**os.environ, "PATH": ""},
                 capture_output=True, text=True, timeout=30, check=False,
             )

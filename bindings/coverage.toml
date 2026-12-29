@@ -5650,8 +5650,13 @@ source = "bindings/go/adaptor/native/tls_inspection.go"
 fixture = "bindings/go/adaptor/native/tls_inspection_test.go"
 manual = "bindings/go/docs/reference/adaptor/index.html#inspect-a-verified-tls-connection"
 
+[parity_contract.bindings.python]
+symbol = "bigip_control.transport.tls.inspect_handshake"
+source = "bindings/python/python/bigip_control/transport/tls.py"
+fixture = "bindings/python/tests/transport/tls_inspection_fixture.py"
+manual = "bindings/python/docs/reference/adaptor/index.html#inspect-a-verified-tls-connection"
+
 [parity_contract.open]
-python = "Expose the scoped verified connection and inspection callback."
 javascript = "Expose the scoped verified connection and inspection callback."
 typescript = "Expose the scoped verified connection and inspection callback."
 ruby = "Expose the scoped verified connection and inspection callback."

@@ -734,6 +734,23 @@ observation owns the serving certificate and trust-root-set fingerprint.
    bigip_control.transport.tls.HandshakeObservation
    bigip_control.transport.tls.SniMode
 
+Inspect a verified TLS connection
+---------------------------------
+
+Use :func:`bigip_control.transport.tls.inspect_handshake` to see the actual
+socket addresses alongside the leaf and use the same verified connection for
+reviewed application data. The callback can retain the copied evidence. Use
+the connection only during that callback and use its remaining deadline to
+bound external work.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.transport.tls.inspect_handshake
+   bigip_control.transport.tls.TLSConnection
+   bigip_control.transport.tls.SocketEndpoint
+
 Exact TCP connection evidence
 -----------------------------
 

@@ -313,3 +313,51 @@ A refused certificate raises `IntegrityError` and a stalled TLS handshake
 raises `DeadlineError`.
 
 [Serving evidence contract](../../../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Inspect a verified TLS connection
+
+Use `inspect_handshake` to match the verified leaf to the exact TCP flow
+while the socket is still open. The callback receives the actual local
+and peer addresses and a copy of the handshake evidence.
+
+```python
+from bigip_control import Endpoint
+from bigip_control.adaptor.tcp import TCPMatch, TCPTuple, exact_tcp_connection
+from bigip_control.transport.tls import SniMode, TLSConnection, inspect_handshake
+
+
+def inspect_connection(conn: TLSConnection):
+    # The reviewed BIG-IP route domain comes from device configuration.
+    def endpoint_at(address):
+        host = f"{address.ip}%{route_domain}"
+        literal = f"[{host}]:{address.port}" if address.ip.version == 6 else f"{host}:{address.port}"
+        return Endpoint.parse(literal)
+
+    query = TCPTuple(endpoint_at(conn.local), endpoint_at(conn.peer))
+    sample = exact_tcp_connection(
+        driver, expected_member, query, providers=providers,
+        timeout=conn.remaining().total_seconds(),
+    )
+    if sample.match is not TCPMatch.UNIQUE:
+        raise RuntimeError(f"Expected a unique flow, got {sample.match}")
+    return sample
+
+
+observation, flow = inspect_handshake(
+    listener, inspect_connection, verification_name="checkout.example",
+    sni=SniMode.SEND, ca_pem=ca_pem, timeout=timeout,
+)
+```
+
+The example requires independently established physical member identity and a
+direct path whose client-side tuple agrees with the device's view. An IPv6
+socket's `scope_id` identifies an interface. The device's routing configuration
+supplies the BIG-IP route domain.
+
+Use `read`, `write`, and `flush` to send reviewed application data over the
+same verified connection. Check the returned byte count after each write and
+use `remaining()` to limit external lookups. The connection closes when the
+call ends, including after a callback exception. Keep application I/O on the
+callback thread and use a synchronous callback.
+
+[Serving evidence contract](../../../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
