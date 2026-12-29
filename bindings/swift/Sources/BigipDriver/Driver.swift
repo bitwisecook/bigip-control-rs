@@ -24,15 +24,23 @@ public class AdaptorDriver: @unchecked Sendable {
 public class Driver: AdaptorDriver, DriverOrder, @unchecked Sendable {
     /// The connection of the driver.
     public let connection: Connection
+    /// The name of the driver, or nil for the name of the type, such as `rest`. Views give it as the source,
+    /// and the journal keeps it for a recovery. Two drivers of a device need two names.
+    public let name: String?
 
     package init(
-        _ connection: Connection,
+        _ connection: Connection, name: String?,
         _ make: (OpaquePointer?, UnsafeMutablePointer<OpaquePointer?>, UnsafeMutablePointer<OpaquePointer?>)
             -> bigip_result
     ) throws(BigipError) {
         let pointer = try BigipErrors.make { make(connection.handle.pointer, $0, $1) }
         self.connection = connection
+        self.name = name
         super.init(pointer)
+        if let name {
+            guard !name.utf8.contains(0) else { throw BigipError.argument("a driver name must not contain NUL") }
+            try attempt { bigip_driver_set_name(handle.pointer, name, $0) }
+        }
     }
 
     /// This driver alone.
@@ -49,8 +57,9 @@ public final class RestDriver: Driver, @unchecked Sendable {
     /// - Parameter connection: The iControl REST connection to the device.
     /// - Parameter tmui: The tmui driver of the same device, for the items that only the
     ///   Configuration utility writes.
-    public init(_ connection: Connection, tmui: TmuiDriver? = nil) throws(BigipError) {
-        try super.init(connection) { bigip_driver_rest($0, $1, $2) }
+    /// - Parameter name: A name other than `rest`, for a second driver of this type.
+    public init(_ connection: Connection, tmui: TmuiDriver? = nil, name: String? = nil) throws(BigipError) {
+        try super.init(connection, name: name) { bigip_driver_rest($0, $1, $2) }
         try set(tmui: tmui)
     }
 }
@@ -63,10 +72,12 @@ public final class TmshDriver: Driver, @unchecked Sendable {
     ///     utility writes.
     ///   - asm: A carrier of the `/mgmt/tm/asm` routes, such as `Connection.asmShell(_:)`.
     ///   - shell: A shell of the same device, for ZoneRunner.
-    public init(_ connection: Connection, tmui: TmuiDriver? = nil, asm: Connection? = nil, shell: Connection? = nil)
-        throws(BigipError)
-    {
-        try super.init(connection) { bigip_driver_tmsh($0, $1, $2) }
+    ///   - name: A name other than `tmsh`, for a second driver of this type.
+    public init(
+        _ connection: Connection, tmui: TmuiDriver? = nil, asm: Connection? = nil, shell: Connection? = nil,
+        name: String? = nil
+    ) throws(BigipError) {
+        try super.init(connection, name: name) { bigip_driver_tmsh($0, $1, $2) }
         try set(tmui: tmui)
         if let asm {
             try attempt { bigip_driver_set_asm(handle.pointer, asm.handle.pointer, $0) }
@@ -79,8 +90,10 @@ public final class TmshDriver: Driver, @unchecked Sendable {
 
 /// The tmctl statistics driver over a shell. Use alongside a REST or tmsh configuration driver.
 public final class TmctlDriver: Driver, @unchecked Sendable {
-    public init(_ connection: Connection) throws(BigipError) {
-        try super.init(connection) { bigip_driver_tmctl($0, $1, $2) }
+    /// - Parameter connection: The shell connection to the device.
+    /// - Parameter name: A name other than `tmctl`, for a second driver of this type.
+    public init(_ connection: Connection, name: String? = nil) throws(BigipError) {
+        try super.init(connection, name: name) { bigip_driver_tmctl($0, $1, $2) }
     }
 }
 
@@ -96,12 +109,13 @@ public final class ArchiveDriver: Driver, @unchecked Sendable {
     ///   - format: The expected format. Nil infers it.
     ///   - passphrase: The passphrase of an encrypted UCS. The resolver of the providers gives its
     ///     value when the first read opens the file.
-    public init(_ connection: Connection, format: ArchiveFormat? = nil, passphrase: SecretToken? = nil)
-        throws(BigipError)
-    {
+    ///   - name: A name other than `archive`.
+    public init(
+        _ connection: Connection, format: ArchiveFormat? = nil, passphrase: SecretToken? = nil, name: String? = nil
+    ) throws(BigipError) {
         let arena = Arena()
         defer { withExtendedLifetime(arena) {} }
-        let name = arena.optionalCString(format?.rawValue)
+        let expected = arena.optionalCString(format?.rawValue)
         let token = arena.buffer(
             passphrase.map {
                 [
@@ -110,7 +124,7 @@ public final class ArchiveDriver: Driver, @unchecked Sendable {
                         version: arena.optionalCString($0.version))
                 ]
             } ?? [])
-        try super.init(connection) { bigip_driver_archive_with_options($0, name, token, $1, $2) }
+        try super.init(connection, name: name) { bigip_driver_archive_with_options($0, expected, token, $1, $2) }
     }
 }
 

@@ -72,7 +72,8 @@ public final class Device: Sendable {
     public func load(
         kinds: [String] = [], keys: [Key] = [], follow: [String] = [], whole: Bool = false, partial: Bool = false
     ) async throws -> View {
-        try await load(kinds: kinds, keys: keys, follow: follow, whole: whole, partial: partial, maxAgeMilliseconds: nil)
+        try await loadKept(
+            kinds: kinds, keys: keys, follow: follow, whole: whole, partial: partial, maxAgeMilliseconds: 0)
     }
 
     /// Loads a view and permits recent observations if the driver has a cache.
@@ -95,36 +96,13 @@ public final class Device: Sendable {
         kinds: [String] = [], keys: [Key] = [], follow: [String] = [], whole: Bool = false,
         partial: Bool = false, maxAgeMilliseconds: UInt64
     ) async throws -> View {
-        try await load(
-            kinds: kinds, keys: keys, follow: follow, whole: whole, partial: partial,
-            maxAgeMilliseconds: maxAgeMilliseconds)
-    }
-
-    private func load(
-        kinds: [String], keys: [Key], follow: [String], whole: Bool, partial: Bool, maxAgeMilliseconds: UInt64?
-    ) async throws -> View {
         let handle = self.handle
-        let keyHandles = try keyHandles(keys)
         return try await offThePool { call in
-            let arena = Arena()
-            defer { withExtendedLifetime(arena) {} }
-            var options = bigip_load_options()
-            options.kinds = arena.strings(kinds)
-            options.kind_count = kinds.count
-            options.keys = arena.buffer(keyHandles.map { Optional($0.pointer) })
-            options.key_count = keyHandles.count
-            options.follow = arena.strings(follow)
-            options.follow_count = follow.count
-            options.whole = whole
-            options.partial = partial
-            options.call = call
-            let view = try withExtendedLifetime((arena, keyHandles)) { () throws(BigipError) in
-                if let maxAgeMilliseconds {
-                    return try make { bigip_device_load_kept(handle.pointer, &options, maxAgeMilliseconds, $0, $1) }
-                }
-                return try make { bigip_device_load(handle.pointer, &options, $0, $1) }
-            }
-            return View(taking: view)
+            let load = try NativeLoad(kinds: kinds, keys: keys, follow: follow, whole: whole, partial: partial)
+            return View(
+                taking: try load.make(call: call) {
+                    bigip_device_load_kept(handle.pointer, $0, maxAgeMilliseconds, $1, $2)
+                })
         }
     }
 
@@ -199,8 +177,10 @@ public final class Device: Sendable {
         _ keys: [Key], owner: String, managed: [String] = [], actor: String, approval: String,
         expected: View? = nil
     ) async throws -> [Claim] {
-        try await ownership(keys, owner: owner, managed: managed, actor: actor, approval: approval,
-                            expected: expected) { device, keys, count, adoption, out, error in
+        try await ownership(
+            keys, owner: owner, managed: managed, actor: actor, approval: approval,
+            expected: expected
+        ) { device, keys, count, adoption, out, error in
             bigip_device_adopt(device, keys, count, adoption, out, error)
         }
     }
@@ -224,8 +204,10 @@ public final class Device: Sendable {
     /// Ends the claims of an owner, and leaves the objects in place. Gives the claims that
     /// ended. An object without a claim gives `bigip.ownership.none`.
     public func relinquish(_ keys: [Key], owner: String, actor: String, approval: String) async throws -> [Claim] {
-        try await ownership(keys, owner: owner, managed: [], actor: actor, approval: approval,
-                            expected: nil) { device, keys, count, adoption, out, error in
+        try await ownership(
+            keys, owner: owner, managed: [], actor: actor, approval: approval,
+            expected: nil
+        ) { device, keys, count, adoption, out, error in
             bigip_device_relinquish(device, keys, count, adoption, out, error)
         }
     }
@@ -238,10 +220,11 @@ public final class Device: Sendable {
 
     private func ownership(
         _ keys: [Key], owner: String, managed: [String], actor: String, approval: String, expected: View?,
-        _ work: @escaping @Sendable (
-            OpaquePointer, UnsafePointer<OpaquePointer?>?, Int, UnsafePointer<bigip_adoption>,
-            UnsafeMutablePointer<OpaquePointer?>, UnsafeMutablePointer<OpaquePointer?>
-        ) -> bigip_result
+        _ work:
+            @escaping @Sendable (
+                OpaquePointer, UnsafePointer<OpaquePointer?>?, Int, UnsafePointer<bigip_adoption>,
+                UnsafeMutablePointer<OpaquePointer?>, UnsafeMutablePointer<OpaquePointer?>
+            ) -> bigip_result
     ) async throws -> [Claim] {
         let handle = self.handle
         let keyHandles = try keyHandles(keys)
@@ -273,9 +256,10 @@ private func document<Value: Decodable>(
     defer { bigip_text_free(json) }
     try attempt { body(&json, $0) }
     guard let json else {
-        throw BigipError.internal(ErrorDetail(
-            code: "bigip.swift.no-document", errorClass: "internal",
-            message: "the call succeeded and gave no document"))
+        throw BigipError.internal(
+            ErrorDetail(
+                code: "bigip.swift.no-document", errorClass: "internal",
+                message: "the call succeeded and gave no document"))
     }
     return try JSONDecoder().decode(Value.self, from: Data(String(cString: json).utf8))
 }

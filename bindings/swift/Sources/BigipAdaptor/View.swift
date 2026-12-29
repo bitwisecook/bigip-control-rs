@@ -56,7 +56,7 @@ public struct View: Sendable, Hashable, RandomAccessCollection {
     /// The view of the library, for statistics and adoption against this view.
     let native: RetainedView
 
-    init(taking view: OpaquePointer) {
+    package init(taking view: OpaquePointer) {
         native = RetainedView(handle: Handle(view, free: bigip_view_free))
         authority = text(bigip_view_authority(view)) ?? ""
         // The library gives one entry for each other driver of each field, in order: join the
@@ -74,9 +74,10 @@ public struct View: Sendable, Hashable, RandomAccessCollection {
                 differences[differences.count - 1] = SourceDifference(
                     key: key, field: field, kept: last.kept, source: last.source, others: last.others + [other])
             } else {
-                differences.append(SourceDifference(
-                    key: key, field: field, kept: entry.kept.map { Field($0.pointee).state },
-                    source: text(entry.kept_source) ?? "", others: [other]))
+                differences.append(
+                    SourceDifference(
+                        key: key, field: field, kept: entry.kept.map { Field($0.pointee).state },
+                        source: text(entry.kept_source) ?? "", others: [other]))
             }
         }
         self.differences = differences
