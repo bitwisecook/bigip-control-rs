@@ -82,6 +82,14 @@ Chrome checks of both UIs. Its encrypted backup passed on a new persistent
 claim, resumed cleanup in a replacement Job and suppressed duplicate replay.
 [RC5 deployment and backup receipt](https://github.com/bitwisecook/bigip-estate-reference/blob/390b89b96e7c1b6a1aee60baf11ae25df4ff1c0d/docs/rc5-k3s-evidence.json)
 
+The exact RC6 archive matched the tag's source lock and all eleven image
+configuration IDs in isolated K3s. Helm, two authenticated browser protocol
+checks, both Chrome UIs, and the same three-invocation encrypted backup check
+passed. At qualification, registry publication was queued and the live lab was
+using newer staged agent, broker and Support Tool builds. Validate registry
+installation and the current immutable pins separately from the archive test.
+[RC6 deployment and backup receipt](https://github.com/bitwisecook/bigip-estate-reference/blob/7030ed63bd032aa4db812d75445ad178e56ca59d/docs/rc6-k3s-evidence.json)
+
 The independent lab2 capture establishes appliance-side encrypted backup
 evidence. SDK acceptance requires the reference consumer to repeat its checks
 through the public SDK carrier, streaming sink and recovery API. [Packaged
@@ -102,8 +110,8 @@ The staged read-only F5Q evaluator returned scoped configuration, graph
 relationships and source-grouped scalars through the authenticated broker in
 Chrome on lab1–3. In the 480-origin fixture, the broker preserved scope and
 rejected contradictory device identities. Configuration search and per-agent
-F5Q admit up to 2,048 candidate origins. Live traffic and the unpaged
-inventory route still cap fan-out at 64. Broker scheduling belongs to the consumer. SDK
+F5Q admit up to 2,048 candidate origins. The legacy unpaged inventory route
+still caps fan-out at 64. Broker scheduling belongs to the consumer. SDK
 acceptance requires immutable source identity and revision, bounded reads,
 cancellation, and explicit coverage for missing, refused or conflicting
 sources. Repeat the connected query using the published SDK and F5Q packages.
@@ -133,13 +141,32 @@ omitted or timed-out sources explicitly. Map fan-out and snapshot retention
 belong to the broker.
 [Paged map and coverage evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/706b7104d8b48f7021e94401c44dc55df0828d1b/docs/lab-validation.md)
 
+The staged live-traffic broker uses its own read budget and revalidates the
+tracker before returning observations. Its 480-origin fixture kept both
+connection and persistence matches from the last shard. Chrome verified a
+physical lab1 flow with both legs, the translated source and its source-address
+persistence row. Independent TMOS readback verified scratch cleanup. For the
+published SDK consumer replay, confirm the exact scoped member, keep tuple
+roles and route domains, and distinguish an empty or refused lookup from a
+truncated table. Preserve any route that returns a persistence count as such.
+[Live traffic evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/a01588193afdefcd2920ca41e6257dce39fb0177/docs/lab-validation.md)
+
+The shaped WAN fixture returned replies from all 2,048 origins. The map and
+traffic observations were complete. Search and F5Q reached their result limits
+and reported truncation despite full participation. In the SDK consumer replay,
+record source participation and result completeness independently. Exercise an
+origin beyond the ceiling, a scoped recovery, cancellation and retention of
+late-shard attribution. The synthetic timing and concurrency measurements
+belong to the tested broker and fixture. Sustained real WAN load remains open.
+[Ceiling qualification](https://github.com/bitwisecook/bigip-estate-reference/blob/7030ed63bd032aa4db812d75445ad178e56ca59d/docs/device-scale/estate-ceiling-evidence.json)
+
 The live namespace promoted seven RC5 image bases and retained staged overlays
 for audit, scale and F5Q. A scoped native lab1 deployment created a verified
 pool, and a second run refused an operator-owned pool whose generation stayed
 intact. Both Iggy jobs settled. A later check confirmed scratch cleanup. For
 SDK acceptance, repeat the successful deployment and ownership refusal through
 a published checked SDK consumer and preserve independent readback and queue
-settlement. Qualify a subsequent immutable release with the staged overlays.
+settlement. Qualify the current staged overlays in an immutable release.
 [Live RC5 deployment and refusal evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/fc7c9913980392b7ce38a7418f5f558d7d558b04/docs/lab-validation.md#live-rc5-promotion)
 
 ## Ownership and evidence
