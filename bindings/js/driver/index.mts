@@ -20,3 +20,4 @@ export type {
 } from "./declared.mjs";
 
 export type { InventoryRequest, RestInventory } from "./inventory.mjs";
+export type { RrdDataset, RrdQuery, RrdRow, RrdSample } from "./rrd.mjs";

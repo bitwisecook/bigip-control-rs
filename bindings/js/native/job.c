@@ -27,7 +27,7 @@ enum {
     OP_STATUS, OP_OUTCOME, OP_STOP, OP_REVERT, OP_RUN, OP_RECOVER, OP_PREPARED_COMMIT, OP_PREPARED_STOP,
     OP_ADOPT, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_FIND_RUN, OP_RUN_FOR_REQUEST,
     OP_WORKLOAD_STATUS, OP_READINESS, OP_LICENSE, OP_FIRST_CONTACT, OP_NETWORK, OP_SOFTWARE,
-    OP_DO_EXTENSION, OP_DO_PREVIEW, OP_DO_CHANGES, OP_DO_TASK, OP_CLAIMS, OP_RELINQUISH, OP_REVIEW, OP_CLOSE
+    OP_DO_EXTENSION, OP_DO_PREVIEW, OP_DO_CHANGES, OP_DO_TASK, OP_CLAIMS, OP_RELINQUISH, OP_REVIEW, OP_CLOSE, OP_RRD_HISTORY
 };
 
 /*
@@ -55,6 +55,7 @@ typedef struct {
     /* OP_INVOKE has one driver, and OP_INVOKE_DRIVERS has the drivers of OP_OPEN. */
     bigip_driver *driver;
     char *request;
+    bigip_rrd_query rrd_query;
     /* OP_LOAD */
     bigip_load_options load;
     uint64_t max_age_ms;
@@ -136,6 +137,14 @@ static void execute(job *self) {
         if (!job_providers(self, &providers)) return;
         self->result =
             bigip_adaptor_open(self->drivers, providers, call, (bigip_adaptor **)&self->out, error);
+        bigip_providers_free(providers);
+        break;
+    }
+    case OP_RRD_HISTORY: {
+        bigip_providers *providers = NULL;
+        if (!job_providers(self, &providers)) return;
+        self->result = bigip_driver_rrd_history(self->driver, providers, &self->rrd_query, call,
+                                                (bigip_rrd_sample **)&self->out, error);
         bigip_providers_free(providers);
         break;
     }
@@ -280,6 +289,7 @@ static void job_free(napi_env env, job *self) {
     bigip_secret_resolver_free(self->resolver);
     bigip_error_free(self->error);
     if (gives_text(self->op)) bigip_text_free(self->out);
+    if (self->op == OP_RRD_HISTORY) bigip_rrd_sample_free(self->out);
     arena_free(&self->texts);
     free(self);
 }
@@ -305,6 +315,11 @@ static napi_value job_value(napi_env env, job *self) {
     }
     switch (self->op) {
     case OP_OPEN: value = wrap(env, H_ADAPTOR, out); break;
+    case OP_RRD_HISTORY:
+        value = rrd_value(env, out);
+        bigip_rrd_sample_free(out);
+        if (value == NULL) return pair(env, refusal_value(env, "the native RRD history has no result"), NULL);
+        break;
     case OP_LOAD: {
         /* The view keeps the native view for later operations against it. */
         value = view_value(env, out);

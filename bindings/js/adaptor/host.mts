@@ -4,6 +4,7 @@
 // What the native module gives: its functions, and the values as they come from it. The package does not export this
 // module.
 
+import type { RawRrdHistory, RawRrdQuery } from "../driver/rrd.mjs";
 import type { NativeError } from "./errors.mjs";
 import type { RunState } from "./run.mjs";
 import type { Change, OrderedGroup } from "./preview.mjs";
@@ -157,6 +158,8 @@ type DriverSettingsRaw = [resolver: HostFunction | null, credentials: HostFuncti
 
 /** The functions of the native module: `native/exports.c`. */
 export interface Native {
+  driverRrdHistory: Io<[driver: RawLeafDriver, resolver: HostFunction | null, credentials: HostFunction | null,
+    query: RawRrdQuery], RawRrdHistory>;
   adaptorOpen: Io<[drivers: readonly (readonly [string, RawDriver])[], journal: string | null,
     resolver: HostFunction | null, credentials: HostFunction | null], AdaptorHandle>;
   adaptorDevice(adaptor: AdaptorHandle, authority: string): Result<DeviceHandle>;

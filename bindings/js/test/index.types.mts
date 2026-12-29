@@ -5,7 +5,8 @@ import {
   Exchange, MonitorPolicy, RestDriver, SecretAgent, BigipError, SecretMap, SecretToken, TmshDriver,
   estateSecrets, planRelease,
   type DesiredManifest, type Ingress, type Key, type ReleasePlan, type SecretLookup, type SecretResolver,
-  type SecretResolverFunction, type TmshCommand, type TmshOutput, type TmshWriter, type Transaction,
+  type RrdQuery, type RrdSample, type SecretResolverFunction, type TmshCommand, type TmshOutput, type TmshWriter,
+  type Transaction,
 } from "bigip-control";
 import { RestDriver as SyncRestDriver, TmshDriver as SyncTmshDriver } from "bigip-control/sync";
 
@@ -79,6 +80,22 @@ export function changeWithoutPromises(): string {
 void (() => new SyncRestDriver(https).sampleConnections(443, settings));
 // @ts-expect-error: a sync read takes no signal.
 void (() => new SyncRestDriver(https).sampleConnections(443, { signal: AbortSignal.timeout(1) }));
+
+const historyQuery: RrdQuery = {
+  dataset: "connections", start: new Date(1_700_000_000_000),
+  end: new Date(1_700_000_110_000), resolutionSeconds: 30,
+};
+export async function readHistory(signal: AbortSignal): Promise<number | null | undefined> {
+  const sample: RrdSample = await rest.rrdHistory(historyQuery, { ...settings, signal });
+  return sample.rows[0]?.values[0];
+}
+export function readHistoryWithoutPromises(): RrdSample {
+  return new SyncRestDriver(https).rrdHistory(historyQuery, { ...syncSettings, timeout: 500 });
+}
+// @ts-expect-error: an RRD dataset is one of the fixed BIG-IP datasets.
+void (() => rest.rrdHistory({ ...historyQuery, dataset: "/var/rrd/custom" }));
+// @ts-expect-error: the synchronous read takes a timeout instead of a signal.
+void (() => new SyncRestDriver(https).rrdHistory(historyQuery, { signal: AbortSignal.timeout(1) }));
 
 const custom = new RestDriver(Connection.exchange(new Exchange(({ method, target, headers, body }) =>
   fetch(new URL(target, "https://bigip"), { method, headers: { ...headers, authorization: "fixture" }, body }))));

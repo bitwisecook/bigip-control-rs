@@ -599,3 +599,19 @@ member, build, version and capture time. An object generation is a
 `bigint`. The sync entry exposes the same projection with a blocking wait.
 Use the result for discovery and load fresh adaptor evidence before a
 checked change.
+
+### Read RRD history
+
+Call RestDriver.rrdHistory with an RrdQuery for CPU, TMM memory, throughput,
+or connections. Give it whole-second Date values for the exclusive start
+and inclusive end, and a requested archive resolution in seconds. Use a
+trusted REST connection with access to the device's shell utility.
+
+The owned RrdSample includes the verified member and software build, the
+UTC read start, and the observed cadence if the returned rows establish
+one. Each row has two nullable readings in the reported column order.
+Null is an unknown value and zero is a measured value.
+
+The asynchronous driver accepts an AbortSignal. The synchronous Node.js
+entry accepts a timeout in milliseconds.
+Browser WebAssembly support awaits qualification through an explicit trusted carrier.

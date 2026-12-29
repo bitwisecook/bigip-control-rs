@@ -75,3 +75,4 @@ export type {
 } from "../workload/index.mjs";
 
 export type { InventoryRequest, RestInventory } from "../driver/inventory.mjs";
+export type { RrdDataset, RrdQuery, RrdRow, RrdSample } from "../driver/rrd.mjs";

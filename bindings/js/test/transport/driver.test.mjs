@@ -186,3 +186,92 @@ test("native REST inventories keep field state and exact generations in both ent
     assert.deepEqual(row.field("interval"), { name: "interval", state: "known", value: { type: "integer", value: 5n } });
   }
 });
+
+const memoryWindow = () => ({
+  dataset: "memory",
+  start: new Date(1_700_000_000_000),
+  end: new Date(1_700_000_110_000),
+  resolutionSeconds: 30,
+});
+
+function rrdExchange({ change = false, beforeReturn } = {}) {
+  let reads = 0;
+  let exchanges = 0;
+  return {
+    verifiesTls: true,
+    get reads() { return reads; },
+    get exchanges() { return exchanges; },
+    send(request) {
+      exchanges++;
+      const { target } = request;
+      if (target === "/mgmt/tm/sys/version") return { status: 200, body: version };
+      if (target === "/mgmt/tm/cm/device") {
+        const body = reads && change
+          ? JSON.stringify({ items: [{ selfDevice: true, machineId: "other" }] }) : machine;
+        return { status: 200, body };
+      }
+      assert.equal(target, "/mgmt/tm/util/bash");
+      assert.equal(request.method, "POST");
+      assert.ok(Buffer.from(request.body).toString().includes(
+        "rrdtool fetch /var/rrd/memory AVERAGE --resolution 30 --start 1700000000 --end 1700000110"));
+      reads++;
+      const response = { status: 200, body: JSON.stringify({
+        kind: "tm:util:bash:runstate",
+        commandResult: "Rtmmused Rtmmmemory\n1700000040: NaN 0\n1700000100: 25.25 90\n\n__bigip_shell_status=0\n",
+      }) };
+      return beforeReturn ? beforeReturn().then(() => response) : response;
+    },
+  };
+}
+
+test("both native entries copy the verified RRD window, cadence and nullable rows", async () => {
+  const asyncPeer = rrdExchange();
+  const syncPeer = rrdExchange();
+  const query = memoryWindow();
+  const asynchronous = new RestDriver(Connection.exchange(asyncPeer)).rrdHistory(query);
+  query.start.setTime(1);
+  const synchronous = new SyncRestDriver(SyncConnection.exchange(syncPeer)).rrdHistory(memoryWindow());
+  for (const sample of [await asynchronous, synchronous]) {
+    assert.deepEqual(sample.device, { member: "machineId:lab", version: "21.1.0.1", build: "0.0.26" });
+    assert.deepEqual(sample.query, memoryWindow());
+    assert.ok(sample.readStartedAt.getTime() > 0);
+    assert.deepEqual(sample.columns, ["Rtmmmemory", "Rtmmused"]);
+    assert.equal(sample.observedStepSeconds, 60);
+    assert.deepEqual(sample.rows, [
+      { time: new Date(1_700_000_040_000), values: [0, null] },
+      { time: new Date(1_700_000_100_000), values: [90, 25.25] },
+    ]);
+  }
+  assert.equal(asyncPeer.reads, 1);
+  assert.equal(syncPeer.reads, 1);
+});
+
+test("RRD history refuses invalid windows without I/O and checks identity after the utility", async () => {
+  const peer = rrdExchange({ change: true });
+  const driver = new RestDriver(Connection.exchange(peer));
+  await assert.rejects(driver.rrdHistory({ ...memoryWindow(), start: new Date(1_700_000_000_001) }), RangeError);
+  const cancelled = new Error("cancelled");
+  await assert.rejects(driver.rrdHistory(memoryWindow(), { signal: AbortSignal.abort(cancelled) }),
+    error => error === cancelled);
+  assert.equal(peer.exchanges, 0);
+  const failure = await fails(driver.rrdHistory(memoryWindow()), BigipError);
+  assert.equal(failure.code, "bigip.device.identity-changed");
+  assert.equal(peer.reads, 1);
+});
+
+test("an abort ends the RRD wait while the exchange is still serving one utility read", { timeout: 5000 }, async () => {
+  const started = Promise.withResolvers();
+  const release = Promise.withResolvers();
+  const peer = rrdExchange({ beforeReturn() { started.resolve(); return release.promise; } });
+  const controller = new AbortController();
+  const waiting = new RestDriver(Connection.exchange(peer)).rrdHistory(memoryWindow(), { signal: controller.signal });
+  try {
+    await Promise.race([started.promise, waiting.then(() => assert.fail("RRD history returned before the utility"))]);
+    const reason = new Error("held RRD wait cancelled");
+    controller.abort(reason);
+    await assert.rejects(waiting, error => error === reason);
+    assert.equal(peer.reads, 1);
+  } finally {
+    release.resolve();
+  }
+});

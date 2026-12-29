@@ -5869,11 +5869,21 @@ owner = "SDK observation integration"
 
 [parity_contract.open]
 go = "Expose history with a context-aware wait and typed timestamped rows."
-javascript = "Expose native history through Node-API."
-typescript = "Declare and test native history, observed cadence and unknown values."
 ruby = "Expose typed native history and its member attribution."
 tcl = "Expose bounded device history through the native Tcl package."
 wasm = "Qualify history through an explicit trusted carrier and keep browser portability separate from the appliance shell."
+
+[parity_contract.bindings.javascript]
+symbol = "RestDriver.rrdHistory"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/transport/driver.test.mjs"
+manual = "bindings/js/typescript.md#read-rrd-history"
+
+[parity_contract.bindings.typescript]
+symbol = "RestDriver.rrdHistory"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/transport/driver.test.mjs"
+manual = "bindings/js/typescript.md#read-rrd-history"
 
 [parity_contract.bindings.java]
 symbol = "RestDriver.rrdHistory"
