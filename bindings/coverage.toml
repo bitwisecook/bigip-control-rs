@@ -5551,7 +5551,6 @@ fixture = "crates/transports/https/tests/private_ca.rs"
 manual = "docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence"
 
 [parity_contract.open]
-java = "Expose the native TLS handshake probe."
 kotlin = "Expose the native TLS handshake probe."
 tcl = "Expose the native TLS handshake probe."
 wasm = "Native socket access required for handshake collection. The browser can verify supplied evidence using tls.verify-rollout."
@@ -5603,6 +5602,12 @@ symbol = "TLSHandshake.probe"
 source = "bindings/swift/Sources/BigipTransport/TLSHandshake.swift"
 fixture = "bindings/swift/Examples/Consumer/Sources/TLSProbe/main.swift"
 manual = "bindings/swift/docs/getting-started.md#probe-a-serving-tls-listener"
+
+[parity_contract.bindings.java]
+symbol = "TlsHandshake.probe"
+source = "bindings/java/src/io/github/bitwisecook/bigip/transport/TlsHandshake.java"
+fixture = "bindings/java/test/transport/TlsHandshakeTest.java"
+manual = "bindings/java/docs/getting-started.md#probe-a-serving-tls-listener"
 
 [[parity_contract]]
 id = "transport.tmsh-over-bash"

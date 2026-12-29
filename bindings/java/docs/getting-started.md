@@ -237,6 +237,34 @@ partial view retains a source refusal separately from each file's expiry.
 Timestamps carry signed Unix seconds and a nanosecond offset. The projection
 reports the configured file's expiry.
 
+## Probe a serving TLS listener
+
+Use `TlsHandshake.probe` to collect the leaf actually served on a fresh connection.
+Supply a resolved socket address, the DNS name the certificate must cover and
+the trusted CA roots. Choose `Sni.OMIT` to check the default profile without
+sending a server name.
+
+```java
+import io.github.bitwisecook.bigip.transport.CaCertificates;
+import io.github.bitwisecook.bigip.transport.TlsHandshake;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.nio.file.Path;
+import java.time.Duration;
+
+// Use the resolved address of the listener from your estate inventory.
+var address = InetAddress.getByAddress(new byte[] {(byte) 192, 0, 2, 42});
+var listener = new InetSocketAddress(address, 443);
+var tls = TlsHandshake.probe(listener, "shop.example", TlsHandshake.Sni.NAMED,
+    CaCertificates.ofFile(Path.of("site-ca.pem")), Duration.ofSeconds(3));
+byte[] servingCertificate = tls.leafDer();
+```
+
+The check runs in process and sends no application data. It returns the verified
+name, connection start time, serving leaf DER and trust-root-set fingerprint.
+A shared listener address still requires independent physical member
+attribution before you use that observation to verify a fleet rollout.
+
 ## Verify a fleet TLS rollout
 
 Use `TlsRollout.verify` with the approved request, observed configuration

@@ -414,6 +414,7 @@ def java_package(package, scratch, env):
     run("javac", "--release", "21", "-encoding", "UTF-8", "-cp", f"{jar}{os.pathsep}{example}", "-d", example,
         BINDING / "java/test/adaptor/AdaptorTest.java", BINDING / "java/test/adaptor/CertificateExpiryTest.java",
         BINDING / "java/test/adaptor/TlsRolloutTest.java",
+        BINDING / "java/test/transport/TlsHandshakeTest.java",
         BINDING / "java/test/model/KindsTest.java",
         BINDING / "java/test/adaptor/OnboardingTest.java",
         BINDING / "java/test/adaptor/EstateStageTest.java",
@@ -429,6 +430,7 @@ def java_package(package, scratch, env):
     run(*java, "AdaptorTest", env=env)
     run(str(Path(java_executable).resolve()), *java[1:], "CertificateExpiryTest", env=offline_env)
     run(*client, "TlsRolloutTest", ROOT / "fixtures", env=offline_env)
+    run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py", *client, "TlsHandshakeTest", env=env)
     run(*java, "OnboardingTest", env=env)
     run(*java, "EstateStageTest", env=env)
     run(*java, "KindsTest", env=env)
