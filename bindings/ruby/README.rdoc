@@ -97,6 +97,32 @@ A rollout can be held when a selector serves a fallback despite correct
 configuration. Check +report.complete?+ and inspect fleet-wide +scope_holds+
 and each path's +status+. The verifier makes no device requests.
 
+== Read an exact TCP connection
+
+Use BigIP::TmshDriver#exact_tcp_connection on an authenticated tmsh connection.
+Supply the reviewed BigIP::DeviceIdentity and a BigIP::TcpTuple with literal
+addresses, explicit route domains, and both ports. The native driver verifies
+the appliance and software on both sides of the read.
+
+  identity = BigIP::DeviceIdentity.new("member" => "baseMac:02:00:00:00:00:01",
+                                      "version" => "21.1.0.4", "build" => "0.0.3")
+  query = BigIP::TcpTuple.new(client: BigIP::Endpoint.parse("192.0.2.1%0:51000"),
+                             listener: BigIP::Endpoint.parse("192.0.2.2%0:443"))
+  sample = driver.exact_tcp_connection(identity, query, providers: providers, timeout: 5)
+  puts sample.connection.origin if sample.match == :unique
+
+BigIP::TmshDriver#owned_tcp_connection also checks ownership against a
+BigIP::TcpOwnerScope with the complete reviewed peer set.
+BigIP::TmshDriver#listener_tcp_connection uses BigIP::TcpListenerScope to verify
+the configured virtual and virtual-address paths. Set its owner for a floating
+address, or omit it for a local-only address.
+
+BigIP::TcpSample preserves :absent, :unique and :ambiguous results. A unique
+connection keeps independently optional translated-source and origin endpoints.
+The observation time is an exact UTC Time. Failed identity, ownership, or
+listener checks raise a typed BigIP::Error. Continue to verify the serving TLS
+selector separately when attributing a handshake to a configured listener.
+
 == Probe a serving TLS listener
 
 Call {BigIP::TLS.probe_handshake}[rdoc-ref:BigIP::TLS.probe_handshake] with a

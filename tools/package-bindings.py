@@ -849,6 +849,11 @@ def ruby_package(package, scratch, env):
     for ruby in ruby_binding.rubies():
         run(sys.executable, ROOT / "bindings/tests/test_tls_handshake.py", "--keep-path", ruby, "-w",
             BINDING / "ruby/test/transport/tls_handshake_test.rb", env=installed)
+        interpreter = shutil.which(ruby)
+        # macOS system Ruby uses uname while loading RubyGems.
+        keep_path = ["--keep-path"] if sys.platform == "darwin" and interpreter == "/usr/bin/ruby" else []
+        run(sys.executable, ROOT / "bindings/tests/test_tcp_sample.py", *keep_path, interpreter, "-w",
+            BINDING / "ruby/test/adaptor/tcp_evidence_fixture.rb", env=installed)
         run(ruby, "-w", BINDING / "ruby/test/transport/driver_test.rb", env=installed)
         run(sys.executable, ROOT / "bindings/tests/test_tmsh_change.py", "--", ruby, "-w",
             BINDING / "ruby/test/driver/tmsh_change_test.rb", env=installed)

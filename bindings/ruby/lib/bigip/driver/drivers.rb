@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: MIT
 
 require_relative "../transport/connection"
+require_relative "tcp"
 
 module BigIP
   # The drivers over a Connection, for Adaptor.open. Each driver is frozen, and raises InvalidError
@@ -267,6 +268,25 @@ module BigIP
                                                                          timeout: timeout))
     end
 
+    # Reads a complete exact TCP tuple bracketed with the reviewed physical member and build.
+    def exact_tcp_connection(expected, query, providers: nil, timeout: nil)
+      read_tcp(expected, query, { kind: "exact" }, providers, timeout)
+    end
+
+    # Also verifies that the local appliance owns the reviewed floating traffic group.
+    def owned_tcp_connection(expected, query, owner, providers: nil, timeout: nil)
+      raise TypeError, "expected a BigIP::TcpOwnerScope" unless owner.is_a?(TcpOwnerScope)
+
+      read_tcp(expected, query, { kind: "owner", owner: owner.to_wire }, providers, timeout)
+    end
+
+    # Also verifies the named virtual and virtual address before and after the read.
+    def listener_tcp_connection(expected, query, listener, providers: nil, timeout: nil)
+      raise TypeError, "expected a BigIP::TcpListenerScope" unless listener.is_a?(TcpListenerScope)
+
+      read_tcp(expected, query, listener.to_wire, providers, timeout)
+    end
+
     # Returns a TmshWriter for this device. The limit is the longest time for one change, in
     # seconds. The resolver of the providers gives the value of each SecretToken. Opens no
     # connection.
@@ -280,6 +300,19 @@ module BigIP
 
     def inspect
       "#<#{self.class} #{connection.inspect}>"
+    end
+
+    private
+
+    def read_tcp(expected, query, scope, providers, timeout)
+      raise TypeError, "expected a BigIP::DeviceIdentity" unless expected.is_a?(DeviceIdentity)
+      raise TypeError, "expected a BigIP::TcpTuple" unless query.is_a?(TcpTuple)
+
+      identity = { member: expected.member, version: expected.version, build: expected.build }
+      input = query.to_wire.merge(expected: identity, scope: scope)
+      TcpSample.new(Protocol.invoke("tmsh_tcp_connection", input, driver: self, providers: providers, timeout: timeout))
+    rescue BindingError => error
+      raise ErrorRecord.build(error.record, nil), cause: error.cause
     end
   end
 

@@ -104,15 +104,15 @@ module BigIP
     def initialize(source, fields)
       @source = source.dup.freeze
       address = fields.fetch("address")
-      if fields.fetch("family")
-        @ip = IPAddr.new(address).freeze
-      else
-        @hostname = address.freeze
-      end
+      @ip, @hostname = if fields.fetch("family")
+                         [IPAddr.new(address).freeze, nil]
+                       else
+                         [nil, address.freeze]
+                       end
       @port = fields.fetch("port")
       @port_spelling = fields.fetch("port_spelling")&.freeze
       @route_domain = fields.fetch("route_domain")
-      @folder = Folder.new(fields.fetch("folder")) if fields["folder"]
+      @folder = fields["folder"] && Folder.new(fields.fetch("folder"))
       freeze
     end
 

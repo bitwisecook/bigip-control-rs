@@ -134,6 +134,11 @@ module BigIP
 
     def initialize: (Connection connection, ?tmui: TmuiDriver?, ?asm: Connection?, ?shell: Connection?) -> void
     def read: (TmshQuery query, ?providers: Providers?, ?timeout: Numeric?) -> TmshOutput
+    def exact_tcp_connection: (DeviceIdentity expected, TcpTuple query, ?providers: Providers?, ?timeout: Numeric?) -> TcpSample
+    def owned_tcp_connection: (DeviceIdentity expected, TcpTuple query, TcpOwnerScope owner,
+                                ?providers: Providers?, ?timeout: Numeric?) -> TcpSample
+    def listener_tcp_connection: (DeviceIdentity expected, TcpTuple query, TcpListenerScope listener,
+                                   ?providers: Providers?, ?timeout: Numeric?) -> TcpSample
     def writer: (?limit: Numeric, ?providers: Providers?) -> TmshWriter
   end
 

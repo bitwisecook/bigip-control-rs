@@ -5695,8 +5695,13 @@ source = "bindings/js/transport/transport.mts"
 fixture = "bindings/js/test/installed/tcp-evidence.mjs"
 manual = "bindings/js/typescript.md#read-an-exact-tcp-connection"
 
+[parity_contract.bindings.ruby]
+symbol = "TmshDriver#exact_tcp_connection"
+source = "bindings/ruby/lib/bigip/driver/drivers.rb"
+fixture = "bindings/ruby/test/adaptor/tcp_evidence_fixture.rb"
+manual = "bindings/ruby/README.rdoc#read-an-exact-tcp-connection"
+
 [parity_contract.open]
-ruby = "Expose the exact member-pinned connection tuple read."
 swift = "Expose the exact member-pinned connection tuple read."
 java = "Expose the exact member-pinned connection tuple read."
 kotlin = "Expose the exact member-pinned connection tuple read."
@@ -5752,8 +5757,13 @@ source = "bindings/js/transport/transport.mts"
 fixture = "bindings/js/test/installed/tcp-evidence.mjs"
 manual = "bindings/js/typescript.md#read-an-exact-tcp-connection"
 
+[parity_contract.bindings.ruby]
+symbol = "TmshDriver#owned_tcp_connection"
+source = "bindings/ruby/lib/bigip/driver/drivers.rb"
+fixture = "bindings/ruby/test/adaptor/tcp_evidence_fixture.rb"
+manual = "bindings/ruby/README.rdoc#read-an-exact-tcp-connection"
+
 [parity_contract.open]
-ruby = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
 swift = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
 java = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
 kotlin = "Expose the typed floating traffic-group scope and owner-bracketed tuple read."
@@ -5809,8 +5819,13 @@ source = "bindings/js/transport/transport.mts"
 fixture = "bindings/js/test/installed/tcp-evidence.mjs"
 manual = "bindings/js/typescript.md#read-an-exact-tcp-connection"
 
+[parity_contract.bindings.ruby]
+symbol = "TmshDriver#listener_tcp_connection"
+source = "bindings/ruby/lib/bigip/driver/drivers.rb"
+fixture = "bindings/ruby/test/adaptor/tcp_evidence_fixture.rb"
+manual = "bindings/ruby/README.rdoc#read-an-exact-tcp-connection"
+
 [parity_contract.open]
-ruby = "Expose the exact virtual and address binding with local-only or floating ownership."
 swift = "Expose the exact virtual and address binding with local-only or floating ownership."
 java = "Expose the exact virtual and address binding with local-only or floating ownership."
 kotlin = "Expose the exact virtual and address binding with local-only or floating ownership."

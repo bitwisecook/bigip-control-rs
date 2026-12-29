@@ -74,6 +74,8 @@ module BigIP
     attr_reader member: String?
     attr_reader version: String
     attr_reader build: String
+
+    def initialize: (Hash[String, String] fields) -> void
   end
 
   class EventTiming
