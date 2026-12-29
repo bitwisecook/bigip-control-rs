@@ -5859,3 +5859,30 @@ fixture = "bindings/ruby/test/transport/driver_test.rb"
 symbol = "RestDriver inventory"
 source = "bindings/tcl/driver/rest.tcl"
 fixture = "bindings/tcl/tests/driver/test-raw.tcl"
+
+[[parity_contract]]
+id = "adaptor.rrd-history"
+layer = "Adaptor"
+rust = "rust:stats::rest::RestSamples::rrd_history"
+scope = "Read a bounded window from a fixed RRD dataset, verify the physical member and build, and preserve the observed cadence and unknown values."
+owner = "SDK observation integration"
+
+[parity_contract.open]
+c = "Expose the dataset, window, member and owned history rows through the C ABI."
+cpp = "Wrap the native history sample and row ownership."
+go = "Expose history with a context-aware wait and typed timestamped rows."
+java = "Expose typed history and cancellation through JNI."
+kotlin = "Expose typed history through the native JNI binding."
+swift = "Expose native history and a cancellable read."
+python = "Expose native history with typed rows and a UTC read time."
+javascript = "Expose native history through Node-API."
+typescript = "Declare and test native history, observed cadence and unknown values."
+ruby = "Expose typed native history and its member attribution."
+tcl = "Expose bounded device history through the native Tcl package."
+wasm = "Qualify history through an explicit trusted carrier and keep browser portability separate from the appliance shell."
+
+[parity_contract.bindings.rust]
+symbol = "RestSamples::rrd_history"
+source = "crates/adaptor/src/stats/rest.rs"
+fixture = "crates/adaptor/src/stats/rest/tests.rs"
+manual = "docs/design/api/adaptor.html#read-rrd-history"
