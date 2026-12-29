@@ -4,6 +4,7 @@
 // What the native module gives: its functions, and the values as they come from it. The package does not export this
 // module.
 
+import type { CacheStatus } from "./cache.mjs";
 import type { NativeError } from "./errors.mjs";
 import type { RunState } from "./run.mjs";
 import type { Change, OrderedGroup } from "./preview.mjs";
@@ -77,6 +78,8 @@ export interface RawView {
   readonly authority: string;
   readonly observations: readonly RawObject[];
   readonly differences?: readonly RawDifference[] | null;
+  /** Milliseconds since 1970 of the oldest answer, if the source tells it. */
+  readonly readAt?: number;
 }
 
 /** The place of an object in a view: its index, then the index of a part of it, and so on. */
@@ -153,7 +156,7 @@ export type RawDriver = RawLeafDriver
 export type RawLeafDriver = readonly [
   kind: "rest" | "tmsh" | "tmctl" | "archive", connection: RawConnection, tmui: RawConnection | null, asm: RawConnection | null,
   shell: RawConnection | null, format: string | null, secret: string | null, source: string | null,
-  version: string | null,
+  version: string | null, name: string | null,
 ];
 
 type Io<Args extends readonly unknown[], T> = (sync: boolean, call: CallHandle | null, ...args: Args) => Started<T>;
@@ -176,6 +179,9 @@ export interface Native {
     whole: boolean], RawView>;
   deviceLoadKept: Io<[DeviceHandle, kind: string | null, keys: readonly KeyTexts[], follow: readonly string[],
     whole: boolean, maxAgeMilliseconds: number], RawView>;
+  deviceNames: Io<[DeviceHandle, kind: string, maxAgeMilliseconds: number], readonly RawKey[]>;
+  deviceCaches(device: DeviceHandle): Result<readonly CacheStatus[]>;
+  deviceClearCaches(device: DeviceHandle): Result<unknown>;
   deviceStatistics: Io<[DeviceHandle, ViewHandle, kind: string], string>;
   deviceTransaction(device: DeviceHandle, requestId: string | null): Result<RawDraft>;
   deviceDraft(device: DeviceHandle, name: string, texts: readonly string[], generation: number | bigint | null,

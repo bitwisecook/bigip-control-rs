@@ -238,6 +238,7 @@ export class View implements Iterable<ObservedObject> {
   #parts: ReadonlyMap<string, ObservedObject> | null = null;
   readonly #differences: readonly SourceDifference[];
   readonly #handle: ViewHandle | null;
+  readonly #readAt: number | null;
   readonly authority: string;
 
   static {
@@ -247,6 +248,7 @@ export class View implements Iterable<ObservedObject> {
 
   private constructor(raw: RawView) {
     this.#handle = raw.handle ?? null;
+    this.#readAt = raw.readAt ?? null;
     this.authority = raw.authority;
     this.#differences = sourceDifferences(raw.differences ?? []);
     const byKey = new Map<string, [string, readonly SourceValue[]][]>();
@@ -265,6 +267,11 @@ export class View implements Iterable<ObservedObject> {
     Object.freeze(this);
   }
 
+  /**
+   * The time of the oldest answer in the view, or null if the source does not tell it. Without a kept answer, it is
+   * the time of the load.
+   */
+  get readAt(): Date | null { return this.#readAt === null ? null : new Date(this.#readAt); }
   /** Number of objects. */
   get size(): number { return this.#objects.size; }
   /** The object or the part of a key, or undefined if the view does not have it. */

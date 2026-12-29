@@ -221,6 +221,12 @@ static napi_value view_value(napi_env env, const bigip_view *view) {
         napi_set_element(env, list, (uint32_t)i, entry);
     }
     napi_set_named_property(env, object, "differences", list);
+    int64_t read_at;
+    if (bigip_view_read_at(view, &read_at)) {
+        napi_value time;
+        napi_create_int64(env, read_at, &time);
+        napi_set_named_property(env, object, "readAt", time);
+    }
     return object;
 }
 

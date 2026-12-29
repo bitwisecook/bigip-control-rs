@@ -10,6 +10,8 @@ import { made, onlyLibrary, optionsOf } from "../internal.mjs";
 import type { KindName } from "../model/_catalogue.mjs";
 import { workloadsOf } from "../workload/workload.mjs";
 import type { Workloads } from "../workload/workload.mjs";
+import { cachesOf, clearCaches } from "./cache.mjs";
+import type { CacheStatus } from "./cache.mjs";
 import { native, path, unwrap, wait } from "./call.mjs";
 import type { Start } from "./call.mjs";
 import { claimsOf, heldOf } from "./claim.mjs";
@@ -40,11 +42,14 @@ export type LoadOptions = LoadScope & (
   | { keys: Iterable<Key>; kind?: undefined }
 );
 
-/** Selects objects for a read and permits an answer up to the stated age. */
-export type KeptLoadOptions = LoadOptions & {
+/** Permits an answer up to the stated age. */
+export interface KeptOptions {
   /** Maximum age in milliseconds. Use zero for a fresh read. */
   readonly maxAgeMilliseconds: number;
-};
+}
+
+/** Selects objects for a read and permits an answer up to the stated age. */
+export type KeptLoadOptions = LoadOptions & KeptOptions;
 
 /** The handle of a View from a load. `what` names the argument for the error. */
 function handleOf(view: unknown, what: string): ViewHandle {
@@ -61,6 +66,9 @@ export const calls = {
     return maxAgeMilliseconds === undefined
       ? (sync, call) => native().deviceLoad(sync, call, ...selection)
       : (sync, call) => native().deviceLoadKept(sync, call, ...selection, maxAgeMilliseconds);
+  },
+  names(device: DeviceHandle, kind: KindName, maxAgeMilliseconds: number): Start<readonly RawKey[]> {
+    return (sync, call) => native().deviceNames(sync, call, device, String(kind), maxAgeMilliseconds);
   },
   statistics(device: DeviceHandle, view: View, kind: KindName): Start<string> {
     const handle = handleOf(view, "statistics takes");
@@ -88,9 +96,14 @@ export const calls = {
 export const names = {
   load: ["kind", "keys", "follow", "whole"],
   loadKept: ["kind", "keys", "follow", "whole", "maxAgeMilliseconds"],
+  namesKept: ["maxAgeMilliseconds"],
   adopt: ["owner", "actor", "approval", "managed", "expected"],
   relinquish: ["owner", "actor", "approval"],
 };
+
+/** The keys of the objects of one kind. */
+export const namesOf = <K extends KindName>(raw: readonly RawKey[]): readonly Key<K>[] =>
+  Object.freeze(raw.map(key => keyFrom(key as RawKey & { readonly kind: K })));
 
 export const keyOn = <K extends KindName>(device: DeviceHandle, kind: K, path: string): Key<K> =>
   keyFrom(unwrap(native().deviceKey(device, [String(kind), String(path)])) as RawKey & { readonly kind: K });
@@ -191,6 +204,23 @@ export class Device {
     const maxAge = nonNegativeInteger(options?.maxAgeMilliseconds, "maxAgeMilliseconds");
     return wait(options, calls.load(this.#handle, options, maxAge), viewOf, names.loadKept);
   }
+
+  /** Reads the key of each object of a kind, without its settings. The device answers. */
+  async names<K extends KindName>(kind: K, options?: WaitOptions): Promise<readonly Key<K>[]> {
+    return wait(options, calls.names(this.#handle, kind, 0), namesOf<K>);
+  }
+
+  /** As `names`, and permits kept answers by the rule of {@link Device.loadKept}. */
+  async namesKept<K extends KindName>(kind: K, options: KeptOptions & WaitOptions): Promise<readonly Key<K>[]> {
+    const maxAge = nonNegativeInteger(options?.maxAgeMilliseconds, "maxAgeMilliseconds");
+    return wait(options, calls.names(this.#handle, kind, maxAge), namesOf<K>, names.namesKept);
+  }
+
+  /** The status of each cache in the driver of the device, an inner cache before the outer one. No I/O. */
+  caches(): readonly CacheStatus[] { return cachesOf(this.#handle); }
+
+  /** Empties each cache of the device, for example after a change in the Configuration utility. No I/O. */
+  clearCaches(): void { clearCaches(this.#handle); }
 
   /** Reads statistics against a loaded view of this device, preserving integer values as bigint. */
   async statistics(view: View, kind: KindName, options?: WaitOptions): Promise<Statistics> {
